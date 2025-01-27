@@ -156,9 +156,8 @@ class BottomNavigation extends StatelessWidget {
                                     horizontal: 12, vertical: 5),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(23),
-                                  color: isSelected
-                                      ? blue8ED0
-                                      : Colors.grey[200],
+                                  color:
+                                      isSelected ? blue8ED0 : Colors.grey[200],
                                 ),
                                 child: Text(
                                   (108 + index).toString(),

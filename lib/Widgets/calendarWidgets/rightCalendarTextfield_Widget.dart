@@ -47,7 +47,9 @@ class CalendarTextfield_Widget extends StatelessWidget {
               Icons.calendar_month_outlined,
               color: iconColor ?? blue3F9D,
             ),
-            onPressed: () {},
+            onPressed: () {
+              // pickEnquiryDate(context);
+            },
           ),
         ),
       ),
@@ -55,7 +57,23 @@ class CalendarTextfield_Widget extends StatelessWidget {
   }
 }
 
-TextEditingController datePickerController = TextEditingController();
+TextEditingController datePickerController = TextEditingController();// Method to show the date picker
+// Future<void> pickEnquiryDate(BuildContext context) async {
+//   final DateTime? pickedDate = await showDatePicker(
+//     context: context,
+//     initialDate: datePickerController.text.isNotEmpty
+//         ? DateFormat('dd-MM-yyyy').parse(datePickerController.text)
+//         : DateTime.now(),
+//     firstDate: DateTime(2000),
+//     lastDate: DateTime(2101),
+//   );
+//
+//   if (pickedDate != null) {
+//     // Update the text controller with the selected date
+//     datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+//   }
+// }
+
 
 void onTapFunction(BuildContext context) async {
   DateTime? pickedDate = await showDatePicker(
@@ -69,6 +87,8 @@ void onTapFunction(BuildContext context) async {
     datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
   }
 }
+
+
 
 class CalendarTextfield_WidgetToDate extends StatelessWidget {
   final String? label;

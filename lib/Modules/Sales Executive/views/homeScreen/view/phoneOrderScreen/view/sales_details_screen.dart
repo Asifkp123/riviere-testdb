@@ -8,11 +8,11 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/InvoiceScreen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/orderCancellation_ForSalesman.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/service_agreement_subscreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showAddOtherProductsDialog.dart';
-import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/invoiceScreen.dart';
-import 'package:riviere/Modules/Salesman/widgets/orderCancellation_ForSalesman.dart';
-import 'package:riviere/Modules/Salesman/widgets/service_agreement_subscreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
@@ -27,7 +27,7 @@ class SalesDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
-        Provider.of<SalesmenHomescreenController>(context);
+        Provider.of<Createphoneorderscreencontroller>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -252,7 +252,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Consumer<SalesmenHomescreenController>(
+                                      Consumer<
+                                              Createphoneorderscreencontroller>(
                                           builder: (context, value, child) {
                                         return InkWell(
                                           onTap: value.decrement220mlSale,
@@ -267,7 +268,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                           ),
                                         );
                                       }),
-                                      Consumer<SalesmenHomescreenController>(
+                                      Consumer<
+                                              Createphoneorderscreencontroller>(
                                           builder: (context, value, child) {
                                         return Text_Widget(
                                           text:
@@ -276,7 +278,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                           fontweight: wt500,
                                         );
                                       }),
-                                      Consumer<SalesmenHomescreenController>(
+                                      Consumer<
+                                              Createphoneorderscreencontroller>(
                                           builder: (context, value, child) {
                                         return InkWell(
                                           onTap: value.increment220mlSale,
@@ -430,7 +433,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Consumer<
-                                                  SalesmenHomescreenController>(
+                                                  Createphoneorderscreencontroller>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value.decrement300mlSale,
@@ -446,7 +449,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesmenHomescreenController>(
+                                                  Createphoneorderscreencontroller>(
                                               builder: (context, value, child) {
                                             return Text_Widget(
                                               text: value.sales300mlCount
@@ -456,7 +459,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesmenHomescreenController>(
+                                                  Createphoneorderscreencontroller>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value.increment300mlSale,
@@ -612,7 +615,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Consumer<
-                                                  SalesmenHomescreenController>(
+                                                  Createphoneorderscreencontroller>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value.decrement500mlSale,
@@ -628,7 +631,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesmenHomescreenController>(
+                                                  Createphoneorderscreencontroller>(
                                               builder: (context, value, child) {
                                             return Text_Widget(
                                               text: value.sales500mlCount
@@ -638,7 +641,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesmenHomescreenController>(
+                                                  Createphoneorderscreencontroller>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value.increment500mlSale,
@@ -789,7 +792,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Consumer<SalesmenHomescreenController>(
+                                      Consumer<
+                                              Createphoneorderscreencontroller>(
                                           builder: (context, value, child) {
                                         return InkWell(
                                           onTap: value.decrement1LSale,
@@ -804,7 +808,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                           ),
                                         );
                                       }),
-                                      Consumer<SalesmenHomescreenController>(
+                                      Consumer<
+                                              Createphoneorderscreencontroller>(
                                           builder: (context, value, child) {
                                         return Text_Widget(
                                           text: value.sales1LCount.toString(),
@@ -812,7 +817,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                           fontweight: wt500,
                                         );
                                       }),
-                                      Consumer<SalesmenHomescreenController>(
+                                      Consumer<
+                                              Createphoneorderscreencontroller>(
                                           builder: (context, value, child) {
                                         return InkWell(
                                           onTap: value.increment1LSale,
@@ -907,7 +913,14 @@ class SalesDetailsScreen extends StatelessWidget {
                         showDialog(
                             context: context,
                             builder: (BuildContext context) {
-                              return ShowAddOtherProductDialoge();
+                              return Dialog(
+                                  insetPadding:
+                                      EdgeInsets.symmetric(horizontal: 15),
+                                  // backgroundColor: whiteF7F7,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20.0),
+                                  ),
+                                  child: ShowAddOtherProductDialoge());
                             });
                       }),
                   InkWell(
@@ -1378,7 +1391,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                               builder: (context) =>
-                                  orderCancellation_ForSalesman(),
+                                  orderCancellation_ForSaleExecutive(),
                             ));
                       }),
                   PrimaryButton_Widget(
@@ -1388,7 +1401,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => InvoiceScreen(),
+                              builder: (context) => InvoiceScreenSE(),
                             ));
                       }),
                 ],

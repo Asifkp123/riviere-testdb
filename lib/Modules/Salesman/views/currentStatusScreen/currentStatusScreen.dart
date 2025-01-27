@@ -299,6 +299,7 @@ class CurrentStatusScreen extends StatelessWidget {
               ),
               InkWell(
                   onTap: () {
+                    provider.clearFields();
                     callNext(CustomAlertDialog1(), context);
                   },
                   // onTap: () => SpecialOrderDialog(context),

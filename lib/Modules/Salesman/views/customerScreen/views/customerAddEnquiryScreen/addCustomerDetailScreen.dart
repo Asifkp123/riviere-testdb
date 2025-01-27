@@ -23,6 +23,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import 'package:riviere/Modules/SalesManager/views/menuScreen/customerAddEnquiryScreenForSalesManager/salesDetailsScreen_salesman.dart';
 
+import '../../../../controllers/customerStatusScreenController.dart';
+
 
 class Addcustomerdetailscreen extends StatelessWidget {
    Addcustomerdetailscreen({super.key});
@@ -49,73 +51,148 @@ class Addcustomerdetailscreen extends StatelessWidget {
                 return null;
               },
             ),
+            // Row(
+            //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //   children: [
+            //     Consumer<MainProvider>(
+            //       builder: (context, value, child) {
+            //         return Row(
+            //           children: [
+            //             Transform.scale(
+            //               scale: 0.9,
+            //               child: Checkbox(
+            //                 value: value.isSaleBachelor,
+            //                 onChanged: (bool? value1) {
+            //                   value.toggleSaleBachelor(value1!);
+            //                 },
+            //                 shape: RoundedRectangleBorder(
+            //                   borderRadius: BorderRadius.circular(
+            //                       4.0), // Optional, for rounded edges
+            //                 ),
+            //                 activeColor: blue3F9D, // Color when selected
+            //                 checkColor:
+            //                 Colors.white, // Color of the checkmark
+            //                 side: BorderSide(
+            //                     color:
+            //                     grey9F9F), // Border color when unselected
+            //               ),
+            //             ),
+            //             Text('Bachelor',
+            //                 style: GoogleFonts.poppins(
+            //                     textStyle: TextStyle(
+            //                       color: black0000,
+            //                       fontWeight: wt500,
+            //                       fontSize: font12,
+            //                     ))),
+            //           ],
+            //         );
+            //       },
+            //     ),
+            //     Consumer<MainProvider>(
+            //       builder: (context, value, child) {
+            //         return Row(
+            //           children: [
+            //             Transform.scale(
+            //               scale: 0.9,
+            //               child: Checkbox(
+            //                 value: value.isSaleExistingCustomer,
+            //                 onChanged: (bool? value1) {
+            //                   value.saleExistingCustomer(value1!);
+            //                 },
+            //                 shape: RoundedRectangleBorder(
+            //                   borderRadius: BorderRadius.circular(
+            //                       4.0), // Optional, for rounded edges
+            //                 ),
+            //                 activeColor: blue3F9D, // Color when selected
+            //                 checkColor:
+            //                 Colors.white, // Color of the checkmark
+            //                 side: BorderSide(
+            //                     color:
+            //                     grey9F9F), // Border color when unselected
+            //               ),
+            //             ),
+            //             Text('Existing Customer',
+            //                 style: GoogleFonts.poppins(
+            //                     textStyle: TextStyle(
+            //                       color: black0000,
+            //                       fontWeight: wt500,
+            //                       fontSize: font12,
+            //                     ))),
+            //           ],
+            //         );
+            //       },
+            //     ),
+            //   ],
+            // ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<MainProvider>(
-                  builder: (context, value, child) {
+                Consumer<CustomerStatusScreenController>(
+                  builder: (context, controller, child) {
                     return Row(
                       children: [
                         Transform.scale(
                           scale: 0.9,
                           child: Checkbox(
-                            value: value.isSaleBachelor,
-                            onChanged: (bool? value1) {
-                              value.toggleSaleBachelor(value1!);
+                            value: controller.bachelorStatus,
+                            onChanged: (bool? value) {
+                              controller.toggleBachelorStatus(value!);
                             },
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  4.0), // Optional, for rounded edges
+                            shape:CircleBorder(
+
                             ),
+                            // RoundedRectangleBorder(
+                            //   borderRadius: BorderRadius.circular(4.0),
+                            // ),
                             activeColor: blue3F9D, // Color when selected
-                            checkColor:
-                            Colors.white, // Color of the checkmark
+                            checkColor: Colors.white, // Color of the checkmark
                             side: BorderSide(
-                                color:
-                                grey9F9F), // Border color when unselected
+                                color: grey9F9F), // Adjust as needed
                           ),
                         ),
-                        Text('Bachelor',
-                            style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                  color: black0000,
-                                  fontWeight: wt500,
-                                  fontSize: font12,
-                                ))),
+                        Text(
+                          'Bachelor',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 12.0,
+                          ),
+                        ),
                       ],
                     );
                   },
                 ),
-                Consumer<MainProvider>(
-                  builder: (context, value, child) {
+                Consumer<CustomerStatusScreenController>(
+                  builder: (context, controller, child) {
                     return Row(
                       children: [
                         Transform.scale(
                           scale: 0.9,
                           child: Checkbox(
-                            value: value.isSaleExistingCustomer,
-                            onChanged: (bool? value1) {
-                              value.saleExistingCustomer(value1!);
+                            value: controller.existingCustomerStatus,
+                            onChanged: (bool? value) {
+
+                              controller.toggleExistingCustomerStatus(value!);
                             },
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  4.0), // Optional, for rounded edges
-                            ),
+                            // shape: RoundedRectangleBorder(
+                            //   borderRadius: BorderRadius.circular(4.0),
+                            // ),
+                            shape:CircleBorder(),
                             activeColor: blue3F9D, // Color when selected
-                            checkColor:
-                            Colors.white, // Color of the checkmark
+                            checkColor: Colors.white, // Color of the checkmark
                             side: BorderSide(
-                                color:
-                                grey9F9F), // Border color when unselected
+                                color: grey9F9F),// Adjust as needed
+                          ),
+
+                        ),
+                        Text(
+                          'Existing Customer',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 12.0,
                           ),
                         ),
-                        Text('Existing Customer',
-                            style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                  color: black0000,
-                                  fontWeight: wt500,
-                                  fontSize: font12,
-                                ))),
                       ],
                     );
                   },
@@ -150,9 +227,12 @@ class Addcustomerdetailscreen extends StatelessWidget {
                         onChanged: (bool? value1) {
                           value.toggleSaleSameAsMobile(value1!);
                         },
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                              4.0), // Optional, for rounded edges
+                        // shape: RoundedRectangleBorder(
+                        //   borderRadius: BorderRadius.circular(
+                        //       4.0), // Optional, for rounded edges
+                        // ),
+                        shape:CircleBorder(
+
                         ),
                         activeColor: blue3F9D, // Color when selected
                         checkColor: Colors.white, // Color of the checkmark
@@ -487,17 +567,55 @@ class Addcustomerdetailscreen extends StatelessWidget {
             const SizedBox(
               height: 2,
             ),
-            Container(
-                padding: const EdgeInsets.only(
-                  left: 12,
-                ),
-                height: height / 18.7,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const CalendarTextfield_Widget()),
+            Consumer<CustomerStatusScreenController>(
+              builder: (context, cValue, child) {
+                return Container(
+                  padding: const EdgeInsets.only(
+                    left: 12,
+                  ),
+                  height: height / 18.7,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: Center(
+                    child: TextField(
+                      onTap: () {
+                        cValue.pickEnquiryDate(context); // Call pickEnquiryDate when tapped
+                      },
+                      keyboardType: const TextInputType.numberWithOptions(),
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: font14,
+                          color: black0000,
+                        ),
+                      ),
+                      controller: cValue.datePickerController,
+                      readOnly: true,
+                      decoration: InputDecoration(
+                        hintText: cValue.selectedDate.isEmpty
+                            ? ""
+                            : cValue.selectedDate, // Show selected date or label if empty
+                        focusedBorder: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            Icons.calendar_month_outlined,
+                            color: blue3F9D,
+                          ),
+                          onPressed: () {
+                            cValue.pickEnquiryDate(context); // Open the date picker
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
 
             TextFormField_Widget(
               title: "Remarks",

@@ -17,15 +17,17 @@ class SalesdetailscontainerWidget extends StatefulWidget {
   const SalesdetailscontainerWidget({super.key});
 
   @override
-  State<SalesdetailscontainerWidget> createState() => _SalesdetailscontainerWidgetState();
+  State<SalesdetailscontainerWidget> createState() =>
+      _SalesdetailscontainerWidgetState();
 }
 
-class _SalesdetailscontainerWidgetState extends State<SalesdetailscontainerWidget> {
+class _SalesdetailscontainerWidgetState
+    extends State<SalesdetailscontainerWidget> {
   TextEditingController fromDateController = TextEditingController();
   TextEditingController toDateController = TextEditingController();
   Future<void> _selectFromDate(BuildContext context) async {
     final dateProvider =
-    Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenController>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesDetailsFromDate,
@@ -39,7 +41,7 @@ class _SalesdetailscontainerWidgetState extends State<SalesdetailscontainerWidge
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-    Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenController>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesDetailsToDate,
@@ -50,6 +52,7 @@ class _SalesdetailscontainerWidgetState extends State<SalesdetailscontainerWidge
       dateProvider.salesDetailsToDate(picked); // Update the date via provider
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<SalesmenHomescreenController>(context);
@@ -94,7 +97,7 @@ class _SalesdetailscontainerWidgetState extends State<SalesdetailscontainerWidge
                       ),
                       Padding(
                         padding:
-                        const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                            const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
                           text: 'Residence Customer',
                           fontSize: font11,
@@ -211,18 +214,18 @@ class _SalesdetailscontainerWidgetState extends State<SalesdetailscontainerWidge
                   sizedBoxHT10,
                   InkWell(
                     onTap: () {
-                      // Navigator.push(
-                      //     context,
-                          // MaterialPageRoute(
-                          //   builder: (context) => CustomerDetailsScreen
-                          //     (),
-                          // )
-                      // );
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CustomerDetailsScreen(
+                              customerType: '',
+                            ),
+                          ));
                     },
                     child: AnimatedContainer(
                       duration: Duration(milliseconds: 300),
                       padding:
-                      EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       width: width / 1,
                       decoration: BoxDecoration(
                         color: Colors.white,
