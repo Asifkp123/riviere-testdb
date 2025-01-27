@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -9,6 +10,7 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Constants/fontWeights.dart';
+import '../../../../widgets/orderCancellation_ForSalesman.dart';
 
 class ShareToDriverScreen extends StatelessWidget {
   const ShareToDriverScreen({super.key});
@@ -169,7 +171,9 @@ class ShareToDriverScreen extends StatelessWidget {
           children: [
             Expanded(
                 child:
-                    SecondaryButton_Widget(text: 'Cancel', onPressed: () {})),
+                    SecondaryButton_Widget(text: 'Cancel', onPressed: () {
+                      callNext(orderCancellation_ForSalesman(), context);
+                    })),
             sizedBoxWT10,
             Expanded(
               child: PrimaryButton_Widget(

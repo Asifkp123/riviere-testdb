@@ -88,7 +88,7 @@ class InvoiceForServiceAgreement extends StatelessWidget {
                               ],
                             ),
                             Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Image.asset(
                                   "assets/images/Logo.png",
@@ -98,7 +98,15 @@ class InvoiceForServiceAgreement extends StatelessWidget {
                                   height: 2,
                                 ),
                                 Text(
-                                  "Riviere-Mineral-Water Desalination &\nFilling Factory ",
+                                  "Riviere-Mineral-Water ",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 8,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  "Inside (ICAD - Building #504 - Al Jazair St - 1)",
                                   style: GoogleFonts.inter(
                                     fontSize: 8,
                                     color: Colors.black,
@@ -106,7 +114,7 @@ class InvoiceForServiceAgreement extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  "Tel: +97 125500280 ",
+                                  "Toll Free 800 50005",
                                   style: GoogleFonts.inter(
                                     fontSize: 8,
                                     color: Colors.black,
@@ -114,7 +122,7 @@ class InvoiceForServiceAgreement extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  "Temail: accounts@rivierewatyer.com",
+                                  "email: info@rivierewater.com",
                                   style: GoogleFonts.inter(
                                     fontSize: 8,
                                     color: Colors.black,
@@ -143,7 +151,7 @@ class InvoiceForServiceAgreement extends StatelessWidget {
                                   children: [
                                     const TextSpan(
                                       text:
-                                      "This agreed between both parties mentioned here under on the ",
+                                      "This agreed between both parties mentioned here under on the",
                                     ),
                                     TextSpan(
                                       text: "Date of 01/01/2025",

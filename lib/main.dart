@@ -48,6 +48,7 @@ import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.da
 import 'Modules/Sales Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
+import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsBottle.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
@@ -250,7 +251,8 @@ class MyApp extends StatelessWidget {
         builder: (context, child) {
           return MediaQuery(
             data: MediaQuery.of(context)
-                .copyWith(textScaler: const TextScaler.linear(1.0)),
+                .copyWith(textScaler: const TextScaler.linear(1.0),
+            ),
             child: child!,
           );
         },
@@ -261,7 +263,7 @@ class MyApp extends StatelessWidget {
         ),
 
         // home: BottomNavigationBarForSubscriberCustomer(),
-        home: NavBarScreen(),
+        home: SalesManagerNavBarScreen(),
       ),
     );
   }
