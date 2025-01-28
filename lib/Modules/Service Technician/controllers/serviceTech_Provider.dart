@@ -60,20 +60,17 @@ import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
- import 'package:image_cropper/image_cropper.dart';
+//import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class ServiceTechProvider with ChangeNotifier{
-
+class ServiceTechProvider with ChangeNotifier {
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _selectedTime = TimeOfDay.now();
-  String _period="AM";
-
+  String _period = "AM";
 
   final TextEditingController selectedDateController = TextEditingController();
   final TextEditingController selectedTimeController = TextEditingController();
-
 
   DateTime get selectedDate => _selectedDate;
 
@@ -86,7 +83,6 @@ class ServiceTechProvider with ChangeNotifier{
   String _formatDate(DateTime date) {
     return "${date.day}/${date.month}/${date.year}";
   }
-
 
   // Update the selected time
   void updateTime(TimeOfDay time) {
@@ -108,7 +104,6 @@ class ServiceTechProvider with ChangeNotifier{
   // Getter for the current time
   String get formattedTime => selectedTimeController.text;
 
-
   List<bool> _isExpandedList = List.filled(5, false); // Assuming 5 items
 
   bool isExpanded(int index) => _isExpandedList[index];
@@ -121,7 +116,8 @@ class ServiceTechProvider with ChangeNotifier{
   String get selectedCategoryForServiceTech => _selectedCategoryForServiceTech;
 
   final int _selectedCategoryForServiceTechPageIndex = 0;
-  int get selectedCategoryForServiceTechPageIndex => _selectedCategoryForServiceTechPageIndex;
+  int get selectedCategoryForServiceTechPageIndex =>
+      _selectedCategoryForServiceTechPageIndex;
 
   void setCategoryForServiceTechCategory(String category) {
     _selectedCategoryForServiceTech = category;
@@ -144,7 +140,6 @@ class ServiceTechProvider with ChangeNotifier{
   //     print('No image selected.');
   //   }
   // }
-
 
   // Future DesignerImgCamera() async {
   //   print("image from camera");
@@ -200,15 +195,16 @@ class ServiceTechProvider with ChangeNotifier{
   //   }
   // }
 
-
   Future<void> launchWhatsApp() async {
     try {
       final Uri whatsappUri = Uri.parse("whatsapp://send?phone=917034756547");
 
-      if (!await launchUrl(whatsappUri, mode: LaunchMode.externalNonBrowserApplication)) {
+      if (!await launchUrl(whatsappUri,
+          mode: LaunchMode.externalNonBrowserApplication)) {
         // If WhatsApp app fails, try web version
         final Uri webWhatsappUri = Uri.parse('https://wa.me/917034756547');
-        if (!await launchUrl(webWhatsappUri, mode: LaunchMode.externalApplication)) {
+        if (!await launchUrl(webWhatsappUri,
+            mode: LaunchMode.externalApplication)) {
           throw 'Erorr';
         }
       }
@@ -227,7 +223,4 @@ class ServiceTechProvider with ChangeNotifier{
       print('Error: $e');
     }
   }
-
-
-
 }
