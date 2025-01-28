@@ -4,9 +4,13 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/EditCustomerProfileScreen/editCustomerDetails.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -22,6 +26,7 @@ class CustomerDetailsScreenTwo extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
+        backgroundColor: whiteFFFF,
         title: 'Customer Details',
         onBackPressed: () {
           Navigator.pop(context);
@@ -111,16 +116,19 @@ class CustomerDetailsScreenTwo extends StatelessWidget {
                               ),
                             ],
                           ),
-                          // IconTextButton_Widget(
-                          //   image: 'assets/icons/edit_Icon.png',
-                          //   label: 'Edit',
-                          //   onPressed: () {},
-                          //   backgroundColor: blue8ED0,
-                          //   iconColor: whiteFFFF,
-                          //   width: 70,
-                          //   height: 30,
-                          //   borderRadius: 4,
-                          // ),
+                          Spacer(),
+                          IconTextButton_Widget(
+                            image: 'assets/icons/edit_Icon.png',
+                            label: 'Edit',
+                            onPressed: () {
+                              callNext(EditCustomerProfileScreen(), context);
+                            },
+                            backgroundColor: blue8ED0,
+                            iconColor: whiteFFFF,
+                            width: 70,
+                            height: 30,
+                            borderRadius: 4,
+                          ),
                         ],
                       ),
 
@@ -801,7 +809,7 @@ class CustomerDetailsScreenTwo extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => salesDetailsScreen(),
+                    builder: (context) => SalesDetailsScreen(),
                   ));
             }),
       ),

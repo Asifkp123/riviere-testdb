@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -101,20 +102,19 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                   4.0), // Optional, for rounded edges
                             ),
                             activeColor: blue3F9D, // Color when selected
-                            checkColor:
-                            Colors.white, // Color of the checkmark
+                            checkColor: Colors.white, // Color of the checkmark
                             side: BorderSide(
                                 color:
-                                grey9F9F), // Border color when unselected
+                                    grey9F9F), // Border color when unselected
                           ),
                         ),
                         Text('Existing Customer',
                             style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
-                                  color: black0000,
-                                  fontWeight: wt500,
-                                  fontSize: font12,
-                                ))),
+                              color: black0000,
+                              fontWeight: wt500,
+                              fontSize: font12,
+                            ))),
                       ],
                     );
                   },
@@ -162,10 +162,10 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     Text('WhatsApp number same as above',
                         style: GoogleFonts.poppins(
                             textStyle: TextStyle(
-                              color: black0000,
-                              fontWeight: wt500,
-                              fontSize: font12,
-                            ))),
+                          color: black0000,
+                          fontWeight: wt500,
+                          fontSize: font12,
+                        ))),
                   ],
                 );
               },
@@ -255,9 +255,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 "Location",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -313,9 +311,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 'Building Name',
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -350,40 +346,40 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               children: [
                 Expanded(
                     child: Column(
-                      children: [
-                        sizedBoxHT10,
-                        Align(
-                          alignment: const Alignment(-0.75, 0),
-                          child: Text(
-                            "Region",
-                            style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                    color: grey5454,
-                                    fontSize: font13,
-                                    fontWeight: wt400)),
+                  children: [
+                    sizedBoxHT10,
+                    Align(
+                      alignment: const Alignment(-0.75, 0),
+                      child: Text(
+                        "Region",
+                        style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                color: grey5454,
+                                fontSize: font13,
+                                fontWeight: wt400)),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 1,
+                    ),
+                    Container(
+                      height: 40,
+                      padding: EdgeInsets.only(left: 10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(13)),
+                      child: const Center(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text_Widget(
+                            text: "Dubai",
+                            fontSize: 12,
                           ),
                         ),
-                        SizedBox(
-                          height: 1,
-                        ),
-                        Container(
-                          height: 40,
-                          padding: EdgeInsets.only(left: 10),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(13)),
-                          child: const Center(
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text_Widget(
-                                text: "Dubai",
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    )),
+                      ),
+                    ),
+                  ],
+                )),
                 sizedBoxWT10,
                 Expanded(
                   child: CustomAutocomplete(
@@ -526,9 +522,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 "Follow Up Date",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -634,7 +628,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: 'Continue',
                 onPressed: () {
-                  callNext(salesDetailsScreen(), context);
+                  callNext(SalesDetailsScreen_AddEnquirySE(), context);
                 },
               ),
             ),

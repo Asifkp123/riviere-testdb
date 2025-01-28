@@ -90,7 +90,7 @@ class InvoiceScreenSE extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            "Return Agreement ",
+                            "New Agreement ",
                             style: GoogleFonts.inter(
                               fontSize: 8,
                               color: Colors.black,

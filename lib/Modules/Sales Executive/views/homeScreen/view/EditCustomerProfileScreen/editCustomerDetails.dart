@@ -1,0 +1,213 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/EditCustomerProfileScreen/editEnqCorporate_Screen.dart';
+import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/EditCustomerProfileScreen/editEnquiryResidence_Screen.dart';
+import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/EditCustomerProfileScreen/editEnquiryShop_Screen.dart';
+import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/EditCustomerProfileScreen/editEnquiryWatchman_Screen.dart';
+import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+class EditCustomerProfileScreen extends StatelessWidget {
+  EditCustomerProfileScreen({super.key});
+
+  final TextEditingController companyNameController = TextEditingController();
+  final TextEditingController companyMobileNumberController = TextEditingController();
+  final TextEditingController whatsappNumberController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController authorityNameController = TextEditingController();
+  final TextEditingController designationController = TextEditingController();
+  final TextEditingController streetNameController = TextEditingController();
+  final TextEditingController mainRoadController = TextEditingController();
+  final TextEditingController landmarkController = TextEditingController();
+  final TextEditingController buildingNameController = TextEditingController();
+  final TextEditingController deliveryDayController = TextEditingController();
+  final TextEditingController buildingNumberController = TextEditingController();
+  final TextEditingController floorController = TextEditingController();
+  final TextEditingController requiredBottlesController = TextEditingController();
+  final TextEditingController numberOfDispenserController = TextEditingController();
+  final TextEditingController remarksController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      appBar: Appbar_Widget(
+        title: 'Edit Customer Details',
+        backgroundColor: whiteFFFF,
+        onBackPressed: () {
+          Navigator.pop(context);
+        },
+        height: height / 12.7,
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text_Widget(
+                    text: 'Select Customer Category',
+                    fontSize: font13,
+                    color: grey5454,
+                  ),
+                ],
+              ),
+              SizedBox(height: 15),
+              Container(
+                padding: const EdgeInsets.only(),
+                child: Consumer<MainProvider>(builder: (context, value, child) {
+                  return Column(
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: GestureDetector(
+                              onTap: () {
+                                value.updateIndex(0);
+                                value.setSelectedCategory("Residence Customer");
+                              },
+                              child: ButtonContainer(
+                                IconColor: value.currentIndex == 0 ? whiteFFFF : grey5454,
+                                TextColor: value.currentIndex == 0 ? whiteFFFF : grey5454,
+                                IconImage: 'assets/icons/person.png',
+                                buttonName: "Residence Customer",
+                                backgroundColor: value.currentIndex == 0 ? blue8ED0 : whiteFFFF,
+                              ),
+                            ),
+                          ),
+                          sizedBoxWT10,
+                          Expanded(
+                            flex: 2,
+                            child: GestureDetector(
+                              onTap: () {
+                                value.updateIndex(1);
+                                value.setSelectedCategory("Watchman");
+                              },
+                              child: ButtonContainer(
+                                IconColor: value.currentIndex == 1 ? whiteFFFF : grey5454,
+                                TextColor: value.currentIndex == 1 ? whiteFFFF : grey5454,
+                                IconImage: 'assets/icons/watchman.png',
+                                buttonName: "Watchman",
+                                backgroundColor: value.currentIndex == 1 ? blue8ED0 : whiteFFFF,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      sizedBoxHT10,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: GestureDetector(
+                              onTap: () {
+                                value.updateIndex(2);
+                                value.setSelectedCategory("Corporate Customer");
+                              },
+                              child: ButtonContainer(
+                                IconColor: value.currentIndex == 2 ? whiteFFFF : grey5454,
+                                TextColor: value.currentIndex == 2 ? whiteFFFF : grey5454,
+                                IconImage: 'assets/icons/corporate.png',
+                                buttonName: "Corporate Customer",
+                                backgroundColor: value.currentIndex == 2 ? blue8ED0 : whiteFFFF,
+                              ),
+                            ),
+                          ),
+                          sizedBoxWT10,
+                          Flexible(
+                            flex: 2,
+                            child: GestureDetector(
+                              onTap: () {
+                                value.updateIndex(3);
+                                value.setSelectedCategory("Shop");
+                              },
+                              child: ButtonContainer(
+                                IconColor: value.currentIndex == 3 ? whiteFFFF : grey5454,
+                                TextColor: value.currentIndex == 3 ? whiteFFFF : grey5454,
+                                IconImage: 'assets/icons/shop.png',
+                                buttonName: "Shop",
+                                backgroundColor: value.currentIndex == 3 ? blue8ED0 : whiteFFFF,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                }),
+              ),
+              Consumer<MainProvider>(builder: (context, value, child) {
+                return value.currentIndex == 0
+                    ? EditEnquiryResidence_Screen()
+                    : value.currentIndex == 1
+                        ? EditEnquiryWatchman_Screen()
+                        : value.currentIndex == 2
+                            ? EditEnquiryCorporate_Screen()
+                            : EditEnquiryShop_Screen();
+              }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class ButtonContainer extends StatelessWidget {
+  const ButtonContainer({
+    super.key,
+    required this.IconImage,
+    required this.buttonName,
+    required this.backgroundColor,
+    required this.IconColor,
+    required this.TextColor,
+  });
+
+  final String IconImage;
+  final String buttonName;
+  final Color backgroundColor;
+  final Color IconColor;
+  final Color TextColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 34,
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Center(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              IconImage,
+              scale: 2,
+              color: IconColor,
+            ),
+            sizedBoxWT5,
+            Text_Widget(
+              color: TextColor,
+              text: buttonName,
+              fontSize: 12,
+              fontweight: FontWeight.w400,
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
