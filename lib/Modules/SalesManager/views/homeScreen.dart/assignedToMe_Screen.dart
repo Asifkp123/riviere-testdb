@@ -158,7 +158,7 @@ Widget pending(BuildContext context) {
                       ),
                     ),
                     SizedBox(
-                      height: 5,
+                      height: 15,
                     ),
 
                     ListView.separated(
@@ -469,7 +469,7 @@ Widget Assigned(BuildContext context) {
                       ),
                     ),
                     SizedBox(
-                      height: 5,
+                      height: 15,
                     ),
 
                     ListView.separated(

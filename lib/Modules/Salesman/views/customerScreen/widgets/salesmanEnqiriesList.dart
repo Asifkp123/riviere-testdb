@@ -110,7 +110,9 @@ class Salesmanenqirieslist extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                              CustomerDetailsScreenForSalesman(),
+                              CustomerDetailsScreenForSalesman(
+                            showEditButton: true,
+                          ),
                         ));
                   },
                   child: Salesmanorderscard(

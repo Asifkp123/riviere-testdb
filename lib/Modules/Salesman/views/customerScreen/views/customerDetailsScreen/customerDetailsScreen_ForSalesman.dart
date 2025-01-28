@@ -4,6 +4,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/EditCustomerProfileScreen/editCustomerDetails.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
@@ -27,8 +28,8 @@ import '../../../../../Sales Executive/sales_Screen.dart';
 import 'in_hand_product_for_salesman.dart';
 
 class CustomerDetailsScreenForSalesman extends StatelessWidget {
-  const CustomerDetailsScreenForSalesman({super.key});
-
+  CustomerDetailsScreenForSalesman({super.key, this.showEditButton = false});
+  final bool? showEditButton;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -102,7 +103,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     sizedBoxHT10,
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
-
                       children: [
                         Column(
                           children: [
@@ -154,23 +154,28 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ),
                           ],
                         ),
-                        // IconTextButton_Widget(
-                        //   image: 'assets/icons/edit_Icon.png',
-                        //   label: 'Edit',
-                        //   onPressed: () {},
-                        //   backgroundColor: blue8ED0,
-                        //   iconColor: whiteFFFF,
-                        //   width: 70,
-                        //   height: 30,
-                        //   borderRadius: 4,
-                        // ),
+                        Spacer(),
+                        showEditButton == true
+                            ? IconTextButton_Widget(
+                                image: 'assets/icons/edit_Icon.png',
+                                label: 'Edit',
+                                onPressed: () {
+                                  callNext(
+                                      EditCustomerProfileScreen(), context);
+                                },
+                                backgroundColor: blue8ED0,
+                                iconColor: whiteFFFF,
+                                width: 70,
+                                height: 30,
+                                borderRadius: 4,
+                              )
+                            : SizedBox(),
                       ],
                     ),
 
                     Row(
                       children: [
-                        Expanded(
-                          flex: 5,
+                        FittedBox(
                           child: Container(
                             margin: const EdgeInsets.only(top: 16),
                             padding: const EdgeInsets.symmetric(
@@ -196,7 +201,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         ),
                         sizedBoxWT5,
                         Expanded(
-                          flex: 6,
                           child: Container(
                             margin: const EdgeInsets.only(top: 16),
                             padding: const EdgeInsets.symmetric(
@@ -239,45 +243,44 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         ),
                         Expanded(
                           child: Consumer<DriverProvider>(
-                            builder: (context1,value1,child) {
-                              return Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                     value1.launchGoogleMaps();
-                                    },
-                                    child: Image.asset(
-                                      'assets/mapButton.png',
-                                      scale: 2.40,
-                                    ),
+                              builder: (context1, value1, child) {
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    value1.launchGoogleMaps();
+                                  },
+                                  child: Image.asset(
+                                    'assets/mapButton.png',
+                                    scale: 2.40,
                                   ),
-                                  sizedBoxWT20,
-                                  InkWell(
-                                    onTap: () {
-                                      print('whatapp Button clicked');
-                                      value1.launchWhatsApp();
-                                    },
-                                    child: Image.asset(
-                                      'assets/whatsAppButton.png',
-                                      scale: 2.5,
-                                    ),
+                                ),
+                                sizedBoxWT20,
+                                InkWell(
+                                  onTap: () {
+                                    print('whatapp Button clicked');
+                                    value1.launchWhatsApp();
+                                  },
+                                  child: Image.asset(
+                                    'assets/whatsAppButton.png',
+                                    scale: 2.5,
                                   ),
-                                  sizedBoxWT20,
-                                  InkWell(
-                                    onTap: () {
-                                      print('call Button clicked');
-                                      value1.launchPhoneDialer();
-                                    },
-                                    child: Image.asset(
-                                      'assets/callButton.png',
-                                      scale: 2.35,
-                                    ),
+                                ),
+                                sizedBoxWT20,
+                                InkWell(
+                                  onTap: () {
+                                    print('call Button clicked');
+                                    value1.launchPhoneDialer();
+                                  },
+                                  child: Image.asset(
+                                    'assets/callButton.png',
+                                    scale: 2.35,
                                   ),
-                                ],
-                              );
-                            }
-                          ),
+                                ),
+                              ],
+                            );
+                          }),
                         ),
                       ],
                     ),
@@ -378,7 +381,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              SizedBox(width: width/3.88,),
+                              SizedBox(
+                                width: width / 3.88,
+                              ),
                               SizedBox(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,7 +420,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              SizedBox(width: width/3.88,),
+                              SizedBox(
+                                width: width / 3.88,
+                              ),
                               SizedBox(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -682,8 +689,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                                 builder: (context) =>
-                                    ServiceAgreementsScreenDriver()
-                            ),
+                                    ServiceAgreementsScreenDriver()),
                           );
                         },
                         icon: Icon(
@@ -865,9 +871,11 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 child: Row(
                   children: [
                     const CircleAvatar(
-                      backgroundColor:violet00DA,
+                      backgroundColor: violet00DA,
                       child: ImageIcon(
-                          AssetImage('assets/icons/inHandIcon.png',),
+                          AssetImage(
+                            'assets/icons/inHandIcon.png',
+                          ),
                           color: violet100DA,
                           size: 20),
                     ),
@@ -905,7 +913,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     const CircleAvatar(
                       backgroundColor: Color.fromARGB(26, 227, 0, 0),
                       child: ImageIcon(
-                          AssetImage('assets/images/complaints.png',),
+                          AssetImage(
+                            'assets/images/complaints.png',
+                          ),
                           color: red30000,
                           size: 20),
                     ),
@@ -933,13 +943,12 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
       ),
     );
   }
+
   void showRegisterComplaintDialog(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-
     List<String> selectedComplaints = [];
-
 
     int bottleCount = 0;
 
@@ -956,13 +965,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
             builder: (context, setState) {
               return Container(
                 width: width,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       const Text(
                         'Register Complaint',
                         style: TextStyle(
@@ -971,37 +980,20 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 20),
-
-
                       Wrap(
                         spacing: 10,
                         runSpacing: 10,
                         children: [
                           _buildSelectableComplaintType(
-                              context,
-                              setState,
-                              selectedComplaints,
-                              'Quality'),
+                              context, setState, selectedComplaints, 'Quality'),
                           _buildSelectableComplaintType(
-                              context,
-                              setState,
-                              selectedComplaints,
-                              'Service'),
+                              context, setState, selectedComplaints, 'Service'),
                           _buildSelectableComplaintType(
-                              context,
-                              setState,
-                              selectedComplaints,
-                              'Leaking'),
+                              context, setState, selectedComplaints, 'Leaking'),
                           _buildSelectableComplaintType(
-                              context,
-                              setState,
-                              selectedComplaints,
-                              'Cooler'),
-                          _buildSelectableComplaintType(
-                              context,
-                              setState,
-                              selectedComplaints,
-                              'Replacement'),
+                              context, setState, selectedComplaints, 'Cooler'),
+                          _buildSelectableComplaintType(context, setState,
+                              selectedComplaints, 'Replacement'),
                         ],
                       ),
                       sizedBoxHT10,
@@ -1010,10 +1002,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         label: 'Five Gallon Bottle',
                       ),
                       sizedBoxHT10,
-
-
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(8),
@@ -1027,7 +1018,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               color: black1111,
                             ),
                             Spacer(),
-
                             GestureDetector(
                               onTap: () {
                                 setState(() {
@@ -1047,7 +1037,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               ),
                             ),
                             sizedBoxWT5,
-
                             Text_Widget(
                               text: '$bottleCount',
                               fontSize: 14,
@@ -1055,7 +1044,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               color: black1111,
                             ),
                             sizedBoxWT5,
-
                             GestureDetector(
                               onTap: () {
                                 setState(() {
@@ -1075,9 +1063,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           ],
                         ),
                       ),
-
                       const SizedBox(height: 20),
-
                       Container(
                         decoration: BoxDecoration(
                           color: whiteFFFF,
@@ -1088,7 +1074,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           decoration: InputDecoration(
                             hintText: "Brief the Complaint",
                             hintStyle: TextStyle(
-                                color: grey5454, fontWeight: wt400, fontSize: 14),
+                                color: grey5454,
+                                fontWeight: wt400,
+                                fontSize: 14),
                             border: OutlineInputBorder(
                               borderSide: BorderSide.none,
                               borderRadius: BorderRadius.circular(8.0),
@@ -1097,7 +1085,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         ),
                       ),
                       sizedBoxHT20,
-
                       Row(
                         children: [
                           Expanded(
@@ -1127,12 +1114,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
       },
     );
   }
-  Widget _buildSelectableComplaintType(
-      BuildContext context,
-      StateSetter setState,
-      List<String> selectedComplaints,
-      String complaint
-      ) {
+
+  Widget _buildSelectableComplaintType(BuildContext context,
+      StateSetter setState, List<String> selectedComplaints, String complaint) {
     bool isSelected = selectedComplaints.contains(complaint);
 
     return Container(
@@ -1148,7 +1132,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
             text: complaint,
             fontSize: 14,
             fontweight: wt400,
-            color:  black1111,
+            color: black1111,
           ),
           const SizedBox(width: 8),
           GestureDetector(
@@ -1178,9 +1162,4 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
       ),
     );
   }
-
-
-
-
-
 }

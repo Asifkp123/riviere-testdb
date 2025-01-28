@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/salesManager_Widget_Screen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/approvedFOCRequestsScreen.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -67,71 +68,7 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
                     label: 'Route 109',
                     textColor: black1111,
                   ),
-                  sizedBoxHT15,
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      InkWell(
-                        onTap: () => mainPro.selectFromDate(context),
-                        child: Container(
-                          width: width/2.25,
-                          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              mainPro.selectedFromDateSalesManager != null
-                                  ? Text(DateFormat('dd/MM/yyyy')
-                                  .format(mainPro.selectedFromDateSalesManager!))
-                                  :  Text("From Date",
-                                  style: GoogleFonts.poppins(
-                                    color: grey5454,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 14,
-                                  )),
-                              const Icon(
-                                Icons.calendar_month,
-                                color: grey5454,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        onTap: () => mainPro.selectToDate(context),
-                        child: Container(
-                          width: width/2.25,
-                          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              mainPro.selectedToDateSalesManager != null
-                                  ? Text(DateFormat('dd/MM/yyyy')
-                                  .format(mainPro.selectedToDateSalesManager!))
-                                  :  Text("To Date",
-                                  style: GoogleFonts.poppins(
-                                    color: grey5454,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 14,
-                                  )),
-                              const Icon(
-                                Icons.calendar_month,
-                                color: grey5454,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  SizedBox(height: 24,),
+                  SizedBox(height: 5,),
                   _getContentForSelectedCategoryForMissingOrExcess(value.selectedRouteCategoryForMissingOrExcessAdjust,context)
 
                 ],

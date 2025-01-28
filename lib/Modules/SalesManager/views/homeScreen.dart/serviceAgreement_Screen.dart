@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreements_TabBar_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -55,6 +56,7 @@ class ServiceAgreementScreen extends StatelessWidget {
               SalesManagerServiceAgreementScreenTabBar(
                 onCategorySelected: (category) {
                   categoryProvider.setSalesManagerCategory(category);
+                  homeProvider.clearDate();
                 },
                 ServiceNew: 1,
                 SerivceExtra: 6,
@@ -102,19 +104,20 @@ class ServiceAgreementScreen extends StatelessWidget {
                               color: grey5454,
                             ),
                             const SizedBox(width: 8),
-                            Text("Date",
-                                style: GoogleFonts.poppins(
-                                  color: grey5454,
-                                  fontWeight: FontWeight.w400,
-                                  fontSize: 14,
-                                ))
-                            // DateFormat('dd/MM/yyyy')
-                            // .format(homeProvider.selectedDate)),
+                            // Display the selected date here
+                            Text(
+                              DateFormat('dd/MM/yyyy').format(homeProvider.selectedDate),
+                              style: GoogleFonts.poppins(
+                                color: grey5454,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                     ),
-                  )
+                  ),
                 ],
               ),
               SizedBox(

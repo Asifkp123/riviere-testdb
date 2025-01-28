@@ -39,7 +39,9 @@ class ApprovedFocRequestsScreen extends StatelessWidget {
               'Rout 105',
               'Rout 106',
             ],
-            onSelected: (String selection) {},
+            onSelected: (String selection) {
+              FocusScope.of(context).unfocus();
+            },
             borderRadius: 14,
           ),
           DatePickerButtons(),

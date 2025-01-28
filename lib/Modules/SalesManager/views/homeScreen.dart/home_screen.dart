@@ -23,7 +23,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
     'Building',
     'Customers',
     'Bottles',
-    'Phone Orders',
+    'PhoneOrders',
     'PetBottles'
   ];
   @override
@@ -417,7 +417,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 ],
               ),
 
-              const SizedBox(
+               SizedBox(
                 height: 12,
               ),
 
@@ -477,17 +477,21 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                                             "assets/images/petBottle.png",
                                                             scale: 4,
                                                           ),
+                                        SizedBox(height: 3,),
                                         Text(productType[index],
                                             style: GoogleFonts.inter(
                                               color: grey5454,
                                               fontWeight: FontWeight.w500,
-                                              fontSize: 9.5,
-                                            ))
+                                              fontSize: 7.34,
+                                            ),
+                                          maxLines: 1,
+                                        ),
                                       ],
-                                    ),
+                                    )
+                                    ,
                                   ),
                                   const SizedBox(
-                                    width: 5,
+                                    width: 20,
                                   ),
                                   Expanded(
                                     flex: 78,
@@ -633,7 +637,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                                                     FontWeight
                                                                         .w600,
                                                                 fontSize: 14,
-                                                              )),
+                                                              ),
+                                                          ),
                                                         )
                                                       : const SizedBox(),
                                                 ),
@@ -699,7 +704,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               scale: 3.6,
                             ),
                             const SizedBox(
-                              width: 5,
+                              width: 7,
                             ),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -744,7 +749,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               scale: 3.6,
                             ),
                             const SizedBox(
-                              width: 5,
+                              width: 7,
                             ),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -798,7 +803,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               scale: 3.6,
                             ),
                             const SizedBox(
-                              width: 5,
+                              width: 7,
                             ),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -845,7 +850,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               scale: 3.6,
                             ),
                             const SizedBox(
-                              width: 5,
+                              width: 7,
                             ),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -897,7 +902,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               scale: 3.8,
                             ),
                             const SizedBox(
-                              width: 5,
+                              width: 7,
                             ),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -912,7 +917,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     style: GoogleFonts.inter(
                                       color: grey5454,
                                       fontWeight: FontWeight.w500,
-                                      fontSize: 9,
+                                      fontSize: width/45.66,
                                     )),
                               ],
                             ),
@@ -945,7 +950,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               color: blue3F9D,
                             ),
                             const SizedBox(
-                              width: 5,
+                              width: 7,
                             ),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -997,7 +1002,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               color: blue3F9D,
                             ),
                             const SizedBox(
-                              width: 5,
+                              width: 7,
                             ),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,

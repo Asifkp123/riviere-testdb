@@ -6,15 +6,15 @@ class BranchController extends ChangeNotifier {
 
   // increment and decre... function for Missing Adjustment page
   List<int> values = List.generate(
-      5, (index) => 0); // Initial values set to 0 for 5 items
+      5, (index) => 0);
 
-  // Increment function for a specific index
+
   void increment(int index) {
     values[index]++;
-    notifyListeners(); // Notify widgets to rebuild
+    notifyListeners();
   }
 
-  // Decrement function for a specific index
+
   void decrement(int index) {
     if (values[index] > 0) {
       values[index]--;
