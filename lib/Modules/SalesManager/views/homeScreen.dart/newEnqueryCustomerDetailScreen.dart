@@ -8,6 +8,8 @@ import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../controllers/Route_Controllers.dart';
+
 class NewEnqueryCustomerDetailScreen extends StatelessWidget {
   const NewEnqueryCustomerDetailScreen({
     super.key,
@@ -137,39 +139,46 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                             ],
                           ),
                           Expanded(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    print('map Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/mapButton.png',
-                                    scale: 2.5,
-                                  ),
-                                ),
-                                sizedBoxWT20,
-                                InkWell(
-                                  onTap: () {
-                                    print('whatapp Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 2.5,
-                                  ),
-                                ),
-                                sizedBoxWT20,
-                                InkWell(
-                                  onTap: () {
-                                    print('call Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 2.3,
-                                  ),
-                                ),
-                              ],
+                            child: Consumer<RouteProvider>(
+                              builder: (context1,value1,child) {
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        print('map Button clicked');
+                                        value1.launchGoogleMaps();
+                                      },
+                                      child: Image.asset(
+                                        'assets/mapButton.png',
+                                        scale: 2.5,
+                                      ),
+                                    ),
+                                    sizedBoxWT20,
+                                    InkWell(
+                                      onTap: () {
+                                        value1.launchWhatsApp();
+                                        print('whatapp Button clicked');
+                                      },
+                                      child: Image.asset(
+                                        'assets/whatsAppButton.png',
+                                        scale: 2.5,
+                                      ),
+                                    ),
+                                    sizedBoxWT20,
+                                    InkWell(
+                                      onTap: () {
+                                        value1.launchPhoneDialer();
+                                        print('call Button clicked');
+                                      },
+                                      child: Image.asset(
+                                        'assets/callButton.png',
+                                        scale: 2.3,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }
                             ),
                           ),
                         ],
@@ -251,38 +260,42 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Bottle Price",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: "6.5 AED", fontSize: font14),
-                                    ],
+                                Expanded(
+                                  child: SizedBox(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        sizedBoxHT10,
+                                        Text_Widget(
+                                            text: "Bottle Price",
+                                            color: grey9B9B,
+                                            fontSize: font12),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                            text: "6.5 AED", fontSize: font14),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                                SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Customer ID",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: "12313", fontSize: font14),
-                                    ],
+                                Expanded(
+                                  child: SizedBox(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        sizedBoxHT10,
+                                        Text_Widget(
+                                            text: "Customer ID",
+                                            color: grey9B9B,
+                                            fontSize: font12),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                            text: "12313", fontSize: font14),
+                                      ],
+                                    ),
                                   ),
                                 )
                               ],
@@ -290,36 +303,40 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Service Day",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: "Monday", fontSize: font14),
-                                    ],
+                                Expanded(
+                                  child: SizedBox(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        sizedBoxHT10,
+                                        Text_Widget(
+                                            text: "Service Day",
+                                            color: grey9B9B,
+                                            fontSize: font12),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                            text: "Monday", fontSize: font14),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                                SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Next Service Date",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: "12/12/2024", fontSize: font14),
-                                    ],
+                                Expanded(
+                                  child: SizedBox(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        sizedBoxHT10,
+                                        Text_Widget(
+                                            text: "Next Service Date",
+                                            color: grey9B9B,
+                                            fontSize: font12),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                            text: "12/12/2024", fontSize: font14),
+                                      ],
+                                    ),
                                   ),
                                 )
                               ],

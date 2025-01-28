@@ -266,7 +266,7 @@ class MyApp extends StatelessWidget {
         ),
 
         // home: BottomNavigationBarForSubscriberCustomer(),
-        home: SalesManagerNavBarScreen(),
+        home: NavBarScreen(),
       ),
     );
   }

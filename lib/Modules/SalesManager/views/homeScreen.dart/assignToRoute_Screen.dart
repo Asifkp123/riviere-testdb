@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/salesManager_Alert_Screen.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 
@@ -97,7 +98,9 @@ class AssignToRouteScreen extends StatelessWidget {
               Expanded(
                 child: SecondaryButton_Widget(
                   text: 'Cancel',
-                  onPressed: () {},
+                  onPressed: () {
+                    back(context);
+                  },
                 ),
               ),
               sizedBoxWT10,

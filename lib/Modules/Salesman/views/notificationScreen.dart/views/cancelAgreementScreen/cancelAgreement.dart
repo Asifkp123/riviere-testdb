@@ -4,6 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -329,22 +330,31 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                   ],
                 ),
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("Lost",
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
-                  IconButton(
-                    icon: Icon(
-                      _isExpanded
-                          ? Icons.arrow_drop_up
-                          : Icons.arrow_drop_down_circle_outlined,
+              sizedBoxHT10,
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14)
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text("Lost",
+                        style:
+                            TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+                    IconButton(
+                      icon: Icon(
+                        _isExpanded
+                            ? Icons.arrow_drop_up
+                            : Icons.arrow_drop_down_circle_outlined,
+                      ),
+                      onPressed: _toggleContainerVisibility,
                     ),
-                    onPressed: _toggleContainerVisibility,
-                  ),
-                ],
+                  ],
+                ),
               ),
+              sizedBoxHT10,
               if (_isExpanded)
                 Column(
                   children: [
@@ -639,7 +649,7 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                     ),
                   ],
                 ),
-              sizedBoxHT10,
+              sizedBoxHT5,
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -803,7 +813,9 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                     child: SecondaryButton_Widget(
                       text: 'Cancel',
                       fontSize: font14,
-                      onPressed: () {},
+                      onPressed: () {
+                        back(context);
+                      },
                     ),
                   ),
                   const SizedBox(width: 5),

@@ -4,6 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
@@ -343,25 +344,26 @@ class SalesExecutiveListForAssignCancelDSRScreen extends StatelessWidget {
                 text: 'Cancel',
                 onPressed: () {
                   // Action for Cancel button
+                  back(context);
                 },
               ),
             ),
             sizedBoxWT10,
             Expanded(
               child: PrimaryButton_Widget(
-                backgroundColor: provider.selectedExecutive == true
-                    ? blue3F9D
-                    : Color.fromRGBO(44, 63, 157, 0.5),
+                backgroundColor: blue3F9D,
                 text: 'Assign',
                 onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) => AlertBox_SuccessfullyAssigned(),
-                  );
-                  Future.delayed(const Duration(seconds: 3), () {
-                    Navigator.of(context).pop(); // Close the dialog
-                    Navigator.of(context).pop(); // Go to the previous page
-                  });
+                  if (provider.selectedExecutive == true) {
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertBox_SuccessfullyAssigned(),
+                    );
+                    Future.delayed(const Duration(seconds: 3), () {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pop(); 
+                    });
+                  }
                 },
               ),
             ),

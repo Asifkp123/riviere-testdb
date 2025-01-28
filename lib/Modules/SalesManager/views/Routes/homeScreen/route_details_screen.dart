@@ -15,7 +15,9 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../controllers/Route_Controllers.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../../navigationScreen/dwmoWidget.dart';
 import '../add_sales_executive.dart';
 import '../Addsalesman_FoRoute.dart';
 import '../BuildingSettings.dart';
@@ -331,7 +333,7 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildContainersCard(BuildContext context, {
+  Widget _buildContainersCard(BuildContext context,{
         required List<String> routeNumbers,
         required String personImage,
         required String personName,
@@ -454,24 +456,43 @@ class RouteDetailsScreen extends StatelessWidget {
                         ),
                         sizedBoxHT20,
                         Expanded(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              Image.asset(
-                                'assets/mapButton.png',
-                                scale: 2.8,
-                              ),
-                              sizedBoxWT5,
-                              Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 2.8,
-                              ),
-                              sizedBoxWT5,
-                              Image.asset(
-                                'assets/callButton.png',
-                                scale: 2.8,
-                              ),
-                            ],
+                          child: Consumer<RouteProvider>(
+                            builder: (context1,value1,child) {
+                              return Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchGoogleMaps();
+                                    },
+                                    child: Image.asset(
+                                      'assets/mapButton.png',
+                                      scale: 2.8,
+                                    ),
+                                  ),
+                                  sizedBoxWT5,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.8,
+                                    ),
+                                  ),
+                                  sizedBoxWT5,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.66,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
                           ),
                         ),
                       ],
@@ -814,7 +835,7 @@ class RouteDetailsScreen extends StatelessWidget {
           width: width / 1.5,
           height: 22,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(23),
             color: Colors.grey[300],
           ),
         ),
@@ -931,5 +952,180 @@ class RouteDetailsScreen extends StatelessWidget {
       ],
     );
   }
+}
 
+Widget _buildContainersCard(BuildContext context, {
+  required List<String> routeNumbers,
+  required String personImage,
+  required String personName,
+  required String empId,
+  required String phoneNumber,
+  required String eidNumber,
+}) {
+  final width = MediaQuery.of(context).size.width;
+
+  return Container(
+    padding: const EdgeInsets.all(8),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              height: 70,
+              width: width / 4.9,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(17),
+                image: DecorationImage(
+                  image: AssetImage(personImage),
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            const SizedBox(width: 5),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    personName,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.black,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "EMP ID ",
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.grey[700],
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        TextSpan(
+                          text: empId,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.blue[800],
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    phoneNumber,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    eidNumber,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.grey[700],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Image.asset(
+                    'assets/mapButton.png',
+                    scale: 2.8,
+                  ),
+                  Image.asset(
+                    'assets/whatsAppButton.png',
+                    scale: 2.8,
+                  ),
+                  Image.asset(
+                    'assets/callButton.png',
+                    scale: 2.8,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.only(
+                  topRight: Radius.circular(26),
+                  bottomRight: Radius.circular(26),
+                ),
+                color: Colors.blue[200],
+              ),
+              child: Row(
+                children: [
+                  const Text(
+                    "In charge Route",
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.blueAccent,
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: routeNumbers.map((route) {
+                        return Padding(
+                          padding: const EdgeInsets.only(left: 5),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: Center(
+                              child: Text(
+                                route,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }

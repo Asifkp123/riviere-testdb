@@ -68,14 +68,14 @@ class CustomToggleSwitchForRoute extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
                     color: isSelected
-                        ? const Color(0xFFDBF3FF) // #DBF3FF for selected category
-                        : const Color(0xFFE6E6E6), // Grey for non-selected category
+                        ? const Color(0x2C3F9D).withOpacity(1)
+                        : const Color(0xFFE6E6E6),
                   ),
                   child: Center(
                     child: Text(
                       category,
                       style: TextStyle(
-                        color: isSelected ? Colors.black : grey5454,
+                        color: isSelected ? Colors.white : grey5454,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
