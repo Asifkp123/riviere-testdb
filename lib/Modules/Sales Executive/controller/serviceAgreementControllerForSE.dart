@@ -57,7 +57,6 @@ class ServiceAgreementControllerForSE with ChangeNotifier {
     notifyListeners();
   }
 
-
 // cancel
   DateTime _selectedDateCancel = DateTime.now();
 
@@ -70,13 +69,11 @@ class ServiceAgreementControllerForSE with ChangeNotifier {
     notifyListeners();
   }
 
-
-
   bool isExtraExpanded(int index) => _isExpandedList[index];
   bool isCancelExpanded(int index) => _isExpandedList[index];
   bool isLostExpanded(int index) => _isExpandedList[index];
   bool isReturnExpanded(int index) => _isExpandedList[index];
-   List<bool> _isExpandedList = List.filled(5, false); // Assuming 5 items
+  List<bool> _isExpandedList = List.filled(5, false); // Assuming 5 items
 
   bool isExpanded(int index) => _isExpandedList[index];
   void toggle(int index) {
@@ -239,10 +236,29 @@ class ServiceAgreementControllerForSE with ChangeNotifier {
 
   // Toggle visibility state for the cancelation container
   bool _isExpanded = false;
-  bool get isExpandedd=> _isExpanded;
+  bool get isExpandedd => _isExpanded;
 
   void toggleCancelContainerVisibility() {
     _isExpanded = !_isExpanded;
+    notifyListeners();
+  }
+
+  int _selectedIndex = 0; // Initialize with -1 to indicate no selection
+
+  int get selectedIndex => _selectedIndex;
+
+  void updateIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+
+  int _selectedIndexforinvoice =
+      0; // Initialize with -1 to indicate no selection
+
+  int get selectedIndexforinvoice => _selectedIndexforinvoice;
+
+  void updateIndexforinvoice(int index) {
+    _selectedIndexforinvoice = index;
     notifyListeners();
   }
 }
