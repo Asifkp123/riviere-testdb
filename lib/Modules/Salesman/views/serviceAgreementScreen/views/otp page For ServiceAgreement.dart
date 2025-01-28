@@ -105,7 +105,9 @@ class OtpPageServiceAgreement extends StatelessWidget {
               ),
               const SizedBox(height: 25),
               TextButton(
-                onPressed: () {},
+                onPressed: () {
+
+                },
                 child: Text(
                   'Resend OTP',
                   style: GoogleFonts.poppins(
