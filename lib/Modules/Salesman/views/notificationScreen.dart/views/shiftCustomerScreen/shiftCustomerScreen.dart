@@ -300,19 +300,19 @@ class ShiftCustomerScreen extends StatelessWidget {
                               ),
                               Row(
                                 children: [
-                                  // Container(
-                                  //   padding: const EdgeInsets.symmetric(
-                                  //       horizontal: 10, vertical: 6),
-                                  //   decoration: BoxDecoration(
-                                  //     color: greyF4F5,
-                                  //     borderRadius: BorderRadius.circular(16),
-                                  //   ),
-                                  //   child: Text_Widget(
-                                  //     text: 'Deposit 3',
-                                  //     fontSize: font12,
-                                  //     color: Colors.black,
-                                  //   ),
-                                  // ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: greyF4F5,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Text_Widget(
+                                      text: 'Sale 0',
+                                      fontSize: font12,
+                                      color: Colors.black,
+                                    ),
+                                  ),
                                   sizedBoxWT8,
                                   Container(
                                     padding: const EdgeInsets.symmetric(

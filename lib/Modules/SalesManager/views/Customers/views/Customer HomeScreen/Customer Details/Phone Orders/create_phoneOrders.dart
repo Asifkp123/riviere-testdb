@@ -227,7 +227,7 @@ class CreatePhoneOrders extends StatelessWidget {
 
                                         ],
                                       ),
-                                      Icon(Icons.arrow_forward_ios_sharp,color: blue3F9D,size: 20,)
+
                                     ],
                                   )
                                 ],
@@ -374,11 +374,13 @@ class CreatePhoneOrders extends StatelessWidget {
             ),
             child: Row(
               children: [
-                SecondaryButton_Widget(text: 'Cancel', onPressed: (){}),
+                Expanded(child: SecondaryButton_Widget(text: 'Cancel', onPressed: (){})),
                 sizedBoxWT10,
-                PrimaryButton_Widget(text: 'Create Order', onPressed: () {
-                  showConfirmationDialog(context);
-                },)
+                Expanded(
+                  child: PrimaryButton_Widget(text: 'Create Order', onPressed: () {
+                    showConfirmationDialog(context);
+                  },),
+                )
               ],
             ),
           )

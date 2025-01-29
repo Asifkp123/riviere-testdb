@@ -972,11 +972,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Register Complaint',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                      Center(
+                        child: const Text(
+                          'Register Complaint',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -1036,14 +1038,14 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                 child: Icon(Icons.remove, size: 20),
                               ),
                             ),
-                            sizedBoxWT5,
+                            SizedBox(width: 8,),
                             Text_Widget(
                               text: '$bottleCount',
-                              fontSize: 14,
+                              fontSize: 17,
                               fontweight: wt400,
                               color: black1111,
                             ),
-                            sizedBoxWT5,
+                            SizedBox(width: 8,),
                             GestureDetector(
                               onTap: () {
                                 setState(() {
@@ -1119,46 +1121,57 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
       StateSetter setState, List<String> selectedComplaints, String complaint) {
     bool isSelected = selectedComplaints.contains(complaint);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        color: whiteFFFF,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text_Widget(
-            text: complaint,
-            fontSize: 14,
-            fontweight: wt400,
-            color: black1111,
-          ),
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                if (isSelected) {
-                  selectedComplaints.remove(complaint);
-                } else {
-                  selectedComplaints.add(complaint);
-                }
-              });
-            },
-            child: Container(
-              width: 16,
-              height: 16,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: blue3F9D,
-                  width: 1,
-                ),
-                shape: BoxShape.circle,
-                color: isSelected ? blue3F9D : Colors.transparent,
-              ),
+    return InkWell(
+      onTap: () {
+        setState(() {
+          if (isSelected) {
+            selectedComplaints.remove(complaint);
+          } else {
+            selectedComplaints.add(complaint);
+          }
+        });
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: whiteFFFF,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text_Widget(
+              text: complaint,
+              fontSize: 14,
+              fontweight: wt400,
+              color: black1111,
             ),
-          )
-        ],
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  if (isSelected) {
+                    selectedComplaints.remove(complaint);
+                  } else {
+                    selectedComplaints.add(complaint);
+                  }
+                });
+              },
+              child: Container(
+                width: 16,
+                height: 16,
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: blue3F9D,
+                    width: 1,
+                  ),
+                  shape: BoxShape.circle,
+                  color: isSelected ? blue3F9D : Colors.transparent,
+                ),
+              ),
+            )
+          ],
+        ),
       ),
     );
   }

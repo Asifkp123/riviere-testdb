@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SalesmanController_SalesManager with ChangeNotifier {
   //salesmen homescreen
@@ -379,6 +380,81 @@ class SalesmanController_SalesManager with ChangeNotifier {
     notifyListeners();
   }
 
+  ///for route
+  final Set<int> _openDropdownIndices = {};
+
+  Set<int> get openDropdownIndices => _openDropdownIndices;
+
+  void toggleDropdown(int index) {
+    if (_openDropdownIndices.contains(index)) {
+      _openDropdownIndices.remove(index);
+    } else {
+      _openDropdownIndices.add(index);
+    }
+    notifyListeners();
+  }
+  bool isDropdownOpen(int index) {
+    return _openDropdownIndices.contains(index);
+  }
+  ///for main
+  int? expandedCardIndex;
+
+  void toggleExpandedCard(int index) {
+    if (expandedCardIndex == index) {
+      expandedCardIndex = null; // Close the expanded card
+    } else {
+      expandedCardIndex = index; // Expand the selected card
+    }
+    notifyListeners();
+  }
+
+  bool isCardExpanded(int index) {
+    return expandedCardIndex == index;
+  }
+  /// whatsApp Navigation Function
+
+  Future<void> launchWhatsApp() async {
+    try {
+      final Uri whatsappUri = Uri.parse("whatsapp://send?phone=917034756547");
+
+      if (!await launchUrl(whatsappUri,
+          mode: LaunchMode.externalNonBrowserApplication)) {
+        // If WhatsApp app fails, try web version
+        final Uri webWhatsappUri = Uri.parse('https://wa.me/917034756547');
+        if (!await launchUrl(webWhatsappUri,
+            mode: LaunchMode.externalApplication)) {
+          throw 'Erorr';
+        }
+      }
+    } catch (e) {
+      print('Error: $e');
+    }
+  }
+
+  /// phone Navigation
+
+  Future<void> launchPhoneDialer() async {
+    try {
+      final Uri phoneUri = Uri.parse("tel:+917994152461");
+      if (!await launchUrl(phoneUri, mode: LaunchMode.externalApplication)) {
+        throw 'Error launching phone dialer';
+      }
+    } catch (e) {
+      print('Error:$e');
+    }
+  }
+
+  /// Method to launch Google
+
+  Future<void> launchGoogleMaps() async {
+    const String googleMapsUrl = "https://www.google.com/maps";
+
+    if (await canLaunch(googleMapsUrl)) {
+      await launch(googleMapsUrl);
+    } else {
+      throw "Could not open the map.";
+    }
+  }
 
 }
 
@@ -395,4 +471,7 @@ class ProgressBarItem {
     required this.percentage2,
     required this.percentage3,
   });
+
+
+
 }

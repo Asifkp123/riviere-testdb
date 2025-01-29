@@ -40,12 +40,20 @@ class SalesScreen extends StatelessWidget {
     }
   }
   final List<String> bottleImage=[
-    "assets/dispenser_Img.png",
+    "assets/hot_and_cool_dispenser.png",
+    "assets/bottleRak.png",
+    "assets/miniwaterdispenser.png",
+    "assets/RiviereTissue.png",
+    "assets/manual pump.png",
     "assets/Bottle.png",
-    "assets/Bottle.png",
-    "assets/Bottle.png",
-    "assets/Bottle.png",
-    "assets/Bottle.png",
+  ];
+  final List<String> bottleName=[
+    "1 Hot & Cool Dispenser",
+    "2 Bottle Rak",
+    "10 Mini Water Dispenser",
+    "5 Tissue 1x5 150 double ply",
+    "3 Manual Pump",
+    "6 Five Gallon Bottle"
   ];
   @override
   Widget build(BuildContext context) {
@@ -177,7 +185,7 @@ class SalesScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: '12 Five Gallon Bottle',
+                                text: bottleName[index],
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),

@@ -29,7 +29,8 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
                 borderRadius: BorderRadius.circular(24),
                 image: DecorationImage(
                     image: AssetImage('assets/images/coupenRedeemed_Img.png'),
-                    fit: BoxFit.fill)),
+                    fit: BoxFit.fill),
+            ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,

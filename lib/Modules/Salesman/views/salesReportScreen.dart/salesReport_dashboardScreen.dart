@@ -325,7 +325,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
           color: blueF3FF,
           margin: const EdgeInsets.all(17),
           child: Center(
-            child: Text_Widget(text: 'Total Cash Payable 1.360 AED ',
+            child: Text_Widget(text: 'Total Cash Payable 1,360 AED ',
               fontSize:font14,
               fontweight: wt700,
               color: blue3F9D,

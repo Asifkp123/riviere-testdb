@@ -32,6 +32,38 @@ class ProductWiseSaleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final List<String> iconImage = [
+      'assets/petBottles/b330ml.png',
+      'assets/petBottles/b330ml.png',
+      'assets/petBottles/b500ml.png',
+      'assets/petBottles/b1.5l.png',
+    ];
+    final List<String> iconNames = [
+      '220 ml x 1 Carton',
+      '330 ml x 24 Pcs',
+      '500 ml x 24 Pcs',
+      '1.5 Ltr x 12 Pcs',
+    ];
+    final List<int> counts = [0, 0, 0, 0];
+    final List<String>
+    productImages = [
+      'assets/hot&Cool Dispenser.png',
+      'assets/images/bottle rak.png',
+      'assets/miniwaterdispenser.png',
+      'assets/manual pump.png',
+      'assets/Tissue.png',
+    ];
+
+    final List<String> productNames = [
+      'Hot & Cool Dispenser',
+      'Bottle Rak',
+      'Mini Water Dispenser',
+      'Manual Pump',
+      'Tissue 1x5 150 Doubly ply',
+    ];
+
+    final List<int> productCounts = [0, 0, 0, 0, 0];
+
     final homeProvider = Provider.of<SalesmenHomescreenController>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -87,56 +119,42 @@ class ProductWiseSaleScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 10.0),
                   child: Text("Pet Bottles",style: TextStyle(fontWeight: wt600,fontSize: font13,color: black1111),),
                 ),
-                sizedBoxHT10,
-                OrderStatusCard1(
-                    text: "220 ml x 1 Carton",
-                    iconName: 'assets/petBottles/b330ml.png',
-                    count: 0),
-                sizedBoxHT10,
-                OrderStatusCard1(
-                    text: "330 ml x 24 Pcs",
-                    iconName: 'assets/petBottles/b330ml.png',
-                    count: 0),
-                sizedBoxHT10,
-                OrderStatusCard1(
-                    text: "500 ml x 24 Pcs",
-                    iconName: 'assets/petBottles/b500ml.png',
-                    count: 0),
-                SizedBox(height: 10),
-                OrderStatusCard1(
-                    text: "1.5 Ltr x 12 Pcs",
-                    iconName: 'assets/petBottles/b1.5l.png',
-                    count: 0),
+                sizedBoxHT5,
+                ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: iconNames.length,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemBuilder: (context, index) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                      child: OrderStatusCard1(
+                          text: iconNames[index],
+                          iconName: iconImage[index],
+                          count: counts[index]),
+                    );
+                  },
+                ),
                 SizedBox(height: 10),
                 Padding(
                   padding: const EdgeInsets.only(left: 10.0),
                   child: Text("Accessories",style: TextStyle(fontWeight: wt600,fontSize: font13,color: black1111),),
                 ),
-                SizedBox(height: 10),
-                OrderStatusCard1(
-                    text: "Hot & Cool Dispenser",
-                    iconName: 'assets/hot&Cool Dispenser.png',
-                    count: 0),
-                SizedBox(height: 10),
-                OrderStatusCard1(
-                    text: "Bottle Rak",
-                    iconName: "assets/images/bottle rak.png",
-                    count: 0),
-                SizedBox(height: 10),
-                OrderStatusCard1(
-                    text: "Mini Water Dispenser",
-                    iconName: "assets/miniwaterdispenser.png",
-                    count: 0),
-                SizedBox(height: 10),
-                OrderStatusCard1(
-                    text: "Manual Pump",
-                    iconName: "assets/manual pump.png",
-                    count: 0),
-                sizedBoxHT10,
-                OrderStatusCard1(
-                    text: "Tissue 1x5 150 Doubly ply",
-                    iconName: "assets/Tissue.png",
-                    count: 0),
+                SizedBox(height: 5),
+                ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: productImages.length,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemBuilder: (context, index) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                      child: OrderStatusCard1(
+                          text: productNames [index],
+                          iconName: productImages[index],
+                          count: productCounts[index]),
+                    );
+                  },
+                ),
+
               ],
             ),
           ),

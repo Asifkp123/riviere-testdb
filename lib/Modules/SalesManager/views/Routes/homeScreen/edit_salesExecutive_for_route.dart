@@ -70,6 +70,7 @@ class EditSalesExecutiveForRoute extends StatelessWidget {
                         fontSize: font12,
                         color: grey5454,
                         fontweight: FontWeight.w400,
+
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -79,6 +80,7 @@ class EditSalesExecutiveForRoute extends StatelessWidget {
                         color: whiteFFFF,
                       ),
                       child: const DropDownButton_Widget(
+                        borderColor: grey9B9B,
                         items: ["1030", "1031", "1032", "1033"],
                       ),
                     ),

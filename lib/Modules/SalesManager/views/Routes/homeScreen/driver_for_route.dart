@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -16,7 +18,9 @@ import 'edit_driver_for_route.dart';
 
 
 class DriverForRoute extends StatelessWidget {
-  DriverForRoute({super.key});
+  String personName;
+  List<String> routeNumber;
+  DriverForRoute({super.key,required this.personName,required this.routeNumber});
 
   final List<String> petbottlesName = [
     '220 ml x 1 Carton',
@@ -39,7 +43,7 @@ class DriverForRoute extends StatelessWidget {
   ];
   final List<String> accessoriesImg = [
     'assets/hot&Cool Dispenser.png',
-    'assets/dispenser_Img.png',
+    'assets/miniwaterdispenser.png',
     'assets/manual pump.png',
     'assets/Tissue.png',
     'assets/bottleRak.png',
@@ -140,8 +144,8 @@ class DriverForRoute extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Text_Widget(
-                text: "Ahsan Abdullah",
+               Text_Widget(
+                text: personName,
                 fontSize: 14,
                 fontweight: FontWeight.w500,
                 color: black1111,
@@ -153,7 +157,7 @@ class DriverForRoute extends StatelessWidget {
                 },
                 child: Image.asset(
                   "assets/images/edits.png",
-                  scale: 4,
+                  scale: 3.5,
                 ),
               ),
             ],
@@ -222,48 +226,66 @@ class DriverForRoute extends StatelessWidget {
                 color: blue2C3F,
               ),
               sizedBoxWT5,
-                Padding(
-                  padding: const EdgeInsets.only(left: 5),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
+              ...routeNumber.map((route) {
+                return  Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
                       color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: const Center(
-                      child: Text_Widget(
-                        text: '109',
-                        fontSize: 12,
-                        fontweight: FontWeight.w400,
-                        color: Colors.black,
-                      ),
+                      borderRadius:
+                      BorderRadius.circular(18)),
+                  child:  Center(
+                    child: Text_Widget(
+                      text: route,
+                      fontSize: 12,
+                      fontweight: FontWeight.w400,
+                      color: Colors.black,
                     ),
                   ),
-                )
+                );
+              },).toList(),
             ],
           ),
         ),
         sizedBoxWT5,
         Expanded(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Image.asset(
-                'assets/mapButton.png',
-                scale: 2.8,
-              ),
-              sizedBoxWT5,
-              Image.asset(
-                'assets/whatsAppButton.png',
-                scale: 2.8,
-              ),
-              sizedBoxWT5,
-              Image.asset(
-                'assets/callButton.png',
-                scale: 2.8,
-              ),
-            ],
+          child: Consumer<DriverProviderForSalesManager>(
+            builder: (context,lValue,child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  InkWell(
+                    onTap: () {
+                      lValue.launchGoogleMaps();
+                    },
+                    child: Image.asset(
+                      'assets/mapButton.png',
+                      scale: 4,
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  InkWell(
+                    onTap: () {
+                      lValue.launchWhatsApp();
+                    },
+                    child: Image.asset(
+                      'assets/whatsAppButton.png',
+                      scale: 4,
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  InkWell(
+                    onTap: () {
+                      lValue.launchPhoneDialer();
+                    },
+                    child: Image.asset(
+                      'assets/callButton.png',
+                      scale: 4,
+                    ),
+                  ),
+                ],
+              );
+            }
           ),
         ),
       ],

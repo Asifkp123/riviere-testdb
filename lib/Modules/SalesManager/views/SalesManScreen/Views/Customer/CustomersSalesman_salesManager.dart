@@ -27,16 +27,19 @@ class CustomersSalesman_salesManager extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
         child: Column(
           children: [
+            ///searchbar
             SearchBar_Widget(
               label: "Search",
               textColor: grey9B9B,
             ),
             sizedBoxHT10,
+            ///calender
             Container(
               color: whiteFFFF,
               child: HorizontalCalendar(),
             ),
             sizedBoxHT10,
+            ///totalcustomers
             Container(
               height: height / 35,
               decoration: BoxDecoration(
@@ -60,6 +63,7 @@ class CustomersSalesman_salesManager extends StatelessWidget {
               ),
             ),
             sizedBoxHT10,
+            ///customers
             Expanded(
               child: ListView.builder(
                   shrinkWrap: true,
