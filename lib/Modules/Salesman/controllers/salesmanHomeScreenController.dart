@@ -1274,4 +1274,118 @@ class SalesmenHomescreenController with ChangeNotifier {
     isDropdownPH = !isDropdownPH;
     notifyListeners();
   }
+
+
+  // increment and decreement for shiftCustomer
+  int saleCountt = 1;
+  int depositQuantityy = 2;
+  int facilityQuantityy = 0;
+
+  void incrementDeposit() {
+    depositQuantityy++;
+    notifyListeners();
+  }
+
+  void decrementDeposit() {
+    if (depositQuantityy > 2) {
+      depositQuantityy--;
+      notifyListeners();
+    }
+  }
+
+  void incrementFacility() {
+    facilityQuantityy++;
+    notifyListeners();
+  }
+
+  void decrementFacility() {
+    if (facilityQuantityy > 0) {
+      facilityQuantityy--;
+      notifyListeners();
+    }
+  }
+
+  void incrementSalee() {
+    saleCountt++;
+    notifyListeners();
+  }
+
+  void decrementSalee() {
+    if (saleCountt > 1) {
+      saleCountt--;
+      notifyListeners();
+    }
+  }
+// increment and decreement for cancel
+  bool _isExpanded = false;
+  int _saleCountCancel = 1;
+
+  bool get isExpanded => _isExpanded;
+  int get saleCountCancel => _saleCountCancel;
+
+  void toggleContainerVisibility() {
+    _isExpanded = !_isExpanded;
+    notifyListeners();
+  }
+
+  void incrementSaleCancel() {
+    _saleCountCancel++;
+    notifyListeners();
+  }
+
+  void decrementSaleCancel() {
+    if (_saleCountCancel > 1) {
+      _saleCountCancel--;
+      notifyListeners();
+    }
+  }
+
+  // incre decre cancel agreement
+
+  int depositQuantityCancelAgre = 4;
+
+
+  void incrementDepositCancelAgre() {
+    depositQuantityCancelAgre++;
+    notifyListeners();
+  }
+
+  void decrementDepositCancelAgre() {
+    if (depositQuantityCancelAgre > 4) {
+      depositQuantityCancelAgre--;
+      notifyListeners();
+    }
+  }
+
+  // lost Agreement
+  int countLostAgreement = 1;
+
+
+  void incrementLostAgreement () {
+    countLostAgreement++;
+    notifyListeners();
+  }
+
+  void decrementLostAgreement () {
+    if (countLostAgreement > 1) {
+      countLostAgreement--;
+      notifyListeners();
+    }
+  }
+
+  // HOt nd cool
+  int countHotCool = 1;
+
+
+  void incrementHot () {
+    countHotCool++;
+    notifyListeners();
+  }
+
+  void decrementHot() {
+    if (countHotCool > 1) {
+      countHotCool--;
+      notifyListeners();
+    }
+  }
 }

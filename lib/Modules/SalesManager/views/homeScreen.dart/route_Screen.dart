@@ -240,7 +240,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                                           fontSize: 12,
                                         )),
                                     SizedBox(
-                                      width: 5,
+                                      width: 9,
                                     ),
                                     Expanded(
                                       child: Stack(

@@ -20,6 +20,11 @@ class ServiceAgreementController with ChangeNotifier {
     _selectedDate = date;
     notifyListeners();
   }
+  void clearDate() {
+    _selectedDate = DateTime.now();
+    notifyListeners();
+  }
+
 
 // extra
   DateTime _selectDateExtra = DateTime.now(); // Default to current date
@@ -243,6 +248,23 @@ class ServiceAgreementController with ChangeNotifier {
 
   void toggleCancelContainerVisibility() {
     _isExpanded = !_isExpanded;
+    notifyListeners();
+  }
+
+  bool _isChecked = false;
+
+  bool get isChecked => _isChecked;
+
+  void toggleCheckbox() {
+    _isChecked = !_isChecked;
+    notifyListeners();
+  }
+  int _selectedIndex = 0; // Initialize with -1 to indicate no selection
+
+  int get selectedIndex => _selectedIndex;
+
+  void updateIndex(int index) {
+    _selectedIndex = index;
     notifyListeners();
   }
 }

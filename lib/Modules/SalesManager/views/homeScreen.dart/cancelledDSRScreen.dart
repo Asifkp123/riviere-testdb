@@ -66,30 +66,31 @@ class Cancelleddsrscreen extends StatelessWidget {
           }),
         ),
       ),
-      bottomNavigationBar: Consumer<SalesExecutiveScreenController>(
-        builder: (context, value, child) {
-          return value.selectedPhoneOrderCategory == "Pending"
-              ? Padding(
-                  padding:
-                      const EdgeInsets.only(right: 15.0, left: 15, bottom: 15),
+      bottomNavigationBar: Consumer<RouteProvider>(
+          builder: (context1,value1,child) {
+            return Consumer<SalesExecutiveScreenController>(
+              builder: (context, value, child) {
+                bool anyCustomerSelected = value1.isSelected.contains(true);
+
+                return value.selectedPhoneOrderCategory == "Pending"
+                    ? Padding(
+                  padding: const EdgeInsets.only(right: 15.0, left: 15, bottom: 15),
                   child: InkWell(
                     onTap: () {
-                      value.selectedPhoneOrderCategory == "Pending" &&
-                              provider.selectedCustomer == true
-                          ? callNext(
-                              SalesExecutiveListForAssignCancelDSRScreen(),
-                              context)
-                          : null;
+                      if (value.selectedPhoneOrderCategory == "Pending" &&
+                          anyCustomerSelected) {
+                        callNext(
+                            SalesExecutiveListForAssignCancelDSRScreen(),
+                            context);
+                      }
                     },
                     child: Container(
                       decoration: BoxDecoration(
-                        color: value.selectedPhoneOrderCategory == "Pending" &&
-                                provider.selectedCustomer == true
-                            ? blue3F9D
-                            : Color.fromRGBO(44, 63, 157, 0.5),
+                        // Remove the condition and always use blue3F9D
+                        color: blue3F9D,
                         borderRadius: BorderRadius.circular(30),
                       ),
-                      height: 41,
+                      height: 50,
                       width: double.infinity,
                       child: Center(
                         child: Text_Widget(
@@ -102,9 +103,10 @@ class Cancelleddsrscreen extends StatelessWidget {
                     ),
                   ),
                 )
-              : SizedBox.shrink();
-          // Empty widget if not "Pending"
-        },
+                    : SizedBox.shrink();
+              },
+            );
+          }
       ),
     );
   }
@@ -149,7 +151,7 @@ Widget pendingCancelledDSR(BuildContext context) {
                 builder: (context, provider, child) {
                   return GestureDetector(
                     onTap: () {
-                      provider.setSelectedCustomerIndex(index);
+                      provider.toggleSelectedCustomerIndexx(index);
                     },
                     child: Container(
                       padding:
@@ -193,18 +195,17 @@ Widget pendingCancelledDSR(BuildContext context) {
                                 height: 24,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: provider.selectedCustomerIndex == index
+                                  color: provider.isSelected[index]
                                       ? greenC346
                                       : Colors.transparent,
                                   border: Border.all(
-                                    color:
-                                        provider.selectedCustomerIndex == index
+                                    color: provider.isSelected[index]
                                             ? greenC346
                                             : Colors.grey,
                                     width: 2,
                                   ),
                                 ),
-                                child: provider.selectedCustomerIndex == index
+                                child: provider.isSelected[index]
                                     ? Icon(Icons.check,
                                         color: whiteFFFF, size: 18)
                                     : null, // Show green check when selected

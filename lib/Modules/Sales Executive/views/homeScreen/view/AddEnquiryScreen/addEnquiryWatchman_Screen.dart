@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -551,7 +552,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: 'Continue',
                 onPressed: () {
-                  callNext(salesDetailsScreen(), context);
+                  callNext(SalesDetailsScreen_AddEnquirySE(), context);
                 },
               ),
             ),

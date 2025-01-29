@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
 
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/dashboardTabScreen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/views/companyAdjustmentDetailScreen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/views/corporateCustomerDetailScreen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/views/couponBookDetailScreen.dart';
@@ -81,6 +81,8 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/routescreenvi
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/routestore_gen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/storeOperatorScreen_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storecurrentstatus_gen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/addBuildingScreen/addBuildingScreen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/addRoutesScreen/addRoutesScreen.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/myColors.dart';
@@ -116,18 +118,10 @@ class DashboardScreenForGM extends StatelessWidget {
     const RoutestoreGen(),
     InventoryReportTabGen(),
     StoreOperatorScreenGM(),
-    Center(
-      child: Text('Add Routes'),
-    ),
-    Center(
-      child: Text('Add Region'),
-    ),
-    Center(
-      child: Text('Add Building'),
-    ),
-    Center(
-      child: Text('Add Customer Type'),
-    ),
+
+    AddBuildingScreen(),
+    AddRoutesScreen(),
+    AddRegionScreen(),
   ];
 
   @override

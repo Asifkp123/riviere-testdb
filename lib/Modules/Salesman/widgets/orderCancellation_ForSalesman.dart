@@ -81,7 +81,7 @@ class _orderCancellation_ForSalesmanState extends State<orderCancellation_ForSal
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 45,left: 10),
+        padding: const EdgeInsets.only(bottom: 22,left: 10),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [

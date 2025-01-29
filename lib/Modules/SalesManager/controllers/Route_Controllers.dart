@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class RouteProvider with ChangeNotifier {
   //Add Salesmen
@@ -21,6 +22,20 @@ class RouteProvider with ChangeNotifier {
     selectedCustomer = true;
     notifyListeners();
   }
+
+
+  List<int> _selectedCustomerIndexes = [];
+  List<int> get selectedCustomerIndexes => _selectedCustomerIndexes;
+
+  void toggleSelectedCustomerIndex(int index) {
+    if (_selectedCustomerIndexes.contains(index)) {
+      _selectedCustomerIndexes.remove(index);
+    } else {
+      _selectedCustomerIndexes.add(index);
+    }
+    notifyListeners();
+  }
+
 
   void setSelectedExecutiveIndex(int index) {
     _selectedExecutiveIndex = index;
@@ -135,5 +150,100 @@ class RouteProvider with ChangeNotifier {
   void setPageIndex(int index) {
     _selectedRouteCategoryPageIndex = index;
     notifyListeners();
+  }
+
+
+  // whatsApp Navigation Function
+
+  Future<void> launchWhatsApp() async {
+    try {
+      final Uri whatsappUri = Uri.parse("whatsapp://send?phone=917034756547");
+
+      if (!await launchUrl(whatsappUri,
+          mode: LaunchMode.externalNonBrowserApplication)) {
+        // If WhatsApp app fails, try web version
+        final Uri webWhatsappUri = Uri.parse('https://wa.me/917034756547');
+        if (!await launchUrl(webWhatsappUri,
+            mode: LaunchMode.externalApplication)) {
+          throw 'Erorr';
+        }
+      }
+    } catch (e) {
+      print('Error: $e');
+    }
+  }
+
+  // phone Navigation
+
+  Future<void> launchPhoneDialer() async {
+    try {
+      final Uri phoneUri = Uri.parse("tel:+917994152461");
+      if (!await launchUrl(phoneUri, mode: LaunchMode.externalApplication)) {
+        throw 'Error launching phone dialer';
+      }
+    } catch (e) {
+      print('Error:$e');
+    }
+  }
+
+  // Method to launch Google
+
+  Future<void> launchGoogleMaps() async {
+    const String googleMapsUrl = "https://www.google.com/maps";
+
+    if (await canLaunch(googleMapsUrl)) {
+      await launch(googleMapsUrl);
+    } else {
+      throw "Could not open the map.";
+    }
+  }
+
+
+  // increment and decre... function for Missing Adjustment page
+  List<int> valuesMissingCount = List.generate(
+      5, (index) => 0);
+
+
+  void incrementMissing(int index) {
+    valuesMissingCount[index]++;
+    notifyListeners();
+  }
+
+
+  void decrementMissing(int index) {
+    if (valuesMissingCount[index] > 0) {
+      valuesMissingCount[index]--;
+    }
+    notifyListeners();
+  }
+
+  // increment and decre... function for Foc page
+  List<int> valuesMissingCountFoc = List.generate(
+      4, (index) => 0);
+
+
+  void incrementMissingFoc(int index) {
+    valuesMissingCountFoc[index]++;
+    notifyListeners();
+  }
+
+
+  void decrementMissingFoc(int index) {
+    if (valuesMissingCountFoc[index] > 0) {
+      valuesMissingCountFoc[index]--;
+    }
+    notifyListeners();
+  }
+
+
+  List<bool> isSelected = List.generate(5, (_) => false);
+
+  void toggleSelectedCustomerIndexx(int index) {
+    isSelected[index] = !isSelected[index];
+    notifyListeners();
+  }
+
+  bool getSelectedState(int index) {
+    return isSelected[index];
   }
 }

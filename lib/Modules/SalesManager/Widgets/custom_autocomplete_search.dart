@@ -130,7 +130,7 @@ class CustomAutocomplete extends StatelessWidget {
                   hintText: hintText,
                   hintStyle: TextStyle(
                     color: hintTextColor ?? Color(0xFF545454),
-                    fontSize: hintTextSize ?? width / 91.42,
+                    fontSize: 14,
                     fontFamily: 'Poppins',
                     fontWeight: hintTextWeight ?? FontWeight.w400,
                   ),

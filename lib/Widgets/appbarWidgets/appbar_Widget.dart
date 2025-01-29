@@ -29,7 +29,7 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       scrolledUnderElevation: 0,
-      backgroundColor: backgroundColor ?? const Color(0xFFF9F9F9),
+      backgroundColor: backgroundColor ?? whiteFFFF, //Color(0xFFF9F9F9),
       toolbarHeight: height ?? 66.0,
       automaticallyImplyLeading: showBackButton,
       leading: showBackButton

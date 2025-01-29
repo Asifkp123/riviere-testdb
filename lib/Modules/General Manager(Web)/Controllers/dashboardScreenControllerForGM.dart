@@ -586,4 +586,13 @@ class SideBarControllerForGM with ChangeNotifier {
     _isStoreToggleExpanded = !_isStoreToggleExpanded;
     notifyListeners();
   }
+
+  bool _isAddRigionToggleExpanded = false;
+
+  bool get isAddRigionToggleExpanded => _isAddRigionToggleExpanded;
+
+  void addRigionToggleExpansion() {
+    _isAddRigionToggleExpanded = !_isAddRigionToggleExpanded;
+    notifyListeners();
+  }
 }

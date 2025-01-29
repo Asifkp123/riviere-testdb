@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/cancelledOrderCard_salesExecutive.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/deliveredOrderList_selesExecutive.dart';
@@ -57,50 +58,117 @@ class PhoneOrder2Screen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        CustomButtonForPhoneOrderTab(
-                            text: 'Pending',
-                            text1: '10',
-                            radius: 13,
-                            backgroundColor:
-                                value.currentPhoneOrderTab == 'Pending'
-                                    ? blue3F9D
-                                    : greyF3F3,
-                            textColor: value.currentPhoneOrderTab == 'Pending'
-                                ? whiteFFFF
-                                : black0000,
-                            onPressed: () {
-                              value.updatePhoneOrderTab('Pending');
-                            }),
-                        // sizedBoxWT5,
-                        CustomButtonForPhoneOrderTab(
-                            text: 'Completed',
-                            text1: '2',
-                            radius: 13,
-                            backgroundColor:
-                                value.currentPhoneOrderTab == 'Completed'
-                                    ? blue3F9D
-                                    : greyF3F3,
-                            textColor: value.currentPhoneOrderTab == 'Completed'
-                                ? whiteFFFF
-                                : black0000,
-                            onPressed: () {
-                              value.updatePhoneOrderTab('Completed');
-                            }),
-                        // sizedBoxWT5,
-                        CustomButtonForPhoneOrderTab(
-                            text: 'Cancelled',
-                            text1: '2',
-                            radius: 13,
-                            backgroundColor:
-                                value.currentPhoneOrderTab == 'Cancelled'
-                                    ? blue3F9D
-                                    : greyF3F3,
-                            textColor: value.currentPhoneOrderTab == 'Cancelled'
-                                ? whiteFFFF
-                                : black0000,
-                            onPressed: () {
-                              value.updatePhoneOrderTab('Cancelled');
-                            }),
+                        value.currentPhoneOrderTab == 'Pending'
+                            ? FittedBox(
+                                child: CustomButtonForPhoneOrderTab(
+                                    text: 'Pending',
+                                    text1: '10',
+                                    radius: 13,
+                                    backgroundColor:
+                                        value.currentPhoneOrderTab == 'Pending'
+                                            ? blue3F9D
+                                            : greyF3F3,
+                                    textColor:
+                                        value.currentPhoneOrderTab == 'Pending'
+                                            ? whiteFFFF
+                                            : black0000,
+                                    onPressed: () {
+                                      value.updatePhoneOrderTab('Pending');
+                                    }),
+                              )
+                            : Expanded(
+                                child: CustomButtonForPhoneOrderTab(
+                                    text: 'Pending',
+                                    text1: '10',
+                                    radius: 13,
+                                    backgroundColor:
+                                        value.currentPhoneOrderTab == 'Pending'
+                                            ? blue3F9D
+                                            : greyF3F3,
+                                    textColor:
+                                        value.currentPhoneOrderTab == 'Pending'
+                                            ? whiteFFFF
+                                            : black0000,
+                                    onPressed: () {
+                                      value.updatePhoneOrderTab('Pending');
+                                    }),
+                              ),
+                        sizedBoxWT5,
+                        value.currentPhoneOrderTab == 'Completed'
+                            ? FittedBox(
+                                child: CustomButtonForPhoneOrderTab(
+                                    text: 'Completed',
+                                    text1: '2',
+                                    radius: 13,
+                                    backgroundColor:
+                                        value.currentPhoneOrderTab ==
+                                                'Completed'
+                                            ? blue3F9D
+                                            : greyF3F3,
+                                    textColor: value.currentPhoneOrderTab ==
+                                            'Completed'
+                                        ? whiteFFFF
+                                        : black0000,
+                                    onPressed: () {
+                                      value.updatePhoneOrderTab('Completed');
+                                    }),
+                              )
+                            : Expanded(
+                                child: CustomButtonForPhoneOrderTab(
+                                    text: 'Completed',
+                                    text1: '2',
+                                    radius: 13,
+                                    backgroundColor:
+                                        value.currentPhoneOrderTab ==
+                                                'Completed'
+                                            ? blue3F9D
+                                            : greyF3F3,
+                                    textColor: value.currentPhoneOrderTab ==
+                                            'Completed'
+                                        ? whiteFFFF
+                                        : black0000,
+                                    onPressed: () {
+                                      value.updatePhoneOrderTab('Completed');
+                                    }),
+                              ),
+                        sizedBoxWT5,
+                        value.currentPhoneOrderTab == 'Cancelled'
+                            ? FittedBox(
+                                child: CustomButtonForPhoneOrderTab(
+                                    text: 'Cancelled',
+                                    text1: '2',
+                                    radius: 13,
+                                    backgroundColor:
+                                        value.currentPhoneOrderTab ==
+                                                'Cancelled'
+                                            ? blue3F9D
+                                            : greyF3F3,
+                                    textColor: value.currentPhoneOrderTab ==
+                                            'Cancelled'
+                                        ? whiteFFFF
+                                        : black0000,
+                                    onPressed: () {
+                                      value.updatePhoneOrderTab('Cancelled');
+                                    }),
+                              )
+                            : Expanded(
+                                child: CustomButtonForPhoneOrderTab(
+                                    text: 'Cancelled',
+                                    text1: '2',
+                                    radius: 13,
+                                    backgroundColor:
+                                        value.currentPhoneOrderTab ==
+                                                'Cancelled'
+                                            ? blue3F9D
+                                            : greyF3F3,
+                                    textColor: value.currentPhoneOrderTab ==
+                                            'Cancelled'
+                                        ? whiteFFFF
+                                        : black0000,
+                                    onPressed: () {
+                                      value.updatePhoneOrderTab('Cancelled');
+                                    }),
+                              ),
                       ],
                     );
                   }),
@@ -191,7 +259,7 @@ class CustomButtonForPhoneOrderTab extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 15),
+        padding: EdgeInsets.symmetric(horizontal: 10),
         height: height ?? 35,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),

@@ -110,8 +110,8 @@ class DashboardScreen_GM extends StatelessWidget {
 
                               ///total ticket raised///phone orders
                               sizedBoxHT16,
-                              _buildStoreSection(),
-                              _buildAccessoriesSection(),
+                              _buildStoreSection(), sizedBoxHT16,
+                              _buildAccessoriesSection(), sizedBoxHT16,
                               if (generalValue.selectedFilterBtn != "All") ...[
                                 _buildCRMSection(constraints, provider),
                               ],
@@ -352,6 +352,7 @@ class DashboardScreen_GM extends StatelessWidget {
 
   Widget _buildAccountsSection(BoxConstraints constraints) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 13),
@@ -437,6 +438,7 @@ class DashboardScreen_GM extends StatelessWidget {
   Widget _buildCRMSection(
       BoxConstraints constraints, DashboardScreenControllerForGM provider) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 15),
@@ -509,6 +511,7 @@ class DashboardScreen_GM extends StatelessWidget {
 
   Widget _buildStoreSection() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 15),

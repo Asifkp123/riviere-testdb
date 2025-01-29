@@ -8,6 +8,13 @@ class SalesManagerHomeScreenController with ChangeNotifier {
     notifyListeners();
   }
 
+  List<bool> isSubmitButtonClickedList = List.filled(5, false);
+
+  void submitButtonClickk(int index) {
+    isSubmitButtonClickedList[index] = true;
+    notifyListeners();
+  }
+
   int _facilityQuantity = 0;
 
   int get facilityQuantity => _facilityQuantity;
@@ -119,5 +126,18 @@ class SalesManagerHomeScreenController with ChangeNotifier {
   void updateDateCouponsBookSale(String date) {
     datePickerControllerCouponsBookSale.text = date;
     notifyListeners();
+  }
+
+  Map<int, bool> approvalStatus = {};
+
+
+  void toggleApprovalStatus(int index) {
+    approvalStatus[index] = !(approvalStatus[index] ?? false);
+    notifyListeners();
+  }
+
+
+  bool getApprovalStatus(int index) {
+    return approvalStatus[index] ?? false;
   }
 }

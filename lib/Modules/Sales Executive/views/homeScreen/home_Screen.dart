@@ -43,55 +43,117 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    CustomButton(
-                      height: 35,
-                      text: 'Enquiries',
-                      text1: '11',
-                      radius: 13,
-                      backgroundColor: value.currentTabHome == 'Enquiries'
-                          ? blue3F9D
-                          : greyF3F3,
-                      textColor: value.currentTabHome == 'Enquiries'
-                          ? whiteFFFF
-                          : black0000,
-                      onPressed: () {
-                        value.updateTabHome('Enquiries');
-                      },
-                    ),
+                    value.currentTabHome == 'Enquiries'
+                        ? FittedBox(
+                            child: CustomButton(
+                              height: 35,
+                              text: 'Enquiries',
+                              text1: '11',
+                              radius: 13,
+                              backgroundColor:
+                                  value.currentTabHome == 'Enquiries'
+                                      ? blue3F9D
+                                      : greyF3F3,
+                              textColor: value.currentTabHome == 'Enquiries'
+                                  ? whiteFFFF
+                                  : black0000,
+                              onPressed: () {
+                                value.updateTabHome('Enquiries');
+                              },
+                            ),
+                          )
+                        : Expanded(
+                            child: CustomButton(
+                              height: 35,
+                              text: 'Enquiries',
+                              text1: '11',
+                              radius: 13,
+                              backgroundColor:
+                                  value.currentTabHome == 'Enquiries'
+                                      ? blue3F9D
+                                      : greyF3F3,
+                              textColor: value.currentTabHome == 'Enquiries'
+                                  ? whiteFFFF
+                                  : black0000,
+                              onPressed: () {
+                                value.updateTabHome('Enquiries');
+                              },
+                            ),
+                          ),
                     sizedBoxWT10,
-                    Flexible(
-                      child: CustomButton(
-                        text: 'Sales',
-                        height: 35,
-                        text1: '12',
-                        radius: 13,
-                        backgroundColor: value.currentTabHome == 'Sales'
-                            ? blue3F9D
-                            : greyF3F3,
-                        textColor: value.currentTabHome == 'Sales'
-                            ? whiteFFFF
-                            : black0000,
-                        onPressed: () {
-                          value.updateTabHome('Sales');
-                        },
-                      ),
-                    ),
+                    value.currentTabHome == 'Sales'
+                        ? FittedBox(
+                            child: CustomButton(
+                              text: 'Sales',
+                              height: 35,
+                              text1: '12',
+                              radius: 13,
+                              backgroundColor: value.currentTabHome == 'Sales'
+                                  ? blue3F9D
+                                  : greyF3F3,
+                              textColor: value.currentTabHome == 'Sales'
+                                  ? whiteFFFF
+                                  : black0000,
+                              onPressed: () {
+                                value.updateTabHome('Sales');
+                              },
+                            ),
+                          )
+                        : Expanded(
+                            child: CustomButton(
+                              text: 'Sales',
+                              height: 35,
+                              text1: '12',
+                              radius: 13,
+                              backgroundColor: value.currentTabHome == 'Sales'
+                                  ? blue3F9D
+                                  : greyF3F3,
+                              textColor: value.currentTabHome == 'Sales'
+                                  ? whiteFFFF
+                                  : black0000,
+                              onPressed: () {
+                                value.updateTabHome('Sales');
+                              },
+                            ),
+                          ),
                     sizedBoxWT10,
-                    CustomButton(
-                      text: 'Follow-Up',
-                      text1: '13',
-                      radius: 13,
-                      height: 35,
-                      backgroundColor: value.currentTabHome == 'Follow-Up'
-                          ? blue3F9D
-                          : greyF3F3,
-                      textColor: value.currentTabHome == 'Follow-Up'
-                          ? whiteFFFF
-                          : black0000,
-                      onPressed: () {
-                        value.updateTabHome('Follow-Up');
-                      },
-                    ),
+                    value.currentTabHome == 'Follow-Up'
+                        ? FittedBox(
+                            child: CustomButton(
+                              text: 'Follow-Up',
+                              text1: '13',
+                              radius: 13,
+                              height: 35,
+                              backgroundColor:
+                                  value.currentTabHome == 'Follow-Up'
+                                      ? blue3F9D
+                                      : greyF3F3,
+                              textColor: value.currentTabHome == 'Follow-Up'
+                                  ? whiteFFFF
+                                  : black0000,
+                              onPressed: () {
+                                value.updateTabHome('Follow-Up');
+                              },
+                            ),
+                          )
+                        : Expanded(
+                            child: CustomButton(
+                              text: 'Follow-Up',
+                              text1: '13',
+                              radius: 13,
+                              height: 35,
+                              backgroundColor:
+                                  value.currentTabHome == 'Follow-Up'
+                                      ? blue3F9D
+                                      : greyF3F3,
+                              textColor: value.currentTabHome == 'Follow-Up'
+                                  ? whiteFFFF
+                                  : black0000,
+                              onPressed: () {
+                                value.updateTabHome('Follow-Up');
+                              },
+                            ),
+                          ),
                   ],
                 );
               }),
