@@ -47,7 +47,7 @@ class NavBarScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text_Widget(
-                  text: "SalesMan Name",
+                  text: "Salesman Name",
                   fontSize: 12.73,
                   fontweight: FontWeight.w600,
                   color: blue3F9D,

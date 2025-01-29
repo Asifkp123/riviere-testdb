@@ -37,7 +37,7 @@ class SubserviceagreementReturn extends StatelessWidget {
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal:4),
+                              padding: const EdgeInsets.symmetric(horizontal:5),
                               decoration: BoxDecoration(
                                 color: blueF3FF,
                                 borderRadius: BorderRadius.circular(16),
@@ -179,19 +179,19 @@ class SubserviceagreementReturn extends StatelessWidget {
                       children: [
                         Text_Widget(
                           text: 'Deposit Amount',
-                          fontSize: font12,
+                          fontSize: font14,
                           fontweight: wt400,
                           color: blue3F9D,
                         ),
                         Text_Widget(
                           text: '60 AED',
-                          fontSize: font12,
+                          fontSize: font14,
                           fontweight: wt400,
                           color: blue3F9D,
                         ),
                       ],
                     ),
-                    sizedBoxHT10,
+                    sizedBoxHT5,
                     Divider(
                       color: grey9B9B,
                       thickness: 0.45,
@@ -202,13 +202,13 @@ class SubserviceagreementReturn extends StatelessWidget {
                       children: [
                         Text_Widget(
                           text: 'Facility Gallon Botttle (2)',
-                          fontSize: font12,
+                          fontSize: font14,
                           fontweight: wt400,
                           color: Colors.black,
                         ),
                         Text_Widget(
                           text: '0 AED',
-                          fontSize: font12,
+                          fontSize: font14,
                           fontweight: wt400,
                           color: Colors.black,
                         ),
@@ -220,13 +220,13 @@ class SubserviceagreementReturn extends StatelessWidget {
                       children: [
                         Text_Widget(
                           text: "Deposit Gallon Bottle (1)",
-                          fontSize: font12,
+                          fontSize: font14,
                           fontweight: wt400,
                           color: Colors.black,
                         ),
                         Text_Widget(
                           text: '20 AED',
-                          fontSize: font12,
+                          fontSize: font14,
                           fontweight: wt400,
                           color: Colors.black,
                         ),
@@ -243,12 +243,12 @@ class SubserviceagreementReturn extends StatelessWidget {
                       children: [
                         Text_Widget(
                           text: 'Return Amount',
-                          fontSize: font13,
+                          fontSize: font14,
                           fontweight: wt600,
                         ),
                         Text_Widget(
                           text: '20 AED',
-                          fontSize: font13,
+                          fontSize: font14,
                           fontweight: wt600,
                           color: Colors.black,
                         ),
@@ -381,12 +381,12 @@ class SubserviceagreementReturn extends StatelessWidget {
                       children: [
                         Text_Widget(
                           text: 'Total Prize' ,
-                          fontSize: font13,
+                          fontSize: font14,
                           fontweight: wt600,
                         ),
                         Text_Widget(
                           text: '0 AED',
-                          fontSize: font13,
+                          fontSize: font14,
                           fontweight: wt600,
                           color: Colors.black,
                         ),
@@ -421,13 +421,13 @@ class SubserviceagreementReturn extends StatelessWidget {
                       children: [
                         Text_Widget(
                           text: 'Facility Gallon Botttle (2)',
-                          fontSize: font12,
+                          fontSize: font14,
                           fontweight: wt400,
                           color: Colors.black,
                         ),
                         Text_Widget(
                           text: '0 AED',
-                          fontSize: font12,
+                          fontSize: font14,
                           fontweight: wt400,
                           color: Colors.black,
                         ),
@@ -439,13 +439,13 @@ class SubserviceagreementReturn extends StatelessWidget {
                       children: [
                         Text_Widget(
                           text: "Deposit Gallon Bottle (1)",
-                          fontSize: font12,
+                          fontSize: font14,
                           fontweight: wt400,
                           color: Colors.black,
                         ),
                         Text_Widget(
                           text: '20 AED',
-                          fontSize: font12,
+                          fontSize: font14,
                           fontweight: wt400,
                           color: Colors.black,
                         ),

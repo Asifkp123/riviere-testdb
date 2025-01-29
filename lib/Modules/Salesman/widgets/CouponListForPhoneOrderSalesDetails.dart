@@ -28,7 +28,7 @@ Widget CouponListWidgetPhoneOrderSalseDetailsSalseMen(BuildContext context) {
   double height = MediaQuery.of(context).size.height;
 
   return Container(
-    margin: const EdgeInsets.symmetric(vertical: 8),
+    margin: const EdgeInsets.symmetric(vertical: 0),
     width: width,
     decoration: BoxDecoration(
       color: Colors.white,
@@ -39,7 +39,7 @@ Widget CouponListWidgetPhoneOrderSalseDetailsSalseMen(BuildContext context) {
       borderRadius: BorderRadius.circular(12),
     ),
     child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: width / 30, vertical: height / 50),
+      padding: EdgeInsets.symmetric(horizontal: width / 30, vertical: height / 66),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

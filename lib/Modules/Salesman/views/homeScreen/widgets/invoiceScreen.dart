@@ -84,7 +84,7 @@ class InvoiceScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "Service Agreement ",
+                                "Tax Invoice ",
                                 style: GoogleFonts.inter(
                                   fontSize: 14,
                                   color: Colors.black,

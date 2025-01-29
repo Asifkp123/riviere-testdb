@@ -282,7 +282,7 @@ Widget extraList() {
                             ),
                             sizedBoxWT10,
                             Text(
-                              '50 AED',
+                              '0 AED',
                               style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 fontWeight: wt500,

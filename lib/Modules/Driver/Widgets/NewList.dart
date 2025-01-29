@@ -132,7 +132,7 @@ Widget newList() {
                                 ),
                                 sizedBoxWT10,
                                 Text(
-                                  '40 AED',
+                                  '60 AED',
                                   style: GoogleFonts.poppins(
                                     fontSize: 14,
                                     fontWeight: wt500,

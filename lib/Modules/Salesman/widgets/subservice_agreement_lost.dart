@@ -37,7 +37,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 5),
                           decoration: BoxDecoration(
                             color: blueF3FF,
                             borderRadius: BorderRadius.circular(16),
@@ -117,12 +117,13 @@ class SubserviceAgreementLost extends StatelessWidget {
                     SizedBox(
                       width: width / 3.7,
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Image.asset(
                             "assets/petBottles/gallonbottle.png",
                             scale: 6,
                           ),
+                          SizedBox(width: width/17.45,),
                           Text_Widget(
                             text: 'Lost',
                             fontSize: font14,
@@ -171,48 +172,48 @@ class SubserviceAgreementLost extends StatelessWidget {
                   ],
                 ),
                 SizedBox(height: 12,),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Consumer<ServiceAgreementController>(
-                    builder: (context1,controller,child) {
-                      return GestureDetector(
-                        onTap: () {
-                          controller.toggleCheckbox();
-                        },
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 18,
-                              height: 18,
-                              decoration: BoxDecoration(
-                                color: controller.isChecked ? Colors.red.shade500 : Colors.white,
-                                border: controller.isChecked?Border.all(color: Colors.red):Border.all(color: Colors.grey),
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                              child: controller.isChecked
-                                  ?  Icon(
-                                Icons.check,
-                                color: Colors.white,
-                                size: 15,
-                              )
-                                  :  SizedBox.shrink(),
-                            ),
-                             SizedBox(width: 12),
-                            Text(
-                              'Bottle Damaged',
-                              style: TextStyle(
-                                color:  Color(0xff545454),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-                  ),
-                ),
+                // Align(
+                //   alignment: Alignment.centerLeft,
+                //   child: Consumer<ServiceAgreementController>(
+                //     builder: (context1,controller,child) {
+                //       return GestureDetector(
+                //         onTap: () {
+                //           controller.toggleCheckbox();
+                //         },
+                //         child: Row(
+                //           mainAxisSize: MainAxisSize.min,
+                //           children: [
+                //             Container(
+                //               width: 18,
+                //               height: 18,
+                //               decoration: BoxDecoration(
+                //                 color: controller.isChecked ? Colors.red.shade500 : Colors.white,
+                //                 border: controller.isChecked?Border.all(color: Colors.red):Border.all(color: Colors.grey),
+                //                 borderRadius: BorderRadius.circular(3),
+                //               ),
+                //               child: controller.isChecked
+                //                   ?  Icon(
+                //                 Icons.check,
+                //                 color: Colors.white,
+                //                 size: 15,
+                //               )
+                //                   :  SizedBox.shrink(),
+                //             ),
+                //              SizedBox(width: 12),
+                //             Text(
+                //               'Bottle Damaged',
+                //               style: TextStyle(
+                //                 color:  Color(0xff545454),
+                //                 fontSize: 12,
+                //                 fontWeight: FontWeight.w500,
+                //               ),
+                //             ),
+                //           ],
+                //         ),
+                //       );
+                //     }
+                //   ),
+                // ),
 
 
                 sizedBoxHT10,
@@ -225,13 +226,13 @@ class SubserviceAgreementLost extends StatelessWidget {
                   children: [
                     Text_Widget(
                       text: 'Deposit Amount',
-                      fontSize: font12,
+                      fontSize: font14,
                       fontweight: wt400,
                       color: Colors.black,
                     ),
                     Text_Widget(
                       text: '60 AED',
-                      fontSize: font12,
+                      fontSize: font14,
                       fontweight: wt400,
                       color: Colors.black,
                     ),
@@ -321,13 +322,14 @@ class SubserviceAgreementLost extends StatelessWidget {
                     SizedBox(
                       width: width / 3.7,
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Icon(
                             CupertinoIcons.tag,
                             size: 22,
                             color: black0000,
                           ),
+                          SizedBox(width: width/17.45,),
                           Text_Widget(
                             text: 'Lost',
                             fontSize: font14,
@@ -385,12 +387,12 @@ class SubserviceAgreementLost extends StatelessWidget {
                   children: [
                     Text_Widget(
                       text: 'Total Prize',
-                      fontSize: font13,
+                      fontSize: font14,
                       fontweight: wt600,
                     ),
                     Text_Widget(
                       text: '0 AED',
-                      fontSize: font13,
+                      fontSize: font14,
                       fontweight: wt600,
                       color: blue3F9D,
                     ),

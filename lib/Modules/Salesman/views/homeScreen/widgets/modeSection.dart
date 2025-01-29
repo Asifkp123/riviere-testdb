@@ -32,7 +32,7 @@ class Modesection extends StatelessWidget {
                     width: 10,
                   ),
                   Text(
-                    modeModel.selectedMode == "Expand" ? "Building" : "Customer",
+                    modeModel.selectedMode == "Expand" ? "Buildings" : "Customers",
                     style: TextStyle(
                         color: blue3F9D, fontSize: 13, fontWeight: wt400),
                   )
