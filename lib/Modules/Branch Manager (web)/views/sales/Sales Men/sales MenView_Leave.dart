@@ -114,7 +114,7 @@ class SalesMenViewLeave extends StatelessWidget {
                                 ),
                               ),
                               onPressed: () {
-                                back(context);
+                              provider.backToPreviousScreen();
                               },
                             )),
                       ),

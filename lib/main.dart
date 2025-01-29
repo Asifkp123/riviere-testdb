@@ -28,6 +28,7 @@ import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenControlle
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/AgreementRecieptScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/InvoiceScreen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';

@@ -73,7 +73,7 @@ class Sale_PickUp extends StatelessWidget {
     }
 
 
-    return  Scaffold(
+    return  Scaffold(backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
         child: Column(
           children: [

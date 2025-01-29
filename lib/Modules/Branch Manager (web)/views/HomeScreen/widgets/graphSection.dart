@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/containerWidgets/circular_indicator_widget.dart';
 
@@ -20,243 +21,249 @@ class HorizontalGraphSection extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final mainPro = Provider.of<MainProvider>(context);
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 13),
       child: Row(
         // mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-            width: 484,
-            height: 389,
-            decoration: BoxDecoration(
-              color: blue3F9D,
-              image: const DecorationImage(
-                image: AssetImage("assets/images/sales_percentage_bg.png"),
-                fit: BoxFit.cover,
+          InkWell(
+            onTap: () {
+              provider.showRouteScreen();
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              width: 484,
+              height: 389,
+              decoration: BoxDecoration(
+                color: blue3F9D,
+                image: const DecorationImage(
+                  image: AssetImage("assets/images/sales_percentage_bg.png"),
+                  fit: BoxFit.cover,
+                ),
+                borderRadius: BorderRadius.circular(16),
               ),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    RichText(
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: "Today's \n",
-                            style: GoogleFonts.inter(
-                              color: whiteFFFF,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 17,
-                            ),
-                          ),
-                          TextSpan(
-                            text: "Deliveries",
-                            style: GoogleFonts.inter(
-                              color: whiteFFFF,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 17,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    RichText(
-                      textAlign: TextAlign.end,
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: "16/11/2024\n",
-                            style: GoogleFonts.inter(
-                              color: whiteFFFF,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 17,
-                            ),
-                          ),
-                          TextSpan(
-                            text: "Tuesday",
-                            style: GoogleFonts.inter(
-                              color: whiteFFFF,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 17,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
-                sizedBoxHT15,
-                SizedBox(
-                  height: 150,
-                  child: Stack(
-                    alignment: Alignment.center,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      CustomPaint(
-                        size: const Size(290, 290),
-                        painter: GaugePainter(mainPro.currentPercent),
+                      RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: "Today's \n",
+                              style: GoogleFonts.inter(
+                                color: whiteFFFF,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 17,
+                              ),
+                            ),
+                            TextSpan(
+                              text: "Deliveries",
+                              style: GoogleFonts.inter(
+                                color: whiteFFFF,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 17,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      Positioned(
-                        bottom: 4,
-                        child: Text(
-                          "${mainPro.currentPercent.toStringAsFixed(0)}%",
-                          style: GoogleFonts.inter(
-                            color: Colors.white,
-                            fontSize: 42,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      RichText(
+                        textAlign: TextAlign.end,
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: "16/11/2024\n",
+                              style: GoogleFonts.inter(
+                                color: whiteFFFF,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 17,
+                              ),
+                            ),
+                            TextSpan(
+                              text: "Tuesday",
+                              style: GoogleFonts.inter(
+                                color: whiteFFFF,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 17,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
 
-                const SizedBox(height: 5),
-                SizedBox(
-                  width: 340,
-                  child: const Divider(
-                    color: whiteF7F7,
-                    height: 1,
+                  sizedBoxHT15,
+                  SizedBox(
+                    height: 150,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        CustomPaint(
+                          size: const Size(290, 290),
+                          painter: GaugePainter(mainPro.currentPercent),
+                        ),
+                        Positioned(
+                          bottom: 4,
+                          child: Text(
+                            "${mainPro.currentPercent.toStringAsFixed(0)}%",
+                            style: GoogleFonts.inter(
+                              color: Colors.white,
+                              fontSize: 42,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 35),
 
-                // Stats Row
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      // Total Column
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const SizedBox(width: 8),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Text(
-                                  "Total",
-                                  style: GoogleFonts.inter(
-                                    color: greyDEDEDE,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 14,
+                  const SizedBox(height: 5),
+                  SizedBox(
+                    width: 340,
+                    child: const Divider(
+                      color: whiteF7F7,
+                      height: 1,
+                    ),
+                  ),
+                  const SizedBox(height: 35),
+
+                  // Stats Row
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        // Total Column
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const SizedBox(width: 8),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    "Total",
+                                    style: GoogleFonts.inter(
+                                      color: greyDEDEDE,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 14,
+                                    ),
                                   ),
-                                ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/user-group.png",
-                                      scale: 3.5,
-                                    ),
-                                    Text(
-                                      "430",
-                                      style: GoogleFonts.inter(
-                                        color: whiteFFFF,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 25,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        "assets/images/user-group.png",
+                                        scale: 3.5,
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/water-gallon.png",
-                                      scale: 3.5,
-                                    ),
-                                    Text(
-                                      " 2250",
-                                      style: GoogleFonts.inter(
-                                        color: whiteFFFF,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 18,
+                                      Text(
+                                        "430",
+                                        style: GoogleFonts.inter(
+                                          color: whiteFFFF,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 25,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        "assets/images/water-gallon.png",
+                                        scale: 3.5,
+                                      ),
+                                      Text(
+                                        " 2250",
+                                        style: GoogleFonts.inter(
+                                          color: whiteFFFF,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 18,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        // Completed Column
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Text(
+                                "Completed",
+                                style: GoogleFonts.inter(
+                                  color: greyDEDEDE,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
                                 ),
-                              ],
-                            ),
-                          ],
+                              ),
+                              Text(
+                                "130",
+                                style: GoogleFonts.inter(
+                                  color: whiteFFFF,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 25,
+                                ),
+                              ),
+                              Text(
+                                "200",
+                                style: GoogleFonts.inter(
+                                  color: whiteFFFF,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 18,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
 
-                      // Completed Column
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Text(
-                              "Completed",
-                              style: GoogleFonts.inter(
-                                color: greyDEDEDE,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14,
+                        // Pending Column
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Text(
+                                "Pending",
+                                style: GoogleFonts.inter(
+                                  color: greyDEDEDE,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 14,
+                                ),
                               ),
-                            ),
-                            Text(
-                              "130",
-                              style: GoogleFonts.inter(
-                                color: whiteFFFF,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 25,
+                              Text(
+                                "300",
+                                style: GoogleFonts.inter(
+                                  color: whiteFFFF,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 25,
+                                ),
                               ),
-                            ),
-                            Text(
-                              "200",
-                              style: GoogleFonts.inter(
-                                color: whiteFFFF,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 18,
+                              Text(
+                                "2050",
+                                style: GoogleFonts.inter(
+                                  color: whiteFFFF,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 18,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-
-                      // Pending Column
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Text(
-                              "Pending",
-                              style: GoogleFonts.inter(
-                                color: greyDEDEDE,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14,
-                              ),
-                            ),
-                            Text(
-                              "300",
-                              style: GoogleFonts.inter(
-                                color: whiteFFFF,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 25,
-                              ),
-                            ),
-                            Text(
-                              "2050",
-                              style: GoogleFonts.inter(
-                                color: whiteFFFF,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           SizedBox(

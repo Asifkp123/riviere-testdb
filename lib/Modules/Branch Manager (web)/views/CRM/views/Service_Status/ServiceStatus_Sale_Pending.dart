@@ -79,7 +79,7 @@ class Sale_Pending extends StatelessWidget {
       }
     }
 
-    return Scaffold(
+    return Scaffold(backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
         child: Column(
           children: [

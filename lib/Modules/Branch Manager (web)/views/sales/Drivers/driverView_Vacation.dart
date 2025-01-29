@@ -150,7 +150,7 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                     ),
                                   ),
                                   onPressed: () {
-                                    back(context);
+                                    provider.backToPreviousScreen();
                                   },
                                 )),
                           ),

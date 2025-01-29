@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-class DashboardScreenControllerForBM with ChangeNotifier {
 
+class DashboardScreenControllerForBM with ChangeNotifier {
   final List<String> jobRoles = ['Job Role 1', 'Job Role 2', 'Job Role 3'];
   String _selectedJobRole = 'Job Role 1';
   late TabController _tabController;
@@ -114,11 +114,79 @@ class DashboardScreenControllerForBM with ChangeNotifier {
   bool? showDriverVacation;
   bool? showDriverLeave;
   bool? showReportScreen;
+  bool? showAgentScreen;
+
+  bool? showPhoneOrderCMR;
+
+  bool? showLocationShifted;
+
+  bool? showPendingTask;
+  bool? showNewCustomerCMR;
+
+  bool? showOtherCall;
+  bool? showCustomerOnvacation;
+
+  bool? showExistingCustomer;
+  bool? showSplitAccount;
+  bool? showRouteWiseStorageStatus;
+
+
+
+  void showRouteWiseStorageStatusScreen() {
+    showRouteWiseStorageStatus = true;
+    notifyListeners();
+  }
+
+  void showSplitAccountScreen() {
+    showSplitAccount = true;
+    notifyListeners();
+  }
+
+  void showExistingCustomerScreen() {
+    showExistingCustomer = true;
+    notifyListeners();
+  }
+
+  void showCustomerOnvacationScreen() {
+    showCustomerOnvacation = true;
+    notifyListeners();
+  }
+
+  void showOtherCallScreen() {
+    showOtherCall = true;
+    notifyListeners();
+  }
+
+  void showNewCustomerCMRScreen() {
+    showNewCustomerCMR = true;
+    notifyListeners();
+  }
+
+  void showPendingTaskScreen() {
+    showPendingTask = true;
+    notifyListeners();
+  }
+
+  void showLocationShiftedScreen() {
+    showLocationShifted = true;
+    notifyListeners();
+  }
+
+  void showPhoneOrderScreenCMR() {
+    showPhoneOrderCMR = true;
+    notifyListeners();
+  }
+
+  void showAgentDetailsScreen() {
+    showAgentScreen = true;
+    notifyListeners();
+  }
 
   void showReportDetailsScreenScreen() {
     showReportScreen = true;
     notifyListeners();
   }
+
   void showDriverLeaveDetailScreen() {
     showDriverLeave = true;
     notifyListeners();
@@ -339,6 +407,45 @@ class DashboardScreenControllerForBM with ChangeNotifier {
     notifyListeners();
   }
 
+  bool? showBuildSettingsScreen;
+  void showBuildSettingsDetailsScreen() {
+    showBuildSettingsScreen = true;
+    notifyListeners();
+  }
+
+  bool? showAddSalesExecutiveScreen;
+
+  void showAddSalesExecutiveDetailScreen() {
+    showAddSalesExecutiveScreen = true;
+    notifyListeners();
+  }
+
+  void showAddDriverDetailScreen() {
+    showAddDriverScreen = true;
+    notifyListeners();
+  }
+
+  bool? showRouteDetailForSales;
+  void showRouteDetailScreenForSales() {
+    showRouteDetailForSales = true;
+    notifyListeners();
+  }
+
+  bool? showAddSalesManScreen;
+  void showAddSalesManDetailScreen() {
+    showAddSalesManScreen = true;
+    notifyListeners();
+  }
+
+  bool? showAddDriverScreen;
+  void backRoutDetailForSalesScreen() {
+    showAddDriverScreen = false;
+    showAddSalesExecutiveScreen = false;
+    showAddSalesManScreen = false;
+    showBuildSettingsScreen = false;
+    notifyListeners();
+  }
+
   void backToPreviousHeadCashierInfoScreen() {
     showHeadCashierTotalSalesScreen = false;
     showHeadCashierTotalReceivedScreen = false;
@@ -351,6 +458,7 @@ class DashboardScreenControllerForBM with ChangeNotifier {
     showSalesByOnlineCouponDetailScreenHC = false;
     showSalesByOfflineCouponDetailScreenHC = false;
     showSalesByCashHC = false;
+
     showSalesByCardHC = false;
     showPenaltyDetailScreenHC = false;
 
@@ -358,7 +466,17 @@ class DashboardScreenControllerForBM with ChangeNotifier {
   }
 
   void backToPreviousScreen() {
-    showReportScreen=false;
+    showReportScreen = false;
+    showRouteWiseStorageStatus = false;
+    showAgentScreen = false;
+    showPhoneOrderCMR = false;
+    showLocationShifted = false;
+    showPendingTask = false;
+    showNewCustomerCMR = false;
+    showOtherCall = false;
+    showCustomerOnvacation = false;
+    showExistingCustomer = false;
+    showSplitAccount = false;
     showDriverActive = false;
     showDriverVacation = false;
     showDriverLeave = false;
@@ -383,7 +501,9 @@ class DashboardScreenControllerForBM with ChangeNotifier {
     showSalesByOfflineCouponDetailScreen = false;
     showSalesByCash = false;
     showSalesByCard = false;
-
+    showTotalRaisedTickets = false;
+    showRouteDetail = false;
+    showRouteDetailForSales = false;
     showHeadCashierInfoScreen = false;
     showPenaltyDetailScreen = false;
     showPaymentHistoryScreen = false;
@@ -502,7 +622,6 @@ class DashboardScreenControllerForBM with ChangeNotifier {
     notifyListeners();
   }
 
-
   // DateTime _selectedDateGM = DateTime.now();
 
   // DateTime get selectedDateGM => _selectedDateGM;
@@ -516,7 +635,7 @@ class DashboardScreenControllerForBM with ChangeNotifier {
 //   bool? showAddProduct;
 //   bool? showAddCoupon;
 //   bool? showEnquiryDetail;
-//   bool? showRouteDetail;
+  bool? showRouteDetail;
 //   bool? showServiceAgreement;
 //   bool? showMissingAdjustment;
 //   bool? showProductSalesReport;
@@ -542,10 +661,10 @@ class DashboardScreenControllerForBM with ChangeNotifier {
 //     notifyListeners();
 //   }
 //
-//   void showRouteScreen() {
-//     showRouteDetail = true;
-//     notifyListeners();
-//   }
+  void showRouteScreen() {
+    showRouteDetail = true;
+    notifyListeners();
+  }
 //
 //   void showAddCouponScreen() {
 //     showAddCoupon = true;

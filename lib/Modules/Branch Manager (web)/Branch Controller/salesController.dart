@@ -80,6 +80,14 @@ class SalesController extends ChangeNotifier {
   DateTime? _selectedFromDate;
   DateTime? _selectedToDate;
 
+  int? _selectedSalesManIndex;
+
+  int? get selectedSalesManIndex => _selectedSalesManIndex;
+
+  void selectSalesManIndex(int index) {
+    _selectedSalesManIndex = index;
+    notifyListeners();
+  }
 
 
   DateTime? get selectedFromDate => _selectedFromDate;

@@ -11,20 +11,13 @@ import '../../../Branch Controller/branchControllers.dart';
 import 'Widgets/salesExecutiveActiveLists.dart';
 import 'Widgets/salesExecutiveVacationList.dart';
 
-
 class SalesExecutiveToggle extends StatelessWidget {
   const SalesExecutiveToggle({super.key});
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery
-        .of(context)
-        .size
-        .height;
-    var width = MediaQuery
-        .of(context)
-        .size
-        .width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -110,10 +103,13 @@ class SalesExecutiveToggle extends StatelessWidget {
                                 ),
                                 child: TextField(
                                   decoration: InputDecoration(
-                                    prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
+                                    prefixIcon: Icon(Icons.search,
+                                        color: grey9B9B, size: 20),
                                     hintText: "Search Name, EMP ID",
-                                    hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
-                                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                                    hintStyle: TextStyle(
+                                        color: grey9B9B, fontSize: 14),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        vertical: 0, horizontal: 16),
                                     alignLabelWithHint: true,
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(30),
@@ -129,12 +125,12 @@ class SalesExecutiveToggle extends StatelessWidget {
                         Text(
                           "Sales Executives",
                           style: GoogleFonts.poppins(
-                            fontSize: font13,
-                            fontWeight: wt400,
+                            fontSize: font14,
+                            fontWeight: wt500,
                             color: Colors.black,
                           ),
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 10),
                         Consumer<BranchController>(
                           builder: (context, branchController, _) {
                             final selectedIndex =
@@ -160,6 +156,7 @@ class SalesExecutiveToggle extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
     final branchController = Provider.of<BranchController>(context);
@@ -171,7 +168,7 @@ class SalesExecutiveToggle extends StatelessWidget {
       },
       child: Container(
         height: 37,
-        padding: const EdgeInsets.symmetric( vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
           borderRadius: BorderRadius.circular(10),
@@ -183,15 +180,16 @@ class SalesExecutiveToggle extends StatelessWidget {
             Text(
               text,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.black,
-                fontWeight: FontWeight.w500,
-                fontSize: 14
-              ),
+                  color: isSelected ? Colors.white : Colors.black,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14),
             ),
             if (count != null) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15, ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Colors.white.withOpacity(0.2)

@@ -79,7 +79,7 @@ class Facility_Completed extends StatelessWidget {
     //   }
     // }
 
-    return  Scaffold(
+    return  Scaffold(backgroundColor: whiteFFFF,
       body: Column(
         children: [
 

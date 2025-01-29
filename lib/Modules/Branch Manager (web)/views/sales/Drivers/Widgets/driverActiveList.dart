@@ -4,9 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 
-import '../../../../../../Constants/my_functions.dart';
-import '../driverView_Active.dart';
-
 Widget DriverBuildActiveGrid(BuildContext context) {
   final provider = Provider.of<DashboardScreenControllerForBM>(context);
   var height = MediaQuery.of(context).size.height;
@@ -22,8 +19,7 @@ Widget DriverBuildActiveGrid(BuildContext context) {
     ),
     itemBuilder: (context, index) {
       return InkWell(
-        onTap: () =>
-        callNext(DriverViewActive(), context),
+        onTap: () => provider.showDriverActiveDetailScreen(),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
@@ -42,7 +38,7 @@ Widget DriverBuildActiveGrid(BuildContext context) {
                   children: [
                     Container(
                       height: 85,
-                      width:85,
+                      width: 85,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
                         image: const DecorationImage(

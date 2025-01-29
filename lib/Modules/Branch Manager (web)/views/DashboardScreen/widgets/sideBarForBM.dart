@@ -4,15 +4,15 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class SidebarForBM extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenControllerForGM>(context);
-    final provider = Provider.of<SideBarControllerForGM>(context);
+        Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<SideBarController>(context);
     return Container(
       width: 300,
       height: double.infinity,
@@ -281,7 +281,7 @@ class SidebarForBM extends StatelessWidget {
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 12,
                 onTap: () {
-                  sidebarProvider.setSelectedIndex(11);
+                  sidebarProvider.setSelectedIndex(12);
                 },
                 title: 'Location Shifted',
               ),

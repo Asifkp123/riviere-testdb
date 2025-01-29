@@ -4,9 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 
-import '../../../../../../Constants/my_functions.dart';
-import '../sales ExecutiveView_Vacation.dart';
-
 Widget salesExecutiveBuildVacationGrid(BuildContext context) {
   final provider = Provider.of<DashboardScreenControllerForBM>(context);
   var height = MediaQuery.of(context).size.height;
@@ -22,8 +19,7 @@ Widget salesExecutiveBuildVacationGrid(BuildContext context) {
     ),
     itemBuilder: (context, index) {
       return InkWell(
-        onTap: () =>
-        callNext(SalesExecutiveviewVacation(), context),
+        onTap: () => provider.showSalesExecutiveVacationDetailScreen(),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -19,7 +20,7 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
   const PendingTaskScreenCRMBM({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) {final provider=Provider.of<DashboardScreenControllerForBM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body:
@@ -34,22 +35,24 @@ class PendingTaskScreenCRMBM extends StatelessWidget {
                 border: Border.all(color: whiteEBEB)),
             child: Row(
               children: [
-                Container(
-                  padding:EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      border: Border.all(color: greyF4F5),
-                      shape:  BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color:whiteEBEB.withOpacity(0.2),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(1, 1), // Changes position of shadow
-                        ),
-                      ]
+                InkWell(onTap:() => provider.backToPreviousScreen(),
+                  child: Container(
+                    padding:EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        border: Border.all(color: greyF4F5),
+                        shape:  BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color:whiteEBEB.withOpacity(0.2),
+                            spreadRadius: 1,
+                            blurRadius: 2,
+                            offset: const Offset(1, 1), // Changes position of shadow
+                          ),
+                        ]
+                    ),
+                    child: Icon(CupertinoIcons.back,size: 25,color: black0000,),
                   ),
-                  child: Icon(CupertinoIcons.back,size: 25,color: black0000,),
                 ),
                 sizedBoxWT25,
                 Text_Widget(text: 'Pending Task', fontSize: font18,fontweight: wt500,color: black0000,)

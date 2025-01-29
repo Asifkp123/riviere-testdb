@@ -69,7 +69,7 @@ class Facility_PickUp extends StatelessWidget {
           return "assets/icons/default.png"; // Default icon
       }
     }
-    return  Scaffold(
+    return  Scaffold(backgroundColor: whiteFFFF,
       body: Column(
         children: [
           MasonryGridView.count(

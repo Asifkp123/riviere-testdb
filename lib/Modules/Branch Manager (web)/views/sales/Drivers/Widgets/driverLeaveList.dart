@@ -4,9 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 
-import '../../../../../../Constants/my_functions.dart';
-import '../driverView_Leave.dart';
-
 Widget DriverBuildLeaveGrid(BuildContext context) {
   final provider = Provider.of<DashboardScreenControllerForBM>(context);
   var height = MediaQuery.of(context).size.height;
@@ -22,8 +19,7 @@ Widget DriverBuildLeaveGrid(BuildContext context) {
     ),
     itemBuilder: (context, index) {
       return InkWell(
-        onTap: () =>
-          callNext(DriverViewLeave(),context),
+        onTap: () => provider.showDriverLeaveDetailScreen(),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,

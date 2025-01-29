@@ -2,10 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-
-import '../sales MenView_Leave.dart';
 
 Widget SalesMenbuildLeaveGrid(BuildContext context) {
   final provider = Provider.of<DashboardScreenControllerForBM>(context);
@@ -22,7 +19,7 @@ Widget SalesMenbuildLeaveGrid(BuildContext context) {
     ),
     itemBuilder: (context, index) {
       return InkWell(
-        onTap: () => callNext(SalesMenViewLeave(), context),
+        onTap: () => provider.showSalesmanLeaveDetailScreen(),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
@@ -41,7 +38,7 @@ Widget SalesMenbuildLeaveGrid(BuildContext context) {
                   children: [
                     Container(
                       height: 85,
-                      width:85,
+                      width: 85,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
                         image: const DecorationImage(

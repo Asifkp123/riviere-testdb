@@ -62,7 +62,9 @@ class _AgentScreenState extends State<AgentScreen>
                         backgroundColor: whiteFFFF,
                         child: Center(
                           child: IconButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                provider.backToPreviousScreen();
+                              },
                               icon: Icon(Icons.keyboard_arrow_left)),
                         ),
                       ),
