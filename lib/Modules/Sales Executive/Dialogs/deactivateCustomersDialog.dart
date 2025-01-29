@@ -43,7 +43,7 @@ void showDeactivateCustomersDialog(BuildContext context) {
                     'Are You Sure You Want To Deactivate The Customer? If Deactivated, The Customer Will Not Receive Water Supply',
                 fontSize: font11,
                 fontweight: wt500,
-                textAlign: TextAlign.center,
+                textAlign: TextAlign.justify,
               ),
               sizedBoxHT20,
               Row(

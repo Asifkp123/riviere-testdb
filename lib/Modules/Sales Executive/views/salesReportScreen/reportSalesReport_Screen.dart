@@ -1,20 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
-import 'package:riviere/Providers/MainProvider.dart';
-import 'package:riviere/Widgets/filter_Widget.dart';
-import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/calendarWidgets/calendarBox_Widget.dart';
 import '../../../../Widgets/containerWidgets/salseReportDatePicker.dart';
 import '../../controller/homeScreenController.dart';
 

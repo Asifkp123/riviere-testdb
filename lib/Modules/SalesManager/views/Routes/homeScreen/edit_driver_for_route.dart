@@ -96,6 +96,7 @@ class EditDriverForRoute extends StatelessWidget {
                         color: whiteFFFF,
                       ),
                       child: const DropDownButton_Widget(
+                        borderColor: grey9B9B,
                         items: ["1030", "1031", "1032", "1033"],
                       ),
                     ),
@@ -103,7 +104,9 @@ class EditDriverForRoute extends StatelessWidget {
                     TextFormField_Widget(
                       title: "Driver Name ",
                       titleColor: grey5454,
-                      validator: (value) {},
+                      validator: (value) {
+
+                      },
                     ),
                     const SizedBox(height: 10),
                     TextFormField_Widget(

@@ -14,6 +14,12 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final List<String> buildingNames = [
+      '109 A - SHADIYA STC BUILDING',
+      '205 B - AL NOOR RESIDENCY',
+      '310 C - SUNRISE APARTMENTS',
+
+    ];
     return Column(
       children: [
         Row(
@@ -121,17 +127,18 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
           ],
         ),
         sizedBoxHT18,
+
         ListView.separated(
             shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) => const PendingDetailsCardWidget(
+            physics:  NeverScrollableScrollPhysics(),
+            itemBuilder: (context, index) =>  PendingDetailsCardWidget(
                   showFloorToggleButton: true,
                   showDeliveryButton: true,
                   bottleCount: '100',
-                  locationName: '109 A - SHADIYA STC BUILDING',
+                  locationName:  buildingNames[index],
                 ),
             separatorBuilder: (context, index) => sizedBoxHT10,
-            itemCount: 3),
+            itemCount: buildingNames.length),
       ],
     );
   }
