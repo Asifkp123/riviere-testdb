@@ -300,7 +300,7 @@ class _SalesDetailsContainer_WidgetState
                       sizedBoxWT3,
                       Text_Widget(
                         text: value.isExpanded ? 'View Less' : 'View More',
-                        fontSize: font9,
+                        fontSize: font11,
                         color: blue3F9D,
                         fontweight: wt500,
                       ),

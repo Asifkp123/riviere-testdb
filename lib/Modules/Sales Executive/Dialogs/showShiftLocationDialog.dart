@@ -10,6 +10,7 @@ import '../../../Constants/fontSize.dart';
 import '../../../Widgets/TextFormField_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Widgets/customizedFormField2.dart';
+import '../../Salesman/widgets/TextFiledForRigionDropDown.dart';
 
 void showShiftLocationDialog(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
@@ -39,7 +40,8 @@ void showShiftLocationDialog(BuildContext context) {
                     fontweight: wt600,
                   ),
                   sizedBoxHT10,
-                  TextFormField_Widget(
+                  TextFormField_Widget_for_RegionDropDown(
+                    dropdownItems: ["Dubai", "Abu Dhabi", "Al Ain", "Sharjah", "Ajman"],
                     title: "Region ",
                     titleColor: grey5454,
                     validator: (value) {
@@ -104,43 +106,48 @@ void showShiftLocationDialog(BuildContext context) {
                           return null;
                         },
                       ),
-                      TextFormField2_Widget(
-                        title: "Building Number",
-                        titleColor: grey5454,
-                        length: width / 3,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your Route';
-                          }
-                          return null;
-                        },
+                      sizedBoxWT5,
+                      Expanded(
+                        child: TextFormField2_Widget(
+                          title: "Building Number",
+                          titleColor: grey5454,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter your Route';
+                            }
+                            return null;
+                          },
+                        ),
                       ),
                     ],
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      TextFormField2_Widget(
-                        title: "Floor",
-                        titleColor: grey5454,
-                        length: width / 3,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Delivery Day';
-                          }
-                          return null;
-                        },
+                      Expanded(
+                        child: TextFormField2_Widget(
+                          title: "Floor",
+                          titleColor: grey5454,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter Delivery Day';
+                            }
+                            return null;
+                          },
+                        ),
                       ),
-                      TextFormField2_Widget(
-                        title: "Building Number",
-                        titleColor: grey5454,
-                        length: width / 3,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Building Number';
-                          }
-                          return null;
-                        },
+                      sizedBoxWT5,
+                      Expanded(
+                        child: TextFormField2_Widget(
+                          title: "Building Name",
+                          titleColor: grey5454,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter Building Number';
+                            }
+                            return null;
+                          },
+                        ),
                       ),
                     ],
                   ),

@@ -138,7 +138,6 @@ class CustomerCanceledWidget extends StatelessWidget {
                 child: Consumer<MainProvider>(
                   builder: (context, provider, child) {
                     return Radio<String>(
-                      activeColor: blue8ED0,
                       value: 'Financial Constraints',
                       groupValue: provider.selectedReason,
                       onChanged: (value) {

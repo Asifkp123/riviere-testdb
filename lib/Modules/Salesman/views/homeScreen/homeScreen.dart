@@ -64,7 +64,7 @@ class HomeScreen extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
-                                Text(DateFormat('MM/dd/yyyy')
+                                Text(DateFormat('dd/MM/yyyy')
                                     .format(homeProvider.selectedDate)),
                                 const SizedBox(width: 8),
                                 const Icon(

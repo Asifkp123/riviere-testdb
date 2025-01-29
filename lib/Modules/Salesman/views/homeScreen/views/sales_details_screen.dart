@@ -933,7 +933,7 @@ class SalesDetailsScreen extends StatelessWidget {
                       textColor: blue3F9D,
                       width: width / 2.15,
                       fontweight: wt400,
-                      fontSize: font11,
+                      fontSize: 11.66,
                     onPressed: () {
                       showDialog(
                         context: context,
@@ -966,7 +966,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         text: 'Service Agreements',
                         image: 'assets/icons/serviceAgreement_Icon.png',
                         backgroundColor: blue8ED0,
-                        fontSize: font11,
+                        fontSize: 11.66,
                         fontweight: wt400,
                         width: width / 2.15,
                         onPressed: () {}),
@@ -1069,7 +1069,10 @@ class SalesDetailsScreen extends StatelessWidget {
                               padding: const EdgeInsets.symmetric( vertical: 13,horizontal: 12),
                               decoration: BoxDecoration(
                                 color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius:value.isDropdownPH? BorderRadius.only(
+                                  topLeft: Radius.circular(8),
+                                  topRight: Radius.circular(8)
+                                ):BorderRadius.circular(8),
                               ),
                               child: Row(
                                 children: [
@@ -1080,7 +1083,6 @@ class SalesDetailsScreen extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(text: "Coupons", fontSize: 16,fontweight: FontWeight.w500,),
-
                                         Icon(value.isDropdownPH?Icons.keyboard_arrow_up:Icons.keyboard_arrow_down)
                                       ],
                                     ),
@@ -1095,12 +1097,12 @@ class SalesDetailsScreen extends StatelessWidget {
                   ///coupons
                   if(salesDetailsProvider.isDropdownPH!)...[
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2,vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 2,vertical: 0),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(24),
+
                         ),
                         child: Column(
                           children: [
@@ -1206,12 +1208,15 @@ class SalesDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2,vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 2,vertical: 0),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.only(
+                            bottomRight: Radius.circular(24),
+                            bottomLeft: Radius.circular(24),
+                          ),
                         ),
                         child: Column(
                           children: [
@@ -1812,12 +1817,12 @@ class SalesDetailsBottleServiceAgreement extends StatelessWidget {
                                   ),
                                   Text_Widget(
                                     text: bottlename[index],
-                                    fontSize: font12,
+                                    fontSize: font13,
                                   ),
                                   Spacer(),
                                   Text_Widget(
                                     text: '${bottleAmount[index]} AED',
-                                    fontSize: font12,
+                                    fontSize: font13,
                                   )
                                 ],
                               ),

@@ -38,7 +38,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 4),
+                                padding: const EdgeInsets.symmetric(horizontal: 5,vertical: 1),
                                 decoration: BoxDecoration(
                                   color: blueF3FF,
                                   borderRadius: BorderRadius.circular(16),
@@ -118,13 +118,13 @@ class SubserviceAgreementCancel extends StatelessWidget {
                         children: [
                           Text_Widget(
                             text: 'Deposit Amount',
-                            fontSize: font12,
+                            fontSize: font14,
                             fontweight: wt400,
                             color: Colors.black,
                           ),
                           Text_Widget(
                             text: '60 AED',
-                            fontSize: font12,
+                            fontSize: font14,
                             fontweight: wt400,
                             color: Colors.black,
 
@@ -220,9 +220,10 @@ class SubserviceAgreementCancel extends StatelessWidget {
                           SizedBox(
                             width: width / 3.7,
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Image.asset("assets/images/Frame 15914.png",scale: 4,),
+                                SizedBox(width: width/17.45,),
                                 Text_Widget(
                                   text: 'Return',
                                   fontSize: font14,
@@ -280,12 +281,12 @@ class SubserviceAgreementCancel extends StatelessWidget {
                         children: [
                           Text_Widget(
                             text: 'Return Amount' ,
-                            fontSize: font13,
+                            fontSize: font14,
                             fontweight: wt600,
                           ),
                           Text_Widget(
                             text: '0 AED',
-                            fontSize: font13,
+                            fontSize: font14,
                             fontweight: wt600,
                             color: blue3F9D,
                           ),
@@ -295,21 +296,33 @@ class SubserviceAgreementCancel extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT10,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text("Lost", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
-                    IconButton(
-                      icon: Icon(
-                        value3.isExpandedd
-                            ? Icons.arrow_drop_up
-                            : Icons.arrow_drop_down_circle_outlined,
-                      ),
-                      onPressed: value3.toggleCancelContainerVisibility,
+                Padding(
+                  padding:  EdgeInsets.symmetric(horizontal: 0),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 7,),
+                    decoration: BoxDecoration(
+                      borderRadius: value3.isExpandedd? BorderRadius.only(
+                          topRight: Radius.circular(10),
+                          topLeft: Radius.circular(10),
+                      ):BorderRadius.circular(10),
+                      color: Colors.white,
                     ),
-                  ],
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text("Lost", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+                        IconButton(
+                          icon: Icon(
+                            value3.isExpandedd
+                                ? Icons.arrow_drop_up
+                                : Icons.arrow_drop_down_circle_outlined,
+                          ),
+                          onPressed: value3.toggleCancelContainerVisibility,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                sizedBoxHT10,
                 if ( value3.isExpandedd)
                 Column(
                   children: [
@@ -317,7 +330,10 @@ class SubserviceAgreementCancel extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                       decoration: BoxDecoration(
                         color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(24),
+                       borderRadius: BorderRadius.only(
+                         bottomLeft: Radius.circular(23),
+                         bottomRight: Radius.circular(23),
+                       )
                       ),
                       child: Column(
                         children: [
@@ -664,7 +680,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text_Widget(
-                            text: 'Facility Water Dispenser (1)',
+                            text:"Hot & Cool Dispenser (1)",
                             fontSize: font14,
                           ),
                           Text_Widget(

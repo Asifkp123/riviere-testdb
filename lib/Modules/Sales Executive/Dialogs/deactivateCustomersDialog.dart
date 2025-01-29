@@ -152,6 +152,7 @@ void showDeactivateCustomersDialog(BuildContext context) {
     },
   );
 }
+
 void showServiceRequestDialog(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
@@ -190,41 +191,41 @@ void showServiceRequestDialog(BuildContext context) {
                   ),
                 ),
                 sizedBoxHT20,
-                Row(
-                  children: [
-                    const SizedBox(
-                      width: 16,
-                    ),
-                    Text_Widget(
-                      text: 'Product',
-                      fontSize: font11,
-                      color: grey5454,
-                      fontweight: wt400,
-                    ),
-                  ],
-                ),
-                const SizedBox(
-                  height: 2,
-                ),
-                Container(
-                  // height: height / 18.7,
-                  width: width / 1.2,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: const DropDownButton_Widget(
-                    label: 'Select Product',
-                    items: [
-                      'Hot & Cool Dispenser',
-                      'Bottle Rak',
-                      'Mini Water Dispenser',
-                      'Manual Pump',
-            
-                    ],
-                    // hint:'Building Name' ,
-                  ),
-                ),
+                // Row(
+                //   children: [
+                //     const SizedBox(
+                //       width: 16,
+                //     ),
+                //     Text_Widget(
+                //       text: 'Product',
+                //       fontSize: font11,
+                //       color: grey5454,
+                //       fontweight: wt400,
+                //     ),
+                //   ],
+                // ),
+                // const SizedBox(
+                //   height: 2,
+                // ),
+                // Container(
+                //   // height: height / 18.7,
+                //   width: width / 1.2,
+                //   decoration: BoxDecoration(
+                //     borderRadius: BorderRadius.circular(14),
+                //     color: whiteFFFF,
+                //   ),
+                //   child: const DropDownButton_Widget(
+                //     label: 'Select Product',
+                //     items: [
+                //       'Hot & Cool Dispenser',
+                //       'Bottle Rak',
+                //       'Mini Water Dispenser',
+                //       'Manual Pump',
+                //
+                //     ],
+                //     // hint:'Building Name' ,
+                //   ),
+                // ),
                 sizedBoxHT10,
                 Row(
                   children: [
@@ -243,8 +244,7 @@ void showServiceRequestDialog(BuildContext context) {
                   height: 2,
                 ),
                 Container(
-                  // height: height / 18.7,
-                  width: width / 1.2,
+
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     color: whiteFFFF,
@@ -330,7 +330,8 @@ void showServiceRequestDialog(BuildContext context) {
                       child: PrimaryButton_Widget(
                         onPressed: () {
                           Navigator.pop(context);
-                        }, text: 'Submit',
+                        },
+                        text: 'Submit',
                       ),
                     ),
                   ],
