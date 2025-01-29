@@ -119,7 +119,7 @@ class CustomerDetailsSales extends StatelessWidget {
                                   width: 0.3, // Border width
                                 )),
                             child: Image.asset(
-                              'assets/images/image 23.png',
+                              'assets/Bottle.png',
                               fit: BoxFit.fill,
                             ),
                           ),
@@ -127,7 +127,7 @@ class CustomerDetailsSales extends StatelessWidget {
                             text: TextSpan(
                               children: [
                                 TextSpan(
-                                  text: '1 Mini Water Dispenser\n',
+                                  text: '12 Five Gallon Bottle\n',
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: wt500,

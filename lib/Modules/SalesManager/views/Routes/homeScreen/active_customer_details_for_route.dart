@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/addCustomer.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -15,7 +16,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Customers/views/Customer HomeScreen/Customer Details/CustomerDetails_Activity.dart';
 import '../../Customers/views/Customer HomeScreen/Customer Details/CustomerDetails_Sales.dart';
 import '../../Customers/views/Customer HomeScreen/Customer Details/Phone Orders/phoneOrders_Customers.dart';
-import '../../Customers/views/Customer HomeScreen/addCustomer.dart';
+// import '../../Customers/views/Customer HomeScreen/addCustomer.dart';
 class ActiveCustomerDetailsForRoute extends StatelessWidget {
   const ActiveCustomerDetailsForRoute({super.key});
 
@@ -70,39 +71,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            const Spacer(),
-                            InkWell(
-                              onTap: () {
-                                callNext(
-                                    AddCustomer(
-                                      from: 'Edit',
-                                    ),
-                                    context);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 10),
-                                decoration: BoxDecoration(
-                                    color: blue8ED0,
-                                    borderRadius: BorderRadius.circular(4)),
-                                child: Row(
-                                  children: [
-                                    const Icon(
-                                      Icons.edit,
-                                      color: whiteFFFF,
-                                      size: 14.5,
-                                    ),
-                                    sizedBoxWT5,
-                                    Text_Widget(
-                                      text: 'Edit',
-                                      fontSize: 14,
-                                      fontweight: wt400,
-                                      color: whiteFFFF,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            )
+
                           ],
                         ),
                         sizedBoxHT20,
@@ -271,74 +240,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
-              Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
-                child: Padding(
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                            text: 'New Agreement',
-                            fontSize: 16,
-                            fontweight: wt500,
-                            color: blue3F9D,
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              border: Border.all(
-                                color: const Color(0xFF2C3F9D),
-                                width: 0.3,
-                              ),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  'assets/images/pdf_Img.png',
-                                  scale: 2,
-                                ),
-                                sizedBoxWT5,
-                                Text_Widget(
-                                  text: 'Download PDF',
-                                  fontSize: 14,
-                                  fontweight: wt500,
-                                  color: blue3F9D,
-                                )
-                              ],
-                            ),
-                          )
-                        ],
-                      ),
-                      sizedBoxHT10,
-                      Row(
-                        children: [
-                          Text_Widget(
-                            text: 'New Agreement Upgraded',
-                            fontSize: 14,
-                            fontweight: wt400,
-                          ),
-                          sizedBoxWT5,
-                          Image.asset(
-                            'assets/icons/greencheck.png',
-                            scale: 4,
-                          )
-                        ],
-                      )
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxHT10,
+
               Row(
                 children: [
                   Expanded(
@@ -709,20 +611,20 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                 ),
                 sizedBoxHT5,
                 Text_Widget(
-                  text: 'Are you sure you want to deactivate the customer?',
+                  text: 'Are you sure you want to deactivate the customer? If deactivated, the customer will not receive water supply',
                   fontSize: 11.8,
                   fontweight: wt500,
                   color: black1111,
-                  textAlign: TextAlign.center,
+                  textAlign: TextAlign.justify,
                 ),
-                Text_Widget(
-                  text:
-                  'If deactivated, the customer will not receive water supply',
-                  fontSize: 11.8,
-                  fontweight: wt500,
-                  color: black1111,
-                  textAlign: TextAlign.start,
-                ),
+                // Text_Widget(
+                //   text:
+                //   'If deactivated, the customer will not receive water supply',
+                //   fontSize: 11.8,
+                //   fontweight: wt500,
+                //   color: black1111,
+                //   textAlign: TextAlign.start,
+                // ),
                 sizedBoxHT20,
                 Row(
                   children: [

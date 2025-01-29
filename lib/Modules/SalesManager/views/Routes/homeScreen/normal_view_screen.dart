@@ -1,23 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import 'route_details_screen.dart';
 Widget normalViewScreen(BuildContext context) {
-  return SingleChildScrollView(
-    child: Column(
-      children: List.generate(4, (index) => _buildRouteCard(index, context)),
-    ),
+  List<String> route = ["102", "104", "106", "108"];
+  return ListView.builder(
+    itemCount: route.length,
+    itemBuilder: (BuildContext context, int index) {
+      return _buildRouteCard(route[index], context); // Pass route[index] as a String
+    },
   );
 }
 
-Widget _buildRouteCard(int index,BuildContext context) {
+Widget _buildRouteCard(String routeNumber, BuildContext context) {
   return InkWell(
-    onTap: (){
-       callNext(const RouteDetailsScreen(), context);
+    onTap: () {
+      callNext(const RouteDetailsScreen(), context);
     },
     child: Container(
-      padding: const EdgeInsets.only(top: 14,bottom: 14,left: 16,right: 16),
+      padding: const EdgeInsets.only(top: 14, bottom: 14, left: 16, right: 16),
       margin: const EdgeInsets.only(bottom: 15),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -26,8 +30,7 @@ Widget _buildRouteCard(int index,BuildContext context) {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
-          _buildRouteHeader(),
+          _buildRouteHeader(routeNumber), // Pass the route number here
           sizedBoxHT10,
           Column(
             children: [
@@ -41,7 +44,7 @@ Widget _buildRouteCard(int index,BuildContext context) {
   );
 }
 
-Widget _buildRouteHeader() {
+Widget _buildRouteHeader(String routeNumber) {
   return Row(
     children: [
       Container(
@@ -52,31 +55,29 @@ Widget _buildRouteHeader() {
           color: Color(0x26008ED0),
           shape: BoxShape.circle,
         ),
-          child: Image.asset(
-                'assets/icons/route-03New.png',
-                fit: BoxFit.contain,
-                color: const Color(0xFF008ED0),
-              ),
+        child: Image.asset(
+          'assets/icons/route-03New.png',
+          fit: BoxFit.contain,
+          color: const Color(0xFF008ED0),
+        ),
       ),
-
       const SizedBox(width: 10),
-      const Column(
+      Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Route 102',
-            style: TextStyle(
+          Text_Widget(text:
+            'Route $routeNumber', // Display the route number dynamically
               fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: Color(0xFF111111),
+              fontweight: FontWeight.w500,
+              color:black1111,
             ),
-          ),
 
         ],
       ),
     ],
   );
 }
+
 
 Widget _buildDaysHeader() {
   return Padding(
@@ -99,15 +100,14 @@ Widget _buildDaysHeader() {
         ...['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Sat']
             .map((day) => Padding(
               padding: const EdgeInsets.only(right: 1),
-              child: Text(
+              child: Text_Widget(text:
                         day,
-                        style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF545454),
+              fontSize: 16,
+              fontweight: FontWeight.w500,
+              color:grey5454,
                         ),
                       ),
-            ))
+            )
       ],
     ),
   );
@@ -141,16 +141,14 @@ Widget _buildDataColumn(String text) {
     children: [
       Padding(
         padding: const EdgeInsets.only(right: 3),
-        child: Text(
+        child: Text_Widget(text:
           text,
-          style: const TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Color(0xFF008ED0),
+            fontweight: FontWeight.w500,
+            color: blue8ED0,
           ),
         ),
-      ),
+
     ],
   );
 }
-

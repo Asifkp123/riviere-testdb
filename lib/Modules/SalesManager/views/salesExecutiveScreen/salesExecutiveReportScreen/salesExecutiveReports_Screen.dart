@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reportDashboard_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reportSalesReport_Screen.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutiveReportScreen/reportDashboard_ScreenForTab.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutiveReportScreen/salesReport_ScreenForTab.dart';
@@ -77,8 +79,9 @@ class SalesExecutiveReportScreen extends StatelessWidget {
             Consumer<SalesExecutiveScreenController>(
                 builder: (context, value, child) {
               return value.selectedTab == 'Dashboard'
+                  // ? const ReportDashboard_Screen()
                   ? const ReportDashboard_ScreenForTab()
-                  : const ReportSalesReport_ScreenForTab();
+                  : const ReportSalesReport_Screen();
             }),
           ],
         ),

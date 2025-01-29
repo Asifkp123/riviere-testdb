@@ -47,7 +47,9 @@ import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
+import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
+import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsBottle.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
@@ -241,8 +243,11 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => SaleReportScreenController_Driver(),
-        ),ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
           create: (context) => StoreOperator_provider(),
+        ),ChangeNotifierProvider(
+          create: (context) => SalesManagerReportController(),
         ),
       ],
       child: MaterialApp(
@@ -260,8 +265,8 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        // home: BottomNavigationBarForSubscriberCustomer(),
-        home: NavBarScreen(),
+        home: SalesManagerNavBarScreen(),
+        // home: NavBarScreen(),
       ),
     );
   }

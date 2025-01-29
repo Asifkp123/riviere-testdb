@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SalesmanController_SalesManager with ChangeNotifier {
   //salesmen homescreen
@@ -379,6 +380,104 @@ class SalesmanController_SalesManager with ChangeNotifier {
     notifyListeners();
   }
 
+  ///for route
+  // int _openDropdownIndex = -1;
+  //
+  // int get openDropdownIndex => _openDropdownIndex;
+  //
+  // void toggleDropdown(int index) {
+  //   // If the clicked dropdown is already open, close it by setting -1
+  //   if (_openDropdownIndex == index) {
+  //     _openDropdownIndex = -1;
+  //   } else {
+  //     _openDropdownIndex = index;
+  //   }
+  //   notifyListeners();
+  // }
+  // Use a Set to track open dropdown indices
+  final Set<int> _openDropdownIndices = {};
+
+  Set<int> get openDropdownIndices => _openDropdownIndices;
+
+  // Toggle the state of a specific dropdown
+  void toggleDropdown(int index) {
+    if (_openDropdownIndices.contains(index)) {
+      // If the dropdown is already open, remove it from the Set (close it)
+      _openDropdownIndices.remove(index);
+    } else {
+      // Otherwise, add it to the Set (open it)
+      _openDropdownIndices.add(index);
+    }
+    notifyListeners();
+  }
+
+  // Check if a dropdown is open
+  bool isDropdownOpen(int index) {
+    return _openDropdownIndices.contains(index);
+  }
+///main dropdown
+  // Store the location that has the expanded floor list
+  String? openLocation;
+
+  // Method to toggle visibility of the floor list
+  void toggleLocationFloorVisibility(String locationName) {
+    // If the same location is clicked again, close it
+    if (openLocation == locationName) {
+      openLocation = null;
+    } else {
+      openLocation = locationName;
+    }
+    notifyListeners(); // Notify listeners to rebuild the UI
+  }
+
+  // Method to check visibility for a specific location
+  bool isLocationFloorVisible(String locationName) {
+    return openLocation == locationName;
+  }
+  /// whatsApp Navigation Function
+
+  Future<void> launchWhatsApp() async {
+    try {
+      final Uri whatsappUri = Uri.parse("whatsapp://send?phone=917034756547");
+
+      if (!await launchUrl(whatsappUri,
+          mode: LaunchMode.externalNonBrowserApplication)) {
+        // If WhatsApp app fails, try web version
+        final Uri webWhatsappUri = Uri.parse('https://wa.me/917034756547');
+        if (!await launchUrl(webWhatsappUri,
+            mode: LaunchMode.externalApplication)) {
+          throw 'Erorr';
+        }
+      }
+    } catch (e) {
+      print('Error: $e');
+    }
+  }
+
+  /// phone Navigation
+
+  Future<void> launchPhoneDialer() async {
+    try {
+      final Uri phoneUri = Uri.parse("tel:+917994152461");
+      if (!await launchUrl(phoneUri, mode: LaunchMode.externalApplication)) {
+        throw 'Error launching phone dialer';
+      }
+    } catch (e) {
+      print('Error:$e');
+    }
+  }
+
+  /// Method to launch Google
+
+  Future<void> launchGoogleMaps() async {
+    const String googleMapsUrl = "https://www.google.com/maps";
+
+    if (await canLaunch(googleMapsUrl)) {
+      await launch(googleMapsUrl);
+    } else {
+      throw "Could not open the map.";
+    }
+  }
 
 }
 
@@ -395,4 +494,7 @@ class ProgressBarItem {
     required this.percentage2,
     required this.percentage3,
   });
+
+
+
 }

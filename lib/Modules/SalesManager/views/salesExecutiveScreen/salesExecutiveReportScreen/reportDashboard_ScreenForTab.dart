@@ -5,15 +5,16 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutiveReportScreen/clearenceScreen.dart';
-import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutiveReportScreen/shortageCompensationScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/saleByOfflineCouponScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/saleByOnlineCouponScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesByCardScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesByCashScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesByCreditScreen.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutiveReportScreen/SE_CorporateCustomerScreen.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutiveReportScreen/SE_SalesByOnlineCouponScreen.dart';
+
 import 'package:riviere/Widgets/containerWidgets/container_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import 'SE_CouponBookForExecutive.dart';
+import 'SE_SalesByCashScreen.dart';
+import 'SE_SalesByOffilineCouponScreen.dart';
+import 'SE_salesByCardScreen.dart';
 
 class ReportDashboard_ScreenForTab extends StatelessWidget {
   const ReportDashboard_ScreenForTab({super.key});
@@ -40,6 +41,7 @@ class ReportDashboard_ScreenForTab extends StatelessWidget {
 
     return Column(
       children: [
+        ///calender
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
@@ -95,51 +97,113 @@ class ReportDashboard_ScreenForTab extends StatelessWidget {
         const SizedBox(
           height: 20,
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            Container(
-              height: height / 28.1,
-              width: width / 2.29,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: greenF1E9,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text_Widget(text: 'Store Status : ', fontSize: font14),
-                  Text_Widget(
-                    text: 'Closed',
-                    color: greenB315,
-                    fontSize: font14,
-                    fontweight: wt600,
+        ///store status,account status
+        // Row(
+        //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        //   children: [
+        //     Container(
+        //       height: height / 28.1,
+        //       width: width / 2.29,
+        //       decoration: BoxDecoration(
+        //         borderRadius: BorderRadius.circular(14),
+        //         color: greenF1E9,
+        //       ),
+        //       child: Row(
+        //         mainAxisAlignment: MainAxisAlignment.center,
+        //         children: [
+        //           Text_Widget(text: 'Store Status : ', fontSize: font14),
+        //           Text_Widget(
+        //             text: 'Closed',
+        //             color: greenB315,
+        //             fontSize: font14,
+        //             fontweight: wt600,
+        //           ),
+        //         ],
+        //       ),
+        //     ),
+        //     Container(
+        //       height: height / 28.1,
+        //       width: width / 2.1,
+        //       decoration: BoxDecoration(
+        //         borderRadius: BorderRadius.circular(14),
+        //         color: greenF1E9,
+        //       ),
+        //       child: Row(
+        //         mainAxisAlignment: MainAxisAlignment.center,
+        //         children: [
+        //           Text_Widget(text: 'Account Status : ', fontSize: font14),
+        //           Text_Widget(
+        //             text: 'Closed',
+        //             fontSize: font14,
+        //             fontweight: wt600,
+        //             color: greenB315,
+        //           ),
+        //         ],
+        //       ),
+        //     ),
+        //   ],
+        // ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 7),
+                  height: 30,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: greenF1E9,
                   ),
-                ],
-              ),
-            ),
-            Container(
-              height: height / 28.1,
-              width: width / 2.1,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: greenF1E9,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text_Widget(text: 'Account Status : ', fontSize: font14),
-                  Text_Widget(
-                    text: 'Closed',
-                    fontSize: font14,
-                    fontweight: wt600,
-                    color: greenB315,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text_Widget(
+                        text: 'Store Status : ',
+                        fontSize: width * 0.035,
+                      ),
+                      Text_Widget(
+                        text: 'Closed',
+                        color: greenB315,
+                        fontSize: width * 0.035,
+                        fontweight: wt600,
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ],
+              sizedBoxWT10,
+              Expanded(
+                child: Container(
+                  // padding: EdgeInsets.symmetric(horizontal: 7),
+                  height: 30,
+                  width: width,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: greenF1E9,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text_Widget(
+                        text: 'Account Status : ',
+                        fontSize: width * 0.035,
+                      ),
+                      Text_Widget(
+                        text: 'Closed',
+                        fontSize: width * 0.035,
+                        fontweight: wt600,
+                        color: greenB315,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
+        ///total sales amount
         Container(
           height: height / 8.3,
           width: width / 1.1,
@@ -165,7 +229,7 @@ class ReportDashboard_ScreenForTab extends StatelessWidget {
                 color: blue3F9D,
               ),
               Text_Widget(
-                text: 'Total Sales Amonut',
+                text: 'Total Sales Amount',
                 fontSize: font14,
                 fontweight: wt500,
                 color: blue3F9D,
@@ -177,7 +241,7 @@ class ReportDashboard_ScreenForTab extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => salesByCardScreen()),
+              MaterialPageRoute(builder: (context) => SE_SalesByCardScreen()),
             );
           },
           child: const Container_Widget(
@@ -187,26 +251,13 @@ class ReportDashboard_ScreenForTab extends StatelessWidget {
               countData: '20',
               textColor: green7100),
         ),
-        InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => salesByCreditScreen()),
-            );
-          },
-          child: const Container_Widget(
-              backgroundColor: blueF1F5,
-              title: 'Sales By Credit',
-              paymentData: '245',
-              countData: '30',
-              textColor: blueAFC2),
-        ),
+
         InkWell(
           onTap: () {
             Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => saleByOfflineCouponScreen()),
+                  builder: (context) => SE_SalesByOfflineCouponScreen()),
             );
           },
           child: const Container_Widget(
@@ -221,7 +272,7 @@ class ReportDashboard_ScreenForTab extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => saleByOnlineCouponScreen()),
+                  builder: (context) => SE_SalesByOnlineCouponScreen()),
             );
           },
           child: const Container_Widget(
@@ -230,6 +281,22 @@ class ReportDashboard_ScreenForTab extends StatelessWidget {
               paymentData: '340',
               countData: '40',
               textColor: yellowB500),
+        ),
+
+        InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => SE_CorporateCustomerScreen()),
+            );
+          },
+          child: const Container_Widget(
+              backgroundColor: violetCCF0,
+              title: 'Corporate Customers',
+              paymentData: '170',
+              countData: '20',
+              textColor: violet2E9E),
         ),
         sizedBoxHT10,
         SizedBox(
@@ -263,13 +330,13 @@ class ReportDashboard_ScreenForTab extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => SalesByCashScreen()),
+              MaterialPageRoute(builder: (context) => SE_SalesByCashScreen()),
             );
           },
           child: const Container_Widget(
               backgroundColor: orangeE6D2,
               title: 'Sales By Cash',
-              paymentData: '1,360',
+              paymentData: '1,360 AED',
               countData: '160',
               textColor: orange770A),
         ),
@@ -278,30 +345,59 @@ class ReportDashboard_ScreenForTab extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => Shortagecompensationscreen()),
+                  builder: (context) =>  SE_CouponBookForExecutive()),
             );
           },
           child: const Container_Widget(
-              backgroundColor: Color.fromRGBO(255, 207, 207, 1),
-              title: 'Shortage Compensation',
-              paymentData: '170 AED',
-              countData: '20',
-              textColor: red70000),
+              backgroundColor: violetC9F8,
+              title: 'Coupon Book Sale',
+              paymentData: '200 AED',
+              countData: '3',
+              textColor: violet13A2),
         ),
-        InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => ClearenceScreen()),
-            );
-          },
-          child: const Container_Widget(
-              backgroundColor: Color.fromRGBO(172, 255, 149, 1),
-              title: 'Clearance',
-              paymentData: '170 AED',
-              countData: '20',
-              textColor: greenC500),
-        ),
+        // InkWell(
+        //   onTap: () {
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) => salesByCreditScreen()),
+        //     );
+        //   },
+        //   child: const Container_Widget(
+        //       backgroundColor: blueF1F5,
+        //       title: 'Sales By Credit',
+        //       paymentData: '245',
+        //       countData: '30',
+        //       textColor: blueAFC2),
+        // ),
+        // InkWell(
+        //   onTap: () {
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(
+        //           builder: (context) => Shortagecompensationscreen()),
+        //     );
+        //   },
+        //   child: const Container_Widget(
+        //       backgroundColor: Color.fromRGBO(255, 207, 207, 1),
+        //       title: 'Shortage Compensation',
+        //       paymentData: '170 AED',
+        //       countData: '20',
+        //       textColor: red70000),
+        // ),
+        // InkWell(
+        //   onTap: () {
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) => ClearenceScreen()),
+        //     );
+        //   },
+        //   child: const Container_Widget(
+        //       backgroundColor: Color.fromRGBO(172, 255, 149, 1),
+        //       title: 'Clearance',
+        //       paymentData: '170 AED',
+        //       countData: '20',
+        //       textColor: greenC500),
+        // ),
         Container(
           height: height / 18.3,
           width: width / 1.1,

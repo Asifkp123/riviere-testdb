@@ -9,10 +9,10 @@ class PetBottlesWidget extends StatelessWidget {
   PetBottlesWidget({super.key});
 
   List<String> PetBottlesImages = [
-    "assets/petBottles/220ml.png",
-    "assets/petBottles/220ml.png",
-    "assets/petBottles/220ml.png",
-    "assets/petBottles/220ml.png",
+    "assets/petBottles/petBottle.png",
+    "assets/petBottles/petBottle.png",
+    "assets/petBottles/petBottle.png",
+    "assets/petBottles/petBottle.png",
   ];
   List PetNames = [
     "220 ml x 1 Carton",

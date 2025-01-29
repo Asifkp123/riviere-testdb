@@ -23,7 +23,10 @@ import '../../../SalesManScreen/Widgets/completedSalesmenList_salesmanager.dart'
 import '../edit_saleman_for_route.dart';
 
 class SalesManForRoute extends StatelessWidget {
-  const SalesManForRoute({super.key});
+  String personName;
+  String personImage;
+  List<String> personRoute;
+  SalesManForRoute({super.key,required this.personName,required this.personImage,required this.personRoute});
 
   @override
   Widget build(BuildContext context) {
@@ -68,9 +71,9 @@ class SalesManForRoute extends StatelessWidget {
                                 width: width / 5.8,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(20),
-                                  image: const DecorationImage(
+                                  image:  DecorationImage(
                                       image: AssetImage(
-                                        "assets/images/Rahman.png",
+                                       personImage
                                       ),
                                       fit: BoxFit.fill),
                                 ),
@@ -84,8 +87,8 @@ class SalesManForRoute extends StatelessWidget {
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
-                                        const Text_Widget(
-                                          text: "Ahsan Abdullah",
+                                         Text_Widget(
+                                          text: personName,
                                           fontSize: 14,
                                           fontweight: FontWeight.w500,
                                           color: black1111,
@@ -149,8 +152,9 @@ class SalesManForRoute extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 15, vertical: 6),
+                                // padding: const EdgeInsets.symmetric(
+                                //     horizontal: 15, vertical: 6),
+                                padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
                                 decoration: const BoxDecoration(
                                   borderRadius: BorderRadius.only(
                                     topRight: Radius.circular(26),
@@ -168,42 +172,63 @@ class SalesManForRoute extends StatelessWidget {
                                         fontweight: FontWeight.w400,
                                         color: blue2C3F),
                                     sizedBoxWT5,
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius:
-                                              BorderRadius.circular(18)),
-                                      child: const Center(
-                                        child: Text_Widget(
-                                          text: "102",
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w400,
-                                          color: Colors.black,
+                                    ...personRoute.map((route) {
+                                      return  Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 4),
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius:
+                                            BorderRadius.circular(18)),
+                                        child:  Center(
+                                          child: Text_Widget(
+                                            text: route,
+                                            fontSize: 12,
+                                            fontweight: FontWeight.w400,
+                                            color: Colors.black,
+                                          ),
                                         ),
-                                      ),
-                                    ),
+                                      );
+                                    },).toList(),
                                   ],
                                 ),
                               ),
-                              Row(
-                                children: [
-                                  Image.asset(
-                                    'assets/mapButton.png',
-                                    scale: 4,
-                                  ),
-                                  sizedBoxWT5,
-                                  Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 4,
-                                  ),
-                                  sizedBoxWT5,
-                                  Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 4,
-                                  ),
-                                ],
+                              Consumer<SalesmanController_SalesManager>(
+                                builder: (context,lValue,child) {
+                                  return Row(
+                                    children: [
+                                      InkWell(
+                                        onTap: () {
+                                          lValue.launchGoogleMaps();
+                                        },
+                                        child: Image.asset(
+                                          'assets/mapButton.png',
+                                          scale: 4,
+                                        ),
+                                      ),
+                                      sizedBoxWT5,
+                                      InkWell(
+                                        onTap: () {
+                                          lValue.launchWhatsApp();
+                                        },
+                                        child: Image.asset(
+                                          'assets/whatsAppButton.png',
+                                          scale: 4,
+                                        ),
+                                      ),
+                                      sizedBoxWT5,
+                                      InkWell(
+                                        onTap: () {
+                                          lValue.launchPhoneDialer();
+                                        },
+                                        child: Image.asset(
+                                          'assets/callButton.png',
+                                          scale: 4,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                }
                               ),
                             ],
                           ),
@@ -214,6 +239,7 @@ class SalesManForRoute extends StatelessWidget {
                 ),
               ),
               sizedBoxHT5,
+              ///calender
               Container(
                 padding: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(
@@ -221,6 +247,7 @@ class SalesManForRoute extends StatelessWidget {
                 child: const HorizontalCalendar(),
               ),
               sizedBoxHT10,
+              ///progressbar
               ProgressBarListWidget(
                 width: MediaQuery.of(context).size.width,
                 whiteFFFF: Colors.white,
@@ -239,6 +266,7 @@ class SalesManForRoute extends StatelessWidget {
               //   pendingCount: 5,
               // ),
               sizedBoxHT10,
+              ///service agreement and lost adjustment
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -317,6 +345,7 @@ class SalesManForRoute extends StatelessWidget {
                 ],
               ),
               sizedBoxHT18,
+              ///vehicle status,customers, report
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
