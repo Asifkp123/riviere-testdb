@@ -15,6 +15,7 @@ import '../../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../../controllers/salesExecutiveScreenController.dart';
 import '../../salesExecutiveScreen/phone_orders_screen.dart';
 import '../../salesExecutiveScreen/salesExecutiveReportScreen/salesExecutiveReports_Screen.dart';
@@ -22,11 +23,14 @@ import '../../salesExecutiveScreen/widgets/customtabbar_for_salesenquiries.dart'
 import 'customers_for_route.dart';
 
 class SaleExecutiveForRoute extends StatelessWidget {
-  const SaleExecutiveForRoute({super.key});
+  String personName;
+  List<String>routeNumber;
+   SaleExecutiveForRoute({super.key,required this.personName,required this.routeNumber});
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
 
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -56,89 +60,87 @@ class SaleExecutiveForRoute extends StatelessWidget {
                           horizontal: 10, vertical: 15),
                       child: Column(
                         children: [
+
                           Row(
                             children: [
                               Container(
-                                height: 70,
-                                width: width / 4.9,
+                                height: height / 12,
+                                width: width / 5.8,
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(17),
+                                  borderRadius: BorderRadius.circular(20),
                                   image: const DecorationImage(
                                       image: AssetImage(
-                                        "assets/images/personimg.png",
+                                        "assets/images/Rahman.png",
                                       ),
-                                      fit: BoxFit.cover),
+                                      fit: BoxFit.fill),
                                 ),
                               ),
                               sizedBoxWT5,
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      const Text_Widget(
-                                        text: "Ahsan Abdullah",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w500,
-                                        color: black1111,
-                                      ),
-                                      SizedBox(
-                                        width: width / 3.6,
-                                      ),
-                                      Row(
-                                        children: [
-                                          InkWell(
-                                            onTap: () {
-                                              callNext(
-                                                  const EditSalesExecutiveForRoute(),
-                                                  context);
-                                            },
-                                            child: Image.asset(
-                                              "assets/images/edits.png",
-                                              scale: 4,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                  RichText(
-                                    text: TextSpan(
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                       children: [
-                                        TextSpan(
-                                          text: "EMP ID ",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 10,
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w400,
-                                          ),
+                                         Text_Widget(
+                                          text:personName,
+                                          fontSize: 14,
+                                          fontweight: FontWeight.w500,
+                                          color: black1111,
                                         ),
-                                        TextSpan(
-                                          text: "1030",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 12,
-                                            color: blue008E,
-                                            fontWeight: FontWeight.w600,
+                                        InkWell(
+                                          onTap: () {
+                                            callNext(
+                                                 EditSalesExecutiveForRoute(),
+                                                context);
+                                          },
+                                          child: Image.asset(
+                                            "assets/images/edits.png",
+                                            scale: 4,
                                           ),
                                         ),
                                       ],
                                     ),
-                                  ),
-                                  sizedBoxWT3,
-                                  const Text_Widget(
-                                    text: "055 7483347",
-                                    fontSize: 10,
-                                    fontweight: FontWeight.w400,
-                                    color: grey5454,
-                                  ),
-                                  sizedBoxWT3,
-                                  const Text_Widget(
-                                    text: "EID 784 9876 12345671",
-                                    fontSize: 10,
-                                    fontweight: FontWeight.w400,
-                                    color: grey5454,
-                                  ),
-                                ],
+                                    RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "EMP ID ",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 10,
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: "1030",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 12,
+                                              color: blue008E,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    sizedBoxWT3,
+                                    const Text_Widget(
+                                      text: "055 7483347",
+                                      fontSize: 10,
+                                      fontweight: FontWeight.w400,
+                                      color: grey5454,
+                                    ),
+                                    sizedBoxWT3,
+                                    const Text_Widget(
+                                      text: "EID 784 9876 1234567 1",
+                                      fontSize: 10,
+                                      fontweight: FontWeight.w400,
+                                      color: grey5454,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -166,76 +168,64 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                         fontweight: FontWeight.w400,
                                         color: blue2C3F),
                                     sizedBoxWT5,
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius:
-                                              BorderRadius.circular(18)),
-                                      child: const Center(
-                                        child: Text_Widget(
-                                          text: "110",
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w400,
-                                          color: Colors.black,
+                                    ...routeNumber.map((route) {
+                                      return  Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 4),
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius:
+                                            BorderRadius.circular(18)),
+                                        child:  Center(
+                                          child: Text_Widget(
+                                            text: route,
+                                            fontSize: 12,
+                                            fontweight: FontWeight.w400,
+                                            color: Colors.black,
+                                          ),
                                         ),
-                                      ),
-                                    ),
-                                    sizedBoxWT5,
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius:
-                                              BorderRadius.circular(18)),
-                                      child: const Center(
-                                        child: Text_Widget(
-                                          text: "102",
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w400,
-                                          color: Colors.black,
-                                        ),
-                                      ),
-                                    ),
-                                    sizedBoxWT5,
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius:
-                                              BorderRadius.circular(18)),
-                                      child: const Center(
-                                        child: Text_Widget(
-                                          text: "115",
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w400,
-                                          color: Colors.black,
-                                        ),
-                                      ),
-                                    ),
+                                      );
+                                    },).toList(),
+
                                   ],
                                 ),
                               ),
-                              Row(
-                                children: [
-                                  Image.asset(
-                                    'assets/mapButton.png',
-                                    scale: 4,
-                                  ),
-                                  sizedBoxWT5,
-                                  Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 4,
-                                  ),
-                                  sizedBoxWT5,
-                                  Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 4,
-                                  ),
-                                ],
+                              Consumer<SalesExecutiveScreenController>(
+                                builder: (context,lValue,child) {
+                                  return Row(
+                                    children: [
+                                      InkWell(
+                                        onTap: () {
+                                          lValue.launchGoogleMaps();
+                                        },
+                                        child: Image.asset(
+                                          'assets/mapButton.png',
+                                          scale: 4,
+                                        ),
+                                      ),
+                                      sizedBoxWT5,
+                                      InkWell(
+                                        onTap: () {
+                                          lValue.launchWhatsApp();
+                                        },
+                                        child: Image.asset(
+                                          'assets/whatsAppButton.png',
+                                          scale: 4,
+                                        ),
+                                      ),
+                                      sizedBoxWT5,
+                                      InkWell(
+                                        onTap: () {
+                                          lValue.launchPhoneDialer();
+                                        },
+                                        child: Image.asset(
+                                          'assets/callButton.png',
+                                          scale: 4,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                }
                               ),
                             ],
                           ),
@@ -269,6 +259,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                   },
                 ),
                 sizedBoxHT10,
+                ///report,customers
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 18),

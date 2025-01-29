@@ -259,4 +259,12 @@ class ServiceAgreementController with ChangeNotifier {
     _isChecked = !_isChecked;
     notifyListeners();
   }
+  int _selectedIndex = 0; // Initialize with -1 to indicate no selection
+
+  int get selectedIndex => _selectedIndex;
+
+  void updateIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
 }

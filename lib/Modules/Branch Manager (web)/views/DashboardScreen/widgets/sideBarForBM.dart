@@ -201,13 +201,6 @@ class SidebarForBM extends StatelessWidget {
                 },
                 title: 'New Customers',
               ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 8,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(8);
-                },
-                title: 'Create Route',
-              ),
             ],
           ),
           ExpansionTile(
@@ -258,86 +251,86 @@ class SidebarForBM extends StatelessWidget {
             },
             children: [
               SideBarItemForBM(
+                selected: sidebarProvider.selectedIndex == 8,
+                onTap: () {
+                  sidebarProvider.setSelectedIndex(8);
+                },
+                title: 'Dashboard',
+              ),
+              SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 9,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(9);
                 },
-                title: 'Dashboard',
+                title: 'Total Raised Tickets',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 10,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(10);
                 },
-                title: 'Total Raised Tickets',
+                title: 'Phone Orders',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 11,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(11);
                 },
-                title: 'Phone Orders',
+                title: 'Service Status',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 12,
                 onTap: () {
-                  sidebarProvider.setSelectedIndex(12);
+                  sidebarProvider.setSelectedIndex(11);
                 },
-                title: 'Service Status',
+                title: 'Location Shifted',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 13,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(13);
                 },
-                title: 'Location Shifted',
+                title: 'New Customer',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 14,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(14);
                 },
-                title: 'New Customer',
+                title: 'On Vacation',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 15,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(15);
                 },
-                title: 'On Vacation',
+                title: 'Split Account',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 16,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(16);
                 },
-                title: 'Split Account',
+                title: 'Other Call',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 17,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(17);
                 },
-                title: 'Other Call',
+                title: 'Existing Customer',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 18,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(18);
                 },
-                title: 'Existing Customer',
+                title: 'Pending Task',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 19,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(19);
-                },
-                title: 'Pending Task',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 20,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(20);
                 },
                 title: 'Agents',
               ),
@@ -390,37 +383,37 @@ class SidebarForBM extends StatelessWidget {
             },
             children: [
               SideBarItemForBM(
+                selected: sidebarProvider.selectedIndex == 20,
+                onTap: () {
+                  sidebarProvider.setSelectedIndex(20);
+                },
+                title: 'Dashboard',
+              ),
+              SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 21,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(21);
                 },
-                title: 'Dashboard',
+                title: 'Head Cashier',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 22,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(22);
                 },
-                title: 'Head Cashier',
+                title: 'Settlement Reports',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 23,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(23);
                 },
-                title: 'Settlement Reports',
+                title: 'Credit Settlement',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 24,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(24);
-                },
-                title: 'Credit Settlement',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 25,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(25);
                 },
                 title: 'Corporate Customer',
               ),
@@ -471,30 +464,30 @@ class SidebarForBM extends StatelessWidget {
             },
             children: [
               SideBarItemForBM(
+                selected: sidebarProvider.selectedIndex == 25,
+                onTap: () {
+                  sidebarProvider.setSelectedIndex(25);
+                },
+                title: 'Current Status',
+              ),
+              SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 26,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(26);
                 },
-                title: 'Current Status',
+                title: 'Routes',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 27,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(27);
                 },
-                title: 'Routes',
+                title: 'Inventory Reports',
               ),
               SideBarItemForBM(
                 selected: sidebarProvider.selectedIndex == 28,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(28);
-                },
-                title: 'Inventory Reports',
-              ),
-              SideBarItemForBM(
-                selected: sidebarProvider.selectedIndex == 29,
-                onTap: () {
-                  sidebarProvider.setSelectedIndex(29);
                 },
                 title: 'Store Operators',
               ),

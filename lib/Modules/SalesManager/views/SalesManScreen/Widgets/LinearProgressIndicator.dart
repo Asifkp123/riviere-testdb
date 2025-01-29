@@ -53,24 +53,29 @@ class ProgressBarListWidget extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Column(
-                        children: [
-                          Image.asset(
-                            _getImageForIndex(index),
-                            scale: 4,
-                            color: index == 1 ? blue2C3F : null,
-                          ),
-                          Text(
-                            _getLabelForIndex(index),
-                            style: GoogleFonts.inter(
-                              color: grey5454,
-                              fontWeight: FontWeight.w500,
-                              fontSize: 9.5,
-                            ),
-                          ),
-                        ],
-                      ),
                       Expanded(
+                        flex: 1,
+                        child: Column(
+                          children: [
+                            Image.asset(
+                              _getImageForIndex(index),
+                              scale: 4,
+                              color: index == 0 ? blue2C3F : null,
+                            ),
+                            Text(
+                              _getLabelForIndex(index),
+                              style: GoogleFonts.inter(
+                                color: grey5454,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 9.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      Expanded(
+                        flex: 3,
                         child: _buildProgressBar(progressBarItem),
                       ),
                       const SizedBox(width: 5),

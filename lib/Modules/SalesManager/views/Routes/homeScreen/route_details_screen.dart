@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/sale_executive_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/salesman_for_Route.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -15,9 +16,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../controllers/Route_Controllers.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
-import '../../navigationScreen/dwmoWidget.dart';
 import '../add_sales_executive.dart';
 import '../Addsalesman_FoRoute.dart';
 import '../BuildingSettings.dart';
@@ -146,58 +145,119 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildSalesExecutiveContent(BuildContext context) {
-    return InkWell(
-      onTap: () => callNext(const SaleExecutiveForRoute(), context),
-      child: _buildOptimizedSection(
-        child: _buildContainersCard(
-          context,
-          routeNumbers: ["102", "110", "111", '112'],
-          personImage: 'assets/images/personimg.png',
-          personName: 'Arif Khan',
-        ),
-      ),
+    List<List<String>> routeNumbersList = [
+      ["102", "110", "111"],
+      ["202", "210", "211"],
+      ["302", "310", "311"],
+
+    ];
+    List<String> personNames = [
+      'Arif Khan',
+      'Meera Patel',
+      'John Doe',
+
+    ];
+    return _buildOptimizedSection(
+      child:
+          ListView.builder(
+            itemCount: personNames.length,
+            shrinkWrap: true,
+            physics: ScrollPhysics(),
+            itemBuilder: (context, index) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+
+                child: InkWell(
+                  onTap: () {
+                    callNext(SaleExecutiveForRoute(personName: personNames[index], routeNumber: routeNumbersList[index]), context);
+                  },
+                  child: Container(
+                    child:  _buildContainersCard(
+                      context,
+                      routeNumbers:routeNumbersList[index],
+                      personImage: 'assets/images/personimg.png',
+                      personName:personNames[index],
+                    ),
+                  ),
+                ));
+
+          },),
+
     );
   }
 
   Widget _buildSalesmanContent(BuildContext context) {
+    List<String> personImage = [
+      'assets/images/Rahman.png',
+      "assets/images/rashid.png"
+    ];
+    List<String> personName = ["Rahman", "Rashid"];
+    List<String> personRoute = ["109-A", "109-B"];
+
     return Column(
       children: [
-        InkWell(
-          onTap: () => callNext(const SalesManForRoute(), context),
-          child: _buildOptimizedSection(
-            child: _buildContainersCard(
-              context,
-              routeNumbers: ["109-A"],
-              personImage: 'assets/images/Rahman.png',
-              personName: 'Rahman Ali',
-            ),
-          ),
-        ),
-        _buildOptimizedSection(
-          child: _buildContainersCard(
-            context,
-            routeNumbers: ["109-B"],
-            personImage: 'assets/images/rashid.png',
-            personName: 'Rashid Rasheed',
-          ),
+        ListView.builder(
+          itemCount: personName.length, // Use the length of your lists
+          shrinkWrap: true,
+          physics: const ScrollPhysics(),
+          itemBuilder: (context, index) {
+            return InkWell(
+              onTap: () {
+                callNext( SalesManForRoute(personName: personName[index], personImage: personImage[index], personRoute: [personRoute[index]]), context);
+              },
+              child: Container(
+                child: _buildOptimizedSection(
+                  child: _buildContainersCard(
+                    context,
+                    routeNumbers: [personRoute[index]], // Pass as a list
+                    personImage: personImage[index],
+                    personName: personName[index],
+                  ),
+                ),
+              ),
+            );
+          },
         ),
       ],
     );
   }
 
+
   Widget _buildDriverContent(BuildContext context) {
-    return InkWell(
-      onTap: () => callNext(DriverForRoute(), context),
-      child: _buildOptimizedSection(
-        child: _buildContainersCard(
-          context,
-          routeNumbers: ["109"],
-          personImage: 'assets/images/Ahsan.png',
-          personName: 'Ahsan Abdullah',
-        ),
-      ),
+    // Separate lists for route numbers and person names
+    List<String> routeNumbers = ["109", "110", "111", "112",];
+    List<String> personNames = [
+      "Ahsan Abdullah",
+      "Bilal Ahmed",
+      "Faisal Khan",
+      "Hassan Ali",
+
+    ];
+
+    return ListView.builder(
+      itemCount: routeNumbers.length,
+      shrinkWrap: true,
+      physics: const ScrollPhysics(),
+      itemBuilder: (context, index) {
+        return InkWell(
+          onTap: () {
+            callNext(DriverForRoute(personName: personNames[index], routeNumber: [routeNumbers[index]],), context);
+          },
+          child: Container(
+            child: _buildOptimizedSection(
+              child: _buildContainersCard(
+                context,
+                routeNumbers: [routeNumbers[index]],
+                personImage: 'assets/images/Ahsan.png',
+                personName: personNames[index],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
+
 
   Widget _buildCalendarContainer() {
     return Container(
@@ -647,20 +707,26 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildBuildingContainers(BuildContext context) {
-    return Column(
-      children: List.generate(
-        3,
-            (index) => const Padding(
-          padding: EdgeInsets.only(bottom: 10),
-          child: PendingDetailsCardWidget(
-            showFloorToggleButton: true,
-            showDeliveryButton: true,
-            bottleCount: '100',
-            locationName: '109 A - SHADIYA STC BUILDING',
-            shareToDriveButtonName: 'Change Day or Route',
-          ),
-        ),
+
+    final List<String> bottleCounts = ['100', '200', '150'];
+    final List<String> locationNames = [
+      '109 A - SHADIYA STC BUILDING',
+      '210 B - RASHID TOWER',
+      '305 C - HADIYA PLAZA'
+    ];
+
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: bottleCounts.length,
+      itemBuilder: (context, index) => PendingDetailsCardWidget(
+        showFloorToggleButton: true,
+        showDeliveryButton: true,
+        bottleCount: bottleCounts[index],
+        locationName: locationNames[index],
+        shareToDriveButtonName: 'Change Day or Route',
       ),
+      separatorBuilder: (context, index) => sizedBoxHT10, // Add the SizedBox as a separator
     );
   }
 
@@ -750,8 +816,6 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-
-
   Widget _buildProgressBarItem(double width, int index, MainProvider provider) {
     final progressBarItem = provider.progressBarsForRoute[index];
     List<String> percentText = ['60','182','560','40'];
@@ -784,25 +848,25 @@ class RouteDetailsScreen extends StatelessWidget {
       "assets/images/buildings.png",
       "Buildings",
       4.0,
-      null
+      blue8ED0
       ),
       (
       "assets/images/user-group.png",
       "Customers",
       3.8,
-      blue2C3F
+      blue8ED0
       ),
       (
       "assets/images/waterbottle.png",
       "Bottles",
       4.0,
-      null
+      blue8ED0
       ),
       (
       "assets/images/orderbox.png",
       "Phone Orders",
       4.0,
-      null
+      blue8ED0
       )
     ];
 
@@ -1129,3 +1193,4 @@ Widget _buildContainersCard(BuildContext context, {
     ),
   );
 }
+
