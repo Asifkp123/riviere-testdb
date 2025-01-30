@@ -157,7 +157,7 @@ class DriverForRoute extends StatelessWidget {
                 },
                 child: Image.asset(
                   "assets/images/edits.png",
-                  scale: 4,
+                  scale: 3.5,
                 ),
               ),
             ],

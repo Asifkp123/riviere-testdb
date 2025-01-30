@@ -94,18 +94,23 @@ class VehicleSatusForSalesman_ForSalesManager extends StatelessWidget {
                                   color: black1111,
                                   fontweight: wt500,
                                 ),
-                                Container(
-                                  width: width / 3.45,
-                                  height: height / 28,
-                                  decoration: BoxDecoration(
-                                      color: blue8ED0,
-                                      borderRadius: BorderRadius.circular(18)),
-                                  child: Center(
-                                    child: Text_Widget(
-                                      text: "Send Request",
-                                      fontSize: font12,
-                                      color: whiteFFFF,
-                                      fontweight: wt500,
+                                InkWell(
+                                  onTap: () {
+                                    showConfirmDialog(context);
+                                  },
+                                  child: Container(
+                                    width: width / 3.45,
+                                    height: height / 28,
+                                    decoration: BoxDecoration(
+                                        color: blue8ED0,
+                                        borderRadius: BorderRadius.circular(18)),
+                                    child: Center(
+                                      child: Text_Widget(
+                                        text: "Send Request",
+                                        fontSize: font12,
+                                        color: whiteFFFF,
+                                        fontweight: wt500,
+                                      ),
                                     ),
                                   ),
                                 )
@@ -188,4 +193,30 @@ class VehicleSatusForSalesman_ForSalesManager extends StatelessWidget {
       ),
     );
   }
+}
+void showConfirmDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text("Confirm Request"),
+        content: Text("Are you sure you want to send the request?"),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context); // Close the dialog
+            },
+            child: Text("Cancel"),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context); // Close the dialog
+              // Add your send request logic here
+            },
+            child: Text("Confirm"),
+          ),
+        ],
+      );
+    },
+  );
 }

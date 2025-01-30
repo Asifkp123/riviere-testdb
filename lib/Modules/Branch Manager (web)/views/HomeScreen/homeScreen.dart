@@ -283,281 +283,311 @@ class HomeScreen extends StatelessWidget {
                                         EdgeInsets.symmetric(horizontal: 10),
                                     child: Row(
                                       children: [
-                                        InkWell(
-                                          onTap: () {
-                                            provider.showNewCustomerScreen();
-                                            //callNext(const AssignedToMeScreen(), context);
-                                          },
-                                          child: Container(
-                                            width: 150,
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 10, vertical: 12),
-                                            decoration: BoxDecoration(
-                                                color: Colors.transparent,
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                border: Border.all(
-                                                    color: CupertinoColors
-                                                        .inactiveGray
-                                                        .withOpacity(0.34),
-                                                    width: 1)),
-                                            child: Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                              children: [
-                                                Image.asset(
-                                                  "assets/icons/activeCustomers.png",
-                                                  scale: 4,
-                                                ),
-                                                const SizedBox(
-                                                  width: 5,
-                                                ),
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      "118",
-                                                      style: GoogleFonts.inter(
-                                                        color: black1111,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        fontSize: 16,
+                                        Expanded(
+                                          child: InkWell(
+                                            onTap: () {
+                                              provider.showNewCustomerScreen();
+                                              //callNext(const AssignedToMeScreen(), context);
+                                            },
+                                            child: Container(
+                                              width: 150,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 12),
+                                              decoration: BoxDecoration(
+                                                  color: Colors.transparent,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  border: Border.all(
+                                                      color: CupertinoColors
+                                                          .inactiveGray
+                                                          .withOpacity(0.34),
+                                                      width: 1)),
+                                              child: Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/icons/activeCustomers.png",
+                                                    scale: 4,
+                                                  ),
+                                                  const SizedBox(
+                                                    width: 5,
+                                                  ),
+                                                  Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text(
+                                                        "118",
+                                                        style:
+                                                            GoogleFonts.inter(
+                                                          color: black1111,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          fontSize: 16,
+                                                        ),
                                                       ),
-                                                    ),
-                                                    Text("New Customer",
-                                                        style:
-                                                            GoogleFonts.inter(
-                                                          color: grey5454,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          fontSize: 10,
-                                                        )),
-                                                  ],
-                                                ),
-                                              ],
+                                                      Text("New Customer",
+                                                          style:
+                                                              GoogleFonts.inter(
+                                                            color: grey5454,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 10,
+                                                          )),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ),
                                         ),
-                                        InkWell(
-                                          onTap: () {
-                                            // callNext(const AssignedToMeScreen(), context);
-                                          },
-                                          child: Container(
-                                            width: 150,
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 10, vertical: 12),
-                                            decoration: BoxDecoration(
-                                                color: Colors.transparent,
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                border: Border.all(
-                                                    color: CupertinoColors
-                                                        .inactiveGray
-                                                        .withOpacity(0.34),
-                                                    width: 1)),
-                                            child: Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                              children: [
-                                                Image.asset(
-                                                  "assets/icons/person3.png",
-                                                  scale: 4,
-                                                ),
-                                                const SizedBox(
-                                                  width: 5,
-                                                ),
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text("280",
-                                                        style:
-                                                            GoogleFonts.inter(
-                                                          color: black1111,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                          fontSize: 16,
-                                                        )),
-                                                    Text("Enquiries",
-                                                        style:
-                                                            GoogleFonts.inter(
-                                                          color: grey5454,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          fontSize: 10,
-                                                        )),
-                                                  ],
-                                                ),
-                                              ],
+                                        sizedBoxWT15,
+                                        Expanded(
+                                          child: InkWell(
+                                            onTap: () {
+                                              // callNext(const AssignedToMeScreen(), context);
+                                            },
+                                            child: Container(
+                                              width: 150,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 12),
+                                              decoration: BoxDecoration(
+                                                  color: Colors.transparent,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  border: Border.all(
+                                                      color: CupertinoColors
+                                                          .inactiveGray
+                                                          .withOpacity(0.34),
+                                                      width: 1)),
+                                              child: Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/icons/person3.png",
+                                                    scale: 4,
+                                                  ),
+                                                  const SizedBox(
+                                                    width: 5,
+                                                  ),
+                                                  Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text("280",
+                                                          style:
+                                                              GoogleFonts.inter(
+                                                            color: black1111,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                            fontSize: 16,
+                                                          )),
+                                                      Text("Enquiries",
+                                                          style:
+                                                              GoogleFonts.inter(
+                                                            color: grey5454,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 10,
+                                                          )),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ),
                                         ),
-                                        InkWell(
-                                          onTap: () {
-                                            provider
-                                                .showServiceAgreementScreen();
-                                            // callNext(const AssignedToMeScreen(), context);
-                                          },
-                                          child: Container(
-                                            width: 150,
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 10, vertical: 12),
-                                            decoration: BoxDecoration(
-                                                color: Colors.transparent,
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                border: Border.all(
-                                                    color: CupertinoColors
-                                                        .inactiveGray
-                                                        .withOpacity(0.34),
-                                                    width: 1)),
-                                            child: Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                              children: [
-                                                Image.asset(
-                                                  "assets/images/notePad.png",
-                                                  scale: 4,
-                                                ),
-                                                const SizedBox(
-                                                  width: 5,
-                                                ),
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text("402",
-                                                        style:
-                                                            GoogleFonts.inter(
-                                                          color: black1111,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                          fontSize: 16,
-                                                        )),
-                                                    Text("Service Agreement",
-                                                        style:
-                                                            GoogleFonts.inter(
-                                                          color: grey5454,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          fontSize: 10,
-                                                        )),
-                                                  ],
-                                                ),
-                                              ],
+                                        sizedBoxWT15,
+                                        Expanded(
+                                          child: InkWell(
+                                            onTap: () {
+                                              provider
+                                                  .showServiceAgreementScreen();
+                                              // callNext(const AssignedToMeScreen(), context);
+                                            },
+                                            child: Container(
+                                              width: 150,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 12),
+                                              decoration: BoxDecoration(
+                                                  color: Colors.transparent,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  border: Border.all(
+                                                      color: CupertinoColors
+                                                          .inactiveGray
+                                                          .withOpacity(0.34),
+                                                      width: 1)),
+                                              child: Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/images/notePad.png",
+                                                    scale: 4,
+                                                  ),
+                                                  const SizedBox(
+                                                    width: 5,
+                                                  ),
+                                                  Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text("402",
+                                                          style:
+                                                              GoogleFonts.inter(
+                                                            color: black1111,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                            fontSize: 16,
+                                                          )),
+                                                      Text("Service Agreement",
+                                                          style:
+                                                              GoogleFonts.inter(
+                                                            color: grey5454,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 10,
+                                                          )),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ),
                                         ),
-                                        InkWell(
-                                          onTap: () {
-                                            provider
-                                                .showMissingAdjustmentScreen();
-                                            // callNext(const AssignedToMeScreen(), context);
-                                          },
-                                          child: Container(
-                                            width: 150,
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 10, vertical: 12),
-                                            decoration: BoxDecoration(
-                                                color: Colors.transparent,
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                border: Border.all(
-                                                    color: CupertinoColors
-                                                        .inactiveGray
-                                                        .withOpacity(0.34),
-                                                    width: 1)),
-                                            child: Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                              children: [
-                                                Image.asset(
-                                                  "assets/images/playlist_add_check.png",
-                                                  scale: 4,
-                                                ),
-                                                const SizedBox(
-                                                  width: 5,
-                                                ),
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text("78",
-                                                        style:
-                                                            GoogleFonts.inter(
-                                                          color: black1111,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                          fontSize: 16,
-                                                        )),
-                                                    Text("Missing Adjustment",
-                                                        style:
-                                                            GoogleFonts.inter(
-                                                          color: grey5454,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          fontSize: 10,
-                                                        )),
-                                                  ],
-                                                ),
-                                              ],
+                                        sizedBoxWT15,
+                                        Expanded(
+                                          child: InkWell(
+                                            onTap: () {
+                                              provider
+                                                  .showMissingAdjustmentScreen();
+                                              // callNext(const AssignedToMeScreen(), context);
+                                            },
+                                            child: Container(
+                                              width: 150,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 12),
+                                              decoration: BoxDecoration(
+                                                  color: Colors.transparent,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  border: Border.all(
+                                                      color: CupertinoColors
+                                                          .inactiveGray
+                                                          .withOpacity(0.34),
+                                                      width: 1)),
+                                              child: Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/images/playlist_add_check.png",
+                                                    scale: 4,
+                                                  ),
+                                                  const SizedBox(
+                                                    width: 5,
+                                                  ),
+                                                  Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text("78",
+                                                          style:
+                                                              GoogleFonts.inter(
+                                                            color: black1111,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                            fontSize: 16,
+                                                          )),
+                                                      Text("Missing Adjustment",
+                                                          style:
+                                                              GoogleFonts.inter(
+                                                            color: grey5454,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 10,
+                                                          )),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ),
                                         ),
-                                        InkWell(
-                                          onTap: () {
-                                            provider
-                                                .showProductWiseSalesReportScreen();
-                                          },
-                                          child: Container(
-                                            width: 155,
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 10, vertical: 12),
-                                            decoration: BoxDecoration(
-                                                color: Colors.transparent,
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                border: Border.all(
-                                                    color: CupertinoColors
-                                                        .inactiveGray
-                                                        .withOpacity(0.34),
-                                                    width: 1)),
-                                            child: Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                              children: [
-                                                Image.asset(
-                                                  "assets/icons/Product Sale.png",
-                                                  scale: 4,
-                                                ),
-                                                const SizedBox(
-                                                  width: 5,
-                                                ),
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text("1,200 AED",
-                                                        style:
-                                                            GoogleFonts.inter(
-                                                          color: black1111,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                          fontSize: 16,
-                                                        )),
-                                                    Text(
-                                                        "Product Sales Report ",
-                                                        style:
-                                                            GoogleFonts.inter(
-                                                          color: grey5454,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          fontSize: 10,
-                                                        )),
-                                                  ],
-                                                ),
-                                              ],
+                                        sizedBoxWT15,
+                                        Expanded(
+                                          child: InkWell(
+                                            onTap: () {
+                                              provider
+                                                  .showProductWiseSalesReportScreen();
+                                            },
+                                            child: Container(
+                                              width: 155,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 12),
+                                              decoration: BoxDecoration(
+                                                  color: Colors.transparent,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  border: Border.all(
+                                                      color: CupertinoColors
+                                                          .inactiveGray
+                                                          .withOpacity(0.34),
+                                                      width: 1)),
+                                              child: Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.center,
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/icons/Product Sale.png",
+                                                    scale: 4,
+                                                  ),
+                                                  const SizedBox(
+                                                    width: 5,
+                                                  ),
+                                                  Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text("1,200 AED",
+                                                          style:
+                                                              GoogleFonts.inter(
+                                                            color: black1111,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                            fontSize: 16,
+                                                          )),
+                                                      Text(
+                                                          "Product Sales Report ",
+                                                          style:
+                                                              GoogleFonts.inter(
+                                                            color: grey5454,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 10,
+                                                          )),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ),
                                         ),

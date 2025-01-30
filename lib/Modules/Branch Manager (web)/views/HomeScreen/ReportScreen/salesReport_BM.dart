@@ -20,15 +20,14 @@ class SalesReportBm extends StatelessWidget {
     'Cancelled Orders',
     'Phone Orders',
     'Customers',
-
   ];
 
   List<List<String>> allRows = [
-    ['Dubai ', '62', '10,000', '200', '1,000','2,500' ],
-    ['Abud Abi', '40', '5,000', '150', '1,000','2,500' ],
-    ['Sharjah ', '40', '5,000', '150', '1,000','2,500' ],
-    ['Al Ain', '40', '5,000', '150', '1,000','2,500' ],
-    ['Ajman', '40', '5,000', '150', '1,000','2,500' ],
+    ['Dubai ', '62', '10,000', '200', '1,000', '2,500'],
+    ['Abud Abi', '40', '5,000', '150', '1,000', '2,500'],
+    ['Sharjah ', '40', '5,000', '150', '1,000', '2,500'],
+    ['Al Ain', '40', '5,000', '150', '1,000', '2,500'],
+    ['Ajman', '40', '5,000', '150', '1,000', '2,500'],
     [
       'Total',
       '',
@@ -42,158 +41,170 @@ class SalesReportBm extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    return
-      Column(
-        children: [Container(
-            // margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
-            // padding:   EdgeInsets.all(16),
-            // decoration: BoxDecoration(
-            //     color: whiteFFFF,
-            //     borderRadius: BorderRadius.circular(12),
-            //     border: Border.all(color: whiteEBEB)),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Consumer<MainProvider>(
-                        builder: (context,value,child) {
-                          return Expanded(
-                            child: Container(
-                              height: 37.8,
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(25),
-                                  border: Border.all(color: grey9B9B),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:grey9B9B.withOpacity(0.3),
-                                      spreadRadius: 0,
-                                      blurRadius: 1,
-                                      offset: const Offset(1, 3), // Changes position of shadow
-                                    ),
-                                  ]
-
+    return Column(
+      children: [
+        Container(
+          // margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
+          // padding:   EdgeInsets.all(16),
+          // decoration: BoxDecoration(
+          //     color: whiteFFFF,
+          //     borderRadius: BorderRadius.circular(12),
+          //     border: Border.all(color: whiteEBEB)),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Consumer<MainProvider>(builder: (context, value, child) {
+                    return Expanded(
+                      child: Container(
+                        height: 37.8,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(
+                                    1, 3), // Changes position of shadow
                               ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  IconButton(onPressed: (){
-                                    value.fromDateReport(context);
-
-                                  }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
-                                  SizedBox(width: 8),
-                                  Text_Widget(
-                                    text:  value.selectedReportFromDate != null
-                                        ? "${value.selectedReportFromDate!.day} - ${value.selectedReportFromDate!.month} - ${value.selectedReportFromDate!.year}"
-                                        : "From date",
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                  )
-                                ],
-                              ),
-                            ),
-                          );
-                        }
-                    ),
-                    sizedBoxWT12,
-                    Consumer<MainProvider>(
-                        builder: (context,value,child) {
-                          return Expanded(
-                            child: Container(
-                              height: 37.8,
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(25),
-                                  border: Border.all(color: grey9B9B),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:grey9B9B.withOpacity(0.3),
-                                      spreadRadius: 0,
-                                      blurRadius: 1,
-                                      offset: const Offset(1, 3), // Changes position of shadow
-                                    ),
-                                  ]
-
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  IconButton(onPressed: (){
-                                    value.toDateReport(context);
-
-                                  }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
-                                  SizedBox(width: 8),
-                                  Text_Widget(
-                                    text:  value.selectedReportToDate != null
-                                        ? "${value.selectedReportToDate!.day} - ${value.selectedReportToDate!.month} - ${value.selectedReportToDate!.year}"
-                                        : "To date",
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                  )
-                                ],
-                              ),
-                            ),
-                          );
-                        }
-                    ),
-                    sizedBoxWT12,
-                    Expanded(child: Container(
-                      height: 37.8,
-                      decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(25),
-                          border: Border.all(color: grey9B9B),
-                          boxShadow: [
-                            BoxShadow(
-                              color:grey9B9B.withOpacity(0.3),
-                              spreadRadius: 0,
-                              blurRadius: 1,
-                              offset: const Offset(1, 3), // Changes position of shadow
-                            ),
-                          ]
+                            ]),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            IconButton(
+                                onPressed: () {
+                                  value.fromDateReport(context);
+                                },
+                                icon: Icon(Icons.calendar_month,
+                                    color: grey5454, size: 20.6)),
+                            SizedBox(width: 8),
+                            Text_Widget(
+                              text: value.selectedReportFromDate != null
+                                  ? "${value.selectedReportFromDate!.day} - ${value.selectedReportFromDate!.month} - ${value.selectedReportFromDate!.year}"
+                                  : "From date",
+                              color: grey5454,
+                              fontSize: 14,
+                              fontweight: FontWeight.w500,
+                            )
+                          ],
+                        ),
                       ),
-                      child:
-                      DropDownButton_Widget(
-                        height: 35 ,
-                        items:  ['102','104','106','206',],
-                        label: 'Select Route',
-                        textColor: black0000,)
-                      ,
-                    )),
-                    sizedBoxWT12,
-                    Expanded(child: Container(
-                      height: 37.8,
-                      decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(25),
-                          border: Border.all(color: grey9B9B),
-                          boxShadow: [
-                            BoxShadow(
-                              color:grey9B9B.withOpacity(0.3),
-                              spreadRadius: 0,
-                              blurRadius: 1,
-                              offset: const Offset(1, 3), // Changes position of shadow
-                            ),
-                          ]
+                    );
+                  }),
+                  sizedBoxWT12,
+                  Consumer<MainProvider>(builder: (context, value, child) {
+                    return Expanded(
+                      child: Container(
+                        height: 37.8,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(
+                                    1, 3), // Changes position of shadow
+                              ),
+                            ]),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            IconButton(
+                                onPressed: () {
+                                  value.toDateReport(context);
+                                },
+                                icon: Icon(Icons.calendar_month,
+                                    color: grey5454, size: 20.6)),
+                            SizedBox(width: 8),
+                            Text_Widget(
+                              text: value.selectedReportToDate != null
+                                  ? "${value.selectedReportToDate!.day} - ${value.selectedReportToDate!.month} - ${value.selectedReportToDate!.year}"
+                                  : "To date",
+                              color: grey5454,
+                              fontSize: 14,
+                              fontweight: FontWeight.w500,
+                            )
+                          ],
+                        ),
                       ),
-                      child:
-                      DropDownButton_Widget(
-                        height: 35 ,
-                        items:  ['A','B','C','D',],
-                        label: 'Select Product',
-                        textColor: black0000,)
-                      ,
-                    )),
-                    sizedBoxWT12,
-                    Expanded(child: Container(
+                    );
+                  }),
+                  sizedBoxWT12,
+                  Expanded(
+                      child: Container(
+                    height: 37.8,
+                    decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(25),
+                        border: Border.all(color: grey9B9B),
+                        boxShadow: [
+                          BoxShadow(
+                            color: grey9B9B.withOpacity(0.3),
+                            spreadRadius: 0,
+                            blurRadius: 1,
+                            offset: const Offset(
+                                1, 3), // Changes position of shadow
+                          ),
+                        ]),
+                    child: DropDownButton_Widget(
+                      height: 35,
+                      items: [
+                        '102',
+                        '104',
+                        '106',
+                        '206',
+                      ],
+                      label: 'Select Route',
+                      textColor: black0000,
+                    ),
+                  )),
+                  sizedBoxWT12,
+                  Expanded(
+                      child: Container(
+                    height: 37.8,
+                    decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(25),
+                        border: Border.all(color: grey9B9B),
+                        boxShadow: [
+                          BoxShadow(
+                            color: grey9B9B.withOpacity(0.3),
+                            spreadRadius: 0,
+                            blurRadius: 1,
+                            offset: const Offset(
+                                1, 3), // Changes position of shadow
+                          ),
+                        ]),
+                    child: DropDownButton_Widget(
+                      height: 35,
+                      items: [
+                        'A',
+                        'B',
+                        'C',
+                        'D',
+                      ],
+                      label: 'Select Product',
+                      textColor: black0000,
+                    ),
+                  )),
+                  sizedBoxWT12,
+                  Expanded(
+                    child: Container(
                       width: 154,
-                      padding: EdgeInsets.symmetric(vertical: 9.5,),
+                      padding: EdgeInsets.symmetric(
+                        vertical: 9.5,
+                      ),
                       margin: EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(
                         color: blue3F9D, // Background color
-                        borderRadius: BorderRadius.circular(28), // Rounded corners
+                        borderRadius:
+                            BorderRadius.circular(28), // Rounded corners
                         boxShadow: [
                           BoxShadow(
                             color: greyDADA,
@@ -206,61 +217,75 @@ class SalesReportBm extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.search_outlined, color: whiteFFFF), // Location icon
+                          Icon(Icons.search_outlined,
+                              color: whiteFFFF), // Location icon
                           SizedBox(width: 8),
-                          Text_Widget(text: 'Search', fontSize: font14,color: whiteFFFF, )
+                          Text_Widget(
+                            text: 'Search',
+                            fontSize: font14,
+                            color: whiteFFFF,
+                          )
                         ],
                       ),
-                    ),),
-                    sizedBoxWT12,
-                    CircleAvatar(
-                      backgroundColor: blue3F9D,
-                      radius: 22  ,
-                      child: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.restart,color: whiteFFFF,)),
                     ),
-
-                    sizedBoxWT12,
-
-                    ElevatedButton(
-                      onPressed: (){},
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: blue3F9D,
-                        fixedSize: Size(200,37.8,),
+                  ),
+                  sizedBoxWT12,
+                  CircleAvatar(
+                    backgroundColor: blue3F9D,
+                    radius: 22,
+                    child: IconButton(
+                        onPressed: () {},
+                        icon: Icon(
+                          CupertinoIcons.restart,
+                          color: whiteFFFF,
+                        )),
+                  ),
+                  sizedBoxWT12,
+                  ElevatedButton(
+                    onPressed: () {},
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: blue3F9D,
+                      fixedSize: Size(
+                        200,
+                        37.8,
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            'assets/icons/downloadicon.png',
-                            width: 24.0,
-                            height: 24.0,
-                          ),
-                          sizedBoxWT8,
-                          Text_Widget(text: 'Download', fontSize: font16,
-                            fontweight: wt500,color: whiteFFFF,),
-
-                        ],
-                      ),
-                    )
-                  ],
-                ),
-                sizedBoxHT18,
-                Padding(
-                  padding: const EdgeInsets.only(top: 16),
-                  child: _buildDataTable(allColumns, allRows,context),
-                ),
-                // Pagination
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: _buildPagination(),
-                ),
-              ],
-            ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          'assets/icons/downloadicon.png',
+                          width: 24.0,
+                          height: 24.0,
+                        ),
+                        sizedBoxWT8,
+                        Text_Widget(
+                          text: 'Download',
+                          fontSize: font16,
+                          fontweight: wt500,
+                          color: whiteFFFF,
+                        ),
+                      ],
+                    ),
+                  )
+                ],
+              ),
+              sizedBoxHT16,
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: _buildDataTable(allColumns, allRows, context),
+              ),
+              // Pagination
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: _buildPagination(),
+              ),
+            ],
           ),
-        ],
-      );
+        ),
+      ],
+    );
   }
-
 
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
@@ -277,7 +302,7 @@ class SalesReportBm extends StatelessWidget {
               dataTableTheme: DataTableThemeData(
                 headingTextStyle: TextStyle(
                   fontSize: 16,
-                  fontWeight:wt600,
+                  fontWeight: wt600,
                 ),
                 dataTextStyle: const TextStyle(fontSize: 14),
                 horizontalMargin: 12,
@@ -296,24 +321,19 @@ class SalesReportBm extends StatelessWidget {
               ),
               columns: [
                 DataColumn(
-                  label: Text_Widget(text:
-                  'SL',
-                      fontSize: font14,
-                      fontweight:wt600),
-
+                  label: Text_Widget(
+                      text: 'SL', fontSize: font14, fontweight: wt600),
                 ),
                 ...columns.map((column) {
                   return DataColumn(
-                    label: Text_Widget(text:
-                    column,
-                        fontSize: font14,
-                        fontweight:wt600),
+                    label: Text_Widget(
+                        text: column, fontSize: font14, fontweight: wt600),
                   );
                 }),
               ],
               rows: List.generate(
                 rows.length,
-                    (index) {
+                (index) {
                   // Check if the first cell is "Total"
                   if (rows[index][0] == 'Total') {
                     return DataRow(
@@ -321,57 +341,42 @@ class SalesReportBm extends StatelessWidget {
                         const Color(0xffEBEBEB), // Fixed color for "Total" row
                       ),
                       cells: [
-                        DataCell(Text_Widget(text:
-                        'Total',
+                        DataCell(Text_Widget(
+                          text: 'Total',
                           fontSize: font14,
-
                         )),
-                        ...rows[index]
-                            .sublist(1)
-                            .asMap()
-                            .entries
-                            .map((entry) {
+                        ...rows[index].sublist(1).asMap().entries.map((entry) {
                           final cell = entry.value;
                           final columnIndex = entry.key + 1;
                           return DataCell(
-                            Text_Widget(text:
-                            cell,
+                            Text_Widget(
+                              text: cell,
                               fontSize: font14,
-
                             ),
                           );
-                        })
-                            .toList(),
+                        }).toList(),
                       ],
                     );
                   }
 
                   // Normal rows with SL number
                   return DataRow(
-                    color: MaterialStateProperty.all(
-                        whiteFFFF
-                    ),
+                    color: MaterialStateProperty.all(whiteFFFF),
                     cells: [
-                      DataCell(Text_Widget(text:
-                      '${index + 1}',
+                      DataCell(Text_Widget(
+                        text: '${index + 1}',
                         fontSize: font14,
-
                       )),
-                      ...rows[index]
-                          .asMap()
-                          .entries
-                          .map((entry) {
+                      ...rows[index].asMap().entries.map((entry) {
                         final cell = entry.value;
                         final columnIndex = entry.key;
                         return DataCell(
-                          Text_Widget(text:
-                          cell,
+                          Text_Widget(
+                            text: cell,
                             fontSize: font14,
-
                           ),
                         );
-                      })
-                          .toList(),
+                      }).toList(),
                     ],
                   );
                 },

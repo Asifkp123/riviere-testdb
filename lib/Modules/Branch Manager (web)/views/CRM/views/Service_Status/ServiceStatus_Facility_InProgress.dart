@@ -75,7 +75,7 @@ class Facility_InProgress extends StatelessWidget {
       }
     }
 
-    return Scaffold(
+    return Scaffold(backgroundColor: whiteFFFF,
       body: Column(
         children: [
           MasonryGridView.count(

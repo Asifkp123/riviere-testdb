@@ -114,7 +114,7 @@ class SalesMenViewVacation extends StatelessWidget {
                                 ),
                               ),
                               onPressed: () {
-                                back(context);
+                                provider.backToPreviousScreen();
                               },
                             )),
                       ),

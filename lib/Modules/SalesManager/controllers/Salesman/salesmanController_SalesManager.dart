@@ -381,58 +381,35 @@ class SalesmanController_SalesManager with ChangeNotifier {
   }
 
   ///for route
-  // int _openDropdownIndex = -1;
-  //
-  // int get openDropdownIndex => _openDropdownIndex;
-  //
-  // void toggleDropdown(int index) {
-  //   // If the clicked dropdown is already open, close it by setting -1
-  //   if (_openDropdownIndex == index) {
-  //     _openDropdownIndex = -1;
-  //   } else {
-  //     _openDropdownIndex = index;
-  //   }
-  //   notifyListeners();
-  // }
-  // Use a Set to track open dropdown indices
   final Set<int> _openDropdownIndices = {};
 
   Set<int> get openDropdownIndices => _openDropdownIndices;
 
-  // Toggle the state of a specific dropdown
   void toggleDropdown(int index) {
     if (_openDropdownIndices.contains(index)) {
-      // If the dropdown is already open, remove it from the Set (close it)
       _openDropdownIndices.remove(index);
     } else {
-      // Otherwise, add it to the Set (open it)
       _openDropdownIndices.add(index);
     }
     notifyListeners();
   }
-
-  // Check if a dropdown is open
   bool isDropdownOpen(int index) {
     return _openDropdownIndices.contains(index);
   }
-///main dropdown
-  // Store the location that has the expanded floor list
-  String? openLocation;
+  ///for main
+  int? expandedCardIndex;
 
-  // Method to toggle visibility of the floor list
-  void toggleLocationFloorVisibility(String locationName) {
-    // If the same location is clicked again, close it
-    if (openLocation == locationName) {
-      openLocation = null;
+  void toggleExpandedCard(int index) {
+    if (expandedCardIndex == index) {
+      expandedCardIndex = null; // Close the expanded card
     } else {
-      openLocation = locationName;
+      expandedCardIndex = index; // Expand the selected card
     }
-    notifyListeners(); // Notify listeners to rebuild the UI
+    notifyListeners();
   }
 
-  // Method to check visibility for a specific location
-  bool isLocationFloorVisible(String locationName) {
-    return openLocation == locationName;
+  bool isCardExpanded(int index) {
+    return expandedCardIndex == index;
   }
   /// whatsApp Navigation Function
 

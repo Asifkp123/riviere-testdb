@@ -19,7 +19,7 @@ class ReportScreen_BM extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Container(
-        margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+        margin: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
             color: whiteFFFF,
@@ -29,7 +29,7 @@ class ReportScreen_BM extends StatelessWidget {
           return Column(
             children: [
               ReportTabButton(),
-              sizedBoxHT35,
+              sizedBoxHT16,
               Expanded(
                 child: value.currentReportTab == 'Sales'
                     ? SalesReportBm()
@@ -72,31 +72,33 @@ class ReportTabButton extends StatelessWidget {
             final isSelected = value.currentReportTab == category;
             return Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.only(right: 10),
                 child: GestureDetector(
                   onTap: () {
                     value.updateReportTab(category); // Dynamically update tab
                   },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 42, vertical: 11),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.2),
-                          spreadRadius: 1,
-                          blurRadius: 4,
-                          offset: Offset(0, 2),
+                  child: Expanded(
+                    child: Container(
+                      padding: EdgeInsets.symmetric(vertical: 11),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.3),
+                            spreadRadius: 1,
+                            blurRadius: 4,
+                            offset: Offset(0, 0),
+                          ),
+                        ],
+                        color: isSelected ? blue8ED0 : Colors.white,
+                      ),
+                      child: Center(
+                        child: Text_Widget(
+                          text: category,
+                          fontSize: 14,
+                          fontweight: wt600,
+                          color: isSelected ? whiteFFFF : black0000,
                         ),
-                      ],
-                      color: isSelected ? blue8ED0 : Colors.white,
-                    ),
-                    child: Center(
-                      child: Text_Widget(
-                        text: category,
-                        fontSize: 14,
-                        fontweight: wt600,
-                        color: isSelected ? whiteFFFF : black0000,
                       ),
                     ),
                   ),

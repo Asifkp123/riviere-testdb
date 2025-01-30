@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/RouteScreen_BM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -16,6 +17,7 @@ class CurrentStatusScreenBm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Container(
@@ -198,7 +200,7 @@ class CurrentStatusScreenBm extends StatelessWidget {
                   itemBuilder: (context, index) {
                     return InkWell(
                       onTap: () {
-                        callNext(RouteScreenBm(), context);
+                        provider.showRouteWiseStorageStatusScreen();
                       },
                       child: Container(
                         margin: EdgeInsets.symmetric(vertical: 8),

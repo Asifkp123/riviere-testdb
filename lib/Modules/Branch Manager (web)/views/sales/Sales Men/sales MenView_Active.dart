@@ -117,7 +117,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                 ),
                               ),
                               onPressed: () {
-                                back(context);
+                                provider.backToPreviousScreen();
                               },
                             )),
                       ),

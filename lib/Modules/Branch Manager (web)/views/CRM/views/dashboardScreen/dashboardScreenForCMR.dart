@@ -7,8 +7,8 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/agentOverViewScreenTwo.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class DashboardScreenForCMR extends StatelessWidget {
@@ -16,8 +16,8 @@ class DashboardScreenForCMR extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
-    
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+
     ;
     return Scaffold(
       body: Container(
@@ -69,6 +69,7 @@ class DashboardScreenForCMR extends StatelessWidget {
             ),
             InkWell(
               onTap: () {
+                provider.showTotalRaisedTicketsScreen();
                 //  callNext(TicketsRaisedScreen(), context);
               },
               child: const CategoryContainer(
@@ -96,6 +97,7 @@ class DashboardScreenForCMR extends StatelessWidget {
                 Expanded(
                   child: InkWell(
                     onTap: () {
+                      provider.showAgentDetailsScreen();
                       //  callNext(AgentOverviewScreenTwo(), context);
                     },
                     child: const CategoryContainer(
@@ -122,7 +124,7 @@ class DashboardScreenForCMR extends StatelessWidget {
                 Expanded(
                   child: InkWell(
                     onTap: () {
-                      //  callNext(AgentOverviewScreenTwo(), context);
+                      provider.showAgentDetailsScreen();
                     },
                     child: const CategoryContainer(
                       completedVisibility: true,
@@ -178,8 +180,7 @@ class DashboardScreenForCMR extends StatelessWidget {
                   // childAspectRatio: 3 / 2, // Aspect ratio for the grid items
                   children: [
                     InkWell(
-                      // onTap: () => callNext(
-                      //     const PhoneOrdersForCustomerCareManager(), context),
+                      onTap: () => provider.showPhoneOrderScreenCMR(),
                       child: const CategoryContainer(
                         completedVisibility: false,
                         scale: 0.8,
@@ -198,7 +199,7 @@ class DashboardScreenForCMR extends StatelessWidget {
                       ),
                     ),
                     InkWell(
-                      // onTap: () => callNext(LocationShiftedScreen(), context),
+                      onTap: () => provider.showLocationShiftedScreen(),
                       child: const CategoryContainer(
                         completedVisibility: true,
                         scale: 1,
@@ -217,7 +218,7 @@ class DashboardScreenForCMR extends StatelessWidget {
                       ),
                     ),
                     InkWell(
-                      // onTap: () => callNext(const PendingTaskHomeScreen(), context),
+                      onTap: () => provider.showPendingTaskScreen(),
                       child: const CategoryContainer(
                         completedVisibility: false,
                         scale: 1,
@@ -236,7 +237,7 @@ class DashboardScreenForCMR extends StatelessWidget {
                       ),
                     ),
                     InkWell(
-                      // onTap: () => callNext(const NewCustomers(), context),
+                      onTap: () => provider.showNewCustomerCMRScreen(),
                       child: const CategoryContainer(
                         completedVisibility: false,
                         iconColor: blue3F9D,
@@ -254,7 +255,7 @@ class DashboardScreenForCMR extends StatelessWidget {
                       ),
                     ),
                     InkWell(
-                      //  onTap: () => callNext(const OtherCalls(), context),
+                      onTap: () => provider.showOtherCallScreen(),
                       child: const CategoryContainer(
                         completedVisibility: false,
                         iconColor: black0000,
@@ -272,7 +273,7 @@ class DashboardScreenForCMR extends StatelessWidget {
                       ),
                     ),
                     InkWell(
-                      // onTap: () => callNext(const CustomersOnVacation(), context),
+                      onTap: () => provider.showCustomerOnvacationScreen(),
                       child: const CategoryContainer(
                         completedVisibility: false,
                         scale: 1,
@@ -291,8 +292,7 @@ class DashboardScreenForCMR extends StatelessWidget {
                       ),
                     ),
                     InkWell(
-                      // onTap: () =>
-                      //     callNext(const ExistingCustomerManager(), context),
+                      onTap: () => provider.showExistingCustomerScreen(),
                       child: const CategoryContainer(
                         completedVisibility: false,
                         iconColor: Color(0xFFB11F9F),
@@ -310,7 +310,7 @@ class DashboardScreenForCMR extends StatelessWidget {
                       ),
                     ),
                     InkWell(
-                      //onTap: () => callNext(SplitAccountScreen(), context),
+                      onTap: () => provider.showSplitAccountScreen(),
                       child: const CategoryContainer(
                         completedVisibility: false,
                         scale: 1,

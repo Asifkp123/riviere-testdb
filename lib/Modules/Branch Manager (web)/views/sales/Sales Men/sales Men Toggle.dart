@@ -106,10 +106,13 @@ class SalesMenToggle extends StatelessWidget {
                                 ),
                                 child: TextField(
                                   decoration: InputDecoration(
-                                    prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
+                                    prefixIcon: Icon(Icons.search,
+                                        color: grey9B9B, size: 20),
                                     hintText: "Search Name, EMP ID",
-                                    hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
-                                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                                    hintStyle: TextStyle(
+                                        color: grey9B9B, fontSize: 14),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        vertical: 0, horizontal: 16),
                                     alignLabelWithHint: true,
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(30),
@@ -125,12 +128,12 @@ class SalesMenToggle extends StatelessWidget {
                         Text(
                           "Sales Men",
                           style: GoogleFonts.poppins(
-                            fontSize: font13,
-                            fontWeight: wt400,
+                            fontSize: font14,
+                            fontWeight: wt500,
                             color: Colors.black,
                           ),
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 10),
                         Consumer<BranchController>(
                             builder: (context, branchController, _) {
                           final selectedIndex =
@@ -167,7 +170,7 @@ class SalesMenToggle extends StatelessWidget {
       },
       child: Container(
         height: 37,
-        padding: const EdgeInsets.symmetric( vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
           borderRadius: BorderRadius.circular(10),
@@ -186,7 +189,9 @@ class SalesMenToggle extends StatelessWidget {
             if (count != null) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15, ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Colors.white.withOpacity(0.2)

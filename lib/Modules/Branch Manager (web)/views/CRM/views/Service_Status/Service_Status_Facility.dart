@@ -16,7 +16,8 @@ class ServiceStatusFacility extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-          body: Padding(
+      backgroundColor: whiteFFFF,
+      body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: FacilityTabBar(),
       ),
@@ -27,7 +28,8 @@ class ServiceStatusFacility extends StatelessWidget {
 class FacilityTabBar extends StatelessWidget {
   FacilityTabBar({super.key});
 
-  final ValueNotifier<String> _selectedFilter = ValueNotifier<String>('All'); // Default filter
+  final ValueNotifier<String> _selectedFilter =
+      ValueNotifier<String>('All'); // Default filter
 
   // Sample count data
   final Map<String, int> _counts = {
@@ -79,7 +81,6 @@ class FacilityTabBar extends StatelessWidget {
 
     return Column(
       children: [
-
         Row(
           children: filters.map((filter) {
             return Expanded(
@@ -91,9 +92,9 @@ class FacilityTabBar extends StatelessWidget {
                   valueListenable: _selectedFilter,
                   builder: (context, selectedFilter, child) {
                     final isSelected = selectedFilter == filter;
-                    final count = _counts[filter] ?? 0; // Get count for the filter
-                    return
-                      Container(
+                    final count =
+                        _counts[filter] ?? 0; // Get count for the filter
+                    return Container(
                       height: 45,
                       margin: const EdgeInsets.symmetric(horizontal: 4),
                       padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -106,7 +107,8 @@ class FacilityTabBar extends StatelessWidget {
                             color: Colors.grey.withOpacity(0.1),
                             spreadRadius: 1,
                             blurRadius: 2,
-                            offset: const Offset(0, 4), // Changes position of shadow
+                            offset: const Offset(
+                                0, 4), // Changes position of shadow
                           ),
                         ],
                       ),
@@ -120,8 +122,11 @@ class FacilityTabBar extends StatelessWidget {
                                 color: isSelected ? Colors.white : Colors.black,
                               ),
                             ),
-                            Text("(${count})",style: TextStyle(
-                              color: isSelected ? Colors.white : Colors.black,))
+                            Text("(${count})",
+                                style: TextStyle(
+                                  color:
+                                      isSelected ? Colors.white : Colors.black,
+                                ))
                           ],
                         ),
                       ),
@@ -145,6 +150,3 @@ class FacilityTabBar extends StatelessWidget {
     );
   }
 }
-
-
-

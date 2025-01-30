@@ -94,17 +94,17 @@ void showShiftLocationDialog(BuildContext context) {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      Expanded(
-                        child: TextFormField2_Widget(
-                          title: "Route",
-                          titleColor: grey5454,
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your Region';
-                            }
-                            return null;
-                          },
-                        ),
+                      TextFormField2_Widget(
+                        title: "Route",
+                        titleColor: grey5454,
+                        length: width / 3,
+
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your Region';
+                          }
+                          return null;
+                        },
                       ),
                       sizedBoxWT5,
                       Expanded(

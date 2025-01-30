@@ -258,7 +258,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                         : const SizedBox.shrink();
                   },
                 ),
-                sizedBoxHT10,
+
                 ///report,customers
                 Container(
                   padding:

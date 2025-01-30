@@ -18,31 +18,33 @@ class CustomersScreenBm extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
-    final provider=Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
     return Scaffold(
+      backgroundColor: Colors.white,
       body: Container(
-        margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
+        margin: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(width / 106.66),
             border: Border.all(color: whiteEBEB)),
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(children: [
-              SizedBox(
-                height: height/29,
-              ),
-              FilterButtons(),
-              provider.currentCustomerTab=='Active Customers'?ActiveCustomersScreenBm(): InactiveCustomersScreenBm()
-
-
-            ],),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            child: Column(
+              children: [
+                FilterButtons(),
+                provider.currentCustomerTab == 'Active Customers'
+                    ? ActiveCustomersScreenBm()
+                    : InactiveCustomersScreenBm()
+              ],
+            ),
           ),
         ),
-      ),);
+      ),
+    );
   }
 }
+
 class FilterButtons extends StatelessWidget {
   FilterButtons({
     Key? key,
@@ -58,12 +60,13 @@ class FilterButtons extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
-    final filterProvider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final filterProvider =
+        Provider.of<DashboardScreenControllerForAdmin>(context);
     return Row(
       children: [
         Expanded(
           child: Container(
-            padding:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             decoration: BoxDecoration(
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(width / 106.66),
@@ -71,59 +74,64 @@ class FilterButtons extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: categories.map((category) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: GestureDetector(
-                    onTap: () {
-                      filterProvider.updateCustomerTab(category);
-                    },
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: width/20, vertical: height/120),
-                      decoration: BoxDecoration(
-                        boxShadow: [BoxShadow(
-                          color: whiteEBEB,
-                          spreadRadius: 0.5,
-                          blurRadius: 1,
-                          offset: Offset(1, 1),)],
-                        borderRadius: BorderRadius.circular(width/192),
-
-
-                        color: filterProvider.currentCustomerTab == category
-                            ? blue3F9D
-                            : whiteF3F3,
-                      ),
-                      child: Center(
-                        child: Row(
-                          children: [
-                            Text_Widget(
-                              text: category,
-                              fontSize: width/130,
-                              color: filterProvider.currentCustomerTab == category
-                                  ? whiteFFFF
-                                  : black0000,
-                            ),
-                            Container(
-                              margin: EdgeInsets.only(left: 10),
-                              decoration: BoxDecoration(
-                                  color:filterProvider.currentCustomerTab == category
-                                      ? whiteop2FF
-                                      : whiteF5F5,
-                                  borderRadius: BorderRadius.circular(15)),
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 3, horizontal: 8),
-                              child: Center(
-                                child:
-                                Text_Widget(
-                                  text: '10',
-                                  fontSize: width/130,
-                                  color: filterProvider.currentCustomerTab == category
-                                      ? whiteFFFF
-                                      : black0000,
-                                ),
-                              ),
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: GestureDetector(
+                      onTap: () {
+                        filterProvider.updateCustomerTab(category);
+                      },
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: height / 120),
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              color: whiteEBEB,
+                              spreadRadius: 0.5,
+                              blurRadius: 1,
+                              offset: Offset(1, 1),
                             )
-
                           ],
+                          borderRadius: BorderRadius.circular(width / 192),
+                          color: filterProvider.currentCustomerTab == category
+                              ? blue3F9D
+                              : whiteF3F3,
+                        ),
+                        child: Center(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: category,
+                                fontSize: width / 130,
+                                color: filterProvider.currentCustomerTab ==
+                                        category
+                                    ? whiteFFFF
+                                    : black0000,
+                              ),
+                              Container(
+                                margin: EdgeInsets.only(left: 10),
+                                decoration: BoxDecoration(
+                                    color: filterProvider.currentCustomerTab ==
+                                            category
+                                        ? whiteop2FF
+                                        : whiteF5F5,
+                                    borderRadius: BorderRadius.circular(15)),
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 3, horizontal: 8),
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: '10',
+                                    fontSize: width / 130,
+                                    color: filterProvider.currentCustomerTab ==
+                                            category
+                                        ? whiteFFFF
+                                        : black0000,
+                                  ),
+                                ),
+                              )
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -133,19 +141,44 @@ class FilterButtons extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(width: 30,),
-        Expanded(child:  SizedBox(
-          child: SearchBar_Widget(
-            length: width / 4,
-            borderRadius: width / 160,
-            borderColor: whiteFFFF,
-            label: 'Search Customer',
-            textColor: grey9B9B,
-            iconSize: width / 80,
-            iconColor: grey5454,
-            fontSize: width / 137,),
-        ))
-        
+        SizedBox(
+          width: 30,
+        ),
+        Flexible(
+          child: Row(
+            children: [
+              Expanded(
+                child: Container(
+                  // width: width / 2.99,
+                  height: height / 18,
+                  decoration: BoxDecoration(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(15),
+                    border:
+                        Border.all(color: Color(0xFF9B9B9B).withOpacity(0.20)),
+                  ),
+                  child: TextField(
+                    decoration: InputDecoration(
+                      prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
+                      hintText:
+                          "Search Name, Phone Number , ID, Building Name ",
+                      hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
+                      filled: true,
+                      fillColor: Colors.transparent,
+                      contentPadding: const EdgeInsets.symmetric(
+                          vertical: 0, horizontal: 16),
+                      alignLabelWithHint: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(30),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -195,39 +228,39 @@ class CustomButton extends StatelessWidget {
             children: [
               val.currentCustomerTab == text
                   ? Row(
-                children: [
-                  Image(
-                    image: AssetImage('assets/icons/documentSign.png'),
-                    width: width / 180,
-                    color: whiteFFFF,
-                  ),
-                  SizedBox(width: width / 192),
-                  Text_Widget(
-                    text: text,
-                    fontSize: fontSize ?? font13,
-                    fontweight: fontweight,
-                    color: textColor,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(3),
-                    child: CircleAvatar(
-                      backgroundColor: white24,
-                      radius: radius,
-                      child: Text_Widget(
-                        text: text1,
-                        fontSize: fontSize ?? font13,
-                        color: textColor,
-                      ),
-                    ),
-                  ),
-                ],
-              )
+                      children: [
+                        Image(
+                          image: AssetImage('assets/icons/documentSign.png'),
+                          width: width / 180,
+                          color: whiteFFFF,
+                        ),
+                        SizedBox(width: width / 192),
+                        Text_Widget(
+                          text: text,
+                          fontSize: fontSize ?? font13,
+                          fontweight: fontweight,
+                          color: textColor,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: CircleAvatar(
+                            backgroundColor: white24,
+                            radius: radius,
+                            child: Text_Widget(
+                              text: text1,
+                              fontSize: fontSize ?? font13,
+                              color: textColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
                   : Text_Widget(
-                text: text,
-                fontSize: fontSize ?? font13,
-                fontweight: fontweight,
-                color: textColor,
-              ),
+                      text: text,
+                      fontSize: fontSize ?? font13,
+                      fontweight: fontweight,
+                      color: textColor,
+                    ),
             ],
           );
         }),
@@ -235,4 +268,3 @@ class CustomButton extends StatelessWidget {
     );
   }
 }
-

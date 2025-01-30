@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import '../../../../../../Constants/SizedBox.dart';
@@ -24,335 +25,384 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenControllerForBM>(context);
     return Scaffold(
-      body: Column(
-        children: [
-          const SizedBox(height: 10),
-          Container(
-            height: 100,
-            // padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-            decoration: BoxDecoration(
-              color: blue96E3,
-              image: const DecorationImage(
-                  image: AssetImage(
-                    "assets/images/blueBgBox.png",
+      body: Container(
+        margin: EdgeInsets.symmetric(),
+        padding: EdgeInsets.all(16),
+        decoration: BoxDecoration(
+            color: whiteFFFF,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: whiteEBEB)),
+        child: Column(
+          children: [
+            Container(
+              height: 130,
+              decoration: BoxDecoration(
+                color: blue96E3,
+                image: const DecorationImage(
+                    image: AssetImage(
+                      "assets/images/blueBgBox.png",
+                    ),
+                    fit: BoxFit.cover),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  SizedBox(height: 10),
+                  Text(
+                    "Service  Overview",
+                    style: GoogleFonts.balooBhaijaan2(
+                        fontSize: 20, fontWeight: wt400, color: whiteFFFF),
                   ),
-                  fit: BoxFit.fitWidth),
-              borderRadius: BorderRadius.circular(80),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      sizedBoxWT77,
+                      Expanded(
+                        child: Container(
+                          height: 66,
+                          decoration: BoxDecoration(
+                            color: whiteFAFA,
+                            borderRadius: BorderRadius.circular(
+                                10), // Updated border radius
+                            image: const DecorationImage(
+                              image: AssetImage("assets/images/whiteBgBox.png"),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              GradientText(
+                                text: "138",
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF0596FD),
+                                    Color(0xFF007FE6),
+                                    Color(0xFF0075E1),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              Text_Widget(
+                                text: "Total",
+                                fontSize: 12,
+                                fontweight: FontWeight.w500,
+                                color: blue017A,
+                              ),
+                              SizedBox(
+                                height: 2,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      Expanded(
+                        child: Container(
+                          height: 66,
+                          decoration: BoxDecoration(
+                            color: whiteFAFA,
+                            borderRadius: BorderRadius.circular(
+                                10), // Updated border radius
+                            image: const DecorationImage(
+                              image: AssetImage("assets/images/whiteBgBox.png"),
+                              fit: BoxFit.fitWidth,
+                            ),
+                          ),
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              GradientText(
+                                text: "100",
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF00CF75),
+                                    Color(0xFF00BC5E),
+                                    Color(0xFF009E2D),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              Text_Widget(
+                                text: "Completed",
+                                fontSize: 12,
+                                fontweight: FontWeight.w500,
+                                color: green01AD,
+                              ),
+                              SizedBox(
+                                height: 2,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      Expanded(
+                        child: Container(
+                          height: 66,
+                          decoration: BoxDecoration(
+                            color: whiteFAFA,
+                            borderRadius: BorderRadius.circular(
+                                10), // Updated border radius
+                            image: const DecorationImage(
+                              image: AssetImage("assets/images/whiteBgBox.png"),
+                              fit: BoxFit.fitWidth,
+                            ),
+                          ),
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              GradientText(
+                                text: "38",
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFFF8BA00),
+                                    Color(0xFFF6A900),
+                                    Color(0xFFF29200),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              Text_Widget(
+                                text: "Pending",
+                                fontSize: 12,
+                                fontweight: FontWeight.w500,
+                                color: yellowF49D,
+                              ),
+                              SizedBox(
+                                height: 2,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT77
+                    ],
+                  ),
+                  sizedBoxHT15,
+                ],
+              ),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                SizedBox(height: 10),
-                Text(
-                  "Service  Overview",
-                  style: GoogleFonts.balooBhaijaan2(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: whiteFFFF),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+            const SizedBox(height: 20),
+            Expanded(
+              child: Container(
+                padding: EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: whiteEBEB)),
+                child: Column(
                   children: [
-                    Container(
-                      width: 300,
-                      decoration: BoxDecoration(
-                        color: whiteFAFA,
-                        borderRadius:
-                            BorderRadius.circular(10), // Updated border radius
-                        image: const DecorationImage(
-                          image: AssetImage("assets/images/whiteBgBox.png"),
-                          fit: BoxFit.fitWidth,
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: Container(
+                            padding: EdgeInsets.all(2.5),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: whiteEBEB)),
+                            child: CustomToggle(
+                              categories: const ['Facility', 'Sales'],
+                              selectedCategory: selectedCategory,
+                              selectedContainerColor: Colors.blue,
+                              onCategorySelected: (category) {
+                                setState(() {
+                                  selectedCategory =
+                                      category; // Update the selected category
+                                });
+                              },
+                            ),
+                          ),
                         ),
-                      ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          GradientText(
-                            text: "138",
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            gradient: LinearGradient(
-                              colors: [
-                                Color(0xFF0596FD),
-                                Color(0xFF007FE6),
-                                Color(0xFF0075E1),
+                        sizedBoxWT10,
+                        Expanded(
+                          flex: 2,
+                          child: Container(
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(color: grey),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: grey9B9B.withOpacity(0.3),
+                                  spreadRadius: 0,
+                                  blurRadius: 1,
+                                  offset: const Offset(
+                                      1, 3), // Changes position of shadow
+                                ),
                               ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+                            ),
+                            child: TextField(
+                              decoration: InputDecoration(
+                                prefixIcon: Icon(Icons.search,
+                                    color: grey9B9B, size: 20),
+                                hintText: "Search Customer Name, Product",
+                                hintStyle:
+                                    TextStyle(color: grey9B9B, fontSize: 14),
+                                filled: true,
+                                fillColor: Colors.white,
+                                contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 0, horizontal: 16),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
                             ),
                           ),
-                          Text_Widget(
-                            text: "Total",
-                            fontSize: 12,
-                            fontweight: FontWeight.w500,
-                            color: blue017A,
-                          ),
-                          SizedBox(
-                            height: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-                    sizedBoxWT10,
-                    Container(
-                      width: 300,
-                      decoration: BoxDecoration(
-                        color: whiteFAFA,
-                        borderRadius:
-                            BorderRadius.circular(10), // Updated border radius
-                        image: const DecorationImage(
-                          image: AssetImage("assets/images/whiteBgBox.png"),
-                          fit: BoxFit.fitWidth,
                         ),
-                      ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          GradientText(
-                            text: "100",
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
+                        sizedBoxWT10,
+                        Expanded(
+                          flex: 1,
+                          child: InkWell(
+                            onTap: () {
+                              Provider.of<CRMController>(context, listen: false)
+                                  .selectFromDate(context);
+                            },
+                            child: Container(
+                              height: 44,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    spreadRadius: 0,
+                                    blurRadius: 1,
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
+                                  ),
+                                ],
+                                color: Colors.white,
+                                border: Border.all(color: Colors.grey),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                      color: black5454, size: 24),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    "From Date",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w400,
+                                      color: black1111,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            gradient: LinearGradient(
-                              colors: [
-                                Color(0xFF00CF75),
-                                Color(0xFF00BC5E),
-                                Color(0xFF009E2D),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
                           ),
-                          Text_Widget(
-                            text: "Completed",
-                            fontSize: 12,
-                            fontweight: FontWeight.w500,
-                            color: green01AD,
-                          ),
-                          SizedBox(
-                            height: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-                    sizedBoxWT10,
-                    Container(
-                      width: 300,
-                      decoration: BoxDecoration(
-                        color: whiteFAFA,
-                        borderRadius:
-                            BorderRadius.circular(10), // Updated border radius
-                        image: const DecorationImage(
-                          image: AssetImage("assets/images/whiteBgBox.png"),
-                          fit: BoxFit.fitWidth,
                         ),
-                      ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          GradientText(
-                            text: "38",
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
+                        sizedBoxWT10,
+                        Expanded(
+                          flex: 1,
+                          child: InkWell(
+                            onTap: () {
+                              Provider.of<CRMController>(context, listen: false)
+                                  .selectToDate(context);
+                            },
+                            child: Container(
+                              height: 44,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    spreadRadius: 0,
+                                    blurRadius: 1,
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
+                                  ),
+                                ],
+                                color: Colors.white,
+                                border: Border.all(color: Colors.grey),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                      color: black5454, size: 24),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    "To Date",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w400,
+                                      color: black1111,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            gradient: LinearGradient(
-                              colors: [
-                                Color(0xFFF8BA00),
-                                Color(0xFFF6A900),
-                                Color(0xFFF29200),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+                          ),
+                        ),
+                        sizedBoxWT10,
+                        Expanded(
+                          flex: 1,
+                          child: InkWell(
+                            onTap: () {
+                              provider.showReportDetailsScreenScreen();
+                            },
+                            child: Container(
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: blue3F9D,
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset("assets/icons/report.png",
+                                      scale: 5),
+                                  const SizedBox(width: 5),
+                                  Text_Widget(
+                                    text: 'Service Report',
+                                    fontSize: 15,
+                                    fontweight: FontWeight.w500,
+                                    color: whiteF4F4,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                          Text_Widget(
-                            text: "Pending",
-                            fontSize: 12,
-                            fontweight: FontWeight.w500,
-                            color: yellowF49D,
-                          ),
-                          SizedBox(
-                            height: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                sizedBoxHT15,
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10.0),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: CustomToggle(
-                    categories: const ['Facility', 'Sales'],
-                    selectedCategory: selectedCategory,
-                    selectedContainerColor: Colors.blue,
-                    onCategorySelected: (category) {
-                      setState(() {
-                        selectedCategory =
-                            category; // Update the selected category
-                      });
-                    },
-                  ),
-                ),
-                sizedBoxWT10,
-                Expanded(
-                  flex: 2,
-                  child: Container(
-                    height: 50,
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: grey),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.1),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 4), // Shadow position
                         ),
                       ],
                     ),
-                    child: TextField(
-                      decoration: InputDecoration(
-                        prefixIcon:
-                            Icon(Icons.search, color: grey9B9B, size: 20),
-                        hintText: "Search Customer Name, Product",
-                        hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(
-                            vertical: 0, horizontal: 16),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(20),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
+                    sizedBoxHT34,
+                    Expanded(
+                      child: selectedCategory == "Facility"
+                          ? ServiceStatusFacility() // Facility view
+                          : ServiceStatusSale(), // Sales view
                     ),
-                  ),
+                  ],
                 ),
-                sizedBoxWT10,
-                Expanded(
-                  flex: 1,
-                  child: InkWell(
-                    onTap: () {
-                      Provider.of<CRMController>(context, listen: false)
-                          .selectFromDate(context);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        color: Colors.white,
-                        border: Border.all(color: Colors.grey),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.calendar_month,
-                              color: black5454, size: 24),
-                          const SizedBox(width: 5),
-                          Text(
-                            "From Date",
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                sizedBoxWT10,
-                Expanded(
-                  flex: 1,
-                  child: InkWell(
-                    onTap: () {
-                      Provider.of<CRMController>(context, listen: false)
-                          .selectToDate(context);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        color: Colors.white,
-                        border: Border.all(color: Colors.grey),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.calendar_month,
-                              color: black5454, size: 24),
-                          const SizedBox(width: 5),
-                          Text(
-                            "To Date",
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                sizedBoxWT10,
-                Expanded(
-                  flex: 1,
-                  child: InkWell(
-                    onTap: () {
-                      provider.showReportDetailsScreenScreen();
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 12, horizontal: 15),
-                      decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset("assets/icons/report.png", scale: 5),
-                          const SizedBox(width: 5),
-                          Text_Widget(
-                            text: 'Service Report',
-                            fontSize: 15,
-                            fontweight: FontWeight.w500,
-                            color: whiteF4F4,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Expanded(
-            child: selectedCategory == "Facility"
-                ? ServiceStatusFacility() // Facility view
-                : ServiceStatusSale(), // Sales view
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -369,7 +419,7 @@ class CustomToggle extends StatelessWidget {
     required this.categories,
     required this.selectedCategory,
     required this.onCategorySelected,
-    this.selectedContainerColor = const Color(0xFF0095E5),
+    this.selectedContainerColor = blue8ED0,
   }) : super(key: key);
 
   @override
@@ -394,8 +444,7 @@ class CustomToggle extends StatelessWidget {
               },
               child: Container(
                 decoration: BoxDecoration(
-                  color:
-                      isSelected ? selectedContainerColor : Colors.transparent,
+                  color: isSelected ? blue8ED0 : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,

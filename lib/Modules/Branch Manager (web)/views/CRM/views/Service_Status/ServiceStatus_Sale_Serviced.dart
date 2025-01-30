@@ -79,7 +79,7 @@ class Sale_Serviced extends StatelessWidget {
       }
     }
 
-    return Scaffold(
+    return Scaffold(backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
         child: Column(
           children: [

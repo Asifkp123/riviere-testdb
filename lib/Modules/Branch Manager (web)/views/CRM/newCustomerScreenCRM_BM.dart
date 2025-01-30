@@ -1,10 +1,8 @@
-
-
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -16,7 +14,7 @@ import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class NewCustomerScreencrmBm extends StatelessWidget {
-   NewCustomerScreencrmBm({super.key});
+  NewCustomerScreencrmBm({super.key});
 
   List<String> allColumns = [
     'Region',
@@ -39,55 +37,159 @@ class NewCustomerScreencrmBm extends StatelessWidget {
   ];
 
   List<List<String>> allRows = [
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', "Pending", ],
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Pending', ],
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Active', ],
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Active', ],
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Not Active', ],
-   ];
+    [
+      'Aflah Shadil',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      "Pending",
+    ],
+    [
+      'Aflah Shadil',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      'Pending',
+    ],
+    [
+      'Aflah Shadil',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      'Active',
+    ],
+    [
+      'Aflah Shadil',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      'Active',
+    ],
+    [
+      'Aflah Shadil',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      'Not Active',
+    ],
+  ];
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
-      body:
-      SingleChildScrollView(
+      body: SingleChildScrollView(
         child: Column(
           children: [
             Container(
-              margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
-              padding:   EdgeInsets.all(16),
+              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: whiteEBEB)),
               child: Row(
                 children: [
-                  Container(
-                    padding:EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        border: Border.all(color: greyF4F5),
-                        shape:  BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color:whiteEBEB.withOpacity(0.2),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(1, 1), // Changes position of shadow
-                          ),
-                        ]
+                  InkWell(
+                    onTap: () {
+                      provider.backToPreviousScreen();
+                    },
+                    child: Container(
+                      padding: EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          border: Border.all(color: greyF4F5),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: whiteEBEB.withOpacity(0.2),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(
+                                  1, 1), // Changes position of shadow
+                            ),
+                          ]),
+                      child: Icon(
+                        CupertinoIcons.back,
+                        size: 25,
+                        color: black0000,
+                      ),
                     ),
-                    child: Icon(CupertinoIcons.back,size: 25,color: black0000,),
                   ),
                   sizedBoxWT25,
-                  Text_Widget(text: 'New Customers', fontSize: font18,fontweight: wt500,color: black0000,)
+                  Text_Widget(
+                    text: 'New Customers',
+                    fontSize: font18,
+                    fontweight: wt500,
+                    color: black0000,
+                  )
                 ],
               ),
             ),
             Container(
-              margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
-              padding:   EdgeInsets.all(16),
+              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(12),
@@ -96,169 +198,190 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Consumer<MainProvider>(
-                          builder: (context,value,child) {
-                            return Expanded(
-                              child: Container(
-                                height: 40,
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(25),
-                                    border: Border.all(color: grey9B9B),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color:grey9B9B.withOpacity(0.3),
-                                        spreadRadius: 0,
-                                        blurRadius: 1,
-                                        offset: const Offset(1, 3), // Changes position of shadow
-                                      ),
-                                    ]
-
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    IconButton(onPressed: (){
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: Container(
+                            height: 40,
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(color: grey9B9B),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    spreadRadius: 0,
+                                    blurRadius: 1,
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
+                                  ),
+                                ]),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                IconButton(
+                                    onPressed: () {
                                       value.selectedNewEnquiryDate(context);
-
-                                    }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
-                                    SizedBox(width: 8),
-                                    Text_Widget(
-                                      text:  value.selectedEnquiryDate2 != null
-                                          ? "${value.selectedEnquiryDate2!.day} - ${value.selectedEnquiryDate2!.month} - ${value.selectedEnquiryDate2!.year}"
-                                          : "Enquiry Date",
-                                      color: grey5454,
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                      ),
-                      sizedBoxWT12,
-                      Consumer<MainProvider>(
-                          builder: (context,value,child) {
-                            return Expanded(
-                              child: Container(
-                                height: 40,
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(25),
-                                    border: Border.all(color: grey9B9B),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color:grey9B9B.withOpacity(0.3),
-                                        spreadRadius: 0,
-                                        blurRadius: 1,
-                                        offset: const Offset(1, 3), // Changes position of shadow
-                                      ),
-                                    ]
-
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    IconButton(onPressed: (){
-                                      value.selectedNewFollowUpDate(context);
-
-                                    }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
-                                    SizedBox(width: 8),
-                                    Text_Widget(
-                                      text:  value.selectedFollowUpDate2 != null
-                                          ? "${value.selectedFollowUpDate2!.day} - ${value.selectedFollowUpDate2!.month} - ${value.selectedFollowUpDate2!.year}"
-                                          : "Follow Up Date",
-                                      color: grey5454,
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                      ),
-                      sizedBoxWT12,
-                      Expanded(child: Container(
-                        height: 40,
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(25),
-                            border: Border.all(color: grey9B9B),
-                            boxShadow: [
-                              BoxShadow(
-                                color:grey9B9B.withOpacity(0.3),
-                                spreadRadius: 0,
-                                blurRadius: 1,
-                                offset: const Offset(1, 3), // Changes position of shadow
-                              ),
-                            ]
-                        ),
-                        child:
-                        DropDownButton_Widget(
-                          height: 35 ,
-                          items:  ['102','104','106','206',],
-                          label: 'Select Route',
-                          textColor: black0000,)
-                        ,
-                      )),
-                      sizedBoxWT12,
-                      Expanded(child: Container(
-                        height: 40,
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(25),
-                            border: Border.all(color: grey9B9B),
-                            boxShadow: [
-                              BoxShadow(
-                                color:grey9B9B.withOpacity(0.3),
-                                spreadRadius: 0,
-                                blurRadius: 1,
-                                offset: const Offset(1, 3), // Changes position of shadow
-                              ),
-                            ]
-                        ),
-                        child:
-                        DropDownButton_Widget(
-                          height: 35 ,
-                          items:  ['Active','Not Active','Pending',],
-                          label: 'Status',
-                          textColor: black0000,)
-                        ,
-                      )),
-                      sizedBoxWT12,
-                      Expanded(child: Container(
-                        width: 154,
-                        padding: EdgeInsets.symmetric(vertical: 10,),
-                        margin: EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                          color: blue3F9D, // Background color
-                          borderRadius: BorderRadius.circular(28), // Rounded corners
-                          boxShadow: [
-                            BoxShadow(
-                              color: greyDADA,
-                              blurRadius: 1,
-                              offset: Offset(0, 1),
+                                    },
+                                    icon: Icon(Icons.calendar_month,
+                                        color: grey5454, size: 20.6)),
+                                SizedBox(width: 8),
+                                Text_Widget(
+                                  text: value.selectedEnquiryDate2 != null
+                                      ? "${value.selectedEnquiryDate2!.day} - ${value.selectedEnquiryDate2!.month} - ${value.selectedEnquiryDate2!.year}"
+                                      : "Enquiry Date",
+                                  color: grey5454,
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                )
+                              ],
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.search_outlined, color: whiteFFFF), // Location icon
-                            SizedBox(width: 8),
-                            Text_Widget(text: 'Search', fontSize: font14,color: whiteFFFF, )
-                          ],
-                        ),
-                      ),),
+                          ),
+                        );
+                      }),
                       sizedBoxWT12,
-
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: Container(
+                            height: 40,
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(color: grey9B9B),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    spreadRadius: 0,
+                                    blurRadius: 1,
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
+                                  ),
+                                ]),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                IconButton(
+                                    onPressed: () {
+                                      value.selectedNewFollowUpDate(context);
+                                    },
+                                    icon: Icon(Icons.calendar_month,
+                                        color: grey5454, size: 20.6)),
+                                SizedBox(width: 8),
+                                Text_Widget(
+                                  text: value.selectedFollowUpDate2 != null
+                                      ? "${value.selectedFollowUpDate2!.day} - ${value.selectedFollowUpDate2!.month} - ${value.selectedFollowUpDate2!.year}"
+                                      : "Follow Up Date",
+                                  color: grey5454,
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
+                      sizedBoxWT12,
+                      Expanded(
+                          child: Container(
+                        height: 40,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(
+                                    1, 3), // Changes position of shadow
+                              ),
+                            ]),
+                        child: DropDownButton_Widget(
+                          height: 35,
+                          items: [
+                            '102',
+                            '104',
+                            '106',
+                            '206',
+                          ],
+                          label: 'Select Route',
+                          textColor: black0000,
+                        ),
+                      )),
+                      sizedBoxWT12,
+                      Expanded(
+                          child: Container(
+                        height: 40,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(
+                                    1, 3), // Changes position of shadow
+                              ),
+                            ]),
+                        child: DropDownButton_Widget(
+                          height: 35,
+                          items: [
+                            'Active',
+                            'Not Active',
+                            'Pending',
+                          ],
+                          label: 'Status',
+                          textColor: black0000,
+                        ),
+                      )),
+                      sizedBoxWT12,
+                      Expanded(
+                        child: Container(
+                          width: 154,
+                          padding: EdgeInsets.symmetric(
+                            vertical: 10,
+                          ),
+                          margin: EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: blue3F9D, // Background color
+                            borderRadius:
+                                BorderRadius.circular(28), // Rounded corners
+                            boxShadow: [
+                              BoxShadow(
+                                color: greyDADA,
+                                blurRadius: 1,
+                                offset: Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.search_outlined,
+                                  color: whiteFFFF), // Location icon
+                              SizedBox(width: 8),
+                              Text_Widget(
+                                text: 'Search',
+                                fontSize: font14,
+                                color: whiteFFFF,
+                              )
+                            ],
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT12,
                       CircleAvatar(
                         backgroundColor: blue3F9D,
-                        radius: 22  ,
-                        child: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.restart,color: whiteFFFF,)),
+                        radius: 22,
+                        child: IconButton(
+                            onPressed: () {},
+                            icon: Icon(
+                              CupertinoIcons.restart,
+                              color: whiteFFFF,
+                            )),
                       )
                     ],
                   ),
@@ -274,15 +397,14 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(25),
                                 boxShadow: [
                                   BoxShadow(
-                                    color:grey9B9B.withOpacity(0.3),
+                                    color: grey9B9B.withOpacity(0.3),
                                     spreadRadius: 0,
                                     blurRadius: 1,
-                                    offset: const Offset(1, 3), // Changes position of shadow
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
                                   ),
-                                ]
-                            ),
-                            child:
-                            SearchBar_Widget(
+                                ]),
+                            child: SearchBar_Widget(
                               borderColor: grey9B9B,
                               borderRadius: 25,
                               label: 'Search Customer Name , Id',
@@ -298,7 +420,8 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
+                          padding:
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -306,12 +429,14 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(text: 'Total Enquiries',
+                                Text_Widget(
+                                  text: 'Total Enquiries',
                                   fontSize: 10,
                                   color: grey5454,
                                   textOverflow: TextOverflow.ellipsis,
                                 ),
-                                Text_Widget(text: "200",
+                                Text_Widget(
+                                  text: "200",
                                   textOverflow: TextOverflow.ellipsis,
                                   fontSize: font16,
                                   color: blue3F9D,
@@ -325,7 +450,8 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                       sizedBoxWT16,
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
+                          padding:
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -333,12 +459,14 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(text: 'Active ',
+                                Text_Widget(
+                                  text: 'Active ',
                                   fontSize: 10,
                                   color: grey5454,
                                   textOverflow: TextOverflow.ellipsis,
                                 ),
-                                Text_Widget(text: "150",
+                                Text_Widget(
+                                  text: "150",
                                   textOverflow: TextOverflow.ellipsis,
                                   fontSize: font16,
                                   color: blue3F9D,
@@ -352,7 +480,8 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                       sizedBoxWT16,
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
+                          padding:
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -360,12 +489,14 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(text: 'Pending',
+                                Text_Widget(
+                                  text: 'Pending',
                                   fontSize: 10,
                                   color: grey5454,
                                   textOverflow: TextOverflow.ellipsis,
                                 ),
-                                Text_Widget(text: "40",
+                                Text_Widget(
+                                  text: "40",
                                   textOverflow: TextOverflow.ellipsis,
                                   fontSize: font16,
                                   color: blue3F9D,
@@ -379,7 +510,8 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                       sizedBoxWT16,
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
+                          padding:
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -387,12 +519,14 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(text: 'Not Active',
+                                Text_Widget(
+                                  text: 'Not Active',
                                   fontSize: 10,
                                   color: grey5454,
                                   textOverflow: TextOverflow.ellipsis,
                                 ),
-                                Text_Widget(text: "10",
+                                Text_Widget(
+                                  text: "10",
                                   textOverflow: TextOverflow.ellipsis,
                                   fontSize: font16,
                                   color: blue3F9D,
@@ -404,12 +538,11 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT16,
-
                       ElevatedButton(
-                        onPressed: (){},
+                        onPressed: () {},
                         style: ElevatedButton.styleFrom(
                           backgroundColor: blue3F9D,
-                          fixedSize: Size(200,57),
+                          fixedSize: Size(200, 57),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -420,9 +553,12 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                               height: 24.0,
                             ),
                             sizedBoxWT8,
-                            Text_Widget(text: 'Download', fontSize: font16,
-                              fontweight: wt500,color: whiteFFFF,),
-
+                            Text_Widget(
+                              text: 'Download',
+                              fontSize: font16,
+                              fontweight: wt500,
+                              color: whiteFFFF,
+                            ),
                           ],
                         ),
                       )
@@ -431,7 +567,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
 
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
-                    child: _buildDataTable(allColumns, allRows,context),
+                    child: _buildDataTable(allColumns, allRows, context),
                   ),
                   // Pagination
                   Padding(
@@ -443,15 +579,13 @@ class NewCustomerScreencrmBm extends StatelessWidget {
             ),
           ],
         ),
-      )
-      ,
-
+      ),
     );
   }
 
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
-    final double tableWidth = MediaQuery.of(context).size.width*2;
+    final double tableWidth = MediaQuery.of(context).size.width * 2;
 
     return SizedBox(
       width: double.infinity,
@@ -462,11 +596,13 @@ class NewCustomerScreencrmBm extends StatelessWidget {
           child: Theme(
             data: Theme.of(context).copyWith(
               dataTableTheme: DataTableThemeData(
-                headingTextStyle: GoogleFonts.poppins(textStyle: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: black0000,
-                ),),
+                headingTextStyle: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: black0000,
+                  ),
+                ),
                 dataTextStyle: const TextStyle(fontSize: 14),
                 horizontalMargin: 12,
                 columnSpacing: 20,
@@ -488,7 +624,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                     'SL',
                     style: TextStyle(
                         color: black0000,
-                        fontSize: 12 ,
+                        fontSize: 12,
                         fontWeight: FontWeight.w500),
                   ),
                 ),
@@ -500,15 +636,19 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                     label = Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                            column,
-                            style: GoogleFonts.poppins(textStyle: TextStyle(
-                                color: black0000,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500),)
-                        ),
+                        Text(column,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: black0000,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500),
+                            )),
                         sizedBoxWT8,
-                        Icon(Icons.filter_list,  color: black0000,size: 20,)
+                        Icon(
+                          Icons.filter_list,
+                          color: black0000,
+                          size: 20,
+                        )
                         // Image.asset(
                         //   'assets/icons/sortIcon.png',
                         //   height: 16,
@@ -530,19 +670,19 @@ class NewCustomerScreencrmBm extends StatelessWidget {
               ],
               rows: List.generate(
                 rows.length,
-                    (index) {
+                (index) {
                   return DataRow(
                     color: MaterialStateProperty.all(
                       index.isEven ? Colors.white : whiteF5F5,
                     ),
                     cells: [
-                      DataCell(Text(
-                          '${index + 1}',
-                          style:  GoogleFonts.poppins(textStyle:TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600),)
-                      )),
+                      DataCell(Text('${index + 1}',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                color: Color(0xFF545454),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600),
+                          ))),
                       ...rows[index].asMap().entries.map((entry) {
                         int colIndex = entry.key;
                         String cell = entry.value;
@@ -557,7 +697,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal:20, vertical: 2),
+                                      horizontal: 20, vertical: 2),
                                   decoration: BoxDecoration(
                                     color: blue8ED0,
                                     borderRadius: BorderRadius.circular(5),
@@ -572,7 +712,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                               ),
                             ),
                           );
-                        }  else if (columns[colIndex] == 'Customer Status') {
+                        } else if (columns[colIndex] == 'Customer Status') {
                           Color containerColor;
                           String statusText = cell;
                           Color textColor = black0000;
@@ -584,13 +724,14 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                             containerColor = greenFFC7;
                           } else if (statusText == "Pending") {
                             containerColor = blueEDFF;
-                          }else{
+                          } else {
                             containerColor = Colors.grey;
-
-                          }return DataCell(
+                          }
+                          return DataCell(
                             Center(
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: containerColor,
                                   borderRadius: BorderRadius.circular(20),
@@ -605,13 +746,13 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                             ),
                           );
                         } else {
-                          return DataCell(Text(
-                              cell,
-                              style: GoogleFonts.poppins(textStyle:TextStyle(
-                                  color: Color(0xFF545454),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600), )
-                          ));
+                          return DataCell(Text(cell,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                    color: Color(0xFF545454),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600),
+                              )));
                         }
                       }),
                     ],

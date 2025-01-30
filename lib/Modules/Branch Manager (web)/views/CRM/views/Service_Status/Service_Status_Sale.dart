@@ -677,7 +677,7 @@ class ServiceStatusSale extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Scaffold(backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: FacilityTabBar(),

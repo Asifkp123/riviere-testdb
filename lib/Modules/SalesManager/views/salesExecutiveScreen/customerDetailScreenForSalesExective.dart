@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -189,31 +190,31 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                         ),
                         sizedBoxWT5,
                         Expanded(
-                          flex: 6,
-                          child: Container(
-                            margin: const EdgeInsets.only(top: 16),
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 11, horizontal: 10),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
-                              color: greyF4F5,
-                            ),
-                            child: Column(
-                              children: [
-                                Text_Widget(
+                            flex: 3,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: whiteF4F4,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Column(
+                                children: [
+                                  Text_Widget(
                                     text: 'Weekly Average Consumption',
-                                    fontSize: font10),
-                                sizedBoxHT3,
-                                Text_Widget(
-                                  text: '2',
-                                  fontSize: font16,
-                                  fontweight: wt700,
-                                  color: blue8ED0,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                                    fontSize: 10,
+                                    fontweight: wt400,
+                                  ),
+                                  sizedBoxHT5,
+                                  Text_Widget(
+                                    text: '14',
+                                    fontSize: 16,
+                                    fontweight: wt700,
+                                    color: blue8ED0,
+                                  )
+                                ],
+                              ),
+                            ))
                       ],
                     ),
                     sizedBoxHT10,
@@ -770,6 +771,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
             //     ),
             //   ),
             // ),
+            ///shift location
             InkWell(
               onTap: () {
                 showShiftLocationDialog(context);
@@ -808,7 +810,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                 ),
               ),
             ),
-
+            // Deactivate Customer
             InkWell(
               onTap: () => showDeactivateCustomersDialog(context),
               child: Container(
