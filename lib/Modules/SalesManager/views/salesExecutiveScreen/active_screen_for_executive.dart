@@ -62,11 +62,11 @@ Widget activeExecutive(BuildContext context){
                                   fontweight: FontWeight.w500,
                                   color: black1111,
                                 ),
-                                InkWell(
-                                  onTap: () {
-                                    callNext(EditSalesExecutiveForRoute(), context);
-                                  },
-                                    child: Image.asset("assets/images/edits.png",scale: 4,)),
+                                // InkWell(
+                                //   onTap: () {
+                                //     callNext(EditSalesExecutiveForRoute(), context);
+                                //   },
+                                //     child: Image.asset("assets/images/edits.png",scale: 4,)),
                               ],
                             ),
 

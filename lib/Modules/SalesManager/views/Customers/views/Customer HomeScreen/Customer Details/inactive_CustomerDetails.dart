@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/addCustomer.dart';
+import 'package:riviere/Widgets/TextFormField_Widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/fontWeights.dart';
+import '../../../../../../../Providers/MainProvider.dart';
 import '../../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'CustomerDetails_Activity.dart';
 import 'CustomerDetails_Sales.dart';
+import 'Phone Orders/create_phoneOrders.dart';
 
 class CustomerInactiveDetails extends StatelessWidget {
   const CustomerInactiveDetails({super.key});
@@ -395,160 +402,672 @@ class CustomerInactiveDetails extends StatelessWidget {
                 ],
               ),
               sizedBoxHT10,
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x1A0066FF),
+              // InkWell(
+              //   onTap: () {
+              //     print("object");
+              //     PhoneOrdersForInactiveCustomer();
+              //   },
+              //   child: Container(
+              //     padding:
+              //         const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              //     decoration: BoxDecoration(
+              //         color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
+              //     child: Row(
+              //       children: [
+              //         Container(
+              //           width: 40,
+              //           height: 40,
+              //           decoration: const BoxDecoration(
+              //             shape: BoxShape.circle,
+              //             color: Color(0x1A0066FF),
+              //           ),
+              //           child: Center(
+              //               child: Image.asset(
+              //             'assets/images/phoneordericon.png',
+              //             color: blue66FF,
+              //             scale: 2.8,
+              //           )),
+              //         ),
+              //         sizedBoxWT10,
+              //         Text_Widget(
+              //           text: 'Phone Order',
+              //           fontSize: 14,
+              //           fontweight: wt400,
+              //           color: black0000,
+              //         ),
+              //         const Spacer(),
+              //         const Icon(
+              //           Icons.arrow_forward_ios_sharp,
+              //           size: 18,
+              //           color: black454F,
+              //         )
+              //       ],
+              //     ),
+              //   ),
+              // ),
+              InkWell(
+                onTap: () {
+                  print("pressed the phone order");
+                  callNext( PhoneOrdersForInactiveCustomer(), context);
+                },
+                child: Container(
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1A0066FF),
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                              'assets/images/phoneordericon.png',
+                              color: blue66FF,
+                              scale: 2.8,
+                            )),
                       ),
-                      child: Center(
-                          child: Image.asset(
-                        'assets/images/phoneordericon.png',
-                        color: blue66FF,
-                        scale: 2.8,
-                      )),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: 'Phone Order',
-                      fontSize: 14,
-                      fontweight: wt400,
-                      color: black0000,
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.arrow_forward_ios_sharp,
-                      size: 18,
-                      color: black454F,
-                    )
-                  ],
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Phone Order',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT10,
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x1A00C6E1),
+              InkWell(
+                onTap: () {
+                  showInactiveShiftCustomerDialog(context);
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1A00C6E1),
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          'assets/icons/shiftCustomer_Icon.png',
+                          color: blueC6E1,
+                          scale: 2.8,
+                        )),
                       ),
-                      child: Center(
-                          child: Image.asset(
-                        'assets/icons/shiftCustomer_Icon.png',
-                        color: blueC6E1,
-                        scale: 2.8,
-                      )),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: 'Shift Customer',
-                      fontSize: 14,
-                      fontweight: wt400,
-                      color: black0000,
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.arrow_forward_ios_sharp,
-                      size: 18,
-                      color: black454F,
-                    )
-                  ],
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Shift Customer',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT10,
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x1AE70000),
+              InkWell(
+                onTap: () {
+                  showInactiveDeactivateCustomerDialog(context);
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1AE70000),
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          'assets/icons/deactivateCustomer_Icon.png',
+                          color: red70000,
+                          scale: 2.8,
+                        )),
                       ),
-                      child: Center(
-                          child: Image.asset(
-                        'assets/icons/deactivateCustomer_Icon.png',
-                        color: red70000,
-                        scale: 2.8,
-                      )),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: 'Deactivate Customer',
-                      fontSize: 14,
-                      fontweight: wt400,
-                      color: black0000,
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.arrow_forward_ios_sharp,
-                      size: 18,
-                      color: black454F,
-                    )
-                  ],
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Deactivate Customer',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT10,
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x1ADBD300),
+              InkWell (
+                onTap: () {
+                  print("tapping");
+                  showInactiveMarkVacationDialog(context);
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1ADBD300),
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          'assets/icons/markVacation_Img.png',
+                          color: yellowD300,
+                          scale: 2.8,
+                        )),
                       ),
-                      child: Center(
-                          child: Image.asset(
-                        'assets/icons/markVacation_Img.png',
-                        color: yellowD300,
-                        scale: 2.8,
-                      )),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: 'Mark Vacation',
-                      fontSize: 14,
-                      fontweight: wt400,
-                      color: black0000,
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.arrow_forward_ios_sharp,
-                      size: 18,
-                      color: black454F,
-                    )
-                  ],
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Mark Vacation',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT20,
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+void showInactiveShiftCustomerDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        backgroundColor: whiteF4F4,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+        ),
+        content: Container(
+          width: 400,
+          padding: const EdgeInsets.symmetric(vertical: 1),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text_Widget(
+                text: 'Shift Location',
+                fontSize: font14,
+                fontweight: wt600,
+                color: black1111,
+              ),
+              TextFormField_Widget(
+                titleColor: grey5454,
+                title: "Customer ID/Mobile Number",
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter Mobile Number';
+                  }
+                  return null;
+                },
+              ),
+              TextFormField_Widget(
+                titleColor: grey5454,
+                title: "Building Name",
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter Building Name';
+                  }
+                  return null;
+                },
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField_Widget(
+                      titleColor: grey5454,
+                      title: "Floor",
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter Floor Number';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                  sizedBoxWT10,
+                  Expanded(
+                    child: TextFormField_Widget(
+                      titleColor: grey5454,
+                      title: "Room Number",
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter Room Number';
+                        }
+                        return null;
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              sizedBoxHT20,
+              Row(
+                children: [
+                  Expanded(
+                      child: SecondaryButton_Widget(
+                          text: 'Cancel',
+                          onPressed: () {
+                            Navigator.pop(context);
+                          })),
+                  sizedBoxWT10,
+                  Expanded(
+                    child: PrimaryButton_Widget(
+                      text: "Submit",
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+void showInactiveDeactivateCustomerDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        backgroundColor: whiteF4F4,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+        ),
+        content: Container(
+          width: 400,
+          padding: const EdgeInsets.symmetric(vertical: 1),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text_Widget(
+                text: 'Deactivate Customer',
+                fontSize: font14,
+                fontweight: wt600,
+                color: redB0004,
+              ),
+              sizedBoxHT5,
+              Text_Widget(
+                text: 'Are you sure you want to deactivate the customer? If deactivated, the customer will not receive water supply',
+                fontSize: 11.8,
+                fontweight: wt500,
+                color: black1111,
+                textAlign: TextAlign.justify,
+              ),
+              // Text_Widget(
+              //   text:
+              //       'If deactivated, the customer will not receive water supply',
+              //   fontSize: 11.8,
+              //   fontweight: wt500,
+              //   color: black1111,
+              //   textAlign: TextAlign.justify,
+              // ),
+              sizedBoxHT20,
+              Row(
+                children: [
+                  Expanded(
+                      child: SecondaryButton_Widget(
+                          text: 'Cancel',
+                          onPressed: () {
+                            Navigator.pop(context);
+                          })),
+                  sizedBoxWT10,
+                  Expanded(
+                    child: PrimaryButton_Widget(
+                      text: "Deactivate",
+                      backgroundColor: redB0004,
+                      textColor: whiteFFFF,
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+void showInactiveMarkVacationDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        backgroundColor: whiteF4F4,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+        ),
+        content: Container(
+          width: 400,
+          padding: const EdgeInsets.symmetric(vertical: 1),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text_Widget(
+                text: 'Mark Vacation',
+                fontSize: font14,
+                fontweight: wt600,
+                color: black1111,
+              ),
+              sizedBoxHT20,
+              Consumer<MainProvider>(builder: (context, value, child) {
+                return InkWell(
+                  onTap: () {
+                    value.pickDate(context, true);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(14)),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: value.fromDateCustomer != null
+                              ? "${value.fromDateCustomer!.day}/${value.fromDateCustomer!.month}/${value.fromDateCustomer!.year}"
+                              : 'From Date',
+                          fontSize: 14,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                        const Icon(
+                          Icons.calendar_month_outlined,
+                          color: blue8ED0,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+              sizedBoxHT10,
+              Consumer<MainProvider>(builder: (context, value, child) {
+                return InkWell(
+                  onTap: () {
+                    value.pickDate(context, false);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(14)),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: value.fromDateCustomer != null
+                              ? "${value.fromDateCustomer!.day}/${value.fromDateCustomer!.month}/${value.fromDateCustomer!.year}"
+                              : 'To Date',
+                          fontSize: 14,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                        const Icon(
+                          Icons.calendar_month_outlined,
+                          color: blue8ED0,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+              sizedBoxHT20,
+              Row(
+                children: [
+                  Expanded(
+                      child: SecondaryButton_Widget(
+                          text: 'Cancel',
+                          onPressed: () {
+                            Navigator.pop(context);
+                          })),
+                  sizedBoxWT10,
+                  Expanded(
+                    child: PrimaryButton_Widget(
+                      text: "Submit",
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+
+
+
+class PhoneOrdersForInactiveCustomer extends StatelessWidget {
+  const PhoneOrdersForInactiveCustomer({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: whiteF4F4,
+      appBar: const Appbar_Widget(title: 'Phone Orders'),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+        child: Column(
+          children: [
+            Consumer<MainProvider>(
+                builder: (context,value,child) {
+                  return Row(
+                    children: [
+                      Expanded(child: GestureDetector(
+                        onTap: (){
+                          value.pickDate(context, true);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14)
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(text:  value.fromDateCustomer != null
+                                  ? "${value.fromDateCustomer!.day}/${value.fromDateCustomer!.month}/${value.fromDateCustomer!.year}"
+                                  : 'From Date', fontSize: 14,fontweight: wt400,color: grey5454,),
+                              const Icon(Icons.calendar_month_outlined,),
+                            ],
+                          ),
+                        ),
+                      )),
+
+                      sizedBoxWT10,
+
+                      Expanded(child: InkWell(
+                        onTap: (){
+                          value.pickDate(context, false);
+
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14)
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(text:  value.toDateCustomer != null
+                                  ? "${value.toDateCustomer!.day}/${value.toDateCustomer!.month}/${value.toDateCustomer!.year}"
+                                  : 'To Date', fontSize: 14,fontweight: wt400,color: grey5454,),
+                              const Icon(Icons.calendar_month_outlined,),
+                            ],
+                          ),
+                        ),
+                      ))
+                    ],
+                  );
+                }
+            ),
+            sizedBoxHT20,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text_Widget(text: 'Phone Orders', fontSize: font14,fontweight: wt500,),
+                InkWell(
+                  onTap: (){
+                    callNext(const CreatePhoneOrders(), context);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                    decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(30)
+
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.add_circle_outline_outlined,color: whiteFFFF,size: 16,),
+                        sizedBoxWT5,
+                        Text_Widget(text: 'Create Phone Orders', fontSize: 14,fontweight: wt500,color: whiteFFFF,)
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            sizedBoxHT20,
+            ListView.builder(
+              physics: const NeverScrollableScrollPhysics(),
+              shrinkWrap: true,
+              itemCount: 6,
+              itemBuilder: (context, index) {
+                return  Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 5,vertical: 5),
+                            width:40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFFD7D7D7), // Border color
+                                  width: 0.3, // Border width
+                                )
+                            ),
+                            child: Image.asset('assets/images/image 23.png',fit: BoxFit.fill,),
+                          ),
+                          RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '1 Mini Water Dispenser\n',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: wt500,
+                                    color: black0000,
+                                  ),
+                                ),
+                                WidgetSpan(
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(top: 5.0),
+                                    child: Text(
+                                      '06-07-2024  04:37 PM',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: wt400,
+                                        color: grey5454,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Spacer(),
+                          Text_Widget(text: '139 AED', fontSize: 14,fontweight: wt600,color: blue3F9D,)
+                        ],
+                      )
+                  ),
+                );
+              },)
+          ],
         ),
       ),
     );

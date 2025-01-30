@@ -402,6 +402,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                 ],
               ),
               sizedBoxHT10,
+              ///phone order
               InkWell(
                 onTap: () {
                   callNext(const PhoneOrdersForCustomer(), context);
@@ -446,6 +447,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
+              ///shift customer
               GestureDetector(
                 onTap: () {
                   showShiftCustomerDialog(context);
@@ -490,6 +492,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
+              ///Deactive customer
               GestureDetector(
                 onTap: () {
                   showDeactivateCustomerDialog(context);
@@ -534,6 +537,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
+              ///mark vacation
               GestureDetector(
                 onTap: () {
                   showMarkVacationDialog(context);
@@ -710,20 +714,20 @@ class ActiveCustomerDetails extends StatelessWidget {
                 ),
                 sizedBoxHT5,
                 Text_Widget(
-                  text: 'Are you sure you want to deactivate the customer?',
+                  text: 'Are you sure you want to deactivate the customer? If deactivated, the customer will not receive water supply',
                   fontSize: 11.8,
                   fontweight: wt500,
                   color: black1111,
-                  textAlign: TextAlign.center,
+                  textAlign: TextAlign.justify,
                 ),
-                Text_Widget(
-                  text:
-                      'If deactivated, the customer will not receive water supply',
-                  fontSize: 11.8,
-                  fontweight: wt500,
-                  color: black1111,
-                  textAlign: TextAlign.start,
-                ),
+                // Text_Widget(
+                //   text:
+                //       'If deactivated, the customer will not receive water supply',
+                //   fontSize: 11.8,
+                //   fontweight: wt500,
+                //   color: black1111,
+                //   textAlign: TextAlign.justify,
+                // ),
                 sizedBoxHT20,
                 Row(
                   children: [

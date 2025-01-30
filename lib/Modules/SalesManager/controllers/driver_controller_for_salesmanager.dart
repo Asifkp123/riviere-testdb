@@ -69,6 +69,9 @@ class DriverProviderForSalesManager with ChangeNotifier {
     }
   }
 
+
+
+
   // Method to launch Google
 
   Future<void> launchGoogleMaps() async {
@@ -80,4 +83,51 @@ class DriverProviderForSalesManager with ChangeNotifier {
       throw "Could not open the map.";
     }
   }
+
+  ///for dates
+  DateTime? _selectedfromDate; // Default to current date
+
+  // Getter
+  DateTime? get selectedfromDate => _selectedfromDate;
+
+  // Method to update the date
+  void fromDate(DateTime? date) {
+    _selectedfromDate = date;
+    notifyListeners();
+  }
+
+  DateTime? _selectedToDate; // Default to current date
+
+  // Getter
+  DateTime? get selectedToDate => _selectedToDate;
+
+  // Method to update the date
+  void toDate(DateTime? date) {
+    _selectedToDate = date;
+    notifyListeners();
+  }
+  ///sales
+  DateTime? _selectedfromDateforSales; // Default to current date
+
+  // Getter
+  DateTime? get selectedfromDaterorSales => _selectedfromDateforSales;
+
+  // Method to update the date
+  void fromDateforSales(DateTime? date) {
+    _selectedfromDateforSales = date;
+    notifyListeners();
+  }
+
+  DateTime? _selectedToDateforSales; // Default to current date
+
+  // Getter
+  DateTime? get selectedToDateforSales => _selectedToDateforSales;
+
+  // Method to update the date
+  void toDateforSales(DateTime? date) {
+    _selectedToDateforSales = date;
+    notifyListeners();
+  }
+
+
 }
