@@ -20,16 +20,9 @@ class CustomersTab extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            SearchBar_Widget(
-              length: width / 1.3,
-              label: "Search Customer",
-            ),
-            Filter_WidgetLarge(onPressed: () {})
-          ],
-        ),
+        // SearchBar_Widget(
+        //   label: "Search Customer",
+        // ),
         ListView.builder(
             shrinkWrap: true,
             itemCount: 4,

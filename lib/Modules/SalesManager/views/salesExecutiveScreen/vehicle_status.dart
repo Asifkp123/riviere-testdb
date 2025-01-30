@@ -56,14 +56,15 @@ class VehicleStatus extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.all(13),
-                margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
+                padding:  EdgeInsets.all(13),
+                margin:  EdgeInsets.symmetric(horizontal: 2, vertical: 12),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(4),
                   color: whiteFFFF,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
+                  // crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Text_Widget(
                       text: 'Daily Closing Status : ',
@@ -82,7 +83,8 @@ class VehicleStatus extends StatelessWidget {
                   title: '5 Gallon Bottles - 50',
                   filledCount: '30',
                   emptyCount: '20',
-                  damagedCount: '0'),
+                  damagedCount: '0'
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text_Widget(

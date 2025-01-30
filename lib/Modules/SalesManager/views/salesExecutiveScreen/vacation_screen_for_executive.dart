@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/sale_executive_screen_info.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/sales_executive_for_vacation.dart';
@@ -9,6 +10,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/fontSize.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../Routes/homeScreen/edit_salesExecutive_for_route.dart';
 
 Widget VacationExecutive(BuildContext context){
@@ -74,7 +76,7 @@ Widget VacationExecutive(BuildContext context){
                                     child: Image.asset("assets/images/edits.png",scale: 4,)),
                               ],
                             ),
-                            sizedBoxHT10,
+
                             Row(
                               // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -123,24 +125,43 @@ Widget VacationExecutive(BuildContext context){
                                 ),
                                 sizedBoxHT20,
                                 Expanded(
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      Image.asset(
-                                        'assets/mapButton.png',
-                                        scale: 2.8,
-                                      ),
-                                      sizedBoxWT5,
-                                      Image.asset(
-                                        'assets/whatsAppButton.png',
-                                        scale: 2.8,
-                                      ),
-                                      sizedBoxWT5,
-                                      Image.asset(
-                                        'assets/callButton.png',
-                                        scale: 2.8,
-                                      ),
-                                    ],
+                                  child: Consumer<SalesManagerHomeScreenController>(
+                                      builder: (context1,value1,child) {
+                                        return Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                          children: [
+                                            InkWell(
+                                              onTap: () {
+                                                value1.launchGoogleMaps();
+                                              },
+                                              child: Image.asset(
+                                                'assets/mapButton.png',
+                                                scale: 2.8,
+                                              ),
+                                            ),
+                                            sizedBoxWT5,
+                                            InkWell(
+                                              onTap: () {
+                                                value1.launchWhatsApp();
+                                              },
+                                              child: Image.asset(
+                                                'assets/whatsAppButton.png',
+                                                scale: 2.8,
+                                              ),
+                                            ),
+                                            sizedBoxWT5,
+                                            InkWell(
+                                              onTap: () {
+                                                value1.launchPhoneDialer();
+                                              },
+                                              child: Image.asset(
+                                                'assets/callButton.png',
+                                                scale: 2.7,
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      }
                                   ),
                                 ),
                               ],

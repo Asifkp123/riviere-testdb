@@ -15,6 +15,7 @@ import '../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
 import '../../../Sales Executive/activity_Screen.dart';
 import '../../../Sales Executive/phoneOrder_Screen.dart';
 import '../../../Sales Executive/sales_Screen.dart';
+import '../../controllers/salesExecutiveScreenController.dart';
 
 class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
   const CustomerDetailScreenForSalesExecutive({super.key});
@@ -92,7 +93,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                     sizedBoxHT10,
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Column(
                           children: [
@@ -105,54 +106,57 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                             ),
                           ],
                         ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(
-                              text: 'Muhammed Al Waris P ',
-                              fontSize: font14,
-                              fontweight: wt500,
-                            ),
-                            Text_Widget(
-                              text: '+0548392361',
-                              fontSize: font14,
-                            ),
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(20),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: 'Muhammed Al Waris P ',
+                                fontSize: font14,
+                                fontweight: wt500,
                               ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.person_2_outlined,
-                                    color: blue3F9D,
-                                    size: 12,
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 2),
-                                    child: Text_Widget(
-                                      text: 'Residence Customer',
-                                      fontSize: font10,
+                              Text_Widget(
+                                text: '+0548392361',
+                                fontSize: font14,
+                              ),
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: blueF3FF,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.person_2_outlined,
                                       color: blue3F9D,
+                                      size: 12,
                                     ),
-                                  )
-                                ],
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 2),
+                                      child: Text_Widget(
+                                        text: 'Residence Customer',
+                                        fontSize: font10,
+                                        color: blue3F9D,
+                                      ),
+                                    )
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                        IconTextButton_Widget(
-                          image: 'assets/icons/edit_Icon.png',
-                          label: 'Edit',
-                          onPressed: () {},
-                          backgroundColor: blue8ED0,
-                          iconColor: whiteFFFF,
-                          width: 70,
-                          height: 30,
-                          borderRadius: 4,
-                        ),
+                        // IconTextButton_Widget(
+                        //   image: 'assets/icons/edit_Icon.png',
+                        //   label: 'Edit',
+                        //   onPressed: () {},
+                        //   backgroundColor: blue8ED0,
+                        //   iconColor: whiteFFFF,
+                        //   width: 70,
+                        //   height: 30,
+                        //   borderRadius: 4,
+                        // ),
                       ],
                     ),
 
@@ -226,41 +230,48 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                             Text_Widget(text: "6.5 AED", fontSize: font14),
                           ],
                         ),
-                        Expanded(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                  print('map Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/mapButton.png',
-                                  scale: 2.5,
-                                ),
+                        Consumer<SalesExecutiveScreenController>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchGoogleMaps();
+                                      print('map Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/mapButton.png',
+                                      scale: 2.4,
+                                    ),
+                                  ),
+                                  sizedBoxWT20,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchWhatsApp();
+                                      print('whatapp Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.5,
+                                    ),
+                                  ),
+                                  sizedBoxWT20,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.4,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              sizedBoxWT20,
-                              InkWell(
-                                onTap: () {
-                                  print('whatapp Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/whatsAppButton.png',
-                                  scale: 2.5,
-                                ),
-                              ),
-                              sizedBoxWT20,
-                              InkWell(
-                                onTap: () {
-                                  print('call Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/callButton.png',
-                                  scale: 2.5,
-                                ),
-                              ),
-                            ],
-                          ),
+                            );
+                          }
                         ),
                       ],
                     ),
@@ -344,71 +355,79 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              SizedBox(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    sizedBoxHT10,
-                                    Text_Widget(
-                                        text: "Bottle Price",
-                                        color: grey9B9B,
-                                        fontSize: font12),
-                                    sizedBoxHT5,
-                                    Text_Widget(
-                                        text: "6.5 AED", fontSize: font14),
-                                  ],
+                              Expanded(
+                                child: SizedBox(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      sizedBoxHT10,
+                                      Text_Widget(
+                                          text: "Bottle Price",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: "6.5 AED", fontSize: font14),
+                                    ],
+                                  ),
                                 ),
                               ),
-                              SizedBox(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    sizedBoxHT10,
-                                    Text_Widget(
-                                        text: "Customer ID",
-                                        color: grey9B9B,
-                                        fontSize: font12),
-                                    sizedBoxHT5,
-                                    Text_Widget(
-                                        text: "12313", fontSize: font14),
-                                  ],
+                              Expanded(
+                                child: SizedBox(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      sizedBoxHT10,
+                                      Text_Widget(
+                                          text: "Customer ID",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: "12313", fontSize: font14),
+                                    ],
+                                  ),
                                 ),
                               )
                             ],
                           ),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              SizedBox(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    sizedBoxHT10,
-                                    Text_Widget(
-                                        text: "Service Day",
-                                        color: grey9B9B,
-                                        fontSize: font12),
-                                    sizedBoxHT5,
-                                    Text_Widget(
-                                        text: "Monday", fontSize: font14),
-                                  ],
+                              Expanded(
+                                child: SizedBox(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      sizedBoxHT10,
+                                      Text_Widget(
+                                          text: "Service Day",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: "Monday", fontSize: font14),
+                                    ],
+                                  ),
                                 ),
                               ),
-                              SizedBox(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    sizedBoxHT10,
-                                    Text_Widget(
-                                        text: "Next Service Date",
-                                        color: grey9B9B,
-                                        fontSize: font12),
-                                    sizedBoxHT5,
-                                    Text_Widget(
-                                        text: "12/12/2024", fontSize: font14),
-                                  ],
+                              Expanded(
+                                child: SizedBox(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      sizedBoxHT10,
+                                      Text_Widget(
+                                          text: "Next Service Date",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: "12/12/2024", fontSize: font14),
+                                    ],
+                                  ),
                                 ),
                               )
                             ],

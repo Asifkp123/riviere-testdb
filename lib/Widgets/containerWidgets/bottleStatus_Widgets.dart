@@ -45,7 +45,8 @@ class Bottlestatus_Widget extends StatelessWidget {
           ),
           sizedBoxHT10,
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(
                 child: Row(
@@ -76,6 +77,7 @@ class Bottlestatus_Widget extends StatelessWidget {
                   ],
                 ),
               ),
+              SizedBox(width: width/5.56,),
               SizedBox(
                 child: Row(
                   children: [
