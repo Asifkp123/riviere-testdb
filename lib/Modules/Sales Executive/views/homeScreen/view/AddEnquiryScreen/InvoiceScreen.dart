@@ -55,7 +55,7 @@ class InvoiceScreenSE extends StatelessWidget {
               //   color: grey5454,
               // ),
               // sizedBoxHT10,
-              provider.selectedIndexforinvoice == 0
+              provider.selectedIndexforinvoice == 1
                   ? AspectRatio(
                       aspectRatio: 1 / 1.41,
                       child: Container(
@@ -552,17 +552,17 @@ class InvoiceScreenSE extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     CustomIconButton(
-                      index: 0,
+                      index: 1,
                       onTap: () {
-                        provider.updateIndexforinvoice(0);
+                        provider.updateIndexforinvoice(1);
                       },
                       icon: Icons.keyboard_arrow_left,
                     ),
                     sizedBoxWT15,
                     CustomIconButton(
-                      index: 1,
+                      index: 0,
                       onTap: () {
-                        provider.updateIndexforinvoice(1);
+                        provider.updateIndexforinvoice(0);
                       },
                       icon: Icons.keyboard_arrow_right,
                     ),
@@ -633,12 +633,13 @@ class CustomIconButton extends StatelessWidget {
         width: size ?? 50,
         decoration: BoxDecoration(
           border: Border.all(
-              color:
-                  isSelected ? grey : const Color.fromARGB(122, 158, 158, 158)),
+              color: !isSelected
+                  ? grey
+                  : const Color.fromARGB(122, 158, 158, 158)),
           borderRadius: BorderRadius.circular(100),
-          color: isSelected ? whiteFFFF : whiteF4F4,
+          color: !isSelected ? whiteFFFF : whiteF4F4,
           boxShadow: [
-            isSelected
+            !isSelected
                 ? const BoxShadow(
                     color: Colors.grey,
                     offset: Offset(0, 0),
@@ -655,7 +656,7 @@ class CustomIconButton extends StatelessWidget {
         ),
         child: Icon(
           icon,
-          color: isSelected ? black0000 : const Color.fromARGB(104, 0, 0, 0),
+          color: !isSelected ? black0000 : const Color.fromARGB(104, 0, 0, 0),
         ),
       ),
     );

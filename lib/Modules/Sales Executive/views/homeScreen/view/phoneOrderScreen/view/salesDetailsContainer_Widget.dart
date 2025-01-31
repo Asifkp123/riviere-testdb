@@ -149,7 +149,7 @@ class _SalesDetailsContainer_WidgetState
               ],
             ),
             sizedBoxHT15,
-            const CustomerCardWidget(
+             CustomerCardWidget(
               showContactButtons: true,
             ),
             sizedBoxHT15,

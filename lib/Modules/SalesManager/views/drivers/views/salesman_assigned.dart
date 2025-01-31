@@ -153,7 +153,7 @@ class SalesmanAssigned extends StatelessWidget {
                               ],
                             ),
                             sizedBoxHT5,
-                           const CustomerCardWidget(showContactButtons: true,),
+                           CustomerCardWidget(showContactButtons: true,),
 
                           ],
                         ),

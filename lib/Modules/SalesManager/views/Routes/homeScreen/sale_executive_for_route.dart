@@ -24,8 +24,9 @@ import 'customers_for_route.dart';
 
 class SaleExecutiveForRoute extends StatelessWidget {
   String personName;
-  List<String>routeNumber;
-   SaleExecutiveForRoute({super.key,required this.personName,required this.routeNumber});
+  List<String> routeNumber;
+  SaleExecutiveForRoute(
+      {super.key, required this.personName, required this.routeNumber});
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +61,6 @@ class SaleExecutiveForRoute extends StatelessWidget {
                           horizontal: 10, vertical: 15),
                       child: Column(
                         children: [
-
                           Row(
                             children: [
                               Container(
@@ -82,10 +82,10 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                   children: [
                                     Row(
                                       mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                         Text_Widget(
-                                          text:personName,
+                                        Text_Widget(
+                                          text: personName,
                                           fontSize: 14,
                                           fontweight: FontWeight.w500,
                                           color: black1111,
@@ -93,7 +93,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                         InkWell(
                                           onTap: () {
                                             callNext(
-                                                 EditSalesExecutiveForRoute(),
+                                                EditSalesExecutiveForRoute(),
                                                 context);
                                           },
                                           child: Image.asset(
@@ -168,65 +168,65 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                         fontweight: FontWeight.w400,
                                         color: blue2C3F),
                                     sizedBoxWT5,
-                                    ...routeNumber.map((route) {
-                                      return  Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 4),
-                                        decoration: BoxDecoration(
-                                            color: whiteFFFF,
-                                            borderRadius:
-                                            BorderRadius.circular(18)),
-                                        child:  Center(
-                                          child: Text_Widget(
-                                            text: route,
-                                            fontSize: 12,
-                                            fontweight: FontWeight.w400,
-                                            color: Colors.black,
+                                    ...routeNumber.map(
+                                      (route) {
+                                        return Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 4),
+                                          decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius:
+                                                  BorderRadius.circular(18)),
+                                          child: Center(
+                                            child: Text_Widget(
+                                              text: route,
+                                              fontSize: 12,
+                                              fontweight: FontWeight.w400,
+                                              color: Colors.black,
+                                            ),
                                           ),
-                                        ),
-                                      );
-                                    },).toList(),
-
+                                        );
+                                      },
+                                    ).toList(),
                                   ],
                                 ),
                               ),
                               Consumer<SalesExecutiveScreenController>(
-                                builder: (context,lValue,child) {
-                                  return Row(
-                                    children: [
-                                      InkWell(
-                                        onTap: () {
-                                          lValue.launchGoogleMaps();
-                                        },
-                                        child: Image.asset(
-                                          'assets/mapButton.png',
-                                          scale: 4,
-                                        ),
+                                  builder: (context, lValue, child) {
+                                return Row(
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        lValue.launchGoogleMaps();
+                                      },
+                                      child: Image.asset(
+                                        'assets/mapButton.png',
+                                        scale: 4,
                                       ),
-                                      sizedBoxWT5,
-                                      InkWell(
-                                        onTap: () {
-                                          lValue.launchWhatsApp();
-                                        },
-                                        child: Image.asset(
-                                          'assets/whatsAppButton.png',
-                                          scale: 4,
-                                        ),
+                                    ),
+                                    sizedBoxWT5,
+                                    InkWell(
+                                      onTap: () {
+                                        lValue.launchWhatsApp();
+                                      },
+                                      child: Image.asset(
+                                        'assets/whatsAppButton.png',
+                                        scale: 4,
                                       ),
-                                      sizedBoxWT5,
-                                      InkWell(
-                                        onTap: () {
-                                          lValue.launchPhoneDialer();
-                                        },
-                                        child: Image.asset(
-                                          'assets/callButton.png',
-                                          scale: 4,
-                                        ),
+                                    ),
+                                    sizedBoxWT5,
+                                    InkWell(
+                                      onTap: () {
+                                        lValue.launchPhoneDialer();
+                                      },
+                                      child: Image.asset(
+                                        'assets/callButton.png',
+                                        scale: 4,
                                       ),
-                                    ],
-                                  );
-                                }
-                              ),
+                                    ),
+                                  ],
+                                );
+                              }),
                             ],
                           ),
                         ],
@@ -577,7 +577,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT8,
-                  const CustomerCardWidget(
+                  CustomerCardWidget(
                     showContactButtons: true,
                   )
                 ],
@@ -626,7 +626,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT8,
-                  const CustomerCardWidget(
+                  CustomerCardWidget(
                     showContactButtons: true,
                   )
                 ],
@@ -709,7 +709,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT8,
-                  const CustomerCardWidget(
+                  CustomerCardWidget(
                     showContactButtons: true,
                   )
                 ],
