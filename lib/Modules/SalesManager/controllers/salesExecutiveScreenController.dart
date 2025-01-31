@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class SalesExecutiveScreenController with ChangeNotifier {
+class SalesExecutiveScreenController   with ChangeNotifier {
   String _selectedTab = 'Dashboard';
 
   String get selectedTab => _selectedTab;
@@ -89,7 +90,87 @@ class SalesExecutiveScreenController with ChangeNotifier {
       throw "Could not open the map.";
     }
   }
+  bool _isDateVisible = true;
+
+  bool get isDateVisible => _isDateVisible;
+
+  void toggleDateVisibility(bool value) {
+    _isDateVisible = value;
+    notifyListeners();
+  }
 
 
+  String _selectedCategoryy = "Enquiries";
 
+  String get selectedCategoryy => _selectedCategoryy;
+
+  void setSelectedCategory(String category) {
+    _selectedCategoryy = category;
+    notifyListeners();
+  }
+// search filtter salseExecutive
+
+  // TextEditingController for search
+  TextEditingController searchController = TextEditingController();
+
+  // String to store the selected container
+  String selectedContainer = "";
+
+  // Method to clear the selected container and the search field
+  void clearContainer() {
+    selectedContainer = "";
+    searchController.clear();
+    notifyListeners();  // Notify listeners to update UI
+  }
+
+  // Method to handle container selection
+  void onContainerSelected(String containerName) {
+    selectedContainer = containerName;
+    notifyListeners();  // Notify listeners to update UI
+  }
+
+  // StockTranfer bar function
+  String currentStockTransferTab = "Pending";
+
+  void updateStockTransferTab(String item) {
+    currentStockTransferTab = item;
+    notifyListeners();
+  }
+  // container remove wareHouseList AproveClick time
+  List<int> visibleIndexesWare = [0, 1];
+
+  void hideContainerWare(int index) {
+    visibleIndexesWare.remove(index);
+    notifyListeners();
+  }
+
+  void showContainerWare(int index) {
+    if (!visibleIndexesWare.contains(index)) {
+      visibleIndexesWare.add(index);
+      notifyListeners();
+    }
+  }
+
+// container remove tranferList AproveClick time
+  List<int> visibleIndexes = [0, 1];
+
+  void hideContainer(int index) {
+    visibleIndexes.remove(index);
+    notifyListeners();
+  }
+
+  void showContainer(int index) {
+    if (!visibleIndexes.contains(index)) {
+      visibleIndexes.add(index);
+      notifyListeners();
+    }
 }
+  int _selectedIndex = 0;
+
+  int get selectedIndex => _selectedIndex;
+  void onItemTapped(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+}
+

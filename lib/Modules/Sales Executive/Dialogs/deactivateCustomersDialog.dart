@@ -62,8 +62,7 @@ void showDeactivateCustomersDialog(BuildContext context) {
                 height: 2,
               ),
               Container(
-                // height: height / 18.7,
-                width: width / 1.2,
+
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,

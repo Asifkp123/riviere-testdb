@@ -60,7 +60,7 @@ class SalesmanAssigned extends StatelessWidget {
               ),
               sizedBoxHT15,
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 28),
+                padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 20),
                 decoration: BoxDecoration(
                     color: blue3F9D,
                     borderRadius: BorderRadius.circular(15),
@@ -87,6 +87,7 @@ class SalesmanAssigned extends StatelessWidget {
                   ],
                 ),
               ),
+              ///floor
               sizedBoxHT15,
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 8),

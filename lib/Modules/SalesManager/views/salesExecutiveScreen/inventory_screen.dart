@@ -16,40 +16,40 @@ class InventoryScreenexecutive extends StatelessWidget {
 
   List<String> allColumns = ['Date',  'Time', 'Particulars', 'Inventory In','Inventory Out','Balance'];
   List<List<String>> allRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','','1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','50','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','','1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','50','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','100','1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '100','80','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','50','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','60','1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','40','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','50','1385'],
   ];
   List<String> inventoryInColumns = ['Date', 'Time', 'Particulars', 'Count','Balance'];
   List<List<String>> inventoryInRows = [
     ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','1485'],
     ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','1385'],
     ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','1485'],
   ];
   List<String> inventoryOutColumns = ['Date', 'Time', 'Particulars', 'Count','Balance'];
   List<List<String>> inventoryOutRows = [
     ['30/09/2024', '10:30 AM', 'Production Unit DXB', '50','753'],
     ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','1385'],
     ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','1485'],
   ];
   List<String> routeColumns = ['Date', 'Time', 'Particulars', 'Loaded','Unloaded','Balance'];
   List<List<String>> routeRows = [
-    ['30/09/2024', '08:00 AM', 'Route-121', '200','','2420'],
+    ['30/09/2024', '08:00 AM', 'Route-121', '200','39','2420'],
     ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','40','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','20','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '40','20','1385'],
     ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','40','1485'],
   ];
 
   List<String> wareHouseColumns = ['Date', 'Time', 'Particulars', 'Loaded','Unloaded','Balance'];
   List<List<String>> wareHouseRows = [
-    ['30/09/2024', '08:00 AM', 'Dubai', '200','','2420'],
+    ['30/09/2024', '08:00 AM', 'Dubai', '200','2477','3420'],
     ['30/09/2024', '10:30 AM', 'Sharjah', '80','40','1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '','20','1385'],
+    ['30/09/2024', '10:30 AM', 'Al Ain', '80','20','1385'],
     ['30/09/2024', '10:30 AM', 'Al Ain', '100','40','1485'],
   ];
 

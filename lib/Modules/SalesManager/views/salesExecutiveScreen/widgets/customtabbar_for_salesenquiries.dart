@@ -44,30 +44,39 @@ class _CustomtabbarForSalesenquiriesState extends State<CustomtabbarForSalesenqu
         color: whiteFFFF,
       ),
       width: double.infinity,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _buildTab(
-            title: "Enquiries",
-            count: widget.EnquiriesCount,
-            isSelected: selectedCategory == "Enquiries",
-            onTap: () => selectCategory("Enquiries"),
-          ),
-          sizedBoxWT10,
-          _buildTab(
-            title: "Sales",
-            count: widget.SalesCount,
-            isSelected: selectedCategory == "Sales",
-            onTap: () => selectCategory("Sales"),
-          ),
-          sizedBoxWT10,
-          _buildTab(
-            title: "Follow-Up",
-            count: widget.Follow_UpCount,
-            isSelected: selectedCategory == "Follow-Up",
-            onTap: () => selectCategory("Follow-Up"),
-          ),
-        ],
+      child: Padding(
+        padding:  EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Expanded(
+              child: _buildTab(
+                title: "Enquiries",
+                count: widget.EnquiriesCount,
+                isSelected: selectedCategory == "Enquiries",
+                onTap: () => selectCategory("Enquiries"),
+              ),
+            ),
+            sizedBoxWT10,
+            Expanded(
+              child: _buildTab(
+                title: "Sales",
+                count: widget.SalesCount,
+                isSelected: selectedCategory == "Sales",
+                onTap: () => selectCategory("Sales"),
+              ),
+            ),
+            sizedBoxWT10,
+            Expanded(
+              child: _buildTab(
+                title: "Follow-Up",
+                count: widget.Follow_UpCount,
+                isSelected: selectedCategory == "Follow-Up",
+                onTap: () => selectCategory("Follow-Up"),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -81,7 +90,7 @@ class _CustomtabbarForSalesenquiriesState extends State<CustomtabbarForSalesenqu
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        // padding: const EdgeInsets.symmetric(horizontal: 8),
         height: 27,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(7),
@@ -89,6 +98,8 @@ class _CustomtabbarForSalesenquiriesState extends State<CustomtabbarForSalesenqu
         ),
         child: Center(
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text_Widget(
                 text: title,

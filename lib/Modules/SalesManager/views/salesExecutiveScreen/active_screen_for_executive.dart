@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/sale_executive_screen_info.dart';
@@ -8,6 +9,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 
 Widget activeExecutive(BuildContext context){
   List<String> routeNumbers=["111","123","345","349"];
@@ -60,14 +62,14 @@ Widget activeExecutive(BuildContext context){
                                   fontweight: FontWeight.w500,
                                   color: black1111,
                                 ),
-                                InkWell(
-                                  onTap: () {
-                                    callNext(EditSalesExecutiveForRoute(), context);
-                                  },
-                                    child: Image.asset("assets/images/edits.png",scale: 4,)),
+                                // InkWell(
+                                //   onTap: () {
+                                //     callNext(EditSalesExecutiveForRoute(), context);
+                                //   },
+                                //     child: Image.asset("assets/images/edits.png",scale: 4,)),
                               ],
                             ),
-                            sizedBoxHT10,
+
                             Row(
                               // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -116,26 +118,46 @@ Widget activeExecutive(BuildContext context){
                                 ),
                                 sizedBoxHT20,
                                 Expanded(
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      Image.asset(
-                                        'assets/mapButton.png',
-                                        scale: 2.8,
-                                      ),
-                                      sizedBoxWT5,
-                                      Image.asset(
-                                        'assets/whatsAppButton.png',
-                                        scale: 2.8,
-                                      ),
-                                      sizedBoxWT5,
-                                      Image.asset(
-                                        'assets/callButton.png',
-                                        scale: 2.8,
-                                      ),
-                                    ],
+                                  child: Consumer<SalesManagerHomeScreenController>(
+                                    builder: (context1,value1,child) {
+                                      return Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                        children: [
+                                          InkWell(
+                                            onTap: () {
+                                              value1.launchGoogleMaps();
+                                            },
+                                            child: Image.asset(
+                                              'assets/mapButton.png',
+                                              scale: 2.8,
+                                            ),
+                                          ),
+                                          sizedBoxWT5,
+                                          InkWell(
+                                            onTap: () {
+                                              value1.launchWhatsApp();
+                                            },
+                                            child: Image.asset(
+                                              'assets/whatsAppButton.png',
+                                              scale: 2.8,
+                                            ),
+                                          ),
+                                          sizedBoxWT5,
+                                          InkWell(
+                                            onTap: () {
+                                              value1.launchPhoneDialer();
+                                            },
+                                            child: Image.asset(
+                                              'assets/callButton.png',
+                                              scale: 2.7,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    }
                                   ),
                                 ),
+
                               ],
                             ),
 
