@@ -16,7 +16,6 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/active_customers_s
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/callLoggs/call_loggs.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import 'activities_custom_tab_care_web.dart';
 
 class HomeScreen_CustomerCare extends StatelessWidget {

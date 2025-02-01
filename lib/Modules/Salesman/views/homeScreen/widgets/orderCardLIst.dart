@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 import 'package:riviere/Widgets/containerWidgets/homeContainer_Widget.dart';
+
+import '../../../../Admin(web)/views/addRegionScreen/addRegionScreen.dart';
 
 class OrderCardList extends StatelessWidget {
   OrderCardList({
@@ -17,7 +20,51 @@ class OrderCardList extends StatelessWidget {
       separatorBuilder: (context, index) => sizedBoxHT10,
       itemCount: lenght,
       itemBuilder: (context, index) {
-        return  const PendingOrderDetailCard(isFromSalesmanRoute: true,);
+        return  InkWell(
+            onTap: () {
+              // callNext(AddRegionScreen(),context);
+            },
+            child:  PendingOrderDetailCard(isFromSalesmanRoute: true,));
+      },
+    );
+  }
+}
+
+// For Complete
+class OrderCardList_Complete extends StatelessWidget {
+  OrderCardList_Complete({
+    super.key,
+  });
+  var lenght = 2;
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      separatorBuilder: (context, index) => sizedBoxHT10,
+      itemCount: lenght,
+      itemBuilder: (context, index) {
+        return  const CompleteOrderDetailCard(isFromSalesmanRoute: true,);
+      },
+    );
+  }
+}
+
+// For cancel
+class OrderCardList_Cancel extends StatelessWidget {
+  OrderCardList_Cancel({
+    super.key,
+  });
+  var lenght = 2;
+  @override
+  Widget build(BuildContext context) {
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      separatorBuilder: (context, index) => sizedBoxHT10,
+      itemCount: lenght,
+      itemBuilder: (context, index) {
+        return  const CancelOrderDetailCard(isFromSalesmanRoute: true,);
       },
     );
   }

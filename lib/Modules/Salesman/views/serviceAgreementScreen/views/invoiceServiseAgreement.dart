@@ -8,6 +8,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -49,7 +50,7 @@ class InvoiceForServiceAgreementRetrun extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     CustomIconButton(
-                      index: 0,
+                      index: 1,
                       onTap: () {
                         provider.updateIndex(0);
                       },
@@ -57,7 +58,7 @@ class InvoiceForServiceAgreementRetrun extends StatelessWidget {
                     ),
                     sizedBoxWT15,
                     CustomIconButton(
-                      index: 1,
+                      index: 0,
                       onTap: () {
                         provider.updateIndex(1);
                       },
@@ -89,112 +90,113 @@ class InvoiceForServiceAgreementRetrun extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: "Continue",
                 onPressed: () {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return Center(
-                        child: Container(
-                          width: 350,
-                          padding: EdgeInsets.symmetric(vertical: 34),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color(0x1A000000),
-                                offset: Offset(0, 0),
-                                blurRadius: 6,
-                                spreadRadius: 0,
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    "Confirm the 4 AED service charge",
-                                    style: GoogleFonts.inter(
-                                        fontSize: 14,
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                        decoration: TextDecoration.none
-                                    ),
-                                  ),
-                                  SizedBox(height: 5),
-                                  Text(
-                                    "has been received.",
-                                    style: GoogleFonts.inter(
-                                        fontSize: 14,
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                        decoration: TextDecoration.none
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              SizedBox(height: 30),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  // Cancel Button
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      back(context);
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      elevation: 0,
-                                      foregroundColor: Color(0xFF2C3F9D), backgroundColor: Colors.white,
-                                      side: BorderSide(color: Color(0xFF2C3F9D), width: 0.44),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(24),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 12),
-                                    ),
-                                    child: Text(
-                                      'Cancel',
-                                      style: TextStyle(
-                                        color: Color(0xFF2C3F9D),
-                                        fontSize: font14,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                  sizedBoxWT15,
-                                  // Submit Button
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      callNext(NotificationScreen(), context);
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      elevation: 0,
-                                      foregroundColor: Colors.white, backgroundColor: Color(0xFF2C3F9D),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(24),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 12),
-                                    ),
-                                    child: Text(
-                                      'Confirm',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: font14,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  );
+                  // showDialog(
+                  //   context: context,
+                  //   builder: (BuildContext context) {
+                  //     return Center(
+                  //       child: Container(
+                  //         width: 350,
+                  //         padding: EdgeInsets.symmetric(vertical: 34),
+                  //         decoration: BoxDecoration(
+                  //           color: Colors.white,
+                  //           borderRadius: BorderRadius.circular(16),
+                  //           boxShadow: [
+                  //             BoxShadow(
+                  //               color: Color(0x1A000000),
+                  //               offset: Offset(0, 0),
+                  //               blurRadius: 6,
+                  //               spreadRadius: 0,
+                  //             ),
+                  //           ],
+                  //         ),
+                  //         child: Column(
+                  //           mainAxisSize: MainAxisSize.min,
+                  //           children: [
+                  //             Column(
+                  //               mainAxisSize: MainAxisSize.min,
+                  //               crossAxisAlignment: CrossAxisAlignment.center,
+                  //               children: [
+                  //                 Text(
+                  //                   "Confirm the 4 AED service charge",
+                  //                   style: GoogleFonts.inter(
+                  //                       fontSize: 14,
+                  //                       color: Colors.black,
+                  //                       fontWeight: FontWeight.w500,
+                  //                       decoration: TextDecoration.none
+                  //                   ),
+                  //                 ),
+                  //                 SizedBox(height: 5),
+                  //                 Text(
+                  //                   "has been received.",
+                  //                   style: GoogleFonts.inter(
+                  //                       fontSize: 14,
+                  //                       color: Colors.black,
+                  //                       fontWeight: FontWeight.w500,
+                  //                       decoration: TextDecoration.none
+                  //                   ),
+                  //                 ),
+                  //               ],
+                  //             ),
+                  //
+                  //             SizedBox(height: 30),
+                  //             Row(
+                  //               mainAxisAlignment: MainAxisAlignment.center,
+                  //               children: [
+                  //                 // Cancel Button
+                  //                 ElevatedButton(
+                  //                   onPressed: () {
+                  //                     back(context);
+                  //                   },
+                  //                   style: ElevatedButton.styleFrom(
+                  //                     elevation: 0,
+                  //                     foregroundColor: Color(0xFF2C3F9D), backgroundColor: Colors.white,
+                  //                     side: BorderSide(color: Color(0xFF2C3F9D), width: 0.44),
+                  //                     shape: RoundedRectangleBorder(
+                  //                       borderRadius: BorderRadius.circular(24),
+                  //                     ),
+                  //                     padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 12),
+                  //                   ),
+                  //                   child: Text(
+                  //                     'Cancel',
+                  //                     style: TextStyle(
+                  //                       color: Color(0xFF2C3F9D),
+                  //                       fontSize: font14,
+                  //                       fontWeight: FontWeight.w600,
+                  //                     ),
+                  //                   ),
+                  //                 ),
+                  //                 sizedBoxWT15,
+                  //                 // Submit Button
+                  //                 ElevatedButton(
+                  //                   onPressed: () {
+                  //                     callNext(NotificationScreen(), context);
+                  //                   },
+                  //                   style: ElevatedButton.styleFrom(
+                  //                     elevation: 0,
+                  //                     foregroundColor: Colors.white, backgroundColor: Color(0xFF2C3F9D),
+                  //                     shape: RoundedRectangleBorder(
+                  //                       borderRadius: BorderRadius.circular(24),
+                  //                     ),
+                  //                     padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 12),
+                  //                   ),
+                  //                   child: Text(
+                  //                     'Confirm',
+                  //                     style: TextStyle(
+                  //                       color: Colors.white,
+                  //                       fontSize: font14,
+                  //                       fontWeight: FontWeight.w600,
+                  //                     ),
+                  //                   ),
+                  //                 ),
+                  //               ],
+                  //             ),
+                  //           ],
+                  //         ),
+                  //       ),
+                  //     );
+                  //   },
+                  // );
+                  callNextReplacement(PhoneOrderScreen(), context);
                 },
               ),
             ),
@@ -253,7 +255,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "New Agreement",
+                      "Retrun Agreement",
                       style: GoogleFonts.inter(
                         fontSize: 8,
                         color: Colors.black,
@@ -626,7 +628,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                         ),
                       ),
                       TextSpan(
-                        text: "AED 20.00",
+                        text: "AED 0.00",
                         style: GoogleFonts.inter(
                           fontSize: 9,
                           color: Colors.black,

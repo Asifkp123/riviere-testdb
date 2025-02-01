@@ -11,6 +11,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../widgets/orderCancellation_ForSalesman.dart';
+import '../../../navBarScreen/navBarScreen.dart';
 
 class ShareToDriverScreen extends StatelessWidget {
   const ShareToDriverScreen({super.key});
@@ -69,89 +70,92 @@ class ShareToDriverScreen extends StatelessWidget {
             SizedBox(
               height: 14,
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Building Icon and Text
-                SizedBox(
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.corporate_fare_outlined,
-                        size: 12,
-                        color: black0000,
-                      ),
-                      sizedBoxWT3,
-                      Text_Widget(
-                        text: 'Building',
-                        fontSize: font12,
-                        color: grey8181,
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  width: 7,
-                ),
-
-                SizedBox(
-                  child: Row(
-                    children: [
-                      const Image(
-                        image: AssetImage('assets/icons/stackIcon.png'),
-                        width: 12,
-                        color: black0000,
-                      ),
-                      sizedBoxWT3,
-                      Text_Widget(
-                        text: 'floor',
-                        fontSize: font12,
-                        color: grey8181,
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  width: 7,
-                ),
-
-                SizedBox(
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.circle,
-                        size: 12,
-                        color: greenCF08,
-                      ),
-                      sizedBoxWT3,
-                      Text_Widget(
-                        text: 'New',
-                        fontSize: font12,
-                        color: grey8181,
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  width: 7,
-                ),
-                SizedBox(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  // Building Icon and Text
+                  SizedBox(
                     child: Row(
-                  children: [
-                    const Icon(
-                      Icons.remove_circle,
-                      size: 12,
-                      color: red30000,
+                      children: [
+                        const Icon(
+                          Icons.corporate_fare_outlined,
+                          size: 12,
+                          color: black0000,
+                        ),
+                        sizedBoxWT3,
+                        Text_Widget(
+                          text: 'Building',
+                          fontSize: font12,
+                          color: grey8181,
+                        ),
+                      ],
                     ),
-                    sizedBoxWT3,
-                    Text_Widget(
-                      text: 'DND',
-                      fontSize: font12,
-                      color: grey8181,
+                  ),
+                  SizedBox(
+                    width: 7,
+                  ),
+
+                  SizedBox(
+                    child: Row(
+                      children: [
+                        const Image(
+                          image: AssetImage('assets/icons/stackIcon.png'),
+                          width: 12,
+                          color: black0000,
+                        ),
+                        sizedBoxWT3,
+                        Text_Widget(
+                          text: 'floor',
+                          fontSize: font12,
+                          color: grey8181,
+                        ),
+                      ],
                     ),
-                  ],
-                )),
-              ],
+                  ),
+                  SizedBox(
+                    width: 7,
+                  ),
+
+                  SizedBox(
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.circle,
+                          size: 12,
+                          color: greenCF08,
+                        ),
+                        sizedBoxWT3,
+                        Text_Widget(
+                          text: 'New',
+                          fontSize: font12,
+                          color: grey8181,
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 7,
+                  ),
+                  SizedBox(
+                      child: Row(
+                    children: [
+                      const Icon(
+                        Icons.remove_circle,
+                        size: 12,
+                        color: red30000,
+                      ),
+                      sizedBoxWT3,
+                      Text_Widget(
+                        text: 'DND',
+                        fontSize: font12,
+                        color: grey8181,
+                      ),
+                    ],
+                  )),
+                ],
+              ),
             ),
             SizedBox(
               height: 14,
@@ -224,13 +228,13 @@ class ShareToDriverScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text_Widget(
-                          text: 'Transfer Completed!',
+                          text: 'Successfully shared with the driver',
                           fontSize: 13,
                           fontweight: wt500,
                           color: black0000,
                         ),
                         Text_Widget(
-                          text: "Lorem ipsum dolor sit amet consectetur.\nAt turpis purus elementum at nibh commodo.",
+                          text: "Your order has been successfully shared with \nthe driver for prompt delivery",
                           fontSize: 11,
                           fontweight: wt400,
                           color: grey5454,
@@ -248,7 +252,7 @@ class ShareToDriverScreen extends StatelessWidget {
 
     Future.delayed(const Duration(seconds: 3), () {
       Navigator.pop(context);
-      // callNext(InvoiceForServiceAgreement(), context);
+      callNext(NavBarScreen(), context);
     });
   }
 

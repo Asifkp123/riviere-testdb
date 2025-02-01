@@ -268,7 +268,7 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              home: DashboardScreenForBM());
+              home: NavBarScreen());
         });
   }
 }

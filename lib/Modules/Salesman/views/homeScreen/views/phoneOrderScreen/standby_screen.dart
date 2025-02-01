@@ -12,6 +12,8 @@ import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
+import '../../../serviceAgreementScreen/views/ServiceAgreement Screen For LastStandBy.dart';
+
 
 
 class StandbyScreen extends StatelessWidget {
@@ -22,6 +24,7 @@ class StandbyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
       alertStandByScanQr(context);
+
     });
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -159,7 +162,8 @@ class StandbyScreen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      alertStandBy2ScanQr(context);
+                      alertStandBy3ScanQr(context);
+
                     },
                     child: Container(
                       width: width / 2.55,
@@ -291,6 +295,7 @@ class StandbyScreen extends StatelessWidget {
               ),
               sizedBoxHT5,
               Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text_Widget(
                     text: "Brand Name -   ",
@@ -309,6 +314,7 @@ class StandbyScreen extends StatelessWidget {
               ),
               sizedBoxHT5,
               Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text_Widget(
                     text: "Serial Number -   ",
@@ -327,7 +333,7 @@ class StandbyScreen extends StatelessWidget {
               ),
               sizedBoxHT10,
               Text_Widget(
-                text: "Replacement  Product",
+                text: "Stadby  Product",
                 fontSize: 16,
                 fontweight: FontWeight.w500,
                 color: black0000,
@@ -380,7 +386,9 @@ class StandbyScreen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      replaceSuccessAlertDialog(context);
+                      callNextReplacement(ServiceAgreementForPhoneOrderLastStandBy(), context);
+
+
                     },
                     child: Container(
                       width: width / 2.55,
@@ -407,6 +415,8 @@ class StandbyScreen extends StatelessWidget {
       },
     );
   }
+
+
   void replaceSuccessAlertDialog(BuildContext context) {
     showDialog(
       context: context,

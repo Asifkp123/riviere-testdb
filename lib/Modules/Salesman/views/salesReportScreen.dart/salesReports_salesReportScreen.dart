@@ -18,6 +18,7 @@ import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../SalesManager/controllers/salesExecutiveScreenController.dart';
 
 class salesReports_salesReportScreen extends StatelessWidget {
   const salesReports_salesReportScreen({super.key});
@@ -57,41 +58,28 @@ class salesReports_salesReportScreen extends StatelessWidget {
     // }
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: SearchBar_Widget(
-            length: width,
-            label: 'Search',
-            textColor: Colors.black38,
-          ),
-        ),
-        sizedBoxHT5,
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15.0),
-          child: InkWell(
-            onTap: () => _selectDate(context),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  homeProvider.selectedSalesReportFromDate != null
-                      ? Text(DateFormat('dd/MM/yyyy')
-                          .format(homeProvider.selectedSalesReportFromDate!))
-                      : Text("From Date"),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    Icons.calendar_month,
-                    color: grey5454,
-                  ),
-                ],
-              ),
-            ),
-          ),
+        Consumer<SalesmenHomescreenController>(
+            builder: (context2,value2,child) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: value2.isDateVisible ? 2 : 7,
+                      child: SearchBar_WidgetVacation(
+                        label: "Search",
+                      ),
+                    ),
+                    // Filter_Widget(onPressed: () {}),
+                    sizedBoxWT5,
+                    Expanded(
+                      child: CalenderBox_WidgetVacation(
+                      ),
+                    )
+                  ],
+                ),
+              );
+            }
         ),
         sizedBoxHT16,
         InkWell(
@@ -103,7 +91,7 @@ class salesReports_salesReportScreen extends StatelessWidget {
                 ));
           },
           child: Container(
-            margin: EdgeInsets.symmetric(horizontal: 16),
+            margin: EdgeInsets.symmetric(horizontal: 14),
             padding: EdgeInsets.only(left: 15),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
@@ -415,6 +403,173 @@ class salesReports_salesReportScreen extends StatelessWidget {
               });
         }),
       ],
+    );
+  }
+}
+
+
+class CalenderBox_WidgetVacation extends StatelessWidget {
+  final Color? iconColor;
+  const CalenderBox_WidgetVacation({super.key, this.iconColor});
+
+  @override
+  Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    bool _isDateVisible = Provider.of<SalesmenHomescreenController>(context).isDateVisible;
+
+    TextEditingController datePickerController = TextEditingController(
+      text: _isDateVisible ? DateFormat('dd-MM-yyyy').format(DateTime.now()) : "",
+    );
+
+    void onTapFunction(BuildContext context) async {
+      DateTime? pickedDate = await showDatePicker(
+        context: context,
+        lastDate: DateTime(2100),
+        firstDate: DateTime(2015),
+        initialDate: DateTime.now(),
+      );
+
+      if (pickedDate != null && _isDateVisible) {
+        datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+      }
+    }
+
+    return Container(
+      height: 47,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: Colors.white,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: datePickerController,
+              textAlign: TextAlign.center,
+              readOnly: true,
+              decoration: InputDecoration(
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(horizontal: 4),
+              ),
+              style: TextStyle(fontSize: 13),
+            ),
+          ),
+          SizedBox(
+            width: width/8.67,
+            child: IconButton(
+              icon: Icon(Icons.calendar_month_outlined, color: Colors.black),
+              onPressed: () {
+                onTapFunction(context);
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+
+class SearchBar_WidgetVacation extends StatelessWidget {
+  final double? length;
+  final double? boxHeight;
+  final Color? iconColor;
+  final String? label;
+  final String? hintText;
+  final Color? textColor;
+  final TextEditingController? controller;
+  final void Function(String)? onChanged;
+  final Widget? suffixIcon;
+  final String? selectedContainer; // New parameter
+  final Widget? containerWidget;
+  final Color? borderColor;
+  final double? borderRadius;
+  final double? iconSize;
+  final double? fontSize;
+
+  const SearchBar_WidgetVacation(
+      {super.key,
+        this.length,
+        this.boxHeight,
+        this.iconColor,
+        this.label,
+        this.textColor,
+        this.hintText,
+        this.suffixIcon,
+        this.controller,
+        this.onChanged,
+        this.selectedContainer,
+        this.containerWidget,
+        this.borderRadius,
+        this.borderColor,
+        this.iconSize,
+        this.fontSize});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Consumer<SalesExecutiveScreenController>(
+        builder: (context1,value1,child) {
+          return SizedBox(
+              height: boxHeight ?? 50,
+              child: Focus(
+                onFocusChange: (hasFocus) {
+                  Provider.of<SalesmenHomescreenController>(context, listen: false)
+                      .toggleDateVisibility(!hasFocus);
+                },
+                child: TextField(
+                  controller: controller,
+                  onChanged: onChanged,
+                  decoration: InputDecoration(
+                    contentPadding: const EdgeInsets.only(bottom: 11),
+                    filled: true,
+                    fillColor: whiteFFFF,
+                    hintText: label,
+                    hintStyle: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        fontSize: fontSize ?? font14,
+                        fontWeight: wt400,
+                        color: textColor ?? grey5454,
+                      ),
+                    ),
+                    prefixIcon: containerWidget ??
+                        Icon(
+                          Icons.search,
+                          color: iconColor ?? black0000,
+                          size: iconSize,
+                        ),
+                    suffixIcon: suffixIcon,
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide(
+                        color: borderColor ?? greyDEDEDE,
+                        width: 1.0,
+                      ),
+                      borderRadius: BorderRadius.circular(
+                        (borderRadius ?? 12),
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(
+                        color: borderColor ?? greyDEDEDE,
+                        width: 1.0,
+                      ),
+                      borderRadius: BorderRadius.circular(
+                        (borderRadius ?? 12),
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(borderRadius ?? 12),
+                      borderSide: BorderSide(
+                        color: borderColor ?? greyDEDEDE,
+                        width: 1,
+                      ),
+                    ),
+                  ),
+                ),
+              ));
+        }
     );
   }
 }

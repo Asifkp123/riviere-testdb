@@ -275,9 +275,8 @@ class SalesmenHomescreenController with ChangeNotifier {
     }
   }
 
+
   String _selectedMode = "Expand";
-
-
   String get selectedMode => _selectedMode;
   String _selectedCategory = "Pending";
 
@@ -537,7 +536,7 @@ class SalesmenHomescreenController with ChangeNotifier {
     }
   }
 
-  int _orderQuantity = 0;
+  int _orderQuantity = 1;
   double _totalAmount = 0.0;
   String _selectedType = "Sale"; // Add this variable to store the selected type
 
@@ -560,7 +559,7 @@ class SalesmenHomescreenController with ChangeNotifier {
   }
 
   void removeOrder() {
-    if (_orderQuantity > 0) {
+    if (_orderQuantity > 1) {
       _orderQuantity--;
       _updateTotalAmount();
       notifyListeners();
@@ -1387,5 +1386,14 @@ class SalesmenHomescreenController with ChangeNotifier {
       countHotCool--;
       notifyListeners();
     }
+  }
+
+  bool _isDateVisible = true;
+
+  bool get isDateVisible => _isDateVisible;
+
+  void toggleDateVisibility(bool value) {
+    _isDateVisible = value;
+    notifyListeners();
   }
 }
