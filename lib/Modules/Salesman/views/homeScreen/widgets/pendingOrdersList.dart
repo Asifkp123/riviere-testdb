@@ -19,13 +19,13 @@ class PendingOrdersList extends StatelessWidget {
         shrinkWrap: true,
         itemBuilder: (context, index) => InkWell(
               onTap: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => SalesDetailsScreen(),
-                    ));
+                // Navigator.push(
+                //     context,
+                //     MaterialPageRoute(
+                //       builder: (context) => SalesDetailsScreen(),
+                //     ));
               },
-              child: PendingOrderDetailCard(
+              child: PendingOrderDetailCard_PhoneOrder(
                 customerName: customerName[index],
               ),
             ),

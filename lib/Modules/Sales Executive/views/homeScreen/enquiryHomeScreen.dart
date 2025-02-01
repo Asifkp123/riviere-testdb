@@ -1,8 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/Sales%20Executive/customerDetails_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/customerDetailScreenTwo.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/newHomeContainer.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/enquiryHomeContainer.dart';
 
 import '../../salesDetails_Screen.dart';
 
@@ -29,7 +28,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                     MaterialPageRoute(
                         builder: (context) => CustomerDetailsScreenTwo()));
               },
-              child: NewHomeContainer_Widget(
+              child: EnquiryHomeContainer_Widget(
                 customerType: customerType[index],
               ));
         });

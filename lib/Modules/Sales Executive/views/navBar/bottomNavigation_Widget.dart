@@ -28,9 +28,10 @@ class BottomNavigation extends StatelessWidget {
 
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize: mainProvider.selectedIndex == 0
-            ? Size.fromHeight(96)
-            : Size.fromHeight(50),
+        preferredSize:
+            mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 2
+                ? Size.fromHeight(96)
+                : Size.fromHeight(50),
         child: Column(
           children: [
             AppBar(
@@ -127,7 +128,7 @@ class BottomNavigation extends StatelessWidget {
                 ),
               ],
             ),
-            mainProvider.selectedIndex == 0
+            mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 2
                 ? Container(
                     height: 46,
                     width: MediaQuery.of(context).size.width,
@@ -142,11 +143,11 @@ class BottomNavigation extends StatelessWidget {
                           scrollDirection: Axis.horizontal,
                           itemBuilder: (BuildContext context, int index) {
                             bool isSelected =
-                                value.selectedIndexOfExNav == index;
+                                value.selectedIndices.contains(index);
 
                             return GestureDetector(
                               onTap: () {
-                                value.selectIndex(index);
+                                value.toggleSelection(index);
                                 value.refreshData();
                               },
                               child: Container(

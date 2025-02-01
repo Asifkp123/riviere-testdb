@@ -93,9 +93,10 @@ class IssueCard extends StatelessWidget {
     "Stand by"
   ];
   List <String> grindsecond=[
+    "Serviced",
     "Pick up",
     "Stand by",
-    "Serviced"
+
   ];
 
   @override
@@ -384,7 +385,9 @@ class IssueCard extends StatelessWidget {
               ), itemBuilder: (context, index) {
               return InkWell(
                 onTap: () {
-                  index==0?showPickUpDialog(context): index==1?callNext(const StandbyScreen(), context):index==2?showServicedDialog(context):null;
+                  index==0?showServicedDialog(context):null;
+                  index==1?showPickUpDialog(context):
+                  index==2?showPickUpDialogForStadBuy(context):null;
                 },
                 child: Container(
                   decoration: BoxDecoration(
@@ -547,6 +550,86 @@ class IssueCard extends StatelessWidget {
                               context,
                               MaterialPageRoute(builder: (context) => const PhoneOrderScreen())
                           );
+                        },
+                        width: width / 3,
+                      ),
+                    )
+                  ],
+                )
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+
+  void showPickUpDialogForStadBuy(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          insetPadding: EdgeInsets.symmetric(horizontal: 15),
+          backgroundColor: whiteF7F7,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
+          ),
+          title: Center(
+              child: Text_Widget(
+                text: 'Ensure Product has been collected',
+                fontSize: font14,
+                fontweight: wt600,
+              )),
+          content: Container(
+            width: double.infinity,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField_Widget(
+                  hintText: 'Brand Name',
+                  title: "Brand Name",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Brand Name';
+                    }
+                    return null;
+                  },
+                ),
+                sizedBoxHT10,
+                TextFormField_Widget(
+                  hintText: 'Serial Number',
+                  title: "Serial Number",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Serial Number';
+                    }
+                    return null;
+                  },
+                ),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(
+                      child: SecondaryButton_Widget(
+                        text: 'Cancel',
+                        fontSize: font14,
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        width: width / 3,
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: 'Continue',
+                        fontSize: font14,
+                        onPressed: () {
+
+                          callNext(const StandbyScreen(),context);
                         },
                         width: width / 3,
                       ),

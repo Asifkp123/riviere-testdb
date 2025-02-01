@@ -1,18 +1,15 @@
-import 'dart:math';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
-
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
-class NewHomeContainer_Widget extends StatelessWidget {
+class EnquiryHomeContainer_Widget extends StatelessWidget {
   final VoidCallback? onPressed;
-  NewHomeContainer_Widget(
+  EnquiryHomeContainer_Widget(
       {super.key, this.onPressed, required this.customerType});
   final String customerType;
 
@@ -126,86 +123,10 @@ class NewHomeContainer_Widget extends StatelessWidget {
                 )
               ],
             ),
-
             CustomerCardWidget(
-                roomNumber: (100 + Random().nextInt(900)).toString())
-
-            // Row(
-            //   mainAxisAlignment: MainAxisAlignment.spaceAround,
-            //   children: [
-            //     ClipPath(
-            //       clipper: BottomCenterCurveClipper(),
-            //       child: Container(
-            //         height:height/30,
-            //         width: width/6,
-            //         decoration:const BoxDecoration(
-            //           borderRadius: BorderRadius.only(
-            //             bottomLeft: Radius.circular(15),
-            //             bottomRight: Radius.circular(15),
-            //           ),
-            //           color: blue8ED0,),
-            //         child:
-            //         Row(
-            //           mainAxisAlignment: MainAxisAlignment.center,
-            //           children: [
-            //             const ImageIcon(AssetImage('assets/icons/waterBottleIcon.png'),
-            //               color:whiteFFFF ,
-            //               size: 11,),
-            //             Text_Widget(
-            //               text: '5',
-            //               fontSize: font14,
-            //               color: whiteFFFF,
-            //               fontweight: wt500,),
-            //           ],
-            //         ),),
-            //     ),
-            //     Container(
-            //       margin: const EdgeInsets.symmetric(horizontal: 6),
-            //       padding: const EdgeInsets.symmetric(vertical: 5,
-            //           horizontal: 8),
-            //       decoration: BoxDecoration(
-            //         borderRadius: BorderRadius.circular(42),
-            //         color: greyF4F5,
-            //       ),
-            //       child: Row(
-            //         children: [
-            //           const Icon(Icons.corporate_fare_outlined,
-            //             color:black0000 ,
-            //             size: 14,),
-            //           const SizedBox(width: 2,),
-            //           Text_Widget(text: '1025',
-            //             fontSize: font14,
-            //             fontweight: wt500,),
-            //         ],
-            //       ),
-            //     ),
-            //
-            //     Container(
-            //       padding: const EdgeInsets.symmetric(vertical: 5,
-            //           horizontal: 8),
-            //       decoration: BoxDecoration(
-            //         borderRadius: BorderRadius.circular(42),
-            //         color: greyF4F5,
-            //       ),
-            //       child: Row(
-            //         children: [
-            //           const ImageIcon(AssetImage('assets/icons/stackIcon.png'),
-            //             color:black0000 ,
-            //             size: 14,),
-            //           const SizedBox(width: 2,),
-            //           Text_Widget(text: '5',
-            //             fontSize: font14,
-            //             fontweight: wt500,),
-            //         ],
-            //       ),
-            //     ),
-            //     const Spacer(),
-            //     Text_Widget(text: '6.5 AED',
-            //       fontSize: font16,
-            //       fontweight: wt600,
-            //       color: blue3F9D,)
-            //   ],
-            // ),
+              roomNumber: (501).toString(),
+              showCustomerId: false,
+            )
           ],
         ),
       ]),

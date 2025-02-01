@@ -51,7 +51,7 @@ void showShiftLocationDialog(BuildContext context) {
                       return null;
                     },
                   ),
-                  TextFormField_Widget(
+                  TextFormField_WidgetCustomerDetails(
                     title: "Location Name",
                     titleColor: grey5454,
                     validator: (value) {
@@ -61,7 +61,7 @@ void showShiftLocationDialog(BuildContext context) {
                       return null;
                     },
                   ),
-                  TextFormField_Widget(
+                  TextFormField_WidgetCustomerDetails(
                     title: "Street Name",
                     titleColor: grey5454,
                     validator: (value) {
@@ -71,7 +71,7 @@ void showShiftLocationDialog(BuildContext context) {
                       return null;
                     },
                   ),
-                  TextFormField_Widget(
+                  TextFormField_WidgetCustomerDetails(
                     title: "Road Name",
                     titleColor: grey5454,
                     validator: (value) {
@@ -81,7 +81,7 @@ void showShiftLocationDialog(BuildContext context) {
                       return null;
                     },
                   ),
-                  TextFormField_Widget(
+                  TextFormField_WidgetCustomerDetails(
                     title: "Building Name",
                     titleColor: grey5454,
                     validator: (value) {
@@ -94,29 +94,31 @@ void showShiftLocationDialog(BuildContext context) {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      TextFormField2_Widget(
-                        title: "Route",
-                        titleColor: grey5454,
-                        length: width / 3,
-
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your Region';
-                          }
-                          return null;
-                        },
-                      ),
-                      sizedBoxWT5,
                       Expanded(
                         child: TextFormField2_Widget(
-                          title: "Building Number",
+                          title: "Route",
                           titleColor: grey5454,
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Please enter your Route';
+                              return 'Please enter your Region';
                             }
                             return null;
                           },
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      Expanded(
+                        child: Expanded(
+                          child: TextFormField2_Widget(
+                            title: "Building Number",
+                            titleColor: grey5454,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter your Route';
+                              }
+                              return null;
+                            },
+                          ),
                         ),
                       ),
                     ],
@@ -136,10 +138,10 @@ void showShiftLocationDialog(BuildContext context) {
                           },
                         ),
                       ),
-                      sizedBoxWT5,
+                      sizedBoxWT10,
                       Expanded(
                         child: TextFormField2_Widget(
-                          title: "Building Name",
+                          title: "Room Number",
                           titleColor: grey5454,
                           validator: (value) {
                             if (value == null || value.isEmpty) {

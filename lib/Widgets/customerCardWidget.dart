@@ -10,7 +10,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CustomerCardWidget extends StatelessWidget {
-  const CustomerCardWidget({
+  CustomerCardWidget({
     super.key,
     this.roomType,
     this.roomNumber,
@@ -163,6 +163,8 @@ class CustomerCardWidget extends StatelessWidget {
                             fontSize: font13),
                         sizedBoxHT5,
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -181,45 +183,19 @@ class CustomerCardWidget extends StatelessWidget {
                                     : SizedBox(),
                               ],
                             ),
-                            showContactButtons == true
-                                ? Expanded(
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceEvenly,
-                                      children: [
-                                        InkWell(
-                                          onTap: () {
-                                            value.launchGoogleMaps();
-                                          },
-                                          child: Image.asset(
-                                            'assets/mapButton.png',
-                                            scale: 2.7,
-                                          ),
-                                        ),
-                                        //sizedBoxWT5,
-                                        InkWell(
-                                          onTap: () {
-                                            value.launchWhatsApp();
-                                          },
-                                          child: Image.asset(
-                                            'assets/whatsAppButton.png',
-                                            scale: 2.8,
-                                          ),
-                                        ),
-                                        //sizedBoxWT5,
-                                        InkWell(
-                                          onTap: () {
-                                            value.launchPhoneDialer();
-                                          },
-                                          child: Image.asset(
-                                            'assets/callButton.png',
-                                            scale: 2.6,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  )
-                                : SizedBox()
+                            Column(
+                              children: [
+                                showContactButtons == true
+                                    ? SizedBox()
+                                    : SizedBox(),
+                              ],
+                            ),
+                            Text_Widget(
+                              text: '6.5 AED',
+                              fontSize: 13.5,
+                              fontweight: wt600,
+                              color: blue3F9D,
+                            ),
                           ],
                         ),
                       ],
@@ -237,7 +213,7 @@ class CustomerCardWidget extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 vertical: 5, horizontal: 8),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(42),
+                              borderRadius: BorderRadius.circular(12),
                               color: const Color.fromARGB(125, 244, 244, 245),
                             ),
                             child: Row(
@@ -265,7 +241,7 @@ class CustomerCardWidget extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 vertical: 5, horizontal: 8),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(42),
+                              borderRadius: BorderRadius.circular(12),
                               color: const Color.fromARGB(125, 244, 244, 245),
                             ),
                             child: Row(
@@ -285,13 +261,35 @@ class CustomerCardWidget extends StatelessWidget {
                               ],
                             ),
                           ),
+                          SizedBox(
+                            width: 10,
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 4, horizontal: 8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: const Color.fromARGB(125, 244, 244, 245),
+                            ),
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: 'Route',
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                ),
+                                const SizedBox(
+                                  width: 2,
+                                ),
+                                Text_Widget(
+                                  text: '108',
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
-                      ),
-                      Text_Widget(
-                        text: '6.5 AED',
-                        fontSize: font16,
-                        fontweight: wt600,
-                        color: blue3F9D,
                       ),
                     ],
                   )

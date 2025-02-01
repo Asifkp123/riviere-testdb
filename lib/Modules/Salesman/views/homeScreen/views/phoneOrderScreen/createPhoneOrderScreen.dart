@@ -103,15 +103,20 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                         ));
                   },
                   child: Container(
-                    width: 105,
+                    width: 200,
                     child: Column(
                       children: [
-                        const Text_Widget(
-                          text: "Advanced Search",
-                          fontSize: 14,
-                          fontweight: FontWeight.w500,
-                          color: grey5454,
+                         Text(
+                          "Advanced Search",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF545454),
+                            fontFamily: 'Poppins',
+                          ),
+                           maxLines: 1,
                         ),
+
                         Container(
                           height: 1,
                           color: grey5454,

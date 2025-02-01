@@ -30,7 +30,7 @@ class SalesReportScreen extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 5),
               child: Consumer<SaleReportScreenController>(
                   builder: (context, provider, child) {
                 return Row(
