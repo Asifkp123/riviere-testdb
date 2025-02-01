@@ -42,48 +42,7 @@ class RoutesHomeScreen extends StatelessWidget {
                 iconColor: grey5454,
               ),
               sizedBoxHT15,
-              // Row(
-              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //   children: [
-              //     Text_Widget(
-              //       text: selectedCategory == 'Normal View'
-              //           ? 'Routes'
-              //           : 'Routes & Daily Customers',
-              //       fontSize: 14,
-              //       fontweight: wt500,
-              //       color: black1111,
-              //     ),
-              //     // GestureDetector(
-              //     //   onTap: () {
-              //     //     callNext(const CreateRouteRequestScreen(), context);
-              //     //   },
-              //     //   child: Container(
-              //     //     padding: const EdgeInsets.symmetric(
-              //     //         horizontal: 8, vertical: 5),
-              //     //     decoration: BoxDecoration(
-              //     //         border: Border.all(color: blue3F9D, width: 1),
-              //     //         borderRadius: BorderRadius.circular(30)),
-              //     //     child: Row(
-              //     //       children: [
-              //     //         const Icon(
-              //     //           Icons.add_circle_outline_outlined,
-              //     //           color: blue3F9D,
-              //     //           size: 16,
-              //     //         ),
-              //     //         sizedBoxWT5,
-              //     //         Text_Widget(
-              //     //           text: 'Create Route',
-              //     //           fontSize: 14,
-              //     //           fontweight: wt500,
-              //     //           color: blue3F9D,
-              //     //         )
-              //     //       ],
-              //     //     ),
-              //     //   ),
-              //     // ),
-              //   ],
-              // ),
-              // sizedBoxHT15,
+
               Expanded(
                 child:
                     _getContentForSelectedCategory(selectedCategory, context),

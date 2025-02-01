@@ -84,7 +84,8 @@ class ProgressBarListWidget extends StatelessWidget {
                             horizontal: 8, vertical: 5),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(5),
-                          color: blueDBF3,
+                          color: Color(0xffDBF3FF),
+                          // color: blueDBF3,
                         ),
                         child: Text(
                           "180",

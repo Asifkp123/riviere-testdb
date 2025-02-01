@@ -104,11 +104,36 @@ Widget activeDrivers(BuildContext context) {
                                   color: grey5454,
                                 ),
                                 sizedBoxHT3,
-                                Text_Widget(
-                                  text: "EID 784 9876 1234567 1",
-                                  fontSize: 10,
-                                  fontweight: FontWeight.w400,
-                                  color: grey5454,
+                                Row( mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: "EID 784 9876 1234567 1",
+                                      fontSize: 10,
+                                      fontweight: FontWeight.w400,
+                                      color: grey5454,
+                                    ),
+                                    Expanded(
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                        children: [
+                                          Image.asset(
+                                            'assets/mapButton.png',
+                                            scale: 2.8,
+                                          ),
+                                          //sizedBoxWT5,
+                                          Image.asset(
+                                            'assets/whatsAppButton.png',
+                                            scale: 2.8,
+                                          ),
+                                          //sizedBoxWT5,
+                                          Image.asset(
+                                            'assets/callButton.png',
+                                            scale: 2.8,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),

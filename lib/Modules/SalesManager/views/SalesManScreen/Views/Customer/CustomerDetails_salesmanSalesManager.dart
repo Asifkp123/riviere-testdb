@@ -1,12 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/Phone%20Orders/phoneOrders_Customers.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/addCustomer.dart';
+import 'package:riviere/Modules/Salesman/Dialogs/deactiveCustomer_ForSM.dart';
+import 'package:riviere/Modules/Salesman/Dialogs/markVacation.dart';
+import 'package:riviere/Modules/Salesman/Dialogs/shiftCustomerLocation.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/activityScreen_ForSalesman.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/in_handProfuctsforSM.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/phoneOrdersScreen_ForSalesman.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../../../Salesman/views/customerScreen/views/customerDetailsScreen/in_hand_product_for_salesman.dart';
 
 class CustomerDetails_salesmanSalesManager extends StatelessWidget {
   const CustomerDetails_salesmanSalesManager({super.key});
@@ -333,7 +345,9 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
                 children: [
                   Expanded(
                       child: InkWell(
-                    onTap: () {},
+                    onTap: () {
+                      callNext(ActivityScreenForSalesman(), context);
+                    },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 10),
@@ -360,7 +374,9 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
                   sizedBoxWT10,
                   Expanded(
                       child: InkWell(
-                    onTap: () {},
+                    onTap: () {
+                      callNext(SalesScreenForSalesman(), context);
+                    },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 10),
@@ -386,9 +402,103 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
                   ))
                 ],
               ),
+
               sizedBoxHT10,
+              ///Service agreements
               InkWell(
-                onTap: () {},
+                onTap: () {
+                  //for service agreement screen
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: greenFCE6,
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          'assets/icons/serviceAgreements_Icon.png',
+                          color: greenE100,
+                          scale: 2.2,
+                        )),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Service Agreements',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxHT10,
+              ///in hand product
+              InkWell(
+                onTap: () {
+                callNext(InHandProductsForSM(), context)  ;
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: violet00DA,
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          'assets/icons/inHandIcon.png',
+                          color:  violet100DA,
+                          scale: 5.2,
+                        )),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'In Hand Products',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxHT10,
+              ///phone orders
+              InkWell(
+                onTap: () {
+                  callNext(PhoneOrderScreenForSalesman(), context);
+                },
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -429,117 +539,179 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x1A00C6E1),
+              ///Service
+              InkWell(
+                 onTap: () {
+                   showServiceRequestForSMDialog(context);
+                 },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0xFFFFF5EC),
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          'assets/icons/power-service.png',
+                          color: red70000,
+                          scale: 4,
+                        )),
                       ),
-                      child: Center(
-                          child: Image.asset(
-                        'assets/icons/shiftCustomer_Icon.png',
-                        color: blueC6E1,
-                        scale: 2.8,
-                      )),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: 'Shift Customer',
-                      fontSize: 14,
-                      fontweight: wt400,
-                      color: black0000,
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.arrow_forward_ios_sharp,
-                      size: 18,
-                      color: black454F,
-                    )
-                  ],
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Service',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT10,
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x1AE70000),
+              ///shift customer
+              InkWell(
+                onTap: () {
+                  showShiftLocationForSMDialog(context);
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1A00C6E1),
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          'assets/icons/shiftCustomer_Icon.png',
+                          color: blueC6E1,
+                          scale: 2.8,
+                        )),
                       ),
-                      child: Center(
-                          child: Image.asset(
-                        'assets/icons/deactivateCustomer_Icon.png',
-                        color: red70000,
-                        scale: 2.8,
-                      )),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: 'Deactivate Customer',
-                      fontSize: 14,
-                      fontweight: wt400,
-                      color: black0000,
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.arrow_forward_ios_sharp,
-                      size: 18,
-                      color: black454F,
-                    )
-                  ],
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Shift Customer',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT10,
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x1ADBD300),
+              ///deactive customer
+              // InkWell(
+              //   onTap: () {
+              //     showDeactivateCustomersForSMDialog(context);
+              //   },
+              //   child: Container(
+              //     padding:
+              //         const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              //     decoration: BoxDecoration(
+              //         color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
+              //     child: Row(
+              //       children: [
+              //         Container(
+              //           width: 40,
+              //           height: 40,
+              //           decoration: const BoxDecoration(
+              //             shape: BoxShape.circle,
+              //             color: Color(0x1AE70000),
+              //           ),
+              //           child: Center(
+              //               child: Image.asset(
+              //             'assets/icons/deactivateCustomer_Icon.png',
+              //             color: red70000,
+              //             scale: 2.8,
+              //           )),
+              //         ),
+              //         sizedBoxWT10,
+              //         Text_Widget(
+              //           text: 'Deactivate Customer',
+              //           fontSize: 14,
+              //           fontweight: wt400,
+              //           color: black0000,
+              //         ),
+              //         const Spacer(),
+              //         const Icon(
+              //           Icons.arrow_forward_ios_sharp,
+              //           size: 18,
+              //           color: black454F,
+              //         )
+              //       ],
+              //     ),
+              //   ),
+              // ),
+              sizedBoxHT10,
+              ///mark vacations
+              InkWell(
+                onTap: () {
+                  showMarkVacationForSMDialog(context);
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1ADBD300),
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          'assets/icons/markVacation_Img.png',
+                          color: yellowD300,
+                          scale: 2.8,
+                        )),
                       ),
-                      child: Center(
-                          child: Image.asset(
-                        'assets/icons/markVacation_Img.png',
-                        color: yellowD300,
-                        scale: 2.8,
-                      )),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: 'Mark Vacation',
-                      fontSize: 14,
-                      fontweight: wt400,
-                      color: black0000,
-                    ),
-                    const Spacer(),
-                    const Icon(
-                      Icons.arrow_forward_ios_sharp,
-                      size: 18,
-                      color: black454F,
-                    )
-                  ],
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Mark Vacation',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT20,
