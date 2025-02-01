@@ -176,7 +176,7 @@ class NewCustomersForSalesManager extends StatelessWidget {
                       'Muneer',
                       'Rajan',
                     ],
-                    label: 'Select Sales Executive',
+                    label: 'Sales Executive',
                     textColor: grey5454,
                   )),
                 ],
@@ -306,7 +306,7 @@ class NewCustomersForSalesManager extends StatelessWidget {
                     sizedBoxWT5,
                     const Expanded(
                         child: DropDownButton_Widget(
-                      items: ['102', '30', '20', '40', '110', '30', '78'],
+                      items: ['1', '2', '3', '4', '5', '6', '7','8','9','10'],
                       label: 'Consumption Count',
                       textColor: grey5454,
                     )),

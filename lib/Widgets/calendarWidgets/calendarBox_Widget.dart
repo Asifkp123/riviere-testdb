@@ -76,6 +76,7 @@ class CalenderBoxWithDate_Widget extends StatelessWidget {
     return InkWell(
       onTap: () => onTapFunction(context),
       child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 11),
         height: 50,
         width: 110,
         decoration: BoxDecoration(
@@ -86,7 +87,6 @@ class CalenderBoxWithDate_Widget extends StatelessWidget {
           children: [
             Expanded(
               child: Container(
-                padding: const EdgeInsets.only(left: 8),
                 child: Text(
                   datePickerController.text,
                   style: const TextStyle(

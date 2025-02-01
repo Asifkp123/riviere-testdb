@@ -32,10 +32,12 @@ class MainProvider with ChangeNotifier {
     showStoreOperatorGM = true;
     notifyListeners();
   }
+
   void updateSelectedCustomerType(int type) {
     selectedCustomerType = type;
     notifyListeners();
   }
+
   int selectedCustomerType = 0;
 
   String currentInformationTab = 'All';
@@ -77,6 +79,17 @@ class MainProvider with ChangeNotifier {
   void selectIndex(int index) {
     _selectedIndexOfExNav = index;
     notifyListeners(); // Notify listeners to rebuild
+  }
+
+  Set<int> selectedIndices = {0};
+
+  void toggleSelection(int index) {
+    if (selectedIndices.contains(index)) {
+      selectedIndices.remove(index);
+    } else {
+      selectedIndices.add(index);
+    }
+    notifyListeners();
   }
 
   // Function to change selected page

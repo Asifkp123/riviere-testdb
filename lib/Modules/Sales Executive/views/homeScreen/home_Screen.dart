@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/salesHomeScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/phoneOrder2_Screen.dart';
@@ -16,7 +17,7 @@ import 'enquiryHomeScreen.dart';
 import 'followUpHomeScreen.dart';
 
 class HomeScreenForSalesExecutive extends StatelessWidget {
-  const HomeScreenForSalesExecutive({super.key});
+  HomeScreenForSalesExecutive({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -158,27 +159,51 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 );
               }),
             ),
-            Padding(
-              padding: const EdgeInsets.only(right: 13, left: 13),
-              child: SizedBox(
-                height: 50,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Expanded(
-                      child: SearchBar_Widget(
-                        label: "Search Building Name & Customer Name",
-                        length: width / 1.3,
-                      ),
+            Consumer<SalesExecutiveHomeScreenController>(
+              builder: (context, mainProvider, child) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 13, left: 13),
+                  child: SizedBox(
+                    height: 50,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        AnimatedContainer(
+                          duration: Duration(milliseconds: 300),
+                          width: mainProvider.isTextFieldNotEmpty
+                              ? width * 0.75
+                              : width * 0.56,
+                          child: SearchBar_Widget(
+                            controller: mainProvider.textController,
+                            label: "Search Building Name & Customer Name",
+                            length: width / 1.3,
+                            onChanged: (text) {
+                              mainProvider.updateTextField(text);
+                            },
+                            suffixIcon: mainProvider.isTextFieldNotEmpty
+                                ? IconButton(
+                                    icon: Icon(Icons.close),
+                                    onPressed: () {
+                                      mainProvider.clearTextField();
+                                    },
+                                  )
+                                : null,
+                          ),
+                        ),
+                        sizedBoxWT5,
+                        AnimatedContainer(
+                            duration: Duration(milliseconds: 300),
+                            width: mainProvider.isTextFieldNotEmpty ? 50 : 130,
+                            child: const CalenderBoxWithDate_Widget(
+                                iconColor: blue3F9D)
+                            // Hide when text field is empty
+                            ),
+                      ],
                     ),
-                    sizedBoxWT8,
-                    const CalenderBoxWithDate_Widget(
-                      iconColor: blue3F9D,
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             ),
             sizedBoxHT10,
             Padding(

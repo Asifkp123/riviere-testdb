@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
+import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
@@ -224,7 +225,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                                text: "Five Gallon Bottle Prize",
+                                text: "Bottle Prize",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
@@ -358,23 +359,23 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                           Row(
                             // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Expanded(
-                                child: SizedBox(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      sizedBoxHT10,
-                                      Text_Widget(
-                                          text: "Bottle Price",
-                                          color: grey9B9B,
-                                          fontSize: font12),
-                                      sizedBoxHT5,
-                                      Text_Widget(
-                                          text: "6.5 AED", fontSize: font14),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                              // Expanded(
+                              //   child: SizedBox(
+                              //     child: Column(
+                              //       crossAxisAlignment: CrossAxisAlignment.start,
+                              //       children: [
+                              //         sizedBoxHT10,
+                              //         Text_Widget(
+                              //             text: "Bottle Price",
+                              //             color: grey9B9B,
+                              //             fontSize: font12),
+                              //         sizedBoxHT5,
+                              //         Text_Widget(
+                              //             text: "6.5 AED", fontSize: font14),
+                              //       ],
+                              //     ),
+                              //   ),
+                              // ),
                               Expanded(
                                 child: SizedBox(
                                   child: Column(
@@ -737,40 +738,40 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                 ),
               ),
             ),
-            // InkWell(
-            //   onTap: () => showServiceRequestDialog(context),
-            //   child: Container(
-            //     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            //     padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-            //     decoration: BoxDecoration(
-            //       borderRadius: BorderRadius.circular(8),
-            //       color: whiteFFFF,
-            //     ),
-            //     child: Row(
-            //       children: [
-            //         const CircleAvatar(
-            //           backgroundColor: Color(0xFFFFF5EC),
-            //           child: ImageIcon(
-            //               AssetImage('assets/icons/power-service.png'),
-            //               color: red70000,
-            //               size: 20),
-            //         ),
-            //         sizedBoxWT10,
-            //         Text_Widget(
-            //           text: "Service Request",
-            //           fontSize: font14,
-            //         ),
-            //         const Spacer(),
-            //         IconButton(
-            //           onPressed: () => showServiceRequestDialog(context),
-            //           icon: Icon(
-            //             Icons.navigate_next_outlined,
-            //           ),
-            //         ),
-            //       ],
-            //     ),
-            //   ),
-            // ),
+            InkWell(
+              onTap: () => showServiceRequestDialog(context),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      backgroundColor: Color(0xFFFFF5EC),
+                      child: ImageIcon(
+                          AssetImage('assets/icons/power-service.png'),
+                          color: red70000,
+                          size: 20),
+                    ),
+                    sizedBoxWT10,
+                    Text_Widget(
+                      text: "Service",
+                      fontSize: font14,
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () => showServiceRequestDialog(context),
+                      icon: Icon(
+                        Icons.navigate_next_outlined,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             ///shift location
             InkWell(
               onTap: () {

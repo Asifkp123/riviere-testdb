@@ -149,7 +149,9 @@ class _SalesDetailsContainer_WidgetState
               ],
             ),
             sizedBoxHT15,
-            const CustomerCardWidget(showContactButtons: true,),
+            CustomerCardWidget(
+              showContactButtons: true,
+            ),
             sizedBoxHT15,
             if (value.isExpanded)
               Column(
@@ -218,8 +220,8 @@ class _SalesDetailsContainer_WidgetState
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => CustomerDetailsScreenForSalesman
-                            (),
+                            builder: (context) =>
+                                CustomerDetailsScreenForSalesman(),
                           ));
                     },
                     child: AnimatedContainer(

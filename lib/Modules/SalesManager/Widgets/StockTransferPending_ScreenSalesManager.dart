@@ -202,22 +202,22 @@ Widget warehouseListStockTranferSalesManager(){
                     icon: CupertinoIcons.arrow_down_circle_fill,
                   ),
                   sizedBoxHT5,
-                  PrimaryButton_Widget(
-                      text: 'Approve',
-                      backgroundColor: blue8ED0,
-                      width: MediaQuery.of(context).size.width / 1.25,
-                      onPressed: () {
-                        showDialog(
-                          context: context,
-                          builder: (context) {
-                            return AlertBoxApprove();
-                          },
-                        ).then((_){
-                          Future.delayed(Duration (seconds: 1));
-                          value.hideContainerWare(index);
-                        });
-                      }
-                  ),
+                  // PrimaryButton_Widget(
+                  //     text: 'Approve',
+                  //     backgroundColor: blue8ED0,
+                  //     width: MediaQuery.of(context).size.width / 1.25,
+                  //     onPressed: () {
+                  //       showDialog(
+                  //         context: context,
+                  //         builder: (context) {
+                  //           return AlertBoxApprove();
+                  //         },
+                  //       ).then((_){
+                  //         Future.delayed(Duration (seconds: 1));
+                  //         value.hideContainerWare(index);
+                  //       });
+                  //     }
+                  // ),
                 ],
               ),
             )
@@ -327,23 +327,23 @@ Widget tranferListStockTranferSalesManager(BuildContext context){
                     ],
                   ),
                   sizedBoxHT5,
-                  PrimaryButton_Widget(
-                    text: 'Approve',
-                    backgroundColor: blue8ED0,
-                    width: width / 1.25,
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (context) {
-                          return AlertBoxApprove();
-                        },
-                      ).then((_){
-                        Future.delayed(Duration(seconds: 1), () {
-                          value.hideContainer(index);
-                        });
-                      });
-                    },
-                  ),
+                  // PrimaryButton_Widget(
+                  //   text: 'Approve',
+                  //   backgroundColor: blue8ED0,
+                  //   width: width / 1.25,
+                  //   onPressed: () {
+                  //     showDialog(
+                  //       context: context,
+                  //       builder: (context) {
+                  //         return AlertBoxApprove();
+                  //       },
+                  //     ).then((_){
+                  //       Future.delayed(Duration(seconds: 1), () {
+                  //         value.hideContainer(index);
+                  //       });
+                  //     });
+                  //   },
+                  // ),
                 ],
               ),
             )

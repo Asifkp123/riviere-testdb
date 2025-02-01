@@ -724,7 +724,7 @@ class RouteDetailsScreen extends StatelessWidget {
         showDeliveryButton: true,
         bottleCount: bottleCounts[index],
         locationName: locationNames[index],
-        shareToDriveButtonName: 'Change Day or Route',
+        // shareToDriveButtonName: 'Change Day or Route',
       ),
       separatorBuilder: (context, index) => sizedBoxHT10, // Add the SizedBox as a separator
     );

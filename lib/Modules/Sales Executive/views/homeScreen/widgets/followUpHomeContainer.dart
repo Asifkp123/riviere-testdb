@@ -152,8 +152,7 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
               ],
             ),
             sizedBoxHT15,
-            CustomerCardWidget(
-                roomNumber: (100 + Random().nextInt(900)).toString())
+            CustomerCardWidget(showCustomerId: false, roomNumber: '501')
           ],
         ),
       ]),

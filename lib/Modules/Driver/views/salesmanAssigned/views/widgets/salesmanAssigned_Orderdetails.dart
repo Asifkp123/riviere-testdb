@@ -203,7 +203,7 @@ class SalesmanAssignedOrderDetails extends StatelessWidget {
                                   ),
                           ],
                         ),
-                        const CustomerCardWidget(),
+                        CustomerCardWidget(),
                       ],
                     ),
                   ),

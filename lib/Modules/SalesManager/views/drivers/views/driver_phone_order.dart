@@ -210,7 +210,7 @@ Widget pendingForPhoneOrders(BuildContext context) {
                       ],
                     ),
                     sizedBoxHT5,
-                    const CustomerCardWidget(
+                  CustomerCardWidget(
                       showContactButtons: true,
                     ),
                   ],
@@ -361,7 +361,7 @@ Widget completedForPhoneOrders(BuildContext context) {
                       ],
                     ),
                     sizedBoxHT5,
-                    const CustomerCardWidget(
+                    CustomerCardWidget(
                       showContactButtons: true,
                     ),
                   ],
@@ -512,7 +512,7 @@ Widget cancelledForPhoneOrders(BuildContext context) {
                       ],
                     ),
                     sizedBoxHT5,
-                    const CustomerCardWidget(
+                    CustomerCardWidget(
                       showContactButtons: true,
                     ),
                   ],

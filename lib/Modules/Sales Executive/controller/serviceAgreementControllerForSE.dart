@@ -243,7 +243,7 @@ class ServiceAgreementControllerForSE with ChangeNotifier {
     notifyListeners();
   }
 
-  int _selectedIndex = 0; // Initialize with -1 to indicate no selection
+  int _selectedIndex = 1; // Initialize with -1 to indicate no selection
 
   int get selectedIndex => _selectedIndex;
 
@@ -253,7 +253,7 @@ class ServiceAgreementControllerForSE with ChangeNotifier {
   }
 
   int _selectedIndexforinvoice =
-      0; // Initialize with -1 to indicate no selection
+      1; // Initialize with -1 to indicate no selection
 
   int get selectedIndexforinvoice => _selectedIndexforinvoice;
 

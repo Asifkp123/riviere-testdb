@@ -55,7 +55,7 @@ class CustomersForRoute extends StatelessWidget {
                                 color: whiteFFFF,
                                 borderRadius: BorderRadius.circular(14),
                               ),
-                              child:const Padding(
+                              child: Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 12,vertical: 10),
                                 child: CustomerCardWidget(showContactButtons:true),
                               )
