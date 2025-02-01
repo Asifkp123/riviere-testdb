@@ -85,6 +85,7 @@ class Driverview extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text_Widget(
                                       text: "Ahsan Abdullah",
@@ -93,7 +94,7 @@ class Driverview extends StatelessWidget {
                                       color: black1111,
                                     ),
                                     SizedBox(
-                                      width: width / 4,
+                                      width: width / 5,
                                     ),
                                     InkWell(
                                       onTap: () {
@@ -110,7 +111,7 @@ class Driverview extends StatelessWidget {
                                   text: TextSpan(
                                     children: [
                                       TextSpan(
-                                        text: "EMP ID ",
+                                        text: "EMP ID",
                                         style: GoogleFonts.poppins(
                                           fontSize: 10,
                                           color: grey5454,
