@@ -1247,12 +1247,12 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                         children: [
                           Text_Widget(
                             text: 'Total Prize',
-                            fontSize: font13,
+                            fontSize: font14,
                             fontweight: wt600,
                           ),
                           Text_Widget(
                               text: '0 AED',
-                              fontSize: font13,
+                              fontSize: font14,
                               fontweight: wt600,
                               color:  Colors.black
                           ),

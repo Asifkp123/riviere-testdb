@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
 
 class MainProvider with ChangeNotifier {
+
   ValueNotifier<String> changeScreenWidgets = ValueNotifier("All");
   int currentIndex = 0;
   String? count;
