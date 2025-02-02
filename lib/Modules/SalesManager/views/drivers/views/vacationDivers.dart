@@ -115,28 +115,28 @@ Widget VacationDrivers(BuildContext context) {
                                     ),
                                   ],
                                 ),
-                                Expanded(
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: [
-                                      Image.asset(
-                                        'assets/mapButton.png',
-                                        scale: 2.8,
-                                      ),
-                                      //sizedBoxWT5,
-                                      Image.asset(
-                                        'assets/whatsAppButton.png',
-                                        scale: 2.8,
-                                      ),
-                                      //sizedBoxWT5,
-                                      Image.asset(
-                                        'assets/callButton.png',
-                                        scale: 2.8,
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                // Expanded(
+                                //   child: Row(
+                                //     mainAxisAlignment:
+                                //         MainAxisAlignment.spaceEvenly,
+                                //     children: [
+                                //       Image.asset(
+                                //         'assets/mapButton.png',
+                                //         scale: 2.8,
+                                //       ),
+                                //       //sizedBoxWT5,
+                                //       Image.asset(
+                                //         'assets/whatsAppButton.png',
+                                //         scale: 2.8,
+                                //       ),
+                                //       //sizedBoxWT5,
+                                //       Image.asset(
+                                //         'assets/callButton.png',
+                                //         scale: 2.8,
+                                //       ),
+                                //     ],
+                                //   ),
+                                // ),
                               ],
                             ),
                             Row(

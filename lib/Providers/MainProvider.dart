@@ -344,6 +344,17 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  bool _isSeExpanded = false;
+
+  bool get isSeExpanded => _isSeExpanded;
+
+  void toggleSE() {
+    _isSeExpanded = !_isSeExpanded;
+    notifyListeners(); // Important: This updates the UI
+  }
+
+
   String _selectedRadioValue = '';
   String get selectedValue => _selectedRadioValue;
 

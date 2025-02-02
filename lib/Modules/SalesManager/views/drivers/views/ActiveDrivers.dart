@@ -24,21 +24,22 @@ Widget activeDrivers(BuildContext context) {
               onTap: () {
                 callNext(Driverview(), context);
               },
-              child: Container(
+              child:
+              Container(
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Padding(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 15),
                   child: Column(
                     children: [
                       Row(
                         children: [
                           Container(
                             height: 90,
-                            width: width / 3.8,
+                            width: width / 3.9,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(20),
                               image: DecorationImage(
@@ -112,32 +113,34 @@ Widget activeDrivers(BuildContext context) {
                                       fontweight: FontWeight.w400,
                                       color: grey5454,
                                     ),
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                        children: [
-                                          Image.asset(
-                                            'assets/mapButton.png',
-                                            scale: 2.8,
-                                          ),
-                                          //sizedBoxWT5,
-                                          Image.asset(
-                                            'assets/whatsAppButton.png',
-                                            scale: 2.8,
-                                          ),
-                                          //sizedBoxWT5,
-                                          Image.asset(
-                                            'assets/callButton.png',
-                                            scale: 2.8,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
+
                                   ],
                                 ),
                               ],
                             ),
                           ),
+                          // Flexible(
+                          //   child: Row(
+                          //     crossAxisAlignment: CrossAxisAlignment.end,
+                          //     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          //     children: [
+                          //       Image.asset(
+                          //         'assets/mapButton.png',
+                          //         scale: 2.9,
+                          //       ),
+                          //       //sizedBoxWT5,
+                          //       Image.asset(
+                          //         'assets/whatsAppButton.png',
+                          //         scale: 3.1,
+                          //       ),
+                          //       //sizedBoxWT5,
+                          //       Image.asset(
+                          //         'assets/callButton.png',
+                          //         scale: 2.8,
+                          //       ),
+                          //     ],
+                          //   ),
+                          // ),
                         ],
                       ),
                       sizedBoxHT10,
@@ -181,27 +184,7 @@ Widget activeDrivers(BuildContext context) {
                               ],
                             ),
                           ),
-                          Expanded(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                Image.asset(
-                                  'assets/mapButton.png',
-                                  scale: 2.8,
-                                ),
-                                //sizedBoxWT5,
-                                Image.asset(
-                                  'assets/whatsAppButton.png',
-                                  scale: 2.8,
-                                ),
-                                //sizedBoxWT5,
-                                Image.asset(
-                                  'assets/callButton.png',
-                                  scale: 2.8,
-                                ),
-                              ],
-                            ),
-                          ),
+
                         ],
                       ),
                     ],

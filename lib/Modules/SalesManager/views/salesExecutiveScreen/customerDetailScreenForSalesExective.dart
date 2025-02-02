@@ -166,11 +166,11 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          flex: 5,
+                          flex: 3,
                           child: Container(
                             margin: const EdgeInsets.only(top: 16),
                             padding: const EdgeInsets.symmetric(
-                                vertical: 11, horizontal: 20),
+                                vertical: 8, horizontal: 10),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
                               color: greyF4F5,
@@ -192,10 +192,11 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                         ),
                         sizedBoxWT5,
                         Expanded(
-                            flex: 3,
+                            flex: 5,
                             child: Container(
+                              margin: const EdgeInsets.only(top: 16),
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 8),
+                                  horizontal: 6, vertical: 7),
                               decoration: BoxDecoration(
                                 color: whiteF4F4,
                                 borderRadius: BorderRadius.circular(14),
@@ -360,23 +361,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                           Row(
                             // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              // Expanded(
-                              //   child: SizedBox(
-                              //     child: Column(
-                              //       crossAxisAlignment: CrossAxisAlignment.start,
-                              //       children: [
-                              //         sizedBoxHT10,
-                              //         Text_Widget(
-                              //             text: "Bottle Price",
-                              //             color: grey9B9B,
-                              //             fontSize: font12),
-                              //         sizedBoxHT5,
-                              //         Text_Widget(
-                              //             text: "6.5 AED", fontSize: font14),
-                              //       ],
-                              //     ),
-                              //   ),
-                              // ),
+
                               Expanded(
                                 child: SizedBox(
                                   child: Column(

@@ -1,3 +1,4 @@
+///current date appears in the center.
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -5,10 +6,6 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/myColors.dart';
-import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class HorizontalCalendar extends StatefulWidget {
   const HorizontalCalendar({super.key});
@@ -19,22 +16,35 @@ class HorizontalCalendar extends StatefulWidget {
 
 class _HorizontalCalendarState extends State<HorizontalCalendar> {
   DateTime selectedDate = DateTime.now();
-  DateTime today = DateTime.now();
   DateTime currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
+  final ScrollController _scrollController = ScrollController();
 
   List<DateTime> generateDateList(DateTime month) {
     int daysInMonth = DateTime(month.year, month.month + 1, 0).day;
-
     return List<DateTime>.generate(daysInMonth, (index) {
-      DateTime date= DateTime(month.year,month.month,index+1);
-      return date;
-    }).where((date) => date.isBefore(today)||date.isAtSameMomentAs(today)).toList();
+      return DateTime(month.year, month.month, index + 1);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToCurrentDate());
+  }
+
+  void _scrollToCurrentDate() {
+    List<DateTime> dateList = generateDateList(currentMonth);
+    int currentIndex =
+    dateList.indexWhere((date) => date.day == selectedDate.day);
+
+    if (currentIndex != -1) {
+      double scrollTo = (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
+      _scrollController.jumpTo(scrollTo.clamp(0, _scrollController.position.maxScrollExtent));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
     List<DateTime> dateList = generateDateList(currentMonth);
 
     return Column(
@@ -45,18 +55,17 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
-                icon: const Icon(
-                  Icons.arrow_back_ios,
-                  size: 12,
-                ),
-                onPressed:currentMonth.isAfter(DateTime(selectedDate.year,selectedDate.month))?() {
+                icon: const Icon(Icons.arrow_back_ios, size: 12),
+                onPressed: () {
                   setState(() {
                     currentMonth = DateTime(
                       currentMonth.year,
                       currentMonth.month - 1,
                     );
                   });
-                }:null,
+                  WidgetsBinding.instance
+                      .addPostFrameCallback((_) => _scrollToCurrentDate());
+                },
               ),
               Text_Widget(
                 text: DateFormat.yMMMM().format(currentMonth),
@@ -64,11 +73,17 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                 fontweight: wt600,
               ),
               IconButton(
-                  icon: const Icon(
-                    Icons.arrow_forward_ios,
-                    size: 12,
-                  ),
-                  onPressed:null
+                icon: const Icon(Icons.arrow_forward_ios, size: 12),
+                onPressed: () {
+                  setState(() {
+                    currentMonth = DateTime(
+                      currentMonth.year,
+                      currentMonth.month + 1,
+                    );
+                  });
+                  WidgetsBinding.instance
+                      .addPostFrameCallback((_) => _scrollToCurrentDate());
+                },
               ),
             ],
           ),
@@ -77,6 +92,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
         SizedBox(
           height: 65,
           child: ListView.builder(
+            controller: _scrollController,
             scrollDirection: Axis.horizontal,
             itemCount: dateList.length,
             itemBuilder: (context, index) {
@@ -84,8 +100,10 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
               bool isSelected = date.day == selectedDate.day &&
                   date.month == selectedDate.month &&
                   date.year == selectedDate.year;
-              bool isToday=date.day==today.day&&
-                  date.year==today.year;
+              bool isToday = date.day == DateTime.now().day &&
+                  date.month == DateTime.now().month &&
+                  date.year == DateTime.now().year;
+
               return GestureDetector(
                 onTap: () {
                   setState(() {
@@ -94,19 +112,12 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                 },
                 child: Container(
                   width: 60,
-                  margin: const EdgeInsets.symmetric(horizontal: 0),
+                  margin: const EdgeInsets.symmetric(horizontal: 5),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: isSelected
-                          ? [
-                        blueE9FF,
-                        blueFAFC,
-                        whiteFFFF,
-                      ]
-                          : [
-                        transparent,
-                        transparent,
-                      ],
+                      colors: isSelected || isToday
+                          ? [blueE9FF, blueFAFC, whiteFFFF]
+                          : [transparent, transparent],
                       begin: FractionalOffset.bottomCenter,
                       end: FractionalOffset.topCenter,
                     ),
@@ -119,19 +130,19 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                         DateFormat.d().format(date),
                         style: TextStyle(
                           fontSize: font16,
-                          color: isSelected ? blue3F9D : Colors.black,
+                          color: isSelected || isToday ? blue3F9D : Colors.black,
                           fontWeight:
-                          isSelected ? FontWeight.bold : FontWeight.normal,
+                          isSelected || isToday ? FontWeight.bold : FontWeight.normal,
                         ),
                       ),
                       Text(
                         DateFormat.E().format(date),
                         style: TextStyle(
                           fontSize: font16,
-                          color: isSelected ? blue3F9D : Colors.black,
+                          color: isSelected || isToday ? blue3F9D : Colors.black,
                         ),
                       ),
-                      if (isSelected||isToday)
+                      if (isSelected || isToday)
                         Container(
                           margin: const EdgeInsets.only(top: 4),
                           width: 6,
@@ -153,8 +164,15 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
   }
 }
 
-
-///
+/// current date remains highlighted with the specified color, even when another date is selected.
+// import 'package:flutter/material.dart';
+// import 'package:intl/intl.dart';
+// import 'package:riviere/Constants/fontSize.dart';
+// import 'package:riviere/Constants/fontWeights.dart';
+// import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+//
+// import '../../Constants/myColors.dart';
+//
 // class HorizontalCalendar extends StatefulWidget {
 //   const HorizontalCalendar({super.key});
 //
@@ -169,17 +187,13 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 //
 //   List<DateTime> generateDateList(DateTime month) {
 //     int daysInMonth = DateTime(month.year, month.month + 1, 0).day;
-//
 //     return List<DateTime>.generate(daysInMonth, (index) {
-//     DateTime date= DateTime(month.year,month.month,index+1);
-//     return date;
-//     }).where((date) => date.isBefore(today)||date.isAtSameMomentAs(today)).toList();
+//       return DateTime(month.year, month.month, index + 1);
+//     });
 //   }
 //
 //   @override
 //   Widget build(BuildContext context) {
-//     var height = MediaQuery.of(context).size.height;
-//     var width = MediaQuery.of(context).size.width;
 //     List<DateTime> dateList = generateDateList(currentMonth);
 //
 //     return Column(
@@ -194,14 +208,14 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 //                   Icons.arrow_back_ios,
 //                   size: 12,
 //                 ),
-//                 onPressed:currentMonth.isAfter(DateTime(selectedDate.year,selectedDate.month))?() {
+//                 onPressed: () {
 //                   setState(() {
 //                     currentMonth = DateTime(
 //                       currentMonth.year,
 //                       currentMonth.month - 1,
 //                     );
 //                   });
-//                 }:null,
+//                 },
 //               ),
 //               Text_Widget(
 //                 text: DateFormat.yMMMM().format(currentMonth),
@@ -213,7 +227,14 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 //                   Icons.arrow_forward_ios,
 //                   size: 12,
 //                 ),
-//                 onPressed:null
+//                 onPressed: () {
+//                   setState(() {
+//                     currentMonth = DateTime(
+//                       currentMonth.year,
+//                       currentMonth.month + 1,
+//                     );
+//                   });
+//                 },
 //               ),
 //             ],
 //           ),
@@ -229,8 +250,9 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 //               bool isSelected = date.day == selectedDate.day &&
 //                   date.month == selectedDate.month &&
 //                   date.year == selectedDate.year;
-//               bool isToday=date.day==today.day&&
-//                   date.year==today.year;
+//               bool isToday = date.day == today.day &&
+//                   date.month == today.month &&
+//                   date.year == today.year;
 //               return GestureDetector(
 //                 onTap: () {
 //                   setState(() {
@@ -242,16 +264,9 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 //                   margin: const EdgeInsets.symmetric(horizontal: 0),
 //                   decoration: BoxDecoration(
 //                     gradient: LinearGradient(
-//                       colors: isSelected
-//                           ? [
-//                               blueE9FF,
-//                               blueFAFC,
-//                               whiteFFFF,
-//                             ]
-//                           : [
-//                               transparent,
-//                               transparent,
-//                             ],
+//                       colors: isSelected || isToday
+//                           ? [blueE9FF, blueFAFC, whiteFFFF]
+//                           : [transparent, transparent],
 //                       begin: FractionalOffset.bottomCenter,
 //                       end: FractionalOffset.topCenter,
 //                     ),
@@ -264,19 +279,20 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 //                         DateFormat.d().format(date),
 //                         style: TextStyle(
 //                           fontSize: font16,
-//                           color: isSelected ? blue3F9D : Colors.black,
-//                           fontWeight:
-//                               isSelected ? FontWeight.bold : FontWeight.normal,
+//                           color: isSelected || isToday ? blue3F9D : Colors.black,
+//                           fontWeight: isSelected || isToday
+//                               ? FontWeight.bold
+//                               : FontWeight.normal,
 //                         ),
 //                       ),
 //                       Text(
 //                         DateFormat.E().format(date),
 //                         style: TextStyle(
 //                           fontSize: font16,
-//                           color: isSelected ? blue3F9D : Colors.black,
+//                           color: isSelected || isToday ? blue3F9D : Colors.black,
 //                         ),
 //                       ),
-//                       if (isSelected||isToday)
+//                       if (isSelected || isToday)
 //                         Container(
 //                           margin: const EdgeInsets.only(top: 4),
 //                           width: 6,
@@ -297,7 +313,8 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 //     );
 //   }
 // }
-///
+
+///old code
 // import 'package:flutter/material.dart';
 // import 'package:intl/intl.dart';
 // import 'package:riviere/Constants/fontSize.dart';

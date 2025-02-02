@@ -126,7 +126,8 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
             ),
           ],
         ),
-        sizedBoxHT18,
+
+            sizedBoxHT18,
 
         ListView.separated(
             shrinkWrap: true,
