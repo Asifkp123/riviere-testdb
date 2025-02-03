@@ -31,24 +31,28 @@ class Penalty_DatePicker extends StatelessWidget {
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'Current Month',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
+                child: Container(
+                  padding: EdgeInsets.only(top: 5,bottom: 10),
+                  width: double.infinity,
+                  child: Text(
+                    'Current Month',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.black,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
               ),
             ),
-            sizedBoxHT10,
+            // sizedBoxHT10,
             Divider(
               color: Colors.grey,
               thickness: 0.2,
               indent: 0,
               endIndent: 0,
             ),
-            sizedBoxHT10,
+            // sizedBoxHT10,
             InkWell(
               onTap: () {
                 value.updatePenaltyToLastMonth();
@@ -56,24 +60,28 @@ class Penalty_DatePicker extends StatelessWidget {
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'Last Month',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
+                child: Container(
+                  padding: EdgeInsets.only(top: 10,bottom: 15),
+                  width: double.infinity,
+                  child: Text(
+                    'Last Month',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.black,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
               ),
             ),
-            sizedBoxHT10,
+            // sizedBoxHT10,
             Divider(
               color: Colors.grey,
               thickness: 0.2,
               indent: 0,
               endIndent: 0,
             ),
-            sizedBoxHT10,
+            // sizedBoxHT10,
             InkWell(
               onTap: () async {
                 DateTime? pickedDate = await showDatePicker(
@@ -89,12 +97,16 @@ class Penalty_DatePicker extends StatelessWidget {
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'Select Date',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
+                child: Container(
+                  padding: EdgeInsets.only(top: 5,bottom: 10),
+                  width: double.infinity,
+                  child: Text(
+                    'Select Date',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.black,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
               ),

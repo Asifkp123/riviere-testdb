@@ -2401,4 +2401,42 @@ class MainProvider with ChangeNotifier {
 
     setLoading(false);
   }
+// Residence Customer List ..........................
+  int currentIndexCustomer = 0;
+
+  void updateIndexCustomer(int index) {
+    currentIndexCustomer = index;
+    notifyListeners();
+  }
+  String _selectedPTCategoryCustomer = "Call Back";
+  String get selectedPTCategoryCustomer => _selectedPTCategoryCustomer;
+
+  void setSelectedCategoryCustomer(String category) {
+    _selectedPTCategoryCustomer = category;
+    notifyListeners();
+  }
+  bool isExistingCustomerSalesMen = false;
+
+  void existingCustomerSalseMen(bool value) {
+    isExistingCustomerSalesMen = value;
+    notifyListeners();
+  }
+  bool isSameAsMobileSalesMen = false;
+  String whatsappNumberSalesMen = '';
+  String mobileNumberSalesMen = '';
+
+  void toggleSameAsMobileSalesMen(bool value) {
+    isSameAsMobileSalesMen = value;
+    whatsappNumberSalesMen = isSameAsMobileSalesMen ? mobileNumberSalesMen : '';
+    notifyListeners();
+  }
+
+  // watchman
+  bool isBachelorSalesMen = false;
+
+  void toggleBachelorSalesMen(bool value) {
+    isBachelorSalesMen = value;
+    notifyListeners();
+  }
+
 }

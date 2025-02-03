@@ -563,92 +563,92 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               );
             }),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => ActivityScreen()),
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.only(left: 15),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Text_Widget(
-                              text: "Activity",
-                              fontSize: font14,
-                            ),
-                            const Spacer(),
-                            IconButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => ActivityScreen()),
-                                );
-                              },
-                              icon: Icon(
-                                Icons.navigate_next_outlined,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT5,
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => SalesScreen()),
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.only(left: 15),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Text_Widget(
-                              text: "Sales",
-                              fontSize: font14,
-                            ),
-                            const Spacer(),
-                            IconButton(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => SalesScreen()),
-                                );
-                              },
-                              icon: Icon(
-                                Icons.navigate_next_outlined,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            // Padding(
+            //   padding: const EdgeInsets.symmetric(horizontal: 16),
+            //   child: Row(
+            //     children: [
+            //       Expanded(
+            //         child: InkWell(
+            //           onTap: () {
+            //             Navigator.push(
+            //               context,
+            //               MaterialPageRoute(
+            //                   builder: (context) => ActivityScreen()),
+            //             );
+            //           },
+            //           child: Container(
+            //             padding: const EdgeInsets.only(left: 15),
+            //             decoration: BoxDecoration(
+            //               borderRadius: BorderRadius.circular(14),
+            //               color: whiteFFFF,
+            //             ),
+            //             child: Row(
+            //               children: [
+            //                 Text_Widget(
+            //                   text: "Activity",
+            //                   fontSize: font14,
+            //                 ),
+            //                 const Spacer(),
+            //                 IconButton(
+            //                   onPressed: () {
+            //                     Navigator.push(
+            //                       context,
+            //                       MaterialPageRoute(
+            //                           builder: (context) => ActivityScreen()),
+            //                     );
+            //                   },
+            //                   icon: Icon(
+            //                     Icons.navigate_next_outlined,
+            //                   ),
+            //                 ),
+            //               ],
+            //             ),
+            //           ),
+            //         ),
+            //       ),
+            //       sizedBoxWT5,
+            //       Expanded(
+            //         child: InkWell(
+            //           onTap: () {
+            //             Navigator.push(
+            //               context,
+            //               MaterialPageRoute(
+            //                   builder: (context) => SalesScreen()),
+            //             );
+            //           },
+            //           child: Container(
+            //             padding: const EdgeInsets.only(left: 15),
+            //             decoration: BoxDecoration(
+            //               borderRadius: BorderRadius.circular(14),
+            //               color: whiteFFFF,
+            //             ),
+            //             child: Row(
+            //               children: [
+            //                 Text_Widget(
+            //                   text: "Sales",
+            //                   fontSize: font14,
+            //                 ),
+            //                 const Spacer(),
+            //                 IconButton(
+            //                   onPressed: () {
+            //                     Navigator.push(
+            //                       context,
+            //                       MaterialPageRoute(
+            //                           builder: (context) => SalesScreen()),
+            //                     );
+            //                   },
+            //                   icon: Icon(
+            //                     Icons.navigate_next_outlined,
+            //                   ),
+            //                 ),
+            //               ],
+            //             ),
+            //           ),
+            //         ),
+            //       ),
+            //     ],
+            //   ),
+            // ),
             Consumer<MainProvider>(builder: (context, value, child) {
               return InkWell(
                 onTap: () {
