@@ -285,7 +285,7 @@ class CurrentStatusScreen extends StatelessWidget {
                 },
               ),
               SizedBox(
-                height: 13,
+                height: 6,
               ),
               // if (_showSpecialOrderSection) SpecialOrderSection(),
               // SizedBox(
@@ -297,13 +297,13 @@ class CurrentStatusScreen extends StatelessWidget {
               SizedBox(
                 height: 13,
               ),
-              InkWell(
-                  onTap: () {
-                    provider.clearFields();
-                    callNext(CustomAlertDialog1(), context);
-                  },
-                  // onTap: () => SpecialOrderDialog(context),
-                  child: ButtonContainer(ButtonName: 'Special Order Request')),
+              // InkWell(
+              //     onTap: () {
+              //       provider.clearFields();
+              //       callNext(CustomAlertDialog1(), context);
+              //     },
+              //     // onTap: () => SpecialOrderDialog(context),
+              //     child: ButtonContainer(ButtonName: 'Special Order Request')),
               SizedBox(
                 height: 13,
               ),

@@ -41,7 +41,7 @@ class InvoiceForServiceAgreementStadBy extends StatelessWidget {
             children: [
 
               sizedBoxHT10,
-              provider.selectedIndex == 0
+              provider.selectedIndex == 1
                   ? AgreementContainerServiceAgreement()
                   : AgreementContainerServiceAgreementNew(),
               Padding(
@@ -50,17 +50,17 @@ class InvoiceForServiceAgreementStadBy extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     CustomIconButton(
-                      index: 1,
+                      index: 0,
                       onTap: () {
-                        provider.updateIndex(0);
+                        provider.updateIndex(1);
                       },
                       icon: Icons.keyboard_arrow_left,
                     ),
                     sizedBoxWT15,
                     CustomIconButton(
-                      index: 0,
+                      index: 1,
                       onTap: () {
-                        provider.updateIndex(1);
+                        provider.updateIndex(0);
                       },
                       icon: Icons.keyboard_arrow_right,
                     ),

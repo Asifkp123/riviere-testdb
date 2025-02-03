@@ -15,7 +15,7 @@ class SalesByCardDatePicker extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Container(
         width: width,
-        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 20),
+        //padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 20),
         decoration: BoxDecoration(
           color: Colors.white,
         ),
@@ -29,26 +29,28 @@ class SalesByCardDatePicker extends StatelessWidget {
                 value.updateToCurrentMonth();
                 value.toggleContainerVisibility();
               },
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'Current Month',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
+              child: Container(
+                padding: EdgeInsets.only(top: 10,bottom: 15),
+                width: double.infinity,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    'Current Month',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.black,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
               ),
             ),
-            sizedBoxHT10,
             Divider(
               color: Colors.grey,
               thickness: 0.2,
               indent: 0,
               endIndent: 0,
             ),
-            sizedBoxHT10,
             // Last Month
             InkWell(
               onTap: () {
@@ -58,24 +60,27 @@ class SalesByCardDatePicker extends StatelessWidget {
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'Last Month',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
+                child: Container(
+                  padding: EdgeInsets.only(top: 10,bottom: 15),
+                  width: double.infinity,
+                  child: Text(
+                    'Last Month',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.black,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
               ),
             ),
-            sizedBoxHT10,
             Divider(
               color: Colors.grey,
               thickness: 0.2,
               indent: 0,
               endIndent: 0,
             ),
-            sizedBoxHT10,
+            //sizedBoxHT10,
             // Select Date
             InkWell(
               onTap: () async {
@@ -91,13 +96,16 @@ class SalesByCardDatePicker extends StatelessWidget {
                 value.toggleContainerVisibility();
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'Select Date',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: Colors.black,
-                    fontWeight: FontWeight.w400,
+                padding:  EdgeInsets.symmetric(horizontal: 12),
+                child: Container(padding: EdgeInsets.only(top: 10,bottom: 20),
+                  width: double.infinity,
+                  child: Text(
+                    'Select Date',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.black,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
               ),

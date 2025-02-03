@@ -1,22 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Driver/Dialogs/showAddOtherProductsDialog.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
-import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
-import 'package:riviere/Modules/Salesman/widgets/service_agreement_subscreen.dart';
-
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../../../Widgets/coupenRedeemedContainer_widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class CompletedSalesDetailsScreen extends StatelessWidget {
@@ -65,77 +58,21 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    sizedBoxHT5,
+                    sizedBoxHT10,
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                          text: 'Five Gallon Bottle ( 4 Item)',
+                          text: 'Five Gallon Bottle',
                           fontSize: font14,
                         ),
                         Text_Widget(
-                          text: '112.5 AED',
+                          text: '26 AED',
                           fontSize: font14,
                         ),
                       ],
                     ),
-                    sizedBoxHT5,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'Free of Cost ( 1 Item )',
-                          fontSize: font14,
-                        ),
-                        Text_Widget(
-                          text: '0 AED',
-                          fontSize: font14,
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT5,
-                    Row(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                              color: blueF3FF,
-                              borderRadius: BorderRadius.circular(26)),
-                          child: Text_Widget(
-                            text: 'Other Items',
-                            fontSize: font10,
-                            color: blue3F9D,
-                          ),
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT5,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'Hot & Cool Dispenser ',
-                          fontSize: font14,
-                        ),
-                        Text_Widget(
-                          text: '50 AED',
-                          fontSize: font14,
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT5,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: '60 bottle + Cooler Coupon',
-                          fontSize: font14,
-                        ),
-                        Text_Widget(
-                          text: '420 AED',
-                          fontSize: font14,
-                        ),
-                      ],
-                    ),
+
                     sizedBoxHT5,
                     Divider(
                       color: grey9B9B,
@@ -151,7 +88,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                           fontweight: wt600,
                         ),
                         Text_Widget(
-                          text: '496 AED',
+                          text: '26 AED',
                           fontSize: font14,
                           fontweight: wt600,
                         ),

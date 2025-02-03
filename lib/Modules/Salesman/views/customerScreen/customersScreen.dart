@@ -170,7 +170,7 @@ class CustomersScreen extends StatelessWidget {
             ),
             sizedBoxHT10,
 
-            SearchBar_Widget(
+            SearchBar_WidgetForCustomers(
               label: 'Search',
               controller: custPro.searchController,
               containerWidget: custPro.selectedContainer.isNotEmpty

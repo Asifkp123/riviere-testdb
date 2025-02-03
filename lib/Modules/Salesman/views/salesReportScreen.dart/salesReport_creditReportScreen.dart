@@ -37,7 +37,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
       context: context,
       initialDate: dateProvider.selectedToDate,
       firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: DateTime(9999),
     );
     if (picked != null && picked != dateProvider.selectedToDate) {
       dateProvider.toDate(picked); // Update the date via provider
@@ -73,15 +73,15 @@ class salesReport_creditReportScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Icon(
-                          Icons.calendar_month,
-                          color: grey5454,
-                        ),
-                        const SizedBox(width: 8),
+                        // const SizedBox(width: 8),
                         homeProvider.selectedfromDate != null
                             ? Text(DateFormat('dd/MM/yyyy')
                                 .format(homeProvider.selectedfromDate!))
                             : Text("From Date"),
+                        Icon(
+                          Icons.calendar_month,
+                          color: grey5454,
+                        ),
                       ],
                     ),
                   ),
@@ -101,15 +101,13 @@ class salesReport_creditReportScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        // const SizedBox(width: 8),
+                        homeProvider.selectedToDate != null
+                            ? Text(DateFormat('dd/MM/yyyy').format(homeProvider.selectedToDate!)) : Text("To Date"),
                         const Icon(
                           Icons.calendar_month,
                           color: grey5454,
                         ),
-                        const SizedBox(width: 8),
-                        homeProvider.selectedToDate != null
-                            ? Text(DateFormat('dd/MM/yyyy')
-                                .format(homeProvider.selectedToDate!))
-                            : Text("To Date"),
                       ],
                     ),
                   ),
@@ -140,7 +138,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
                       Container(
                         margin: const EdgeInsets.only(top: 4),
                         height: 3,
-                        width: 90,
+                        width: 99,
                         color: blue8ED0,
                       ),
                   ],
@@ -162,7 +160,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
                       Container(
                         margin: const EdgeInsets.only(top: 4),
                         height: 3,
-                        width: 110,
+                        width: 85,
                         color: blue8ED0,
                       ),
                   ],

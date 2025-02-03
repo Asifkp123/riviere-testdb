@@ -196,14 +196,14 @@ class SettledScreen extends StatelessWidget {
                                   children: [
                                     Text_Widget(
                                         text: 'Credit : ', fontSize: font12),
-                                    Text_Widget(text: 'text', fontSize: font12)
+                                    Text_Widget(text: '20 AED', fontSize: font12)
                                   ],
                                 ),
                                 Row(
                                   children: [
                                     Text_Widget(
                                         text: 'Balance : ', fontSize: font12),
-                                    Text_Widget(text: 'text', fontSize: font12)
+                                    Text_Widget(text: '0 AED', fontSize: font12)
                                   ],
                                 ),
                               ],
@@ -211,18 +211,18 @@ class SettledScreen extends StatelessWidget {
                           ),
                           sizedBoxHT25,
                           SizedBox(
-                            width: width / 4,
+                            // width: width / 4,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
                                     text: '12-08-2024',
                                     color: grey8585,
-                                    fontSize: font9),
+                                    fontSize: font12),
                                 // sizedBoxWT10,
                                 Text_Widget(
                                   text: '12:40 PM',
-                                  fontSize: font9,
+                                  fontSize: font12,
                                   color: grey8585,
                                 ),
                               ],

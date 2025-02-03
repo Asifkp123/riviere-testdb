@@ -235,10 +235,35 @@ class CustomerStatusScreenController with ChangeNotifier{
      );
 
      if (pickedDate != null) {
-       // Update the text controller and shopSelectedDate with the selected date
+
        shopTextEditingController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
-       shopSelectedDate = shopTextEditingController.text; // Store selected date
-       notifyListeners();  // Notify listeners to update the UI
+       shopSelectedDate = shopTextEditingController.text;
+       notifyListeners();
      }
+   }
+
+   // customer Builder remove Function
+
+   bool isSearching = false;
+   String selectedContainerr = "";
+
+   void onSearchStarted() {
+     isSearching = true;
+     notifyListeners();
+   }
+
+   void onSearchEnded() {
+     isSearching = false;
+     notifyListeners();
+   }
+
+   void onContainerSelectedd(String container) {
+     selectedContainer = container;
+     notifyListeners();
+   }
+
+   void clearContainerr() {
+     selectedContainer = "";
+     notifyListeners();
    }
 }
