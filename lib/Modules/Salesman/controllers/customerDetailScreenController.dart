@@ -66,4 +66,10 @@ class Customerdetailscreencontroller with ChangeNotifier {
     _selectedToDateforPhoneOrder = date;
     notifyListeners();
   }
+
+  TextEditingController marckVacationfromDate = TextEditingController();
+  void clearField(){
+    marckVacationfromDate.clear();
+    notifyListeners();
+  }
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
@@ -11,6 +13,11 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../Driver/Widgets/calenderForMarckVacationToDate.dart';
+import '../../Driver/Widgets/calenderForMarkVacation FromDate.dart';
+import '../controllers/customerDetailScreenController.dart';
 import 'EditCustomerProfileSalesMenEnquiries.dart';
 
 
@@ -18,6 +25,7 @@ import 'EditCustomerProfileSalesMenEnquiries.dart';
 class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
   CustomerDetailsScreenForSalesmanForEnqiries({super.key, this.showEditButton = false});
   final bool? showEditButton;
+  TextEditingController remarkController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -578,18 +586,213 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                                 color: blue3F9D,
                               ),
                             ],
-                          )),
+                          )
+                      ),
                     ),
                   ],
                 ),
               );
             }),
+            Consumer<Customerdetailscreencontroller>(
+              builder: (context1,value,child) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 6),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20.0),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Center(
+                          child: Text_Widget(
+                            text: 'Update Next Follow Up ',
+                            fontSize: font14,
+                            fontweight: wt600,
+                          ),
+                        ),
+                        const SizedBox(height: 25),
 
+                        /// From Date
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text_Widget(
+                            text: 'Next Follow Up Date',
+                            fontSize: font12,
+                            color: grey5454,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Container(
+                          padding: const EdgeInsets.symmetric(vertical:5,horizontal: 12),
+                          height: height / 18.7,
+                          width: width / 1.1,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteF4F4,
+                          ),
+                          child: const CalendarTextfield_MarckVacationDate(),
+                        ),
+
+                        sizedBoxHT20,
+                        /// To Date
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text_Widget(
+                            text: 'Remark',
+                            fontSize: font12,
+                            color: grey5454,
+                          ),
+                        ),
+                        sizedBoxHT5,
+                        /// Remarks
+                        Container(
+                          height: height / 18.7,
+                          width: width / 1.1,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteF4F4,
+                          ),
+                          child: TextFormField(
+                            controller: remarkController,
+                            textAlign: TextAlign.start,
+                            keyboardType: TextInputType.name,
+                            decoration: InputDecoration(
+                              hintText: 'Demo Remark',
+                              hintStyle: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: grey9B9B,
+                                  fontSize: font12,
+                                  fontWeight: wt400,
+                                ),
+                              ),
+                              labelStyle: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  fontSize: font14,
+                                  color: black0000,
+                                ),
+                              ),
+                              contentPadding: EdgeInsets.symmetric(vertical: 6,horizontal: 12),
+                              floatingLabelBehavior: FloatingLabelBehavior.always,
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter Remarks';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                        sizedBoxHT20,
+
+                        /// Buttons
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SecondaryButton_Widget(
+                                text: 'Cancel',
+                                fontSize: font14,
+                                onPressed: () {
+                                  // Handle cancel button action
+                                },
+                                width: width / 3,
+                              ),
+                            ),
+                            sizedBoxWT5,
+                            Expanded(
+                              child: PrimaryButton_Widget(
+                                text: 'Update',
+                                fontSize: font14,
+                                onPressed: () {
+                                  remarkController.clear();
+                                  value.clearField();
+                                },
+                                width: width / 3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+            )
           ],
         ),
       ),
     );
   }
-
-
 }
+
+class CalendarTextfield_MarckVacationDate extends StatelessWidget {
+  final String? label;
+  final Color? iconColor;
+
+  const CalendarTextfield_MarckVacationDate({
+    super.key,
+    this.label,
+    this.iconColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<Customerdetailscreencontroller>(
+      builder: (context, value1, child) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8.0),
+          child: InkWell(
+            onTap: () {
+              onTapFunction(context, value1);
+            },
+            child: TextField(
+              onTap: () {
+                onTapFunction(context, value1);
+              },
+              readOnly: true,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: font14,
+                  color: black0000,
+                ),
+              ),
+              controller: value1.marckVacationfromDate, // ✅ Use correctly
+              decoration: InputDecoration(
+                contentPadding: EdgeInsets.only(bottom: 8),
+                hintText: label,
+                focusedBorder: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                suffixIcon: Icon(
+                  Icons.calendar_month_outlined,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void onTapFunction(BuildContext context, Customerdetailscreencontroller value1) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      lastDate: DateTime(9999),
+      firstDate: DateTime(2015),
+      initialDate: DateTime.now(),
+    );
+
+    if (pickedDate != null) {
+      value1.marckVacationfromDate.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+    }
+  }
+}
+
+

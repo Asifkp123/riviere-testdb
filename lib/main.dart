@@ -269,7 +269,7 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              home: NavBarScreen());
+              home: BottomNavigation());
         });
   }
 }
