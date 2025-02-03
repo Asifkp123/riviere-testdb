@@ -156,7 +156,7 @@ class CustomerDetailsScreenForDriver extends StatelessWidget {
                           child: Container(
                             margin: const EdgeInsets.only(top: 16),
                             padding: const EdgeInsets.symmetric(
-                                vertical: 11, horizontal: 20),
+                                vertical: 8, horizontal: 5),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
                               color: greyF4F5,
@@ -176,12 +176,13 @@ class CustomerDetailsScreenForDriver extends StatelessWidget {
                             ),
                           ),
                         ),
-                        sizedBoxWT5,
+                        sizedBoxWT8,
                         Expanded(
-                            flex: 3,
+                            flex: 8,
                             child: Container(
+                              margin: const EdgeInsets.only(top: 16),
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 8),
+                                  horizontal: 5, vertical: 8),
                               decoration: BoxDecoration(
                                 color: whiteF4F4,
                                 borderRadius: BorderRadius.circular(14),

@@ -115,27 +115,7 @@ Widget VacationedSalesman(BuildContext context) {
                                     ),
                                   ),
                                   sizedBoxHT20,
-                                  Expanded(
-                                    child: Row(mainAxisSize: MainAxisSize.min,
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        Image.asset(
-                                          'assets/mapButton.png',
-                                          scale: 3,
-                                        ),
-                                        sizedBoxWT5,
-                                        Image.asset(
-                                          'assets/whatsAppButton.png',
-                                          scale: 3,
-                                        ),
-                                        sizedBoxWT5,
-                                        Image.asset(
-                                          'assets/callButton.png',
-                                          scale: 3,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+
                                 ],
                               ),
                               Row(

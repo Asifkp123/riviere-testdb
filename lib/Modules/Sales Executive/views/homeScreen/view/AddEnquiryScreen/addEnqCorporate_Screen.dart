@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/CustomAutoComplete_GM.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
@@ -36,6 +38,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               height: 22,
             ),
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Company Name",
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -79,35 +82,35 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 //     );
                 //   },
                 // ),
-                Consumer<MainProvider>(
+                Consumer<SalesExecutiveHomeScreenController>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
                         Transform.scale(
                           scale: 0.9,
                           child: Checkbox(
-                            value: value.isExistingCustomer,
+                            value: value.isCorporateExistingCustomer,
                             onChanged: (bool? value1) {
-                              value.existingCustomer(value1!);
+                              value.cororateExistingCustomer(value1!);
                             },
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
                                   4.0), // Optional, for rounded edges
                             ),
                             activeColor: blue3F9D, // Color when selected
-                            checkColor:
-                            Colors.white,
+                            checkColor: Colors.white,
                             side: BorderSide(
                                 color:
-                                grey9F9F), // Border color when unselected
+                                    grey9F9F), // Border color when unselected
                           ),
                         ),
                         Text('Existing Customer',
                             style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
-                                  color: black0000,
-                                  fontWeight: wt500, fontSize: font12,
-                                ))),
+                              color: black0000,
+                              fontWeight: wt500,
+                              fontSize: font12,
+                            ))),
                       ],
                     );
                   },
@@ -116,6 +119,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             ),
             TextFormField_Widget(
               title: "Company Mobile Number",
+              showMandatoryIcon: true,
               keyboardType: TextInputType.phone,
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
@@ -130,16 +134,16 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<MainProvider>(
+            Consumer<SalesExecutiveHomeScreenController>(
               builder: (context, value, child) {
                 return Row(
                   children: [
                     Transform.scale(
                       scale: 0.9,
                       child: Checkbox(
-                        value: value.isSameAsMobile,
+                        value: value.isSameAsCorporateMobile,
                         onChanged: (bool? value1) {
-                          value.toggleSameAsMobile(value1!);
+                          value.toggleCorporateSameAsMobile(value1!);
                         },
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
@@ -154,16 +158,17 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                     Text('WhatsApp number same as above',
                         style: GoogleFonts.poppins(
                             textStyle: TextStyle(
-                              color: black0000,
-                              fontWeight: wt500,
-                              fontSize: font12,
-                            ))),
+                          color: black0000,
+                          fontWeight: wt500,
+                          fontSize: font12,
+                        ))),
                   ],
                 );
               },
             ),
             Consumer<MainProvider>(builder: (context, value, child) {
               return TextFormField_Widget(
+                showMandatoryIcon: true,
                 title: "WhatsApp Number",
                 keyboardType: TextInputType.phone,
                 inputFormatters: [
@@ -183,6 +188,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
 
             TextFormField_Widget(
               title: "Email",
+              showMandatoryIcon: true,
               keyboardType: TextInputType.emailAddress,
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -197,6 +203,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               height: 10,
             ),
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Authority Name",
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -209,6 +216,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               height: 10,
             ),
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Designation",
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -221,6 +229,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               height: 10,
             ),
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Mobile Number",
               keyboardType: TextInputType.phone,
               inputFormatters: [
@@ -239,15 +248,28 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             const SizedBox(
               height: 10,
             ),
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                "Location",
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: Row(
+                children: [
+                  Text(
+                    "Location",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                  sizedBoxWT3,
+                  Text(
+                    ' *',
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: red04700,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  )
+                ],
               ),
             ),
             const SizedBox(
@@ -264,6 +286,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 child: const LocationTextfield_Widget()),
 
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Street Name ",
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -273,6 +296,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               },
             ),
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Main Road",
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -283,6 +307,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             ),
 
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Landmark",
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -296,31 +321,51 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               height: 10,
             ),
 
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                "Building Name",
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: Row(
+                children: [
+                  Text(
+                    "Building Name",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                  sizedBoxWT3,
+                  Text(
+                    ' *',
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: red04700,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  )
+                ],
               ),
             ),
             const SizedBox(
               height: 2,
             ),
-            Container(
-              // height: height / 18.7,
-              width: width,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: whiteFFFF,
-              ),
-              child: const DropDownButton_Widget(
-                items: ['building A', 'building B', 'building C'],
-                // hint:'Building Name' ,
-              ),
+            CustomAutocomplete_GM(
+              showTitle: false,
+              borderRadius: 15,
+              title: '',
+              hintTextSize: 14,
+              hintText: 'Select a Building',
+              options: [
+                'Burj Khalifa',
+                'Burj Al Arab',
+                'Sheikh Zayed Grand Mosque',
+                'Emirates Palace',
+                'Museum of the Future',
+                'Dubai Mall',
+                'Jumeirah Emirates Towers',
+                'Cayan Tower',
+                'Dubai Opera'
+              ],
+              onSelected: (String value) {},
             ),
 
             // TextFormField_Widget(
@@ -332,35 +377,106 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             //     return null;
             //   },
             // ),
+            // Row(
+            //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //   children: [
+            //     Expanded(
+            //         child: Column(
+            //       children: [
+            //         TextFormField2_Widget(
+            //           title: "Region",
+            //           controller: TextEditingController(
+            //               text: "Dubai"), // set a predefined value
+            //           enabled: false, // makes the TextFormField non-editable
+            //           validator: (value) {
+            //             // Optionally, if you still want a validator, but it will not be used since it's read-only
+            //             if (value == null || value.isEmpty) {
+            //               return 'Please enter your Region';
+            //             }
+            //             return null;
+            //           },
+            //         ),
+            //       ],
+            //     )),
+            //     sizedBoxWT10,
+            //     Expanded(
+            //       child: TextFormField2_Widget(
+            //         title: "Route",
+            //         controller: TextEditingController(
+            //             text: "44"), // set a predefined value
+            //         enabled: false, // makes the TextFormField non-editable
+            //         validator: (value) {
+            //           // Optionally, if you still want a validator, but it will not be used since it's read-only
+            //           if (value == null || value.isEmpty) {
+            //             return 'Please enter your Region';
+            //           }
+            //           return null;
+            //         },
+            //       ),
+            //     ),
+            //     // TextFormField2_Widget(
+            //     //   title: "Route",
+            //     //   validator: (value) {
+            //     //     if (value == null || value.isEmpty) {
+            //     //       return 'Please enter your Route';
+            //     //     }
+            //     //     return null;
+            //     //   },
+            //     // ),
+            //   ],
+            // ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                    child: Column(
-                      children: [
-                        TextFormField2_Widget(
-                          title: "Region",
-                          controller: TextEditingController(text: "Dubai"), // set a predefined value
-                          enabled: false, // makes the TextFormField non-editable
-                          validator: (value) {
-                            // Optionally, if you still want a validator, but it will not be used since it's read-only
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your Region';
-                            }
-                            return null;
-                          },
-                        ),
-                      ],
-                    )
-                ),
-                sizedBoxWT10,
-                Expanded(
-                  child:   TextFormField2_Widget(
-                    title: "Route",
-                    controller: TextEditingController(text: "44"), // set a predefined value
-                    enabled: false, // makes the TextFormField non-editable
+                  child: TextFormField2_Widget(
+                    showMandatoryIcon: true,
+                    title: "Building Number",
                     validator: (value) {
-                      // Optionally, if you still want a validator, but it will not be used since it's read-only
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your Route';
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Delivery Day",
+                          style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: grey5454,
+                                  fontSize: font13,
+                                  fontWeight: wt400)),
+                        ),
+                        sizedBoxHT10,
+                        Text(
+                          'Monday',
+                          style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: black0000,
+                                  fontSize: font13,
+                                  fontWeight: wt400)),
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: TextFormField2_Widget(
+                    showMandatoryIcon: true,
+                    title: "Floor",
+                    validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Please enter your Region';
                       }
@@ -368,92 +484,67 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                     },
                   ),
                 ),
-                // TextFormField2_Widget(
-                //   title: "Route",
-                //   validator: (value) {
-                //     if (value == null || value.isEmpty) {
-                //       return 'Please enter your Route';
-                //     }
-                //     return null;
-                //   },
-                // ),
+                Expanded(
+                  child: TextFormField2_Widget(
+                    showMandatoryIcon: true,
+                    title: "Room Number",
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your Route';
+                      }
+                      return null;
+                    },
+                  ),
+                ),
               ],
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                TextFormField2_Widget(
-                  title: "Delivery Day",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Region';
-                    }
-                    return null;
-                  },
+                Expanded(
+                  child: TextFormField2_Widget(
+                    showMandatoryIcon: true,
+                    title: "Required Bottles",
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter Bottle Count';
+                      }
+                      return null;
+                    },
+                  ),
                 ),
-                TextFormField2_Widget(
-                  title: "Building Number",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Route';
-                    }
-                    return null;
-                  },
-                ),
-              ],
-            ),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                TextFormField2_Widget(
-                  title: "Floor",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Region';
-                    }
-                    return null;
-                  },
-                ),
-                // TextFormField2_Widget(
-                //   title: "Room Number",
-                //   validator: (value) {
-                //     if (value == null || value.isEmpty) {
-                //       return 'Please enter your Route';
-                //     }
-                //     return null;
-                //   },
-                // ),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                TextFormField2_Widget(
-                  title: "Required Bottles",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter Bottle Count';
-                    }
-                    return null;
-                  },
-                ),
-                TextFormField2_Widget(
-                  title: "Bottle Prize",
-                  controller: TextEditingController(text: "12 AED"), // set a predefined value
-                  enabled: false, // makes the TextFormField non-editable
-                  validator: (value) {
-                    // Optionally, if you still want a validator, but it will not be used since it's read-only
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Region';
-                    }
-                    return null;
-                  },
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Bottle Prize",
+                          style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: grey5454,
+                                  fontSize: font13,
+                                  fontWeight: wt400)),
+                        ),
+                        sizedBoxHT10,
+                        Text(
+                          '6.5 AED',
+                          style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: black0000,
+                                  fontSize: font13,
+                                  fontWeight: wt400)),
+                        )
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
 
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Credit Limit",
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -465,15 +556,28 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             const SizedBox(
               height: 10,
             ),
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                'Payment Mode',
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: Row(
+                children: [
+                  Text(
+                    "Payment Mode",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                  sizedBoxWT3,
+                  Text(
+                    ' *',
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: red04700,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  )
+                ],
               ),
             ),
             const SizedBox(
@@ -494,15 +598,28 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             const SizedBox(
               height: 10,
             ),
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                'Payment Term',
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: Row(
+                children: [
+                  Text(
+                    "Payment Term",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                  sizedBoxWT3,
+                  Text(
+                    ' *',
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: red04700,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  )
+                ],
               ),
             ),
             const SizedBox(
@@ -524,6 +641,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               height: 10,
             ),
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Number of Dispenser ",
               keyboardType: TextInputType.phone,
               inputFormatters: [
@@ -543,15 +661,28 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             const SizedBox(
               height: 10,
             ),
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                "Follow Up Date",
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: Row(
+                children: [
+                  Text(
+                    "Follow Up Date",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                  sizedBoxWT3,
+                  Text(
+                    ' *',
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: red04700,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  )
+                ],
               ),
             ),
             const SizedBox(
@@ -600,17 +731,22 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               const SizedBox(
                 height: 2,
               ),
-              Container(
-                //height: height / 18.7,
-                width: width / 1,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const DropDownButton_Widget(
-                  items: ['Rainbow Water LLC', 'B', 'C'],
-                  // hint:'Rainbow Water LLC' ,
-                ),
+              CustomAutocomplete_GM(
+                showTitle: false,
+                borderRadius: 15,
+                title: '',
+                hintTextSize: 14,
+                hintText: 'Current Supplier',
+                options: [
+                  "Ahlan Pure Drinking Water Company LLC",
+                  "Al Ain Mineral Water Bottling Factory",
+                  "Al Amtar Fresh Water LLC",
+                  "Al Fajer Pure Drinking Water",
+                  "Al Fajer Pure Drinking Water",
+                  "Dubai Water Filling Station",
+                  "Emirates Natural Drinking Water",
+                ],
+                onSelected: (String value) {},
               ),
               TextFormField_Widget(
                 title: "Current Prize",

@@ -17,6 +17,7 @@ class TextFormField2_Widget extends StatelessWidget {
   final bool? enabled;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
+  final bool? showMandatoryIcon;
 
   const TextFormField2_Widget({
     super.key,
@@ -26,10 +27,10 @@ class TextFormField2_Widget extends StatelessWidget {
     this.keyboardType,
     this.length,
     required this.title,
-     this.enabled,
+    this.enabled,
     this.inputFormatters,
     this.onChanged,
-
+    this.showMandatoryIcon = false,
   });
 
   @override
@@ -52,6 +53,16 @@ class TextFormField2_Widget extends StatelessWidget {
                   textStyle: TextStyle(
                       color: grey5454, fontSize: font13, fontWeight: wt400)),
             ),
+            showMandatoryIcon == true
+                ? Text(
+                    ' *',
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: red04700,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  )
+                : SizedBox(),
           ],
         ),
         const SizedBox(

@@ -56,21 +56,22 @@ class Driverview extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+
                 Container(
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 15),
+                    padding:
+                    const EdgeInsets.symmetric(horizontal: 5, vertical: 15),
                     child: Column(
                       children: [
                         Row(
                           children: [
                             Container(
-                              height: 90,
-                              width: width / 3.8,
+                              height: height / 10,
+                              width: width / 4,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(20),
                                 image: DecorationImage(
@@ -81,69 +82,114 @@ class Driverview extends StatelessWidget {
                               ),
                             ),
                             sizedBoxWT5,
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Ahsan Abdullah",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                      color: black1111,
-                                    ),
-                                    SizedBox(
-                                      width: width / 5,
-                                    ),
-                                    InkWell(
-                                      onTap: () {
-                                        callNext(EditDriverForRoute(), context);
-                                      },
-                                      child: Image.asset(
-                                        "assets/images/edits.png",
-                                        scale: 4,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                RichText(
-                                  text: TextSpan(
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                     children: [
-                                      TextSpan(
-                                        text: "EMP ID",
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 10,
-                                          color: grey5454,
-                                          fontWeight: FontWeight.w400,
-                                        ),
+                                      Text_Widget(
+                                        text: "Ahsan Abdullah",
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w500,
+                                        color: black1111,
                                       ),
-                                      TextSpan(
-                                        text: "1030",
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 12,
-                                          color: blue008E,
-                                          fontWeight: FontWeight.w600,
+                                      // InkWell(
+                                      //   onTap: () {
+                                      //     callNext(EditDriverForRoute(), context);
+                                      //   },
+                                      //   child: Image.asset(
+                                      //     "assets/images/edits.png",
+                                      //     scale: 4,
+                                      //   ),
+                                      // ),
+                                    ],
+                                  ),
+                                  RichText(
+                                    text: TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: "EMP ID ",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 10,
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w400,
+                                          ),
                                         ),
+                                        TextSpan(
+                                          text: "1030",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 12,
+                                            color: blue008E,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: "055 7483347",
+                                    fontSize: 10,
+                                    fontweight: FontWeight.w400,
+                                    color: grey5454,
+                                  ),
+                                  sizedBoxHT3,
+                                  Row( mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "EID 784 9876 1234567 1",
+                                        fontSize: 10,
+                                        fontweight: FontWeight.w400,
+                                        color: grey5454,
+                                      ),
+
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+
+                              InkWell(
+                                  onTap: () {
+                                                      callNext(EditDriverForRoute(), context);
+                                                    },
+                                child: Image.asset(
+                                                        "assets/images/edits.png",
+                                                        scale: 4,
+                                                      ),
+                              ),
+                                 sizedBoxHT10,
+                                  Row(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      sizedBoxWT5,
+                                      Image.asset(
+                                        'assets/mapButton.png',
+                                        scale: 2.9,
+                                      ),
+                                      //sizedBoxWT5,
+                                      Image.asset(
+                                        'assets/whatsAppButton.png',
+                                        scale: 3.1,
+                                      ),
+                                      //sizedBoxWT5,
+                                      Image.asset(
+                                        'assets/callButton.png',
+                                        scale: 2.8,
                                       ),
                                     ],
                                   ),
-                                ),
-                                sizedBoxWT3,
-                                Text_Widget(
-                                  text: "055 7483347",
-                                  fontSize: 10,
-                                  fontweight: FontWeight.w400,
-                                  color: grey5454,
-                                ),
-                                sizedBoxWT3,
-                                Text_Widget(
-                                  text: "EID 784 9876 1234567 1",
-                                  fontSize: 10,
-                                  fontweight: FontWeight.w400,
-                                  color: grey5454,
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -162,8 +208,7 @@ class Driverview extends StatelessWidget {
                                 color: blueDBF3,
                               ),
                               child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
                                       text: "In charge Route",
@@ -176,8 +221,7 @@ class Driverview extends StatelessWidget {
                                         horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
-                                        borderRadius:
-                                            BorderRadius.circular(18)),
+                                        borderRadius: BorderRadius.circular(18)),
                                     child: Center(
                                       child: Text_Widget(
                                         text: "E109",
@@ -190,28 +234,7 @@ class Driverview extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            Expanded(
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  Image.asset(
-                                    'assets/mapButton.png',
-                                    scale: 2.8,
-                                  ),
-                                  //sizedBoxWT5,
-                                  Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 2.8,
-                                  ),
-                                  //sizedBoxWT5,
-                                  Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 2.8,
-                                  ),
-                                ],
-                              ),
-                            ),
+
                           ],
                         ),
                       ],

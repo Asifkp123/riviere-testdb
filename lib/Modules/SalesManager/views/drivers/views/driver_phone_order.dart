@@ -14,8 +14,9 @@ import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Driver/views/homeScreen.dart/views/customerDetailsScreenForDriver.dart';
 import '../../Customers/widgets/CustomCustomersTabBar.dart';
-import '../../salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
 import '../../salesExecutiveScreen/phone_orders2_screen.dart';
+// import '../../salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
+// import '../../salesExecutiveScreen/phone_orders2_screen.dart';
 
 class DriverPhoneOrder extends StatelessWidget {
   const DriverPhoneOrder({super.key});
@@ -131,7 +132,7 @@ Widget pendingForPhoneOrders(BuildContext context) {
             padding: const EdgeInsets.only(bottom: 12),
             child: InkWell(
               onTap: () {
-                callNext(CustomerDetailScreenForSalesExecutive(), context);
+                callNext(CustomerDetailsScreenForDriver(), context);
               },
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -431,7 +432,7 @@ Widget cancelledForPhoneOrders(BuildContext context) {
             padding: const EdgeInsets.only(bottom: 12),
             child: InkWell(
               onTap: () {
-                callNext(CustomerDetailScreenForSalesExecutive(), context);
+                callNext(CustomerDetailsScreenForDriver(), context);
               },
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),

@@ -515,46 +515,7 @@ class RouteDetailsScreen extends StatelessWidget {
                           ),
                         ),
                         sizedBoxHT20,
-                        Expanded(
-                          child: Consumer<RouteProvider>(
-                            builder: (context1,value1,child) {
-                              return Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                      value1.launchGoogleMaps();
-                                    },
-                                    child: Image.asset(
-                                      'assets/mapButton.png',
-                                      scale: 2.8,
-                                    ),
-                                  ),
-                                  sizedBoxWT5,
-                                  InkWell(
-                                    onTap: () {
-                                      value1.launchWhatsApp();
-                                    },
-                                    child: Image.asset(
-                                      'assets/whatsAppButton.png',
-                                      scale: 2.8,
-                                    ),
-                                  ),
-                                  sizedBoxWT5,
-                                  InkWell(
-                                    onTap: () {
-                                      value1.launchPhoneDialer();
-                                    },
-                                    child: Image.asset(
-                                      'assets/callButton.png',
-                                      scale: 2.66,
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }
-                          ),
-                        ),
+
                       ],
                     ),
 

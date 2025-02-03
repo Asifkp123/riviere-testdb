@@ -30,9 +30,12 @@ class DriverForRoute extends StatelessWidget {
   ];
   final List<String> petbottlesImg = [
     'assets/petBottles/220ml.png',
-    'assets/petBottles/b330ml.png',
-    'assets/petBottles/b500ml.png',
-    'assets/petBottles/b1.5l.png',
+    'assets/petBottles/220ml.png',
+    'assets/petBottles/220ml.png',
+    'assets/petBottles/220ml.png',
+    // 'assets/petBottles/b330ml.png',
+    // 'assets/petBottles/b500ml.png',
+    // 'assets/petBottles/b1.5l.png',
   ];
   final List<String> accessoriesName = [
     'Hot&Cool Dispenser',
@@ -77,7 +80,7 @@ class DriverForRoute extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildDriverInfoCard(context, width),
+            _buildDriverInfoCard(context, width,height),
             const SizedBox(height: 15),
             _buildActionButtons(context),
             const SizedBox(height: 15),
@@ -100,7 +103,7 @@ class DriverForRoute extends StatelessWidget {
     );
   }
 
-  Widget _buildDriverInfoCard(BuildContext context, double width) {
+  Widget _buildDriverInfoCard(BuildContext context, double width,double height) {
     return Container(
       decoration: BoxDecoration(
         color: whiteFFFF,
@@ -111,7 +114,7 @@ class DriverForRoute extends StatelessWidget {
         children: [
           Row(
             children: [
-              _buildDriverImage(width),
+              _buildDriverImage(width,height),
               const SizedBox(width: 5),
               _buildDriverDetails(width,context),
             ],
@@ -123,10 +126,10 @@ class DriverForRoute extends StatelessWidget {
     );
   }
 
-  Widget _buildDriverImage(double width) {
+  Widget _buildDriverImage(double width,double height) {
     return Container(
-      height: 90,
-      width: width / 3.8,
+      height: height / 10,
+      width: width / 4,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         image: const DecorationImage(
@@ -142,62 +145,112 @@ class DriverForRoute extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-               Text_Widget(
-                text: personName,
-                fontSize: 14,
-                fontweight: FontWeight.w500,
-                color: black1111,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: personName,
+                    fontSize: 14,
+                    fontweight: FontWeight.w500,
+                    color: black1111,
+                  ),
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "EMP ID ",
+                          style: GoogleFonts.poppins(
+                            fontSize: 10,
+                            color: grey5454,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        TextSpan(
+                          text: "1030",
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            color: blue008E,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text_Widget(
+                    text: "055 7483347",
+                    fontSize: 10,
+                    fontweight: FontWeight.w400,
+                    color: grey5454,
+                  ),
+                  Text_Widget(
+                    text: "EID 784 9876 1234567 1",
+                    fontSize: 10,
+                    fontweight: FontWeight.w400,
+                    color: grey5454,
+                  ),
+                ],
               ),
-              const Spacer(),
-              InkWell(
-                onTap: (){
-                  callNext(const EditDriverForRoute(), context);
-                },
-                child: Image.asset(
-                  "assets/images/edits.png",
-                  scale: 3.5,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  InkWell(
+                    onTap: (){
+                      callNext(const EditDriverForRoute(), context);
+                    },
+                    child: Image.asset(
+                      "assets/images/edits.png",
+                      scale: 3.5,
+                    ),
+                  ),
+                  sizedBoxHT10,
+                  Consumer<DriverProviderForSalesManager>(
+                      builder: (context,lValue,child) {
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                lValue.launchGoogleMaps();
+                              },
+                              child: Image.asset(
+                                'assets/mapButton.png',
+                                scale: 3,
+                              ),
+                            ),
+                          SizedBox(width: 3,),
+                            InkWell(
+                              onTap: () {
+                                lValue.launchWhatsApp();
+                              },
+                              child: Image.asset(
+                                'assets/whatsAppButton.png',
+                                scale: 3,
+                              ),
+                            ),
+                            SizedBox(width: 3,),
+                            InkWell(
+                              onTap: () {
+                                lValue.launchPhoneDialer();
+                              },
+                              child: Image.asset(
+                                'assets/callButton.png',
+                                scale: 3,
+                              ),
+                            ),
+                          ],
+                        );
+                      }
+                  ),
+                ],
               ),
+
             ],
           ),
-          RichText(
-            text: TextSpan(
-              children: [
-                TextSpan(
-                  text: "EMP ID ",
-                  style: GoogleFonts.poppins(
-                    fontSize: 10,
-                    color: grey5454,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                TextSpan(
-                  text: "1030",
-                  style: GoogleFonts.poppins(
-                    fontSize: 12,
-                    color: blue008E,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          sizedBoxHT3,
-          const Text_Widget(
-            text: "055 7483347",
-            fontSize: 10,
-            fontweight: FontWeight.w400,
-            color: grey5454,
-          ),
-          const SizedBox(height: 3),
-          const Text_Widget(
-            text: "EID 784 9876 1234567 1",
-            fontSize: 10,
-            fontweight: FontWeight.w400,
-            color: grey5454,
-          ),
+
         ],
       ),
     );
@@ -247,47 +300,8 @@ class DriverForRoute extends StatelessWidget {
             ],
           ),
         ),
-        sizedBoxWT5,
-        Expanded(
-          child: Consumer<DriverProviderForSalesManager>(
-            builder: (context,lValue,child) {
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  InkWell(
-                    onTap: () {
-                      lValue.launchGoogleMaps();
-                    },
-                    child: Image.asset(
-                      'assets/mapButton.png',
-                      scale: 4,
-                    ),
-                  ),
-                  sizedBoxWT5,
-                  InkWell(
-                    onTap: () {
-                      lValue.launchWhatsApp();
-                    },
-                    child: Image.asset(
-                      'assets/whatsAppButton.png',
-                      scale: 4,
-                    ),
-                  ),
-                  sizedBoxWT5,
-                  InkWell(
-                    onTap: () {
-                      lValue.launchPhoneDialer();
-                    },
-                    child: Image.asset(
-                      'assets/callButton.png',
-                      scale: 4,
-                    ),
-                  ),
-                ],
-              );
-            }
-          ),
-        ),
+
+
       ],
     );
   }

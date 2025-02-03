@@ -24,7 +24,8 @@ Widget ActiveSalesman(BuildContext context) {
               onTap: () {
                 callNext(SalesmanWithThreeTab(), context);
               },
-              child: Container(
+              child:
+              Container(
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(14),
@@ -157,27 +158,7 @@ Widget ActiveSalesman(BuildContext context) {
                               ],
                             ),
                           ),
-                          Expanded(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                Image.asset(
-                                  'assets/mapButton.png',
-                                  scale: 2.8,
-                                ),
-                                //sizedBoxWT5,
-                                Image.asset(
-                                  'assets/whatsAppButton.png',
-                                  scale: 2.9,
-                                ),
-                                //sizedBoxWT5,
-                                Image.asset(
-                                  'assets/callButton.png',
-                                  scale: 2.8,
-                                ),
-                              ],
-                            ),
-                          ),
+
                         ],
                       ),
                     ],

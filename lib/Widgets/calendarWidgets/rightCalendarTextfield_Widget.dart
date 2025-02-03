@@ -57,7 +57,8 @@ class CalendarTextfield_Widget extends StatelessWidget {
   }
 }
 
-TextEditingController datePickerController = TextEditingController();// Method to show the date picker
+TextEditingController datePickerController =
+    TextEditingController(); // Method to show the date picker
 // Future<void> pickEnquiryDate(BuildContext context) async {
 //   final DateTime? pickedDate = await showDatePicker(
 //     context: context,
@@ -74,12 +75,11 @@ TextEditingController datePickerController = TextEditingController();// Method t
 //   }
 // }
 
-
 void onTapFunction(BuildContext context) async {
   DateTime? pickedDate = await showDatePicker(
     context: context,
-    lastDate: DateTime.now(),
-    firstDate: DateTime(2015),
+    lastDate: DateTime(2200),
+    firstDate: DateTime.now(),
     initialDate: DateTime.now(),
   );
 
@@ -87,8 +87,6 @@ void onTapFunction(BuildContext context) async {
     datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
   }
 }
-
-
 
 class CalendarTextfield_WidgetToDate extends StatelessWidget {
   final String? label;

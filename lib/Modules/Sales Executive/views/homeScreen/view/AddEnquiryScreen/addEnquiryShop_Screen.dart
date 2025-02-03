@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/CustomAutoComplete_GM.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
+import 'package:riviere/Widgets/enableSwitch_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -42,6 +45,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               height: 22,
             ),
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Shop Name",
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -86,16 +90,16 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 //     );
                 //   },
                 // ),
-                Consumer<MainProvider>(
+                Consumer<SalesExecutiveHomeScreenController>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
                         Transform.scale(
                           scale: 0.9,
                           child: Checkbox(
-                            value: value.isExistingCustomer,
+                            value: value.isShopExistingCustomer,
                             onChanged: (bool? value1) {
-                              value.existingCustomer(value1!);
+                              value.shopExistingCustomer(value1!);
                             },
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
@@ -122,6 +126,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               ],
             ),
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Shop Mobile Number",
               keyboardType: TextInputType.phone,
               inputFormatters: [
@@ -138,16 +143,16 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               },
             ),
 
-            Consumer<MainProvider>(
+            Consumer<SalesExecutiveHomeScreenController>(
               builder: (context, value, child) {
                 return Row(
                   children: [
                     Transform.scale(
                       scale: 0.9,
                       child: Checkbox(
-                        value: value.isSameAsMobile,
+                        value: value.isSameAsShopMobile,
                         onChanged: (bool? value1) {
-                          value.toggleSameAsMobile(value1!);
+                          value.toggleShopSameAsMobile(value1!);
                         },
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
@@ -173,6 +178,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             Consumer<MainProvider>(builder: (context, value, child) {
               return TextFormField_Widget(
                 title: "WhatsApp Number",
+                showMandatoryIcon: true,
                 keyboardType: TextInputType.phone,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
@@ -192,6 +198,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               height: 10,
             ),
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Email",
               keyboardType: TextInputType.emailAddress,
               validator: (value) {
@@ -208,6 +215,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             ),
             TextFormField_Widget(
               title: "Authority Name",
+              showMandatoryIcon: true,
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Please enter your name';
@@ -219,6 +227,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               height: 10,
             ),
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Designation",
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -231,6 +240,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               height: 10,
             ),
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Mobile Number",
               keyboardType: TextInputType.phone,
               inputFormatters: [
@@ -249,13 +259,28 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             const SizedBox(
               height: 10,
             ),
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                "Location",
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454, fontSize: font13, fontWeight: wt400)),
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: Row(
+                children: [
+                  Text(
+                    "Location",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                  sizedBoxWT3,
+                  Text(
+                    ' *',
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: red04700,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  )
+                ],
               ),
             ),
             const SizedBox(
@@ -273,6 +298,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
 
             TextFormField_Widget(
               title: "Street Name ",
+              showMandatoryIcon: true,
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Please enter your Street name';
@@ -282,6 +308,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             ),
 
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Main Road",
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -292,6 +319,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             ),
 
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Landmark",
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -305,30 +333,52 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               height: 10,
             ),
 
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                'Building Name',
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454, fontSize: font13, fontWeight: wt400)),
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: Row(
+                children: [
+                  Text(
+                    "Building Name",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                  sizedBoxWT3,
+                  Text(
+                    ' *',
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: red04700,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  )
+                ],
               ),
             ),
             const SizedBox(
               height: 2,
             ),
 
-            Container(
-              //height: height / 18.7,
-              width: width,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: whiteFFFF,
-              ),
-              child: const DropDownButton_Widget(
-                items: ['building A', 'building B', 'building C'],
-                // hint:'Building Name' ,
-              ),
+            CustomAutocomplete_GM(
+              showTitle: false,
+              borderRadius: 15,
+              title: '',
+              hintTextSize: 14,
+              hintText: 'Select a Building',
+              options: [
+                'Burj Khalifa',
+                'Burj Al Arab',
+                'Sheikh Zayed Grand Mosque',
+                'Emirates Palace',
+                'Museum of the Future',
+                'Dubai Mall',
+                'Jumeirah Emirates Towers',
+                'Cayan Tower',
+                'Dubai Opera'
+              ],
+              onSelected: (String value) {},
             ),
 
             // TextFormField_Widget(
@@ -341,88 +391,109 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             //   },
             // ),
 
+            // Row(
+            //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //   children: [
+            //     Expanded(
+            //         child: Column(
+            //       children: [
+            //         sizedBoxHT10,
+            //         Align(
+            //           alignment: const Alignment(-0.75, 0),
+            //           child: Text(
+            //             "Region",
+            //             style: GoogleFonts.poppins(
+            //                 textStyle: TextStyle(
+            //                     color: grey5454,
+            //                     fontSize: font13,
+            //                     fontWeight: wt400)),
+            //           ),
+            //         ),
+            //         SizedBox(
+            //           height: 1,
+            //         ),
+            //         Container(
+            //           height: 40,
+            //           padding: EdgeInsets.only(left: 10),
+            //           decoration: BoxDecoration(
+            //               color: whiteFFFF,
+            //               borderRadius: BorderRadius.circular(13)),
+            //           child: const Center(
+            //             child: Align(
+            //               alignment: Alignment.centerLeft,
+            //               child: Text_Widget(
+            //                 text: "Dubai",
+            //                 fontSize: 12,
+            //               ),
+            //             ),
+            //           ),
+            //         ),
+            //       ],
+            //     )),
+            //     sizedBoxWT10,
+            //     Expanded(
+            //       child: CustomAutocomplete(
+            //         height: 40,
+            //         title: "  Rout",
+            //         hintText: "",
+            //         options: ['101', '102', '103', '104', '105', '106'],
+            //         onSelected: (String selection) {},
+            //         borderRadius: 14,
+            //       ),
+            //     ),
+            //     // TextFormField2_Widget(
+            //     //   title: "Route",
+            //     //   validator: (value) {
+            //     //     if (value == null || value.isEmpty) {
+            //     //       return 'Please enter your Route';
+            //     //     }
+            //     //     return null;
+            //     //   },
+            //     // ),
+            //   ],
+            // ),
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                    child: Column(
-                  children: [
-                    sizedBoxHT10,
-                    Align(
-                      alignment: const Alignment(-0.75, 0),
-                      child: Text(
-                        "Region",
-                        style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                                color: grey5454,
-                                fontSize: font13,
-                                fontWeight: wt400)),
-                      ),
-                    ),
-                    SizedBox(
-                      height: 1,
-                    ),
-                    Container(
-                      height: 40,
-                      padding: EdgeInsets.only(left: 10),
-                      decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(13)),
-                      child: const Center(
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text_Widget(
-                            text: "Dubai",
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                )),
-                sizedBoxWT10,
-                Expanded(
-                  child: CustomAutocomplete(
-                    height: 40,
-                    title: "  Rout",
-                    hintText: "",
-                    options: ['101', '102', '103', '104', '105', '106'],
-                    onSelected: (String selection) {},
-                    borderRadius: 14,
+                  child: TextFormField2_Widget(
+                    showMandatoryIcon: true,
+                    title: "Building Number",
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your Route';
+                      }
+                      return null;
+                    },
                   ),
                 ),
-                // TextFormField2_Widget(
-                //   title: "Route",
-                //   validator: (value) {
-                //     if (value == null || value.isEmpty) {
-                //       return 'Please enter your Route';
-                //     }
-                //     return null;
-                //   },
-                // ),
-              ],
-            ),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                TextFormField2_Widget(
-                  title: "Delivery Day",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Region';
-                    }
-                    return null;
-                  },
-                ),
-                TextFormField2_Widget(
-                  title: "Building Number",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Route';
-                    }
-                    return null;
-                  },
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Delivery Day",
+                          style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: grey5454,
+                                  fontSize: font13,
+                                  fontWeight: wt400)),
+                        ),
+                        sizedBoxHT10,
+                        Text(
+                          'Monday',
+                          style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: black0000,
+                                  fontSize: font13,
+                                  fontWeight: wt400)),
+                        )
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -430,14 +501,29 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                TextFormField2_Widget(
-                  title: "Floor",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Region';
-                    }
-                    return null;
-                  },
+                Expanded(
+                  child: TextFormField2_Widget(
+                    showMandatoryIcon: true,
+                    title: "Floor",
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your Region';
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: TextFormField2_Widget(
+                    showMandatoryIcon: true,
+                    title: "Room Number",
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your Route';
+                      }
+                      return null;
+                    },
+                  ),
                 ),
               ],
             ),
@@ -445,28 +531,50 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                TextFormField2_Widget(
-                  title: "Required Bottles",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter Bottle Count';
-                    }
-                    return null;
-                  },
+                Expanded(
+                  child: TextFormField2_Widget(
+                    showMandatoryIcon: true,
+                    title: "Required Bottles",
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter Bottle Count';
+                      }
+                      return null;
+                    },
+                  ),
                 ),
-                TextFormField2_Widget(
-                  title: "Bottle Prize",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter Price';
-                    }
-                    return null;
-                  },
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 20.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Bottle Prize",
+                          style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: grey5454,
+                                  fontSize: font13,
+                                  fontWeight: wt400)),
+                        ),
+                        sizedBoxHT10,
+                        Text(
+                          '6.5 AED',
+                          style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: black0000,
+                                  fontSize: font13,
+                                  fontWeight: wt400)),
+                        )
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
 
             TextFormField_Widget(
+              showMandatoryIcon: true,
               title: "Number of Dispenser ",
               keyboardType: TextInputType.phone,
               inputFormatters: [
@@ -480,8 +588,6 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 return null;
               },
             ),
-
-            const SizedBox(height: 10),
 
             // Container(
             //   padding: const EdgeInsets.only(
@@ -516,13 +622,29 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             const SizedBox(
               height: 10,
             ),
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                "Follow Up Date",
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454, fontSize: font13, fontWeight: wt400)),
+
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: Row(
+                children: [
+                  Text(
+                    "Follow Up Date",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                  sizedBoxWT3,
+                  Text(
+                    ' *',
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: red04700,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  )
+                ],
               ),
             ),
             const SizedBox(
@@ -537,6 +659,38 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   color: whiteFFFF,
                 ),
                 child: const CalendarTextfield_Widget()),
+            const SizedBox(
+              height: 10,
+            ),
+            Container(
+              padding: const EdgeInsets.only(
+                left: 16.0,
+              ),
+              height: height / 18.7,
+              width: width / 1,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: whiteFFFF,
+              ),
+              child: Row(
+                //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.do_not_disturb_on,
+                        color: Colors.red,
+                        size: width / 24,
+                      ),
+                      const SizedBox(width: 5),
+                      Text_Widget(text: 'Do Not Disturb', fontSize: font12)
+                    ],
+                  ),
+                  const Spacer(),
+                  EnableSwitch_Widget(),
+                ],
+              ),
+            ),
 
             TextFormField_Widget(
               title: "Remarks",
@@ -570,17 +724,22 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               const SizedBox(
                 height: 2,
               ),
-              Container(
-                //height: height / 18.7,
-                width: width / 1,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const DropDownButton_Widget(
-                  items: ['Rainbow Water LLC', 'B', 'C'],
-                  // hint:'Rainbow Water LLC' ,
-                ),
+              CustomAutocomplete_GM(
+                showTitle: false,
+                borderRadius: 15,
+                title: '',
+                hintTextSize: 14,
+                hintText: 'Current Supplier',
+                options: [
+                  "Ahlan Pure Drinking Water Company LLC",
+                  "Al Ain Mineral Water Bottling Factory",
+                  "Al Amtar Fresh Water LLC",
+                  "Al Fajer Pure Drinking Water",
+                  "Al Fajer Pure Drinking Water",
+                  "Dubai Water Filling Station",
+                  "Emirates Natural Drinking Water",
+                ],
+                onSelected: (String value) {},
               ),
               TextFormField_Widget(
                 title: "Current Prize",
