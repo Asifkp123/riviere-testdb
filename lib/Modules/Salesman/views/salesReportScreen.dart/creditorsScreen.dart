@@ -59,7 +59,7 @@ class CreditorsScreen extends StatelessWidget {
             itemBuilder: (BuildContext context, int index) {
               return InkWell(
                 onTap: () {
-                  // showCreditSettlementDialog(context);
+                  showCreditSettlementDialog(context);
                 },
                 child: Container(
                   width: width / 1.1,
@@ -187,18 +187,18 @@ class CreditorsScreen extends StatelessWidget {
                             ),
                           ),
                           SizedBox(
-                            width: width / 4,
+                            // width: width / 4,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
                                     text: '12-08-2024',
                                     color: grey8585,
-                                    fontSize: font9),
+                                    fontSize: font12),
                                 // sizedBoxWT10,
                                 Text_Widget(
                                   text: '12:40 PM',
-                                  fontSize: font9,
+                                  fontSize: font12,
                                   color: grey8585,
                                 ),
                               ],
@@ -215,95 +215,95 @@ class CreditorsScreen extends StatelessWidget {
     );
   }
 
-  // void showCreditSettlementDialog(BuildContext context) {
-  //   var height = MediaQuery.of(context).size.height;
-  //   var width = MediaQuery.of(context).size.width;
-  //   showDialog(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return AlertDialog(
-  //         insetPadding: EdgeInsets.symmetric(horizontal: 15),
-  //         backgroundColor: whiteF7F7,
-  //         shape: RoundedRectangleBorder(
-  //           borderRadius: BorderRadius.circular(20.0),
-  //         ),
-  //         title: Center(
-  //             child: Text_Widget(
-  //           text: 'Credit Settlement',
-  //           fontSize: font14,
-  //           fontweight: wt600,
-  //         )),
-  //         content: Container(
-  //           width: double.infinity,
-  //           child: Column(
-  //             mainAxisSize: MainAxisSize.min,
-  //             children: [
-  //               Container(
-  //                 height: height / 18.7,
-  //                 width: width / 1.1,
-  //                 decoration: BoxDecoration(
-  //                   borderRadius: BorderRadius.circular(14),
-  //                   color: whiteFFFF,
-  //                 ),
-  //                 child: TextFormField(
-  //                   keyboardType: TextInputType.name,
-  //                   decoration: InputDecoration(
-  //                     hintText: 'Enter Settled Amount Here',
-  //                     hintStyle: GoogleFonts.poppins(
-  //                         textStyle: TextStyle(
-  //                             color: grey9B9B,
-  //                             fontSize: font12,
-  //                             fontWeight: wt400)),
-  //                     labelStyle: GoogleFonts.poppins(
-  //                       textStyle: TextStyle(
-  //                         fontSize: font14,
-  //                         color: black0000,
-  //                       ),
-  //                     ),
-  //                     floatingLabelBehavior: FloatingLabelBehavior.always,
-  //                     border: OutlineInputBorder(
-  //                       borderSide: BorderSide.none,
-  //                     ),
-  //                   ),
-  //                   validator: (value) {
-  //                     if (value == null || value.isEmpty) {
-  //                       return 'Please Enter Settled Amount Here';
-  //                     }
-  //                     return null;
-  //                   },
-  //                 ),
-  //               ),
-  //               sizedBoxHT20,
-  //               Row(
-  //                 children: [
-  //                   Expanded(
-  //                     child: SecondaryButton_Widget(
-  //                       text: 'Cancel',
-  //                       fontSize: font14,
-  //                       onPressed: () {
-  //                         Navigator.pop(context);
-  //                       },
-  //                       width: width / 3,
-  //                     ),
-  //                   ),
-  //                   sizedBoxWT5,
-  //                   Expanded(
-  //                     child: PrimaryButton_Widget(
-  //                       text: 'Submit',
-  //                       fontSize: font14,
-  //                       onPressed: () {
-  //                         Navigator.pop(context);
-  //                       },
-  //                       width: width / 3,
-  //                     ),
-  //                   )
-  //                 ],
-  //               )
-  //             ],
-  //           ),
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
+  void showCreditSettlementDialog(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          insetPadding: EdgeInsets.symmetric(horizontal: 15),
+          backgroundColor: whiteF7F7,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
+          ),
+          title: Center(
+              child: Text_Widget(
+            text: 'Credit Settlement',
+            fontSize: font14,
+            fontweight: wt600,
+          )),
+          content: Container(
+            width: double.infinity,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  height: height / 18.7,
+                  width: width / 1.1,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: TextFormField(
+                    keyboardType: TextInputType.name,
+                    decoration: InputDecoration(
+                      hintText: 'Enter Settled Amount Here',
+                      hintStyle: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                              color: grey9B9B,
+                              fontSize: font12,
+                              fontWeight: wt400)),
+                      labelStyle: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: font14,
+                          color: black0000,
+                        ),
+                      ),
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please Enter Settled Amount Here';
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(
+                      child: SecondaryButton_Widget(
+                        text: 'Cancel',
+                        fontSize: font14,
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        width: width / 3,
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: 'Submit',
+                        fontSize: font14,
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        width: width / 3,
+                      ),
+                    )
+                  ],
+                )
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }

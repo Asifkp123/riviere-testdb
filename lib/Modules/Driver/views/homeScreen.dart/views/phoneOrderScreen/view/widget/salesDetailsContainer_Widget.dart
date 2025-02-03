@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/CustomerDetails_Sales.dart';
@@ -8,14 +7,12 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
-
 import '../../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../Constants/myColors.dart';
-import '../../../../../../../../Widgets/buttonWidgets/containerButton_Widget.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../../../../../roomClipper.dart';
+
 
 class SalesDetailsContainer_Widget extends StatefulWidget {
   final VoidCallback? onPressed;

@@ -156,7 +156,7 @@ class PickUpScreen extends StatelessWidget {
                     onTap: () {
                       Navigator.of(context).pop();
                       // pickupSuccessAlertDialog(context);
-                      callNext(ServiceAgreementForPhoneOrder(), context);
+                      callNextReplacement(ServiceAgreementForPhoneOrder(), context);
                     },
                     child: Container(
                       width: width / 2.55,

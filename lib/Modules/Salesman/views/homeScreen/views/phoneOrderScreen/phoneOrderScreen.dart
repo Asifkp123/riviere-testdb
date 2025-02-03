@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/createPhoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrdersList.dart';
@@ -24,12 +25,7 @@ class PhoneOrderScreen extends StatelessWidget {
       floatingActionButton: phoneOrderProvider.currentTabPhoneOrder == "Pending"
           ? FloatingActionButton(
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) =>  CreatePhoneOrderScreen(),
-                  ),
-                );
+                back(context);
               },
               backgroundColor: blue3F9D,
               shape: const CircleBorder(),

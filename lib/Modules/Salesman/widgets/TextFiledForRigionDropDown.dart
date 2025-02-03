@@ -68,7 +68,7 @@ class _TextFormField_Widget_for_RegionDropDownState
           width: widget.length ?? width,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: widget.borderColor ?? Colors.grey),
+            // border: Border.all(color: widget.borderColor ?? Colors.grey),
             color: Colors.white,
           ),
           child: ButtonTheme(

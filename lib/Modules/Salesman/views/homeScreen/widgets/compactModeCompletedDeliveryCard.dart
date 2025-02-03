@@ -11,7 +11,7 @@ class CompactModeCompletedDeliveryCardList extends StatelessWidget {
     return ListView.separated(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        itemBuilder: (context, index) => const DeliveryInfoCardWidgets(
+        itemBuilder: (context, index) => const DeliveryInfoCardWidgetsComplete(
               showFloorToggleButton: true,
               showDeliveryButton: true,
               bottleCount: '100',

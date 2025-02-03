@@ -7,16 +7,20 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/orderCancellation.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/pendingOrderCard_salesExicutive.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomerdDetailCard.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/widgets/orderCancellation_ForSalesman.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
+
+import '../../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 // import 'provider/phone_order_provider.dart';
 
 class PhoneOrderScreen2 extends StatefulWidget {
@@ -52,13 +56,12 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
         title: "Phone Orders",
       ),
       body: Padding(
-        padding: const EdgeInsets.all(14.0),
+        padding: const EdgeInsets.all(11.0),
         child: ListView(
           children: [
-            PendingOrderCard_salesExecutive(
-              customerType: widget.customerType,
-            ),
-            const SizedBox(height: 14),
+            SalesDetailsContainer_Widget(),
+
+            const SizedBox(height: 20),
             Row(
               children: [
                 Expanded(
@@ -358,7 +361,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
               PrimaryButton_Widget(
                 text: "Continue",
                 onPressed: () {
-                  Navigator.pop(context);
+                  callNext(PhoneOrderScreen(), context);
                 },
               ),
             ],

@@ -22,7 +22,7 @@ class InvoiceScreenSE extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: "Invoice",
+        title: "Tax Invoice",
         fontSize: 16,
         fontWeight: wt500,
         onBackPressed: () {
@@ -86,7 +86,7 @@ class InvoiceScreenSE extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      "Invoice",
+                                      "Tax Invoice",
                                       style: GoogleFonts.inter(
                                         fontSize: 14,
                                         color: Colors.black,

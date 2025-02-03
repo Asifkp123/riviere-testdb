@@ -17,7 +17,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
 
   final List<Widget> pages = [
     SalesManagerHomeScreen(),
-    const RoutesHomeScreen(),
+     RoutesHomeScreen(),
     SalesManagerSalesExecutiveScreen(),
     SalesmanHomeScreen_SalesManager(),
     MenuScreen(),

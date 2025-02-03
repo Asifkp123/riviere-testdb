@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -19,7 +20,7 @@ class CouponBookReport extends StatelessWidget {
 
 
 
-    List<String> couponColumns = ['Coupon Books', 'Allocated Coupon Books', 'In Hand'];
+    List<String> couponColumns = ['Coupon Books', 'In Hand Coupon Books ', 'In Hand'];
     List<List<dynamic>> couponRows = [
       ['Coupon 375 AED', ['c32001', 'c34002', 'c32003'], '5'],
       ['Coupon 320 AED', ['c32001', 'c34002'], '3'],
@@ -50,16 +51,15 @@ class CouponBookReport extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 6,vertical: 10),
           child: Column(
             children: [
                 Row(
                   children: [
-                    const Expanded(child: DropDownButton_Widget(
-                      showPrefixIcon: true,
-                        items: ['All','Coupon 1','Coupon 2'],
-                      label: 'All',
-                    )),
+                    DropDownButton_Widget(
+                                          showPrefixIcon: true,
+                    items: ['Coupon 375 AED','Coupon 320 AED','Coupon 160 AED','Coupon 65 AED',],
+                                        ),
                     sizedBoxWT10,
                     Expanded(child: Consumer<MainProvider>(
                       builder: (context,value,child) {
@@ -91,7 +91,9 @@ class CouponBookReport extends StatelessWidget {
               sizedBoxHT10,
               _buildDataTable(couponColumns, couponRows,false),
               sizedBoxHT20,
-              _buildDataTable(couponColumns2, couponRows2,true),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                  child: buildCouponTable()),
             ],
           ),
         ),
@@ -192,4 +194,113 @@ class CouponBookReport extends StatelessWidget {
     }).toList();
   }
 
+}
+
+DataTable buildCouponTable() {
+  final border = BorderSide(
+    color: Colors.grey,
+    width: 0.12,
+  );
+
+  return DataTable(
+    headingRowColor: MaterialStateProperty.all(Color(0xffDBF3FF)),
+    border: TableBorder(
+      top: BorderSide.none,
+      right: BorderSide.none,
+      left: BorderSide.none,
+      bottom: border,
+      verticalInside: border,
+    ),
+    dividerThickness: 0.12,
+    columnSpacing: 0,
+    horizontalMargin: 1,
+    columns: [
+      DataColumn(
+        label: Padding(
+          padding: EdgeInsets.only(left: 10),
+          child: Text(
+            'Collected Coupons',
+            style: GoogleFonts.poppins(
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+            ),
+          ),
+        ),
+      ),
+      DataColumn(
+        label: Container(
+          padding: EdgeInsets.symmetric(horizontal: 14),
+          width: 100,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: EdgeInsets.only(right: 16),
+              child: Text(
+                'Total',
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+    rows: [
+      DataRow(
+        cells: [
+          DataCell(
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8,horizontal: 8),
+                child: Row(
+                  children: List.generate(
+                    16,
+                        (index) => Container(
+                      width: 65,
+                      height: 35,
+                      margin: const EdgeInsets.only(right: 8),
+                      decoration: BoxDecoration(
+                        color: Color(0xffFFE2E0),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Center(
+                        child: Text_Widget(
+                          color: Colors.black,
+                          fontSize: 12,
+                          fontweight: wt500,
+                          text: 'C31001',
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          DataCell(
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 14),
+              width: 150,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: EdgeInsets.only(right: 16),
+                  child: Text(
+                    '100',
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w400,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
 }

@@ -152,49 +152,33 @@ class OtpPageServiceAgreement extends StatelessWidget {
 void _showCustomBottomSheetAndNavigate(BuildContext context) {
   String gifImage = getGifForCategory();
 
-  showModalBottomSheet(
+  showDialog(
     context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-    ),
-    isDismissible: false,
-    builder: (BuildContext bottomSheetContext) {
-      return WillPopScope(
-        onWillPop: () async => false,
-        child: Container(
+    barrierDismissible: false,
+    builder: (BuildContext dialogContext) {
+      return Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  ClipOval(
-                    child: Image.asset(
-                      gifImage,
-                      width: 56,
-                      height: 56,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                        text: 'Agreement Updated!',
-                        fontSize: 13,
-                        fontweight: wt500,
-                        color: black0000,
-                      ),
-                      Text_Widget(
-                        text: "Product Successfully Picked up",
-                        fontSize: 11,
-                        fontweight: wt400,
-                        color: grey5454,
-                      ),
-                    ],
-                  ),
-                ],
+              ClipOval(
+                child: Image.asset(
+                  gifImage,
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text_Widget(
+                text: "Product Successfully Picked up",
+                fontSize: 13,
+                fontweight: wt500,
+                color: black0000,
               ),
             ],
           ),
@@ -205,9 +189,10 @@ void _showCustomBottomSheetAndNavigate(BuildContext context) {
 
   Future.delayed(const Duration(seconds: 3), () {
     Navigator.pop(context);
-    callNext(InvoiceForServiceAgreementRetrun(), context);
+    callNextReplacement(InvoiceForServiceAgreementRetrun(), context);
   });
 }
+
 
 String getGifForCategory() {
   return 'assets/gif/serviveRight.gif';

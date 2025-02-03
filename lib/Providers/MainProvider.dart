@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
 
 class MainProvider with ChangeNotifier {
+
   ValueNotifier<String> changeScreenWidgets = ValueNotifier("All");
   int currentIndex = 0;
   String? count;
@@ -348,6 +349,17 @@ class MainProvider with ChangeNotifier {
     isExpanded = !isExpanded;
     notifyListeners();
   }
+
+
+  bool _isSMExpanded = false;
+
+  bool get isSMExpanded => _isSMExpanded;
+
+  void toggleSM() {
+    _isSMExpanded = !_isSMExpanded;
+    notifyListeners(); // Important: This updates the UI
+  }
+
 
   String _selectedRadioValue = '';
   String get selectedValue => _selectedRadioValue;
@@ -2405,4 +2417,42 @@ class MainProvider with ChangeNotifier {
 
     setLoading(false);
   }
+// Residence Customer List ..........................
+  int currentIndexCustomer = 0;
+
+  void updateIndexCustomer(int index) {
+    currentIndexCustomer = index;
+    notifyListeners();
+  }
+  String _selectedPTCategoryCustomer = "Call Back";
+  String get selectedPTCategoryCustomer => _selectedPTCategoryCustomer;
+
+  void setSelectedCategoryCustomer(String category) {
+    _selectedPTCategoryCustomer = category;
+    notifyListeners();
+  }
+  bool isExistingCustomerSalesMen = false;
+
+  void existingCustomerSalseMen(bool value) {
+    isExistingCustomerSalesMen = value;
+    notifyListeners();
+  }
+  bool isSameAsMobileSalesMen = false;
+  String whatsappNumberSalesMen = '';
+  String mobileNumberSalesMen = '';
+
+  void toggleSameAsMobileSalesMen(bool value) {
+    isSameAsMobileSalesMen = value;
+    whatsappNumberSalesMen = isSameAsMobileSalesMen ? mobileNumberSalesMen : '';
+    notifyListeners();
+  }
+
+  // watchman
+  bool isBachelorSalesMen = false;
+
+  void toggleBachelorSalesMen(bool value) {
+    isBachelorSalesMen = value;
+    notifyListeners();
+  }
+
 }

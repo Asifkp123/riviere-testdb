@@ -170,10 +170,10 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
           ),
         if (widget.title != null) const SizedBox(height: 1),
         Container(
-          height:widget.height?? 44,
-          width: widget.width,
+          height:widget.height?? 45,
+          width: 200,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+            borderRadius: BorderRadius.circular(widget.borderRadius ?? 10),
             border: Border.all(color: widget.borderColor ?? Colors.transparent),
           ),
           child: DropdownButtonFormField<String>(
@@ -188,9 +188,7 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
               ),
               filled: true,
               fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 5,
-                horizontal: 15,
+              contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 12,
               ),
               enabledBorder: OutlineInputBorder(
                 borderSide: const BorderSide(color: Colors.transparent),
@@ -235,7 +233,7 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
             items: widget.items.map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
-                child: Text(value),
+                child: Text(value,style: TextStyle(fontSize: font12),),
               );
             }).toList(),
             dropdownColor: whiteFFFF,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
+import 'package:riviere/Modules/Sales%20Executive/inhand_products_for_executive.dart';
 import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 
@@ -50,7 +51,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
             onPressed: () {
               showMarkVacationDialog(context);
             }
-            //  => showMarkVacationDialog(context)
+
             ,
             icon: Icon(
               Icons.navigate_next_outlined,
@@ -165,11 +166,11 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          flex: 5,
+                          flex: 3,
                           child: Container(
                             margin: const EdgeInsets.only(top: 16),
                             padding: const EdgeInsets.symmetric(
-                                vertical: 11, horizontal: 20),
+                                vertical: 8, horizontal: 10),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(14),
                               color: greyF4F5,
@@ -191,10 +192,11 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                         ),
                         sizedBoxWT5,
                         Expanded(
-                            flex: 3,
+                            flex: 5,
                             child: Container(
+                              margin: const EdgeInsets.only(top: 16),
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 8),
+                                  horizontal: 6, vertical: 7),
                               decoration: BoxDecoration(
                                 color: whiteF4F4,
                                 borderRadius: BorderRadius.circular(14),
@@ -359,23 +361,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                           Row(
                             // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              // Expanded(
-                              //   child: SizedBox(
-                              //     child: Column(
-                              //       crossAxisAlignment: CrossAxisAlignment.start,
-                              //       children: [
-                              //         sizedBoxHT10,
-                              //         Text_Widget(
-                              //             text: "Bottle Price",
-                              //             color: grey9B9B,
-                              //             fontSize: font12),
-                              //         sizedBoxHT5,
-                              //         Text_Widget(
-                              //             text: "6.5 AED", fontSize: font14),
-                              //       ],
-                              //     ),
-                              //   ),
-                              // ),
+
                               Expanded(
                                 child: SizedBox(
                                   child: Column(
@@ -643,58 +629,110 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                 ],
               ),
             ),
-            // Consumer<MainProvider>(builder: (context, value, child) {
-            //   return InkWell(
-            //     onTap: () {
-            //       // value.updateServiceItem('Extra');
-            //       Navigator.push(
-            //         context,
-            //         MaterialPageRoute(
-            //             builder: (context) => ServiceAgreementsScreen()),
-            //       );
-            //     },
-            //     child: Container(
-            //       margin:
-            //           const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            //       padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-            //       decoration: BoxDecoration(
-            //         borderRadius: BorderRadius.circular(8),
-            //         color: whiteFFFF,
-            //       ),
-            //       child: Row(
-            //         children: [
-            //           const CircleAvatar(
-            //             backgroundColor: greenFCE6,
-            //             child: ImageIcon(
-            //                 AssetImage(
-            //                     'assets/icons/serviceAgreements_Icon.png'),
-            //                 color: greenE100,
-            //                 size: 20),
-            //           ),
-            //           sizedBoxWT10,
-            //           Text_Widget(
-            //             text: "Service Agreements",
-            //             fontSize: font14,
-            //           ),
-            //           const Spacer(),
-            //           IconButton(
-            //             onPressed: () {
-            //               Navigator.push(
-            //                 context,
-            //                 MaterialPageRoute(
-            //                     builder: (context) =>
-            //                         ServiceAgreementsScreen()),
-            //               );
-            //             },
-            //             icon: Icon(
-            //               Icons.navigate_next_outlined,
-            //             ),
-            //           ),
-            //         ],
-            //       ),
-            //     ),
-            //   );
-            // }),
+            Consumer<MainProvider>(builder: (context, value, child) {
+              return InkWell(
+                onTap: () {
+                  // value.updateServiceItem('Extra');
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => ServiceAgreementsScreen()),
+                  );
+                },
+                child: Container(
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: whiteFFFF,
+                  ),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        backgroundColor: greenFCE6,
+                        child: ImageIcon(
+                            AssetImage(
+                                'assets/icons/serviceAgreements_Icon.png'),
+                            color: greenE100,
+                            size: 20),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: "Service Agreements",
+                        fontSize: font14,
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                    ServiceAgreementsScreen()),
+                          );
+                        },
+                        icon: Icon(
+                          Icons.navigate_next_outlined,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            Consumer<MainProvider>(builder: (context, value, child) {
+              return InkWell(
+                onTap: () {
+                  // value.updateServiceItem('Extra');
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => InhandProductsForExecutive()),
+                  );
+                },
+                child: Container(
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: whiteFFFF,
+                  ),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        backgroundColor: violet00DA,
+                        child: ImageIcon(
+                            AssetImage(
+                                'assets/icons/inHandIcon.png'),
+                            color: violet100DA,
+                            size: 20),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: "In Hand Products",
+                        fontSize: font14,
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                    InhandProductsForExecutive()),
+                          );
+                        },
+                        icon: Icon(
+                          Icons.navigate_next_outlined,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
             InkWell(
               onTap: () {
                 Navigator.push(
@@ -812,41 +850,41 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
               ),
             ),
             // Deactivate Customer
-            InkWell(
-              onTap: () => showDeactivateCustomersDialog(context),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: redDE6E6,
-                      child: ImageIcon(
-                          AssetImage(
-                              'assets/icons/deactivateCustomer_Icon.png'),
-                          color: red70000,
-                          size: 20),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Deactivate Customer",
-                      fontSize: font14,
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () => showDeactivateCustomersDialog(context),
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            // InkWell(
+            //   onTap: () => showDeactivateCustomersDialog(context),
+            //   child: Container(
+            //     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            //     padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+            //     decoration: BoxDecoration(
+            //       borderRadius: BorderRadius.circular(8),
+            //       color: whiteFFFF,
+            //     ),
+            //     child: Row(
+            //       children: [
+            //         const CircleAvatar(
+            //           backgroundColor: redDE6E6,
+            //           child: ImageIcon(
+            //               AssetImage(
+            //                   'assets/icons/deactivateCustomer_Icon.png'),
+            //               color: red70000,
+            //               size: 20),
+            //         ),
+            //         sizedBoxWT10,
+            //         Text_Widget(
+            //           text: "Deactivate Customer",
+            //           fontSize: font14,
+            //         ),
+            //         const Spacer(),
+            //         IconButton(
+            //           onPressed: () => showDeactivateCustomersDialog(context),
+            //           icon: Icon(
+            //             Icons.navigate_next_outlined,
+            //           ),
+            //         ),
+            //       ],
+            //     ),
+            //   ),
+            // ),
             InkWell(
                 onTap: () {
                   showMarkVacationDialog(context);

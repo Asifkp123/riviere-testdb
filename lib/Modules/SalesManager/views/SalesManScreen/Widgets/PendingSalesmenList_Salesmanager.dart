@@ -20,113 +20,138 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
       '310 C - SUNRISE APARTMENTS',
 
     ];
+    var width=MediaQuery.of(context).size.width;
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            const Icon(
-              Icons.corporate_fare_outlined,
-              size: 12,
-              color: black0000,
-            ),
-            sizedBoxWT3,
-            Text_Widget(
-              text: 'Building',
-              fontSize: font12,
-              color: grey8181,
-            ),
-            sizedBoxWT5,
-            const Image(
-              image: AssetImage('assets/icons/stackIcon.png'),
-              width: 12,
-              color: black0000,
-            ),
-            sizedBoxWT3,
-            Text_Widget(
-              text: 'floor',
-              fontSize: font12,
-              color: grey8181,
-            ),
-            sizedBoxWT5,
-            const Icon(
-              Icons.circle,
-              size: 12,
-              color: greenCF08,
-            ),
-            sizedBoxWT3,
-            Text_Widget(
-              text: 'New',
-              fontSize: font12,
-              color: grey8181,
-            ),
-            sizedBoxWT5,
-            const Icon(
-              Icons.remove_circle,
-              size: 12,
-              color: red30000,
-            ),
-            sizedBoxWT3,
-            Text_Widget(
-              text: 'DND',
-              fontSize: font12,
-              color: grey8181,
-            ),
-            Spacer(),
-            InkWell(
-              onTap: () {
-                callNext(PhoneOrdersScreen(), context);
-              },
-              child: Stack(
+
+        SizedBox(
+          width: width / 1.08,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              SizedBox(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.corporate_fare_outlined,
+                      size: 12,
+                      color: black0000,
+                    ),
+                    sizedBoxWT3,
+                    Text_Widget(
+                      text: 'Building',
+                      fontSize: font12,
+                      color: grey8181,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                child: Row(
+                  children: [
+                    const Image(
+                      image: AssetImage('assets/icons/stackIcon.png'),
+                      width: 12,
+                      color: black0000,
+                    ),
+                    sizedBoxWT3,
+                    Text_Widget(
+                      text: 'floor',
+                      fontSize: font12,
+                      color: grey8181,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.circle,
+                      size: 12,
+                      color: greenCF08,
+                    ),
+                    sizedBoxWT3,
+                    Text_Widget(
+                      text: 'New',
+                      fontSize: font12,
+                      color: grey8181,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.remove_circle,
+                        size: 12,
+                        color: red30000,
+                      ),
+                      sizedBoxWT3,
+                      Text_Widget(
+                        text: 'DND',
+                        fontSize: font12,
+                        color: grey8181,
+                      ),
+                    ],
+                  )),
+              sizedBoxWT10,
+              Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  Container(
-                    padding: EdgeInsets.only(top: 8),
+                  InkWell(
+                    onTap: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => PhoneOrdersScreen(),
+                          ));
+                    },
                     child: Container(
-                      padding:
-                          EdgeInsets.only(top: 7, bottom: 7, left: 8, right: 8),
-                      // height: height / 25,
-                      // width: width / 2.9,
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 8),
                       decoration: BoxDecoration(
-                          color: blue8ED0,
-                          borderRadius: BorderRadius.circular(18)),
+                        color: blue8ED0,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Image.asset(
-                            "assets/images/phoneordericon.png",
-                            color: whiteFFFF,
-                            scale: 4,
-                          ),
-                          sizedBoxWT8,
+                          Image.asset("assets/icons/order.png", scale: 2),
+                          sizedBoxWT5,
                           Text_Widget(
-                            text: "Phone Order",
-                            fontSize: font14,
-                            fontweight: wt400,
-                            color: whiteFFFF,
-                          )
+                            text: "Phone Orders",
+                            fontSize: 13,
+                            color: Colors.white,
+                          ),
                         ],
                       ),
                     ),
                   ),
                   Positioned(
+                    top: -6,
                     right: 0,
-                    top: 2,
                     child: CircleAvatar(
-                      radius: 10,
-                      backgroundColor: red3B30,
-                      child: Text_Widget(
-                        text: "3",
-                        fontSize: font10,
-                        color: whiteFFFF,
+                      radius: 9,
+                      backgroundColor: Colors.red,
+                      child: Text(
+                        "3",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        sizedBoxHT18,
+            sizedBoxHT18,
 
         ListView.separated(
             shrinkWrap: true,

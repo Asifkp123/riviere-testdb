@@ -38,7 +38,7 @@ class VacationedDriverDetailScreen extends StatelessWidget {
   ];
   List<String> accessoriesImg = [
     'assets/hot&Cool Dispenser.png',
-    'assets/dispenser_Img.png',
+    'assets/miniwaterdispenser.png',
     'assets/manual pump.png',
     'assets/Tissue.png',
     'assets/bottleRak.png'
@@ -68,8 +68,8 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          height: 90,
-                          width: width / 3.8,
+                          height: height / 10,
+                          width: width / 4,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
                             image: DecorationImage(
@@ -85,94 +85,127 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: "Ahsan Abdullah",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                    color: black1111,
-                                  ),
-                                  InkWell(
-                                    onTap: () {
-                                      callNext(EditDriverForRoute(), context);
-                                    },
-                                    child: Image.asset(
-                                      "assets/images/edits.png",
-                                      scale: 4,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Row(
+
                                 children: [
                                   Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      RichText(
-                                        text: TextSpan(
-                                          children: [
-                                            TextSpan(
-                                              text: "EMP ID ",
-                                              style: GoogleFonts.poppins(
+                                      Text_Widget(
+                                        text: "Ahsan Abdullah",
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w500,
+                                        color: black1111,
+                                      ),
+                                      Row(
+                                        children: [
+                                          Column(
+                                            crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                            children: [
+                                              RichText(
+                                                text: TextSpan(
+                                                  children: [
+                                                    TextSpan(
+                                                      text: "EMP ID ",
+                                                      style: GoogleFonts.poppins(
+                                                        fontSize: 10,
+                                                        color: grey5454,
+                                                        fontWeight: FontWeight.w400,
+                                                      ),
+                                                    ),
+                                                    TextSpan(
+                                                      text: "1030",
+                                                      style: GoogleFonts.poppins(
+                                                        fontSize: 12,
+                                                        color: blue008E,
+                                                        fontWeight: FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+
+                                              sizedBoxWT3,
+                                              Text_Widget(
+                                                text: "055 7483347",
                                                 fontSize: 10,
+                                                fontweight: FontWeight.w400,
                                                 color: grey5454,
-                                                fontWeight: FontWeight.w400,
                                               ),
-                                            ),
-                                            TextSpan(
-                                              text: "1030",
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 12,
-                                                color: blue008E,
-                                                fontWeight: FontWeight.w600,
+                                              sizedBoxWT3,
+                                              Text_Widget(
+                                                text: "EID 784 9876 123",
+                                                fontSize: 10,
+                                                fontweight: FontWeight.w400,
+                                                color: grey5454,
                                               ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      sizedBoxWT3,
-                                      Text_Widget(
-                                        text: "055 7483347",
-                                        fontSize: 10,
-                                        fontweight: FontWeight.w400,
-                                        color: grey5454,
-                                      ),
-                                      sizedBoxWT3,
-                                      Text_Widget(
-                                        text: "EID 784 9876 123",
-                                        fontSize: 10,
-                                        fontweight: FontWeight.w400,
-                                        color: grey5454,
+                                            ],
+                                          ),
+                                          // Expanded(
+                                          //   child: Row(
+                                          //     mainAxisAlignment:
+                                          //         MainAxisAlignment.spaceEvenly,
+                                          //     children: [
+                                          //       Image.asset(
+                                          //         'assets/mapButton.png',
+                                          //         scale: 2.8,
+                                          //       ),
+                                          //       //sizedBoxWT5,
+                                          //       Image.asset(
+                                          //         'assets/whatsAppButton.png',
+                                          //         scale: 2.8,
+                                          //       ),
+                                          //       //sizedBoxWT5,
+                                          //       Image.asset(
+                                          //         'assets/callButton.png',
+                                          //         scale: 2.8,
+                                          //       ),
+                                          //     ],
+                                          //   ),
+                                          // ),
+                                        ],
                                       ),
                                     ],
                                   ),
-                                  Expanded(
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceEvenly,
-                                      children: [
-                                        Image.asset(
-                                          'assets/mapButton.png',
-                                          scale: 2.8,
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      InkWell(
+                                        onTap: () {
+                                          callNext(EditDriverForRoute(), context);
+                                        },
+                                        child: Image.asset(
+                                          "assets/images/edits.png",
+                                          scale: 4,
                                         ),
-                                        //sizedBoxWT5,
-                                        Image.asset(
-                                          'assets/whatsAppButton.png',
-                                          scale: 2.8,
-                                        ),
-                                        //sizedBoxWT5,
-                                        Image.asset(
-                                          'assets/callButton.png',
-                                          scale: 2.8,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Row(
+
+                                        children: [
+                                          Image.asset(
+                                            'assets/mapButton.png',
+                                            scale:3,
+                                          ),
+                                          SizedBox(width: 3,),
+                                          Image.asset(
+                                            'assets/whatsAppButton.png',
+                                            scale: 3,
+                                          ),
+                                          SizedBox(width: 3,),
+                                          Image.asset(
+                                            'assets/callButton.png',
+                                            scale: 2.8,
+                                          ),
+                                        ],
+                                      )
+                                    ],
+                                  )
+
+
                                 ],
                               ),
+
                               Row(
                                 children: [
                                   RichText(
@@ -238,6 +271,8 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                             ],
                           ),
                         ),
+
+
                       ],
                     ),
                   ),

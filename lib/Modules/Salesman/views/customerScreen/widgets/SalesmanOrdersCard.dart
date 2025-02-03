@@ -72,7 +72,7 @@ class Salesmanorderscard extends StatelessWidget {
                                       )),
                     Padding(
                       padding:
-                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                           EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
                         text: customerType,
                         fontSize: font11,
@@ -82,6 +82,17 @@ class Salesmanorderscard extends StatelessWidget {
                   ],
                 ),
               ),
+                Spacer(),
+               Row(
+                 children: [
+                   Icon(
+                    Icons.remove_circle,
+                    size: 15,
+                    color: red30000,
+                                     ),
+                 ],
+               ),
+              // const SizedBox(width: 8),
               Visibility(
                 visible: showRedGreenIcon,
                 child: const Stack(

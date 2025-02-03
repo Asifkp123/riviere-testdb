@@ -35,7 +35,7 @@ class BuildingSettings extends StatelessWidget {
                       Container(
                         color: blue56CF,
                         padding:
-                            EdgeInsets.symmetric(horizontal: 38, vertical: 1.5),
+                            EdgeInsets.symmetric(horizontal: 30, vertical: 1.5),
                       ),
                       sizedBoxWT3,
                       CircleAvatar(

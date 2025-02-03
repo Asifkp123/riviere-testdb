@@ -74,7 +74,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Text_Widget(
-                                  text: 'Sale ${provider.orderQuantity}',
+                                  text: 'Sale 0',
                                   fontSize: font12,
                                   color: Colors.black,
                                 ),
@@ -87,12 +87,31 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Text_Widget(
-                                  text: 'Facility 0',
+                                  text: 'Facility 1',
                                   fontSize: font12,
                                   color: Colors.black,
                                 ),
                               ),
                             ],
+                          ),
+                        ],
+                      ),
+                      sizedBoxHT10,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: "Serial Number",
+                            fontSize: font13,
+                            color: Colors.black,
+                            fontweight: wt400,
+
+                          ),
+                          Text_Widget(
+                            text: 'RD987456321359',
+                            fontSize: font12,
+                            color: Colors.black,
+                            fontweight: wt400,
                           ),
                         ],
                       ),
@@ -103,11 +122,12 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                           SizedBox(
                             width: width / 3.7,
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Image.asset("assets/facility.png", scale: 4),
+                                Image.asset("assets/assignment_returned.png", scale: 4),
+                                SizedBox(width: width/17.56,),
                                 Text_Widget(
-                                  text: 'Facility',
+                                  text: 'Return',
                                   fontSize: font14,
                                   fontweight: wt600,
                                 ),
@@ -117,88 +137,86 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                           SizedBox(
                             width: width / 3.4,
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-                                InkWell(
-                                  onTap: provider.removeOrder,
-                                  child: const CircleAvatar(
-                                    radius: 15,
-                                    backgroundColor: blueF3FF,
-                                    child: Icon(
-                                      CupertinoIcons.minus,
-                                      color: blue3F9D,
-                                      size: 18,
-                                    ),
-                                  ),
-                                ),
+                                // InkWell(
+                                //   onTap: provider.removeOrder,
+                                //   child: const CircleAvatar(
+                                //     radius: 15,
+                                //     backgroundColor: blueF3FF,
+                                //     child: Icon(
+                                //       CupertinoIcons.minus,
+                                //       color: blue3F9D,
+                                //       size: 18,
+                                //     ),
+                                //   ),
+                                // ),
                                 Text_Widget(
-                                  text: provider.orderQuantity.toString(),
+                                  text: "1",
                                   fontSize: font22,
                                   fontweight: wt500,
                                 ),
-                                InkWell(
-                                  onTap: provider.addOrder,
-                                  child: const CircleAvatar(
-                                    radius: 15,
-                                    backgroundColor: blueF3FF,
-                                    child: Icon(
-                                      CupertinoIcons.plus,
-                                      color: blue3F9D,
-                                      size: 18,
-                                    ),
-                                  ),
-                                ),
+                                // InkWell(
+                                //   onTap: provider.addOrder,
+                                //   child: const CircleAvatar(
+                                //     radius: 15,
+                                //     backgroundColor: blueF3FF,
+                                //     child: Icon(
+                                //       CupertinoIcons.plus,
+                                //       color: blue3F9D,
+                                //       size: 18,
+                                //     ),
+                                //   ),
+                                // ),
                               ],
                             ),
                           ),
                         ],
                       ),
-                      sizedBoxHT10,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          // Sale Radio Button
-                          Transform.scale(
-                            scale: 1.2,
-                            child: Radio<String>(
-                              value: "Sale",
-                              groupValue: provider.selectedType,
-                              onChanged: (value) {
-                                provider.selectType(value!);
-                              },
-                              activeColor: provider.selectedType == "Sale" ? Color(0xFF2C3F9D) : Colors.black,
-                            ),
-                          ),
-                          Text_Widget(
-                            text: 'Sale',
-                            fontSize: font12,
-                            color: Colors.black,
-                            fontweight: wt600,
-                          ),
-                          sizedBoxWT10,
-
-                          // Facility Radio Button
-                          Transform.scale(
-                            scale: 1.2,
-                            child: Radio<String>(
-                              value: "Facility",
-                              groupValue: provider.selectedType,
-                              onChanged: (value) {
-                                provider.selectType(value!);
-                              },
-                              activeColor: provider.selectedType == "Facility" ? Color(0xFF2C3F9D) : Colors.black,
-                            ),
-                          ),
-                          Text_Widget(
-                            text: 'Facility',
-                            fontSize: font12,
-                            color: Colors.black,
-                            fontweight: wt600,
-                          ),
-                        ],
-                      ),
-
-
+                      sizedBoxHT20,
+                      // Row(
+                      //   mainAxisAlignment: MainAxisAlignment.end,
+                      //   children: [
+                      //     // Sale Radio Button
+                      //     Transform.scale(
+                      //       scale: 1.2,
+                      //       child: Radio<String>(
+                      //         value: "Sale",
+                      //         groupValue: provider.selectedType,
+                      //         onChanged: (value) {
+                      //           provider.selectType(value!);
+                      //         },
+                      //         activeColor: provider.selectedType == "Sale" ? Color(0xFF2C3F9D) : Colors.black,
+                      //       ),
+                      //     ),
+                      //     Text_Widget(
+                      //       text: 'Sale',
+                      //       fontSize: font12,
+                      //       color: Colors.black,
+                      //       fontweight: wt600,
+                      //     ),
+                      //     sizedBoxWT10,
+                      //
+                      //     // Facility Radio Button
+                      //     Transform.scale(
+                      //       scale: 1.2,
+                      //       child: Radio<String>(
+                      //         value: "Facility",
+                      //         groupValue: provider.selectedType,
+                      //         onChanged: (value) {
+                      //           provider.selectType(value!);
+                      //         },
+                      //         activeColor: provider.selectedType == "Facility" ? Color(0xFF2C3F9D) : Colors.black,
+                      //       ),
+                      //     ),
+                      //     Text_Widget(
+                      //       text: 'Facility',
+                      //       fontSize: font12,
+                      //       color: Colors.black,
+                      //       fontweight: wt600,
+                      //     ),
+                      //   ],
+                      // ),
 
 
                       const Divider(
@@ -215,10 +233,11 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                             fontweight: wt600,
                           ),
                           Text_Widget(
-                            text: '${provider.totalAmount} AED',
+                            text: '0 AED',
                             fontSize: font13,
                             fontweight: wt600,
-                            color:  Color(0xFF2C3F9D)
+                            color: Colors.black
+
                           ),
                         ],
                       ),
@@ -250,7 +269,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                         children: [
                           Text_Widget(
                               text: "Hot & Cool Dispenser",
-                              fontSize: font12,
+                              fontSize: font13,
                             color: Colors.black,
                               fontweight: wt400,
 
@@ -293,54 +312,6 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
 
-                    // Expanded(
-                    //   child: ElevatedButton(
-                    //     onPressed: () {
-                    //      back(context);
-                    //     },
-                    //     style: ElevatedButton.styleFrom(
-                    //       elevation: 0,
-                    //       foregroundColor: Color(0xFF2C3F9D), backgroundColor: Colors.white,
-                    //       side: BorderSide(color: Color(0xFF2C3F9D), width: 0.44),
-                    //       shape: RoundedRectangleBorder(
-                    //         borderRadius: BorderRadius.circular(24),
-                    //       ),
-                    //       padding:  EdgeInsets.symmetric(horizontal: 70, vertical: 14),
-                    //     ),
-                    //     child: Text(
-                    //       'Cancel',
-                    //       style: TextStyle(
-                    //         color: Color(0xFF2C3F9D),
-                    //         fontSize: font14,
-                    //         fontWeight: FontWeight.w600,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
-                    // // Submit Button
-                    // Expanded(
-                    //   child: ElevatedButton(
-                    //     onPressed: () {
-                    //      callNext(OtpPageServiceAgreement(), context);
-                    //     },
-                    //     style: ElevatedButton.styleFrom(
-                    //       elevation: 0,
-                    //       foregroundColor: Colors.white, backgroundColor: Color(0xFF2C3F9D),
-                    //       shape: RoundedRectangleBorder(
-                    //         borderRadius: BorderRadius.circular(24),
-                    //       ),
-                    //       padding:  EdgeInsets.symmetric(horizontal: 70, vertical: 14),
-                    //     ),
-                    //     child: Text(
-                    //       'Submit',
-                    //       style: TextStyle(
-                    //         color: Colors.white,
-                    //         fontSize: font14,
-                    //         fontWeight: FontWeight.w600,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
                  Expanded(
                    child: SecondaryButton_Widget(text: "Cancel", onPressed: () {
                      back(context);
@@ -351,7 +322,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
 
                     Expanded(
                       child: PrimaryButton_Widget(text: "Submit", onPressed: () {
-                        callNext(OtpPageServiceAgreement(), context);
+                        callNextReplacement(OtpPageServiceAgreement(), context);
                       },),
                     ),
                   ],

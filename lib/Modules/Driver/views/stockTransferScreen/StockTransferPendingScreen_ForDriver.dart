@@ -361,15 +361,15 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                       backgroundColor: warehouseinnerCardBackground ?? redE4E0,
                     ),
                     sizedBoxHT10,
-                    PrimaryButton_Widget(
-                      text: 'Approve',
-                      backgroundColor: blue8ED0,
-                      width: width / 1,
-                      height: height / 18,
-                      onPressed: () {
-                        print("approve button clicked ");
-                      },
-                    ),
+                    // PrimaryButton_Widget(
+                    //   text: 'Approve',
+                    //   backgroundColor: blue8ED0,
+                    //   width: width / 1,
+                    //   height: height / 18,
+                    //   onPressed: () {
+                    //     print("approve button clicked ");
+                    //   },
+                    // ),
                   ],
                 ),
               );
@@ -478,16 +478,17 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT10,
-                    PrimaryButton_Widget(
-                      text: 'Approve',
-                      backgroundColor: blue8ED0,
-                      width: width / 1,
-                      height: height / 18,
-                      onPressed: () {
-                        print("approve button clicked ");
-                      },
-                    ),
+                    // PrimaryButton_Widget(
+                    //   text: 'Approve',
+                    //   backgroundColor: blue8ED0,
+                    //   width: width / 1,
+                    //   height: height / 18,
+                    //   onPressed: () {
+                    //     print("approve button clicked ");
+                    //   },
+                    // ),
                   ],
+
                 ),
               );
             },

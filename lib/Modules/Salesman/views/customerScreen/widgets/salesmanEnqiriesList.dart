@@ -6,11 +6,13 @@ import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDeta
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/SalesmanOrdersCard.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../widgets/CustomerDetailCardForEnquiries.dart';
+
 class Salesmanenqirieslist extends StatelessWidget {
   Salesmanenqirieslist({super.key});
   final List<String> customerType = [
+    'Residence Customer',
     'Corparate Customer',
-    'Normal Customer',
     'Watchman',
     'Shop',
   ];
@@ -19,7 +21,7 @@ class Salesmanenqirieslist extends StatelessWidget {
     return ListView(
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             // Building Icon and Text
             SizedBox(
@@ -101,6 +103,7 @@ class Salesmanenqirieslist extends StatelessWidget {
             )),
           ],
         ),
+        sizedBoxHT10,
         ListView.separated(
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),
@@ -110,10 +113,15 @@ class Salesmanenqirieslist extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                              CustomerDetailsScreenForSalesman(
+                              CustomerDetailsScreenForSalesmanForEnqiries(
                             showEditButton: true,
+
+                                // CustomerDetailsScreenForSalesman /// previous page
+
                           ),
-                        ));
+                        ),
+
+                    );
                   },
                   child: Salesmanorderscard(
                       showRedGreenIcon: false,

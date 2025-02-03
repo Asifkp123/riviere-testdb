@@ -908,7 +908,7 @@ class SalesDetailsScreen extends StatelessWidget {
                       textColor: blue3F9D,
                       width: width / 2.15,
                       fontweight: wt400,
-                      fontSize: font11,
+                      fontSize: font13,
                       onPressed: () {
                         showDialog(
                             context: context,
@@ -935,7 +935,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         text: 'Service Agreements',
                         image: 'assets/icons/serviceAgreement_Icon.png',
                         backgroundColor: blue8ED0,
-                        fontSize: font11,
+                        fontSize: font13,
                         fontweight: wt400,
                         width: width / 2.15,
                         onPressed: () {}),

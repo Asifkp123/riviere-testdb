@@ -11,6 +11,7 @@ import '../../../../../Widgets/buttonWidgets/containerButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../roomClipper.dart';
 import '../../../controllers/salesmanHomeScreenController.dart';
+import '../../serviceAgreementScreen/views/ServiceAgreementForRetrun.dart';
 import '../views/phoneOrderScreen/ReturnedForReturnedList.dart';
 import '../views/phoneOrderScreen/service_screen_for_phone_orders.dart';
 import '../views/phoneOrderScreen/serviced_for_servicedList.dart';
@@ -31,7 +32,7 @@ class IssueListScreen extends StatelessWidget {
   final List<Map<String, dynamic>> issues = [
     {'status': 'Pending', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/avg_pace.png"},
     {'status': 'Serviced', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/power-service.png"},
-    {'status': 'Returned', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/truck-return.png"},
+    {'status': 'Returned From Store', 'title': 'Overheating', 'subtitle': 'Mini Water Dispenser','image':"assets/images/truck-return.png"},
 
   ];
 
@@ -58,10 +59,10 @@ class IssueListScreen extends StatelessWidget {
                   context,
                   MaterialPageRoute(builder: (context) => const ServicedForServicedList()),
                 );
-              } else if (issue['status'] == 'Returned') {
+              } else if (issue['status'] == 'Returned From Store') {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const ServiceAgreementForPhoneOrder()),
+                  MaterialPageRoute(builder: (context) => const ServiceAgreementForStandBySecond()),
                 );
               }
             },
@@ -139,14 +140,14 @@ class IssueCard extends StatelessWidget {
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
+                          Text_Widget(text: status, fontSize: width/36.25,fontweight: FontWeight.w400,
                               color: status == 'Pending'
                                   ? orange8000
                                   : status == 'Serviced'
                                   ? greenA140
                                   : greenA140),
                           sizedBoxWT3,
-                          Image.asset(image,scale: 3.5,)
+                          Image.asset(image,scale: 4,)
                         ],
                       ),
                     )
@@ -186,9 +187,17 @@ class IssueCard extends StatelessWidget {
                                 '12-08-2024   12:40 PM',
                                 style: TextStyle(color: Colors.grey, fontSize: 12),
                               ),
+
                                Text_Widget(text:status=="Returned"? "4 AED":"", fontSize: 15,fontweight: wt600,color: blue3F9D,)
                             ],
                           ),
+                          if (status == "Returned From Store")
+                            Text_Widget(
+                              text: "Service Charge - 4 AED",
+                              fontSize: 15,
+                              fontweight: wt600,
+                              color: blue3F9D,
+                            ),
                         ],
                       ),
                     ),

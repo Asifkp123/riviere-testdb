@@ -185,16 +185,19 @@ class HomeScreen extends StatelessWidget {
           return const CompactModePendingDeliveryCardList();
         }
         return ExpandedModePendingDeliveryList();
+
       case "Completed":
         if (provider.selectedMode == "Compact") {
           return const CompactModeCompletedDeliveryCardList();
         }
         return ExpandedModeCompletedDeliveryList();
+
       case "Cancelled":
         if (provider.selectedMode == "Compact") {
           return const CompactModeCancelledDeliveryCardList();
         }
         return ExpandedModeCancelDeliveryList();
+
       default:
         if (provider.selectedMode == "Compact") {
           return const CompactModePendingDeliveryCardList();
