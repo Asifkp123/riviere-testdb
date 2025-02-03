@@ -50,190 +50,189 @@ class SalesManForRoute extends StatelessWidget {
               sizedBoxHT10,
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: InkWell(
-                  onTap: () {
-                    // callNext(Driverview(), context);
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 15),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                height: height / 12,
-                                width: width / 5.8,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  image:  DecorationImage(
-                                      image: AssetImage(
-                                       personImage
-                                      ),
-                                      fit: BoxFit.fill),
-                                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 15),
+                    child: Column(
+                      children: [
+                        Row(crossAxisAlignment: CrossAxisAlignment.start,
+
+                          children: [
+                            Container(
+                              height: height / 10,
+                              width: width / 4,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                image:  DecorationImage(
+                                    image: AssetImage(
+                                        personImage
+                                    ),
+                                    fit: BoxFit.fill),
                               ),
-                              sizedBoxWT5,
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                         Text_Widget(
-                                          text: personName,
-                                          fontSize: 14,
-                                          fontweight: FontWeight.w500,
-                                          color: black1111,
-                                        ),
-                                        InkWell(
-                                          onTap: () {
-                                            callNext(
-                                                const EditSalesManForRoute(),
-                                                context);
-                                          },
-                                          child: Image.asset(
-                                            "assets/images/edits.png",
-                                            scale: 4,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: "EMP ID ",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 10,
-                                              color: grey5454,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                          TextSpan(
-                                            text: "1030",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 12,
-                                              color: blue008E,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    sizedBoxWT3,
-                                    const Text_Widget(
-                                      text: "055 7483347",
-                                      fontSize: 10,
-                                      fontweight: FontWeight.w400,
-                                      color: grey5454,
-                                    ),
-                                    sizedBoxWT3,
-                                    const Text_Widget(
-                                      text: "EID 784 9876 1234567 1",
-                                      fontSize: 10,
-                                      fontweight: FontWeight.w400,
-                                      color: grey5454,
-                                    ),
-                                  ],
+
+                            ),
+                            sizedBoxWT5,
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                  text: personName,
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                  color: black1111,
                                 ),
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT10,
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Container(
-                                // padding: const EdgeInsets.symmetric(
-                                //     horizontal: 15, vertical: 6),
-                                padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
-                                decoration: const BoxDecoration(
-                                  borderRadius: BorderRadius.only(
-                                    topRight: Radius.circular(26),
-                                    bottomRight: Radius.circular(26),
-                                  ),
-                                  color: blueDBF3,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    const Text_Widget(
-                                        text: "In charge Route",
-                                        fontSize: 10,
-                                        fontweight: FontWeight.w400,
-                                        color: blue2C3F),
-                                    sizedBoxWT5,
-                                    ...personRoute.map((route) {
-                                      return  Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 4),
-                                        decoration: BoxDecoration(
-                                            color: whiteFFFF,
-                                            borderRadius:
-                                            BorderRadius.circular(18)),
-                                        child:  Center(
-                                          child: Text_Widget(
-                                            text: route,
-                                            fontSize: 12,
-                                            fontweight: FontWeight.w400,
-                                            color: Colors.black,
-                                          ),
-                                        ),
-                                      );
-                                    },).toList(),
-                                  ],
-                                ),
-                              ),
-                              Consumer<SalesmanController_SalesManager>(
-                                builder: (context,lValue,child) {
-                                  return Row(
+                                RichText(
+                                  text: TextSpan(
                                     children: [
-                                      InkWell(
-                                        onTap: () {
-                                          lValue.launchGoogleMaps();
-                                        },
-                                        child: Image.asset(
-                                          'assets/mapButton.png',
-                                          scale: 4,
+                                      TextSpan(
+                                        text: "EMP ID ",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 10,
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w400,
                                         ),
                                       ),
-                                      sizedBoxWT5,
-                                      InkWell(
-                                        onTap: () {
-                                          lValue.launchWhatsApp();
-                                        },
-                                        child: Image.asset(
-                                          'assets/whatsAppButton.png',
-                                          scale: 4,
-                                        ),
-                                      ),
-                                      sizedBoxWT5,
-                                      InkWell(
-                                        onTap: () {
-                                          lValue.launchPhoneDialer();
-                                        },
-                                        child: Image.asset(
-                                          'assets/callButton.png',
-                                          scale: 4,
+                                      TextSpan(
+                                        text: "1030",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 12,
+                                          color: blue008E,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ],
-                                  );
-                                }
+                                  ),
+                                ),
+                                Text_Widget(
+                                  text: "055 7483347",
+                                  fontSize: 10,
+                                  fontweight: FontWeight.w400,
+                                  color: grey5454,
+                                ),
+                                Text_Widget(
+                                  text: "EID 784 9876 1234567 1",
+                                  fontSize: 10,
+                                  fontweight: FontWeight.w400,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    callNext(
+                                        const EditSalesManForRoute(),
+                                        context);
+                                  },
+                                  child: Image.asset(
+                                    "assets/images/edits.png",
+                                    scale: 4,
+                                  ),
+                                ),
+                                sizedBoxHT15,
+                                Consumer<SalesmanController_SalesManager>(
+                                    builder: (context,lValue,child) {
+                                      return Row(
+                                        // crossAxisAlignment: CrossAxisAlignment.end,
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          sizedBoxWT5,
+                                          InkWell(
+                                            onTap: () {
+                                              lValue.launchGoogleMaps();
+                                            },
+                                            child: Image.asset(
+                                              'assets/mapButton.png',
+                                              scale: 3,
+                                            ),
+                                          ),
+                                          SizedBox(width: 3,),
+                                          InkWell(
+                                            onTap: () {
+                                              lValue.launchWhatsApp();
+                                            },
+                                            child: Image.asset(
+                                              'assets/whatsAppButton.png',
+                                              scale: 3.1,
+                                            ),
+                                          ),
+                                         SizedBox(width: 3,),
+                                          InkWell(
+                                            onTap: () {
+                                              lValue.launchPhoneDialer();
+                                            },
+                                            child: Image.asset(
+                                              'assets/callButton.png',
+                                              scale: 2.8,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    }
+                                ),
+                              ],
+                            ),
+
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              // padding: const EdgeInsets.symmetric(
+                              //     horizontal: 15, vertical: 6),
+                              padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                              decoration: const BoxDecoration(
+                                borderRadius: BorderRadius.only(
+                                  topRight: Radius.circular(26),
+                                  bottomRight: Radius.circular(26),
+                                ),
+                                color: blueDBF3,
                               ),
-                            ],
-                          ),
-                        ],
-                      ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text_Widget(
+                                      text: "In charge Route",
+                                      fontSize: 10,
+                                      fontweight: FontWeight.w400,
+                                      color: blue2C3F),
+                                  sizedBoxWT5,
+                                  ...personRoute.map((route) {
+                                    return  Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 4),
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius:
+                                          BorderRadius.circular(18)),
+                                      child:  Center(
+                                        child: Text_Widget(
+                                          text: route,
+                                          fontSize: 12,
+                                          fontweight: FontWeight.w400,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    );
+                                  },).toList(),
+                                ],
+                              ),
+                            ),
+
+                          ],
+                        ),
+                      ],
                     ),
                   ),
                 ),

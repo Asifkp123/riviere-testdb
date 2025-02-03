@@ -57,10 +57,11 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                     child: Column(
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
-                              height: 80,
-                              width: width / 4.9,
+                              height: height / 10,
+                              width: width / 4,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(17),
                                 image: DecorationImage(
@@ -70,124 +71,107 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                               ),
                             ),
                             sizedBoxWT5,
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                  text: "Ahsan Abdullah",
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                  color: black1111,
+                                ),
+                                RichText(
+                                  text: TextSpan(
                                     children: [
-                                      Text_Widget(
-                                        text: "Ahsan Abdullah",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w500,
-                                        color: black1111,
-                                      ),
-                                      InkWell(
-                                          onTap: () {
-                                            callNext(EditSalesExecutiveForRoute(),
-                                                context);
-                                          },
-                                          child: Image.asset(
-                                            "assets/images/edits.png",
-                                            scale: 3.56,
-                                          )),
-                                    ],
-                                  ),
-                                  Row(
-                                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            RichText(
-                                              text: TextSpan(
-                                                children: [
-                                                  TextSpan(
-                                                    text: "EMP ID ",
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 10,
-                                                      color: grey5454,
-                                                      fontWeight: FontWeight.w400,
-                                                    ),
-                                                  ),
-                                                  TextSpan(
-                                                    text: "1030",
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 12,
-                                                      color: blue008E,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            sizedBoxWT3,
-                                            const Text_Widget(
-                                              text: "055 7483347",
-                                              fontSize: 10,
-                                              fontweight: FontWeight.w400,
-                                              color: grey5454,
-                                            ),
-                                            sizedBoxWT3,
-                                            const Text_Widget(
-                                              text: "EID 784 9876 12345671",
-                                              fontSize: 10,
-                                              fontweight: FontWeight.w400,
-                                              color: grey5454,
-                                            ),
-                                          ],
+                                      TextSpan(
+                                        text: "EMP ID ",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 10,
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w400,
                                         ),
                                       ),
-                                      sizedBoxHT20,
-                                      Expanded(
-                                        child: Consumer<SalesManagerHomeScreenController>(
-                                            builder: (context1,value1,child) {
-                                              return Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                                children: [
-                                                  InkWell(
-                                                    onTap: () {
-                                                      value1.launchGoogleMaps();
-                                                    },
-                                                    child: Image.asset(
-                                                      'assets/mapButton.png',
-                                                      scale: 2.7,
-                                                    ),
-                                                  ),
-                                                  sizedBoxWT5,
-                                                  InkWell(
-                                                    onTap: () {
-                                                      value1.launchWhatsApp();
-                                                    },
-                                                    child: Image.asset(
-                                                      'assets/whatsAppButton.png',
-                                                      scale: 2.8,
-                                                    ),
-                                                  ),
-                                                  sizedBoxWT5,
-                                                  InkWell(
-                                                    onTap: () {
-                                                      value1.launchPhoneDialer();
-                                                    },
-                                                    child: Image.asset(
-                                                      'assets/callButton.png',
-                                                      scale: 2.6,
-                                                    ),
-                                                  ),
-                                                ],
-                                              );
-                                            }
+                                      TextSpan(
+                                        text: "1030",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 12,
+                                          color: blue008E,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ],
                                   ),
-                                ],
-                              ),
+                                ),
+                                Text_Widget(
+                                  text: "055 7483347",
+                                  fontSize: 10,
+                                  fontweight: FontWeight.w400,
+                                  color: grey5454,
+                                ),
+                                Text_Widget(
+                                  text: "EID 784 9876 12345671",
+                                  fontSize: 10,
+                                  fontweight: FontWeight.w400,
+                                  color: grey5454,
+                                ),
+                              ],
                             ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                InkWell(
+                                    onTap: () {
+                                      callNext(EditSalesExecutiveForRoute(),
+                                          context);
+                                    },
+                                    child: Image.asset(
+                                      "assets/images/edits.png",
+                                      scale: 3.56,
+                                    )),
+                                sizedBoxHT10,
+                                Consumer<SalesManagerHomeScreenController>(
+                                    builder: (context1,value1,child) {
+                                      return Row(
+                                        // crossAxisAlignment: CrossAxisAlignment.end,
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          sizedBoxWT5,
+                                          InkWell(
+                                            onTap: () {
+                                              value1.launchGoogleMaps();
+                                            },
+                                            child: Image.asset(
+                                              'assets/mapButton.png',
+                                              scale: 3,
+                                            ),
+                                          ),
+                                          SizedBox(width: 3,),
+                                          InkWell(
+                                            onTap: () {
+                                              value1.launchWhatsApp();
+                                            },
+                                            child: Image.asset(
+                                              'assets/whatsAppButton.png',
+                                              scale: 3,
+                                            ),
+                                          ),
+                                          SizedBox(width: 3,),
+                                          InkWell(
+                                            onTap: () {
+                                              value1.launchPhoneDialer();
+                                            },
+                                            child: Image.asset(
+                                              'assets/callButton.png',
+                                              scale: 2.8,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    }
+                                ),
+                              ],
+                            ),
+
                           ],
                         ),
                         sizedBoxHT10,

@@ -68,8 +68,8 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          height: 90,
-                          width: width / 3.8,
+                          height: height / 10,
+                          width: width / 4,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
                             image: DecorationImage(

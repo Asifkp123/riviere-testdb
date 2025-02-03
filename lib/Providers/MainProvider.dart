@@ -345,12 +345,12 @@ class MainProvider with ChangeNotifier {
   }
 
 
-  bool _isSeExpanded = false;
+  bool _isSMExpanded = false;
 
-  bool get isSeExpanded => _isSeExpanded;
+  bool get isSMExpanded => _isSMExpanded;
 
-  void toggleSE() {
-    _isSeExpanded = !_isSeExpanded;
+  void toggleSM() {
+    _isSMExpanded = !_isSMExpanded;
     notifyListeners(); // Important: This updates the UI
   }
 
