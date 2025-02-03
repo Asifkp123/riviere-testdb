@@ -19,6 +19,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Providers/MainProvider.dart';
+import '../controllers/customerDetailScreenController.dart';
 
 // residence
 class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
@@ -27,6 +28,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
   final TextEditingController residenceCustomerNameController =
   TextEditingController(text: 'John Doe');
   final TextEditingController mobileNumberController =
+
   TextEditingController(text: '1234567890');
   final TextEditingController whatsappNumberController =
   TextEditingController(text: '0987654321');
@@ -66,6 +68,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
           children: [
             const SizedBox(height: 22),
             TextFormField_Widget(
+              star: true,
               title: "Residence Customer Name",
               controller: residenceCustomerNameController,
               validator: (value) {
@@ -75,21 +78,22 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
                 return null;
               },
             ),
+
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<MainProvider>(builder: (context, value, child) {
+                Consumer<Customerdetailscreencontroller>(builder: (context, value, child) {
                   return Row(
                     children: [
                       Transform.scale(
-                        scale: 0.9,
+                        scale: 1.1,
                         child: Checkbox(
                           value: value.isBachelor,
                           onChanged: (bool? value1) {
                             value.toggleBachelor(value1!);
                           },
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(4.0),
+                            borderRadius: BorderRadius.circular(13),
                           ),
                           activeColor: blue3F9D,
                           checkColor: Colors.white,
@@ -106,18 +110,19 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
                     ],
                   );
                 }),
-                Consumer<MainProvider>(builder: (context, value, child) {
+                SizedBox(width: 34.56,),
+                Consumer<Customerdetailscreencontroller>(builder: (context, value, child) {
                   return Row(
                     children: [
                       Transform.scale(
-                        scale: 0.9,
+                        scale: 1.1,
                         child: Checkbox(
                           value: value.isExistingCustomerSalesMen,
                           onChanged: (bool? value1) {
                             value.existingCustomerSalseMen(value1!);
                           },
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(4.0),
+                            borderRadius: BorderRadius.circular(13),
                           ),
                           activeColor: blue3F9D,
                           checkColor: Colors.white,
@@ -153,18 +158,18 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<Customerdetailscreencontroller>(builder: (context, value, child) {
               return Row(
                 children: [
                   Transform.scale(
-                    scale: 0.9,
+                  scale: 1.1,
                     child: Checkbox(
                       value: value.isSameAsMobileSalesMen,
                       onChanged: (bool? value1) {
                         value.toggleSameAsMobileSalesMen(value1!);
                       },
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4.0),
+                        borderRadius: BorderRadius.circular(13),
                       ),
                       activeColor: blue3F9D,
                       checkColor: Colors.white,
@@ -183,6 +188,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
             }),
             Consumer<MainProvider>(builder: (context, value, child) {
               return TextFormField_Widget(
+                star: true,
                 title: "WhatsApp Number",
                 controller: whatsappNumberController,
                 keyboardType: TextInputType.phone,
@@ -214,13 +220,18 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
               },
             ),
             const SizedBox(height: 10),
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                "Location",
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454, fontSize: font13, fontWeight: wt400)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  Text(
+                    "Location",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey9B9B, fontSize: font13, fontWeight: wt400)),
+                  ),
+                  Text("    *",style: TextStyle(color: Colors.red,fontSize: 16),)
+                ],
               ),
             ),
             const SizedBox(height: 2),
@@ -234,6 +245,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
                 ),
                 child: const LocationTextfield_Widget()),
             TextFormField_Widget(
+              star: true,
               title: "Street Name ",
               controller: streetNameController,
               validator: (value) {
@@ -244,6 +256,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
               },
             ),
             TextFormField_Widget(
+              star: true,
               title: "Main Road",
               controller: mainRoadController,
               validator: (value) {
@@ -254,6 +267,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
               },
             ),
             TextFormField_Widget(
+              star: true,
               title: "Landmark",
               controller: landmarkController,
               validator: (value) {
@@ -264,13 +278,18 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
               },
             ),
             const SizedBox(height: 10),
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                "Building Name",
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454, fontSize: font13, fontWeight: wt400)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  Text(
+                    "Building Name",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                             color: Color(0xff9B9B9B), fontSize: font13, fontWeight: wt400)),
+                  ),
+                  Text("   *",style: TextStyle(color: Colors.red,fontSize: 16),)
+                ],
               ),
             ),
             const SizedBox(height: 2),
@@ -324,6 +343,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
               children: [
 
                 TextFormField2_Widget(
+                  star: true,
                   title: "Building Number",
                   controller: buildingNumberController,
                   validator: (value) {
@@ -333,7 +353,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
                     return null;
                   },
                 ),
-                TextFormField2_Widget(
+                TextFormField2_WidgetTransPar(
                   title: "Delivery Day",
                   controller: deliveryDayController,
                   validator: (value) {
@@ -349,6 +369,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 TextFormField2_Widget(
+                  star: true,
                   title: "Floor",
                   controller: floorController,
                   validator: (value) {
@@ -359,6 +380,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
                   },
                 ),
                 TextFormField2_Widget(
+                  star: true,
                   title: "Room Number",
                   controller: roomNumberController,
                   validator: (value) {
@@ -374,6 +396,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 TextFormField2_Widget(
+                  star: true,
                   title: "Required Bottles",
                   controller: requiredBottlesController,
                   validator: (value) {
@@ -383,7 +406,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
                     return null;
                   },
                 ),
-                TextFormField2_Widget(
+                TextFormField2_WidgetTransPar(
                   title: "Bottle Price",
                   controller: TextEditingController(text: "12 AED"),
                   enabled: false,
@@ -397,6 +420,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
               ],
             ),
             TextFormField_Widget(
+              star: true,
               title: "Number of Dispenser ",
               controller: numberOfDispenserController,
               keyboardType: TextInputType.phone,
@@ -418,7 +442,7 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
                 "Follow Up Date",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454, fontSize: font13, fontWeight: wt400)),
+                        color: grey9B9B, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(height: 2),
@@ -653,7 +677,7 @@ class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
                     ],
                   );
                 }),
-                Consumer<MainProvider>(builder: (context, value, child) {
+                Consumer<Customerdetailscreencontroller>(builder: (context, value, child) {
                   return Row(
                     children: [
                       Transform.scale(
@@ -700,7 +724,7 @@ class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<Customerdetailscreencontroller>(builder: (context, value, child) {
               return Row(
                 children: [
                   Transform.scale(
@@ -761,13 +785,18 @@ class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
               },
             ),
             const SizedBox(height: 10),
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                "Location",
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454, fontSize: font13, fontWeight: wt400)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                children: [
+                  Text(
+                    "Location",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey9B9B, fontSize: font13, fontWeight: wt400)),
+                  ),
+                  Text("    *",style: TextStyle(color: Colors.red,fontSize: 16),)
+                ],
               ),
             ),
             const SizedBox(height: 2),
@@ -781,6 +810,7 @@ class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
                 ),
                 child: const LocationTextfield_Widget()),
             TextFormField_Widget(
+              star: true,
               title: "Street Name ",
               controller: streetNameController,
               validator: (value) {
@@ -880,7 +910,7 @@ class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
                     return null;
                   },
                 ),
-                TextFormField2_Widget(
+                TextFormField2_WidgetTransPar(
                   title: "Delivery Day",
                   controller: deliveryDayController,
                   validator: (value) {
@@ -963,7 +993,7 @@ class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
                 "Follow Up Date",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454, fontSize: font13, fontWeight: wt400)),
+                        color: grey9B9B, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(height: 2),
@@ -1174,7 +1204,7 @@ class EditEnquiryCorporate_Screen_SalseMen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<MainProvider>(
+                Consumer<Customerdetailscreencontroller>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -1223,7 +1253,7 @@ class EditEnquiryCorporate_Screen_SalseMen extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<MainProvider>(
+            Consumer<Customerdetailscreencontroller>(
               builder: (context, value, child) {
                 return Row(
                   children: [
@@ -1326,14 +1356,16 @@ class EditEnquiryCorporate_Screen_SalseMen extends StatelessWidget {
               },
             ),
             const SizedBox(height: 10),
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                "Location",
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454, fontSize: font13, fontWeight: wt400)),
-              ),
+            Row(
+              children: [
+                Text(
+                  "Location",
+                  style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                          color: grey9B9B, fontSize: font13, fontWeight: wt400)),
+                ),
+                Text("   *",style: TextStyle(color: Colors.red,fontSize: 16),)
+              ],
             ),
             const SizedBox(height: 2),
             Container(
@@ -1579,7 +1611,7 @@ class EditEnquiryCorporate_Screen_SalseMen extends StatelessWidget {
                 "Follow Up Date",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454, fontSize: font13, fontWeight: wt400)),
+                        color: grey9B9B, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(height: 2),
@@ -1792,7 +1824,7 @@ class EditEnquiryShop_Screen_SalseMen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<MainProvider>(builder: (context, value, child) {
+                Consumer<Customerdetailscreencontroller>(builder: (context, value, child) {
                   return Row(
                     children: [
                       Transform.scale(
@@ -1839,7 +1871,7 @@ class EditEnquiryShop_Screen_SalseMen extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<Customerdetailscreencontroller>(builder: (context, value, child) {
               return Row(
                 children: [
                   Transform.scale(
@@ -1940,14 +1972,16 @@ class EditEnquiryShop_Screen_SalseMen extends StatelessWidget {
               },
             ),
             const SizedBox(height: 10),
-            Align(
-              alignment: const Alignment(-0.88, 0),
-              child: Text(
-                "Location",
-                style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        color: grey5454, fontSize: font13, fontWeight: wt400)),
-              ),
+            Row(
+              children: [
+                Text(
+                  "Location",
+                  style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                          color: grey9B9B, fontSize: font13, fontWeight: wt400)),
+                ),
+                Text("   *",style: TextStyle(color: Colors.red,fontSize: 16),)
+              ],
             ),
             const SizedBox(height: 2),
             Container(
@@ -2143,7 +2177,7 @@ class EditEnquiryShop_Screen_SalseMen extends StatelessWidget {
                 "Follow Up Date",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454, fontSize: font13, fontWeight: wt400)),
+                        color: grey9B9B, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(height: 2),
@@ -2293,4 +2327,309 @@ class EditEnquiryShop_Screen_SalseMen extends StatelessWidget {
   }
 }
 
+class TextFormField_Widget extends StatelessWidget {
+  final TextEditingController? controller;
+  // final String hintText;
+  final String? Function(String?) validator;
+  final TextInputType? keyboardType;
+  final double? length;
+  final String? title;
+  final String? hintText;
+  final Color? titleColor;
+  final double? fontSize;
+  final bool star;
+  final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
 
+  const TextFormField_Widget({
+    super.key,
+    this.controller,
+    // required this.hintText,
+    required this.validator,
+    this.keyboardType,
+    this.length,
+    this.title,
+    this.inputFormatters,
+    this.onChanged,
+    this.titleColor,
+    this.fontSize,
+    this.hintText,
+    this.star=false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Align(
+                alignment: const Alignment(-0.88, 0),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    title!,
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: Color(0xff9B9B9B),
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                ),
+              ),
+              if (star)
+                Text(
+                  ' *',
+                  style: TextStyle(color: Colors.red, fontSize: 16),
+                ),
+            ],
+          ),
+          const SizedBox(
+            height: 2,
+          ),
+          Container(
+            // height: height / 18.7,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              color: whiteFFFF,
+            ),
+            child: TextFormField(
+              controller: controller,
+              keyboardType: keyboardType ?? TextInputType.name,
+              decoration: InputDecoration(
+                contentPadding:
+                EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                hintText: hintText,
+                hintStyle: TextStyle(
+                    fontSize: font12, fontWeight: wt400, color: grey9B9B),
+                // hintText: hintText,
+                labelStyle: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: font14,
+                    color: black0000,
+                  ),
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+
+                border: const OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              inputFormatters: inputFormatters,
+              validator: validator,
+              onChanged: onChanged,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+/////
+class TextFormField2_Widget extends StatelessWidget {
+  final TextEditingController? controller;
+  // final String hintText;
+  final String? Function(String?) validator;
+  final TextInputType? keyboardType;
+  final double? length;
+  final String title;
+  final bool? enabled;
+  final bool star;
+  final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
+
+  const TextFormField2_Widget({
+    super.key,
+    this.controller,
+    // required this.hintText,
+    required this.validator,
+    this.keyboardType,
+    this.length,
+    required this.title,
+    this.enabled,
+    this.inputFormatters,
+    this.onChanged,
+    this.star=false,
+
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            const SizedBox(
+              width: 14,
+            ),
+            Row(
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                          color: grey9B9B, fontSize: font13, fontWeight: wt400)),
+                ),
+                if (star)
+                  Text(
+                    '   *',
+                    style: TextStyle(color: Colors.red, fontSize: 16),
+                  ),
+
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(
+          height: 2,
+        ),
+        Container(
+          height: height / 18.7,
+          width: length ?? width / 2.25,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: whiteFFFF,
+          ),
+          child: TextFormField(
+            controller: controller,
+            keyboardType: keyboardType ?? TextInputType.name,
+            decoration: InputDecoration(
+              contentPadding: EdgeInsets.only(bottom: 10, left: 10),
+              // hintText: hintText,
+              labelStyle: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: font14,
+                  color: black0000,
+                ),
+              ),
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+
+              border: const OutlineInputBorder(
+                borderSide: BorderSide.none,
+              ),
+            ),
+            inputFormatters: inputFormatters,
+            validator: validator,
+            onChanged: onChanged,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+
+// transparant
+
+class TextFormField2_WidgetTransPar extends StatelessWidget {
+  final TextEditingController? controller;
+  // final String hintText;
+  final String? Function(String?) validator;
+  final TextInputType? keyboardType;
+  final double? length;
+  final String title;
+  final bool? enabled;
+  final bool star;
+  final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
+
+  const TextFormField2_WidgetTransPar({
+    super.key,
+    this.controller,
+    // required this.hintText,
+    required this.validator,
+    this.keyboardType,
+    this.length,
+    required this.title,
+    this.enabled,
+    this.inputFormatters,
+    this.onChanged,
+    this.star=false,
+
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            const SizedBox(
+              width: 14,
+            ),
+            Row(
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                          color: grey9B9B, fontSize: font13, fontWeight: wt400)),
+                ),
+                if (star)
+                  Text(
+                    '   *',
+                    style: TextStyle(color: Colors.red, fontSize: 16),
+                  ),
+
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(
+          height: 2,
+        ),
+        Container(
+          height: height / 18.7,
+          width: length ?? width / 2.25,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: Colors.transparent,
+          ),
+          child: TextFormField(
+            readOnly: true,
+            controller: controller,
+            keyboardType: keyboardType ?? TextInputType.name,
+            decoration: InputDecoration(
+              contentPadding: EdgeInsets.only(bottom: 10, left: 16),
+              // hintText: hintText,
+              labelStyle: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: font14,
+                  color: black0000,
+                ),
+              ),
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+
+              border: const OutlineInputBorder(
+                borderSide: BorderSide.none,
+              ),
+            ),
+            inputFormatters: inputFormatters,
+            validator: validator,
+            onChanged: onChanged,
+          ),
+        ),
+      ],
+    );
+  }
+}

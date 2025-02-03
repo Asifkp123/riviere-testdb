@@ -72,4 +72,72 @@ class Customerdetailscreencontroller with ChangeNotifier {
     marckVacationfromDate.clear();
     notifyListeners();
   }
+
+  DateTime? _selectedfromDateforPhoneOrderr; // Default to current date
+
+  // Getter
+  DateTime? get selectedfromDateforPhoneOrderr => _selectedfromDateforPhoneOrder;
+
+  // Method to update the date
+  void fromDateforPhoneOrderr(DateTime? date) {
+    _selectedfromDateforPhoneOrder = date;
+    notifyListeners();
+  }
+
+  DateTime? _selectedToDateforPhoneOrderr; // Default to current date
+
+  // Getter
+  DateTime? get selectedToDateforPhoneOrderr => _selectedToDateforPhoneOrder;
+
+  // Method to update the date
+  void toDateforPhoneOrderr(DateTime? date) {
+    _selectedToDateforPhoneOrder = date;
+    notifyListeners();
+  }
+
+
+// Residence Customer List ..........................
+  int currentIndexCustomer = 0;
+
+  void updateIndexCustomer(int index) {
+    currentIndexCustomer = index;
+    notifyListeners();
+  }
+  String _selectedPTCategoryCustomer = "Call Back";
+  String get selectedPTCategoryCustomer => _selectedPTCategoryCustomer;
+
+  void setSelectedCategoryCustomer(String category) {
+    _selectedPTCategoryCustomer = category;
+    notifyListeners();
+  }
+  bool isExistingCustomerSalesMen = false;
+
+  void existingCustomerSalseMen(bool value) {
+    isExistingCustomerSalesMen = value;
+    notifyListeners();
+  }
+  bool isSameAsMobileSalesMen = false;
+  String whatsappNumberSalesMen = '';
+  String mobileNumberSalesMen = '';
+
+  void toggleSameAsMobileSalesMen(bool value) {
+    isSameAsMobileSalesMen = value;
+    whatsappNumberSalesMen = isSameAsMobileSalesMen ? mobileNumberSalesMen : '';
+    notifyListeners();
+  }
+
+  // watchman
+  bool isBachelorSalesMen = false;
+
+  void toggleBachelorSalesMen(bool value) {
+    isBachelorSalesMen = value;
+    notifyListeners();
+  }
+  bool isBachelor = false;
+
+  void toggleBachelor(bool value) {
+    isBachelor = value;
+    notifyListeners();
+  }
 }
+

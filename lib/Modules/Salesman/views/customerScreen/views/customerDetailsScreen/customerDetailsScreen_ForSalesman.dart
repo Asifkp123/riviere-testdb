@@ -25,6 +25,7 @@ import '../../../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
 import '../../../../../Sales Executive/activity_Screen.dart';
 import '../../../../../Sales Executive/phoneOrder_Screen.dart';
 import '../../../../../Sales Executive/sales_Screen.dart';
+import '../PhoneOrderFroCustomer/PhoneOrderCustomer.dart';
 import 'in_hand_product_for_salesman.dart';
 
 class CustomerDetailsScreenForSalesman extends StatelessWidget {
@@ -705,7 +706,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => PhoneOrderScreen()),
+                  MaterialPageRoute(builder: (context) => PhoneOrderScreenCustomer()),
                 );
               },
               child: Container(
@@ -733,7 +734,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => PhoneOrderScreen()),
+                              builder: (context) => PhoneOrderScreenCustomer()),
                         );
                       },
                       icon: Icon(

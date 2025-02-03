@@ -9,6 +9,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../controllers/customerDetailScreenController.dart';
 import 'EditCustomerDiffrentScreens.dart';
 
 
@@ -89,8 +90,6 @@ class IconTextButton_WidgetForSalseMen extends StatelessWidget {
 }
 
 
-
-
 // customer Edit Screen...............
 
 class EditCustomerProfileScreenSales extends StatelessWidget {
@@ -146,14 +145,14 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
               ),
               SizedBox(height: 15),
               Container(
-                padding: const EdgeInsets.only(),
-                child: Consumer<MainProvider>(builder: (context, value, child) {
+                padding: const EdgeInsets.symmetric(),
+                child: Consumer<Customerdetailscreencontroller>(builder: (context, value, child) {
                   return Column(
                     children: [
                       Row(
                         children: [
                           Expanded(
-                            flex: 3,
+                            flex: 2,
                             child: GestureDetector(
                               onTap: () {
                                 value.updateIndexCustomer(0);
@@ -187,12 +186,12 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
                           ),
                         ],
                       ),
-                      sizedBoxHT10,
+                      sizedBoxHT15,
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            flex: 3,
+                            flex: 2,
                             child: GestureDetector(
                               onTap: () {
                                 value.updateIndexCustomer(2);
@@ -230,7 +229,7 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
                   );
                 }),
               ),
-              Consumer<MainProvider>(builder: (context, value, child) {
+              Consumer<Customerdetailscreencontroller>(builder: (context, value, child) {
                 return value.currentIndexCustomer == 0
                     ? EditEnquiryResidence_Screen_SalseMen()
                     : value.currentIndexCustomer == 1
@@ -266,11 +265,20 @@ class ButtonContainerSalesMenEnquiries extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 34,
+      height: 43,
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.17),
+            spreadRadius: 1,
+            blurRadius: 5,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
+
       child: Center(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
