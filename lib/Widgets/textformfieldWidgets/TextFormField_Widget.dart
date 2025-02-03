@@ -17,6 +17,7 @@ class TextFormField_Widget extends StatelessWidget {
   final double? fontSize;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
+  final bool? showMandatoryIcon;
 
   const TextFormField_Widget({
     super.key,
@@ -31,6 +32,7 @@ class TextFormField_Widget extends StatelessWidget {
     this.titleColor,
     this.fontSize,
     this.hintText,
+    this.showMandatoryIcon = false,
   });
 
   @override
@@ -44,15 +46,29 @@ class TextFormField_Widget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 10),
-          Align(
-            alignment: const Alignment(-0.88, 0),
-            child: Text(
-              title!,
-              style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                      color: titleColor ?? grey5454,
-                      fontSize: font13,
-                      fontWeight: wt400)),
+          Padding(
+            padding: const EdgeInsets.only(left: 16.0),
+            child: Row(
+              children: [
+                Text(
+                  title!,
+                  style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                          color: titleColor ?? grey5454,
+                          fontSize: font13,
+                          fontWeight: wt400)),
+                ),
+                showMandatoryIcon == true
+                    ? Text(
+                        ' *',
+                        style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                color:  red04700,
+                                fontSize: font13,
+                                fontWeight: wt400)),
+                      )
+                    : SizedBox(),
+              ],
             ),
           ),
           const SizedBox(

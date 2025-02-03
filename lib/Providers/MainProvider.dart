@@ -229,6 +229,7 @@ class MainProvider with ChangeNotifier {
   bool isSameAsMobile = false;
   bool isSameAsMobileTwo = false;
   bool isExistingCustomer = false;
+    bool iswatchmanExistingCustomer = false;
   bool isBachelor = false;
   void updateMobileNumber(String number) {
     mobileNumber = number;
@@ -274,6 +275,10 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void watchmanExistingCustomer(bool value) {
+    iswatchmanExistingCustomer = value;
+    notifyListeners();
+  }
   void existingCustomer(bool value) {
     isExistingCustomer = value;
     notifyListeners();

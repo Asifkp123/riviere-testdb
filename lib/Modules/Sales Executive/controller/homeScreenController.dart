@@ -1,10 +1,131 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 class SalesExecutiveHomeScreenController with ChangeNotifier {
+ int currentIndex = 0;
+  void updateIndex(int index) {
+    currentIndex = index;
+    notifyListeners();
+  }
+    String _selectedPTCategory = "Call Back";
+  String get selectedPTCategory => _selectedPTCategory;
+  void setSelectedCategory(String category) {
+    _selectedPTCategory = category;
+    notifyListeners();
+  }
+  int _selectedIndexOfExNav = 0; // No item selected initially
+
+  int get selectedIndexOfExNav => _selectedIndexOfExNav;
+  void selectIndex(int index) {
+    _selectedIndexOfExNav = index;
+    notifyListeners(); // Notify listeners to rebuild
+  }
+
+
+
 // Default selected value
   TextEditingController textController = TextEditingController();
   bool isTextFieldNotEmpty = false;
+
+  void setSelectedFollowUpDate(DateTime date) {
+    _selectedUpdatedFollowUpDate = date;
+    notifyListeners();
+  }
+
+  bool isBachelor = false;
+  void toggleBachelor(bool value) {
+    isBachelor = value;
+    notifyListeners();
+  }
+
+  bool? showEditButton = false;
+  void updateShowEditButton() {
+    showEditButton = true;
+    notifyListeners();
+  }
+
+  bool isExistingCustomer = false;
+  void existingCustomer(bool value) {
+    isExistingCustomer = value;
+    notifyListeners();
+  }
+
+  String watchmanMobileNumber = '';
+  String watchmanWhatsappNumber = '';
+  bool isSameAsWatchmanMobile = false;
+  void togglewatchmanSameAsMobile(bool value) {
+    isSameAsWatchmanMobile = value;
+    watchmanWhatsappNumber = isSameAsWatchmanMobile ? watchmanMobileNumber : '';
+    notifyListeners();
+  }
+
+  String corporateMobileNumber = '';
+  String corporateWhatsappNumber = '';
+  bool isSameAsCorporateMobile = false;
+  void toggleCorporateSameAsMobile(bool value) {
+    isSameAsCorporateMobile = value;
+    corporateWhatsappNumber =
+        isSameAsCorporateMobile ? corporateMobileNumber : '';
+    notifyListeners();
+  }
+
+  bool isCorporateExistingCustomer = false;
+  void cororateExistingCustomer(bool value) {
+    isCorporateExistingCustomer = value;
+    notifyListeners();
+  }
+
+  String shopMobileNumber = '';
+  String shopWhatsappNumber = '';
+  bool isSameAsShopMobile = false;
+  void toggleShopSameAsMobile(bool value) {
+    isSameAsShopMobile = value;
+    shopWhatsappNumber = isSameAsShopMobile ? shopMobileNumber : '';
+    notifyListeners();
+  }
+
+  bool isShopExistingCustomer = false;
+  void shopExistingCustomer(bool value) {
+    isShopExistingCustomer = value;
+    notifyListeners();
+  }
+
+  bool iswatchmanExistingCustomer = false;
+  void watchmanExistingCustomer(bool value) {
+    iswatchmanExistingCustomer = value;
+    notifyListeners();
+  }
+
+  String mobileNumber = '';
+  String whatsappNumber = '';
+  bool isSameAsMobile = false;
+  void toggleSameAsMobile(bool value) {
+    isSameAsMobile = value;
+    whatsappNumber = isSameAsMobile ? mobileNumber : '';
+    notifyListeners();
+  }
+
+  DateTime? _selectedUpdatedFollowUpDate;
+  final DateFormat _formatter = DateFormat('dd-MM-yyyy');
+
+  String get formattedDate => _selectedUpdatedFollowUpDate != null
+      ? _formatter.format(_selectedUpdatedFollowUpDate!)
+      : 'Select Date';
+
+  void pickDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedUpdatedFollowUpDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedUpdatedFollowUpDate = pickedDate;
+      notifyListeners();
+    }
+  }
 
   void updateTextField(String text) {
     isTextFieldNotEmpty = text.isNotEmpty;

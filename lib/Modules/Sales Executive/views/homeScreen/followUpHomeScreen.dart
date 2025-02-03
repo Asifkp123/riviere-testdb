@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/customerDetailScreenTwo.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/followUpCustomerDetailScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/followUpHomeContainer.dart';
-
 
 class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
   const FollowUpHomeScreen_salesExecutive({super.key});
@@ -26,7 +26,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                 Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => CustomerDetailsScreenTwo()));
+                        builder: (context) => FollowUpCustomerDetailsScreen()));
               },
               child: FollowUpHomeContainer_Widget(
                   customerType: customerTypes[index]));
