@@ -6,6 +6,8 @@ import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDeta
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/SalesmanOrdersCard.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../widgets/CustomerDetailsFor_SalesTab.dart';
+
 class Salesmansaleslist extends StatelessWidget {
   Salesmansaleslist({super.key});
   final List<String> customerType = [
@@ -111,7 +113,7 @@ class Salesmansaleslist extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                              CustomerDetailsScreenForSalesman(),
+                              CustomerDetailsScreenForSalesmanForSales(),
                         ));
                   },
                   child: Salesmanorderscard(

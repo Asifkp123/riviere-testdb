@@ -1,7 +1,7 @@
  import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
-// Import the provider
+
 import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/service_agreement_cancel.dart';
 import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/service_agreement_extra.dart';
 import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/service_agreement_lost.dart';
@@ -11,9 +11,6 @@ import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/widget/ser
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/searchBar_Widget.dart';
-import '../customerScreen/views/customerAddEnquiryScreen/customerAddEnquiryScreen.dart';
-import '../customerScreen/widgets/customerScreenTabBar.dart';
 
 class ServiceAgrimetScreen extends StatelessWidget {
   const ServiceAgrimetScreen({super.key});

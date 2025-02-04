@@ -2,24 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/SalesmanOrdersCard.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../widgets/CustomerDetailCardForEnquiries.dart';
+import 'FollowUpListCustomer.dart';
 
 class Salesmanfollowuplist extends StatelessWidget {
   Salesmanfollowuplist({super.key});
-  final List<String> customerType = [
-    'Corparate Customer',
-    'Normal Customer',
-    'Watchman',
+  final List<String> customerTypes = [
+    'Residence Customer',
+    'Corporate Customer',
     'Shop',
+    'Watchman'
   ];
   @override
   Widget build(BuildContext context) {
     return ListView(
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             // Building Icon and Text
             SizedBox(
@@ -111,17 +111,22 @@ class Salesmanfollowuplist extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                              CustomerDetailsScreenForSalesman(),
+                              CustomerDetailsScreenForSalesmanForEnqiries(
+                                showEditButton: true,
+
+                                // CustomerDetailsScreenForSalesman /// previous page
+
+                              ),
                         ));
                   },
-                  child: Salesmanorderscard(
-                      showRedGreenIcon: false,
-                      customerType: customerType[index]),
+              child: FollowUpHomeContainerCustomer_Widget(
+                  customerType: customerTypes[index]
+              ),
                 ),
             separatorBuilder: (context, index) => SizedBox(
                   height: 14,
                 ),
-            itemCount: customerType.length),
+            itemCount: customerTypes.length),
       ],
     );
   }

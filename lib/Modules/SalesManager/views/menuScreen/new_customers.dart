@@ -18,6 +18,10 @@ class NewCustomersForSalesManager extends StatelessWidget {
       (index) => 'Route-${101 + index}',
     );
   }
+  List<String> count(){
+    return List.generate(15, (index) => "${index}",);
+  }
+
 
   List<String> allColumns = [
     'Route',
@@ -168,17 +172,127 @@ class NewCustomersForSalesManager extends StatelessWidget {
                     textColor: grey5454,
                   )),
                   sizedBoxWT5,
-                  const Expanded(
-                      child: DropDownButton_Widget(
-                    items: [
-                      'Akbhar',
-                      'Rahman',
-                      'Muneer',
-                      'Rajan',
-                    ],
-                    label: 'Sales Executive',
-                    textColor: grey5454,
-                  )),
+                  // const Expanded(
+                  //     child: DropDownButton_Widget(
+                  //   items: [
+                  //     'Akbhar',
+                  //     'Rahman',
+                  //     'Muneer',
+                  //     'Rajan',
+                  //   ],
+                  //   label: 'Sales Executive',
+                  //   textColor: grey5454,
+                  // )),
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Autocomplete<String>(
+                        optionsBuilder: (TextEditingValue textEditingValue) {
+                          List<String> salesExecutives = [
+                            'Akbhar',
+                            'Rahman',
+                            'Muneer',
+                            'Rajan'
+                          ];
+                          return salesExecutives
+                              .where((String name) => name
+                              .toLowerCase()
+                              .contains(textEditingValue.text.toLowerCase()))
+                              .toList();
+                        },
+                        displayStringForOption: (String option) => option,
+                        fieldViewBuilder: (BuildContext context,
+                            TextEditingController fieldTextEditingController,
+                            FocusNode fieldFocusNode,
+                            VoidCallback onFieldSubmitted) {
+                          return TextField(
+                            textAlign: TextAlign.left,
+                            focusNode: fieldFocusNode,
+                            controller: fieldTextEditingController,
+                            decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                              border: const OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                                borderSide: BorderSide(width: 0.5, color: Colors.transparent),
+                              ),
+                              focusedBorder: const OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                                borderSide: BorderSide(width: 0.5, color: Colors.transparent),
+                              ),
+                              enabledBorder: const OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                                borderSide: BorderSide(width: 0.5, color: Colors.transparent),
+                              ),
+                              hintText: "Sales Executive",
+                              hintStyle: TextStyle(
+                                color: grey5454,
+                                fontSize: 14,
+                                fontFamily: 'Poppins',
+                                fontWeight: wt400,
+                                height: 0,
+                              ),
+                              suffixIcon: GestureDetector(
+                                onTap: () {
+                                  fieldFocusNode.requestFocus();
+                                },
+                                child: const Icon(Icons.keyboard_arrow_down, color: grey5454),
+                              ),
+                            ),
+                            style: TextStyle(
+                                fontWeight: wt400, fontSize: 14, color: grey5454),
+                          );
+                        },
+                        onSelected: (String selection) {
+                          print("Selected: $selection");
+                        },
+                        optionsViewBuilder: (BuildContext context,
+                            AutocompleteOnSelected<String> onSelected,
+                            Iterable<String> options) {
+                          return Align(
+                            alignment: Alignment.topLeft,
+                            child: Material(
+                              child: Container(
+                                width: width - 30,
+                                height: 200,
+                                color: Colors.white,
+                                child: ListView.builder(
+                                  padding: const EdgeInsets.all(10.0),
+                                  itemCount: options.length,
+                                  itemBuilder: (BuildContext context, int index) {
+                                    final String option = options.elementAt(index);
+
+                                    return GestureDetector(
+                                      onTap: () {
+                                        onSelected(option);
+                                      },
+                                      child: Container(
+                                        color: Colors.white,
+                                        height: 40,
+                                        width: width - 30,
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(option,
+                                                style: TextStyle(
+                                                    fontWeight: wt500, color: grey5454)),
+                                            const SizedBox(height: 10),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+
                 ],
               ),
               sizedBoxHT10,
@@ -304,12 +418,129 @@ class NewCustomersForSalesManager extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT5,
-                    const Expanded(
-                        child: DropDownButton_Widget(
-                      items: ['1', '2', '3', '4', '5', '6', '7','8','9','10'],
-                      label: 'Consumption Count',
-                      textColor: grey5454,
-                    )),
+                    Expanded(
+                      child: Container(
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(14)),
+                        child: Autocomplete<String>(
+                          optionsBuilder: (TextEditingValue textEditingValue) {
+                            return count()
+                                .where((String route) => route
+                                .toLowerCase()
+                                .contains(
+                                textEditingValue.text.toLowerCase()))
+                                .toList();
+                          },
+                          displayStringForOption: (String option) => option,
+                          fieldViewBuilder: (BuildContext context,
+                              TextEditingController fieldTextEditingController,
+                              FocusNode fieldFocusNode,
+                              VoidCallback onFieldSubmitted) {
+                            return TextField(
+                              textAlign: TextAlign.left,
+                              focusNode: fieldFocusNode,
+                              controller: fieldTextEditingController,
+                              decoration: InputDecoration(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                ),
+                                border: const OutlineInputBorder(
+                                  borderRadius:
+                                  BorderRadius.all(Radius.circular(8)),
+                                  borderSide: BorderSide(
+                                      width: 0.5,
+                                      color: Colors.transparent), // grey5454
+                                ),
+                                focusedBorder: const OutlineInputBorder(
+                                  borderRadius:
+                                  BorderRadius.all(Radius.circular(8)),
+                                  borderSide: BorderSide(
+                                      width: 0.5, color: Colors.transparent),
+                                ),
+                                enabledBorder: const OutlineInputBorder(
+                                  borderRadius:
+                                  BorderRadius.all(Radius.circular(8)),
+                                  borderSide: BorderSide(
+                                      width: 0.5, color: Colors.transparent),
+                                ),
+                                hintText: "Consumption Count",
+                                hintStyle: TextStyle(
+                                  color: grey5454,
+                                  fontSize: 14,
+                                  fontFamily: 'Poppins',
+                                  fontWeight: wt400,
+                                  height: 0,
+                                ),
+                                suffixIcon: GestureDetector(
+                                  onTap: () {
+                                    fieldFocusNode.requestFocus();
+                                  },
+                                  child: const Icon(Icons.keyboard_arrow_down,
+                                      color: grey5454),
+                                ),
+                              ),
+                              style: TextStyle(
+                                  fontWeight: wt400,
+                                  fontSize: 14,
+                                  color: grey5454),
+                            );
+                          },
+                          onSelected: (String selection) {},
+                          optionsViewBuilder: (BuildContext context,
+                              AutocompleteOnSelected<String> onSelected,
+                              Iterable<String> options) {
+                            return Align(
+                              alignment: Alignment.topLeft,
+                              child: Material(
+                                child: Container(
+                                  width: width - 30,
+                                  height: 200,
+                                  color: Colors.white,
+                                  child: ListView.builder(
+                                    padding: const EdgeInsets.all(10.0),
+                                    itemCount: options.length,
+                                    itemBuilder:
+                                        (BuildContext context, int index) {
+                                      final String option =
+                                      options.elementAt(index);
+
+                                      return GestureDetector(
+                                        onTap: () {
+                                          onSelected(option);
+                                        },
+                                        child: Container(
+                                          color: Colors.white,
+                                          height: 40,
+                                          width: width - 30,
+                                          child: Column(
+                                            crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                            children: [
+                                              Text(option,
+                                                  style: TextStyle(
+                                                      fontWeight: wt500,
+                                                      color: grey5454)),
+                                              const SizedBox(height: 10),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    // const Expanded(
+                    //     child: DropDownButton_Widget(
+                    //   items: ['1', '2', '3', '4', '5', '6', '7','8','9','10'],
+                    //   label: 'Consumption Count',
+                    //   textColor: grey5454,
+                    // )),
                   ],
                 ),
               ),

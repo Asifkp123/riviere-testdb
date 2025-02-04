@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AddRegionScreen extends StatelessWidget {
@@ -55,34 +57,41 @@ class AddRegionScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              Row(
-                children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 16),
-                    width: 300,
-                    child: TextField(
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: greyF4F5,
-                        border: OutlineInputBorder(borderSide: BorderSide.none),
-                        hintText: 'Enter New Region',
+              Consumer<AdminController>(
+                builder: (context,value,child) {
+                  return Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        width: 300,
+                        child: TextField(
+                          controller: value.addRegionController,
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: greyF4F5,
+                            border: OutlineInputBorder(borderSide: BorderSide.none),
+                            hintText: 'Enter New Region',
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  SizedBox(
-                    height: 50,
-                    child: FloatingActionButton(
-                      backgroundColor: whiteFFFF,
-                      onPressed: () {},
-                      shape: CircleBorder(side: BorderSide(color: blue3F9D)),
-                      child: Icon(
-                        color: blue3F9D,
-                        Icons.add,
-                        size: 30,
-                      ),
-                    ),
-                  )
-                ],
+                      SizedBox(
+                        height: 50,
+                        child: FloatingActionButton(
+                          backgroundColor: whiteFFFF,
+                          onPressed: () {
+                            value.addRegionForAdmin();
+                          },
+                          shape: CircleBorder(side: BorderSide(color: blue3F9D)),
+                          child: Icon(
+                            color: blue3F9D,
+                            Icons.add,
+                            size: 30,
+                          ),
+                        ),
+                      )
+                    ],
+                  );
+                }
               ),
             ],
           ),

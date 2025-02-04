@@ -189,6 +189,7 @@ class DriverInventory extends StatelessWidget {
   }
   @override
   Widget build(BuildContext context) {
+    var width=MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(title: 'Inventory',fontSize: 16,),
@@ -253,7 +254,8 @@ class DriverInventory extends StatelessWidget {
                   );
                 },
               ),
-              sizedBoxHT10,
+
+            sizedBoxHT10,
               Consumer<MainProvider>(
                 builder: (context,filterProvider,child) {
                   if (filterProvider.selectedFilter != 'Route') {
@@ -262,7 +264,9 @@ class DriverInventory extends StatelessWidget {
                       textColor: black1111,
                       fontSize: font14,
                       fontWeight: FontWeight.w500,
-                      items: const ['a', 'b', 'c'],
+                      items: const ['220ml x 1 Carton','330 ml x 24 Pcs','500 ml x 24 Pcs','1.5 Ltr x 12 Pcs',
+                        '5 Gallon Bottle', 'Bottle Rak', 'Mini Water Dispenser','Manual Pump','Tissue 1x5 150 Double Ply'],
+
                     );
                   }
                   // Return a placeholder widget if the condition is false
@@ -277,14 +281,132 @@ class DriverInventory extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: DropDownButton_Widget(
-                              label: 'All',
-                              textColor: black1111,
-                              fontSize: font14,
-                              fontWeight: FontWeight.w500,
-                              items: const ['All','Route A', 'Route B', 'Route C'],
+                            child: Container(
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(14)),
+                              child: Autocomplete<String>(
+                                optionsBuilder: (TextEditingValue textEditingValue) {
+                                  List<String> routeList=["All","Route 102","Route 103","Route 104","Route 105"];
+                                  return routeList
+                                      .where((String route) => route
+                                      .toLowerCase()
+                                      .contains(
+                                      textEditingValue.text.toLowerCase()))
+                                      .toList();
+                                },
+                                displayStringForOption: (String option) => option,
+                                fieldViewBuilder: (BuildContext context,
+                                    TextEditingController fieldTextEditingController,
+                                    FocusNode fieldFocusNode,
+                                    VoidCallback onFieldSubmitted) {
+                                  return TextField(
+                                    textAlign: TextAlign.left,
+                                    focusNode: fieldFocusNode,
+                                    controller: fieldTextEditingController,
+                                    decoration: InputDecoration(
+                                      contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: 20,
+                                      ),
+                                      border: const OutlineInputBorder(
+                                        borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
+                                        borderSide: BorderSide(
+                                            width: 0.5,
+                                            color: Colors.transparent), // grey5454
+                                      ),
+                                      focusedBorder: const OutlineInputBorder(
+                                        borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
+                                        borderSide: BorderSide(
+                                            width: 0.5, color: Colors.transparent),
+                                      ),
+                                      enabledBorder: const OutlineInputBorder(
+                                        borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
+                                        borderSide: BorderSide(
+                                            width: 0.5, color: Colors.transparent),
+                                      ),
+                                      hintText: "Select Routes",
+                                      hintStyle: TextStyle(
+                                        color: grey5454,
+                                        fontSize: 14,
+                                        fontFamily: 'Poppins',
+                                        fontWeight: wt400,
+                                        height: 0,
+                                      ),
+                                      suffixIcon: GestureDetector(
+                                        onTap: () {
+                                          fieldFocusNode.requestFocus();
+                                        },
+                                        child: const Icon(Icons.keyboard_arrow_down,
+                                            color: grey5454),
+                                      ),
+                                    ),
+                                    style: TextStyle(
+                                        fontWeight: wt400,
+                                        fontSize: 14,
+                                        color: grey5454),
+                                  );
+                                },
+                                onSelected: (String selection) {},
+                                optionsViewBuilder: (BuildContext context,
+                                    AutocompleteOnSelected<String> onSelected,
+                                    Iterable<String> options) {
+                                  return Align(
+                                    alignment: Alignment.topLeft,
+                                    child: Material(
+                                      child: Container(
+                                        width: width - 30,
+                                        height: 200,
+                                        color: Colors.white,
+                                        child: ListView.builder(
+                                          padding: const EdgeInsets.all(10.0),
+                                          itemCount: options.length,
+                                          itemBuilder:
+                                              (BuildContext context, int index) {
+                                            final String option =
+                                            options.elementAt(index);
+
+                                            return GestureDetector(
+                                              onTap: () {
+                                                onSelected(option);
+                                              },
+                                              child: Container(
+                                                color: Colors.white,
+                                                height: 40,
+                                                width: width - 30,
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(option,
+                                                        style: TextStyle(
+                                                            fontWeight: wt500,
+                                                            color: grey5454)),
+                                                    const SizedBox(height: 10),
+                                                  ],
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           ),
+                          // Expanded(
+                          //   child: DropDownButton_Widget(
+                          //     label: 'All',
+                          //     textColor: black1111,
+                          //     fontSize: font14,
+                          //     fontWeight: FontWeight.w500,
+                          //     items: const ['All','Route 102', 'Route 103', 'Route 104'],
+                          //   ),
+                          // ),
                           sizedBoxWT10,
                           Expanded(
                             child: DropDownButton_Widget(
@@ -292,7 +414,8 @@ class DriverInventory extends StatelessWidget {
                               textColor: black1111,
                               fontSize: font14,
                               fontWeight: FontWeight.w500,
-                              items: const ['a', 'b', 'c'],
+                              items: const ['220ml x 1 Carton','330 ml x 24 Pcs','500 ml x 24 Pcs','1.5 Ltr x 12 Pcs',
+                                '5 Gallon Bottle', 'Bottle Rak', 'Mini Water Dispenser','Manual Pump','Tissue 1x5 150 Double Ply'],
                             ),
                           )
                         ],

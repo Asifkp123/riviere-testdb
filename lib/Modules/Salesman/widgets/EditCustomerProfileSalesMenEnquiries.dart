@@ -9,6 +9,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../controllers/customerDetailScreenController.dart';
 import 'EditCustomerDiffrentScreens.dart';
 
 
@@ -89,8 +90,6 @@ class IconTextButton_WidgetForSalseMen extends StatelessWidget {
 }
 
 
-
-
 // customer Edit Screen...............
 
 class EditCustomerProfileScreenSales extends StatelessWidget {
@@ -146,20 +145,20 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
               ),
               SizedBox(height: 15),
               Container(
-                padding: const EdgeInsets.only(),
-                child: Consumer<MainProvider>(builder: (context, value, child) {
+                padding: const EdgeInsets.symmetric(),
+                child: Consumer<Customerdetailscreencontroller>(builder: (context, value, child) {
                   return Column(
                     children: [
                       Row(
                         children: [
                           Expanded(
-                            flex: 3,
+                            flex: 2,
                             child: GestureDetector(
                               onTap: () {
                                 value.updateIndexCustomer(0);
                                 value.setSelectedCategoryCustomer("Residence Customer");
                               },
-                              child: ButtonContainerSalesMenEnquiries(
+                              child: ButtonContainerSalesMenEditProfile(
                                 IconColor: value.currentIndexCustomer == 0 ? whiteFFFF : grey5454,
                                 TextColor: value.currentIndexCustomer == 0 ? whiteFFFF : grey5454,
                                 IconImage: 'assets/icons/person.png',
@@ -176,7 +175,7 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
                                 value.updateIndexCustomer(1);
                                 value.setSelectedCategoryCustomer("Watchman");
                               },
-                              child: ButtonContainerSalesMenEnquiries(
+                              child: ButtonContainerSalesMenEditProfile(
                                 IconColor: value.currentIndexCustomer == 1 ? whiteFFFF : grey5454,
                                 TextColor: value.currentIndexCustomer == 1 ? whiteFFFF : grey5454,
                                 IconImage: 'assets/icons/watchman.png',
@@ -187,18 +186,18 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
                           ),
                         ],
                       ),
-                      sizedBoxHT10,
+                      sizedBoxHT15,
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Expanded(
-                            flex: 3,
+                            flex: 2,
                             child: GestureDetector(
                               onTap: () {
                                 value.updateIndexCustomer(2);
                                 value.setSelectedCategoryCustomer("Corporate Customer");
                               },
-                              child: ButtonContainerSalesMenEnquiries(
+                              child: ButtonContainerSalesMenEditProfile(
                                 IconColor: value.currentIndexCustomer == 2 ? whiteFFFF : grey5454,
                                 TextColor: value.currentIndexCustomer == 2 ? whiteFFFF : grey5454,
                                 IconImage: 'assets/icons/corporate.png',
@@ -215,7 +214,7 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
                                 value.updateIndexCustomer(3);
                                 value.setSelectedCategoryCustomer("Shop");
                               },
-                              child: ButtonContainerSalesMenEnquiries(
+                              child: ButtonContainerSalesMenEditProfile(
                                 IconColor: value.currentIndexCustomer == 3 ? whiteFFFF : grey5454,
                                 TextColor: value.currentIndexCustomer == 3 ? whiteFFFF : grey5454,
                                 IconImage: 'assets/icons/shop.png',
@@ -230,14 +229,14 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
                   );
                 }),
               ),
-              Consumer<MainProvider>(builder: (context, value, child) {
+              Consumer<Customerdetailscreencontroller>(builder: (context, value, child) {
                 return value.currentIndexCustomer == 0
-                    ? EditEnquiryResidence_Screen_SalseMen()
+                    ? EditCustomerResidence_Screen_SalseMen()
                     : value.currentIndexCustomer == 1
-                    ? EditEnquiryWatchman_Screen_SalseMen()
+                    ? EditCustomerWatchman_Screen_SalseMen()
                     : value.currentIndexCustomer == 2
-                    ? EditEnquiryCorporate_Screen_SalseMen()
-                    : EditEnquiryShop_Screen_SalseMen();
+                    ? EditCustomerCorporate_Screen_SalseMen()
+                    : EditCustomerShop_Screen_SalseMen();
               }),
             ],
           ),
@@ -247,8 +246,8 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
   }
 }
 
-class ButtonContainerSalesMenEnquiries extends StatelessWidget {
-  const ButtonContainerSalesMenEnquiries({
+class ButtonContainerSalesMenEditProfile extends StatelessWidget {
+  const ButtonContainerSalesMenEditProfile({
     super.key,
     required this.IconImage,
     required this.buttonName,
@@ -266,11 +265,20 @@ class ButtonContainerSalesMenEnquiries extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 34,
+      height: 43,
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.17),
+            spreadRadius: 1,
+            blurRadius: 5,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
+
       child: Center(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

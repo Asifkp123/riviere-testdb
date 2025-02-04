@@ -1,8 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -11,12 +14,11 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 class AddRoutesScreen extends StatelessWidget {
   AddRoutesScreen({super.key});
 
+  final CollectionReference Routes =
+      FirebaseFirestore.instance.collection('Routes');
+      final CollectionReference Region =
+      FirebaseFirestore.instance.collection('ADD_Rigion');
 
-
-
-
-
-  
   final List<String> Employees = [
     'Sales Executive',
     'Driver',
@@ -33,7 +35,8 @@ class AddRoutesScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final TextEditingController addNewRouteController = TextEditingController();
+    final provider = Provider.of<AdminController>(context);
+
     return Scaffold(
         body: Container(
       height: double.infinity,
@@ -106,7 +109,7 @@ class AddRoutesScreen extends StatelessWidget {
                           borderColor: whiteF5F5,
                           showTitle: false,
                           hintText: 'Regions',
-                          options: Employees,
+                          options: ,
                           onSelected: (String selection) {}),
                     ),
                   ),
@@ -146,7 +149,8 @@ class AddRoutesScreen extends StatelessWidget {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         TextField(
-                                          controller: addNewRouteController,
+                                          controller:
+                                              provider.addNewRouteController,
                                           decoration: InputDecoration(
                                             filled: true,
                                             fillColor: whiteF5F5,
@@ -172,6 +176,9 @@ class AddRoutesScreen extends StatelessWidget {
                                               child: PrimaryButton_Widget(
                                                 text: "Save",
                                                 onPressed: () {
+                                                  provider.addRoute();
+                                                  provider.addNewRouteController
+                                                      .clear();
                                                   back(context);
                                                 },
                                               ),

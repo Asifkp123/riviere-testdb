@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -13,7 +14,8 @@ import '../../widgets/filter_buttons_for_admin.dart';
 
 class RouteHomeScreenForAdmin extends StatelessWidget {
   RouteHomeScreenForAdmin({super.key});
-
+  final CollectionReference Routes =
+      FirebaseFirestore.instance.collection('Routes');
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -179,7 +181,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
       BuildContext context, String category, double width) {
     switch (category) {
       case "All":
-        return const Text('All');
+        return abuDhabiContent(context);
       case "Abu Dhabi":
         return abuDhabiContent(context);
       case "Dubai":
@@ -198,8 +200,11 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
 
 Widget abuDhabiContent(BuildContext context) {
   final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
-  var width = MediaQuery.of(context).size.width;
+  final adminprovider = Provider.of<AdminController>(context);
 
+  var width = MediaQuery.of(context).size.width;
+  final CollectionReference Routes =
+      FirebaseFirestore.instance.collection('Routes');
   List<Map<String, dynamic>> routeData = [
     {
       'routeNumber': '105',
@@ -245,105 +250,314 @@ Widget abuDhabiContent(BuildContext context) {
     },
   ];
 
-  return Column(
-    children: [
-      ListView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: routeData.length,
-        itemBuilder: (context, index) {
-          var route = routeData[index];
-          return InkWell(
-            onTap: () {
-              provider.showRouteScreen();
-            },
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.grey.shade200),
-                ),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            _buildInfoItem(
-                              icon: 'assets/icons/routeIcon.png',
-                              label: 'Rout ${route['routeNumber']}',
-                              width: width,
-                            ),
-                            _buildInfoItem(
-                              icon: 'assets/images/location.png',
-                              label: route['location'],
-                              width: width,
-                            ),
-                            _buildInfoItem(
-                              icon: 'assets/icons/buildingblackicon.png',
-                              label: 'Buildings',
-                              value: route['buildings'],
-                              width: width,
-                            ),
-                            _buildInfoItem(
-                              icon: 'assets/icons/personWithCircle.png',
-                              label: 'Customers',
-                              value: route['customers'],
-                              width: width,
-                            ),
-                          ],
-                        ),
+  return StreamBuilder(
+    stream: Routes.orderBy('route').snapshots(),
+    builder: (context, AsyncSnapshot snapshot) {
+      if (snapshot.hasData) {
+        return Column(
+          children: [
+            ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: snapshot.data!.docs.length,
+              itemBuilder: (context, index) {
+                final DocumentSnapshot routeSnap = snapshot.data.docs[index];
+                var route = routeData[index];
+                return InkWell(
+                  onTap: () {
+                    provider.showRouteScreen();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.grey.shade200),
                       ),
-                    ),
-
-                    // Team information
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Table(
-                        columnWidths: const {
-                          0: FlexColumnWidth(1),
-                          1: FlexColumnWidth(1.5),
-                          2: FlexColumnWidth(1),
-                          3: FlexColumnWidth(1.5),
-                        },
+                      child: Column(
                         children: [
-                          _buildTableRow(
-                            'Driver',
-                            route['team']['driver'],
-                            'Salesman 1',
-                            route['team']['salesman1'],
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                children: [
+                                  _buildInfoItem(
+                                    icon: 'assets/icons/routeIcon.png',
+                                    label: 'Rout ${routeSnap['route']}',
+                                    width: width,
+                                  ),
+                                  _buildInfoItem(
+                                    icon: 'assets/images/location.png',
+                                    label: route['location'],
+                                    width: width,
+                                  ),
+                                  _buildInfoItem(
+                                    icon: 'assets/icons/buildingblackicon.png',
+                                    label: 'Buildings',
+                                    value: route['buildings'],
+                                    width: width,
+                                  ),
+                                  _buildInfoItem(
+                                    icon: 'assets/icons/personWithCircle.png',
+                                    label: 'Customers',
+                                    value: route['customers'],
+                                    width: width,
+                                  ),
+                                  Spacer(),
+                                  IconButton(
+                                      onPressed: () {
+                                        showDialog(
+                                          context: context,
+                                          builder: (BuildContext context) {
+                                            return AlertDialog(
+                                              title: Text('Delete Route'),
+                                              content: Text(
+                                                  'Are you sure you want to delete this route?'),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () {
+                                                    adminprovider.deleteRoute(
+                                                        routeSnap.id);
+                                                    // Handle the deletion logic here
+                                                    print(
+                                                        'Route deleted'); // For demonstration, print a message
+                                                    Navigator.of(context)
+                                                        .pop(); // Close the dialog
+                                                  },
+                                                  child: Text('Delete'),
+                                                ),
+                                                TextButton(
+                                                  onPressed: () {
+                                                    Navigator.of(context)
+                                                        .pop(); // Close the dialog
+                                                  },
+                                                  child: Text('Cancel'),
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                        );
+                                      },
+                                      icon: Icon(Icons.delete))
+                                ],
+                              ),
+                            ),
                           ),
-                          _buildTableRow(
-                            'Salesman 2',
-                            route['team']['salesman2'],
-                            'Sales Executive 1',
-                            route['team']['salesExecutive1'],
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Text_Widget(text: 'Driver', fontSize: 12),
+                                      sizedBoxWT15,
+                                      Expanded(
+                                        child: Container(
+                                          height: 33,
+                                          decoration: BoxDecoration(
+                                              color: whiteFAFA,
+                                              borderRadius:
+                                                  BorderRadius.circular(18)),
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 8, top: 6, bottom: 6),
+                                            child: Text_Widget(
+                                              text: 'Driver Name',
+                                              fontSize: 14,
+                                              fontweight: wt500,
+                                              color: black0000,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                sizedBoxWT20,
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Text_Widget(
+                                          text: 'Salesman 1', fontSize: 12),
+                                      sizedBoxWT15,
+                                      Expanded(
+                                        child: Container(
+                                          height: 33,
+                                          decoration: BoxDecoration(
+                                              color: whiteFAFA,
+                                              borderRadius:
+                                                  BorderRadius.circular(18)),
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 8, top: 6, bottom: 6),
+                                            child: Text_Widget(
+                                              text: 'Salesman Name',
+                                              fontSize: 14,
+                                              fontweight: wt500,
+                                              color: black0000,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                          _buildTableRow(
-                            'Sales Executive 2',
-                            route['team']['salesExecutive2'],
-                            'Sales Executive 3',
-                            route['team']['salesExecutive3'],
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Text_Widget(
+                                          text: 'Salesman 2', fontSize: 12),
+                                      sizedBoxWT15,
+                                      Expanded(
+                                        child: Container(
+                                          height: 33,
+                                          decoration: BoxDecoration(
+                                              color: whiteFAFA,
+                                              borderRadius:
+                                                  BorderRadius.circular(18)),
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 8, top: 6, bottom: 6),
+                                            child: Text_Widget(
+                                              text: 'Salesman Name',
+                                              fontSize: 14,
+                                              fontweight: wt500,
+                                              color: black0000,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                sizedBoxWT20,
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Text_Widget(
+                                          text: 'Sales Executive 1',
+                                          fontSize: 12),
+                                      sizedBoxWT15,
+                                      Expanded(
+                                        child: Container(
+                                          height: 33,
+                                          decoration: BoxDecoration(
+                                              color: whiteFAFA,
+                                              borderRadius:
+                                                  BorderRadius.circular(18)),
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 10, top: 6, bottom: 6),
+                                            child: Text_Widget(
+                                              text: 'SalesExecutive Name',
+                                              fontSize: 14,
+                                              fontweight: wt500,
+                                              color: black0000,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Text_Widget(
+                                          text: 'Sales Executive 2',
+                                          fontSize: 12),
+                                      sizedBoxWT15,
+                                      Expanded(
+                                        child: Container(
+                                          height: 33,
+                                          decoration: BoxDecoration(
+                                              color: whiteFAFA,
+                                              borderRadius:
+                                                  BorderRadius.circular(18)),
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 8, top: 6, bottom: 6),
+                                            child: Text_Widget(
+                                              text: 'Sales Executive Name',
+                                              fontSize: 14,
+                                              fontweight: wt500,
+                                              color: black0000,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                sizedBoxWT20,
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Text_Widget(
+                                          text: 'Sales Executive 3',
+                                          fontSize: 12),
+                                      sizedBoxWT15,
+                                      Expanded(
+                                        child: Container(
+                                          height: 33,
+                                          decoration: BoxDecoration(
+                                              color: whiteFAFA,
+                                              borderRadius:
+                                                  BorderRadius.circular(18)),
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 8, top: 6, bottom: 6),
+                                            child: Text_Widget(
+                                              text: 'Sales Executive b Name',
+                                              fontSize: 14,
+                                              fontweight: wt500,
+                                              color: black0000,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+
+                          // Team information
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              },
             ),
-          );
-        },
-      ),
-    ],
+          ],
+        );
+      }
+
+      return Container();
+    },
   );
 }
 
@@ -413,34 +627,46 @@ TableRow _buildTableRow(
 
   return TableRow(
     children: [
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(label1, style: labelStyle),
-      ),
-      Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Container(
-          height: 33,
-          decoration: BoxDecoration(
-              color: whiteFAFA, borderRadius: BorderRadius.circular(18)),
-          child: Padding(
-            padding: const EdgeInsets.only(left: 8, top: 6, bottom: 6),
-            child: Text(value1, style: valueStyle),
-          ),
+      Expanded(
+        child: Row(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(label1, style: labelStyle),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Container(
+                height: 33,
+                decoration: BoxDecoration(
+                    color: whiteFAFA, borderRadius: BorderRadius.circular(18)),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 8, top: 6, bottom: 6),
+                  child: Text(value1, style: valueStyle),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
       sizedBoxWT3,
-      Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Text(label2, style: labelStyle),
-      ),
-      Container(
-        height: 33,
-        decoration: BoxDecoration(
-            color: whiteFAFA, borderRadius: BorderRadius.circular(18)),
-        child: Padding(
-          padding: const EdgeInsets.only(left: 8, top: 6, bottom: 6),
-          child: Text(value2, style: valueStyle),
+      Expanded(
+        child: Row(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(label2, style: labelStyle),
+            ),
+            Container(
+              height: 33,
+              decoration: BoxDecoration(
+                  color: whiteFAFA, borderRadius: BorderRadius.circular(18)),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 8, top: 6, bottom: 6),
+                child: Text(value2, style: valueStyle),
+              ),
+            ),
+          ],
         ),
       ),
     ],

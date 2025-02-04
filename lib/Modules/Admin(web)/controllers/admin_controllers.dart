@@ -1,7 +1,27 @@
+import 'dart:collection';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class AdminController with ChangeNotifier {
+  final TextEditingController addNewRouteController = TextEditingController();
+  final CollectionReference Routes =
+      FirebaseFirestore.instance.collection('Routes');
+      final CollectionReference Region =
+      FirebaseFirestore.instance.collection('ADD_REGION');
+  void addRoute() {
+    final data = {
+      'route': addNewRouteController.text,
+    };
+    Routes.add(data);
+  }
+
+  void deleteRoute(docId) {
+    Routes.doc(docId).delete();
+  }
+
+  final FirebaseFirestore db = FirebaseFirestore.instance;
   int _selectedIndex = 0;
   String _selectedCity = 'All';
 
@@ -230,5 +250,16 @@ class AdminController with ChangeNotifier {
       _selectedCProductWiseToDate = picked;
       notifyListeners();
     }
+  }
+
+  // for adding region
+
+  TextEditingController addRegionController = TextEditingController();
+  void addRegionForAdmin() {
+    String id = DateTime.now().microsecondsSinceEpoch.toString();
+    HashMap<String, Object> addRegion = HashMap();
+    addRegion["REGION_NAME"] = addRegionController.text;
+    db.collection("ADD_REGION").doc(id).set(addRegion);
+    notifyListeners();
   }
 }

@@ -5,8 +5,10 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/service_agreement_subscreen.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/Phone%20Orders/phoneOrders_Customers.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/addCustomer.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/serviceAgreementSM.dart';
 import 'package:riviere/Modules/Salesman/Dialogs/deactiveCustomer_ForSM.dart';
 import 'package:riviere/Modules/Salesman/Dialogs/markVacation.dart';
 import 'package:riviere/Modules/Salesman/Dialogs/shiftCustomerLocation.dart';
@@ -14,6 +16,8 @@ import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDeta
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/in_handProfuctsforSM.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/phoneOrdersScreen_ForSalesman.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/serviceAgreementScreen.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/Service%20Agreement%20For%20PhoneOrder.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -567,6 +571,9 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
               InkWell(
                 onTap: () {
                   //for service agreement screen
+                  // callNext(ServiceAgrimetScreen(), context);
+                  callNext(ServiceAgreenemtSM(), context);
+
                 },
                 child: Container(
                   padding:
