@@ -13,6 +13,7 @@ import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
+import '../../controllers/customerDetailScreenController.dart';
 import '../../controllers/customerStatusScreenController.dart';
 
 // Import your CustomTabBar
@@ -139,6 +140,7 @@ class CustomersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final custPro = Provider.of<CustomerStatusScreenController>(context);
+    final value = Provider.of<Customerdetailscreencontroller>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       floatingActionButton: FloatingActionButton(

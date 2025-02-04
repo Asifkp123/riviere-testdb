@@ -46,14 +46,9 @@ import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
-import 'Modules/Sales Executive/inhand_products_for_executive.dart';
-import 'Modules/Sales Executive/phoneOrder_Screen.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
-import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/phoneOrdersScreen_ForSalesman.dart';
-import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
-import 'Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart';
 import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Operator/Provider/StoreOperator_provider.dart';
@@ -269,7 +264,7 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              home: BottomNavigation());
+              home: NavBarScreen());
         });
   }
 }

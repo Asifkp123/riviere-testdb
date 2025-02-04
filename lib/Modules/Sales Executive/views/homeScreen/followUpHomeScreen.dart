@@ -29,7 +29,9 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                         builder: (context) => FollowUpCustomerDetailsScreen()));
               },
               child: FollowUpHomeContainer_Widget(
-                  customerType: customerTypes[index]));
+                  customerType: customerTypes[index]
+              ),
+          );
         });
   }
 }

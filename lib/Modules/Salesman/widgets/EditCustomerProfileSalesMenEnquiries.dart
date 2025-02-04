@@ -158,7 +158,7 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
                                 value.updateIndexCustomer(0);
                                 value.setSelectedCategoryCustomer("Residence Customer");
                               },
-                              child: ButtonContainerSalesMenEnquiries(
+                              child: ButtonContainerSalesMenEditProfile(
                                 IconColor: value.currentIndexCustomer == 0 ? whiteFFFF : grey5454,
                                 TextColor: value.currentIndexCustomer == 0 ? whiteFFFF : grey5454,
                                 IconImage: 'assets/icons/person.png',
@@ -175,7 +175,7 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
                                 value.updateIndexCustomer(1);
                                 value.setSelectedCategoryCustomer("Watchman");
                               },
-                              child: ButtonContainerSalesMenEnquiries(
+                              child: ButtonContainerSalesMenEditProfile(
                                 IconColor: value.currentIndexCustomer == 1 ? whiteFFFF : grey5454,
                                 TextColor: value.currentIndexCustomer == 1 ? whiteFFFF : grey5454,
                                 IconImage: 'assets/icons/watchman.png',
@@ -197,7 +197,7 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
                                 value.updateIndexCustomer(2);
                                 value.setSelectedCategoryCustomer("Corporate Customer");
                               },
-                              child: ButtonContainerSalesMenEnquiries(
+                              child: ButtonContainerSalesMenEditProfile(
                                 IconColor: value.currentIndexCustomer == 2 ? whiteFFFF : grey5454,
                                 TextColor: value.currentIndexCustomer == 2 ? whiteFFFF : grey5454,
                                 IconImage: 'assets/icons/corporate.png',
@@ -214,7 +214,7 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
                                 value.updateIndexCustomer(3);
                                 value.setSelectedCategoryCustomer("Shop");
                               },
-                              child: ButtonContainerSalesMenEnquiries(
+                              child: ButtonContainerSalesMenEditProfile(
                                 IconColor: value.currentIndexCustomer == 3 ? whiteFFFF : grey5454,
                                 TextColor: value.currentIndexCustomer == 3 ? whiteFFFF : grey5454,
                                 IconImage: 'assets/icons/shop.png',
@@ -231,12 +231,12 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
               ),
               Consumer<Customerdetailscreencontroller>(builder: (context, value, child) {
                 return value.currentIndexCustomer == 0
-                    ? EditEnquiryResidence_Screen_SalseMen()
+                    ? EditCustomerResidence_Screen_SalseMen()
                     : value.currentIndexCustomer == 1
-                    ? EditEnquiryWatchman_Screen_SalseMen()
+                    ? EditCustomerWatchman_Screen_SalseMen()
                     : value.currentIndexCustomer == 2
-                    ? EditEnquiryCorporate_Screen_SalseMen()
-                    : EditEnquiryShop_Screen_SalseMen();
+                    ? EditCustomerCorporate_Screen_SalseMen()
+                    : EditCustomerShop_Screen_SalseMen();
               }),
             ],
           ),
@@ -246,8 +246,8 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
   }
 }
 
-class ButtonContainerSalesMenEnquiries extends StatelessWidget {
-  const ButtonContainerSalesMenEnquiries({
+class ButtonContainerSalesMenEditProfile extends StatelessWidget {
+  const ButtonContainerSalesMenEditProfile({
     super.key,
     required this.IconImage,
     required this.buttonName,

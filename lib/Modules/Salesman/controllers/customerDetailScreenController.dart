@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 class Customerdetailscreencontroller with ChangeNotifier {
   DateTime? _selectedfromDate; // Default to current date
@@ -139,5 +141,51 @@ class Customerdetailscreencontroller with ChangeNotifier {
     isBachelor = value;
     notifyListeners();
   }
+
+  // Add Enquiry
+  int currentIndexEnqu = 0;
+
+  void updateIndexCustomerEnqu(int index) {
+    currentIndexEnqu = index;
+    notifyListeners();
+  }
+
+  bool isButtonClicked = false;
+
+  // Toggle the state of the button click
+  void toggleButton() {
+    isButtonClicked = !isButtonClicked;
+    notifyListeners();
+  }
+
+  // flowUp List Fuctions
+
+  bool? showEditButton = false;
+  void updateShowEditButton() {
+    showEditButton = true;
+    notifyListeners();
+  }
+
+  DateTime? _selectedUpdatedFollowUpDate;
+  final DateFormat _formatter = DateFormat('dd-MM-yyyy');
+
+  String get formattedDate => _selectedUpdatedFollowUpDate != null
+      ? _formatter.format(_selectedUpdatedFollowUpDate!)
+      : 'Select Date';
+
+  void pickDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedUpdatedFollowUpDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedUpdatedFollowUpDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
 }
 

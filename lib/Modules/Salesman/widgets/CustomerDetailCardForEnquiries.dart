@@ -15,11 +15,9 @@ import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../Driver/Widgets/calenderForMarckVacationToDate.dart';
-import '../../Driver/Widgets/calenderForMarkVacation FromDate.dart';
-import '../../Sales Executive/views/homeScreen/widgets/customerDetailScreenTwo.dart';
 import '../controllers/customerDetailScreenController.dart';
 import '../views/customerScreen/views/PhoneOrderFroCustomer/PhoneOrderCustomer.dart';
+import '../views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
 import 'EditCustomerProfileSalesMenEnquiries.dart';
 
 class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
@@ -799,6 +797,18 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                     const Spacer(),
                     EnableSwitch_Widget1(),
                   ],
+                ),
+              ),
+            ),
+            sizedBoxHT15,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: SizedBox(
+                width: width,
+                height: 45,
+                child: PrimaryButton_Widget(text: "Continue", onPressed: () {
+                  callNext( SalesDetailsScreen_salesman(), context);
+                },
                 ),
               ),
             ),

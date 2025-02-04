@@ -1396,4 +1396,19 @@ class SalesmenHomescreenController with ChangeNotifier {
     _isDateVisible = value;
     notifyListeners();
   }
+
+  // foc increment
+  int facilityQuantityFoc = 1;
+
+  void increaseFacilityQuantityFoc() {
+    facilityQuantityFoc++;
+    notifyListeners();
+  }
+
+  void decreaseFacilityQuantityFoc() {
+    if (facilityQuantityFoc > 1) {
+      facilityQuantityFoc--;
+      notifyListeners();
+    }
+  }
 }
