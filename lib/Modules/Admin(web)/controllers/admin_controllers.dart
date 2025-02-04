@@ -9,6 +9,7 @@ class AdminController with ChangeNotifier {
 
   AdminController(){
  getBuildingDetails();
+ getRegionForAdmin();
 }
   final FirebaseFirestore db = FirebaseFirestore.instance;
   int _selectedIndex = 0;
@@ -27,14 +28,14 @@ class AdminController with ChangeNotifier {
     notifyListeners();
   }
 
-  String _selectedRegion = 'Dubai';
-
-  String get selectedRegion => _selectedRegion;
-
-  void updateRegion(String newRegion) {
-    _selectedRegion = newRegion;
-    notifyListeners();
-  }
+  // String _selectedRegion = 'Dubai';
+  //
+  // String get selectedRegion => _selectedRegion;
+  //
+  // void updateRegion(String newRegion) {
+  //   _selectedRegion = newRegion;
+  //   notifyListeners();
+  // }
 
   String _selectedMineralCompanies = 'Current Supplier';
 
@@ -261,6 +262,15 @@ class AdminController with ChangeNotifier {
   }
 
 
+  String _selectedRegion = '';
+
+  String get selectedRegion => _selectedRegion;
+  void updateRegion(String newRegion) {
+    _selectedRegion = newRegion;
+    notifyListeners();
+  }
+
+
   List<Region>regionList=[];
   void  getRegionForAdmin(){
     db.collection("ADD_REGION").get().then((value) {
@@ -283,6 +293,7 @@ class AdminController with ChangeNotifier {
     addRegionController.clear();
   }
 
+
   // Add Buildings...............
 
   TextEditingController buildingNameController= TextEditingController();
@@ -292,7 +303,9 @@ class AdminController with ChangeNotifier {
   TextEditingController buildingAddressController= TextEditingController();
 
   void addBuildings(){
+
     String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
+
     Map<String,dynamic> addBuildings = {
        "BUILDING_ID":buildingId,
        "REGION":_selectedRegion,

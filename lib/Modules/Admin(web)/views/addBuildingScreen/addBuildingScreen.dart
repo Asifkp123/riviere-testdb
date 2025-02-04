@@ -68,14 +68,19 @@ class AddBuildingScreen extends StatelessWidget {
                   ),
                 ),
                 sizedBoxWT15,
-                PrimaryButton_Widget(
-                  text: 'Add Building',
-                  fontSize: 19,
-                  fontweight: wt500,
-                  onPressed: () {
-                    callNext(CreateBuildingScreen(), context);
-                  },
-                  height: 50,
+                Consumer<AdminController>(
+                  builder: (context2,value2,child) {
+                    return PrimaryButton_Widget(
+                      text: 'Add Building',
+                      fontSize: 19,
+                      fontweight: wt500,
+                      onPressed: () {
+                        value2.clearBuildingValues();
+                        callNext(CreateBuildingScreen(), context);
+                      },
+                      height: 50,
+                    );
+                  }
                 )
               ],
             ),
@@ -382,13 +387,6 @@ class AddBuildingScreen extends StatelessWidget {
 // Add buildings
 class CreateBuildingScreen extends StatelessWidget {
   CreateBuildingScreen({super.key});
-  final List<String> regions = [
-    'Dubai',
-    'Abu Dhabi',
-    'Al Ain',
-    'Sharjah',
-    'Ajman'
-  ];
   @override
   Widget build(BuildContext context) {
     return Consumer<AdminController>(
@@ -452,23 +450,22 @@ class CreateBuildingScreen extends StatelessWidget {
                               child: Consumer<AdminController>(
                                 builder: (context, categoryProvider, child) {
                                   return DropdownButtonHideUnderline(
-                                    child: DropdownButton<String>(
+                                    child:DropdownButton<String>(
                                       value: categoryProvider.selectedRegion,
-                                      items: regions.map((region) {
+                                      items: categoryProvider.regionList.map((region) {
                                         return DropdownMenuItem<String>(
-                                          value: region,
+                                          value: region.regionName,
                                           child: Text(
-                                            region,
-                                            style: TextStyle(
-                                                fontSize: 16, color: Colors.black),
+                                            region.regionName,
+                                            style: TextStyle(fontSize: 16, color: Colors.black),
                                           ),
                                         );
                                       }).toList(),
-                                      onChanged: (value) {
-                                        categoryProvider.updateRegion(value!);
+                                      onChanged: (newRegion) {
+                                        if (newRegion != null) {
+                                          categoryProvider.updateRegion(newRegion); // Update the selected region
+                                        }
                                       },
-                                      icon: Icon(Icons.keyboard_arrow_down_outlined,
-                                          color: Colors.black),
                                     ),
                                   );
                                 },
@@ -679,13 +676,7 @@ class UpdateBuildings extends StatelessWidget {
     required this.buildingRegion,
   });
 
-  final List<String> regions = [
-    'Dubai',
-    'Abu Dhabi',
-    'Al Ain',
-    'Sharjah',
-    'Ajman'
-  ];
+
   @override
   Widget build(BuildContext context) {
     return Consumer<AdminController>(
@@ -749,24 +740,27 @@ class UpdateBuildings extends StatelessWidget {
                               child: Consumer<AdminController>(
                                 builder: (context, categoryProvider, child) {
                                   return DropdownButtonHideUnderline(
-                                    child: DropdownButton<String>(
-                                      value: categoryProvider.selectedRegion,
-                                      items: regions.map((region) {
+                                    child:DropdownButton<String>(
+                                      value: categoryProvider.selectedRegion.isEmpty
+                                          ? buildingRegion
+                                          : categoryProvider.selectedRegion,
+                                      items: categoryProvider.regionList.map((region) {
                                         return DropdownMenuItem<String>(
-                                          value: region,
+                                          value: region.regionName, // Ensure this is unique.
                                           child: Text(
-                                            buildingRegion,
-                                            style: TextStyle(
-                                                fontSize: 16, color: Colors.black),
+                                            region.regionName,
+                                            style: TextStyle(fontSize: 16, color: Colors.black),
                                           ),
                                         );
                                       }).toList(),
                                       onChanged: (value) {
-                                        categoryProvider.updateRegion(value!);
+                                        if (value != null) {
+                                          categoryProvider.updateRegion(value); // Update selected region
+                                        }
                                       },
-                                      icon: Icon(Icons.keyboard_arrow_down_outlined,
-                                          color: Colors.black),
+                                      icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
                                     ),
+
                                   );
                                 },
                               ),
