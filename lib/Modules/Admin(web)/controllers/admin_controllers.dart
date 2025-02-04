@@ -1,7 +1,11 @@
+import 'dart:collection';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class AdminController with ChangeNotifier {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
   int _selectedIndex = 0;
   String _selectedCity = 'All';
 
@@ -231,4 +235,15 @@ class AdminController with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // for adding region
+
+  TextEditingController addRegionController=TextEditingController();
+  void addRegionForAdmin(){
+  String id=DateTime.now().microsecondsSinceEpoch.toString();
+  HashMap<String,Object> addRegion=HashMap();
+  addRegion["ADD_REGION"]=addRegionController.text;
+
+  }
+
 }

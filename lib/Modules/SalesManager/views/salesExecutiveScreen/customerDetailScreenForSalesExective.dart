@@ -4,6 +4,9 @@ import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog
 import 'package:riviere/Modules/Sales%20Executive/inhand_products_for_executive.dart';
 import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/serviceAgrementSE.dart';
+import 'package:riviere/Modules/Salesman/widgets/service_agreement_subscreen.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -636,7 +639,8 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => ServiceAgreementsScreen()),
+                        // builder: (context) => ServiceAgreementsScreen()),
+                        builder: (context) => ServiceAgreementSE()),
                   );
                 },
                 child: Container(

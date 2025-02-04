@@ -381,6 +381,15 @@ class MainProvider with ChangeNotifier {
     notifyListeners(); // Important: This updates the UI
   }
 
+  bool _isDriverExpanded = false;
+
+  bool get isDriverExpanded => _isDriverExpanded;
+
+  void toggleDriver() {
+    _isDriverExpanded = !_isDriverExpanded;
+    notifyListeners(); // Important: This updates the UI
+  }
+
 
   String _selectedRadioValue = '';
 
