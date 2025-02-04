@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 
 class AdminController with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -236,15 +237,71 @@ class AdminController with ChangeNotifier {
     }
   }
 
-  // for adding region
+  /// for adding region
 
   TextEditingController addRegionController=TextEditingController();
-  void addRegionForAdmin(){
-  String id=DateTime.now().microsecondsSinceEpoch.toString();
+  void addRegionForAdmin(String from, String oldId){
+  String id=  oldId;
   HashMap<String,Object> addRegion=HashMap();
+
+  if(from=="NEW"){
+    id=DateTime.now().microsecondsSinceEpoch.toString();
+    addRegion["REGION_ID"]=id;
+  }
   addRegion["REGION_NAME"]=addRegionController.text;
-  db.collection("ADD_REGION").doc(id).set(addRegion);
+  db.collection("ADD_REGION").doc(id).set(addRegion,SetOptions(merge: true));
+
+  getRegionForAdmin();
   notifyListeners();
+
   }
 
+
+  List<Region>regionList=[];
+  void  getRegionForAdmin(){
+    db.collection("ADD_REGION").get().then((value) {
+      if(value.docs.isNotEmpty){
+        regionList.clear();
+        for(var element in value.docs){
+        Map<String,dynamic>reg=element.data();
+        regionList.add(Region(
+        element.id,
+        reg["REGION_NAME"].toString()??""
+        )
+        );
+        }
+      }
+      notifyListeners();
+    },);
+  }
+
+  void clearRegionForAdmin(){
+    addRegionController.clear();
+  }
+
+  void deleteRegionForAdmin(String regionId){
+    db.collection("ADD_REGION").doc(regionId).delete();
+    getRegionForAdmin();
+    notifyListeners();
+  }
+
+  String? editingRegionId;
+  void editRegionForAdmin(String regionId){
+    db.collection("ADD_REGION").doc(regionId).get().then((value) {
+    Map<dynamic,dynamic> region=value.data() as Map;
+    if(value.exists){
+      addRegionController.text=region["REGION_NAME"].toString();
+
+      editingRegionId=regionId;
+    }
+    },);
+  }
 }
+// void addRegionForAdmin(){
+// String id=DateTime.now().microsecondsSinceEpoch.toString();
+// HashMap<String,Object> addRegion=HashMap();
+// addRegion["REGION_NAME"]=addRegionController.text;
+// db.collection("ADD_REGION").doc(id).set(addRegion);
+// notifyListeners();
+// getRegionForAdmin();
+// }
