@@ -271,7 +271,7 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              home: AddBuildingScreen());
+              home: HomeScreenForAdmin());
         });
   }
 }
