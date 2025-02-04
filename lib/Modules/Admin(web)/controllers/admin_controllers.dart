@@ -242,20 +242,23 @@ class AdminController with ChangeNotifier {
     }
   }
 
-  /// for adding region
+  /// for add region-------------------------------------------------------------------
 
-  TextEditingController addRegionController=TextEditingController();
-  void addRegionForAdmin(String from, String oldId){
-  String id=  oldId;
-  HashMap<String,Object> addRegion=HashMap();
+  TextEditingController addRegionController = TextEditingController();
+  void addRegionForAdmin(String from, String oldId) {
+    String id = oldId;
+    HashMap<String, Object> addRegion = HashMap();
 
-  if(from=="NEW"){
-    id=DateTime.now().microsecondsSinceEpoch.toString();
-    addRegion["REGION_ID"]=id;
-  }
-  addRegion["REGION_NAME"]=addRegionController.text;
-  db.collection("ADD_REGION").doc(id).set(addRegion,SetOptions(merge: true));
+    if (from == "NEW") {
+      id = DateTime.now().microsecondsSinceEpoch.toString();
+      addRegion["REGION_ID"] = id;
+    }
+    addRegion["REGION_NAME"] = addRegionController.text;
+    db.collection("REGIONS").doc(id).set(addRegion, SetOptions(merge: true));
 
+
+    getRegionForAdmin();
+    notifyListeners();
   getRegionForAdmin();
   notifyListeners();
 
@@ -270,29 +273,59 @@ class AdminController with ChangeNotifier {
     notifyListeners();
   }
 
-
-  List<Region>regionList=[];
-  void  getRegionForAdmin(){
-    db.collection("ADD_REGION").get().then((value) {
-      if(value.docs.isNotEmpty){
-        regionList.clear();
-        for(var element in value.docs){
-        Map<String,dynamic>reg=element.data();
-        regionList.add(Region(
-        element.id,
-        reg["REGION_NAME"].toString()??""
-        )
-        );
+  List<Region> regionList = [];
+  void getRegionForAdmin() {
+    db.collection("REGIONS").get().then(
+      (value) {
+        if (value.docs.isNotEmpty) {
+          regionList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> reg = element.data();
+            regionList.add(Region(
+                element.id,
+                reg["REGION_NAME"].toString() ?? ""
+            )
+            );
+          }
         }
-      }
-      notifyListeners();
-    },);
+        notifyListeners();
+      },
+    );
   }
 
-  void clearRegionForAdmin(){
+  void clearRegionForAdmin() {
     addRegionController.clear();
   }
 
+  void deleteRegionForAdmin(String regionId) {
+    db.collection("REGIONS").doc(regionId).delete();
+    getRegionForAdmin();
+    notifyListeners();
+  }
+
+  String? editingRegionId;
+  String? selectedRegionId;
+  void editRegionForAdmin(String regionId) {
+    db.collection("REGIONS").doc(regionId).get().then(
+      (value) {
+        Map<dynamic, dynamic> region = value.data() as Map;
+        if (value.exists) {
+          addRegionController.text = region["REGION_NAME"].toString();
+
+          editingRegionId = regionId;
+        }
+      },
+    );
+  }
+
+  void toggleRegionSelection(String regionId) {
+    if (selectedRegionId == regionId) {
+      selectedRegionId = null;
+    } else {
+      selectedRegionId = regionId;
+    }
+    notifyListeners();
+  }
 
   // Add Buildings...............
 
@@ -302,10 +335,10 @@ class AdminController with ChangeNotifier {
   TextEditingController buildingLongitudeController= TextEditingController();
   TextEditingController buildingAddressController= TextEditingController();
 
+
+
   void addBuildings(){
-
     String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
-
     Map<String,dynamic> addBuildings = {
        "BUILDING_ID":buildingId,
        "REGION":_selectedRegion,
@@ -329,7 +362,6 @@ class AdminController with ChangeNotifier {
     buildingAddressController.clear();
     notifyListeners();
   }
-
 
   // Get Building Details
 
@@ -376,7 +408,6 @@ class AdminController with ChangeNotifier {
         "ADDRESS": buildingAddressController.text,
       };
 
-
       await db.collection("BUILDINGS").doc(buildingId).update(updateData);
       await getBuildingDetails();
       notifyListeners();
@@ -392,30 +423,4 @@ class AdminController with ChangeNotifier {
     await getBuildingDetails();
     notifyListeners();
   }
-
-  void deleteRegionForAdmin(String regionId){
-    db.collection("ADD_REGION").doc(regionId).delete();
-    getRegionForAdmin();
-    notifyListeners();
-  }
-
-  String? editingRegionId;
-  void editRegionForAdmin(String regionId){
-    db.collection("ADD_REGION").doc(regionId).get().then((value) {
-    Map<dynamic,dynamic> region=value.data() as Map;
-    if(value.exists){
-      addRegionController.text=region["REGION_NAME"].toString();
-
-      editingRegionId=regionId;
-    }
-    },);
-  }
 }
-// void addRegionForAdmin(){
-// String id=DateTime.now().microsecondsSinceEpoch.toString();
-// HashMap<String,Object> addRegion=HashMap();
-// addRegion["REGION_NAME"]=addRegionController.text;
-// db.collection("ADD_REGION").doc(id).set(addRegion);
-// notifyListeners();
-// getRegionForAdmin();
-// }
