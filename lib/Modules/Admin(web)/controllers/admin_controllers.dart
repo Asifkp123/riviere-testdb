@@ -6,6 +6,10 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 
 class AdminController with ChangeNotifier {
+
+  AdminController(){
+ getBuildingDetails();
+}
   final FirebaseFirestore db = FirebaseFirestore.instance;
   int _selectedIndex = 0;
   String _selectedCity = 'All';
@@ -277,6 +281,105 @@ class AdminController with ChangeNotifier {
 
   void clearRegionForAdmin(){
     addRegionController.clear();
+  }
+
+  // Add Buildings...............
+
+  TextEditingController buildingNameController= TextEditingController();
+  TextEditingController buildingNumberController= TextEditingController();
+  TextEditingController buildingLatitudeController= TextEditingController();
+  TextEditingController buildingLongitudeController= TextEditingController();
+  TextEditingController buildingAddressController= TextEditingController();
+
+
+
+  void addBuildings(){
+    String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
+    Map<String,dynamic> addBuildings = {
+       "BUILDING_ID":buildingId,
+       "REGION":_selectedRegion,
+       "BUILDING_NAME":buildingNameController.text,
+       "BUILDING_NUMBER":buildingNumberController.text,
+       "LATITUDE":buildingLatitudeController.text,
+       "LONGITUDE":buildingLongitudeController.text,
+       "ADDRESS":buildingAddressController.text,
+    };
+    db.collection("BUILDINGS").doc(buildingId).set(addBuildings);
+    notifyListeners();
+
+  }
+  // clear AddBuilding values
+  void clearBuildingValues(){
+    _selectedRegion = 'Dubai';
+    buildingNameController.clear();
+    buildingNumberController.clear();
+    buildingLatitudeController.clear();
+    buildingLongitudeController.clear();
+    buildingAddressController.clear();
+    notifyListeners();
+  }
+
+
+  // Get Building Details
+
+  String? buildingId;
+  List<BuildingsDetails> buldingDetailsList= [];
+
+  Future<void> getBuildingDetails()async{
+   var datas = await db.collection("BUILDINGS").get();
+   if (datas.docs.isNotEmpty){
+     buldingDetailsList.clear();
+     for(var element in datas.docs){
+       Map<String,dynamic> map = element.data();
+       buildingId = map["BUILDING_ID"];
+       print("wwwwwwwwwwwwwww$buildingId");
+       buldingDetailsList.add(BuildingsDetails(
+           map["BUILDING_ID"]??'',
+           map["REGION"]??'',
+           map["BUILDING_NAME"]??'',
+           map["BUILDING_NUMBER"]??'',
+           map["LATITUDE"]??'',
+           map["LONGITUDE"]??'',
+           map["ADDRESS"]??'',
+       ));
+     }
+     notifyListeners();
+   }
+  }
+
+  // Update Buildign Details..................
+
+  Future<void> updateBuildingDetails(String buildingId) async {
+    try {
+      print("Building ID: $buildingId");
+      print("Selected Region: $_selectedRegion");
+      print("Building Name: ${buildingNameController.text}");
+
+      Map<String, dynamic> updateData = {
+        "BUILDING_ID": buildingId,
+        "REGION": _selectedRegion,
+        "BUILDING_NAME": buildingNameController.text,
+        "BUILDING_NUMBER": buildingNumberController.text,
+        "LATITUDE": buildingLatitudeController.text,
+        "LONGITUDE": buildingLongitudeController.text,
+        "ADDRESS": buildingAddressController.text,
+      };
+
+
+      await db.collection("BUILDINGS").doc(buildingId).update(updateData);
+      await getBuildingDetails();
+      notifyListeners();
+    } catch (erorrrrrrrrrrrrr) {
+      print("Error updating building: $erorrrrrrrrrrrrr");
+    }
+  }
+
+// Delete Buildings.................
+
+  Future<void> deleteBuilding(String buildingId) async {
+    await db.collection("BUILDINGS").doc(buildingId).delete();
+    await getBuildingDetails();
+    notifyListeners();
   }
 
   void deleteRegionForAdmin(String regionId){
