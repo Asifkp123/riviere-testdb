@@ -242,8 +242,9 @@ class AdminController with ChangeNotifier {
   void addRegionForAdmin(){
   String id=DateTime.now().microsecondsSinceEpoch.toString();
   HashMap<String,Object> addRegion=HashMap();
-  addRegion["ADD_REGION"]=addRegionController.text;
-
+  addRegion["REGION_NAME"]=addRegionController.text;
+  db.collection("ADD_REGION").doc(id).set(addRegion);
+  notifyListeners();
   }
 
   // Add Buildings...............
