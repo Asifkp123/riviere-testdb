@@ -246,4 +246,48 @@ class AdminController with ChangeNotifier {
 
   }
 
+  // Add Buildings...............
+
+  TextEditingController buildingNameController= TextEditingController();
+  TextEditingController buildingNumberController= TextEditingController();
+  TextEditingController buildingLatitudeController= TextEditingController();
+  TextEditingController buildingLongitudeController= TextEditingController();
+  TextEditingController buildingAddressController= TextEditingController();
+
+
+  void addBuildings(){
+    String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
+    Map<String,dynamic> addBuildings = {
+       "BUILDING_ID":buildingId,
+       "REGION":_selectedRegion,
+       "BUILDING_NAME":buildingNameController.text,
+       "BUILDING_NUMBER":buildingNumberController.text,
+       "LATITUDE":buildingLatitudeController.text,
+       "LONGITUDE":buildingLongitudeController.text,
+       "ADDRESS":buildingAddressController.text,
+    };
+    db.collection("BUILDINGS").doc(buildingId).set(addBuildings);
+    notifyListeners();
+
+  }
+  // clear AddBuilding values
+  void clearBuildingValues(){
+    _selectedRegion = 'Dubai';
+    buildingNameController.clear();
+    buildingNumberController.clear();
+    buildingLatitudeController.clear();
+    buildingLongitudeController.clear();
+    buildingAddressController.clear();
+    notifyListeners();
+  }
+
+  // Get Building Details
+  // List<>
+  // Future<void> getBuildingDetails()async{
+  //
+  //  var datas = await db.collection("BUILDINGS").get();
+  //
+  // }
+
+
 }
