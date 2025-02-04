@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScr
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/phoneOrderScreen_Driver.dart';
 import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/activityScreenForDriver.dart';
+import 'package:riviere/Modules/SalesManager/views/drivers/views/serviceAgreement/serviceAgreementDriver.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -634,7 +635,7 @@ class CustomerDetailsScreenForDriver extends StatelessWidget {
             Consumer<MainProvider>(builder: (context, value, child) {
               return InkWell(
                 onTap: () {
-                  callNext(ServiceAgreementsScreen(), context);
+                  callNext(ServiceAgreementDriver(), context);
                 },
                 child: Container(
                   margin:

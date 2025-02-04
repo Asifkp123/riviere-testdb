@@ -14,8 +14,6 @@ import '../../Widgets/textWidget/texts_Widget.dart';
 import '../Driver/Widgets/calenderNew.dart';
 
 
-
-
 class ServiceAgreementsScreen extends StatelessWidget {
   const ServiceAgreementsScreen({super.key});
 

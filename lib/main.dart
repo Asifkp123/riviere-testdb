@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
@@ -45,11 +46,13 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
+import 'Modules/General Manager(Web)/Views/addRegionScreen/addRegionScreen.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
 import 'Modules/Sales Executive/inhand_products_for_executive.dart';
 import 'Modules/Sales Executive/phoneOrder_Screen.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
+import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/phoneOrdersScreen_ForSalesman.dart';
 import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
@@ -208,6 +211,9 @@ void main() async {
       create: (context) => ServiceArgmntController(),
     ),
     ChangeNotifierProvider(
+      create: (context) => ServiceAgreementSEController(),
+    ),
+    ChangeNotifierProvider(
       create: (context) => GeneralController(),
     ),
     ChangeNotifierProvider(
@@ -268,8 +274,8 @@ class MyApp extends StatelessWidget {
                 useMaterial3: true,
               ),
 
-              // home: BottomNavigationBarForSubscriberCustomer(),
-              home: NavBarScreen());
+              home: HomeScreenForAdmin());
+              // home: SalesManagerNavBarScreen());
         });
   }
 }
