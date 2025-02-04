@@ -14,6 +14,8 @@ class SearchBar_Widget extends StatelessWidget {
   final String? hintText;
   final Color? textColor;
   final TextEditingController? controller;
+  final void Function()? onTap;
+  final void Function(String)? onSubmitted;
   final void Function(String)? onChanged;
   final Widget? suffixIcon;
   final String? selectedContainer; // New parameter
@@ -39,7 +41,9 @@ class SearchBar_Widget extends StatelessWidget {
       this.borderRadius,
       this.borderColor,
       this.iconSize,
-      this.fontSize});
+      this.fontSize,
+      this.onTap,
+      this.onSubmitted});
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +53,8 @@ class SearchBar_Widget extends StatelessWidget {
         height: boxHeight ?? 50,
         width: length ?? width / 1,
         child: TextField(
+          onSubmitted: onSubmitted,
+          onTap: onTap,
           controller: controller,
           onChanged: onChanged,
           decoration: InputDecoration(
@@ -99,8 +105,6 @@ class SearchBar_Widget extends StatelessWidget {
         ));
   }
 }
-
-
 
 class SearchBar_WidgetForCustomers extends StatelessWidget {
   final double? length;

@@ -9,6 +9,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/InvoiceScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/orderCancellation_ForSalesman.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/service_agreement_subscreen.dart';
@@ -26,6 +27,8 @@ class SalesDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final salesDetailProvider =
+        Provider.of<SalesExecutiveAddEnquiryScreenController>(context);
     final salesDetailsProvider =
         Provider.of<Createphoneorderscreencontroller>(context);
     var height = MediaQuery.of(context).size.height;
@@ -899,48 +902,59 @@ class SalesDetailsScreen extends StatelessWidget {
                       ),
                     )
                   : SizedBox(),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  PrimaryButton_Widget(
-                      text: 'Add other product +',
-                      backgroundColor: blueF3FF,
-                      textColor: blue3F9D,
-                      width: width / 2.15,
-                      fontweight: wt400,
-                      fontSize: font13,
-                      onPressed: () {
-                        showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              return Dialog(
-                                  insetPadding:
-                                      EdgeInsets.symmetric(horizontal: 15),
-                                  // backgroundColor: whiteF7F7,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20.0),
-                                  ),
-                                  child: ShowAddOtherProductDialoge());
-                            });
-                      }),
-                  InkWell(
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ServiceAgreementSubscreen(),
-                          ));
-                    },
-                    child: PrimaryButtonWithIcon_Widget(
-                        text: 'Service Agreements',
-                        image: 'assets/icons/serviceAgreement_Icon.png',
-                        backgroundColor: blue8ED0,
-                        fontSize: font13,
-                        fontweight: wt400,
-                        width: width / 2.15,
-                        onPressed: () {}),
-                  ),
-                ],
+              SizedBox(
+                height: 45,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                          text: 'Add other product +',
+                          backgroundColor: blueF3FF,
+                          textColor: blue3F9D,
+                          width: width / 2.15,
+                          height: 50,
+                          fontweight: wt400,
+                          fontSize: font13,
+                          onPressed: () {
+                            showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return Dialog(
+                                      insetPadding:
+                                          EdgeInsets.symmetric(horizontal: 15),
+                                      // backgroundColor: whiteF7F7,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(20.0),
+                                      ),
+                                      child: ShowAddOtherProductDialoge());
+                                });
+                          }),
+                    ),
+                    sizedBoxWT5,
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    ServiceAgreementSubscreen(),
+                              ));
+                        },
+                        child: PrimaryButtonWithIcon_Widget(
+                            text: 'Service Agreements',
+                            image: 'assets/icons/serviceAgreement_Icon.png',
+                            backgroundColor: blue8ED0,
+                            fontSize: font13,
+                            fontweight: wt400,
+                            width: width / 2.15,
+                            onPressed: () {}),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               salesDetailsProvider.showServiveAgreementUpdate == true
                   ? Column(
@@ -1053,71 +1067,83 @@ class SalesDetailsScreen extends StatelessWidget {
                         crossAxisSpacing: 0,
                       ),
                       itemBuilder: (context, index) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(26),
-                          ),
+                        final isSelected = salesDetailProvider
+                            .selectedManualCoupons
+                            .contains(index); //check if selected
+                        return GestureDetector(
+                          onTap: () {
+                            salesDetailProvider.toggleManualCoupon(index);
+                          },
                           child: Container(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 8),
                             decoration: BoxDecoration(
                               color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(8),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: grey0D0D,
-                                  blurRadius: 1,
-                                  spreadRadius: 1,
-                                ),
-                              ],
+                              borderRadius: BorderRadius.circular(26),
                             ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  height: height / 13,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(15),
-                                    image: const DecorationImage(
-                                      image:
-                                          AssetImage('assets/coupen_Img.png'),
-                                      fit: BoxFit.cover,
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: isSelected ? blueF3FF : whiteFFFF,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                    color: isSelected
+                                        ? blue8ED0
+                                        : Colors.transparent),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: grey0D0D,
+                                    blurRadius: 1,
+                                    spreadRadius: 1,
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                children: [
+                                  Container(
+                                    height: height / 13,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      image: const DecorationImage(
+                                        image:
+                                            AssetImage('assets/coupen_Img.png'),
+                                        fit: BoxFit.cover,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                sizedBoxHT3,
-                                Row(
-                                  children: [
-                                    Text_Widget(
-                                        text: '60 bottle + Cooler',
-                                        fontSize: font12),
-                                  ],
-                                ),
-                                sizedBoxHT3,
-                                Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: '420 AED',
-                                      fontSize: font12,
-                                      fontweight: wt500,
-                                    ),
-                                    sizedBoxWT5,
-                                    TextLine_Widget(
-                                        text: '425 AED', fontSize: font12)
-                                  ],
-                                ),
-                                sizedBoxHT3,
-                                Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: '10 Gallon Free',
-                                      fontSize: font10,
-                                      color: greenC759,
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                  sizedBoxHT3,
+                                  Row(
+                                    children: [
+                                      Text_Widget(
+                                          text: '60 bottle + Cooler',
+                                          fontSize: font12),
+                                    ],
+                                  ),
+                                  sizedBoxHT3,
+                                  Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: '420 AED',
+                                        fontSize: font12,
+                                        fontweight: wt500,
+                                      ),
+                                      sizedBoxWT5,
+                                      TextLine_Widget(
+                                          text: '425 AED', fontSize: font12)
+                                    ],
+                                  ),
+                                  sizedBoxHT3,
+                                  Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: '10 Gallon Free',
+                                        fontSize: font10,
+                                        color: greenC759,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -1134,6 +1160,7 @@ class SalesDetailsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(23),
                 ),
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Row(
                       children: [
@@ -1147,6 +1174,7 @@ class SalesDetailsScreen extends StatelessWidget {
                     sizedBoxHT20,
                     Consumer<MainProvider>(builder: (context, value, child) {
                       return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           SizedBox(
@@ -1177,14 +1205,14 @@ class SalesDetailsScreen extends StatelessWidget {
                                     Transform.scale(
                                       scale: 1.2,
                                       child: Radio<String>(
-                                        value: 'Credit',
+                                        value: 'Coupon',
                                         activeColor: blue8ED0,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
                                     ),
                                     Text_Widget(
-                                      text: 'Credit',
+                                      text: 'Coupon',
                                       fontSize: font14,
                                       fontweight: wt600,
                                       color: grey5454,
@@ -1197,7 +1225,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           sizedBoxWT40,
                           SizedBox(
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Row(
                                   children: <Widget>[
@@ -1218,25 +1246,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                Row(
-                                  children: <Widget>[
-                                    Transform.scale(
-                                      scale: 1.2,
-                                      child: Radio<String>(
-                                        value: 'Coupon',
-                                        activeColor: blue8ED0,
-                                        groupValue: value.selectedValue,
-                                        onChanged: value.setSelectedValue,
-                                      ),
-                                    ),
-                                    Text_Widget(
-                                      text: 'Coupon',
-                                      fontSize: font14,
-                                      fontweight: wt600,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
+                                SizedBox(),
                               ],
                             ),
                           ),

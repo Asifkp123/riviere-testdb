@@ -104,40 +104,7 @@ class HomeScreenForAdmin extends StatelessWidget {
                                                               .selectedIndex ==
                                                           2
                                                   ? RouteDetailScreenForAdmin()
-                                                  :
-                                                  // : sidebarProvider.showTransferPreview == true &&
-                                                  // sidebarProvider.selectedIndex == 1
-                                                  // ? TransferPreviewStoreweb()
-                                                  // : sidebarProvider.showTransferStatus == true &&
-                                                  // sidebarProvider.selectedIndex == 1
-                                                  // ? TransferStoreWeb()
-                                                  // : sidebarProvider.showPendingTransferStatus ==
-                                                  // true &&
-                                                  // sidebarProvider.selectedIndex == 1
-                                                  // ? TransferStatusStoreweb()
-                                                  // : sidebarProvider.showApprovedTransferStatus ==
-                                                  // true &&
-                                                  // sidebarProvider.selectedIndex == 1
-                                                  // ? TransferStatusStoreweb()
-                                                  // : sidebarProvider.showInventoryTransfer ==
-                                                  // true &&
-                                                  // sidebarProvider.selectedIndex ==
-                                                  //     2
-                                                  // ? InventoryWarehouseTransferForSmWeb()
-                                                  // : sidebarProvider.showStockTransfer ==
-                                                  // true &&
-                                                  // sidebarProvider
-                                                  //     .selectedIndex ==
-                                                  //     5
-                                                  // ? StockTransfer_StoreManager()
-                                                  // : sidebarProvider.showStoreOperator ==
-                                                  // true &&
-                                                  // sidebarProvider
-                                                  //     .selectedIndex ==
-                                                  //     5
-                                                  // ? StoreOperatorsInfoScreen()
-                                                  //  :
-                                                  sections[sidebarProvider
+                                                  : sections[sidebarProvider
                                                       .selectedIndex],
             ),
           ],

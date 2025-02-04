@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -9,6 +10,13 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AddRoutesScreen extends StatelessWidget {
   AddRoutesScreen({super.key});
+
+
+
+
+
+
+  
   final List<String> Employees = [
     'Sales Executive',
     'Driver',
@@ -25,6 +33,7 @@ class AddRoutesScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
+    final TextEditingController addNewRouteController = TextEditingController();
     return Scaffold(
         body: Container(
       height: double.infinity,
@@ -125,26 +134,77 @@ class AddRoutesScreen extends StatelessWidget {
                                 options: Employees,
                                 onSelected: (String selection) {}),
                           ),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                                vertical: 5, horizontal: 10),
-                            decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(30)),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.add_circle,
-                                  color: blue3F9D,
-                                ),
-                                sizedBoxWT10,
-                                Text_Widget(
-                                  text: 'Add Route',
-                                  fontSize: 16,
-                                  fontweight: wt500,
-                                  color: blue3F9D,
-                                )
-                              ],
+                          InkWell(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                    backgroundColor: whiteFFFF,
+                                    title: Text('Enter New Route'),
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        TextField(
+                                          controller: addNewRouteController,
+                                          decoration: InputDecoration(
+                                            filled: true,
+                                            fillColor: whiteF5F5,
+                                            border: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(14),
+                                                borderSide: BorderSide.none),
+                                            hintText: 'New Route',
+                                          ),
+                                        ),
+                                        sizedBoxHT10,
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: SecondaryButton_Widget(
+                                                  text: 'Cancel',
+                                                  onPressed: () {
+                                                    back(context);
+                                                  }),
+                                            ),
+                                            sizedBoxWT12,
+                                            Expanded(
+                                              child: PrimaryButton_Widget(
+                                                text: "Save",
+                                                onPressed: () {
+                                                  back(context);
+                                                },
+                                              ),
+                                            )
+                                          ],
+                                        )
+                                      ],
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                  vertical: 5, horizontal: 10),
+                              decoration: BoxDecoration(
+                                  color: blueF3FF,
+                                  borderRadius: BorderRadius.circular(30)),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.add_circle,
+                                    color: blue3F9D,
+                                  ),
+                                  sizedBoxWT10,
+                                  Text_Widget(
+                                    text: 'Add Route',
+                                    fontSize: 16,
+                                    fontweight: wt500,
+                                    color: blue3F9D,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                           sizedBoxWT15

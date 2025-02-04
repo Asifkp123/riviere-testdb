@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/advancedCreatePhoneOrderScreen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/pendingOrderList_salesExecutive.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CreatePhoneOrderScreen_salesExecutive extends StatelessWidget {
@@ -62,7 +64,13 @@ class CreatePhoneOrderScreen_salesExecutive extends StatelessWidget {
                       sizedBoxWT10,
                       FloatingActionButton(
                         backgroundColor: blue3F9D,
-                        onPressed: () {},
+                        onPressed: () {
+                          callNext(
+                              PhoneOrderDetailScreenForSalesExecutive(
+                                customerType: 'Corporate Customer',
+                              ),
+                              context);
+                        },
                         shape: const CircleBorder(),
                         child: Icon(
                           Icons.search,
