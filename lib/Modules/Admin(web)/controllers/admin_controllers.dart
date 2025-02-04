@@ -264,19 +264,23 @@ class AdminController with ChangeNotifier {
 
   }
 
-
+  // region selection Function...........
   String _selectedRegion = '';
-
   String get selectedRegion => _selectedRegion;
+
   void updateRegion(String newRegion) {
     _selectedRegion = newRegion;
+    notifyListeners();
+  }
+  void setSelectedRegion(String region) {
+    _selectedRegion = region;
     notifyListeners();
   }
 
   List<Region> regionList = [];
   void getRegionForAdmin() {
     db.collection("REGIONS").get().then(
-      (value) {
+          (value) {
         if (value.docs.isNotEmpty) {
           regionList.clear();
           for (var element in value.docs) {
@@ -291,6 +295,7 @@ class AdminController with ChangeNotifier {
         notifyListeners();
       },
     );
+
   }
 
   void clearRegionForAdmin() {
@@ -354,7 +359,7 @@ class AdminController with ChangeNotifier {
   }
   // clear AddBuilding values
   void clearBuildingValues(){
-    _selectedRegion = 'Dubai';
+    _selectedRegion = '';
     buildingNameController.clear();
     buildingNumberController.clear();
     buildingLatitudeController.clear();
