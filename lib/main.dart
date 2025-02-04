@@ -64,9 +64,9 @@ void main() async {
 
   if (kIsWeb) {
     {
-      Firebase.initializeApp(
-          options: const FirebaseOptions(
-              apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
+      await Firebase.initializeApp(
+          options:  FirebaseOptions(
+              apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
               authDomain: "riviere-a1ff4.firebaseapp.com",
               projectId: "riviere-a1ff4",
               storageBucket: "riviere-a1ff4.firebasestorage.app",
@@ -471,3 +471,4 @@ class ScreenUtil {
 
   double dynamicHeight(double value) => size.height * value;
 }
+
