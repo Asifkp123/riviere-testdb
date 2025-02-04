@@ -954,6 +954,7 @@ class UpdateBuildings extends StatelessWidget {
                               text: 'Update',
                              onPressed: ()async {
                                await building.updateBuildingDetails(buildingId);
+                               back(context);
                              },
                           ),
                       )

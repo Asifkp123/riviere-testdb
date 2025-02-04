@@ -260,8 +260,6 @@ class AdminController with ChangeNotifier {
   TextEditingController buildingLongitudeController= TextEditingController();
   TextEditingController buildingAddressController= TextEditingController();
 
-
-
   void addBuildings(){
     String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
     Map<String,dynamic> addBuildings = {
