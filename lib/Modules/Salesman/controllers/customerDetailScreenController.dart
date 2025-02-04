@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 class Customerdetailscreencontroller with ChangeNotifier {
   DateTime? _selectedfromDate; // Default to current date
@@ -66,4 +68,124 @@ class Customerdetailscreencontroller with ChangeNotifier {
     _selectedToDateforPhoneOrder = date;
     notifyListeners();
   }
+
+  TextEditingController marckVacationfromDate = TextEditingController();
+  void clearField(){
+    marckVacationfromDate.clear();
+    notifyListeners();
+  }
+
+  DateTime? _selectedfromDateforPhoneOrderr; // Default to current date
+
+  // Getter
+  DateTime? get selectedfromDateforPhoneOrderr => _selectedfromDateforPhoneOrder;
+
+  // Method to update the date
+  void fromDateforPhoneOrderr(DateTime? date) {
+    _selectedfromDateforPhoneOrder = date;
+    notifyListeners();
+  }
+
+  DateTime? _selectedToDateforPhoneOrderr; // Default to current date
+
+  // Getter
+  DateTime? get selectedToDateforPhoneOrderr => _selectedToDateforPhoneOrder;
+
+  // Method to update the date
+  void toDateforPhoneOrderr(DateTime? date) {
+    _selectedToDateforPhoneOrder = date;
+    notifyListeners();
+  }
+
+
+// Residence Customer List ..........................
+  int currentIndexCustomer = 0;
+
+  void updateIndexCustomer(int index) {
+    currentIndexCustomer = index;
+    notifyListeners();
+  }
+  String _selectedPTCategoryCustomer = "Call Back";
+  String get selectedPTCategoryCustomer => _selectedPTCategoryCustomer;
+
+  void setSelectedCategoryCustomer(String category) {
+    _selectedPTCategoryCustomer = category;
+    notifyListeners();
+  }
+  bool isExistingCustomerSalesMen = false;
+
+  void existingCustomerSalseMen(bool value) {
+    isExistingCustomerSalesMen = value;
+    notifyListeners();
+  }
+  bool isSameAsMobileSalesMen = false;
+  String whatsappNumberSalesMen = '';
+  String mobileNumberSalesMen = '';
+
+  void toggleSameAsMobileSalesMen(bool value) {
+    isSameAsMobileSalesMen = value;
+    whatsappNumberSalesMen = isSameAsMobileSalesMen ? mobileNumberSalesMen : '';
+    notifyListeners();
+  }
+
+  // watchman
+  bool isBachelorSalesMen = false;
+
+  void toggleBachelorSalesMen(bool value) {
+    isBachelorSalesMen = value;
+    notifyListeners();
+  }
+  bool isBachelor = false;
+
+  void toggleBachelor(bool value) {
+    isBachelor = value;
+    notifyListeners();
+  }
+
+  // Add Enquiry
+  int currentIndexEnqu = 0;
+
+  void updateIndexCustomerEnqu(int index) {
+    currentIndexEnqu = index;
+    notifyListeners();
+  }
+
+  bool isButtonClicked = false;
+
+  // Toggle the state of the button click
+  void toggleButton() {
+    isButtonClicked = !isButtonClicked;
+    notifyListeners();
+  }
+
+  // flowUp List Fuctions
+
+  bool? showEditButton = false;
+  void updateShowEditButton() {
+    showEditButton = true;
+    notifyListeners();
+  }
+
+  DateTime? _selectedUpdatedFollowUpDate;
+  final DateFormat _formatter = DateFormat('dd-MM-yyyy');
+
+  String get formattedDate => _selectedUpdatedFollowUpDate != null
+      ? _formatter.format(_selectedUpdatedFollowUpDate!)
+      : 'Select Date';
+
+  void pickDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedUpdatedFollowUpDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedUpdatedFollowUpDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
 }
+

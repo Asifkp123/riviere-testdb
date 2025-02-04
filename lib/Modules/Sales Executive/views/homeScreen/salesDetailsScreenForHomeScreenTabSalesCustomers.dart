@@ -113,19 +113,71 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                             ),
                           ],
                         ),
-
+                        Row(
+                          children: [
+                            Container(
+                              margin: const EdgeInsets.only(top: 16),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 11, horizontal: 30),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: greyF4F5,
+                              ),
+                              child: Column(
+                                children: [
+                                  Text_Widget(
+                                      text: 'Customer Status',
+                                      fontSize: font10),
+                                  sizedBoxHT3,
+                                  Text_Widget(
+                                    text: 'Active',
+                                    fontSize: font16,
+                                    fontweight: wt700,
+                                    color: greenCB00,
+                                  )
+                                ],
+                              ),
+                            ),
+                            sizedBoxWT5,
+                            Expanded(
+                              child: Container(
+                                margin: const EdgeInsets.only(top: 16),
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 11, horizontal: 10),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: greyF4F5,
+                                ),
+                                child: Column(
+                                  children: [
+                                    Text_Widget(
+                                        text: 'Weekly Average Consumption',
+                                        fontSize: font10),
+                                    sizedBoxHT3,
+                                    Text_Widget(
+                                      text: '2',
+                                      fontSize: font16,
+                                      fontweight: wt700,
+                                      color: blue8ED0,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                         sizedBoxHT10,
                         Row(
                           children: [
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // Text_Widget(
-                                //     text: "Five Gallon Bottle Prize",
-                                //     color: grey9B9B,
-                                //     fontSize: font12),
-                                // sizedBoxHT5,
-                                // Text_Widget(text: "6.5 AED", fontSize: font14),
+                                Text_Widget(
+                                    text: "DSR Bottles",
+                                    color: grey9B9B,
+                                    fontSize: font12),
+                                sizedBoxHT5,
+                                Text_Widget(text: "5", fontSize: font14),
                               ],
                             ),
                             Expanded(
@@ -246,36 +298,41 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  SizedBox(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        sizedBoxHT10,
-                                        Text_Widget(
-                                            text: "Bottle Price",
-                                            color: grey9B9B,
-                                            fontSize: font12),
-                                        sizedBoxHT5,
-                                        Text_Widget(
-                                            text: "6.5 AED", fontSize: font14),
-                                      ],
+                                  Expanded(
+                                    child: SizedBox(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          sizedBoxHT10,
+                                          Text_Widget(
+                                              text: "Bottle Price",
+                                              color: grey9B9B,
+                                              fontSize: font12),
+                                          sizedBoxHT5,
+                                          Text_Widget(
+                                              text: "6.5 AED",
+                                              fontSize: font14),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                  SizedBox(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        sizedBoxHT10,
-                                        Text_Widget(
-                                            text: "Customer ID",
-                                            color: grey9B9B,
-                                            fontSize: font12),
-                                        sizedBoxHT5,
-                                        Text_Widget(
-                                            text: "12313", fontSize: font14),
-                                      ],
+                                  Expanded(
+                                    child: SizedBox(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          sizedBoxHT10,
+                                          Text_Widget(
+                                              text: "Customer ID",
+                                              color: grey9B9B,
+                                              fontSize: font12),
+                                          sizedBoxHT5,
+                                          Text_Widget(
+                                              text: "12313", fontSize: font14),
+                                        ],
+                                      ),
                                     ),
                                   )
                                 ],
@@ -284,7 +341,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  SizedBox(
+                                  Expanded(
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
@@ -300,7 +357,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  SizedBox(
+                                  Expanded(
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
@@ -361,7 +418,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  SizedBox(
+                                  Expanded(
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
@@ -378,7 +435,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  SizedBox(
+                                  Expanded(
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
@@ -439,60 +496,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
               }),
               sizedBoxHT15,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                // width: width/1.3,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.2),
-                      spreadRadius: 1,
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    sizedBoxHT3,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'Deposit Amount',
-                          fontSize: font14,
-                        ),
-                        Text_Widget(
-                          text: '60 AED',
-                          fontSize: font14,
-                          color: blue3F9D,
-                          fontweight: FontWeight.w500,
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT5,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'DSR Bottles',
-                          fontSize: font14,
-                        ),
-                        Text_Widget(
-                          text: '5',
-                          fontSize: font14,
-                          color: blue3F9D,
-                          fontweight: FontWeight.w500,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              sizedBoxHT15,
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 11, vertical: 23),
+                padding: EdgeInsets.symmetric(horizontal: 11, vertical: 15),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
                 child: Column(
@@ -581,73 +585,30 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                          text: 'Five Gallon Bottle ( 4 Item)',
+                          text: 'Deposit Five Gallon (3)',
                           fontSize: font14,
                         ),
                         Text_Widget(
-                          text: '26 AED',
+                          text: '79.5 AED',
                           fontSize: font14,
                         ),
                       ],
                     ),
                     sizedBoxHT5,
-                    // Row(
-                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //   children: [
-                    //     Text_Widget(
-                    //       text: 'Free of Cost ( 1 Item )',
-                    //       fontSize: font14,
-                    //     ),
-                    //     Text_Widget(
-                    //       text: '0 AED',
-                    //       fontSize: font14,
-                    //     ),
-                    //   ],
-                    // ),
-                    // sizedBoxHT5,
-                    // Row(
-                    //   children: [
-                    //     Container(
-                    //       decoration: BoxDecoration(
-                    //           color: blueF3FF,
-                    //           borderRadius: BorderRadius.circular(26)),
-                    //       child: Text_Widget(
-                    //         text: 'Other Items',
-                    //         fontSize: font10,
-                    //         color: blue3F9D,
-                    //       ),
-                    //     ),
-                    //   ],
-                    // ),
-                    // sizedBoxHT5,
-                    // Row(
-                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //   children: [
-                    //     Text_Widget(
-                    //       text: 'Mini Water Dispenser',
-                    //       fontSize: font14,
-                    //     ),
-                    //     Text_Widget(
-                    //       text: '50 AED',
-                    //       fontSize: font14,
-                    //     ),
-                    //   ],
-                    // ),
-                    // sizedBoxHT5,
-                    // Row(
-                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    //   children: [
-                    //     Text_Widget(
-                    //       text: '60 bottle + Cooler Coupon',
-                    //       fontSize: font14,
-                    //     ),
-                    //     Text_Widget(
-                    //       text: '420 AED',
-                    //       fontSize: font14,
-                    //     ),
-                    //   ],
-                    // ),
-                    // sizedBoxHT5,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: 'Facility Five Gallon (2)',
+                          fontSize: font14,
+                        ),
+                        Text_Widget(
+                          text: '13 AED',
+                          fontSize: font14,
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT5,
                     Divider(
                       color: grey9B9B,
                       thickness: 1,
@@ -662,7 +623,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           fontweight: wt600,
                         ),
                         Text_Widget(
-                          text: '496 AED',
+                          text: '92.5 AED',
                           fontSize: font14,
                           fontweight: wt600,
                         ),

@@ -22,6 +22,7 @@ class MainProvider with ChangeNotifier {
   bool _isLoading = false;
 
   bool get isLoading => _isLoading;
+
   void setLoading(bool loading) {
     _isLoading = loading;
     notifyListeners();
@@ -70,6 +71,7 @@ class MainProvider with ChangeNotifier {
   }
 
   bool _isDoNotDisturb = false;
+
   bool get isDoNotDisturb => _isDoNotDisturb;
 
   void toggleDoNotDisturb(bool value) {
@@ -102,6 +104,7 @@ class MainProvider with ChangeNotifier {
   Widget currentNewPage = Center(child: Text("wertyu"));
 
   Widget get currentnewPage => currentNewPage;
+
   void updatePage(Widget page) {
     currentNewPage = page;
     notifyListeners();
@@ -143,7 +146,9 @@ class MainProvider with ChangeNotifier {
   }
 
   int _quantity = 1;
+
   int get quantity => _quantity;
+
   void incrementBottleProductGuest() {
     _quantity++;
     print("Incremented: $_quantity");
@@ -159,7 +164,9 @@ class MainProvider with ChangeNotifier {
   }
 
   int _quantityLog = 1;
+
   int get quantityLog => _quantityLog;
+
   void incrementBottleProductLogined() {
     _quantityLog++;
     print("Incremented: $_quantityLog");
@@ -175,7 +182,9 @@ class MainProvider with ChangeNotifier {
   }
 
   int _quantitySub = 1;
+
   int get quantitySub => _quantitySub;
+
   void incrementBottleProductSubs() {
     _quantitySub++;
     print("Incremented: $_quantitySub");
@@ -201,6 +210,7 @@ class MainProvider with ChangeNotifier {
   //   }
   // }
   String _currentPendingTaskTab = 'Call Back';
+
   String get currentPendingTaskTab => _currentPendingTaskTab;
 
   void updatePendingTaskTab(String item) {
@@ -209,6 +219,7 @@ class MainProvider with ChangeNotifier {
   }
 
   String _currentCustomerTab = 'Active Customers';
+
   String get currentCustomerTab => _currentCustomerTab;
 
   void updateCustomerTab(String item) {
@@ -230,7 +241,9 @@ class MainProvider with ChangeNotifier {
   bool isSameAsMobile = false;
   bool isSameAsMobileTwo = false;
   bool isExistingCustomer = false;
+    bool iswatchmanExistingCustomer = false;
   bool isBachelor = false;
+
   void updateMobileNumber(String number) {
     mobileNumber = number;
     if (isSameAsMobile) {
@@ -242,6 +255,7 @@ class MainProvider with ChangeNotifier {
   bool isSameAsMobileCA = false;
   String mobileNumberCA = '';
   String whatsappNumberCA = '';
+
   void toggleSameAsMobileCA(bool value) {
     isSameAsMobileCA = value;
     whatsappNumber = isSameAsMobileCA ? mobileNumber : '';
@@ -275,6 +289,10 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void watchmanExistingCustomer(bool value) {
+    iswatchmanExistingCustomer = value;
+    notifyListeners();
+  }
   void existingCustomer(bool value) {
     isExistingCustomer = value;
     notifyListeners();
@@ -287,6 +305,7 @@ class MainProvider with ChangeNotifier {
 
   // for saleexecutive
   bool isSaleBachelor = false;
+
   void toggleSaleBachelor(bool value) {
     isBachelor = value;
     notifyListeners();
@@ -302,6 +321,7 @@ class MainProvider with ChangeNotifier {
   }
 
   bool isSaleExistingCustomer = false;
+
   void saleExistingCustomer(bool value) {
     isExistingCustomer = value;
     notifyListeners();
@@ -310,36 +330,42 @@ class MainProvider with ChangeNotifier {
   ///
 
   bool isNewBachelor = false;
+
   void toggleNewCustomerBachelor(bool value) {
     isNewBachelor = value;
     notifyListeners();
   }
 
   bool isExistingNewCustomer = false;
+
   void toggleNewCustomerExisting(bool value) {
     isExistingNewCustomer = value;
     notifyListeners();
   }
 
   bool isVeryArgentOrder = false;
+
   void toggleArgentOrder(bool value) {
     isVeryArgentOrder = value;
     notifyListeners();
   }
 
   bool isCallCenterTeam = false;
+
   void toggleCallCenterTeam(bool value) {
     isCallCenterTeam = value;
     notifyListeners();
   }
 
   bool isSalesmanager = false;
+
   void toggleSalesmanager(bool value) {
     isSalesmanager = value;
     notifyListeners();
   }
 
   bool isExpanded = false;
+
   void toggle() {
     isExpanded = !isExpanded;
     notifyListeners();
@@ -366,6 +392,7 @@ class MainProvider with ChangeNotifier {
 
 
   String _selectedRadioValue = '';
+
   String get selectedValue => _selectedRadioValue;
 
   void setSelectedValue(String? value) {
@@ -378,6 +405,7 @@ class MainProvider with ChangeNotifier {
   DateTime? _toDate;
 
   DateTime? get fromDate => _fromDate;
+
   DateTime? get toDate => _toDate;
 
   Future<void> openFromDatePicker(BuildContext context) async {
@@ -478,6 +506,7 @@ class MainProvider with ChangeNotifier {
   }
 
   String _selectedCategoryExecutive = "Active";
+
   String get selectedCategoryExecutive => _selectedCategoryExecutive;
 
   void setSelectedCategoryExecutive(String category) {
@@ -487,6 +516,7 @@ class MainProvider with ChangeNotifier {
   }
 
   String _selectedCategoryEnquiry = "Enquiries";
+
   String get selectedCategoryEnquiry => _selectedCategoryEnquiry;
 
   void setSelectedCategoryEnquiry(String category) {
@@ -497,9 +527,11 @@ class MainProvider with ChangeNotifier {
 
   ///tabbar
   String _selectedCategory = "Inventory In";
+
   String get selectedCategory => _selectedCategory;
 
   int _selectedPageIndex = 0;
+
   int get selectedPageIndex => _selectedPageIndex;
 
   // Update the selected category
@@ -739,6 +771,7 @@ class MainProvider with ChangeNotifier {
   ///mode for salesman
 
   String selectedMode = "Expand";
+
   void onModeSelected(String mode) {
     selectedMode = mode;
     notifyListeners();
@@ -774,6 +807,7 @@ class MainProvider with ChangeNotifier {
   DateTime? _selectedFollowUpDate;
 
   DateTime? get selectedEnquiryDate => _selectedFromDate;
+
   DateTime? get selectedFollowUpDate => _selectedFollowUpDate;
 
   Future<void> selectEnquiryDate(BuildContext context) async {
@@ -841,8 +875,11 @@ class MainProvider with ChangeNotifier {
   DateTime? _selectedCusMonth;
 
   DateTime? get selectedFromDate => _selectedCusFromDate;
+
   DateTime? get selectedCusToDate => _selectedCusToDate;
+
   DateTime? get selectedCusWeek => _selectedCusWeek;
+
   DateTime? get selectedCusMonth => _selectedCusMonth;
 
   Future<void> selectCusFromDate(BuildContext context) async {
@@ -902,6 +939,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedReportFromDate;
+
   void fromDateReport(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -931,6 +969,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedSalesFromDateGM;
+
   void fromDateSalesGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -960,6 +999,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedServiceFromDateGM;
+
   void fromDateServiceGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -989,6 +1029,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedCustomerFromDateGM;
+
   void fromDateCustomerGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1018,6 +1059,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedComplaintsFromDateGM;
+
   void fromDateComplaintsGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1047,6 +1089,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedEnquiryDateGM;
+
   void selectedNewEnquiryDateGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1061,6 +1104,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedFollowUpDateGM;
+
   void selectedNewFollowUpDateGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1075,6 +1119,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedEnquiryDate2;
+
   void selectedNewEnquiryDate(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1089,6 +1134,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedFollowUpDate2;
+
   void selectedNewFollowUpDate(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1103,6 +1149,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedFromDate1;
+
   void fromDateOnVacation(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1182,6 +1229,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedOnVacFromDateGM;
+
   void fromDateOnVacationGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1225,7 +1273,7 @@ class MainProvider with ChangeNotifier {
       onVacationMonthDateGM =
           pickedDate; // Store the selected month and year for onVacation
       selectedVacationWeek =
-          null; // Reset selected week when a new month is selected
+      null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
   }
@@ -1234,9 +1282,9 @@ class MainProvider with ChangeNotifier {
   List<String> getWeeksInVacationMonth(DateTime selectedDate) {
     List<String> weeks = [];
     DateTime firstDayOfMonth =
-        DateTime(selectedDate.year, selectedDate.month, 1);
+    DateTime(selectedDate.year, selectedDate.month, 1);
     DateTime lastDayOfMonth =
-        DateTime(selectedDate.year, selectedDate.month + 1, 0);
+    DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1245,7 +1293,8 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat(
+              'dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1258,6 +1307,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedPhOrdFromDateGM;
+
   void fromDatePhoneOrderGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1301,7 +1351,7 @@ class MainProvider with ChangeNotifier {
       selectedPhoneOrderMonthDateGM =
           pickedDate; // Store the selected month and year
       selectedPhoneOrderWeek =
-          null; // Reset selected week when a new month is selected
+      null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
   }
@@ -1310,9 +1360,9 @@ class MainProvider with ChangeNotifier {
   List<String> calculatePhoneOrderWeeks(DateTime selectedDate) {
     List<String> weeks = [];
     DateTime firstDayOfMonth =
-        DateTime(selectedDate.year, selectedDate.month, 1);
+    DateTime(selectedDate.year, selectedDate.month, 1);
     DateTime lastDayOfMonth =
-        DateTime(selectedDate.year, selectedDate.month + 1, 0);
+    DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1321,7 +1371,8 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat(
+              'dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1334,6 +1385,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedTicketFromDateGM;
+
   void fromDateTicketGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1423,9 +1475,9 @@ class MainProvider with ChangeNotifier {
   List<String> getWeeksInMonth(DateTime selectedDate) {
     List<String> weeks = [];
     DateTime firstDayOfMonth =
-        DateTime(selectedDate.year, selectedDate.month, 1);
+    DateTime(selectedDate.year, selectedDate.month, 1);
     DateTime lastDayOfMonth =
-        DateTime(selectedDate.year, selectedDate.month + 1, 0);
+    DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1434,7 +1486,8 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat(
+              'dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1447,6 +1500,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedSplitFromDate;
+
   void fromDateSplitAccount(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1494,6 +1548,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedSplitMonthDate;
+
   void monthDateSplitAccount(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1528,6 +1583,7 @@ class MainProvider with ChangeNotifier {
   // Split Account Date Section In GM
 
   DateTime? selectedSplitFromDateGM;
+
   void fromDateSplitAccountGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1557,7 +1613,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime?
-      selectedSplitAmountMonthDateGM; // Selected month (DateTime) for split amount
+  selectedSplitAmountMonthDateGM; // Selected month (DateTime) for split amount
   String? selectedSplitAmountWeek; // Selected week (String) for split amount
 
 // Method to pick a month for split amount
@@ -1572,7 +1628,7 @@ class MainProvider with ChangeNotifier {
       selectedSplitAmountMonthDateGM =
           pickedDate; // Store the selected month and year for split amount
       selectedSplitAmountWeek =
-          null; // Reset selected week when a new month is selected
+      null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
   }
@@ -1581,9 +1637,9 @@ class MainProvider with ChangeNotifier {
   List<String> getWeeksInSplitAmountMonth(DateTime selectedDate) {
     List<String> weeks = [];
     DateTime firstDayOfMonth =
-        DateTime(selectedDate.year, selectedDate.month, 1);
+    DateTime(selectedDate.year, selectedDate.month, 1);
     DateTime lastDayOfMonth =
-        DateTime(selectedDate.year, selectedDate.month + 1, 0);
+    DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1592,7 +1648,8 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat(
+              'dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1605,6 +1662,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedCashierDate;
+
   void dateCashier(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1619,6 +1677,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedPendingTaskFromDate;
+
   void fromDatePendingTask(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1666,6 +1725,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedPendingMonthDate;
+
   void monthDatePendingTask(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1698,6 +1758,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedServiceReportFromDate;
+
   void fromDateServiceReport(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1727,6 +1788,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedStatusFromDate;
+
   void fromDateCurrentStatus(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1756,6 +1818,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedFromDateNew;
+
   void selectedLocFromDate(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1803,6 +1866,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedMonthDateNew;
+
   void selectedLocMonthDate(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1835,6 +1899,7 @@ class MainProvider with ChangeNotifier {
   }
 
   DateTime? selectedShiftFromDate;
+
   void selectedLocFromDateGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1878,7 +1943,7 @@ class MainProvider with ChangeNotifier {
       selectedLocShiftedMonthDateGM =
           pickedDate; // Store the selected month and year
       selectedLocShiftedWeek =
-          null; // Reset selected week when a new month is selected
+      null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
   }
@@ -1887,9 +1952,9 @@ class MainProvider with ChangeNotifier {
   List<String> calculateLocShiftedWeeks(DateTime selectedDate) {
     List<String> weeks = [];
     DateTime firstDayOfMonth =
-        DateTime(selectedDate.year, selectedDate.month, 1);
+    DateTime(selectedDate.year, selectedDate.month, 1);
     DateTime lastDayOfMonth =
-        DateTime(selectedDate.year, selectedDate.month + 1, 0);
+    DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1898,7 +1963,8 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat(
+              'dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1973,6 +2039,7 @@ class MainProvider with ChangeNotifier {
 
   /// Selected category for pending task
   String _selectedPTCategory = "Call Back";
+
   String get selectedPTCategory => _selectedPTCategory;
 
   void setSelectedCategory(String category) {
@@ -1982,6 +2049,7 @@ class MainProvider with ChangeNotifier {
 
   ///navigation
   int _selectedIndex = 0;
+
   int get selectedIndex => _selectedIndex;
 
   void setSelectedIndex(int index) {
@@ -1991,6 +2059,7 @@ class MainProvider with ChangeNotifier {
 
   /// Selected category for pending task assignedtocallcenter
   String _selectedPTACCategory = "Tickets Raised";
+
   String get selectedPTACCategory => _selectedPTACCategory;
 
   void setSelectedPTACCCategory(String category) {
@@ -2045,9 +2114,11 @@ class MainProvider with ChangeNotifier {
 
   /// customer home screen tabs
   String _selectedCustomerCategory = "Active Customers";
+
   String get selectedCustomerCategory => _selectedCustomerCategory;
 
   final int _selectedCustomerPageIndex = 0;
+
   int get selectedCustomerPageIndex => _selectedCustomerPageIndex;
 
   // Update the selected category
@@ -2057,9 +2128,11 @@ class MainProvider with ChangeNotifier {
   }
 
   String _selectedDriverCategory = "Active ";
+
   String get selectedDriverCategory => _selectedDriverCategory;
 
   final int _selectedDriverPageIndex = 0;
+
   int get selectedDriverPageIndex => _selectedDriverPageIndex;
 
   // Update the selected category
@@ -2069,6 +2142,7 @@ class MainProvider with ChangeNotifier {
   }
 
   String _selectedExecutiveCategory = "Active ";
+
   String get selectedExecutiveCategory => _selectedExecutiveCategory;
 
   void SetExecutiveCategory(String category) {
@@ -2096,9 +2170,11 @@ class MainProvider with ChangeNotifier {
   //salesman homescreen
   /// customer home screen tabs
   String _selectedSalesMenCategory = "Active";
+
   String get selectedSalesMenCategory => _selectedSalesMenCategory;
 
   final int _selectedSalesMenPageIndex = 0;
+
   int get selectedSalesMenPageIndex => _selectedSalesMenPageIndex;
 
   void setSalesMenCategory(String category) {
@@ -2110,10 +2186,13 @@ class MainProvider with ChangeNotifier {
 
   /// customer home screen tabs
   String _selectedRouteCategory = "Normal View";
+
   String get selectedRouteCategory => _selectedRouteCategory;
   String _selectedFocScreenCategory = "Pending";
+
   String get selectedFocScreenCategory => _selectedFocScreenCategory;
   final int _selectedRoutePageIndex = 0;
+
   int get selectedRoutePageIndex => _selectedRoutePageIndex;
 
   void setRouteCategory(String category) {
@@ -2127,10 +2206,12 @@ class MainProvider with ChangeNotifier {
   }
 
   String _selectedRouteCategoryForMissingOrExcessAdjust = "Missing";
+
   String get selectedRouteCategoryForMissingOrExcessAdjust =>
       _selectedRouteCategoryForMissingOrExcessAdjust;
 
   final int _selectedRoutePageIndexForMissingOrExcessAdjust = 0;
+
   int get selectedRoutePageIndexForMissingOrExcessAdjust =>
       _selectedRoutePageIndexForMissingOrExcessAdjust;
 
@@ -2140,10 +2221,12 @@ class MainProvider with ChangeNotifier {
   }
 
   String _selectedRouteCategoryForAssignedToMe = "Pending";
+
   String get selectedRouteCategoryForAssignedToMe =>
       _selectedRouteCategoryForAssignedToMe;
 
   final int _selectedRouteForAssignedToMePageIndex = 0;
+
   int get selectedRouteForAssignedToMePageIndex =>
       _selectedRouteForAssignedToMePageIndex;
 
@@ -2157,8 +2240,8 @@ class MainProvider with ChangeNotifier {
 
   String? getErrorMessage(String fieldKey) => _errorMessages[fieldKey];
 
-  void updateErrorMessage(
-      String fieldKey, String? Function(String?) validator, String value) {
+  void updateErrorMessage(String fieldKey, String? Function(String?) validator,
+      String value) {
     final errorMessage = validator(value);
     if (_errorMessages[fieldKey] != errorMessage) {
       _errorMessages[fieldKey] = errorMessage;
@@ -2228,6 +2311,7 @@ class MainProvider with ChangeNotifier {
     "Route 8",
     "Route 9",
   ];
+
   // Method to update a specific progress bar item
   void setPercentages(int index, double p1, double p2, double p3) {
     progressBars[index].percentage1 = p1;
@@ -2282,9 +2366,9 @@ class MainProvider with ChangeNotifier {
   }
 
   TextEditingController salesManagerHomeScreenFromDateController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController salesManagerHomeScreenToDateController =
-      TextEditingController();
+  TextEditingController();
 
   DateTime? salesManagerHomeScreenSelectedFromDate;
   DateTime? salesManagerHomeScreenSelectedToDate;
@@ -2355,9 +2439,11 @@ class MainProvider with ChangeNotifier {
   }
 
   String _selectedSalesManagerCategory = "New";
+
   String get selectedSalesManagerCategory => _selectedSalesManagerCategory;
 
   int _selectedSalesManagerPageIndex = 0;
+
   int get selectedSalesManagerPageIndex => _selectedSalesManagerPageIndex;
 
   void setSalesManagerCategory(String category) {
@@ -2386,9 +2472,11 @@ class MainProvider with ChangeNotifier {
   }
 
   String _selectedServiceTechCategory = "All";
+
   String get selectedServiceTechCategory => _selectedServiceTechCategory;
 
   int _selectedServiceTechPageIndex = 0;
+
   int get selectedServiceTechPageIndex => _selectedServiceTechPageIndex;
 
   void setServiceTechCategory(String category) {
@@ -2404,6 +2492,7 @@ class MainProvider with ChangeNotifier {
 
   //for salesman add enquiry
   int currentSaleIndex = 0;
+
   void updateSaleIndex(int index) {
     currentSaleIndex = index;
     notifyListeners();
@@ -2421,42 +2510,4 @@ class MainProvider with ChangeNotifier {
 
     setLoading(false);
   }
-// Residence Customer List ..........................
-  int currentIndexCustomer = 0;
-
-  void updateIndexCustomer(int index) {
-    currentIndexCustomer = index;
-    notifyListeners();
-  }
-  String _selectedPTCategoryCustomer = "Call Back";
-  String get selectedPTCategoryCustomer => _selectedPTCategoryCustomer;
-
-  void setSelectedCategoryCustomer(String category) {
-    _selectedPTCategoryCustomer = category;
-    notifyListeners();
-  }
-  bool isExistingCustomerSalesMen = false;
-
-  void existingCustomerSalseMen(bool value) {
-    isExistingCustomerSalesMen = value;
-    notifyListeners();
-  }
-  bool isSameAsMobileSalesMen = false;
-  String whatsappNumberSalesMen = '';
-  String mobileNumberSalesMen = '';
-
-  void toggleSameAsMobileSalesMen(bool value) {
-    isSameAsMobileSalesMen = value;
-    whatsappNumberSalesMen = isSameAsMobileSalesMen ? mobileNumberSalesMen : '';
-    notifyListeners();
-  }
-
-  // watchman
-  bool isBachelorSalesMen = false;
-
-  void toggleBachelorSalesMen(bool value) {
-    isBachelorSalesMen = value;
-    notifyListeners();
-  }
-
 }

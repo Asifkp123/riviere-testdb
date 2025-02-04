@@ -16,6 +16,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../controllers/customerDetailScreenController.dart';
+import '../../../../widgets/AddEnquiry Lists.dart';
 
 
 class CustomerAddEnquiryScreen extends StatefulWidget {
@@ -89,7 +91,7 @@ class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
               Container(
                 padding:
                 const EdgeInsets.only(), // Ensure no extra padding here
-                child: Consumer<MainProvider>(
+                child: Consumer<Customerdetailscreencontroller>(
                   builder: (context, value, child) {
                     return GridView.builder(
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -107,20 +109,20 @@ class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
                       shrinkWrap:
                       true, // Ensures grid only takes the space it needs
                       itemBuilder: (BuildContext context, int index) {
-                        bool isSelected = value.currentIndex == index;
+                        bool isSelected = value.currentIndexEnqu == index;
                         return GestureDetector(
                           onTap: () =>
-                              value.updateIndex(index), // Handle button press
-                          child: ButtonContainer(
-                            IconColor: value.currentIndex == index
+                              value.updateIndexCustomerEnqu(index), // Handle button press
+                          child: ButtonContainerSalesMenEnquiries(
+                            IconColor: value.currentIndexEnqu == index
                                 ? whiteFFFF // Change color when selected
                                 : grey5454,
-                            TextColor: value.currentIndex == index
+                            TextColor: value.currentIndexEnqu == index
                                 ? whiteFFFF // Change color when selected
                                 : grey5454,
                             IconImage: demoImage[index],
                             buttonName: buttonName[index],
-                            backgroundColor: value.currentIndex == index
+                            backgroundColor: value.currentIndexEnqu == index
                                 ? blue8ED0 // Change color when selected
                                 : whiteFFFF, // Default color
                           ),
@@ -130,15 +132,15 @@ class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
                   },
                 ),
               ),
-              Consumer<MainProvider>(
+              Consumer<Customerdetailscreencontroller>(
                 builder: (context, value, child) {
-                  return value.currentIndex == 0
-                      ? Addcustomerdetailscreen()
-                      : value.currentIndex == 1
-                      ?  Addwhatchmanenquirydetailscreen()
-                      : value.currentIndex == 2
-                      ?  Addcorparateenquirydetailscreen()
-                      :  Addshopenquirydetailscreen();
+                  return value.currentIndexEnqu == 0
+                      ? EditEnquiryResidence_Screen_SalseMen()
+                      : value.currentIndexEnqu == 1
+                      ?  EditEnquiryWatchman_Screen_SalseMen()
+                      : value.currentIndexEnqu == 2
+                      ?  EditEnquiryCorporate_Screen_SalseMen()
+                      :  EditEnquiryShop_Screen_SalseMen();
                 },
               ),
               // Custom TabBar not in AppBar
@@ -150,30 +152,39 @@ class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
   }
 }
 
-class ButtonContainer extends StatelessWidget {
-  const ButtonContainer({
+class ButtonContainerSalesMenEnquiries extends StatelessWidget {
+  const ButtonContainerSalesMenEnquiries({
     super.key,
     required this.IconImage,
     required this.buttonName,
     required this.backgroundColor,
     required this.IconColor,
-    required this.TextColor, // Add background color parameter
+    required this.TextColor,
   });
 
   final String IconImage;
   final String buttonName;
-  final Color backgroundColor; // Background color variable
-  final Color IconColor; // Background color variable
-  final Color TextColor; // Background color variable
+  final Color backgroundColor;
+  final Color IconColor;
+  final Color TextColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 34,
+      height: 43,
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.17),
+            spreadRadius: 1,
+            blurRadius: 5,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
+
       child: Center(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

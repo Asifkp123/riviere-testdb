@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
@@ -11,50 +13,22 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../controllers/customerDetailScreenController.dart';
+import '../views/customerScreen/views/PhoneOrderFroCustomer/PhoneOrderCustomer.dart';
+import '../views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
 import 'EditCustomerProfileSalesMenEnquiries.dart';
 
-
-
 class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
-  CustomerDetailsScreenForSalesmanForEnqiries({super.key, this.showEditButton = false});
+  CustomerDetailsScreenForSalesmanForEnqiries(
+      {super.key, this.showEditButton = false});
   final bool? showEditButton;
+  TextEditingController remarkController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    var container = Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: whiteFFFF,
-      ),
-      child: Row(
-        children: [
-          const CircleAvatar(
-            backgroundColor: yellowFBE6,
-            child: ImageIcon(AssetImage('assets/icons/markVacation_Img.png'),
-                color: yellowD300, size: 20),
-          ),
-          sizedBoxWT10,
-          Text_Widget(
-            text: "Mark Vacation",
-            fontSize: font14,
-          ),
-          const Spacer(),
-          IconButton(
-            onPressed: () {
-              showMarkVacationDialog(context);
-            }
-            //  => showMarkVacationDialog(context)
-            ,
-            icon: Icon(
-              Icons.navigate_next_outlined,
-            ),
-          ),
-        ],
-      ),
-    );
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -71,7 +45,7 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 margin: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
@@ -99,7 +73,7 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                               radius: 22,
                               backgroundColor: whiteFFFF,
                               backgroundImage:
-                              AssetImage('assets/icons/person2_Icon.png'),
+                                  AssetImage('assets/icons/person2_Icon.png'),
                             ),
                           ],
                         ),
@@ -118,7 +92,8 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                             ),
                             sizedBoxHT5,
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 6),
                               decoration: BoxDecoration(
                                 color: blueF3FF,
                                 borderRadius: BorderRadius.circular(20),
@@ -147,20 +122,21 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                         Spacer(),
                         showEditButton == true
                             ? IconTextButton_WidgetForSalseMen(
-                          image: 'assets/icons/edit_Icon.png',
-                          label: 'Edit',
-                          onPressed: () {
-                            // callNext(
-                            //     EditCustomerProfileScreen(), context);
-                            callNext(EditCustomerProfileScreenSales(), context);
-
-                          },
-                          backgroundColor: blue8ED0,
-                          iconColor: whiteFFFF,
-                          width: 70,
-                          height: 30,
-                          borderRadius: 4,
-                        )
+                                image: 'assets/icons/edit_Icon.png',
+                                label: 'Edit',
+                                onPressed: () {
+                                  // callNext(
+                                  //     EditCustomerProfileScreen(), context);
+                                  callNext(
+                                      EditCustomerProfileScreenSales(),
+                                      context);
+                                },
+                                backgroundColor: blue8ED0,
+                                iconColor: whiteFFFF,
+                                width: 70,
+                                height: 30,
+                                borderRadius: 4,
+                              )
                             : SizedBox(),
                       ],
                     ),
@@ -236,43 +212,43 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                         Expanded(
                           child: Consumer<DriverProvider>(
                               builder: (context1, value1, child) {
-                                return Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    InkWell(
-                                      onTap: () {
-                                        value1.launchGoogleMaps();
-                                      },
-                                      child: Image.asset(
-                                        'assets/mapButton.png',
-                                        scale: 2.40,
-                                      ),
-                                    ),
-                                    sizedBoxWT20,
-                                    InkWell(
-                                      onTap: () {
-                                        print('whatapp Button clicked');
-                                        value1.launchWhatsApp();
-                                      },
-                                      child: Image.asset(
-                                        'assets/whatsAppButton.png',
-                                        scale: 2.5,
-                                      ),
-                                    ),
-                                    sizedBoxWT20,
-                                    InkWell(
-                                      onTap: () {
-                                        print('call Button clicked');
-                                        value1.launchPhoneDialer();
-                                      },
-                                      child: Image.asset(
-                                        'assets/callButton.png',
-                                        scale: 2.35,
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              }),
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    value1.launchGoogleMaps();
+                                  },
+                                  child: Image.asset(
+                                    'assets/mapButton.png',
+                                    scale: 2.40,
+                                  ),
+                                ),
+                                sizedBoxWT20,
+                                InkWell(
+                                  onTap: () {
+                                    print('whatapp Button clicked');
+                                    value1.launchWhatsApp();
+                                  },
+                                  child: Image.asset(
+                                    'assets/whatsAppButton.png',
+                                    scale: 2.5,
+                                  ),
+                                ),
+                                sizedBoxWT20,
+                                InkWell(
+                                  onTap: () {
+                                    print('call Button clicked');
+                                    value1.launchPhoneDialer();
+                                  },
+                                  child: Image.asset(
+                                    'assets/callButton.png',
+                                    scale: 2.35,
+                                  ),
+                                ),
+                              ],
+                            );
+                          }),
                         ),
                       ],
                     ),
@@ -376,7 +352,6 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                               ),
                             ],
                           ),
-
                           sizedBoxHT20,
                           Text_Widget(
                               text: "WhatsApp Number",
@@ -426,8 +401,7 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
-                                    Text_Widget(
-                                        text: "5", fontSize: font14),
+                                    Text_Widget(text: "5", fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -437,7 +411,8 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                               Expanded(
                                 child: SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -445,8 +420,7 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                                           color: grey9B9B,
                                           fontSize: font12),
                                       sizedBoxHT5,
-                                      Text_Widget(
-                                          text: "1", fontSize: font14),
+                                      Text_Widget(text: "1", fontSize: font14),
                                     ],
                                   ),
                                 ),
@@ -468,7 +442,8 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "Rainbow Water LLC", fontSize: font14),
+                                        text: "Rainbow Water LLC",
+                                        fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -518,7 +493,8 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                               Expanded(
                                 child: SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     // mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       sizedBoxHT10,
@@ -547,7 +523,8 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: "Proffered deliver time 8 AM - 12 PM", fontSize: font14),
+                                    text: "Proffered deliver time 8 AM - 12 PM",
+                                    fontSize: font14),
                               ],
                             ),
                           ),
@@ -584,12 +561,367 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                 ),
               );
             }),
+            Consumer<Customerdetailscreencontroller>(
+                builder: (context1, value, child) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                ),
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20.0),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Center(
+                        child: Text_Widget(
+                          text: 'Update Next Follow Up ',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                      ),
+                      const SizedBox(height: 25),
 
+                      /// From Date
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text_Widget(
+                          text: 'Next Follow Up Date',
+                          fontSize: font12,
+                          color: grey5454,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 5, horizontal: 12),
+                        height: height / 18.7,
+                        width: width / 1.1,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteF4F4,
+                        ),
+                        child: const CalendarTextfield_MarckVacationDate(),
+                      ),
+
+                      sizedBoxHT20,
+
+                      /// To Date
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text_Widget(
+                          text: 'Remark',
+                          fontSize: font12,
+                          color: grey5454,
+                        ),
+                      ),
+                      sizedBoxHT5,
+
+                      /// Remarks
+                      Container(
+                        height: height / 18.7,
+                        width: width / 1.1,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteF4F4,
+                        ),
+                        child: TextFormField(
+                          controller: remarkController,
+                          textAlign: TextAlign.start,
+                          keyboardType: TextInputType.name,
+                          decoration: InputDecoration(
+                            hintText: 'Demo Remark',
+                            hintStyle: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                color: grey5454,
+                                fontSize: font12,
+                                fontWeight: wt400,
+                              ),
+                            ),
+                            labelStyle: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                fontSize: font14,
+                                color: black0000,
+                              ),
+                            ),
+                            contentPadding: EdgeInsets.symmetric(
+                                vertical: 6, horizontal: 12),
+                            floatingLabelBehavior: FloatingLabelBehavior.always,
+                            border: OutlineInputBorder(
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter Remarks';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                      sizedBoxHT20,
+
+                      /// Buttons
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SecondaryButton_Widget(
+                              text: 'Cancel',
+                              fontSize: font14,
+                              onPressed: () {
+                                // Handle cancel button action
+                              },
+                              width: width / 3,
+                            ),
+                          ),
+                          sizedBoxWT5,
+                          Expanded(
+                            child: PrimaryButton_Widget(
+                              text: 'Update',
+                              fontSize: font14,
+                              onPressed: () {
+                                remarkController.clear();
+                                value.clearField();
+                              },
+                              width: width / 3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            sizedBoxHT20,
+
+            InkWell(
+              onTap: () {
+                callNext(PhoneOrderScreenCustomer(), context);
+              },
+              child: Container(
+                width: width/1.09,
+                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20.0),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    sizedBoxHT5,
+                    Text_Widget(text: "Follow-Up History", fontSize: font15,fontweight: wt500,),
+                    sizedBoxHT10,
+                    Text_Widget(
+                        text: "Remarks",
+                        color: grey9B9B,
+                        fontSize: font12,fontweight: wt400,),
+                    sizedBoxHT5,
+                    Text_Widget(text: "Demo Remark", fontSize: font14,fontweight: wt400,),
+                    sizedBoxHT5,
+                    Text_Widget(
+                      text: "18-10-2025  10:00 AM",
+                      color: black5454,
+                      fontSize: font12,fontweight: wt400,),
+                    // second date.......
+                    sizedBoxHT20,
+                    sizedBoxHT10,
+                    Text_Widget(
+                        text: "Remarks",
+                        color: grey9B9B,
+                        fontSize: font12,fontweight: wt400,),
+                    sizedBoxHT5,
+                    Text_Widget(text: "Demo Remark", fontSize: font14,fontweight: wt400,),
+                    sizedBoxHT5,
+                    Text_Widget(
+                      text: "14-10-2025  10:00 AM",
+                      color: black5454,
+                      fontSize: font12,fontweight: wt400,),
+
+                    // 3rd date.......
+                    sizedBoxHT20,
+                    sizedBoxHT10,
+                    Text_Widget(
+                        text: "Remarks",
+                        color: grey9B9B,
+                        fontSize: font12,fontweight: wt400,),
+                    sizedBoxHT5,
+                    Text_Widget(text: "Demo Remark", fontSize: font14,fontweight: wt400,),
+                    sizedBoxHT5,
+                    Text_Widget(
+                      text: "12-10-2025  10:00 AM",
+                      color: black5454,
+                      fontSize: font12,fontweight: wt400,),
+                  ],
+                ),
+              ),
+            ),
+
+            SizedBox(
+              height: 15,
+            ),
+            Padding(
+              padding:  EdgeInsets.symmetric(horizontal: 2),
+              child: Container(
+                padding:  EdgeInsets.only(
+                  left: 16.0,
+                ),
+                margin: EdgeInsets.symmetric(
+                  horizontal: 15,
+                ),
+                height: height / 18.7,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    Row(
+                      children: [
+                        Image.asset(
+                          'assets/notfolloup.png',
+                          scale: 2,
+                        ),
+                        const SizedBox(width: 10),
+                        Text_Widget(
+                          text: 'Follow-Up Not Required',
+                          fontSize: font12,
+                        )
+                      ],
+                    ),
+                    const Spacer(),
+                    EnableSwitch_Widget1(),
+                  ],
+                ),
+              ),
+            ),
+            sizedBoxHT15,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: SizedBox(
+                width: width,
+                height: 45,
+                child: PrimaryButton_Widget(text: "Continue", onPressed: () {
+                  callNext( SalesDetailsScreen_salesman(), context);
+                },
+                ),
+              ),
+            ),
+            sizedBoxHT10,
           ],
         ),
       ),
     );
   }
+}
 
+class CalendarTextfield_MarckVacationDate extends StatelessWidget {
+  final String? label;
+  final Color? iconColor;
 
+  const CalendarTextfield_MarckVacationDate({
+    super.key,
+    this.label,
+    this.iconColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<Customerdetailscreencontroller>(
+      builder: (context, value1, child) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8.0),
+          child: InkWell(
+            onTap: () {
+              onTapFunction(context, value1);
+            },
+            child: TextField(
+              onTap: () {
+                onTapFunction(context, value1);
+              },
+              readOnly: true,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: font14,
+                  color: black0000,
+                ),
+              ),
+              controller: value1.marckVacationfromDate, // ✅ Use correctly
+              decoration: InputDecoration(
+                contentPadding: EdgeInsets.only(bottom: 8),
+                hintText: label,
+                focusedBorder: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                suffixIcon: Icon(
+                  Icons.calendar_month_outlined,
+                  color: Colors.black,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void onTapFunction(
+      BuildContext context, Customerdetailscreencontroller value1) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      lastDate: DateTime(9999),
+      firstDate: DateTime(2015),
+      initialDate: DateTime.now(),
+    );
+
+    if (pickedDate != null) {
+      value1.marckVacationfromDate.text =
+          DateFormat('dd-MM-yyyy').format(pickedDate);
+    }
+  }
+}
+
+class EnableSwitch_Widget1 extends StatefulWidget {
+  const EnableSwitch_Widget1({super.key});
+
+  @override
+  _EnableSwitch_Widget1State createState() => _EnableSwitch_Widget1State();
+}
+
+class _EnableSwitch_Widget1State extends State<EnableSwitch_Widget1> {
+  bool isSwitched = false; // Manage state internally
+
+  void toggleSwitch(bool value) {
+    setState(() {
+      isSwitched = value;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform.scale(
+      scale: 0.5,
+      child: Switch(
+        value: isSwitched,
+        onChanged: toggleSwitch,
+        activeColor: whiteFFFF,
+        inactiveThumbColor: whiteFFFF,
+        inactiveTrackColor: grey9F9F,
+        trackColor: WidgetStateProperty.resolveWith<Color?>(
+          (Set<WidgetState> states) {
+            if (states.contains(WidgetState.selected)) {
+              return red30000; // Color of the track when on
+            }
+            return grey9F9F; // Color of the track when off
+          },
+        ),
+      ),
+    );
+  }
 }
