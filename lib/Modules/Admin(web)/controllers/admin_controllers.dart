@@ -244,7 +244,7 @@ class AdminController with ChangeNotifier {
 
   /// for add region-------------------------------------------------------------------
 
-  TextEditingController addRegionController = TextEditingController();
+  TextEditingController regionNameController = TextEditingController();
   void addRegionForAdmin(String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> addRegion = HashMap();
@@ -253,7 +253,7 @@ class AdminController with ChangeNotifier {
       id = DateTime.now().microsecondsSinceEpoch.toString();
       addRegion["REGION_ID"] = id;
     }
-    addRegion["REGION_NAME"] = addRegionController.text;
+    addRegion["REGION_NAME"] = regionNameController.text;
     db.collection("REGIONS").doc(id).set(addRegion, SetOptions(merge: true));
 
 
@@ -277,6 +277,9 @@ class AdminController with ChangeNotifier {
     notifyListeners();
   }
 
+
+  //get region
+
   List<Region> regionList = [];
   void getRegionForAdmin() {
     db.collection("REGIONS").get().then(
@@ -298,16 +301,19 @@ class AdminController with ChangeNotifier {
 
   }
 
+  //clear region
   void clearRegionForAdmin() {
-    addRegionController.clear();
+    regionNameController.clear();
   }
 
+  //delete region
   void deleteRegionForAdmin(String regionId) {
     db.collection("REGIONS").doc(regionId).delete();
     getRegionForAdmin();
     notifyListeners();
   }
 
+  //edit region
   String? editingRegionId;
   String? selectedRegionId;
   void editRegionForAdmin(String regionId) {
@@ -315,8 +321,7 @@ class AdminController with ChangeNotifier {
       (value) {
         Map<dynamic, dynamic> region = value.data() as Map;
         if (value.exists) {
-          addRegionController.text = region["REGION_NAME"].toString();
-
+          regionNameController.text = region["REGION_NAME"].toString();
           editingRegionId = regionId;
         }
       },
