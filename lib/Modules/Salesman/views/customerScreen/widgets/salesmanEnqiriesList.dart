@@ -103,7 +103,7 @@ class Salesmanenqirieslist extends StatelessWidget {
             )),
           ],
         ),
-        sizedBoxHT10,
+        sizedBoxHT15,
         ListView.separated(
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),

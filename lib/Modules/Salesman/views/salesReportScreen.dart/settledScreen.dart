@@ -186,7 +186,7 @@ class SettledScreen extends StatelessWidget {
                                     Text_Widget(
                                         text: 'Settled : ', fontSize: font12),
                                     Text_Widget(
-                                      text: 'text',
+                                      text: '15 AED',
                                       fontSize: font12,
                                       color: greenC500,
                                     )

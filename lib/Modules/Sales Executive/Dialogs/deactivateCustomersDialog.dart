@@ -242,19 +242,21 @@ void showServiceRequestDialog(BuildContext context) {
                 const SizedBox(
                   height: 2,
                 ),
-                Container(
-
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: const DropDownButton_Widget(
-                    label: 'Select Complaint',
-                    items: [
-                      'Overheating',
-                      'Leakage',
-                    ],
-                    // hint:'Building Name' ,
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child: const DropDownButton_Widget(
+                      label: 'Select Complaint',
+                      items: [
+                        'Overheating',
+                        'Leakage',
+                      ],
+                      // hint:'Building Name' ,
+                    ),
                   ),
                 ),
                 sizedBoxHT10,

@@ -282,7 +282,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                           )
                         ],
                       ),
-
                       // Statistics
                     ],
                   ),

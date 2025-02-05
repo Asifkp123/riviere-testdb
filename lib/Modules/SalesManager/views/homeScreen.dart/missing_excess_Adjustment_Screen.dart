@@ -44,7 +44,7 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
           },
         ),
         body: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(10.0),
           child: Consumer<MainProvider>(
               builder: (context,value,child) {
                 String selectedCategory = value.selectedRouteCategoryForMissingOrExcessAdjust;
@@ -87,5 +87,147 @@ Widget _getContentForSelectedCategoryForMissingOrExcess(String category,BuildCon
       return ExcessViewScreen(context);
     default:
       return const Center(child: Text("No Data Available"));
+  }
+}
+class DropDownButton_Widget extends StatefulWidget {
+  final List<String> items;
+  final double? fontSize;
+  final String? label;
+  final Color? textColor;
+  final String? title;
+  final FontWeight? fontWeight;
+  final String? initialValue;
+  final Function(String?)? onChanged;
+  final Alignment? titleAlignment;
+  final TextStyle? itemStyle;
+  final bool showPrefixIcon;
+  final double? width;
+  final Color? borderColor;
+  final double? borderRadius;
+  final double? height;
+
+  const DropDownButton_Widget({
+    super.key,
+    required this.items,
+    this.fontSize,
+    this.label,
+    this.title,
+    this.textColor,
+    this.fontWeight,
+    this.initialValue,
+    this.onChanged,
+    this.titleAlignment,
+    this.itemStyle,
+    this.showPrefixIcon = false,
+    this.width,
+    this.borderColor,
+    this.borderRadius,
+    this.height
+  });
+
+  @override
+  State<DropDownButton_Widget> createState() => _DropDownButton_WidgetState();
+}
+
+class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
+  String? selectedBuilding;
+
+  @override
+  void initState() {
+    super.initState();
+    selectedBuilding = widget.initialValue;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        if (widget.title != null)
+          Align(
+            alignment: widget.titleAlignment ?? const Alignment(-0.88, 0),
+            child: Text(
+              widget.title!,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: grey5454,
+                  fontSize: font13,
+                  fontWeight: wt400,
+                ),
+              ),
+            ),
+          ),
+        if (widget.title != null) const SizedBox(height: 1),
+        Container(
+          height:widget.height?? 45,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.borderRadius ?? 10),
+            border: Border.all(color: widget.borderColor ?? Colors.transparent),
+          ),
+          child: DropdownButtonFormField<String>(
+            decoration: InputDecoration(
+              prefixIcon: widget.showPrefixIcon
+                  ? Image.asset('assets/icons/coupan.png', scale: 4)
+                  : null,
+              hintStyle: TextStyle(
+                color: grey9B9B,
+                fontSize: font14,
+                fontWeight: FontWeight.w400,
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 12,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderSide: const BorderSide(color: Colors.transparent),
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide.none,
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+              ),
+            ),
+            hint: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                widget.label ?? "",
+                style: TextStyle(
+                  color: widget.textColor ?? grey9B9B,
+                  fontSize: widget.fontSize ?? font14,
+                  fontWeight: widget.fontWeight ?? FontWeight.w400,
+                ),
+              ),
+            ),
+
+            value: selectedBuilding,
+            isExpanded: true,
+            icon: const Icon(
+              Icons.keyboard_arrow_down_outlined,
+              color: Colors.black,
+            ),
+            iconSize: 24,
+            style: widget.itemStyle ??
+                GoogleFonts.poppins(
+                  textStyle: TextStyle(color: black0000, fontSize: font12),
+                ),
+            onChanged: (String? newValue) {
+              setState(() {
+                selectedBuilding = newValue;
+              });
+              if (widget.onChanged != null) {
+                widget.onChanged!(newValue);
+              }
+            },
+            items: widget.items.map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Text(value,style: TextStyle(fontSize: font12),),
+              );
+            }).toList(),
+            dropdownColor: whiteFFFF,
+          ),
+        ),
+      ],
+    );
   }
 }

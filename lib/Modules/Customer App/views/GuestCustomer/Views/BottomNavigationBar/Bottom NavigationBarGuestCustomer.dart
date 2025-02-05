@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
@@ -166,8 +167,8 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                       ),
                       child: Image.asset(
                         'assets/images/cart For Bottom.png',
-                        height: 25,
-                        width: 25,
+                        height: 28,
+                        width: 28,
                         color: Colors.black,
                       ),
                     ),

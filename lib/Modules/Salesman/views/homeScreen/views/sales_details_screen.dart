@@ -1369,7 +1369,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       scale: 1.2,
                                       child: Radio<String>(
                                         value: 'Cash',
-                                        activeColor: blue8ED0,
+                                        activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
@@ -1388,7 +1388,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       scale: 1.2,
                                       child: Radio<String>(
                                         value: 'Credit',
-                                        activeColor: blue8ED0,
+                                        activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
@@ -1415,7 +1415,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       scale: 1.2,
                                       child: Radio<String>(
                                         value: 'Card',
-                                        activeColor: blue8ED0,
+                                        activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
@@ -1434,7 +1434,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       scale: 1.2,
                                       child: Radio<String>(
                                         value: 'Coupon',
-                                        activeColor: blue8ED0,
+                                        activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),

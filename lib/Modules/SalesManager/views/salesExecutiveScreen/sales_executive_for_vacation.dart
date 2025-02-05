@@ -352,7 +352,7 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                     return Row(
                       children: [
                         Expanded(
-                          flex: value2.isDateVisible ? 2 : 4,
+                          flex: value2.isDateVisible ? 2 : 7,
                           child: SearchBar_WidgetVacation(
                             label: "Search",
                           ),

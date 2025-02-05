@@ -218,7 +218,7 @@ class CustomersScreen extends StatelessWidget {
             sizedBoxHT10,
 
             // Only show these containers if no container is selected in the search bar
-            if (custPro.selectedContainer.isEmpty)
+            if (custPro.selectedContainer.isEmpty&&value.shouldShowContainers)
               Row(
                 children: [
                   Expanded(

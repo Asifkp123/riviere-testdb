@@ -8,7 +8,7 @@ import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/home_screen.d
 import 'package:riviere/Modules/SalesManager/views/menuScreen/menuScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import '../../controllers/salesExecutiveScreenController.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../Routes/homeScreen/routes_home_Screen.dart';
 
 
@@ -17,7 +17,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
 
   final List<Widget> pages = [
     SalesManagerHomeScreen(),
-     RoutesHomeScreen(),
+    RoutesHomeScreen(),
     SalesManagerSalesExecutiveScreen(),
     SalesmanHomeScreen_SalesManager(),
     MenuScreen(),
@@ -25,7 +25,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SalesExecutiveScreenController>(
+    return Consumer<SalesManagerHomeScreenController>(
       builder: (context1,value1,child) {
         return Scaffold(
           appBar: AppBar(
@@ -71,13 +71,14 @@ class SalesManagerNavBarScreen extends StatelessWidget {
               sizedBoxWT15,
             ],
           ),
-          body: pages[value1.selectedIndex],
+          body: pages[value1.selectedIndexSalesManager],
           bottomNavigationBar: Container(
             height: 90,
             decoration: BoxDecoration(
               color: blue3F9D,
               boxShadow: [
                 BoxShadow(
+
                   color: black0000.withOpacity(0.2),
                   spreadRadius: 1,
                   blurRadius: 10,
@@ -86,7 +87,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
               ],
             ),
             child: BottomNavigationBar(
-              currentIndex: value1.selectedIndex,
+              currentIndex: value1.selectedIndexSalesManager,
               onTap: value1.onItemTapped,
               backgroundColor: whiteFFFF,
               selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
@@ -102,7 +103,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                     width: 29,
                     decoration:
                         BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                    child: value1.selectedIndex == 0
+                    child: value1.selectedIndexSalesManager == 0
                         ? Image.asset(
                             scale: 4.5,
                             'assets/icons/SalesManagerHomeIcon.png',
@@ -122,7 +123,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                     width: 29,
                     decoration:
                         BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                    child: value1.selectedIndex == 1
+                    child: value1.selectedIndexSalesManager == 1
                         ? Image.asset(
                             scale: 2.5,
                             'assets/route-03.png',
@@ -142,7 +143,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                     width: 29,
                     decoration:
                         BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                    child: value1.selectedIndex == 2
+                    child: value1.selectedIndexSalesManager == 2
                         ? Image.asset(
                             scale: 2.5,
                             'assets/manager.png',
@@ -162,7 +163,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                     width: 29,
                     decoration:
                         BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                    child: value1.selectedIndex == 3
+                    child: value1.selectedIndexSalesManager == 3
                         ? Image.asset(
                             'assets/user (1).png',
                             color: blue3F9D,
@@ -182,7 +183,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                     width: 29,
                     decoration:
                         BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                    child: value1.selectedIndex == 4
+                    child: value1.selectedIndexSalesManager == 4
                         ? Image.asset(
                             scale: 2.5,
                             'assets/squareMenuIcon2.png',

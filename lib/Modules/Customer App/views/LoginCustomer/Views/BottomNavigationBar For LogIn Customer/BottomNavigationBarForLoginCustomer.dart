@@ -79,8 +79,8 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                       ),
                       child: Image.asset(
                         'assets/HomeIconn.png',
-                        height: 24,
-                        width: 24,
+                        height: 22,
+                        width: 22,
                         color: Colors.black,
                       ),
                     ),
@@ -108,8 +108,8 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                       ),
                       child: Image.asset(
                         'assets/icons/Subscri For Bottom.png',
-                        height: 24,
-                        width: 24,
+                        height: 22,
+                        width: 22,
                         color: Colors.black,
                       ),
                     ),
@@ -137,8 +137,8 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                       ),
                       child: Image.asset(
                         'assets/icons/Coupon For Bottom.png',
-                        height: 23,
-                        width: 23,
+                        height: 22,
+                        width: 22,
                         color: Colors.black,
                       ),
                     ),
@@ -166,7 +166,7 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                       ),
                       child: Image.asset(
                         'assets/images/cart For Bottom.png',
-                        height: 25,
+                        height: 26,
                         width: 25,
                         color: Colors.black,
                       ),
