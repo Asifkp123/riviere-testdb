@@ -68,14 +68,20 @@ class AddBuildingScreen extends StatelessWidget {
                   ),
                 ),
                 sizedBoxWT15,
-                PrimaryButton_Widget(
-                  text: 'Add Building',
-                  fontSize: 19,
-                  fontweight: wt500,
-                  onPressed: () {
-                    callNext(CreateBuildingScreen(), context);
-                  },
-                  height: 50,
+                Consumer<AdminController>(
+                  builder: (context1,value1,child) {
+                    return PrimaryButton_Widget(
+                      text: 'Add Building',
+                      fontSize: 19,
+                      fontweight: wt500,
+                      onPressed: () {
+                        callNext(CreateBuildingScreen(), context);
+                        value1.clearBuildingValues();
+
+                      },
+                      height: 50,
+                    );
+                  }
                 )
               ],
             ),
@@ -165,6 +171,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                 InkWell(
                                                   onTap: () {
                                                     final building = value1.buldingDetailsList[index];
+                                                    value1.setSelectedRegion(building.buldingRegion);
                                                    // asign values to controller
                                                     value1.buildingNameController.text = building.buildingName;
                                                     value1.buildingNumberController.text = building.buildingNumber;
@@ -382,13 +389,7 @@ class AddBuildingScreen extends StatelessWidget {
 // Add buildings
 class CreateBuildingScreen extends StatelessWidget {
   CreateBuildingScreen({super.key});
-  final List<String> regions = [
-    'Dubai',
-    'Abu Dhabi',
-    'Al Ain',
-    'Sharjah',
-    'Ajman'
-  ];
+
   @override
   Widget build(BuildContext context) {
     return Consumer<AdminController>(
@@ -453,26 +454,26 @@ class CreateBuildingScreen extends StatelessWidget {
                                 builder: (context, categoryProvider, child) {
                                   return DropdownButtonHideUnderline(
                                     child: DropdownButton<String>(
-                                      value: categoryProvider.selectedRegion,
-                                      items: regions.map((region) {
+                                      value: categoryProvider.selectedRegion.isNotEmpty
+                                          ? categoryProvider.selectedRegion
+                                          : null,
+                                      hint: Text("Select Region"),
+                                      items: categoryProvider.regionList.map((region) {
                                         return DropdownMenuItem<String>(
-                                          value: region,
-                                          child: Text(
-                                            region,
-                                            style: TextStyle(
-                                                fontSize: 16, color: Colors.black),
-                                          ),
+                                          value: region.regionName,
+                                          child: Text(region.regionName,
+                                              style: TextStyle(fontSize: 16, color: Colors.black)),
                                         );
                                       }).toList(),
                                       onChanged: (value) {
                                         categoryProvider.updateRegion(value!);
                                       },
-                                      icon: Icon(Icons.keyboard_arrow_down_outlined,
-                                          color: Colors.black),
+                                      icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
                                     ),
                                   );
                                 },
-                              ),
+                              )
+
                             ),
                           ],
                         ),
@@ -679,13 +680,6 @@ class UpdateBuildings extends StatelessWidget {
     required this.buildingRegion,
   });
 
-  final List<String> regions = [
-    'Dubai',
-    'Abu Dhabi',
-    'Al Ain',
-    'Sharjah',
-    'Ajman'
-  ];
   @override
   Widget build(BuildContext context) {
     return Consumer<AdminController>(
@@ -750,26 +744,26 @@ class UpdateBuildings extends StatelessWidget {
                                 builder: (context, categoryProvider, child) {
                                   return DropdownButtonHideUnderline(
                                     child: DropdownButton<String>(
-                                      value: categoryProvider.selectedRegion,
-                                      items: regions.map((region) {
+                                      value: categoryProvider.selectedRegion.isNotEmpty
+                                          ? categoryProvider.selectedRegion
+                                          : buildingRegion, // default selected region see
+                                      hint: Text("Select Region"),
+                                      items: categoryProvider.regionList.map((region) {
                                         return DropdownMenuItem<String>(
-                                          value: region,
-                                          child: Text(
-                                            buildingRegion,
-                                            style: TextStyle(
-                                                fontSize: 16, color: Colors.black),
-                                          ),
+                                          value: region.regionName,
+                                          child: Text(region.regionName, style: TextStyle(fontSize: 16, color: Colors.black)),
                                         );
                                       }).toList(),
                                       onChanged: (value) {
                                         categoryProvider.updateRegion(value!);
                                       },
-                                      icon: Icon(Icons.keyboard_arrow_down_outlined,
-                                          color: Colors.black),
+                                      icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
                                     ),
                                   );
                                 },
                               ),
+
+
                             ),
                           ],
                         ),

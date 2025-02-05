@@ -21,4 +21,5 @@ class BuildingsDetails{
       this.buildingLongitude,
       this.buildingAddress,
       );
+
 }
