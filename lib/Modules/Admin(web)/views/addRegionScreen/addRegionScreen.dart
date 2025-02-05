@@ -153,7 +153,7 @@ class AddRegionScreen extends StatelessWidget {
                         padding: EdgeInsets.symmetric(horizontal: 16),
                         width: 300,
                         child: TextField(
-                          controller: value.addRegionController,
+                          controller: value.regionNameController,
                           decoration: InputDecoration(
                             filled: true,
                             fillColor: greyF4F5,
