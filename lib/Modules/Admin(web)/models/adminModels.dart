@@ -14,15 +14,15 @@ class BuildingsDetails {
   String buildingLongitude;
   String buildingAddress;
   BuildingsDetails(
-      this.buildingId,
-      this.buldingRegion,
-      this.buldingRegionId,
-      this.buildingName,
-      this.buildingNumber,
-      this.buildingLatitude,
-      this.buildingLongitude,
-      this.buildingAddress,
-      );
+    this.buildingId,
+    this.buldingRegion,
+    this.buldingRegionId,
+    this.buildingName,
+    this.buildingNumber,
+    this.buildingLatitude,
+    this.buildingLongitude,
+    this.buildingAddress,
+  );
 }
 
 class RouteDetails {
@@ -47,4 +47,27 @@ class CustomerTypeModel {
   String custId;
   String custName;
   CustomerTypeModel(this.custId, this.custName);
+}
+
+class StaffDetails {
+  final String staffJobRole;
+  final String staffEmployeeId;
+  final String staffEmiratesId;
+  final String staffName;
+  final String staffImage;
+  final String staffPhoneNumber;
+  final String staffWhatsappNumber;
+  final String staffRoute;
+
+  // Constructor
+  StaffDetails({
+    required this.staffJobRole,
+    required this.staffEmployeeId,
+    required this.staffEmiratesId,
+    required this.staffName,
+    required this.staffImage,
+    required this.staffPhoneNumber,
+    required this.staffWhatsappNumber,
+    required this.staffRoute,
+  });
 }

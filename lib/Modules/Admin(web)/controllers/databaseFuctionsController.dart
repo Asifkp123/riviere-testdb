@@ -8,15 +8,25 @@ class DatabaseFunctionController with ChangeNotifier {
   final TextEditingController addNewRouteController = TextEditingController();
   DatabaseFunctionController() {
     getRouteDetails();
+    getRegionsForAdmin();
   }
 
   /// **Add Route to Firestore**
   void addRoute() {
     String routeId = 'Route${DateTime.now().millisecondsSinceEpoch.toString()}';
+    String regionId = '';
+    for (RegionModel region in regionModelList) {
+      // region id matches the selected region name
+      if (region.regionName == _selectedRegion) {
+        regionId = region.regionId;
+        break;
+      }
+    }
     Map<String, dynamic> RouteData = {
       "ROUTE_ID": routeId,
       "ROUTE_NO": addNewRouteController.text.trim(),
       "REGION_NAME": _selectedRegion,
+      "REGION_ID": regionId,
       "ROUTE_NAME": "",
       "ADDED_BY": "",
       "ADDED_DATE": DateTime.now()
@@ -31,6 +41,23 @@ class DatabaseFunctionController with ChangeNotifier {
   void updateRegion(String newRegion) {
     _selectedRegion = newRegion;
     notifyListeners();
+  }
+
+  List<RegionModel> regionModelList = [];
+  void getRegionsForAdmin() {
+    db.collection("REGIONS").get().then(
+      (value) {
+        if (value.docs.isNotEmpty) {
+          regionModelList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> reg = element.data();
+            regionModelList.add(
+                RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
+          }
+        }
+        notifyListeners();
+      },
+    );
   }
 
   String? routeId;
