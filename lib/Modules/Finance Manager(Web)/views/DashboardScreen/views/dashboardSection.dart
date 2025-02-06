@@ -14,7 +14,7 @@ class Dashboardsection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider = Provider.of<DashboardScreenController>(context);
+    final dateProvider = Provider.of<DashboardScreenProvider>(context);
     return Container(
       height: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),

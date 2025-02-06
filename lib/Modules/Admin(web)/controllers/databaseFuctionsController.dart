@@ -16,6 +16,7 @@ class DatabaseFunctionController with ChangeNotifier {
     Map<String, dynamic> RouteData = {
       "ROUTE_ID": routeId,
       "ROUTE_NO": addNewRouteController.text.trim(),
+      "REGION_NAME": _selectedRegion,
       "ROUTE_NAME": "",
       "ADDED_BY": "",
       "ADDED_DATE": DateTime.now()
@@ -50,6 +51,7 @@ class DatabaseFunctionController with ChangeNotifier {
           routeDetailsList.add(RouteDetails(
             map["ROUTE_ID"] ?? '',
             map["ROUTE_NO"] ?? '',
+            map["REGION_NAME"] ?? '',
             map["ROUTE_NAME"] ?? '',
             map["ADDED_BY"] ?? '',
             (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),

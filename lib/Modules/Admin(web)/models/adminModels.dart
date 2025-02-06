@@ -26,6 +26,7 @@ class BuildingsDetails {
 class RouteDetails {
   String routeId;
   String routeNo;
+  String region;
   String routeName;
   String addedBy;
   DateTime addedDate;
@@ -33,6 +34,7 @@ class RouteDetails {
   RouteDetails(
     this.routeId,
     this.routeNo,
+    this.region,
     this.routeName,
     this.addedBy,
     this.addedDate,
