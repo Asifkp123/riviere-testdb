@@ -299,7 +299,7 @@ Widget abuDhabiContent(BuildContext context) {
                             ),
                             _buildInfoItem(
                               icon: 'assets/images/location.png',
-                              label: 'location',
+                              label: '${routeData.region}',
                               width: width,
                             ),
                             _buildInfoItem(

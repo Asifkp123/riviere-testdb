@@ -103,8 +103,8 @@ class AddRoutesScreen extends StatelessWidget {
                                     ? provider.selectedRegion
                                     : null,
                                 hint: Text("Select Region"),
-                                items:
-                                    categoryProvider.regionList.map((region) {
+                                items: categoryProvider.regionModelList
+                                    .map((region) {
                                   return DropdownMenuItem<String>(
                                     value: region.regionName,
                                     child: Text(region.regionName,
