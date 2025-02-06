@@ -7,6 +7,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+// import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/tabScreens.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/tabbars.dart';
@@ -237,16 +238,27 @@ class AddStaffScreen extends StatelessWidget {
                                       children: [
                                         Container(
                                           decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(30),
-                                              color: Colors.white),
+                                            borderRadius: BorderRadius.circular(30),
+                                            color: Colors.white,
+                                          ),
                                           height: 120,
                                           width: 120,
                                           child: Center(
-                                            child: Icon(
+                                            child: staffValue.selectedImage == null
+                                                ? Icon(
                                               size: 55,
                                               Icons.person,
                                               color: greyEAED,
+                                            )
+
+                                                : ClipRRect(
+                                              borderRadius: BorderRadius.circular(30),
+                                              child: Image.memory(
+                                                staffValue.selectedImage!,
+                                                width: 120,
+                                                height: 120,
+                                                fit: BoxFit.cover,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -288,6 +300,7 @@ class AddStaffScreen extends StatelessWidget {
                                                 children: [
                                                   Padding(
                                                     padding:
+
                                                         const EdgeInsets.only(
                                                             left: 8.0),
                                                     child: Text(
@@ -455,8 +468,7 @@ class AddStaffScreen extends StatelessWidget {
                                               child: buildTextField(
                                                   'Employee ID',
                                                   'Enter employee id',
-                                                  staffValue
-                                                      .staffEmployeeIdController),
+                                                  staffValue.staffEmployeeIdController),
                                             ),
                                             SizedBox(
                                               width: 16,
@@ -510,6 +522,7 @@ class AddStaffScreen extends StatelessWidget {
                                               width: 16,
                                             ),
                                             Expanded(
+
                                               child: SizedBox(),
                                             ),
                                           ],

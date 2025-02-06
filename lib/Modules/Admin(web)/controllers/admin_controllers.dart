@@ -1,9 +1,10 @@
 import 'dart:collection';
-
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 
 class AdminController with ChangeNotifier {
@@ -494,7 +495,7 @@ class AdminController with ChangeNotifier {
   // DeletedBuildings Collection.........
 
   Future<void> deletedBuildings(String buildingId, BuildContext context) async {
-    var buildingDoc =await db.collection("BUILDINGS").doc(buildingId).get();
+    var buildingDoc = await db.collection("BUILDINGS").doc(buildingId).get();
 
     if (buildingDoc.exists) {
       Map<String, dynamic> buildingData = buildingDoc.data()!;
@@ -510,3 +511,76 @@ class AdminController with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // Add Staf Details ..................
+
+  TextEditingController staffEmployeeIdController = TextEditingController();
+  TextEditingController staffRoteController = TextEditingController();
+  TextEditingController staffNameController = TextEditingController();
+  TextEditingController staffPhoneNumberController = TextEditingController();
+  TextEditingController staffWhatsappController = TextEditingController();
+  TextEditingController staffEmiratesIdController = TextEditingController();
+
+  void addStaffDetails(){
+    String StaffId = DateTime
+        .now()
+        .millisecondsSinceEpoch
+        .toString();
+    Map<String, dynamic> staffDetails = {
+      "STAFF_JOB_ROLE": selectedEmployeeType,
+      "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
+      "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
+      "STAFF_NAME": staffNameController.text,
+      "STAFF_IMAGE": staffImageUrl,
+      "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
+      "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
+      "STAFF_ROUTE": staffRoteController.text,
+      "ADDED_BY": '',
+      "ADDED_TIME": DateTime.now(),
+    };
+    db.collection("STAFF_DETAILS").doc(StaffId).set(
+        staffDetails, SetOptions(merge: true));
+    notifyListeners();
+  }
+
+  Uint8List? selectedImage;
+  String? staffImageUrl;
+
+  // Function to pick image
+  Future<void> pickImage() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.image,
+      allowMultiple: false,
+    );
+
+    if (result != null && result.files.first.bytes != null) {
+      selectedImage = Uint8List.fromList(result.files.first.bytes!);
+      print("Image Selected Successfully!");
+
+      // Wait for image upload to complete
+      staffImageUrl = await uploadImageToFirebase();
+
+      // Call addStaffDetails after image selection and upload
+      addStaffDetails();
+    } else {
+      print("No image selected");
+    }
+  }
+
+// Upload image to Firebase Storage and get the URL
+  Future<String> uploadImageToFirebase() async {
+    if (selectedImage == null) {
+      throw Exception("No image selected");
+    }
+
+    Reference ref = FirebaseStorage.instance.ref().child("staff_images/${DateTime.now().millisecondsSinceEpoch}");
+    UploadTask uploadTask = ref.putData(selectedImage!);
+
+    TaskSnapshot taskSnapshot = await uploadTask;
+    String imageUrl = await taskSnapshot.ref.getDownloadURL();
+
+    return imageUrl;
+  }
+
+
+}
