@@ -15,7 +15,7 @@ import 'controller/homeScreenController.dart';
 import 'customerDetails_Screen.dart';
 
 class CustomerRefused_Screen extends StatelessWidget {
-   CustomerRefused_Screen({super.key});
+  CustomerRefused_Screen({super.key});
   final List<String> customers = [
     "Normal Customer",
     "Corporate Customer",
@@ -37,72 +37,84 @@ class CustomerRefused_Screen extends StatelessWidget {
 
     return SingleChildScrollView(
       child: Consumer<SalesExecutiveHomeScreenController>(
-        builder: (context,sePro,child) {
-          return Column(
-            children: [
-              sizedBoxHT10,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, ),
-                child: SearchBar_Widget(
-                  label: 'Search',
-                  controller: sePro.searchController,
-                  containerWidget: sePro.selectedContainer.isNotEmpty
-                      ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text_Widget(
-                          text: sePro.selectedContainer,
-                          fontSize: font14,
-                          fontweight: wt400,
-                          color: blue3F9D,
-                        ),
-                      ),
-                      IconButton(
-                        icon: Icon(Icons.close, color: blue3F9D),
+          builder: (context, sePro, child) {
+        return Column(
+          children: [
+            sizedBoxHT10,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              child: SearchBar_Widget(
+                label: 'Search',
+                controller: sePro.searchController,
+                containerWidget: sePro.selectedContainer.isNotEmpty
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          sizedBoxWT5,
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text_Widget(
+                              text: sePro.selectedContainer,
+                              fontSize: font14,
+                              fontweight: wt400,
+                              color: blue3F9D,
+                            ),
+                          ),
+                          IconButton(
+                            icon: Icon(Icons.close, color: blue3F9D),
+                            onPressed: () {
+                              sePro.clearContainer();
+                            },
+                            constraints: BoxConstraints(),
+                            padding: EdgeInsets.zero,
+                          ),
+                        ],
+                      )
+                    : null,
+                onSubmitted: (value) {
+                  sePro.isTextFieldIsActivated = false;
+                },
+                onTap: () {
+                  sePro.showSearchFilters();
+                },
+                onChanged: (text) {
+                  sePro.showSearchFilters();
+                  // Handle search functionality if needed
+                },
+                suffixIcon: sePro.isSearching
+                    ? IconButton(
+                        icon: const Icon(Icons.close, color: blue3F9D),
                         onPressed: () {
-                          sePro.clearContainer();
+                          sePro.searchController.clear();
                         },
-                        constraints: BoxConstraints(),
-                        padding: EdgeInsets.zero,
-                      ),
-                    ],
-                  )
-                      : null,
-                  onChanged: (value) {
-                    // Handle search functionality if needed
-                  },
-                  suffixIcon: sePro.isSearching
-                      ? IconButton(
-                    icon: const Icon(Icons.close, color: blue3F9D),
-                    onPressed: () {
-                      sePro.searchController.clear();
-                    },
-                  )
-                      : null,
-                ),
+                      )
+                    : null,
               ),
+            ),
+            if (sePro.isTextFieldIsActivated == true)
               if (sePro.selectedContainer.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                  padding:
+                      const EdgeInsets.only(left: 14, right: 14, bottom: 14),
                   child: Row(
                     children: [
                       Expanded(
                         child: GestureDetector(
                           onTap: () => sePro.onContainerSelected('Customer'),
                           child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
                             decoration: BoxDecoration(
                               color: blueF3FF,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text_Widget(
-                              text: 'Customer',
+                              text: 'Customers',
                               fontSize: font14,
                               fontweight: wt400,
                               color: blue3F9D,
@@ -115,13 +127,14 @@ class CustomerRefused_Screen extends StatelessWidget {
                         child: GestureDetector(
                           onTap: () => sePro.onContainerSelected('Building'),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
                             decoration: BoxDecoration(
                               color: blueF3FF,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text_Widget(
-                              text: 'Building',
+                              text: 'Buildings',
                               fontSize: font14,
                               fontweight: wt400,
                               color: blue3F9D,
@@ -131,28 +144,40 @@ class CustomerRefused_Screen extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
-              // sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.only(left: 12, top: 2),
-                    height: height / 17.5,
-                    width: width / 2.2,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-                    child: CalendarTextfield_Widget(
-                      label: 'From Date',
-                      iconColor: black0000,
-                    ),
+                )
+              else
+                SizedBox(),
+            // sizedBoxHT10,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      sePro.onTapFunction(context);
+                    },
+                    child: Container(
+                        height: 45,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteFFFF,
+                        ),
+                        child: Center(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                  text: sePro.SelectedFromoDate, fontSize: 12),
+                              Icon(Icons.calendar_month_outlined)
+                            ],
+                          ),
+                        )),
                   ),
-                  Container(
+                ),
+                Expanded(
+                  child: Container(
                     padding: const EdgeInsets.only(left: 12, top: 2),
-                    height: height / 17.5,
-                    width: width / 2.2,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
                       color: whiteFFFF,
@@ -162,27 +187,29 @@ class CustomerRefused_Screen extends StatelessWidget {
                       iconColor: black0000,
                     ),
                   ),
-                ],
-              ),
-              ListView.builder(
-                  physics: NeverScrollableScrollPhysics(),
-                  itemCount: customers.length,
-                  shrinkWrap: true,
-                  itemBuilder: (context, index) {
-                    return InkWell(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => CustomerDetailsScreen(customerType: customers[index],)),
-                          );
-                        },
-                        child: Customerrefucedcard(customers: customers[index]));
-                  }),
-            ],
-          );
-        }
-      ),
+                ),
+              ],
+            ),
+            ListView.builder(
+                physics: NeverScrollableScrollPhysics(),
+                itemCount: customers.length,
+                shrinkWrap: true,
+                itemBuilder: (context, index) {
+                  return InkWell(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => CustomerDetailsScreen(
+                                    customerType: customers[index],
+                                  )),
+                        );
+                      },
+                      child: Customerrefucedcard(customers: customers[index]));
+                }),
+          ],
+        );
+      }),
     );
   }
 }

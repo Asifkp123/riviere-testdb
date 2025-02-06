@@ -255,9 +255,7 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
       return Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 8,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             child: SearchBar_Widget(
               label: 'Search',
               controller: sePro.searchController,
@@ -265,6 +263,7 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
                   ? Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        sizedBoxWT5,
                         Container(
                           padding: EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
@@ -290,7 +289,14 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
                       ],
                     )
                   : null,
-              onChanged: (value) {
+                  onSubmitted: (value) {
+                sePro.isTextFieldIsActivated = false;
+              },
+              onTap: () {
+                sePro.showSearchFilters();
+              },
+              onChanged: (text) {
+                sePro.showSearchFilters();
                 // Handle search functionality if needed
               },
               suffixIcon: sePro.isSearching
@@ -303,53 +309,56 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
                   : null,
             ),
           ),
-          if (sePro.selectedContainer.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => sePro.onContainerSelected('Customer'),
-                      child: Container(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text_Widget(
-                          text: 'Customer',
-                          fontSize: font14,
-                          fontweight: wt400,
-                          color: blue3F9D,
-                        ),
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => sePro.onContainerSelected('Building'),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text_Widget(
-                          text: 'Building',
-                          fontSize: font14,
-                          fontweight: wt400,
-                          color: blue3F9D,
+          if (sePro.isTextFieldIsActivated == true)
+            if (sePro.selectedContainer.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(left: 14, right: 14, bottom: 14),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => sePro.onContainerSelected('Customer'),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text_Widget(
+                            text: 'Customers',
+                            fontSize: font14,
+                            fontweight: wt400,
+                            color: blue3F9D,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => sePro.onContainerSelected('Building'),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text_Widget(
+                            text: 'Buildings',
+                            fontSize: font14,
+                            fontweight: wt400,
+                            color: blue3F9D,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              SizedBox(),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [

@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/EditCustom
 import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/EditCustomerProfileScreen/editEnquiryResidence_Screen.dart';
 import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/EditCustomerProfileScreen/editEnquiryShop_Screen.dart';
 import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/EditCustomerProfileScreen/editEnquiryWatchman_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -15,8 +16,10 @@ class EditCustomerProfileScreen extends StatelessWidget {
   EditCustomerProfileScreen({super.key});
 
   final TextEditingController companyNameController = TextEditingController();
-  final TextEditingController companyMobileNumberController = TextEditingController();
-  final TextEditingController whatsappNumberController = TextEditingController();
+  final TextEditingController companyMobileNumberController =
+      TextEditingController();
+  final TextEditingController whatsappNumberController =
+      TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController authorityNameController = TextEditingController();
   final TextEditingController designationController = TextEditingController();
@@ -25,10 +28,13 @@ class EditCustomerProfileScreen extends StatelessWidget {
   final TextEditingController landmarkController = TextEditingController();
   final TextEditingController buildingNameController = TextEditingController();
   final TextEditingController deliveryDayController = TextEditingController();
-  final TextEditingController buildingNumberController = TextEditingController();
+  final TextEditingController buildingNumberController =
+      TextEditingController();
   final TextEditingController floorController = TextEditingController();
-  final TextEditingController requiredBottlesController = TextEditingController();
-  final TextEditingController numberOfDispenserController = TextEditingController();
+  final TextEditingController requiredBottlesController =
+      TextEditingController();
+  final TextEditingController numberOfDispenserController =
+      TextEditingController();
   final TextEditingController remarksController = TextEditingController();
 
   @override
@@ -65,7 +71,8 @@ class EditCustomerProfileScreen extends StatelessWidget {
               SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.only(),
-                child: Consumer<MainProvider>(builder: (context, value, child) {
+                child: Consumer<SalesExecutiveHomeScreenController>(
+                    builder: (context, value, child) {
                   return Column(
                     children: [
                       Row(
@@ -78,11 +85,17 @@ class EditCustomerProfileScreen extends StatelessWidget {
                                 value.setSelectedCategory("Residence Customer");
                               },
                               child: ButtonContainer(
-                                IconColor: value.currentIndex == 0 ? whiteFFFF : grey5454,
-                                TextColor: value.currentIndex == 0 ? whiteFFFF : grey5454,
+                                IconColor: value.currentIndex == 0
+                                    ? whiteFFFF
+                                    : grey5454,
+                                TextColor: value.currentIndex == 0
+                                    ? whiteFFFF
+                                    : grey5454,
                                 IconImage: 'assets/icons/person.png',
                                 buttonName: "Residence Customer",
-                                backgroundColor: value.currentIndex == 0 ? blue8ED0 : whiteFFFF,
+                                backgroundColor: value.currentIndex == 0
+                                    ? blue8ED0
+                                    : whiteFFFF,
                               ),
                             ),
                           ),
@@ -95,11 +108,17 @@ class EditCustomerProfileScreen extends StatelessWidget {
                                 value.setSelectedCategory("Watchman");
                               },
                               child: ButtonContainer(
-                                IconColor: value.currentIndex == 1 ? whiteFFFF : grey5454,
-                                TextColor: value.currentIndex == 1 ? whiteFFFF : grey5454,
+                                IconColor: value.currentIndex == 1
+                                    ? whiteFFFF
+                                    : grey5454,
+                                TextColor: value.currentIndex == 1
+                                    ? whiteFFFF
+                                    : grey5454,
                                 IconImage: 'assets/icons/watchman.png',
                                 buttonName: "Watchman",
-                                backgroundColor: value.currentIndex == 1 ? blue8ED0 : whiteFFFF,
+                                backgroundColor: value.currentIndex == 1
+                                    ? blue8ED0
+                                    : whiteFFFF,
                               ),
                             ),
                           ),
@@ -117,11 +136,17 @@ class EditCustomerProfileScreen extends StatelessWidget {
                                 value.setSelectedCategory("Corporate Customer");
                               },
                               child: ButtonContainer(
-                                IconColor: value.currentIndex == 2 ? whiteFFFF : grey5454,
-                                TextColor: value.currentIndex == 2 ? whiteFFFF : grey5454,
+                                IconColor: value.currentIndex == 2
+                                    ? whiteFFFF
+                                    : grey5454,
+                                TextColor: value.currentIndex == 2
+                                    ? whiteFFFF
+                                    : grey5454,
                                 IconImage: 'assets/icons/corporate.png',
                                 buttonName: "Corporate Customer",
-                                backgroundColor: value.currentIndex == 2 ? blue8ED0 : whiteFFFF,
+                                backgroundColor: value.currentIndex == 2
+                                    ? blue8ED0
+                                    : whiteFFFF,
                               ),
                             ),
                           ),
@@ -134,11 +159,17 @@ class EditCustomerProfileScreen extends StatelessWidget {
                                 value.setSelectedCategory("Shop");
                               },
                               child: ButtonContainer(
-                                IconColor: value.currentIndex == 3 ? whiteFFFF : grey5454,
-                                TextColor: value.currentIndex == 3 ? whiteFFFF : grey5454,
+                                IconColor: value.currentIndex == 3
+                                    ? whiteFFFF
+                                    : grey5454,
+                                TextColor: value.currentIndex == 3
+                                    ? whiteFFFF
+                                    : grey5454,
                                 IconImage: 'assets/icons/shop.png',
                                 buttonName: "Shop",
-                                backgroundColor: value.currentIndex == 3 ? blue8ED0 : whiteFFFF,
+                                backgroundColor: value.currentIndex == 3
+                                    ? blue8ED0
+                                    : whiteFFFF,
                               ),
                             ),
                           ),
@@ -148,7 +179,8 @@ class EditCustomerProfileScreen extends StatelessWidget {
                   );
                 }),
               ),
-              Consumer<MainProvider>(builder: (context, value, child) {
+              Consumer<SalesExecutiveHomeScreenController>(
+                  builder: (context, value, child) {
                 return value.currentIndex == 0
                     ? EditEnquiryResidence_Screen()
                     : value.currentIndex == 1

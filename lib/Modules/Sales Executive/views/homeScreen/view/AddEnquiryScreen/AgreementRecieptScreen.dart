@@ -102,7 +102,7 @@ class AgreementReciepScreenSE extends StatelessWidget {
             sizedBoxWT10,
             Expanded(
               child: PrimaryButton_Widget(
-                text: "Continue",
+                text: "Submit",
                 onPressed: () {
                   Navigator.pushAndRemoveUntil(
                     context,

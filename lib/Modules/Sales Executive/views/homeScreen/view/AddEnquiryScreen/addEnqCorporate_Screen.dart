@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/CustomAutoComplete_GM.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
+import 'package:riviere/Widgets/enableSwitch_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
@@ -556,87 +557,102 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             const SizedBox(
               height: 10,
             ),
-            Padding(
-              padding: const EdgeInsets.only(left: 16.0),
-              child: Row(
-                children: [
-                  Text(
-                    "Payment Mode",
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: grey5454,
-                            fontSize: font13,
-                            fontWeight: wt400)),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16.0),
+                        child: Row(
+                          children: [
+                            Text(
+                              "Payment Mode",
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                      color: grey5454,
+                                      fontSize: font13,
+                                      fontWeight: wt400)),
+                            ),
+                            sizedBoxWT3,
+                            Text(
+                              ' *',
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                      color: red04700,
+                                      fontSize: font13,
+                                      fontWeight: wt400)),
+                            )
+                          ],
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 2,
+                      ),
+                      Container(
+                        //height: 40,
+                        width: width,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteFFFF,
+                        ),
+                        child: const DropDownButton_Widget(
+                          items: ['Cash', 'UPI', 'Check'],
+                          // hint:'Building Name' ,
+                        ),
+                      ),
+                    ],
                   ),
-                  sizedBoxWT3,
-                  Text(
-                    ' *',
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: red04700,
-                            fontSize: font13,
-                            fontWeight: wt400)),
-                  )
-                ],
-              ),
-            ),
-            const SizedBox(
-              height: 2,
-            ),
-            Container(
-              //height: 40,
-              width: width,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: whiteFFFF,
-              ),
-              child: const DropDownButton_Widget(
-                items: ['Cash', 'UPI', 'Check'],
-                // hint:'Building Name' ,
-              ),
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 16.0),
-              child: Row(
-                children: [
-                  Text(
-                    "Payment Term",
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: grey5454,
-                            fontSize: font13,
-                            fontWeight: wt400)),
+                ),
+                sizedBoxWT10,
+                Expanded(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16.0),
+                        child: Row(
+                          children: [
+                            Text(
+                              "Payment Term",
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                      color: grey5454,
+                                      fontSize: font13,
+                                      fontWeight: wt400)),
+                            ),
+                            sizedBoxWT3,
+                            Text(
+                              ' *',
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                      color: red04700,
+                                      fontSize: font13,
+                                      fontWeight: wt400)),
+                            )
+                          ],
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 2,
+                      ),
+                      Container(
+                        //height: 40,
+                        width: width,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteFFFF,
+                        ),
+                        child: const DropDownButton_Widget(
+                          items: ['6 month', '7 month', '8 month'],
+                          // hint:'Building Name' ,
+                        ),
+                      ),
+                    ],
                   ),
-                  sizedBoxWT3,
-                  Text(
-                    ' *',
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: red04700,
-                            fontSize: font13,
-                            fontWeight: wt400)),
-                  )
-                ],
-              ),
+                ),
+              ],
             ),
-            const SizedBox(
-              height: 2,
-            ),
-            Container(
-              //height: 40,
-              width: width,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: whiteFFFF,
-              ),
-              child: const DropDownButton_Widget(
-                items: ['6 month', '7 month', '8 month'],
-                // hint:'Building Name' ,
-              ),
-            ),
+
             const SizedBox(
               height: 10,
             ),
@@ -655,8 +671,6 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 return null;
               },
             ),
-
-            const SizedBox(height: 10),
 
             const SizedBox(
               height: 10,
@@ -697,7 +711,36 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                   color: whiteFFFF,
                 ),
                 child: const CalendarTextfield_Widget()),
-
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.only(
+                left: 16.0,
+              ),
+              height: height / 18.7,
+              width: width / 1,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: whiteFFFF,
+              ),
+              child: Row(
+                //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.do_not_disturb_on,
+                        color: Colors.red,
+                        size: width / 24,
+                      ),
+                      const SizedBox(width: 5),
+                      Text_Widget(text: 'Do Not Disturb', fontSize: font12)
+                    ],
+                  ),
+                  const Spacer(),
+                  EnableSwitch_Widget(),
+                ],
+              ),
+            ),
             TextFormField_Widget(
               title: "Remarks",
               validator: (value) {
