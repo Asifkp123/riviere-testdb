@@ -27,7 +27,7 @@ class DriverTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TabProvider = Provider.of<SalesExecutiveScreenController>(context);
+    final TabProvider = Provider.of<SalesExecutiveScreenProvider>(context);
     String selectedTab = TabProvider.driverScreenSelectedTab;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -171,7 +171,7 @@ class MenuScreenTab extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           color: backgroundColor,
         ),
-        child: Consumer<SalesExecutiveScreenController>(
+        child: Consumer<SalesExecutiveScreenProvider>(
             builder: (context1, val, child) {
           return Row(
             mainAxisAlignment: MainAxisAlignment.center,

@@ -18,7 +18,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
   const ProductWiseSaleScreen({super.key});
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesReportFromDate,
@@ -45,8 +45,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
       '1.5 Ltr x 12 Pcs',
     ];
     final List<int> counts = [0, 0, 0, 0];
-    final List<String>
-    productImages = [
+    final List<String> productImages = [
       'assets/hot&Cool Dispenser.png',
       'assets/images/bottle rak.png',
       'assets/miniwaterdispenser.png',
@@ -64,7 +63,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
 
     final List<int> productCounts = [0, 0, 0, 0, 0];
 
-    final homeProvider = Provider.of<SalesmenHomescreenController>(context);
+    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -107,8 +106,14 @@ class ProductWiseSaleScreen extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT10,
-                Padding(padding: EdgeInsets.only(left: 10),
-                child: Text_Widget(text: 'Five Gallon Bottle', fontSize: font13,fontweight: wt600,color: black1111,)),
+                Padding(
+                    padding: EdgeInsets.only(left: 10),
+                    child: Text_Widget(
+                      text: 'Five Gallon Bottle',
+                      fontSize: font13,
+                      fontweight: wt600,
+                      color: black1111,
+                    )),
                 sizedBoxHT10,
                 const OrderStatusCard1(
                     text: "5 Gallon Bottle",
@@ -117,7 +122,11 @@ class ProductWiseSaleScreen extends StatelessWidget {
                 sizedBoxHT10,
                 Padding(
                   padding: const EdgeInsets.only(left: 10.0),
-                  child: Text("Pet Bottles",style: TextStyle(fontWeight: wt600,fontSize: font13,color: black1111),),
+                  child: Text(
+                    "Pet Bottles",
+                    style: TextStyle(
+                        fontWeight: wt600, fontSize: font13, color: black1111),
+                  ),
                 ),
                 sizedBoxHT5,
                 ListView.builder(
@@ -137,7 +146,11 @@ class ProductWiseSaleScreen extends StatelessWidget {
                 SizedBox(height: 10),
                 Padding(
                   padding: const EdgeInsets.only(left: 10.0),
-                  child: Text("Accessories",style: TextStyle(fontWeight: wt600,fontSize: font13,color: black1111),),
+                  child: Text(
+                    "Accessories",
+                    style: TextStyle(
+                        fontWeight: wt600, fontSize: font13, color: black1111),
+                  ),
                 ),
                 SizedBox(height: 5),
                 ListView.builder(
@@ -148,13 +161,12 @@ class ProductWiseSaleScreen extends StatelessWidget {
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 5.0),
                       child: OrderStatusCard1(
-                          text: productNames [index],
+                          text: productNames[index],
                           iconName: productImages[index],
                           count: productCounts[index]),
                     );
                   },
                 ),
-
               ],
             ),
           ),

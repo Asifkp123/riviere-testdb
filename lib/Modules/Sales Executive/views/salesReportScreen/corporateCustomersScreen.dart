@@ -24,7 +24,8 @@ class CorporateCustomersScreen extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         title: 'Corporate Customers',
-        fontSize: 16,backgroundColor: whiteFFFF,
+        fontSize: 16,
+        backgroundColor: whiteFFFF,
         fontWeight: wt600,
         onBackPressed: () {
           Navigator.pop(context);
@@ -67,7 +68,7 @@ class CorporateCustomersScreen extends StatelessWidget {
                 countData: '20',
                 textColor: violet2E9E),
             sizedBoxHT10,
-            Consumer<SaleReportScreenController>(
+            Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 10,

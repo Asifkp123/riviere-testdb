@@ -159,7 +159,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 );
               }),
             ),
-            Consumer<SalesExecutiveHomeScreenController>(
+            Consumer<SalesExecutiveHomeScreenProvider>(
               builder: (context, mainProvider, child) {
                 return Padding(
                   padding: const EdgeInsets.only(right: 13, left: 13),

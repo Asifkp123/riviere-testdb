@@ -33,7 +33,7 @@ class _AdvancedCreatePhoneOrderScreenState
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<SalesmenHomescreenController>(context);
+    final provider = Provider.of<SalesmenHomescreenProvider>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -135,7 +135,6 @@ class _AdvancedCreatePhoneOrderScreenState
     );
   }
 }
-
 
 class SelectBuildingNameContainer extends StatefulWidget {
   final ValueChanged<String> onBuildingSelected;

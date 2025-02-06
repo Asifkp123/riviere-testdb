@@ -17,7 +17,7 @@ class ServiceAgremenScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final paginationProvider = Provider.of<PaginationScreenController>(context);
+    final paginationProvider = Provider.of<PaginationScreenProvider>(context);
     final categoryModel = Provider.of<HomeScreenController>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,

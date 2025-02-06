@@ -36,7 +36,6 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Admin(web)/views/homeScreen/home_screen.dart';
-import 'Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
@@ -82,37 +81,37 @@ void main() async {
       create: (context) => MainProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SalesExecutiveAddEnquiryScreenController(),
+      create: (context) => SalesExecutiveAddEnquiryScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SalesmenHomescreenController(),
+      create: (context) => SalesmenHomescreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceAgreementController(),
+      create: (context) => ServiceAgreementProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SaleReportScreenController(),
+      create: (context) => SaleReportScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => PaginationScreenController(),
+      create: (context) => PaginationScreenProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => StoreManagerProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => CustomerStatusScreenController(),
+      create: (context) => CustomerStatusScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => Customerdetailscreencontroller(),
+      create: (context) => CustomerdetailscreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SalesExecutiveHomeScreenController(),
+      create: (context) => SalesExecutiveHomeScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SalesmanController_SalesManager(),
+      create: (context) => SalesmanProvider_SalesManager(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SalesExecutiveScreenController(),
+      create: (context) => SalesExecutiveScreenProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => RouteProvider(),
@@ -121,19 +120,19 @@ void main() async {
       create: (context) => ServiceTechProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SalesManagerHomeScreenController(),
+      create: (context) => SalesManagerHomeScreenProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => DriverProviderForSalesManager(),
     ),
     ChangeNotifierProvider(
-      create: (context) => NotificationScreenController(),
+      create: (context) => NotificationScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => FinanceManagerController(),
+      create: (context) => FinanceManagerProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => DashboardScreenController(),
+      create: (context) => DashboardScreenProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => CashierControllers(),
@@ -178,7 +177,7 @@ void main() async {
       create: (context) => InventoryControllers(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceAgreementController(),
+      create: (context) => ServiceAgreementProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => DashboardScreenControllerForBM(),

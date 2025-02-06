@@ -5,10 +5,11 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
 import '../../Sales Executive/controller/homeScreenController.dart';
+
 class SalesByCardDatePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     double width = MediaQuery.of(context).size.width;
 
     return Padding(
@@ -30,7 +31,7 @@ class SalesByCardDatePicker extends StatelessWidget {
                 value.toggleContainerVisibility();
               },
               child: Container(
-                padding: EdgeInsets.only(top: 10,bottom: 15),
+                padding: EdgeInsets.only(top: 10, bottom: 15),
                 width: double.infinity,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -54,14 +55,13 @@ class SalesByCardDatePicker extends StatelessWidget {
             // Last Month
             InkWell(
               onTap: () {
-
                 value.updateToLastMonth();
                 value.toggleContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Container(
-                  padding: EdgeInsets.only(top: 10,bottom: 15),
+                  padding: EdgeInsets.only(top: 10, bottom: 15),
                   width: double.infinity,
                   child: Text(
                     'Last Month',
@@ -96,8 +96,9 @@ class SalesByCardDatePicker extends StatelessWidget {
                 value.toggleContainerVisibility();
               },
               child: Padding(
-                padding:  EdgeInsets.symmetric(horizontal: 12),
-                child: Container(padding: EdgeInsets.only(top: 10,bottom: 20),
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                child: Container(
+                  padding: EdgeInsets.only(top: 10, bottom: 20),
                   width: double.infinity,
                   child: Text(
                     'Select Date',

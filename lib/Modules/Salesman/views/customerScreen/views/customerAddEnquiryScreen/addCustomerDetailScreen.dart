@@ -20,14 +20,12 @@ import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-
 import 'package:riviere/Modules/SalesManager/views/menuScreen/customerAddEnquiryScreenForSalesManager/salesDetailsScreen_salesman.dart';
 
 import '../../../../controllers/customerStatusScreenController.dart';
 
-
 class Addcustomerdetailscreen extends StatelessWidget {
-   Addcustomerdetailscreen({super.key});
+  Addcustomerdetailscreen({super.key});
 
   bool isSameAsMobile = false;
   @override
@@ -127,7 +125,7 @@ class Addcustomerdetailscreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<CustomerStatusScreenController>(
+                Consumer<CustomerStatusScreenProvider>(
                   builder: (context, controller, child) {
                     return Row(
                       children: [
@@ -138,16 +136,14 @@ class Addcustomerdetailscreen extends StatelessWidget {
                             onChanged: (bool? value) {
                               controller.toggleBachelorStatus(value!);
                             },
-                            shape:CircleBorder(
-
-                            ),
+                            shape: CircleBorder(),
                             // RoundedRectangleBorder(
                             //   borderRadius: BorderRadius.circular(4.0),
                             // ),
                             activeColor: blue3F9D, // Color when selected
                             checkColor: Colors.white, // Color of the checkmark
-                            side: BorderSide(
-                                color: grey9F9F), // Adjust as needed
+                            side:
+                                BorderSide(color: grey9F9F), // Adjust as needed
                           ),
                         ),
                         Text(
@@ -162,7 +158,7 @@ class Addcustomerdetailscreen extends StatelessWidget {
                     );
                   },
                 ),
-                Consumer<CustomerStatusScreenController>(
+                Consumer<CustomerStatusScreenProvider>(
                   builder: (context, controller, child) {
                     return Row(
                       children: [
@@ -171,19 +167,17 @@ class Addcustomerdetailscreen extends StatelessWidget {
                           child: Checkbox(
                             value: controller.existingCustomerStatus,
                             onChanged: (bool? value) {
-
                               controller.toggleExistingCustomerStatus(value!);
                             },
                             // shape: RoundedRectangleBorder(
                             //   borderRadius: BorderRadius.circular(4.0),
                             // ),
-                            shape:CircleBorder(),
+                            shape: CircleBorder(),
                             activeColor: blue3F9D, // Color when selected
                             checkColor: Colors.white, // Color of the checkmark
-                            side: BorderSide(
-                                color: grey9F9F),// Adjust as needed
+                            side:
+                                BorderSide(color: grey9F9F), // Adjust as needed
                           ),
-
                         ),
                         Text(
                           'Existing Customer',
@@ -231,9 +225,7 @@ class Addcustomerdetailscreen extends StatelessWidget {
                         //   borderRadius: BorderRadius.circular(
                         //       4.0), // Optional, for rounded edges
                         // ),
-                        shape:CircleBorder(
-
-                        ),
+                        shape: CircleBorder(),
                         activeColor: blue3F9D, // Color when selected
                         checkColor: Colors.white, // Color of the checkmark
                         side: BorderSide(
@@ -243,10 +235,10 @@ class Addcustomerdetailscreen extends StatelessWidget {
                     Text('WhatsApp number same as above',
                         style: GoogleFonts.poppins(
                             textStyle: TextStyle(
-                              color: black0000,
-                              fontWeight: wt500,
-                              fontSize: font12,
-                            ))),
+                          color: black0000,
+                          fontWeight: wt500,
+                          fontSize: font12,
+                        ))),
                   ],
                 );
               },
@@ -291,9 +283,7 @@ class Addcustomerdetailscreen extends StatelessWidget {
                 "Location",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -349,9 +339,7 @@ class Addcustomerdetailscreen extends StatelessWidget {
                 "Building Name",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -386,27 +374,28 @@ class Addcustomerdetailscreen extends StatelessWidget {
               children: [
                 Expanded(
                     child: Column(
-                      children: [
-
-                        TextFormField2_Widget(
-                          title: "Region",
-                          controller: TextEditingController(text: "Dubai"), // set a predefined value
-                          enabled: false, // makes the TextFormField non-editable
-                          validator: (value) {
-                            // Optionally, if you still want a validator, but it will not be used since it's read-only
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your Region';
-                            }
-                            return null;
-                          },
-                        ),
-                      ],
-                    )),
+                  children: [
+                    TextFormField2_Widget(
+                      title: "Region",
+                      controller: TextEditingController(
+                          text: "Dubai"), // set a predefined value
+                      enabled: false, // makes the TextFormField non-editable
+                      validator: (value) {
+                        // Optionally, if you still want a validator, but it will not be used since it's read-only
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Region';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                )),
                 sizedBoxWT10,
                 Expanded(
-                  child:   TextFormField2_Widget(
+                  child: TextFormField2_Widget(
                     title: "Route",
-                    controller: TextEditingController(text: "40"), // set a predefined value
+                    controller: TextEditingController(
+                        text: "40"), // set a predefined value
                     enabled: false, // makes the TextFormField non-editable
                     validator: (value) {
                       // Optionally, if you still want a validator, but it will not be used since it's read-only
@@ -490,7 +479,8 @@ class Addcustomerdetailscreen extends StatelessWidget {
                 ),
                 TextFormField2_Widget(
                   title: "Bottle Prize",
-                  controller: TextEditingController(text: "45 AED"), // set a predefined value
+                  controller: TextEditingController(
+                      text: "45 AED"), // set a predefined value
                   enabled: false, // makes the TextFormField non-editable
                   validator: (value) {
                     // Optionally, if you still want a validator, but it will not be used since it's read-only
@@ -559,15 +549,13 @@ class Addcustomerdetailscreen extends StatelessWidget {
                 "Follow Up Date",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
               height: 2,
             ),
-            Consumer<CustomerStatusScreenController>(
+            Consumer<CustomerStatusScreenProvider>(
               builder: (context, cValue, child) {
                 return Container(
                   padding: const EdgeInsets.only(
@@ -582,7 +570,8 @@ class Addcustomerdetailscreen extends StatelessWidget {
                   child: Center(
                     child: TextField(
                       onTap: () {
-                        cValue.pickEnquiryDate(context); // Call pickEnquiryDate when tapped
+                        cValue.pickEnquiryDate(
+                            context); // Call pickEnquiryDate when tapped
                       },
                       keyboardType: const TextInputType.numberWithOptions(),
                       style: GoogleFonts.poppins(
@@ -596,7 +585,8 @@ class Addcustomerdetailscreen extends StatelessWidget {
                       decoration: InputDecoration(
                         hintText: cValue.selectedDate.isEmpty
                             ? ""
-                            : cValue.selectedDate, // Show selected date or label if empty
+                            : cValue
+                                .selectedDate, // Show selected date or label if empty
                         focusedBorder: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         errorBorder: InputBorder.none,
@@ -607,7 +597,8 @@ class Addcustomerdetailscreen extends StatelessWidget {
                             color: blue3F9D,
                           ),
                           onPressed: () {
-                            cValue.pickEnquiryDate(context); // Open the date picker
+                            cValue.pickEnquiryDate(
+                                context); // Open the date picker
                           },
                         ),
                       ),

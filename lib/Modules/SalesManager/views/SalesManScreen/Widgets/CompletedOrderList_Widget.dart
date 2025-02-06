@@ -35,7 +35,7 @@ class CompletedOrderList_Widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Provider.of<SalesmanController_SalesManager>(context);
+    final controller = Provider.of<SalesmanProvider_SalesManager>(context);
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
 
@@ -73,7 +73,6 @@ class CompletedOrderList_Widget extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
-
                           children: [
                             Image.asset(
                               'assets/icons/water_bottle.png',
@@ -91,7 +90,7 @@ class CompletedOrderList_Widget extends StatelessWidget {
                             ),
                           ],
                         ),
-                       const Spacer(),
+                        const Spacer(),
                         if (showDeliveryButton)
                           _buildDeliveryButton(width, height),
                         sizedBoxWT8,
@@ -117,9 +116,7 @@ class CompletedOrderList_Widget extends StatelessWidget {
 
   Widget _buildDeliveryButton(double width, double height) {
     return InkWell(
-      onTap: () {
-
-      },
+      onTap: () {},
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 5),
@@ -158,8 +155,8 @@ class CompletedOrderList_Widget extends StatelessWidget {
   }
 
   Widget _buildFloorList(BuildContext context) {
-    final controller = context
-        .watch<SalesmanController_SalesManager>(); // Watch the controller
+    final controller =
+        context.watch<SalesmanProvider_SalesManager>(); // Watch the controller
 
     return ListView.builder(
       shrinkWrap: true,

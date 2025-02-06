@@ -29,7 +29,7 @@ class _SalesDetailsWithoutViewMoreState
   TextEditingController toDateController = TextEditingController();
   Future<void> _selectFromDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesDetailsFromDate,
@@ -43,7 +43,7 @@ class _SalesDetailsWithoutViewMoreState
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesDetailsToDate,
@@ -58,7 +58,7 @@ class _SalesDetailsWithoutViewMoreState
   bool isExpanded = false;
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmenHomescreenController>(context);
+    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<MainProvider>(builder: (context, value, child) {
@@ -173,12 +173,13 @@ class _SalesDetailsWithoutViewMoreState
             sizedBoxHT15,
             if (value.isExpanded)
               Column(
-                children:[
+                children: [
                   Align(
                     alignment: Alignment.centerLeft,
                     child: AnimatedContainer(
                       duration: Duration(milliseconds: 300),
-                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                       width: width / 1,
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -198,7 +199,6 @@ class _SalesDetailsWithoutViewMoreState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-
                                 Row(
                                   children: [
                                     CircleAvatar(

@@ -9,7 +9,7 @@ import '../../Modules/Sales Executive/controller/homeScreenController.dart';
 class SalesReportDatePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     double width = MediaQuery.of(context).size.width;
 
     return Padding(

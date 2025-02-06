@@ -156,44 +156,45 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                                   ),
                                   sizedBoxHT20,
                                   Expanded(
-                                    child: Consumer<SalesManagerHomeScreenController>(
-                                        builder: (context1,value1,child) {
-                                          return Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                            children: [
-                                              InkWell(
-                                                onTap: () {
-                                                  value1.launchGoogleMaps();
-                                                },
-                                                child: Image.asset(
-                                                  'assets/mapButton.png',
-                                                  scale: 2.8,
-                                                ),
-                                              ),
-                                              sizedBoxWT5,
-                                              InkWell(
-                                                onTap: () {
-                                                  value1.launchWhatsApp();
-                                                },
-                                                child: Image.asset(
-                                                  'assets/whatsAppButton.png',
-                                                  scale: 2.8,
-                                                ),
-                                              ),
-                                              sizedBoxWT5,
-                                              InkWell(
-                                                onTap: () {
-                                                  value1.launchPhoneDialer();
-                                                },
-                                                child: Image.asset(
-                                                  'assets/callButton.png',
-                                                  scale: 2.7,
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                        }
-                                    ),
+                                    child: Consumer<
+                                            SalesManagerHomeScreenProvider>(
+                                        builder: (context1, value1, child) {
+                                      return Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceEvenly,
+                                        children: [
+                                          InkWell(
+                                            onTap: () {
+                                              value1.launchGoogleMaps();
+                                            },
+                                            child: Image.asset(
+                                              'assets/mapButton.png',
+                                              scale: 2.8,
+                                            ),
+                                          ),
+                                          sizedBoxWT5,
+                                          InkWell(
+                                            onTap: () {
+                                              value1.launchWhatsApp();
+                                            },
+                                            child: Image.asset(
+                                              'assets/whatsAppButton.png',
+                                              scale: 2.8,
+                                            ),
+                                          ),
+                                          sizedBoxWT5,
+                                          InkWell(
+                                            onTap: () {
+                                              value1.launchPhoneDialer();
+                                            },
+                                            child: Image.asset(
+                                              'assets/callButton.png',
+                                              scale: 2.7,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    }),
                                   ),
                                 ],
                               ),
@@ -326,7 +327,8 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                       () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (_) => StockTransferexecutive_SalesManager())),
+                              builder: (_) =>
+                                  StockTransferexecutive_SalesManager())),
                     ),
                     _buildColumn(
                       "Vehicle\nStatus",
@@ -347,26 +349,24 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                 SalesCount: 5,
               ),
               sizedBoxHT10,
-              Consumer<SalesExecutiveScreenController>(
-                  builder: (context2,value2,child) {
-                    return Row(
-                      children: [
-                        Expanded(
-                          flex: value2.isDateVisible ? 2 : 7,
-                          child: SearchBar_WidgetVacation(
-                            label: "Search",
-                          ),
-                        ),
-                        // Filter_Widget(onPressed: () {}),
-                        sizedBoxWT5,
-                        Expanded(
-                          child: CalenderBox_WidgetVacation(
-                          ),
-                        )
-                      ],
-                    );
-                  }
-              ),
+              Consumer<SalesExecutiveScreenProvider>(
+                  builder: (context2, value2, child) {
+                return Row(
+                  children: [
+                    Expanded(
+                      flex: value2.isDateVisible ? 2 : 7,
+                      child: SearchBar_WidgetVacation(
+                        label: "Search",
+                      ),
+                    ),
+                    // Filter_Widget(onPressed: () {}),
+                    sizedBoxWT5,
+                    Expanded(
+                      child: CalenderBox_WidgetVacation(),
+                    )
+                  ],
+                );
+              }),
               sizedBoxHT12,
               SizedBox(
                 width: width / 1.08,
@@ -761,6 +761,7 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
     );
   }
 }
+
 class CalenderBox_WidgetVacation extends StatelessWidget {
   final Color? iconColor;
   const CalenderBox_WidgetVacation({super.key, this.iconColor});
@@ -768,10 +769,12 @@ class CalenderBox_WidgetVacation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    bool _isDateVisible = Provider.of<SalesExecutiveScreenController>(context).isDateVisible;
+    bool _isDateVisible =
+        Provider.of<SalesExecutiveScreenProvider>(context).isDateVisible;
 
     TextEditingController datePickerController = TextEditingController(
-      text: _isDateVisible ? DateFormat('dd-MM-yyyy').format(DateTime.now()) : "",
+      text:
+          _isDateVisible ? DateFormat('dd-MM-yyyy').format(DateTime.now()) : "",
     );
 
     void onTapFunction(BuildContext context) async {
@@ -808,7 +811,7 @@ class CalenderBox_WidgetVacation extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: width/8.67,
+            width: width / 8.67,
             child: IconButton(
               icon: Icon(Icons.calendar_month_outlined, color: Colors.black),
               onPressed: () {
@@ -821,8 +824,6 @@ class CalenderBox_WidgetVacation extends StatelessWidget {
     );
   }
 }
-
-
 
 class SearchBar_WidgetVacation extends StatelessWidget {
   final double? length;
@@ -843,86 +844,85 @@ class SearchBar_WidgetVacation extends StatelessWidget {
 
   const SearchBar_WidgetVacation(
       {super.key,
-        this.length,
-        this.boxHeight,
-        this.iconColor,
-        this.label,
-        this.textColor,
-        this.hintText,
-        this.suffixIcon,
-        this.controller,
-        this.onChanged,
-        this.selectedContainer,
-        this.containerWidget,
-        this.borderRadius,
-        this.borderColor,
-        this.iconSize,
-        this.fontSize});
+      this.length,
+      this.boxHeight,
+      this.iconColor,
+      this.label,
+      this.textColor,
+      this.hintText,
+      this.suffixIcon,
+      this.controller,
+      this.onChanged,
+      this.selectedContainer,
+      this.containerWidget,
+      this.borderRadius,
+      this.borderColor,
+      this.iconSize,
+      this.fontSize});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<SalesExecutiveScreenController>(
-        builder: (context1,value1,child) {
-          return SizedBox(
-              height: boxHeight ?? 50,
-              child: Focus(
-                onFocusChange: (hasFocus) {
-                  Provider.of<SalesExecutiveScreenController>(context, listen: false)
-                      .toggleDateVisibility(!hasFocus);
-                },
-                child: TextField(
-                  controller: controller,
-                  onChanged: onChanged,
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.only(bottom: 11),
-                    filled: true,
-                    fillColor: whiteFFFF,
-                    hintText: label,
-                    hintStyle: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        fontSize: fontSize ?? font14,
-                        fontWeight: wt400,
-                        color: textColor ?? grey5454,
-                      ),
-                    ),
-                    prefixIcon: containerWidget ??
-                        Icon(
-                          Icons.search,
-                          color: iconColor ?? black0000,
-                          size: iconSize,
-                        ),
-                    suffixIcon: suffixIcon,
-                    border: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: borderColor ?? greyDEDEDE,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(
-                        (borderRadius ?? 12),
-                      ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: borderColor ?? greyDEDEDE,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(
-                        (borderRadius ?? 12),
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(borderRadius ?? 12),
-                      borderSide: BorderSide(
-                        color: borderColor ?? greyDEDEDE,
-                        width: 1,
-                      ),
-                    ),
+    return Consumer<SalesExecutiveScreenProvider>(
+        builder: (context1, value1, child) {
+      return SizedBox(
+          height: boxHeight ?? 50,
+          child: Focus(
+            onFocusChange: (hasFocus) {
+              Provider.of<SalesExecutiveScreenProvider>(context, listen: false)
+                  .toggleDateVisibility(!hasFocus);
+            },
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              decoration: InputDecoration(
+                contentPadding: const EdgeInsets.only(bottom: 11),
+                filled: true,
+                fillColor: whiteFFFF,
+                hintText: label,
+                hintStyle: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: fontSize ?? font14,
+                    fontWeight: wt400,
+                    color: textColor ?? grey5454,
                   ),
                 ),
-              ));
-        }
-    );
+                prefixIcon: containerWidget ??
+                    Icon(
+                      Icons.search,
+                      color: iconColor ?? black0000,
+                      size: iconSize,
+                    ),
+                suffixIcon: suffixIcon,
+                border: OutlineInputBorder(
+                  borderSide: BorderSide(
+                    color: borderColor ?? greyDEDEDE,
+                    width: 1.0,
+                  ),
+                  borderRadius: BorderRadius.circular(
+                    (borderRadius ?? 12),
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(
+                    color: borderColor ?? greyDEDEDE,
+                    width: 1.0,
+                  ),
+                  borderRadius: BorderRadius.circular(
+                    (borderRadius ?? 12),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(borderRadius ?? 12),
+                  borderSide: BorderSide(
+                    color: borderColor ?? greyDEDEDE,
+                    width: 1,
+                  ),
+                ),
+              ),
+            ),
+          ));
+    });
   }
 }

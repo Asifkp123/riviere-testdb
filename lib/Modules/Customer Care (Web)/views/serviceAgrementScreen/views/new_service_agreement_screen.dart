@@ -16,7 +16,7 @@ class NewServiceAgreementScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final paginationProvider = Provider.of<PaginationScreenController>(context);
+    final paginationProvider = Provider.of<PaginationScreenProvider>(context);
     final homeProvider = Provider.of<HomeScreenController>(context);
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;

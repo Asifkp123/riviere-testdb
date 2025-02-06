@@ -139,8 +139,8 @@ class CustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final custPro = Provider.of<CustomerStatusScreenController>(context);
-    final value = Provider.of<Customerdetailscreencontroller>(context);
+    final custPro = Provider.of<CustomerStatusScreenProvider>(context);
+    final value = Provider.of<CustomerdetailscreenProvider>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       floatingActionButton: FloatingActionButton(
@@ -218,7 +218,7 @@ class CustomersScreen extends StatelessWidget {
             sizedBoxHT10,
 
             // Only show these containers if no container is selected in the search bar
-            if (custPro.selectedContainer.isEmpty&&value.shouldShowContainers)
+            if (custPro.selectedContainer.isEmpty && value.shouldShowContainers)
               Row(
                 children: [
                   Expanded(

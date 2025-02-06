@@ -42,7 +42,7 @@ class CustomTabBarForFM extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    return Consumer<FinanceManagerController>(
+    return Consumer<FinanceManagerProvider>(
       builder: (context, tabProvider, child) {
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,

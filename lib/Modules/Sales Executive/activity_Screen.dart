@@ -18,7 +18,7 @@ class ActivityScreen extends StatelessWidget {
   const ActivityScreen({super.key});
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<Customerdetailscreencontroller>(context, listen: false);
+        Provider.of<CustomerdetailscreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedfromDate,
@@ -32,7 +32,7 @@ class ActivityScreen extends StatelessWidget {
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<Customerdetailscreencontroller>(context, listen: false);
+        Provider.of<CustomerdetailscreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedToDate,
@@ -46,10 +46,10 @@ class ActivityScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<Customerdetailscreencontroller>(context);
+    final homeProvider = Provider.of<CustomerdetailscreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    List<String>activityText=[
+    List<String> activityText = [
       "Dissatisfied with delivery time",
       "Gated community / Building with no access",
       "Dissatisfied with delivery time",
@@ -87,9 +87,8 @@ class ActivityScreen extends StatelessWidget {
                         children: [
                           homeProvider.selectedfromDate != null
                               ? Text(DateFormat('dd/MM/yyyy')
-                              .format(homeProvider.selectedfromDate!))
+                                  .format(homeProvider.selectedfromDate!))
                               : Text("From Date"),
-
                           const SizedBox(width: 8),
                           const Icon(
                             Icons.calendar_month,
@@ -116,10 +115,9 @@ class ActivityScreen extends StatelessWidget {
                         children: [
                           homeProvider.selectedToDate != null
                               ? Text(DateFormat('dd/MM/yyyy')
-                              .format(homeProvider.selectedToDate!))
+                                  .format(homeProvider.selectedToDate!))
                               : Text("To Date"),
                           const SizedBox(width: 8),
-
                           const Icon(
                             Icons.calendar_month,
                             color: grey5454,

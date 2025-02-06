@@ -27,7 +27,7 @@ class _SalesDetailsContainer_WidgetState
   TextEditingController toDateController = TextEditingController();
   Future<void> _selectFromDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesDetailsFromDate,
@@ -41,7 +41,7 @@ class _SalesDetailsContainer_WidgetState
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesDetailsToDate,
@@ -149,7 +149,7 @@ class _SalesDetailsContainer_WidgetState
               ],
             ),
             sizedBoxHT15,
-             CustomerCardWidget(
+            CustomerCardWidget(
               showContactButtons: true,
             ),
             sizedBoxHT15,

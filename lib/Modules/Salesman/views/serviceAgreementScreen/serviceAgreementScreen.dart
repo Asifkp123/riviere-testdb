@@ -1,4 +1,4 @@
- import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 
@@ -21,7 +21,7 @@ class ServiceAgrimetScreen extends StatelessWidget {
       backgroundColor: whiteF7F7,
       body: Padding(
         padding: const EdgeInsets.all(12.0),
-        child: Consumer<ServiceAgreementController>(
+        child: Consumer<ServiceAgreementProvider>(
           builder: (context, categoryProvider, child) {
             return Column(
               children: [

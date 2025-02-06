@@ -23,7 +23,8 @@ class saleByOfflineCouponScreen extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         title: 'Sale By Offline Coupon',
-        fontSize: 16,backgroundColor: whiteFFFF,
+        fontSize: 16,
+        backgroundColor: whiteFFFF,
         fontWeight: wt600,
         onBackPressed: () {
           Navigator.pop(context);
@@ -31,7 +32,8 @@ class saleByOfflineCouponScreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Column(
-          children: [sizedBoxHT10,
+          children: [
+            sizedBoxHT10,
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15.0),
               child: SizedBox(
@@ -65,7 +67,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                 countData: '20',
                 textColor: blue51C2),
             sizedBoxHT10,
-            Consumer<SaleReportScreenController>(
+            Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 10,

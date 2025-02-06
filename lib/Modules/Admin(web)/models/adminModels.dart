@@ -1,10 +1,10 @@
-class Region{
+class Region {
   String id;
   String regionName;
-  Region(this.id,this.regionName);
+  Region(this.id, this.regionName);
 }
 
-class BuildingsDetails{
+class BuildingsDetails {
   String buildingId;
   String buldingRegion;
   String buildingName;
@@ -13,13 +13,28 @@ class BuildingsDetails{
   String buildingLongitude;
   String buildingAddress;
   BuildingsDetails(
-      this.buildingId,
-      this.buldingRegion,
-      this.buildingName,
-      this.buildingNumber,
-      this.buildingLatitude,
-      this.buildingLongitude,
-      this.buildingAddress,
-      );
+    this.buildingId,
+    this.buldingRegion,
+    this.buildingName,
+    this.buildingNumber,
+    this.buildingLatitude,
+    this.buildingLongitude,
+    this.buildingAddress,
+  );
+}
 
+class RouteDetails {
+  String routeId;
+  String routeNo;
+  String routeName;
+  String addedBy;
+  DateTime addedDate;
+
+  RouteDetails(
+    this.routeId,
+    this.routeNo,
+    this.routeName,
+    this.addedBy,
+    this.addedDate,
+  );
 }

@@ -28,7 +28,7 @@ class ActiveCustomersScreenBm extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
     final countProvider =
-        Provider.of<SalesExecutiveHomeScreenController>(context);
+        Provider.of<SalesExecutiveHomeScreenProvider>(context);
 
     return Column(
       children: [

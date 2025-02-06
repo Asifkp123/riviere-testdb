@@ -25,7 +25,7 @@ class TransferForSalesExecutives extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider =
-        Provider.of<SalesExecutiveHomeScreenController>(context);
+        Provider.of<SalesExecutiveHomeScreenProvider>(context);
 
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;

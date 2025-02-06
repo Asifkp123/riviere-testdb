@@ -28,7 +28,7 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phoneOrderProvider =
-        Provider.of<SalesmanController_SalesManager>(context);
+        Provider.of<SalesmanProvider_SalesManager>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 

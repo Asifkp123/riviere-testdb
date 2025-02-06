@@ -31,7 +31,7 @@ class SalesReportScreen extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 5),
-              child: Consumer<SaleReportScreenController>(
+              child: Consumer<SaleReportScreenProvider>(
                   builder: (context, provider, child) {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -87,7 +87,7 @@ class SalesReportScreen extends StatelessWidget {
                 );
               }),
             ),
-            Consumer<SaleReportScreenController>(
+            Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
               switch (provider.selectedCategory) {
                 case 'Dashboard':

@@ -18,7 +18,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
-        Provider.of<SalesmenHomescreenController>(context);
+        Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -36,7 +36,6 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-
               SalesDetailsContainer_Widget(),
               sizedBoxHT10,
               Container(
@@ -72,7 +71,6 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-
                     sizedBoxHT5,
                     Divider(
                       color: grey9B9B,
@@ -203,14 +201,13 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
   }
 }
 
-
 class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
   CompletedSalesDetailsScreenForBuilding({super.key});
 
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
-        Provider.of<SalesmenHomescreenController>(context);
+        Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -228,7 +225,6 @@ class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-
               SalesDetailsContainer_Widget(),
               sizedBoxHT10,
               Container(

@@ -82,7 +82,7 @@ class EditEnquiryCorporate_Screen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Consumer<SalesExecutiveHomeScreenController>(
+                Consumer<SalesExecutiveHomeScreenProvider>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -135,7 +135,7 @@ class EditEnquiryCorporate_Screen extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<SalesExecutiveHomeScreenController>(
+            Consumer<SalesExecutiveHomeScreenProvider>(
               builder: (context, value, child) {
                 return Row(
                   children: [

@@ -50,7 +50,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Consumer<SalesExecutiveHomeScreenController>(
+                Consumer<SalesExecutiveHomeScreenProvider>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -83,7 +83,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     );
                   },
                 ),
-                Consumer<SalesExecutiveHomeScreenController>(
+                Consumer<SalesExecutiveHomeScreenProvider>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -136,7 +136,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               },
             ),
 
-            Consumer<SalesExecutiveHomeScreenController>(
+            Consumer<SalesExecutiveHomeScreenProvider>(
               builder: (context, value, child) {
                 return Row(
                   children: [
@@ -168,7 +168,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 );
               },
             ),
-            Consumer<SalesExecutiveHomeScreenController>(
+            Consumer<SalesExecutiveHomeScreenProvider>(
                 builder: (context, value, child) {
               return TextFormField_Widget(
                 title: "WhatsApp Number",

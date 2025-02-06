@@ -18,7 +18,7 @@ class Customer_Refused extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<SalesmanController_SalesManager>(context);
+    final provider = Provider.of<SalesmanProvider_SalesManager>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
     return Column(

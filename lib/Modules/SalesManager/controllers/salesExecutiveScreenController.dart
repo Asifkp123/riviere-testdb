@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class SalesExecutiveScreenController   with ChangeNotifier {
+class SalesExecutiveScreenProvider with ChangeNotifier {
   String _selectedTab = 'Dashboard';
 
   String get selectedTab => _selectedTab;
@@ -20,7 +20,6 @@ class SalesExecutiveScreenController   with ChangeNotifier {
     notifyListeners();
   }
 
-
   String _selectedCategory = "Enquiries";
 
   String get selectedCategory => _selectedCategory;
@@ -33,14 +32,15 @@ class SalesExecutiveScreenController   with ChangeNotifier {
   String _selectedPhoneOrderCategory = "Pending";
   String get selectedPhoneOrderCategory => _selectedPhoneOrderCategory;
 
-   int _selectedPhoneOrderCategoryPageIndex = 0;
-  int get selectedPhoneOrderCategoryIndex => _selectedPhoneOrderCategoryPageIndex;
-
+  int _selectedPhoneOrderCategoryPageIndex = 0;
+  int get selectedPhoneOrderCategoryIndex =>
+      _selectedPhoneOrderCategoryPageIndex;
 
   void setPhoneOrderCategory(String category) {
     _selectedPhoneOrderCategory = category;
     notifyListeners();
   }
+
   void setPageIndex(int index) {
     _selectedPhoneOrderCategoryPageIndex = index;
     notifyListeners();
@@ -90,6 +90,7 @@ class SalesExecutiveScreenController   with ChangeNotifier {
       throw "Could not open the map.";
     }
   }
+
   bool _isDateVisible = true;
 
   bool get isDateVisible => _isDateVisible;
@@ -98,7 +99,6 @@ class SalesExecutiveScreenController   with ChangeNotifier {
     _isDateVisible = value;
     notifyListeners();
   }
-
 
   String _selectedCategoryy = "Enquiries";
 
@@ -120,13 +120,13 @@ class SalesExecutiveScreenController   with ChangeNotifier {
   void clearContainer() {
     selectedContainer = "";
     searchController.clear();
-    notifyListeners();  // Notify listeners to update UI
+    notifyListeners(); // Notify listeners to update UI
   }
 
   // Method to handle container selection
   void onContainerSelected(String containerName) {
     selectedContainer = containerName;
-    notifyListeners();  // Notify listeners to update UI
+    notifyListeners(); // Notify listeners to update UI
   }
 
   // StockTranfer bar function
@@ -136,6 +136,7 @@ class SalesExecutiveScreenController   with ChangeNotifier {
     currentStockTransferTab = item;
     notifyListeners();
   }
+
   // container remove wareHouseList AproveClick time
   List<int> visibleIndexesWare = [0, 1];
 
@@ -164,7 +165,8 @@ class SalesExecutiveScreenController   with ChangeNotifier {
       visibleIndexes.add(index);
       notifyListeners();
     }
-}
+  }
+
   int _selectedIndex = 0;
 
   int get selectedIndex => _selectedIndex;
@@ -173,4 +175,3 @@ class SalesExecutiveScreenController   with ChangeNotifier {
     notifyListeners();
   }
 }
-

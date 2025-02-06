@@ -13,7 +13,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 
-
 class PendingDetailsCardWidget extends StatelessWidget {
   final String locationName;
   final String bottleCount;
@@ -38,15 +37,9 @@ class PendingDetailsCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Provider.of<SalesmanController_SalesManager>(context);
-    final width = MediaQuery
-        .of(context)
-        .size
-        .width;
-    final height = MediaQuery
-        .of(context)
-        .size
-        .height;
+    final controller = Provider.of<SalesmanProvider_SalesManager>(context);
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -79,7 +72,6 @@ class PendingDetailsCardWidget extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Row(
-
                       children: [
                         Row(
                           children: [
@@ -122,8 +114,9 @@ class PendingDetailsCardWidget extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildFloorList(BuildContext context) {
-    final controller = context.watch<SalesmanController_SalesManager>();
+    final controller = context.watch<SalesmanProvider_SalesManager>();
 
     final List<String> floorNames = ["Floor 01", "Floor 02", "Floor 03"];
 
@@ -301,8 +294,6 @@ class PendingDetailsCardWidget extends StatelessWidget {
   //   );
   // }
 
-
-
   void showChangeDayOrRouteDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -327,9 +318,29 @@ class PendingDetailsCardWidget extends StatelessWidget {
                   fontweight: wt600,
                   color: black1111,
                 ),
-               const DropDownButton_Widget(items: ['Route 101','Route 102','Route 103','Route 104','Route 105'],label: 'Route',title: 'Category',),
+                const DropDownButton_Widget(
+                  items: [
+                    'Route 101',
+                    'Route 102',
+                    'Route 103',
+                    'Route 104',
+                    'Route 105'
+                  ],
+                  label: 'Route',
+                  title: 'Category',
+                ),
                 sizedBoxHT10,
-                const DropDownButton_Widget(items: ['Route 101','Route 102','Route 103','Route 104','Route 105'],label: 'Route',title: 'Change to',),
+                const DropDownButton_Widget(
+                  items: [
+                    'Route 101',
+                    'Route 102',
+                    'Route 103',
+                    'Route 104',
+                    'Route 105'
+                  ],
+                  label: 'Route',
+                  title: 'Change to',
+                ),
                 sizedBoxHT20,
                 Row(
                   children: [

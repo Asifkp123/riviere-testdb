@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-class FinanceManagerController with ChangeNotifier {
+class FinanceManagerProvider with ChangeNotifier {
   /// tab for CorporateCustomers
 
   String _selectedTab = 'All';

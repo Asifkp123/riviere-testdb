@@ -11,9 +11,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../Routes/homeScreen/routes_home_Screen.dart';
 
-
 class SalesManagerNavBarScreen extends StatelessWidget {
-   SalesManagerNavBarScreen({super.key});
+  SalesManagerNavBarScreen({super.key});
 
   final List<Widget> pages = [
     SalesManagerHomeScreen(),
@@ -25,185 +24,183 @@ class SalesManagerNavBarScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SalesManagerHomeScreenController>(
-      builder: (context1,value1,child) {
-        return Scaffold(
-          appBar: AppBar(
-            scrolledUnderElevation: 0,
-            backgroundColor: whiteFFFF,
-            title: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                CircleAvatar(
-                  radius: 15,
-                  backgroundImage: AssetImage('assets/person.png'),
-                ),
-                SizedBox(
-                  width: 8,
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text_Widget(
-                      text: "Muhammed Naushad",
-                      fontSize: 14,
-                      fontweight: FontWeight.w600,
-                      color: blue3F9D,
-                    ),
-                    Row(
-                      children: [
-                        const Text_Widget(
-                            text: "Sales Manager",
-                            fontSize: 14,
-                            fontweight: FontWeight.w600,
-                            color: grey5454),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            actions: [
-              Image.asset(
-                "assets/rivier_new.png",
-                scale: 9,
+    return Consumer<SalesManagerHomeScreenProvider>(
+        builder: (context1, value1, child) {
+      return Scaffold(
+        appBar: AppBar(
+          scrolledUnderElevation: 0,
+          backgroundColor: whiteFFFF,
+          title: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              CircleAvatar(
+                radius: 15,
+                backgroundImage: AssetImage('assets/person.png'),
               ),
-              sizedBoxWT15,
+              SizedBox(
+                width: 8,
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text_Widget(
+                    text: "Muhammed Naushad",
+                    fontSize: 14,
+                    fontweight: FontWeight.w600,
+                    color: blue3F9D,
+                  ),
+                  Row(
+                    children: [
+                      const Text_Widget(
+                          text: "Sales Manager",
+                          fontSize: 14,
+                          fontweight: FontWeight.w600,
+                          color: grey5454),
+                    ],
+                  ),
+                ],
+              ),
             ],
           ),
-          body: pages[value1.selectedIndexSalesManager],
-          bottomNavigationBar: Container(
-            height: 90,
-            decoration: BoxDecoration(
-              color: blue3F9D,
-              boxShadow: [
-                BoxShadow(
-
-                  color: black0000.withOpacity(0.2),
-                  spreadRadius: 1,
-                  blurRadius: 10,
-                  offset: const Offset(0, 0.75),
-                ),
-              ],
+          actions: [
+            Image.asset(
+              "assets/rivier_new.png",
+              scale: 9,
             ),
-            child: BottomNavigationBar(
-              currentIndex: value1.selectedIndexSalesManager,
-              onTap: value1.onItemTapped,
-              backgroundColor: whiteFFFF,
-              selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-              unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-              unselectedItemColor: black0000,
-              selectedItemColor: blue3F9D,
-              showUnselectedLabels: true,
-              type: BottomNavigationBarType.fixed,
-              items: <BottomNavigationBarItem>[
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration:
-                        BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                    child: value1.selectedIndexSalesManager == 0
-                        ? Image.asset(
-                            scale: 4.5,
-                            'assets/icons/SalesManagerHomeIcon.png',
-                            //color: _selectedIndex == 0 ? null : grey5454,
-                          )
-                        : Image.asset(
-                            scale: 4.5,
-                            'assets/icons/SalesManagerHomeIcon2.png',
-                            //color: _selectedIndex == 0 ? blue3F9D : grey5454,
-                          ),
-                  ),
-                  label: 'Home\n',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration:
-                        BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                    child: value1.selectedIndexSalesManager == 1
-                        ? Image.asset(
-                            scale: 2.5,
-                            'assets/route-03.png',
-                            color: blue3F9D,
-                          )
-                        : Image.asset(
-                            scale: 2.5,
-                            'assets/icons/routeIcon.png',
-                            color: grey5454,
-                          ),
-                  ),
-                  label: 'Routs\n',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration:
-                        BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                    child: value1.selectedIndexSalesManager == 2
-                        ? Image.asset(
-                            scale: 2.5,
-                            'assets/manager.png',
-                            color: blue3F9D,
-                          )
-                        : Image.asset(
-                            scale: 2.6,
-                            'assets/manager (1).png',
-                            color: grey5454,
-                          ),
-                  ),
-                  label: '   Sales\nExecutive',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration:
-                        BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                    child: value1.selectedIndexSalesManager == 3
-                        ? Image.asset(
-                            'assets/user (1).png',
-                            color: blue3F9D,
-                            scale: 2.5,
-                          )
-                        : Image.asset(
-                            'assets/user.png',
-                            color: grey5454,
-                            scale: 2.5,
-                          ),
-                  ),
-                  label: 'Salesmen\n',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration:
-                        BoxDecoration(borderRadius: BorderRadius.circular(9)),
-                    child: value1.selectedIndexSalesManager == 4
-                        ? Image.asset(
-                            scale: 2.5,
-                            'assets/squareMenuIcon2.png',
-                            color: blue3F9D
-                            // color: _selectedIndex == 4 ? blue8ED0 : null,
-                            )
-                        : Image.asset(
-                            scale: 2.5,
-                            'assets/icons/squareMenuIcon.png',
-                            color: grey5454
-                            // color: _selectedIndex == 4 ? blue8ED0 : null,
-                            ),
-                  ),
-                  label: 'Menu\n',
-                ),
-              ],
-            ),
+            sizedBoxWT15,
+          ],
+        ),
+        body: pages[value1.selectedIndexSalesManager],
+        bottomNavigationBar: Container(
+          height: 90,
+          decoration: BoxDecoration(
+            color: blue3F9D,
+            boxShadow: [
+              BoxShadow(
+                color: black0000.withOpacity(0.2),
+                spreadRadius: 1,
+                blurRadius: 10,
+                offset: const Offset(0, 0.75),
+              ),
+            ],
           ),
-        );
-      }
-    );
+          child: BottomNavigationBar(
+            currentIndex: value1.selectedIndexSalesManager,
+            onTap: value1.onItemTapped,
+            backgroundColor: whiteFFFF,
+            selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+            unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+            unselectedItemColor: black0000,
+            selectedItemColor: blue3F9D,
+            showUnselectedLabels: true,
+            type: BottomNavigationBarType.fixed,
+            items: <BottomNavigationBarItem>[
+              BottomNavigationBarItem(
+                icon: Container(
+                  height: 29,
+                  width: 29,
+                  decoration:
+                      BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                  child: value1.selectedIndexSalesManager == 0
+                      ? Image.asset(
+                          scale: 4.5,
+                          'assets/icons/SalesManagerHomeIcon.png',
+                          //color: _selectedIndex == 0 ? null : grey5454,
+                        )
+                      : Image.asset(
+                          scale: 4.5,
+                          'assets/icons/SalesManagerHomeIcon2.png',
+                          //color: _selectedIndex == 0 ? blue3F9D : grey5454,
+                        ),
+                ),
+                label: 'Home\n',
+              ),
+              BottomNavigationBarItem(
+                icon: Container(
+                  height: 29,
+                  width: 29,
+                  decoration:
+                      BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                  child: value1.selectedIndexSalesManager == 1
+                      ? Image.asset(
+                          scale: 2.5,
+                          'assets/route-03.png',
+                          color: blue3F9D,
+                        )
+                      : Image.asset(
+                          scale: 2.5,
+                          'assets/icons/routeIcon.png',
+                          color: grey5454,
+                        ),
+                ),
+                label: 'Routs\n',
+              ),
+              BottomNavigationBarItem(
+                icon: Container(
+                  height: 29,
+                  width: 29,
+                  decoration:
+                      BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                  child: value1.selectedIndexSalesManager == 2
+                      ? Image.asset(
+                          scale: 2.5,
+                          'assets/manager.png',
+                          color: blue3F9D,
+                        )
+                      : Image.asset(
+                          scale: 2.6,
+                          'assets/manager (1).png',
+                          color: grey5454,
+                        ),
+                ),
+                label: '   Sales\nExecutive',
+              ),
+              BottomNavigationBarItem(
+                icon: Container(
+                  height: 29,
+                  width: 29,
+                  decoration:
+                      BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                  child: value1.selectedIndexSalesManager == 3
+                      ? Image.asset(
+                          'assets/user (1).png',
+                          color: blue3F9D,
+                          scale: 2.5,
+                        )
+                      : Image.asset(
+                          'assets/user.png',
+                          color: grey5454,
+                          scale: 2.5,
+                        ),
+                ),
+                label: 'Salesmen\n',
+              ),
+              BottomNavigationBarItem(
+                icon: Container(
+                  height: 29,
+                  width: 29,
+                  decoration:
+                      BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                  child: value1.selectedIndexSalesManager == 4
+                      ? Image.asset(
+                          scale: 2.5,
+                          'assets/squareMenuIcon2.png',
+                          color: blue3F9D
+                          // color: _selectedIndex == 4 ? blue8ED0 : null,
+                          )
+                      : Image.asset(
+                          scale: 2.5,
+                          'assets/icons/squareMenuIcon.png',
+                          color: grey5454
+                          // color: _selectedIndex == 4 ? blue8ED0 : null,
+                          ),
+                ),
+                label: 'Menu\n',
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 }

@@ -8,7 +8,7 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/wid
 class StatsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenController>(context);
+    final provider = Provider.of<DashboardScreenProvider>(context);
     return GridView(
       shrinkWrap: true,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -128,7 +128,6 @@ class StatsGrid extends StatelessWidget {
             provider.showCorporateCustomersScreen();
           },
           child: StatCard(
-            
               color: Color(0xFFF0FCFF),
               icon: "assets/finantialManager/corporatecustomer.png",
               themeColor: blue8ED0,

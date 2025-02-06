@@ -27,7 +27,7 @@ class _AdvancedCreatePhoneOrderScreen_DriverState
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<SalesmenHomescreenController>(context);
+    final provider = Provider.of<SalesmenHomescreenProvider>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(

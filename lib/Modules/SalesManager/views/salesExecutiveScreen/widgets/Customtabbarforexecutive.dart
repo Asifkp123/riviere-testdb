@@ -19,7 +19,8 @@ class CustomtabBarExecutive extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    final categoryProvider = Provider.of<SalesmanController_SalesManager>(context);
+    final categoryProvider =
+        Provider.of<SalesmanProvider_SalesManager>(context);
     String selectedCategory = categoryProvider.selectedForsalesExeCustCategory;
 
     return Container(
@@ -35,40 +36,18 @@ class CustomtabBarExecutive extends StatelessWidget {
         child: Row(
           children: [
             // Tab for "Customers"
-            _buildCategoryTab(
-              context,
-              categoryProvider,
-              "All Customers",
-              '5',
-              selectedCategory,
-              "assets/CustomersNew.png",
-              3
-            ),
+            _buildCategoryTab(context, categoryProvider, "All Customers", '5',
+                selectedCategory, "assets/CustomersNew.png", 3),
             sizedBoxWT10,
 
             // Tab for "Customer Refused"
-            _buildCategoryTab(
-              context,
-              categoryProvider,
-              "My Referrals",
-              '2',
-              selectedCategory,
-              "assets/images/peopleCommunity.png",
-              3
-
-            ),
+            _buildCategoryTab(context, categoryProvider, "My Referrals", '2',
+                selectedCategory, "assets/images/peopleCommunity.png", 3),
             sizedBoxWT10,
 
             // Tab for "Customer Not Reachable"
-            _buildCategoryTab(
-              context,
-              categoryProvider,
-              "Inactive",
-              '3',
-              selectedCategory,
-              "assets/images/remove.png",
-              3
-            ),
+            _buildCategoryTab(context, categoryProvider, "Inactive", '3',
+                selectedCategory, "assets/images/remove.png", 3),
           ],
         ),
       ),
@@ -77,12 +56,12 @@ class CustomtabBarExecutive extends StatelessWidget {
 
   Widget _buildCategoryTab(
     BuildContext context,
-      SalesmanController_SalesManager categoryProvider,
+    SalesmanProvider_SalesManager categoryProvider,
     String category,
     String count,
     String selectedCategory,
-      String image,
-      double scale,
+    String image,
+    double scale,
   ) {
     return BasicButton_WidgetWithIcon(
       text: category,
@@ -97,7 +76,9 @@ class CustomtabBarExecutive extends StatelessWidget {
           ? blue3F9D
           : const Color.fromRGBO(243, 243, 243, 1),
       textColor: selectedCategory == category ? Colors.white : blue2C3F,
-      image: image, scale: scale, imageColor: selectedCategory == category ? Colors.white : blue2C3F,
+      image: image,
+      scale: scale,
+      imageColor: selectedCategory == category ? Colors.white : blue2C3F,
     );
   }
 }

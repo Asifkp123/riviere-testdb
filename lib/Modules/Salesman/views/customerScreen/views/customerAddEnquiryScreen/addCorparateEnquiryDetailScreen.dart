@@ -17,7 +17,6 @@ import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 
 import '../../../../controllers/customerStatusScreenController.dart';
 
-
 class Addcorparateenquirydetailscreen extends StatelessWidget {
   const Addcorparateenquirydetailscreen({super.key});
 
@@ -79,7 +78,7 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                 //     );
                 //   },
                 // ),
-                Consumer<CustomerStatusScreenController>(
+                Consumer<CustomerStatusScreenProvider>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -96,19 +95,19 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                             // ),
                             shape: CircleBorder(),
                             activeColor: blue3F9D, // Color when selected
-                            checkColor:
-                            Colors.white,
+                            checkColor: Colors.white,
                             side: BorderSide(
                                 color:
-                                grey9F9F), // Border color when unselected
+                                    grey9F9F), // Border color when unselected
                           ),
                         ),
                         Text('Existing Customer',
                             style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
-                                  color: black0000,
-                                  fontWeight: wt500, fontSize: font12,
-                                ))),
+                              color: black0000,
+                              fontWeight: wt500,
+                              fontSize: font12,
+                            ))),
                       ],
                     );
                   },
@@ -142,7 +141,7 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                         onChanged: (bool? value1) {
                           value.toggleSaleSameAsMobile(value1!);
                         },
-                        shape:CircleBorder(),
+                        shape: CircleBorder(),
                         activeColor: blue3F9D, // Color when selected
                         checkColor: Colors.white, // Color of the checkmark
                         side: BorderSide(
@@ -152,10 +151,10 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                     Text('WhatsApp number same as above',
                         style: GoogleFonts.poppins(
                             textStyle: TextStyle(
-                              color: black0000,
-                              fontWeight: wt500,
-                              fontSize: font12,
-                            ))),
+                          color: black0000,
+                          fontWeight: wt500,
+                          fontSize: font12,
+                        ))),
                   ],
                 );
               },
@@ -243,9 +242,7 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                 "Location",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -300,9 +297,7 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                 "Building Name",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -335,27 +330,28 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
               children: [
                 Expanded(
                     child: Column(
-                      children: [
-                        TextFormField2_Widget(
-                          title: "Region",
-                          controller: TextEditingController(text: "Dubai"), // set a predefined value
-                          enabled: false, // makes the TextFormField non-editable
-                          validator: (value) {
-                            // Optionally, if you still want a validator, but it will not be used since it's read-only
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your Region';
-                            }
-                            return null;
-                          },
-                        ),
-                      ],
-                    )
-                ),
+                  children: [
+                    TextFormField2_Widget(
+                      title: "Region",
+                      controller: TextEditingController(
+                          text: "Dubai"), // set a predefined value
+                      enabled: false, // makes the TextFormField non-editable
+                      validator: (value) {
+                        // Optionally, if you still want a validator, but it will not be used since it's read-only
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Region';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                )),
                 sizedBoxWT10,
                 Expanded(
-                  child:   TextFormField2_Widget(
+                  child: TextFormField2_Widget(
                     title: "Route",
-                    controller: TextEditingController(text: "44"), // set a predefined value
+                    controller: TextEditingController(
+                        text: "44"), // set a predefined value
                     enabled: false, // makes the TextFormField non-editable
                     validator: (value) {
                       // Optionally, if you still want a validator, but it will not be used since it's read-only
@@ -438,7 +434,8 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                 ),
                 TextFormField2_Widget(
                   title: "Bottle Prize",
-                  controller: TextEditingController(text: "12 AED"), // set a predefined value
+                  controller: TextEditingController(
+                      text: "12 AED"), // set a predefined value
                   enabled: false, // makes the TextFormField non-editable
                   validator: (value) {
                     // Optionally, if you still want a validator, but it will not be used since it's read-only
@@ -469,9 +466,7 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                 'Payment Mode',
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -498,9 +493,7 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                 'Payment Term',
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -547,15 +540,13 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                 "Follow Up Date",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
               height: 2,
             ),
-            Consumer<CustomerStatusScreenController>(
+            Consumer<CustomerStatusScreenProvider>(
               builder: (context, cValue, child) {
                 return Container(
                   padding: const EdgeInsets.only(
@@ -570,7 +561,8 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                   child: Center(
                     child: TextField(
                       onTap: () {
-                        cValue.pickcorporateDate(context); // Call pickEnquiryDate when tapped
+                        cValue.pickcorporateDate(
+                            context); // Call pickEnquiryDate when tapped
                       },
                       keyboardType: const TextInputType.numberWithOptions(),
                       style: GoogleFonts.poppins(
@@ -584,7 +576,8 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                       decoration: InputDecoration(
                         hintText: cValue.corporateSelectedDate.isEmpty
                             ? ""
-                            : cValue.corporateSelectedDate, // Show selected date or label if empty
+                            : cValue
+                                .corporateSelectedDate, // Show selected date or label if empty
                         focusedBorder: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         errorBorder: InputBorder.none,
@@ -595,7 +588,8 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                             color: blue3F9D,
                           ),
                           onPressed: () {
-                            cValue.pickcorporateDate(context); // Open the date picker
+                            cValue.pickcorporateDate(
+                                context); // Open the date picker
                           },
                         ),
                       ),

@@ -5,7 +5,6 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/serviceAgreementController.dart';
 
-
 class SubserviceScreenTabbar extends StatelessWidget {
   final Function(String) onCategorySelected;
 
@@ -16,7 +15,7 @@ class SubserviceScreenTabbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ServiceAgreementController>(
+    return Consumer<ServiceAgreementProvider>(
       builder: (context, provider, child) {
         return Container(
           height: 45,
@@ -46,13 +45,14 @@ class SubserviceScreenTabbar extends StatelessWidget {
     );
   }
 
-  Widget buildTab(String category, ServiceAgreementController provider) {
+  Widget buildTab(String category, ServiceAgreementProvider provider) {
     return InkWell(
       onTap: () {
         provider.onCategorySelected(category);
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10), // Reduced horizontal padding
+        padding: const EdgeInsets.symmetric(
+            horizontal: 10), // Reduced horizontal padding
         height: 27,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(7),
@@ -63,7 +63,9 @@ class SubserviceScreenTabbar extends StatelessWidget {
             text: category,
             fontSize: 12,
             fontweight: FontWeight.w400,
-            color: provider.selectedCategoryy == category ? Colors.white : Colors.black,
+            color: provider.selectedCategoryy == category
+                ? Colors.white
+                : Colors.black,
           ),
         ),
       ),

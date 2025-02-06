@@ -106,7 +106,7 @@ class TotalSalesAmountDetailScreenForFM extends StatelessWidget {
   }
 
   Widget _buildHeaderWithBackButton(BuildContext context) {
-    final provider = Provider.of<DashboardScreenController>(context);
+    final provider = Provider.of<DashboardScreenProvider>(context);
     return Row(
       children: [
         GestureDetector(

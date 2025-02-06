@@ -18,7 +18,7 @@ class SubserviceAgreementLost extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     bool? isChecked = false;
-    return Consumer<ServiceAgreementController>(
+    return Consumer<ServiceAgreementProvider>(
         builder: (context1, value1, child) {
       return Column(
         children: [
@@ -123,7 +123,9 @@ class SubserviceAgreementLost extends StatelessWidget {
                             "assets/petBottles/gallonbottle.png",
                             scale: 6,
                           ),
-                          SizedBox(width: width/17.45,),
+                          SizedBox(
+                            width: width / 17.45,
+                          ),
                           Text_Widget(
                             text: 'Lost',
                             fontSize: font14,
@@ -171,7 +173,9 @@ class SubserviceAgreementLost extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 12,),
+                SizedBox(
+                  height: 12,
+                ),
                 // Align(
                 //   alignment: Alignment.centerLeft,
                 //   child: Consumer<ServiceAgreementController>(
@@ -214,7 +218,6 @@ class SubserviceAgreementLost extends StatelessWidget {
                 //     }
                 //   ),
                 // ),
-
 
                 sizedBoxHT10,
                 const Divider(
@@ -329,7 +332,9 @@ class SubserviceAgreementLost extends StatelessWidget {
                             size: 22,
                             color: black0000,
                           ),
-                          SizedBox(width: width/17.45,),
+                          SizedBox(
+                            width: width / 17.45,
+                          ),
                           Text_Widget(
                             text: 'Lost',
                             fontSize: font14,

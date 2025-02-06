@@ -29,8 +29,8 @@ class SidebarItemForAdmin extends StatelessWidget {
               : Colors.transparent, // Background color
           borderRadius: selected
               ? BorderRadius.only(
-                  topRight: Radius.circular(30),
-                  bottomRight: Radius.circular(30))
+                  topRight: Radius.circular(10),
+                  bottomRight: Radius.circular(10))
               : BorderRadius.zero,
         ),
         child: ListTile(

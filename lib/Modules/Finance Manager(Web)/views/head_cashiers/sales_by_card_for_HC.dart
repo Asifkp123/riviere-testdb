@@ -25,7 +25,7 @@ class SalesByCardForHc extends StatelessWidget {
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-        child: Consumer<FinanceManagerController>(
+        child: Consumer<FinanceManagerProvider>(
             builder: (context,value,child) {
               String selectedCategory = value.selectedTab;
               return Row(

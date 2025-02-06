@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-class Customerdetailscreencontroller with ChangeNotifier {
+class CustomerdetailscreenProvider with ChangeNotifier {
   DateTime? _selectedfromDate; // Default to current date
 
   // Getter
@@ -70,7 +70,7 @@ class Customerdetailscreencontroller with ChangeNotifier {
   }
 
   TextEditingController marckVacationfromDate = TextEditingController();
-  void clearField(){
+  void clearField() {
     marckVacationfromDate.clear();
     notifyListeners();
   }
@@ -78,7 +78,8 @@ class Customerdetailscreencontroller with ChangeNotifier {
   DateTime? _selectedfromDateforPhoneOrderr; // Default to current date
 
   // Getter
-  DateTime? get selectedfromDateforPhoneOrderr => _selectedfromDateforPhoneOrder;
+  DateTime? get selectedfromDateforPhoneOrderr =>
+      _selectedfromDateforPhoneOrder;
 
   // Method to update the date
   void fromDateforPhoneOrderr(DateTime? date) {
@@ -97,7 +98,6 @@ class Customerdetailscreencontroller with ChangeNotifier {
     notifyListeners();
   }
 
-
 // Residence Customer List ..........................
   int currentIndexCustomer = 0;
 
@@ -105,6 +105,7 @@ class Customerdetailscreencontroller with ChangeNotifier {
     currentIndexCustomer = index;
     notifyListeners();
   }
+
   String _selectedPTCategoryCustomer = "Call Back";
   String get selectedPTCategoryCustomer => _selectedPTCategoryCustomer;
 
@@ -112,12 +113,14 @@ class Customerdetailscreencontroller with ChangeNotifier {
     _selectedPTCategoryCustomer = category;
     notifyListeners();
   }
+
   bool isExistingCustomerSalesMen = false;
 
   void existingCustomerSalseMen(bool value) {
     isExistingCustomerSalesMen = value;
     notifyListeners();
   }
+
   bool isSameAsMobileSalesMen = false;
   String whatsappNumberSalesMen = '';
   String mobileNumberSalesMen = '';
@@ -135,6 +138,7 @@ class Customerdetailscreencontroller with ChangeNotifier {
     isBachelorSalesMen = value;
     notifyListeners();
   }
+
   bool isBachelor = false;
 
   void toggleBachelor(bool value) {
@@ -186,6 +190,7 @@ class Customerdetailscreencontroller with ChangeNotifier {
       notifyListeners();
     }
   }
+
   String selectedContainer = '';
   bool isSearchBarFocused = false;
   final TextEditingController searchController = TextEditingController();
@@ -216,6 +221,4 @@ class Customerdetailscreencontroller with ChangeNotifier {
   bool get shouldShowContainers {
     return isSearchBarFocused && selectedContainer.isEmpty;
   }
-
 }
-

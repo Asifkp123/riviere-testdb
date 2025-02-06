@@ -58,7 +58,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
   Widget _buildCustomerDetailsCard(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: Consumer<FinanceManagerController>(
+      child: Consumer<FinanceManagerProvider>(
         builder: (context, controller, child) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -377,7 +377,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
   }
 
   Widget _buildViewLessButton() {
-    return Consumer<FinanceManagerController>(
+    return Consumer<FinanceManagerProvider>(
       builder: (context, controller, child) {
         return GestureDetector(
           onTap: controller.toggleExpansion,
@@ -526,7 +526,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
 
   Widget _buildPaymentMethodChip(
       String label, BuildContext context, int index) {
-    final selectionProvider = Provider.of<FinanceManagerController>(context);
+    final selectionProvider = Provider.of<FinanceManagerProvider>(context);
     final bool isSelected = selectionProvider.isSelected(index);
     return Container(
       padding: const EdgeInsets.only(top: 3, bottom: 3, left: 4, right: 14),

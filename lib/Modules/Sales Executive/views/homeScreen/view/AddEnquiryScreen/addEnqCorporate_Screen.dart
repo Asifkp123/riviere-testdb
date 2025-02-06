@@ -83,7 +83,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 //     );
                 //   },
                 // ),
-                Consumer<SalesExecutiveHomeScreenController>(
+                Consumer<SalesExecutiveHomeScreenProvider>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -135,7 +135,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<SalesExecutiveHomeScreenController>(
+            Consumer<SalesExecutiveHomeScreenProvider>(
               builder: (context, value, child) {
                 return Row(
                   children: [

@@ -24,7 +24,7 @@ class salesReports_salesReportScreen extends StatelessWidget {
   const salesReports_salesReportScreen({super.key});
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesReportFromDate,
@@ -38,7 +38,7 @@ class salesReports_salesReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmenHomescreenController>(context);
+    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -58,29 +58,27 @@ class salesReports_salesReportScreen extends StatelessWidget {
     // }
     return Column(
       children: [
-        Consumer<SalesmenHomescreenController>(
-            builder: (context2,value2,child) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: value2.isDateVisible ? 2 : 7,
-                      child: SearchBar_WidgetVacation(
-                        label: "Search",
-                      ),
-                    ),
-                    // Filter_Widget(onPressed: () {}),
-                    sizedBoxWT5,
-                    Expanded(
-                      child: CalenderBox_WidgetVacation(
-                      ),
-                    )
-                  ],
+        Consumer<SalesmenHomescreenProvider>(
+            builder: (context2, value2, child) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: value2.isDateVisible ? 2 : 7,
+                  child: SearchBar_WidgetVacation(
+                    label: "Search",
+                  ),
                 ),
-              );
-            }
-        ),
+                // Filter_Widget(onPressed: () {}),
+                sizedBoxWT5,
+                Expanded(
+                  child: CalenderBox_WidgetVacation(),
+                )
+              ],
+            ),
+          );
+        }),
         sizedBoxHT16,
         InkWell(
           onTap: () {
@@ -128,8 +126,7 @@ class salesReports_salesReportScreen extends StatelessWidget {
           ),
         ),
         sizedBoxHT16,
-        Consumer<SaleReportScreenController>(
-            builder: (context, provider, child) {
+        Consumer<SaleReportScreenProvider>(builder: (context, provider, child) {
           return ListView.builder(
               itemCount: 10,
               shrinkWrap: true,
@@ -407,7 +404,6 @@ class salesReports_salesReportScreen extends StatelessWidget {
   }
 }
 
-
 class CalenderBox_WidgetVacation extends StatelessWidget {
   final Color? iconColor;
   const CalenderBox_WidgetVacation({super.key, this.iconColor});
@@ -415,10 +411,12 @@ class CalenderBox_WidgetVacation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    bool _isDateVisible = Provider.of<SalesmenHomescreenController>(context).isDateVisible;
+    bool _isDateVisible =
+        Provider.of<SalesmenHomescreenProvider>(context).isDateVisible;
 
     TextEditingController datePickerController = TextEditingController(
-      text: _isDateVisible ? DateFormat('dd-MM-yyyy').format(DateTime.now()) : "",
+      text:
+          _isDateVisible ? DateFormat('dd-MM-yyyy').format(DateTime.now()) : "",
     );
 
     void onTapFunction(BuildContext context) async {
@@ -455,7 +453,7 @@ class CalenderBox_WidgetVacation extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: width/8.67,
+            width: width / 8.67,
             child: IconButton(
               icon: Icon(Icons.calendar_month_outlined, color: Colors.black),
               onPressed: () {
@@ -468,8 +466,6 @@ class CalenderBox_WidgetVacation extends StatelessWidget {
     );
   }
 }
-
-
 
 class SearchBar_WidgetVacation extends StatelessWidget {
   final double? length;
@@ -490,86 +486,85 @@ class SearchBar_WidgetVacation extends StatelessWidget {
 
   const SearchBar_WidgetVacation(
       {super.key,
-        this.length,
-        this.boxHeight,
-        this.iconColor,
-        this.label,
-        this.textColor,
-        this.hintText,
-        this.suffixIcon,
-        this.controller,
-        this.onChanged,
-        this.selectedContainer,
-        this.containerWidget,
-        this.borderRadius,
-        this.borderColor,
-        this.iconSize,
-        this.fontSize});
+      this.length,
+      this.boxHeight,
+      this.iconColor,
+      this.label,
+      this.textColor,
+      this.hintText,
+      this.suffixIcon,
+      this.controller,
+      this.onChanged,
+      this.selectedContainer,
+      this.containerWidget,
+      this.borderRadius,
+      this.borderColor,
+      this.iconSize,
+      this.fontSize});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<SalesExecutiveScreenController>(
-        builder: (context1,value1,child) {
-          return SizedBox(
-              height: boxHeight ?? 50,
-              child: Focus(
-                onFocusChange: (hasFocus) {
-                  Provider.of<SalesmenHomescreenController>(context, listen: false)
-                      .toggleDateVisibility(!hasFocus);
-                },
-                child: TextField(
-                  controller: controller,
-                  onChanged: onChanged,
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.only(bottom: 11),
-                    filled: true,
-                    fillColor: whiteFFFF,
-                    hintText: label,
-                    hintStyle: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        fontSize: fontSize ?? font14,
-                        fontWeight: wt400,
-                        color: textColor ?? grey5454,
-                      ),
-                    ),
-                    prefixIcon: containerWidget ??
-                        Icon(
-                          Icons.search,
-                          color: iconColor ?? black0000,
-                          size: iconSize,
-                        ),
-                    suffixIcon: suffixIcon,
-                    border: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: borderColor ?? greyDEDEDE,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(
-                        (borderRadius ?? 12),
-                      ),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: borderColor ?? greyDEDEDE,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(
-                        (borderRadius ?? 12),
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(borderRadius ?? 12),
-                      borderSide: BorderSide(
-                        color: borderColor ?? greyDEDEDE,
-                        width: 1,
-                      ),
-                    ),
+    return Consumer<SalesExecutiveScreenProvider>(
+        builder: (context1, value1, child) {
+      return SizedBox(
+          height: boxHeight ?? 50,
+          child: Focus(
+            onFocusChange: (hasFocus) {
+              Provider.of<SalesmenHomescreenProvider>(context, listen: false)
+                  .toggleDateVisibility(!hasFocus);
+            },
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              decoration: InputDecoration(
+                contentPadding: const EdgeInsets.only(bottom: 11),
+                filled: true,
+                fillColor: whiteFFFF,
+                hintText: label,
+                hintStyle: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: fontSize ?? font14,
+                    fontWeight: wt400,
+                    color: textColor ?? grey5454,
                   ),
                 ),
-              ));
-        }
-    );
+                prefixIcon: containerWidget ??
+                    Icon(
+                      Icons.search,
+                      color: iconColor ?? black0000,
+                      size: iconSize,
+                    ),
+                suffixIcon: suffixIcon,
+                border: OutlineInputBorder(
+                  borderSide: BorderSide(
+                    color: borderColor ?? greyDEDEDE,
+                    width: 1.0,
+                  ),
+                  borderRadius: BorderRadius.circular(
+                    (borderRadius ?? 12),
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(
+                    color: borderColor ?? greyDEDEDE,
+                    width: 1.0,
+                  ),
+                  borderRadius: BorderRadius.circular(
+                    (borderRadius ?? 12),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(borderRadius ?? 12),
+                  borderSide: BorderSide(
+                    color: borderColor ?? greyDEDEDE,
+                    width: 1,
+                  ),
+                ),
+              ),
+            ),
+          ));
+    });
   }
 }

@@ -20,7 +20,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       value.datePickerDashBoardController.text =
           DateFormat('dd-MM-yyyy').format(DateTime.now());
@@ -64,11 +64,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
         ),
         sizedBoxHT5,
         if (value.isSalesReportContainerVisible) SalesReportDatePicker(),
-
-
-
-        Consumer<SaleReportScreenController>(
-            builder: (context, provider, child) {
+        Consumer<SaleReportScreenProvider>(builder: (context, provider, child) {
           return ListView.builder(
               itemCount: 10,
               shrinkWrap: true,

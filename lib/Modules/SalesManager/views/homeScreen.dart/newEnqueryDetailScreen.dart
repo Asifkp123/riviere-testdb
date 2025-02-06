@@ -61,7 +61,7 @@ class EnqueryDetailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final focProvider = Provider.of<SalesManagerHomeScreenController>(context);
+    final focProvider = Provider.of<SalesManagerHomeScreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 

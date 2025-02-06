@@ -50,7 +50,7 @@ void assignSuccessAlertDialog(BuildContext context) {
 
 void approvalRequestAlertDialog(BuildContext context) {
   final provider =
-      Provider.of<SalesManagerHomeScreenController>(context, listen: false);
+      Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
   showDialog(
     context: context,
     builder: (context) {

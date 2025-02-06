@@ -53,20 +53,24 @@ class StockTransferexecutive_SalesManager extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF4F4,
-      appBar: Appbar_Widget(title: "Stock Transfer",fontSize: 16),
+      appBar: Appbar_Widget(title: "Stock Transfer", fontSize: 16),
       body: SingleChildScrollView(
         child: Column(
           children: [
             sizedBoxHT10,
-             Padding(
-               padding: const EdgeInsets.symmetric(horizontal: 14),
-               child: SearchBar_Widget(label: "Search",textColor: grey9B9B,),
-             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: SearchBar_Widget(
+                label: "Search",
+                textColor: grey9B9B,
+              ),
+            ),
             sizedBoxHT10,
-            Consumer<SalesExecutiveScreenController>(builder: (context, value, child) {
+            Consumer<SalesExecutiveScreenProvider>(
+                builder: (context, value, child) {
               return Padding(
                 padding:
-                const EdgeInsets.symmetric(horizontal: 32, vertical: 8.0),
+                    const EdgeInsets.symmetric(horizontal: 32, vertical: 8.0),
                 child: Row(
                   children: [
                     Column(
@@ -100,9 +104,9 @@ class StockTransferexecutive_SalesManager extends StatelessWidget {
                               text: 'Approved',
                               fontweight: wt500,
                               fontSize:
-                              value.currentStockTransferTab == 'Approved'
-                                  ? font22
-                                  : font14),
+                                  value.currentStockTransferTab == 'Approved'
+                                      ? font22
+                                      : font14),
                           onTap: () {
                             value.updateStockTransferTab('Approved');
                           },
@@ -121,7 +125,8 @@ class StockTransferexecutive_SalesManager extends StatelessWidget {
               );
             }),
             sizedBoxHT20,
-            Consumer<SalesExecutiveScreenController>(builder: (context, value, child) {
+            Consumer<SalesExecutiveScreenProvider>(
+                builder: (context, value, child) {
               return value.currentStockTransferTab == 'Pending'
                   ? const StockTransferPending_Screen_SalesManager()
                   : const StockTransferApproved_Screen_SalesManager();
@@ -132,4 +137,3 @@ class StockTransferexecutive_SalesManager extends StatelessWidget {
     );
   }
 }
-

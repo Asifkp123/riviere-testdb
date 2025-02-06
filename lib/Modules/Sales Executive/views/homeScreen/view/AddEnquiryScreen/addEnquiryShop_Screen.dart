@@ -90,7 +90,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 //     );
                 //   },
                 // ),
-                Consumer<SalesExecutiveHomeScreenController>(
+                Consumer<SalesExecutiveHomeScreenProvider>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -143,7 +143,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               },
             ),
 
-            Consumer<SalesExecutiveHomeScreenController>(
+            Consumer<SalesExecutiveHomeScreenProvider>(
               builder: (context, value, child) {
                 return Row(
                   children: [
@@ -175,7 +175,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 );
               },
             ),
-            Consumer<SalesExecutiveHomeScreenController>(builder: (context, value, child) {
+            Consumer<SalesExecutiveHomeScreenProvider>(
+                builder: (context, value, child) {
               return TextFormField_Widget(
                 title: "WhatsApp Number",
                 showMandatoryIcon: true,

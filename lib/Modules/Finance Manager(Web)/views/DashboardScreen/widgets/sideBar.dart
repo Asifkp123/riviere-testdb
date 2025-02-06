@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 
-import '../../../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBarItem.dart' show SidebarItem;
-
+import '../../../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBarItem.dart'
+    show SidebarItem;
 
 class Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider = Provider.of<DashboardScreenController>(context);
-    
+    final sidebarProvider = Provider.of<DashboardScreenProvider>(context);
 
     return Container(
       decoration: BoxDecoration(

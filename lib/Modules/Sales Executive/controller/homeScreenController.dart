@@ -2,25 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-class SalesExecutiveHomeScreenController with ChangeNotifier {
+class SalesExecutiveHomeScreenProvider with ChangeNotifier {
   int currentIndex = 0;
   void updateIndex(int index) {
     currentIndex = index;
     notifyListeners();
   }
- String SelectedFromoDate='';
-void onTapFunction(BuildContext context) async {
-  DateTime? pickedDate = await showDatePicker(
-    context: context,
-    lastDate: DateTime(2200),
-    firstDate: DateTime.now(),
-    initialDate: DateTime.now(),
-  );
 
-  if (pickedDate != null) {
-    SelectedFromoDate = DateFormat('dd-MM-yyyy').format(pickedDate);
+  String SelectedFromoDate = '';
+  void onTapFunction(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      lastDate: DateTime(2200),
+      firstDate: DateTime.now(),
+      initialDate: DateTime.now(),
+    );
+
+    if (pickedDate != null) {
+      SelectedFromoDate = DateFormat('dd-MM-yyyy').format(pickedDate);
+    }
   }
-}
+
   String _selectedPTCategory = "Call Back";
   String get selectedPTCategory => _selectedPTCategory;
   void setSelectedCategory(String category) {

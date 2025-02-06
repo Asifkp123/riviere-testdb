@@ -19,7 +19,7 @@ class ServiceAgrementsNew extends StatelessWidget {
   });
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<ServiceAgreementController>(context, listen: false);
+        Provider.of<ServiceAgreementProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedDate,
@@ -39,15 +39,14 @@ class ServiceAgrementsNew extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<ServiceAgreementController>(context);
+    final homeProvider = Provider.of<ServiceAgreementProvider>(context);
     // String formattedDate = DateFormat('MM/dd/yyyy').format(selectedDate);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 8),
       child: SingleChildScrollView(
-        child: Column(
-            children: [
+        child: Column(children: [
           InkWell(
             onTap: () => _selectDate(context),
             child: Container(
@@ -71,7 +70,7 @@ class ServiceAgrementsNew extends StatelessWidget {
             ),
           ),
           sizedBoxHT10,
-          Consumer<ServiceAgreementController>(
+          Consumer<ServiceAgreementProvider>(
             builder: (context, provider, child) {
               return ListView.builder(
                 itemCount: Servicename.length,
