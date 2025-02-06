@@ -116,60 +116,62 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                InkWell(
-                                    onTap: () {
-                                      callNext(EditSalesExecutiveForRoute(),
-                                          context);
-                                    },
-                                    child: Image.asset(
-                                      "assets/images/edits.png",
-                                      scale: 3.56,
-                                    )),
-                                sizedBoxHT10,
-                                Consumer<SalesManagerHomeScreenController>(
-                                    builder: (context1,value1,child) {
-                                      return Row(
-                                        // crossAxisAlignment: CrossAxisAlignment.end,
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          sizedBoxWT5,
-                                          InkWell(
-                                            onTap: () {
-                                              value1.launchGoogleMaps();
-                                            },
-                                            child: Image.asset(
-                                              'assets/mapButton.png',
-                                              scale: 3,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                      onTap: () {
+                                        callNext(EditSalesExecutiveForRoute(),
+                                            context);
+                                      },
+                                      child: Image.asset(
+                                        "assets/images/edits.png",
+                                        scale: 3.56,
+                                      )),
+                                  sizedBoxHT10,
+                                  Consumer<SalesManagerHomeScreenController>(
+                                      builder: (context1,value1,child) {
+                                        return Row(
+                                          // crossAxisAlignment: CrossAxisAlignment.end,
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            sizedBoxWT10,
+                                            InkWell(
+                                              onTap: () {
+                                                value1.launchGoogleMaps();
+                                              },
+                                              child: Image.asset(
+                                                'assets/mapButton.png',
+                                                scale: 3,
+                                              ),
                                             ),
-                                          ),
-                                          SizedBox(width: 3,),
-                                          InkWell(
-                                            onTap: () {
-                                              value1.launchWhatsApp();
-                                            },
-                                            child: Image.asset(
-                                              'assets/whatsAppButton.png',
-                                              scale: 3,
+                                            // SizedBox(width: 1,),
+                                            InkWell(
+                                              onTap: () {
+                                                value1.launchWhatsApp();
+                                              },
+                                              child: Image.asset(
+                                                'assets/whatsAppButton.png',
+                                                scale: 3,
+                                              ),
                                             ),
-                                          ),
-                                          SizedBox(width: 3,),
-                                          InkWell(
-                                            onTap: () {
-                                              value1.launchPhoneDialer();
-                                            },
-                                            child: Image.asset(
-                                              'assets/callButton.png',
-                                              scale: 2.8,
+                                            // SizedBox(width: 1,),
+                                            InkWell(
+                                              onTap: () {
+                                                value1.launchPhoneDialer();
+                                              },
+                                              child: Image.asset(
+                                                'assets/callButton.png',
+                                                scale: 2.8,
+                                              ),
                                             ),
-                                          ),
-                                        ],
-                                      );
-                                    }
-                                ),
-                              ],
+                                          ],
+                                        );
+                                      }
+                                  ),
+                                ],
+                              ),
                             ),
 
                           ],

@@ -34,7 +34,7 @@ class SubScriptionLC extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: height/10,),
+              SizedBox(height: 56,),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 25),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,7 +69,7 @@ class SubScriptionLC extends StatelessWidget {
                         ],
                       ),
                     ),
-                    SizedBox(height: height/8,),
+                    SizedBox(height: 78,),
                     Padding(
                       padding: const EdgeInsets.only(left: 10),
                       child: Column(

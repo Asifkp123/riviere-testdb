@@ -21,7 +21,7 @@ class Salesmansaleslist extends StatelessWidget {
     return ListView(
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             // Building Icon and Text
             SizedBox(
@@ -104,6 +104,7 @@ class Salesmansaleslist extends StatelessWidget {
             )),
           ],
         ),
+        sizedBoxHT15,
         ListView.separated(
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),

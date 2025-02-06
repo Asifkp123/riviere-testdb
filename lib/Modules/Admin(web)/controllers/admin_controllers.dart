@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 
 class AdminController with ChangeNotifier {
@@ -10,6 +11,7 @@ class AdminController with ChangeNotifier {
 
   AdminController(){
  getBuildingDetails();
+ getRegionForAdmin();
 }
   final FirebaseFirestore db = FirebaseFirestore.instance;
   int _selectedIndex = 0;
@@ -28,14 +30,14 @@ class AdminController with ChangeNotifier {
     notifyListeners();
   }
 
-  String _selectedRegion = 'Dubai';
-
-  String get selectedRegion => _selectedRegion;
-
-  void updateRegion(String newRegion) {
-    _selectedRegion = newRegion;
-    notifyListeners();
-  }
+  // String _selectedRegion = 'Dubai';
+  //
+  // String get selectedRegion => _selectedRegion;
+  //
+  // void updateRegion(String newRegion) {
+  //   _selectedRegion = newRegion;
+  //   notifyListeners();
+  // }
 
   String _selectedMineralCompanies = 'Current Supplier';
 
@@ -242,46 +244,99 @@ class AdminController with ChangeNotifier {
     }
   }
 
-  /// for adding region
+  /// for add region-------------------------------------------------------------------
 
-  TextEditingController addRegionController = TextEditingController();
+  TextEditingController regionNameController = TextEditingController();
   void addRegionForAdmin(String from, String oldId) {
-    String id =   oldId;
+    String id = oldId;
     HashMap<String, Object> addRegion = HashMap();
-  
-  if(from=="NEW"){
-    id=DateTime.now().microsecondsSinceEpoch.toString();
-    addRegion["REGION_ID"]=id;
-  }
-  addRegion["REGION_NAME"] = addRegionController.text;
-    db.collection("ADD_REGION").doc(id).set(addRegion,SetOptions(merge: true));
 
+    if (from == "NEW") {
+      id = DateTime.now().microsecondsSinceEpoch.toString();
+      addRegion["REGION_ID"] = id;
+    }
+    addRegion["REGION_NAME"] = regionNameController.text;
+    db.collection("REGIONS").doc(id).set(addRegion, SetOptions(merge: true));
+
+
+    getRegionForAdmin();
+    notifyListeners();
   getRegionForAdmin();
   notifyListeners();
 
   }
 
+  // region selection Function...........
+  String _selectedRegion = '';
+  String get selectedRegion => _selectedRegion;
 
-  List<Region>regionList=[];
-  void  getRegionForAdmin(){
-    db.collection("ADD_REGION").get().then((value) {
-      if(value.docs.isNotEmpty){
-        regionList.clear();
-        for(var element in value.docs){
-        Map<String,dynamic>reg=element.data();
-        regionList.add(Region(
-        element.id,
-        reg["REGION_NAME"].toString()??""
-        )
-        );
-        }
-      }
-      notifyListeners();
-    },);
+  void updateRegion(String newRegion) {
+    _selectedRegion = newRegion;
+    notifyListeners();
+  }
+  void setSelectedRegion(String region) {
+    _selectedRegion = region;
+    notifyListeners();
   }
 
-  void clearRegionForAdmin(){
-    addRegionController.clear();
+
+  //get region
+
+  List<Region> regionList = [];
+  void getRegionForAdmin() {
+    db.collection("REGIONS").get().then(
+          (value) {
+        if (value.docs.isNotEmpty) {
+          regionList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> reg = element.data();
+            regionList.add(Region(
+                element.id,
+                reg["REGION_NAME"].toString() ?? ""
+            )
+            );
+          }
+        }
+        notifyListeners();
+      },
+    );
+
+  }
+
+  //clear region
+  void clearRegionForAdmin() {
+    regionNameController.clear();
+  }
+
+  //delete region
+  void deleteRegionForAdmin(String regionId) {
+    db.collection("REGIONS").doc(regionId).delete();
+    getRegionForAdmin();
+    notifyListeners();
+  }
+
+  //edit region
+  String? editingRegionId;
+  String? selectedRegionId;
+  void editRegionForAdmin(String regionId) {
+    db.collection("REGIONS").doc(regionId).get().then(
+      (value) {
+        Map<dynamic, dynamic> region = value.data() as Map;
+        if (value.exists) {
+          regionNameController.text = region["REGION_NAME"].toString();
+          editingRegionId = regionId;
+        }
+      },
+    );
+  }
+
+  void toggleRegionSelection(String regionId) {
+    if (selectedRegionId == regionId) {
+      selectedRegionId = null;
+    } else {
+      selectedRegionId = regionId;
+    }
+    notifyListeners();
   }
 
   // Add Buildings...............
@@ -304,14 +359,17 @@ class AdminController with ChangeNotifier {
        "LATITUDE":buildingLatitudeController.text,
        "LONGITUDE":buildingLongitudeController.text,
        "ADDRESS":buildingAddressController.text,
+       "ADDED_BY":null,
+       "ADDED_DATE":DateTime.now(),
     };
-    db.collection("BUILDINGS").doc(buildingId).set(addBuildings);
+    db.collection("BUILDINGS").doc(buildingId).set(addBuildings,SetOptions(merge: true));
     notifyListeners();
 
   }
-  // clear AddBuilding values
+
+  // clear AddBuilding values.......
   void clearBuildingValues(){
-    _selectedRegion = 'Dubai';
+    _selectedRegion = '';
     buildingNameController.clear();
     buildingNumberController.clear();
     buildingLatitudeController.clear();
@@ -320,20 +378,29 @@ class AdminController with ChangeNotifier {
     notifyListeners();
   }
 
-
-  // Get Building Details
+  // Get Building Details........
 
   String? buildingId;
   List<BuildingsDetails> buldingDetailsList= [];
 
   Future<void> getBuildingDetails()async{
    var datas = await db.collection("BUILDINGS").get();
+
    if (datas.docs.isNotEmpty){
      buldingDetailsList.clear();
+
      for(var element in datas.docs){
        Map<String,dynamic> map = element.data();
+
        buildingId = map["BUILDING_ID"];
-       print("wwwwwwwwwwwwwww$buildingId");
+
+       // print("------ Building Details ------");
+       //
+       // map.forEach((key,value){
+       //  print("$key: $value");
+       // });
+
+       print("BuildingId:  $buildingId");
        buldingDetailsList.add(BuildingsDetails(
            map["BUILDING_ID"]??'',
            map["REGION"]??'',
@@ -365,7 +432,6 @@ class AdminController with ChangeNotifier {
         "LONGITUDE": buildingLongitudeController.text,
         "ADDRESS": buildingAddressController.text,
       };
-
 
       await db.collection("BUILDINGS").doc(buildingId).update(updateData);
       await getBuildingDetails();

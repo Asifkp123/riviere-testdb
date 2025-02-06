@@ -30,5 +30,12 @@ class LogInController extends ChangeNotifier {
       notifyListeners();
     }
   }
+  String _selectedDay = '';
 
+  String get selectedDay => _selectedDay;
+
+  void selectDay(String day) {
+    _selectedDay = day;
+    notifyListeners();
+  }
 }
