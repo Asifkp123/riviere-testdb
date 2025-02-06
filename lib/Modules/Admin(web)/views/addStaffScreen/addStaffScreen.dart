@@ -422,7 +422,7 @@ class AddStaffScreen extends StatelessWidget {
                                                               hint: Text(
                                                                   "Select Region"),
                                                               items: categoryProvider
-                                                                  .regionList
+                                                                  .regionModelList
                                                                   .map(
                                                                       (region) {
                                                                 return DropdownMenuItem<
