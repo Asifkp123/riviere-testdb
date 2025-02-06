@@ -161,8 +161,10 @@ class AddRoutesScreen extends StatelessWidget {
                                 borderRadius: 14,
                                 borderColor: whiteF5F5,
                                 showTitle: false,
-                                hintText: 'Rout-1',
-                                options: Employees,
+                                hintText: 'Select Route',
+                                options: provider.selectedRegion.isNotEmpty
+                                    ? []
+                                    : [],
                                 onSelected: (String selection) {}),
                           ),
                           InkWell(
@@ -170,58 +172,64 @@ class AddRoutesScreen extends StatelessWidget {
                               String routId = DateTime.now()
                                   .millisecondsSinceEpoch
                                   .toString();
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return AlertDialog(
-                                    backgroundColor: whiteFFFF,
-                                    title: Text('Enter New Route'),
-                                    content: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        TextField(
-                                          controller:
-                                              provider.addNewRouteController,
-                                          decoration: InputDecoration(
-                                            filled: true,
-                                            fillColor: whiteF5F5,
-                                            border: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(14),
-                                                borderSide: BorderSide.none),
-                                            hintText: 'New Route',
-                                          ),
-                                        ),
-                                        sizedBoxHT10,
-                                        Row(
-                                          children: [
-                                            Expanded(
-                                              child: SecondaryButton_Widget(
-                                                  text: 'Cancel',
-                                                  onPressed: () {
-                                                    back(context);
-                                                  }),
-                                            ),
-                                            sizedBoxWT12,
-                                            Expanded(
-                                              child: PrimaryButton_Widget(
-                                                text: "Save",
-                                                onPressed: () {
-                                                  provider.addRoute();
-
-                                                  provider.addNewRouteController
-                                                      .clear();
-                                                  back(context);
-                                                },
+                              provider.selectedRegion.isNotEmpty
+                                  ? showDialog(
+                                      context: context,
+                                      builder: (BuildContext context) {
+                                        return AlertDialog(
+                                          backgroundColor: whiteFFFF,
+                                          title: Text('Enter New Route'),
+                                          content: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              TextField(
+                                                controller: provider
+                                                    .addNewRouteController,
+                                                decoration: InputDecoration(
+                                                  filled: true,
+                                                  fillColor: whiteF5F5,
+                                                  border: OutlineInputBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              14),
+                                                      borderSide:
+                                                          BorderSide.none),
+                                                  hintText: 'New Route',
+                                                ),
                                               ),
-                                            )
-                                          ],
-                                        )
-                                      ],
-                                    ),
-                                  );
-                                },
-                              );
+                                              sizedBoxHT10,
+                                              Row(
+                                                children: [
+                                                  Expanded(
+                                                    child:
+                                                        SecondaryButton_Widget(
+                                                            text: 'Cancel',
+                                                            onPressed: () {
+                                                              back(context);
+                                                            }),
+                                                  ),
+                                                  sizedBoxWT12,
+                                                  Expanded(
+                                                    child: PrimaryButton_Widget(
+                                                      text: "Save",
+                                                      onPressed: () {
+                                                        provider.addRoute();
+
+                                                        provider
+                                                            .addNewRouteController
+                                                            .clear();
+                                                        back(context);
+                                                      },
+                                                    ),
+                                                  )
+                                                ],
+                                              )
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                    )
+                                  : null;
                             },
                             child: Container(
                               padding: EdgeInsets.symmetric(
