@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/views/new%20enquiry/all_new_enquiry_for_admin.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
@@ -12,7 +14,7 @@ import '../../controllers/admin_controllers.dart';
 import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 
-// ignore: must_be_immutable
+ // ignore: must_be_immutable
 class NewEnquiresForAdmin extends StatelessWidget {
   NewEnquiresForAdmin({super.key});
 
@@ -267,11 +269,11 @@ class NewEnquiresForAdmin extends StatelessWidget {
                       ],
                     ),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      // crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         SizedBox(
-                          width: 400,
+                          width: 1000,
                           child: Row(
                             children: [
                               Expanded(
@@ -307,47 +309,117 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                   showShadow: true,
                                 ),
                               ),
+                              sizedBoxWT10,
+                              Container(
+                                width:210,
+                                height: 50,
+                                padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  border: Border.all(color: grey9B9B),
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x1A000000),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                    BoxShadow(
+                                      color: Color(0x33000000),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                  ],
+                                ),
+                                child: const TextField(
+                                  textAlign: TextAlign.start,
+                                  textAlignVertical: TextAlignVertical.center,
+                                  decoration: InputDecoration(
+                                    contentPadding: EdgeInsets.symmetric(vertical: 10),
+                                    hintText: "Search Executive Name",
+                                    hintStyle: TextStyle(color: grey5454),
+                                    border: InputBorder.none,
+
+                                  ),
+                                ),
+                              ),
+                              sizedBoxWT10,
+                              PrimaryButton_Widget(text: "Search", width:112 ,height:50,onPressed: () {
+
+                              },),
+                              sizedBoxWT10,
+                              Container(
+                                width:50,
+                                height: 49,
+                                padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  border: Border.all(color: grey9B9B),
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x1A000000),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                    BoxShadow(
+                                      color: Color(0x33000000),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                  ],
+                                ),
+                                child: Image.asset("assets/icons/replay.png",)
+                               
+                              ),
+                              sizedBoxWT10,
+                              Container(
+                                height: 50,
+                                width: 200,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: width / 106.6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: blue3F9D,
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0xFF333333),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Image.asset(
+                                      "assets/images/excel icon.png",
+                                      width: 35,
+                                      height: 35,
+                                    ),
+                                    SizedBox(
+                                      width: width / 300,
+                                    ),
+                                    Text_Widget(
+                                      text: "Download",
+                                      fontSize: 18,
+                                      fontweight: wt500,
+                                      color: whiteFFFF,
+                                    ),
+                                  ],
+                                ),
+                              )
+
                             ],
                           ),
                         ),
-                        Container(
-                          height: 50,
-                          width: 200,
-                          padding: EdgeInsets.symmetric(
-                            horizontal: width / 106.6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0xFF333333),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                "assets/images/excel icon.png",
-                                width: 35,
-                                height: 35,
-                              ),
-                              SizedBox(
-                                width: width / 300,
-                              ),
-                              Text_Widget(
-                                text: "Download",
-                                fontSize: 18,
-                                fontweight: wt500,
-                                color: whiteFFFF,
-                              ),
-                            ],
-                          ),
-                        )
+
                       ],
                     ),
                   ],

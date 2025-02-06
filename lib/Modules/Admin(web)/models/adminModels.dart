@@ -1,7 +1,7 @@
-class Region {
-  String id;
+class RegionModel {
+  String regionId;
   String regionName;
-  Region(this.id, this.regionName);
+  RegionModel(this.regionId, this.regionName);
 }
 
 class BuildingsDetails {
@@ -13,14 +13,14 @@ class BuildingsDetails {
   String buildingLongitude;
   String buildingAddress;
   BuildingsDetails(
-    this.buildingId,
-    this.buldingRegion,
-    this.buildingName,
-    this.buildingNumber,
-    this.buildingLatitude,
-    this.buildingLongitude,
-    this.buildingAddress,
-  );
+      this.buildingId,
+      this.buldingRegion,
+      this.buildingName,
+      this.buildingNumber,
+      this.buildingLatitude,
+      this.buildingLongitude,
+      this.buildingAddress,
+      );
 }
 
 class RouteDetails {
@@ -32,11 +32,16 @@ class RouteDetails {
   DateTime addedDate;
 
   RouteDetails(
-    this.routeId,
-    this.routeNo,
-    this.region,
-    this.routeName,
-    this.addedBy,
-    this.addedDate,
+  this.routeId,
+  this.routeNo,
+  this.region,
+  this.routeName,
+  this.addedBy,
+  this.addedDate,
   );
+  }
+class CustomerTypeModel{
+  String custId;
+  String custName;
+  CustomerTypeModel(this.custId,this.custName);
 }
