@@ -23,25 +23,18 @@ void showDeleteConfirmationDialog(BuildContext context, String id,String  from) 
               builder: (context,value,child) {
                 return PrimaryButton_Widget(text: "Submit", onPressed: () {
                   if (from == "deleteRegion") {
-                    value.deleteRegionForAdmin(id);
+                    value.deleteRegionForAdmin(context,id);
                     back(context);
                   }
+                  else if(from=="deleteCustomer"){
+                    print("Exited confirmation");
+                    value.deleteCustomerType(context,id);
+                    back(context);
+                  }
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Deleted successfully"),backgroundColor: Colors.grey,));
                 },
                 );
-                //   ElevatedButton(
-                //   onPressed: () {
-                //     if(from=="deleteRegion"){
-                //       value.deleteRegionForAdmin(id );
-                //     }
-                //     // else if(from=="deleteProduct"){
-                //     //   value.deleteProduct(id, context);
-                //     // }
-                //
-                //     Navigator.of(context).pop(); // Close the dialog
-                //   },
-                //   child: Text("Delete"),
-                // );
-                // }
+
               } )
         ],
       );

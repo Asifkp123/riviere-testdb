@@ -9,10 +9,10 @@ import 'package:riviere/Modules/Admin(web)/widgets/alertBox/confirmDeleteBox.dar
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AddRegionScreen extends StatelessWidget {
-  String from,oldId;
+  // String from,oldId;
   AddRegionScreen({super.key,
-    required this.from,
-    required this.oldId
+    // required this.from,
+    // required this.oldId
   });
   @override
   Widget build(BuildContext context) {
@@ -58,11 +58,11 @@ class AddRegionScreen extends StatelessWidget {
                         return Wrap(
                           spacing: 16, // Space between containers horizontally
                           runSpacing: 16, // Space between rows
-                          children: value.regionList.map((region) {
-                            bool isSelected=value.selectedRegionId==region.id;
+                          children: value.regionModelList.map((region) {
+                            bool isSelected=value.selectedRegionId==region.regionId;
                             return GestureDetector(
                               onTap: () {
-                                value.toggleRegionSelection(region.id);
+                                value.toggleRegionSelection(region.regionId);
                               },
                               child: Container(
                                 width: 250, // Fixed width
@@ -108,7 +108,7 @@ class AddRegionScreen extends StatelessWidget {
                                                 backgroundColor: whiteFFFF,
                                               ),
                                               onPressed: () {
-                                                value.editRegionForAdmin(region.id);
+                                                value.editRegionForAdmin(context,region.regionId);
                                               },
                                               icon: Image.asset("assets/icons/editbutton.png", scale: 4),
                                             ),
@@ -129,7 +129,7 @@ class AddRegionScreen extends StatelessWidget {
                                                 backgroundColor: whiteFFFF,
                                               ),
                                               onPressed: () {
-                                                showDeleteConfirmationDialog( context, region.id,"deleteRegion");
+                                                showDeleteConfirmationDialog( context, region.regionId,"deleteRegion");
                                                 // value.deleteRegionForAdmin(region.id);
                                               },
                                               icon: Image.asset("assets/icons/deletebutton.png", scale: 4),
@@ -168,19 +168,21 @@ class AddRegionScreen extends StatelessWidget {
                           backgroundColor: whiteFFFF,
                           onPressed: () {
                             if(value.editingRegionId?.isNotEmpty??false){
-                              value.addRegionForAdmin("EDIT", value.editingRegionId??"");
+                              value.addRegionsForAdmin(context,"EDIT", value.editingRegionId??"");
                             }
                             else{
-                              value.addRegionForAdmin("NEW","" );
+                              value.addRegionsForAdmin(context,"NEW","" );
                             }
 
                             value.clearRegionForAdmin();
                             value.editingRegionId="";
                           },
                           shape: CircleBorder(side: BorderSide(color: blue3F9D)),
-                          child: Icon(
+                          child: (value.editingRegionId!=null&&value.editingRegionId!.isNotEmpty)?
+                              Text_Widget(text: "Save",fontSize: 14,fontweight: FontWeight.w500, color: violet3F9D,):
+                          Icon(
+                                Icons.add,
                             color: blue3F9D,
-                            Icons.add,
                             size: 30,
                           ),
                         ),

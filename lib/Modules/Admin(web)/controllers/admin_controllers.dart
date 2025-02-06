@@ -12,6 +12,7 @@ class AdminController with ChangeNotifier {
   AdminController() {
     getBuildingDetails();
     getRegionForAdmin();
+    getCustomerType();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -19,7 +20,6 @@ class AdminController with ChangeNotifier {
   String _selectedCity = 'All';
 
   int get selectedIndex => _selectedIndex;
-
   String get selectedCity => _selectedCity;
 
   void setSelectedIndex(int index) {
@@ -249,23 +249,232 @@ class AdminController with ChangeNotifier {
   /// for add region-------------------------------------------------------------------
 
   TextEditingController regionNameController = TextEditingController();
-  void addRegionForAdmin(String from, String oldId) {
+  // void addRegionsForAdmin(BuildContext context,String from, String oldId) {
+  //   String id = oldId;
+  //   HashMap<String, Object> addRegion = HashMap();
+  //
+  //   if (from == "NEW") {
+  //     id = DateTime.now().microsecondsSinceEpoch.toString();
+  //     addRegion["REGION_ID"] = "R"+id;
+  //     addRegion["ADDED_DATE"] = DateTime.now();
+  //
+  //   }
+  //   addRegion["REGION_NAME"] = regionNameController.text;
+  //   addRegion["ADDED_BY"] = "";
+  //   addRegion["DELETED_BY"] = "";
+  //   addRegion["EDITED_BY"] = "";
+  //   db.collection("REGIONS").doc(id).set(addRegion, SetOptions(merge: true));
+  //   if(from=="NEW"){
+  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added New Region"),backgroundColor: Colors.grey,));
+  //
+  //   }
+  //   else{
+  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Region Edited successfully"),backgroundColor: Colors.grey,));
+  //
+  //   }
+  //   getRegionsForAdmin();
+  //   notifyListeners();
+  //
+  //
+  // }
+  ///
+  void addRegionsForAdmin(BuildContext context,String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> addRegion = HashMap();
 
     if (from == "NEW") {
       id = DateTime.now().microsecondsSinceEpoch.toString();
-      addRegion["REGION_ID"] = id;
+      addRegion["REGION_ID"] = "R"+id;
+      addRegion["ADDED_DATE"] = DateTime.now();
+
     }
     addRegion["REGION_NAME"] = regionNameController.text;
-    db.collection("REGIONS").doc(id).set(addRegion, SetOptions(merge: true));
+    addRegion["ADDED_BY"] = "";
 
 
-    getRegionForAdmin();
+    db.collection("REGIONS").doc(id).set(addRegion, SetOptions(merge: true)).then((value) {
+
+      if(from=="NEW"){
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added New Region"),backgroundColor: Colors.grey,));
+      }
+      else{
+        HashMap<String, Object> logmap = HashMap();
+        logmap["EDITED_BY"] = "";
+        logmap["EDITED_TIME"] =DateTime.now();
+        db.collection("REGIONS").doc(oldId).collection("LOGS").doc(id).set(logmap,SetOptions(merge: true));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Region Edited successfully"),backgroundColor: Colors.grey,));
+
+      }
+    },);
+
+    getRegionsForAdmin();
     notifyListeners();
     getRegionForAdmin();
     notifyListeners();
   }
+
+
+  }
+
+
+  //get region
+
+  List<RegionModel> regionModelList = [];
+  void getRegionsForAdmin() {
+    db.collection("REGIONS").get().then((value) {
+        if (value.docs.isNotEmpty) {
+          regionModelList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> reg = element.data();
+            regionModelList.add(RegionModel(
+                element.id,
+                reg["REGION_NAME"].toString() ?? ""
+            )
+            );
+          }
+        }
+        notifyListeners();
+      },
+    );
+
+  }
+
+  //clear region
+  void clearRegionForAdmin() {
+    regionNameController.clear();
+  }
+
+  //delete region
+  // void deleteRegionForAdmin(BuildContext context,String regionId) {
+  //   db.collection("REGIONS").doc(regionId).delete();
+  //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Region deleted successfully"),backgroundColor: Colors.grey,));
+  //
+  //   getRegionsForAdmin();
+  //   notifyListeners();
+  // }
+  // Delete region
+ /// Delete region
+  void deleteRegionForAdmin(BuildContext context, String regionId) async {
+      DocumentSnapshot value = await db.collection("REGIONS").doc(regionId).get();
+
+      if (value.exists) {
+        Map<String, dynamic> delRegions = Map<String, dynamic>.from(value.data() as Map);
+        delRegions["DELETED_BY"] = "admin";
+        delRegions["DELETED_TIME"] = DateTime.now();
+        await db.collection("DELETED_REGIONS").doc(regionId).set(delRegions);
+        await db.collection("REGIONS").doc(regionId).delete();
+        print("deleted");
+        getRegionsForAdmin();
+        notifyListeners();
+      }
+      notifyListeners();
+  }
+  ///
+
+
+
+  String? editingRegionId;//editing an existing region or adding a new one.
+  String? selectedRegionId;
+  void editRegionForAdmin(BuildContext context,String regionId) {
+    db.collection("REGIONS").doc(regionId).get().then(
+      (value) {
+        Map<dynamic, dynamic> region = value.data() as Map;
+        if (value.exists) {
+          regionNameController.text = region["REGION_NAME"].toString();
+          editingRegionId = regionId;
+        }
+      },
+
+    );
+
+  }
+
+  void toggleRegionSelection(String regionId) {
+    if (selectedRegionId == regionId) {
+      selectedRegionId = null;
+    } else {
+      selectedRegionId = regionId;
+    }
+    notifyListeners();
+  }
+  ///Add customer type-------------
+
+  TextEditingController customerNameController=TextEditingController();
+  void addCustomerType(BuildContext context,String from,String oldId){
+
+    String id=oldId;
+    HashMap<String,Object> custType=HashMap();
+    if(from=="NEW"){
+      id=DateTime.now().microsecondsSinceEpoch.toString();
+      custType["CUSTOMER_ID"]="C"+id;
+      custType["ADDED_DATE"]=DateTime.now();
+    }
+
+    custType["CUSTOMER_NAME"]=customerNameController.text;
+    custType["ADDED_BY"]="";
+    db.collection("CUSTOMERS").doc(id).set(custType,SetOptions(merge:  true));
+    if(from=="NEW"){
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("successfully added"),backgroundColor: Colors.grey,));
+
+    }
+    else{
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Edited successfully"),backgroundColor: Colors.grey,));
+
+    }
+    getCustomerType();
+    notifyListeners();
+  }
+
+  List<CustomerTypeModel>customerTypeList=[];
+  void getCustomerType(){
+    db.collection("CUSTOMERS").get().then((value) {
+      if(value.docs.isNotEmpty){
+        customerTypeList.clear();
+        for(var element in value.docs){
+          Map<String,dynamic> custType=element.data();
+          customerTypeList.add(CustomerTypeModel(
+              element.id,
+              custType["CUSTOMER_NAME"].toString()??""
+          )
+
+          );
+        }
+        notifyListeners();
+      }
+    },);
+  }
+
+  void clearCustomerType(){
+    customerNameController.clear();
+  }
+
+  void deleteCustomerType(BuildContext context,String custId) {
+    db.collection("CUSTOMERS").doc(custId).delete();
+    getCustomerType();
+    notifyListeners();
+  }
+  String? selectedCustId;
+  void toggleCustTypeSelection(String custId) {
+    if (selectedCustId == custId) {
+      selectedCustId = null;
+    } else {
+      selectedCustId = custId;
+    }
+    notifyListeners();
+  }
+  //edit customer
+  String? editingCustomerId;//editing an existing region or adding a new one.
+  void editCustomerType(BuildContext context,String custId){
+    db.collection("CUSTOMERS").doc(custId).get().then((value) {
+      Map<dynamic,dynamic> cust=value.data() as Map;
+      if(value.exists){
+        customerNameController.text=cust["CUSTOMER_NAME"].toString();
+        editingCustomerId=custId;
+      }
+    },);
+  }
+
+  /// Add Buildings---------------------------------
 
   // region selection Function...........
   String _selectedRegion = '';
@@ -281,67 +490,6 @@ class AdminController with ChangeNotifier {
   }
 
 
-  //get region
-
-  List<Region> regionList = [];
-
-  void getRegionForAdmin() {
-    db.collection("REGIONS").get().then(
-          (value) {
-        if (value.docs.isNotEmpty) {
-          regionList.clear();
-          for (var element in value.docs) {
-            Map<String, dynamic> reg = element.data();
-            regionList.add(Region(
-                element.id,
-                reg["REGION_NAME"].toString() ?? ""
-            )
-            );
-          }
-        }
-        notifyListeners();
-      },
-    );
-  }
-
-  //clear region
-  void clearRegionForAdmin() {
-    regionNameController.clear();
-  }
-
-  //delete region
-  void deleteRegionForAdmin(String regionId) {
-    db.collection("REGIONS").doc(regionId).delete();
-    getRegionForAdmin();
-    notifyListeners();
-  }
-
-  //edit region
-  String? editingRegionId;
-  String? selectedRegionId;
-
-  void editRegionForAdmin(String regionId) {
-    db.collection("REGIONS").doc(regionId).get().then(
-      (value) {
-        Map<dynamic, dynamic> region = value.data() as Map;
-        if (value.exists) {
-          regionNameController.text = region["REGION_NAME"].toString();
-          editingRegionId = regionId;
-        }
-      },
-    );
-  }
-
-  void toggleRegionSelection(String regionId) {
-    if (selectedRegionId == regionId) {
-      selectedRegionId = null;
-    } else {
-      selectedRegionId = regionId;
-    }
-    notifyListeners();
-  }
-
-  // Add Buildings...............
 
   TextEditingController buildingNameController = TextEditingController();
   TextEditingController buildingNumberController = TextEditingController();
@@ -584,3 +732,11 @@ class AdminController with ChangeNotifier {
 
 
 }
+// void addRegionForAdmin(){
+// String id=DateTime.now().microsecondsSinceEpoch.toString();
+// HashMap<String,Object> addRegion=HashMap();
+// addRegion["REGION_NAME"]=addRegionController.text;
+// db.collection("ADD_REGION").doc(id).set(addRegion);
+// notifyListeners();
+// getRegionForAdmin();
+// }

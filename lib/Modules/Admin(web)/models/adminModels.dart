@@ -1,7 +1,7 @@
-class Region{
-  String id;
+class RegionModel{
+  String regionId;
   String regionName;
-  Region(this.id,this.regionName);
+  RegionModel(this.regionId,this.regionName);
 }
 
 class BuildingsDetails{
@@ -23,5 +23,10 @@ class BuildingsDetails{
       this.buildingLongitude,
       this.buildingAddress,
       );
+}
 
+class CustomerTypeModel{
+  String custId;
+  String custName;
+  CustomerTypeModel(this.custId,this.custName);
 }

@@ -499,7 +499,7 @@ class CreateBuildingScreen extends StatelessWidget {
                                           ? categoryProvider.selectedRegion
                                           : null,
                                       hint: Text("Select Region"),
-                                      items: categoryProvider.regionList.map((region) {
+                                      items: categoryProvider.regionModelList.map((region) {
                                         return DropdownMenuItem<String>(
                                           value: region.regionName,
                                           child: Text(region.regionName,
@@ -816,7 +816,7 @@ class UpdateBuildings extends StatelessWidget {
                                           ? categoryProvider.selectedRegion
                                           : buildingRegion, // default selected region see..
                                       hint: Text("Select Region"),
-                                      items: categoryProvider.regionList.map((region) {
+                                      items: categoryProvider.regionModelList.map((region) {
                                         return DropdownMenuItem<String>(
                                           value: region.regionName,
                                           child: Text(region.regionName, style: TextStyle(fontSize: 16, color: Colors.black)),
