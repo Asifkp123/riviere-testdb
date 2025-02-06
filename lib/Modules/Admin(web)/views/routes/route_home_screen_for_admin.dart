@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -200,7 +201,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
 
 Widget abuDhabiContent(BuildContext context) {
   final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
-  final adminprovider = Provider.of<AdminController>(context);
+  final adminprovider = Provider.of<DatabaseFunctionController>(context);
 
   var width = MediaQuery.of(context).size.width;
   final CollectionReference Routes =

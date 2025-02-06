@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
@@ -36,6 +37,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Admin(web)/views/homeScreen/home_screen.dart';
+import 'Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
@@ -239,6 +241,9 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => ServiceAgreementControllerForSE(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DatabaseFunctionController(),
     ),
   ], child: MyApp()));
 }

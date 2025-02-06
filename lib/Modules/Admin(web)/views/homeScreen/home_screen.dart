@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/FOC%20RequestScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
@@ -46,7 +47,16 @@ class HomeScreenForAdmin extends StatelessWidget {
     ReportsScreen(),
     CustomerScreen(),
     AddRoutesScreen(),
-    AddRegionScreen(),
+    Consumer<AdminController>(
+      builder: (context,regValue,child) {
+        regValue.getRegionForAdmin();
+        return AddRegionScreen(
+          from: 'NEW',
+          oldId: '',
+
+        );
+      }
+    ),
     AddBuildingScreen(),
     AddCustomerTypeScreen(),
   ];

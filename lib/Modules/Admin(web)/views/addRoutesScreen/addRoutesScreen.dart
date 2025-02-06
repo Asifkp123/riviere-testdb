@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -16,7 +17,7 @@ class AddRoutesScreen extends StatelessWidget {
 
   final CollectionReference Routes =
       FirebaseFirestore.instance.collection('Routes');
-      final CollectionReference Region =
+  final CollectionReference Region =
       FirebaseFirestore.instance.collection('ADD_Rigion');
 
   final List<String> Employees = [
@@ -35,7 +36,7 @@ class AddRoutesScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<AdminController>(context);
+    final provider = Provider.of<DatabaseFunctionController>(context);
 
     return Scaffold(
         body: Container(
@@ -109,7 +110,13 @@ class AddRoutesScreen extends StatelessWidget {
                           borderColor: whiteF5F5,
                           showTitle: false,
                           hintText: 'Regions',
-                          options: ,
+                          options: [
+                            'Dubai',
+                            'Al Ain',
+                            'Ajmamn',
+                            'Abu Dhabi',
+                            'Sharjah'
+                          ],
                           onSelected: (String selection) {}),
                     ),
                   ),
@@ -139,6 +146,9 @@ class AddRoutesScreen extends StatelessWidget {
                           ),
                           InkWell(
                             onTap: () {
+                              String routId = DateTime.now()
+                                  .millisecondsSinceEpoch
+                                  .toString();
                               showDialog(
                                 context: context,
                                 builder: (BuildContext context) {
@@ -176,7 +186,13 @@ class AddRoutesScreen extends StatelessWidget {
                                               child: PrimaryButton_Widget(
                                                 text: "Save",
                                                 onPressed: () {
-                                                  provider.addRoute();
+                                                  provider.addRoute(
+                                                      "1738668759591000",
+                                                      routId,
+                                                      provider
+                                                          .addNewRouteController
+                                                          .text
+                                                          .trim());
                                                   provider.addNewRouteController
                                                       .clear();
                                                   back(context);
