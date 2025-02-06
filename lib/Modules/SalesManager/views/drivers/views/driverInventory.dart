@@ -285,7 +285,8 @@ class DriverInventory extends StatelessWidget {
                               decoration: BoxDecoration(
                                   color: whiteFFFF,
                                   borderRadius: BorderRadius.circular(14)),
-                              child: Autocomplete<String>(
+                              child:
+                              Autocomplete<String>(
                                 optionsBuilder: (TextEditingValue textEditingValue) {
                                   List<String> routeList=["All","Route 102","Route 103","Route 104","Route 105"];
                                   return routeList

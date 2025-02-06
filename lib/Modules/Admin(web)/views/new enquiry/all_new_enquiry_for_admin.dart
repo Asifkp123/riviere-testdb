@@ -61,7 +61,7 @@ Widget allContent(BuildContext context) {
                                 Text(customerNames[index],
                                     style: GoogleFonts.poppins(
                                         textStyle: TextStyle(
-                                            fontSize: width / 80,
+                                            fontSize: 16,
                                             fontWeight: FontWeight.w500,
                                             color: black0000))),
                               ],
@@ -79,7 +79,7 @@ Widget allContent(BuildContext context) {
                                     Text('Shadiya Building',
                                         style: GoogleFonts.poppins(
                                             textStyle: TextStyle(
-                                                fontSize: width / 80,
+                                                fontSize: 16,
                                                 fontWeight: wt600,
                                                 color: black1111))),
                                   ],
@@ -93,7 +93,7 @@ Widget allContent(BuildContext context) {
                                     Text('101',
                                         style: GoogleFonts.poppins(
                                             textStyle: TextStyle(
-                                                fontSize: width / 91.42,
+                                                fontSize: 16,
                                                 color: black1111))),
                                     sizedBoxWT10
                                   ],
@@ -110,13 +110,17 @@ Widget allContent(BuildContext context) {
                                 Text('Enquiry By',
                                     style: GoogleFonts.poppins(
                                         textStyle: TextStyle(
-                                            fontSize: width / 91.42,
-                                            color: grey5454))),
+                                            fontSize: 16,
+                                            color: grey5454,
+                                          fontWeight: FontWeight.w400
+                                        ))),
                                 sizedBoxWT3,
                                 Text('Muhammed Irfan',
                                     style: GoogleFonts.poppins(
                                         textStyle: TextStyle(
-                                            fontSize: width / 91.42))),
+                                            fontSize: 16,
+                                          fontWeight: FontWeight.w500
+                                        ))),
                               ],
                             ),
                           ],
@@ -128,7 +132,7 @@ Widget allContent(BuildContext context) {
                           Text('20/06/2024 10:56 AM',
                               style: GoogleFonts.poppins(
                                   textStyle: TextStyle(
-                                      fontSize: width / 91.42,
+                                      fontSize:16,
                                       color: black1111))),
                           sizedBoxHT5,
                           Row(
@@ -149,10 +153,10 @@ Widget allContent(BuildContext context) {
                               ),
                             ],
                           ),
-                          sizedBoxHT5,
+                          sizedBoxHT20,
                           Text_Widget(
                             text: 'Sales Executive',
-                            fontSize: width / 91.42,
+                            fontSize: 14,
                             fontweight: wt400,
                             color: black1111,
                           ),
@@ -194,7 +198,7 @@ List<Widget> _buildHeaderItems(double width) {
                     style: GoogleFonts.poppins(
                         textStyle: GoogleFonts.poppins(
                             textStyle: TextStyle(
-                                fontSize: width / 110.42,
+                                fontSize:14,
                                 fontWeight: FontWeight.w400)))),
                 sizedBoxWT5,
               ],
@@ -228,7 +232,7 @@ List<Widget> _buildDetailsRow(double width) {
             Text(detail['text'],
                 style: GoogleFonts.poppins(
                   textStyle: TextStyle(
-                    fontSize: width / 91.42,
+                    fontSize: 16,
                     fontWeight: FontWeight.w400,
                     color: detail['isBlue'] ? blue8ED0 : black1111,
                   ),
