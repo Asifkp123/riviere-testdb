@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 
 class AdminController with ChangeNotifier {
@@ -503,12 +504,15 @@ class AdminController with ChangeNotifier {
        "LATITUDE":buildingLatitudeController.text,
        "LONGITUDE":buildingLongitudeController.text,
        "ADDRESS":buildingAddressController.text,
+       "ADDED_BY":null,
+       "ADDED_DATE":DateTime.now(),
     };
-    db.collection("BUILDINGS").doc(buildingId).set(addBuildings);
+    db.collection("BUILDINGS").doc(buildingId).set(addBuildings,SetOptions(merge: true));
     notifyListeners();
 
   }
-  // clear AddBuilding values
+
+  // clear AddBuilding values.......
   void clearBuildingValues(){
     _selectedRegion = '';
     buildingNameController.clear();
@@ -519,18 +523,29 @@ class AdminController with ChangeNotifier {
     notifyListeners();
   }
 
-  // Get Building Details
+  // Get Building Details........
 
   String? buildingId;
   List<BuildingsDetails> buldingDetailsList= [];
 
   Future<void> getBuildingDetails()async{
    var datas = await db.collection("BUILDINGS").get();
+
    if (datas.docs.isNotEmpty){
      buldingDetailsList.clear();
+
      for(var element in datas.docs){
        Map<String,dynamic> map = element.data();
+
        buildingId = map["BUILDING_ID"];
+
+       // print("------ Building Details ------");
+       //
+       // map.forEach((key,value){
+       //  print("$key: $value");
+       // });
+
+       print("BuildingId:  $buildingId");
        buldingDetailsList.add(BuildingsDetails(
            map["BUILDING_ID"]??'',
            map["REGION"]??'',
@@ -576,7 +591,7 @@ class AdminController with ChangeNotifier {
   Future<void> deleteBuilding(String buildingId) async {
     await db.collection("BUILDINGS").doc(buildingId).delete();
     await getBuildingDetails();
-    notifyListeners();
+      notifyListeners();
   }
 
 

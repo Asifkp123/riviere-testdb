@@ -30,7 +30,7 @@ Widget MissingViewScreen(BuildContext context) {
     child: Column(
       children: [
         DatePickerButtons(),
-        sizedBoxHT5,
+        sizedBoxHT15,
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

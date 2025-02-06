@@ -102,6 +102,7 @@ class Salesmanfollowuplist extends StatelessWidget {
             )),
           ],
         ),
+        sizedBoxHT15,
         ListView.separated(
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),

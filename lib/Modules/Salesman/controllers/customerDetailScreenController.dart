@@ -186,6 +186,36 @@ class Customerdetailscreencontroller with ChangeNotifier {
       notifyListeners();
     }
   }
+  String selectedContainer = '';
+  bool isSearchBarFocused = false;
+  final TextEditingController searchController = TextEditingController();
+
+  CustomerSearchProvider() {
+    searchController.addListener(_onSearchChanged);
+  }
+
+  void setSearchBarFocus(bool isFocused) {
+    isSearchBarFocused = isFocused;
+    notifyListeners();
+  }
+
+  void onContainerSelected(String containerName) {
+    selectedContainer = containerName;
+    notifyListeners();
+  }
+
+  void clearContainer() {
+    selectedContainer = '';
+    notifyListeners();
+  }
+
+  void _onSearchChanged() {
+    notifyListeners();
+  }
+
+  bool get shouldShowContainers {
+    return isSearchBarFocused && selectedContainer.isEmpty;
+  }
 
 }
 

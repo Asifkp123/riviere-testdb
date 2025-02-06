@@ -451,48 +451,33 @@ class SubserviceAgreementExtra extends StatelessWidget {
                               Consumer<MainProvider>(
                                   builder: (context, value, child) {
                                 return Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
+                                  mainAxisAlignment: MainAxisAlignment.end,
                                   children: <Widget>[
                                     Transform.scale(
                                       scale: 1.3,
                                       child: Radio<String>(
-                                        value: 'One Time',
+                                        value: 'Sale',
                                         activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
                                     ),
                                     Text_Widget(
-                                      text: 'One Time',
+                                      text: 'Sale',
                                       fontSize: font14,
                                       fontweight: wt600,
                                     ),
                                     Transform.scale(
                                       scale: 1.3,
                                       child: Radio<String>(
-                                        value: 'Weakly',
+                                        value: 'Facility',
                                         activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
                                     ),
                                     Text_Widget(
-                                      text: 'Weakly',
-                                      fontSize: font14,
-                                      fontweight: wt600,
-                                    ),
-                                    Transform.scale(
-                                      scale: 1.3,
-                                      child: Radio<String>(
-                                        value: 'Monthly',
-                                        activeColor: blue3F9D,
-                                        groupValue: value.selectedValue,
-                                        onChanged: value.setSelectedValue,
-                                      ),
-                                    ),
-                                    Text_Widget(
-                                      text: 'Monthly',
+                                      text: 'Facility',
                                       fontSize: font14,
                                       fontweight: wt600,
                                     ),
@@ -630,48 +615,33 @@ class SubserviceAgreementExtra extends StatelessWidget {
                               Consumer<MainProvider>(
                                   builder: (context, value, child) {
                                 return Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
+                                  mainAxisAlignment: MainAxisAlignment.end,
                                   children: <Widget>[
                                     Transform.scale(
                                       scale: 1.3,
                                       child: Radio<String>(
-                                        value: 'One Time',
+                                        value: 'Sale',
                                         activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
                                     ),
                                     Text_Widget(
-                                      text: 'One Time',
+                                      text: 'Sale',
                                       fontSize: font14,
                                       fontweight: wt600,
                                     ),
                                     Transform.scale(
                                       scale: 1.3,
                                       child: Radio<String>(
-                                        value: 'Weakly',
+                                        value: 'Facility',
                                         activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
                                     ),
                                     Text_Widget(
-                                      text: 'Weakly',
-                                      fontSize: font14,
-                                      fontweight: wt600,
-                                    ),
-                                    Transform.scale(
-                                      scale: 1.3,
-                                      child: Radio<String>(
-                                        value: 'Monthly',
-                                        activeColor: blue3F9D,
-                                        groupValue: value.selectedValue,
-                                        onChanged: value.setSelectedValue,
-                                      ),
-                                    ),
-                                    Text_Widget(
-                                      text: 'Monthly',
+                                      text: 'Facility',
                                       fontSize: font14,
                                       fontweight: wt600,
                                     ),
@@ -811,48 +781,33 @@ class SubserviceAgreementExtra extends StatelessWidget {
                               Consumer<MainProvider>(
                                   builder: (context, value, child) {
                                 return Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
+                                  mainAxisAlignment: MainAxisAlignment.end,
                                   children: <Widget>[
                                     Transform.scale(
                                       scale: 1.3,
                                       child: Radio<String>(
-                                        value: 'One Time',
+                                        value: 'Sale',
                                         activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
                                     ),
                                     Text_Widget(
-                                      text: 'One Time',
+                                      text: 'Sale',
                                       fontSize: font14,
                                       fontweight: wt600,
                                     ),
                                     Transform.scale(
                                       scale: 1.3,
                                       child: Radio<String>(
-                                        value: 'Weakly',
+                                        value: 'Facility',
                                         activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
                                     ),
                                     Text_Widget(
-                                      text: 'Weakly',
-                                      fontSize: font14,
-                                      fontweight: wt600,
-                                    ),
-                                    Transform.scale(
-                                      scale: 1.3,
-                                      child: Radio<String>(
-                                        value: 'Monthly',
-                                        activeColor: blue3F9D,
-                                        groupValue: value.selectedValue,
-                                        onChanged: value.setSelectedValue,
-                                      ),
-                                    ),
-                                    Text_Widget(
-                                      text: 'Monthly',
+                                      text: 'Facility',
                                       fontSize: font14,
                                       fontweight: wt600,
                                     ),
@@ -992,48 +947,33 @@ class SubserviceAgreementExtra extends StatelessWidget {
                               Consumer<MainProvider>(
                                   builder: (context, value, child) {
                                 return Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
+                                  mainAxisAlignment: MainAxisAlignment.end,
                                   children: <Widget>[
                                     Transform.scale(
                                       scale: 1.3,
                                       child: Radio<String>(
-                                        value: 'One Time',
+                                        value: 'Sale',
                                         activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
                                     ),
                                     Text_Widget(
-                                      text: 'One Time',
+                                      text: 'Sale',
                                       fontSize: font14,
                                       fontweight: wt600,
                                     ),
                                     Transform.scale(
                                       scale: 1.3,
                                       child: Radio<String>(
-                                        value: 'Weakly',
+                                        value: 'Facility',
                                         activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
                                     ),
                                     Text_Widget(
-                                      text: 'Weakly',
-                                      fontSize: font14,
-                                      fontweight: wt600,
-                                    ),
-                                    Transform.scale(
-                                      scale: 1.3,
-                                      child: Radio<String>(
-                                        value: 'Monthly',
-                                        activeColor: blue3F9D,
-                                        groupValue: value.selectedValue,
-                                        onChanged: value.setSelectedValue,
-                                      ),
-                                    ),
-                                    Text_Widget(
-                                      text: 'Monthly',
+                                      text: 'Facility',
                                       fontSize: font14,
                                       fontweight: wt600,
                                     ),
@@ -1173,48 +1113,33 @@ class SubserviceAgreementExtra extends StatelessWidget {
                               Consumer<MainProvider>(
                                   builder: (context, value, child) {
                                 return Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceAround,
+                                  mainAxisAlignment: MainAxisAlignment.end,
                                   children: <Widget>[
                                     Transform.scale(
                                       scale: 1.3,
                                       child: Radio<String>(
-                                        value: 'One Time',
+                                        value: 'Sale',
                                         activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
                                     ),
                                     Text_Widget(
-                                      text: 'One Time',
+                                      text: 'Sale',
                                       fontSize: font14,
                                       fontweight: wt600,
                                     ),
                                     Transform.scale(
                                       scale: 1.3,
                                       child: Radio<String>(
-                                        value: 'Weakly',
+                                        value: 'Facility',
                                         activeColor: blue3F9D,
                                         groupValue: value.selectedValue,
                                         onChanged: value.setSelectedValue,
                                       ),
                                     ),
                                     Text_Widget(
-                                      text: 'Weakly',
-                                      fontSize: font14,
-                                      fontweight: wt600,
-                                    ),
-                                    Transform.scale(
-                                      scale: 1.3,
-                                      child: Radio<String>(
-                                        value: 'Monthly',
-                                        activeColor: blue3F9D,
-                                        groupValue: value.selectedValue,
-                                        onChanged: value.setSelectedValue,
-                                      ),
-                                    ),
-                                    Text_Widget(
-                                      text: 'Monthly',
+                                      text: 'Facility',
                                       fontSize: font14,
                                       fontweight: wt600,
                                     ),

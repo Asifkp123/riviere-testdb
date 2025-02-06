@@ -23,7 +23,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
       context: context,
       initialDate: dateProvider.selectedfromDate,
       firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: DateTime(9999),
     );
     if (picked != null && picked != dateProvider.selectedfromDate) {
       dateProvider.fromDate(picked); // Update the date via provider

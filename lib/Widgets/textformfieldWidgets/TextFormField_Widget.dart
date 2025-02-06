@@ -17,7 +17,7 @@ class TextFormField_Widget extends StatelessWidget {
   final double? fontSize;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
-  final bool? showMandatoryIcon;
+final bool? showMandatoryIcon;
 
   const TextFormField_Widget({
     super.key,

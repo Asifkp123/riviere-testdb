@@ -165,8 +165,7 @@ class BestOfferLC extends StatelessWidget {
                               ),
                               const SizedBox(height: 10),
                               Container(
-                                height: height / 20,
-                                width: width / 4,
+                                padding: EdgeInsets.symmetric(horizontal: 19,vertical: 6),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFFFF8E1),
                                   borderRadius: BorderRadius.circular(26),
@@ -201,94 +200,86 @@ class BestOfferLC extends StatelessWidget {
                               ),
                             ],
                           ),
-                          const SizedBox(width: 10),
+                          Spacer(),
                           // Right Column
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                height: height / 15,
-                                width: width / 2.1,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(26),
-                                  border: Border.all(color: const Color(0xFFEBEBEB)),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x1F000000),
-                                      offset: Offset(0, -1),
-                                      blurRadius: 16.6,
-                                    ),
-                                  ],
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            height: 48,
+                            width: 200,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(26),
+                              border: Border.all(color: const Color(0xFFEBEBEB)),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x1F000000),
+                                  offset: Offset(0, -1),
+                                  blurRadius: 16.6,
                                 ),
-                                child: Center(
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                    children: [
-                                      const Padding(
-                                        padding: EdgeInsets.only(left: 13),
-                                        child: Text(
-                                          "Quantity",
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.black,
-                                          ),
-                                        ),
-                                      ),
-                                      Consumer<LogInController>(
-                                          builder: (context,custController,child) {
-                                            return Row(
-                                              children: [
-                                                GestureDetector(
-                                                  onTap: () {
-                                                    custController.decrement();
-                                                  },
-                                                  child: Container(
-                                                    height:25,
-                                                    width:25 ,
-                                                    decoration: BoxDecoration(
-                                                        color: blue8ED0,
-                                                        borderRadius: BorderRadius.circular(20)
-                                                    ),
-                                                    child: Center(child: Icon(Icons.remove, color: Colors.white)),
-
-                                                  ),
-                                                ),
-                                                SizedBox(width: 10),
-                                                Text(
-                                                  "${custController.quantity}",
-                                                  style: TextStyle(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
-                                                ),
-                                                SizedBox(width: 10),
-                                                GestureDetector(
-                                                  onTap: () {
-                                                    custController.increment();
-                                                  },
-                                                  child: Container(
-                                                    height:25,
-                                                    width:25 ,
-                                                    decoration: BoxDecoration(
-                                                        color: blue8ED0,
-                                                        borderRadius: BorderRadius.circular(20)
-                                                    ),
-                                                    child: Center(child: Icon(Icons.add, color: Colors.white)),
-
-                                                  ),
-                                                ),
-                                              ],
-                                            );
-                                          }
-                                      )
-
-                                    ],
+                              ],
+                            ),
+                            child: Row(
+                              // crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  "Quantity",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.black,
                                   ),
                                 ),
-                              ),
-                            ],
+                                Spacer(),
+                                Consumer<LogInController>(
+                                    builder: (context,custController,child) {
+                                      return Row(
+                                        children: [
+                                          GestureDetector(
+                                            onTap: () {
+                                              custController.decrement();
+                                            },
+                                            child: Container(
+                                              height:25,
+                                              width:25 ,
+                                              decoration: BoxDecoration(
+                                                  color: blue8ED0,
+                                                  borderRadius: BorderRadius.circular(20)
+                                              ),
+                                              child: Center(child: Icon(Icons.remove, color: Colors.white)),
+
+                                            ),
+                                          ),
+                                          SizedBox(width: 10),
+                                          Text(
+                                            "${custController.quantity}",
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          SizedBox(width: 10),
+                                          GestureDetector(
+                                            onTap: () {
+                                              custController.increment();
+                                            },
+                                            child: Container(
+                                              height:25,
+                                              width:25 ,
+                                              decoration: BoxDecoration(
+                                                  color: blue8ED0,
+                                                  borderRadius: BorderRadius.circular(20)
+                                              ),
+                                              child: Center(child: Icon(Icons.add, color: Colors.white)),
+
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    }
+                                )
+
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -492,14 +483,14 @@ class BestOfferLC extends StatelessWidget {
                       child: Container(
                         height: height / 14,
                         width: width / 2.4,
-                        padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
+                        padding: const EdgeInsets.symmetric(horizontal: 30),
                         decoration: BoxDecoration(
                           color: whiteFFFF, // White background
                           borderRadius: BorderRadius.circular(50), // Rounded corners
                           border: Border.all(color: whiteFFFF, width: 2), // White border
                         ),
                         child: Center(
-                          child: Text_Widget( // Assuming Text_Widget exists and works properly
+                          child: Text_Widget(
                             text: 'Go to Cart',
                             color: blue2C3F, // Blue text color
                             fontSize: 16,

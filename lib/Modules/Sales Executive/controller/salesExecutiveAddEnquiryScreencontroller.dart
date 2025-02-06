@@ -12,7 +12,7 @@ class SalesExecutiveAddEnquiryScreenController with ChangeNotifier {
   bool isTissueDoubleply = false;
   bool isDropdown = false;
   bool isCouponGenerated = false;
-
+  bool isExpanded = false;
   int depositQuantity = 0;
   int facilityQuantity = 0;
   int sales220mlCount = 0;
@@ -24,9 +24,25 @@ class SalesExecutiveAddEnquiryScreenController with ChangeNotifier {
   int salesMiniWaterDispenser = 0;
   int salesManualPamp = 0;
   int salesTissueDoublePly = 0;
+  int paidBottlesFOC = 0;
 
   Set<int> selectedManualCoupons = {};
   Set<int> selectedDigitalCoupons = {};
+
+  void showAddFOC() {
+    isExpanded = true;
+    notifyListeners();
+  }
+
+  void incrementPaidBottlesFOC() {
+    paidBottlesFOC++;
+    notifyListeners();
+  }
+
+  void decrementPaidBottlesFOC() {
+    if (paidBottlesFOC > 0) paidBottlesFOC--;
+    notifyListeners();
+  }
 
   void addSelectedAccessory(int index) {
     if (!selectedAccessories.contains(index)) {
@@ -308,6 +324,19 @@ class SalesExecutiveAddEnquiryScreenController with ChangeNotifier {
   void clearSelections() {
     selectedBottles.clear();
     selectedAccessories.clear();
+    notifyListeners();
+  }
+
+  int currentIndex = 0;
+  void updateIndex(int index) {
+    currentIndex = index;
+    notifyListeners();
+  }
+
+  String _selectedPTCategory = "Call Back";
+  String get selectedPTCategory => _selectedPTCategory;
+  void setSelectedCategory(String category) {
+    _selectedPTCategory = category;
     notifyListeners();
   }
 }

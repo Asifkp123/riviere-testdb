@@ -5,7 +5,6 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import '../controllers/admin_controllers.dart';
 
-
 // class   FilterItem {
 //   final String name;
 //   final int count;
@@ -172,7 +171,6 @@ class FilterButtonsForAdmin extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: items.map((item) {
-
               final bool isSelected = isStatusFilter
                   ? selectedIndex == items.indexOf(item)
                   : selectedCity == item.name;
@@ -180,21 +178,19 @@ class FilterButtonsForAdmin extends StatelessWidget {
               return GestureDetector(
                 onTap: () {
                   if (isStatusFilter) {
-
                     Provider.of<AdminController>(context, listen: false)
                         .setSelectedIndex(items.indexOf(item));
                   } else {
-
                     Provider.of<AdminController>(context, listen: false)
                         .setSelectedCity(item.name);
                   }
                   onItemSelected(item);
                 },
                 child: Padding(
-                  padding: EdgeInsets.only(right: width/80),
+                  padding: EdgeInsets.only(right: width / 80),
                   child: Container(
                     height: 41,
-                    padding: EdgeInsets.symmetric(horizontal: width/80),
+                    padding: EdgeInsets.symmetric(horizontal: width / 80),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(borderRadius),
                       boxShadow: const [
@@ -225,8 +221,10 @@ class FilterButtonsForAdmin extends StatelessWidget {
                             item.name,
                             style: GoogleFonts.poppins(
                               textStyle: TextStyle(
-                                  fontSize: width / 91.42,
-                                  color: isSelected ? whiteFFFF : unSelectedTextColor,
+                                  fontSize: 15,
+                                  color: isSelected
+                                      ? whiteFFFF
+                                      : unSelectedTextColor,
                                   fontWeight: wt400),
                             ),
                           ),
@@ -235,7 +233,8 @@ class FilterButtonsForAdmin extends StatelessWidget {
                             Container(
                               width: width / 41.23,
                               height: 22,
-                              padding: const EdgeInsets.symmetric(horizontal: 2),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 2),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(18),
                                 color: const Color(0x26FFFFFF),
@@ -246,7 +245,7 @@ class FilterButtonsForAdmin extends StatelessWidget {
                                   style: GoogleFonts.poppins(
                                     textStyle: TextStyle(
                                       color: whiteFFFF,
-                                      fontSize: width / 91.42,
+                                      fontSize: 15,
                                       fontWeight: wt400,
                                     ),
                                   ),
@@ -267,12 +266,3 @@ class FilterButtonsForAdmin extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
-
-
-

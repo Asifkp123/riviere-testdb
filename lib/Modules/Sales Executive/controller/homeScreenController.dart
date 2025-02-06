@@ -3,17 +3,31 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 class SalesExecutiveHomeScreenController with ChangeNotifier {
- int currentIndex = 0;
+  int currentIndex = 0;
   void updateIndex(int index) {
     currentIndex = index;
     notifyListeners();
   }
-    String _selectedPTCategory = "Call Back";
+ String SelectedFromoDate='';
+void onTapFunction(BuildContext context) async {
+  DateTime? pickedDate = await showDatePicker(
+    context: context,
+    lastDate: DateTime(2200),
+    firstDate: DateTime.now(),
+    initialDate: DateTime.now(),
+  );
+
+  if (pickedDate != null) {
+    SelectedFromoDate = DateFormat('dd-MM-yyyy').format(pickedDate);
+  }
+}
+  String _selectedPTCategory = "Call Back";
   String get selectedPTCategory => _selectedPTCategory;
   void setSelectedCategory(String category) {
     _selectedPTCategory = category;
     notifyListeners();
   }
+
   int _selectedIndexOfExNav = 0; // No item selected initially
 
   int get selectedIndexOfExNav => _selectedIndexOfExNav;
@@ -22,11 +36,7 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     notifyListeners(); // Notify listeners to rebuild
   }
 
-
-
 // Default selected value
-  TextEditingController textController = TextEditingController();
-  bool isTextFieldNotEmpty = false;
 
   void setSelectedFollowUpDate(DateTime date) {
     _selectedUpdatedFollowUpDate = date;
@@ -127,8 +137,17 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     }
   }
 
+  TextEditingController textController = TextEditingController();
+
+  bool isTextFieldNotEmpty = false;
   void updateTextField(String text) {
     isTextFieldNotEmpty = text.isNotEmpty;
+    notifyListeners();
+  }
+
+  bool isTextFieldIsActivated = false;
+  void showSearchFilters() {
+    isTextFieldIsActivated = true;
     notifyListeners();
   }
 
@@ -347,6 +366,7 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
   void clearContainer() {
     _selectedContainer = "";
     _searchController.clear();
+    // isTextFieldIsActivated = false;
     notifyListeners();
   }
 

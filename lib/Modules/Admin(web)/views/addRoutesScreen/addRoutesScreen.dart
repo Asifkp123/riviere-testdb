@@ -1,7 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -9,6 +14,12 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AddRoutesScreen extends StatelessWidget {
   AddRoutesScreen({super.key});
+
+  final CollectionReference Routes =
+      FirebaseFirestore.instance.collection('Routes');
+  final CollectionReference Region =
+      FirebaseFirestore.instance.collection('ADD_Rigion');
+
   final List<String> Employees = [
     'Sales Executive',
     'Driver',
@@ -25,6 +36,8 @@ class AddRoutesScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DatabaseFunctionController>(context);
+
     return Scaffold(
         body: Container(
       height: double.infinity,
@@ -97,7 +110,13 @@ class AddRoutesScreen extends StatelessWidget {
                           borderColor: whiteF5F5,
                           showTitle: false,
                           hintText: 'Regions',
-                          options: Employees,
+                          options: [
+                            'Dubai',
+                            'Al Ain',
+                            'Ajmamn',
+                            'Abu Dhabi',
+                            'Sharjah'
+                          ],
                           onSelected: (String selection) {}),
                     ),
                   ),
@@ -125,26 +144,90 @@ class AddRoutesScreen extends StatelessWidget {
                                 options: Employees,
                                 onSelected: (String selection) {}),
                           ),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                                vertical: 5, horizontal: 10),
-                            decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(30)),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.add_circle,
-                                  color: blue3F9D,
-                                ),
-                                sizedBoxWT10,
-                                Text_Widget(
-                                  text: 'Add Route',
-                                  fontSize: 16,
-                                  fontweight: wt500,
-                                  color: blue3F9D,
-                                )
-                              ],
+                          InkWell(
+                            onTap: () {
+                              String routId = DateTime.now()
+                                  .millisecondsSinceEpoch
+                                  .toString();
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                    backgroundColor: whiteFFFF,
+                                    title: Text('Enter New Route'),
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        TextField(
+                                          controller:
+                                              provider.addNewRouteController,
+                                          decoration: InputDecoration(
+                                            filled: true,
+                                            fillColor: whiteF5F5,
+                                            border: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(14),
+                                                borderSide: BorderSide.none),
+                                            hintText: 'New Route',
+                                          ),
+                                        ),
+                                        sizedBoxHT10,
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: SecondaryButton_Widget(
+                                                  text: 'Cancel',
+                                                  onPressed: () {
+                                                    back(context);
+                                                  }),
+                                            ),
+                                            sizedBoxWT12,
+                                            Expanded(
+                                              child: PrimaryButton_Widget(
+                                                text: "Save",
+                                                onPressed: () {
+                                                  provider.addRoute(
+                                                      "1738668759591000",
+                                                      routId,
+                                                      provider
+                                                          .addNewRouteController
+                                                          .text
+                                                          .trim());
+                                                  provider.addNewRouteController
+                                                      .clear();
+                                                  back(context);
+                                                },
+                                              ),
+                                            )
+                                          ],
+                                        )
+                                      ],
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                  vertical: 5, horizontal: 10),
+                              decoration: BoxDecoration(
+                                  color: blueF3FF,
+                                  borderRadius: BorderRadius.circular(30)),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.add_circle,
+                                    color: blue3F9D,
+                                  ),
+                                  sizedBoxWT10,
+                                  Text_Widget(
+                                    text: 'Add Route',
+                                    fontSize: 16,
+                                    fontweight: wt500,
+                                    color: blue3F9D,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                           sizedBoxWT15

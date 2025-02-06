@@ -27,7 +27,7 @@ class HomeScreen extends StatelessWidget {
       context: context,
       initialDate: dateProvider.selectedDate,
       firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
+      lastDate: DateTime(9999),
     );
     if (picked != null && picked != dateProvider.selectedDate) {
       dateProvider.updateDate(picked);

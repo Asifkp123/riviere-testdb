@@ -118,24 +118,23 @@ class DropDownButton_Widget extends StatefulWidget {
   final double? borderRadius;
   final double? height;
 
-  const DropDownButton_Widget({
-    super.key,
-    required this.items,
-    this.fontSize,
-    this.label,
-    this.title,
-    this.textColor,
-    this.fontWeight,
-    this.initialValue,
-    this.onChanged,
-    this.titleAlignment,
-    this.itemStyle,
-    this.showPrefixIcon = false,
-    this.width,
-    this.borderColor,
-    this.borderRadius,
-    this.height
-  });
+  const DropDownButton_Widget(
+      {super.key,
+      required this.items,
+      this.fontSize,
+      this.label,
+      this.title,
+      this.textColor,
+      this.fontWeight,
+      this.initialValue,
+      this.onChanged,
+      this.titleAlignment,
+      this.itemStyle,
+      this.showPrefixIcon = false,
+      this.width,
+      this.borderColor,
+      this.borderRadius,
+      this.height});
 
   @override
   State<DropDownButton_Widget> createState() => _DropDownButton_WidgetState();
@@ -170,8 +169,8 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
           ),
         if (widget.title != null) const SizedBox(height: 1),
         Container(
-          height:widget.height?? 45,
-          width: 200,
+          height: widget.height ?? 45,
+          width: double.infinity,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.borderRadius ?? 10),
             border: Border.all(color: widget.borderColor ?? Colors.transparent),
@@ -188,7 +187,9 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
               ),
               filled: true,
               fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 12,
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 5,
+                horizontal: 12,
               ),
               enabledBorder: OutlineInputBorder(
                 borderSide: const BorderSide(color: Colors.transparent),
@@ -210,7 +211,6 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
                 ),
               ),
             ),
-
             value: selectedBuilding,
             isExpanded: true,
             icon: const Icon(
@@ -233,7 +233,10 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
             items: widget.items.map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
-                child: Text(value,style: TextStyle(fontSize: font12),),
+                child: Text(
+                  value,
+                  style: TextStyle(fontSize: font12),
+                ),
               );
             }).toList(),
             dropdownColor: whiteFFFF,
@@ -294,7 +297,8 @@ class _CustomDropDownButtonState extends State<CustomDropDownButton> {
   @override
   void initState() {
     super.initState();
-    selectedBuilding = widget.selectedItem ?? widget.initialValue; // Use selectedItem if available
+    selectedBuilding = widget.selectedItem ??
+        widget.initialValue; // Use selectedItem if available
   }
 
   @override

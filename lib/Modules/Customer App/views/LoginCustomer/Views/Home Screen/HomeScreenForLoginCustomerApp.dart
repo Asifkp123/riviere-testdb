@@ -121,7 +121,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                       },
                       child: Image.asset(
                         "assets/icons/locationIconForLoginCustomer.png",
-                        scale: 4,
+                        scale: 5,
                       ),
                     ),
                     SizedBox(width: width/45.67),
@@ -131,12 +131,12 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                       children: [
                         Text_Widget(
                           text: "Abu Dhabi",
-                          fontSize: font16,
+                          fontSize: font15,
                           fontweight: wt600,
                         ),
                         Text_Widget(
                           text: "Shabiya",
-                          fontSize: font12,
+                          fontSize: font11,
                           fontweight: wt400,
                           color: grey5454,
                         ),
@@ -391,76 +391,78 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                             ),
                           )
                           ://Second Container
-                          Container(
-                            height: 340,
-                            padding: EdgeInsets.symmetric(horizontal: width / 19.56, vertical: 12),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(33),
-                                color: Colors.white,
-                                border: Border.all(color: CupertinoColors.inactiveGray.withOpacity(0.20),width: 1)
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Column(
-                                  children: [
-                                    sizedBoxHT10,
-                                    Image.asset(
-                                      "assets/icons/rivieraIcon.png",scale: 4,
-                                    ),
-                                    sizedBoxHT10,
-                                    Image.asset(
-                                      "assets/gif/couponEnd.gif",
-                                      height: 100,
-                                      width: 100,
-                                      fit: BoxFit.contain,
-                                    ),
-                                    // Timer Text
-                                    Text(
-                                      "Coupon Expired",
-                                      style: TextStyle(
-                                        color: Colors.red,
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold,
+                          Expanded(
+                            child: Container(
+                              height: 340,
+                              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(33),
+                                  color: Colors.white,
+                                  border: Border.all(color: CupertinoColors.inactiveGray.withOpacity(0.20),width: 1)
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Column(
+                                    children: [
+                                      sizedBoxHT10,
+                                      Image.asset(
+                                        "assets/icons/rivieraIcon.png",scale: 4,
+                                      ),
+                                      sizedBoxHT10,
+                                      Image.asset(
+                                        "assets/gif/couponEnd.gif",
+                                        height: 100,
+                                        width: 100,
+                                        fit: BoxFit.contain,
+                                      ),
+                                      // Timer Text
+                                      Text(
+                                        "Coupon Expired",
+                                        style: TextStyle(
+                                          color: Colors.red,
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      sizedBoxHT10,
+                                      Text(
+                                        "Your current coupons have expired.\nTap the 'Refill Coupon' button to add \na new one.",
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                            
+                                    ],
+                                  ),
+                                  sizedBoxHT25,
+                                  ElevatedButton(
+                                    onPressed: () {
+                                      callNext(CouponPageLogInApp(), context);
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: blue4E9E,
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: width * 0.10,
+                                        vertical: width * 0.02,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(width * 0.05),
                                       ),
                                     ),
-                                    sizedBoxHT10,
-                                    Text(
-                                      "Your current coupons have expired.\nTap the 'Refill Coupon' button to add \na new one.",
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Colors.black,
-                                        fontSize: 12,
+                                    child: Text(
+                                      'Refill Coupon',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 11,
+                                        color: Colors.white,
+                                        fontWeight: wt700,
                                       ),
                                     ),
-
-                                  ],
-                                ),
-                                sizedBoxHT25,
-                                ElevatedButton(
-                                  onPressed: () {
-                                    callNext(CouponPage(), context);
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: blue4E9E,
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: width * 0.10,
-                                      vertical: width * 0.02,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(width * 0.05),
-                                    ),
                                   ),
-                                  child: Text(
-                                    'Refill Coupon',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 11,
-                                      color: Colors.white,
-                                      fontWeight: wt700,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
 
@@ -499,7 +501,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                       sizedBoxHT10,
                       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          dynamicContainerWidget(
+                          dynamicContainerWidget2(
                             imagePath: "assets/accessForGrid.png",
                             text: 'Accessories',
                             height: 135,
@@ -508,7 +510,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                               callNext(AccessoriesPage(), context);
                             },
                           ),
-                          dynamicContainerWidget(
+                          dynamicContainerWidget2(
                             imagePath: "assets/small bottles For Grid.png",
                             text: 'Small Bottles',
                             height: 135,

@@ -188,4 +188,25 @@ class SalesManagerHomeScreenController with ChangeNotifier {
     }
   }
 
+// assignRoute selectioln index
+  int _selectedIndex = -1;
+
+  int get selectedIndex => _selectedIndex;
+
+  void toggleSelectedIndex(int index) {
+  
+    if (_selectedIndex == index) {
+      _selectedIndex = -1;
+    } else {
+      _selectedIndex = index;
+    }
+    notifyListeners();
+  }
+  int _selectedIndexSalesManger = 0;
+
+  int get selectedIndexSalesManager => _selectedIndexSalesManger;
+  void onItemTapped(int index) {
+    _selectedIndexSalesManger = index;
+    notifyListeners();
+  }
 }

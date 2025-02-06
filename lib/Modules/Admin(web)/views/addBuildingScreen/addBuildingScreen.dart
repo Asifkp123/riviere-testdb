@@ -654,10 +654,29 @@ class CreateBuildingScreen extends StatelessWidget {
                     children: [
                       Expanded(
                           child:
-                              PrimaryButton_Widget(text: 'Save', onPressed: () {
+                          PrimaryButton_Widget(
+                            text: 'Save',
+                            onPressed: () {
+                              if (addBuilding.buildingNameController.text.isEmpty ||
+                                  addBuilding.buildingNumberController.text.isEmpty ||
+                                  addBuilding.selectedRegion.isEmpty ||
+                                  addBuilding.buildingLatitudeController.text.isEmpty ||
+                                  addBuilding.buildingLongitudeController.text.isEmpty ||
+                                  addBuilding.buildingAddressController.text.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Please fill all fields'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              } else {
                                 addBuilding.addBuildings();
                                 addBuilding.clearBuildingValues();
-                              }))
+                              }
+                            },
+                          ),
+
+                      )
                     ],
                   )
                 ],
@@ -946,9 +965,27 @@ class UpdateBuildings extends StatelessWidget {
                           child:
                           PrimaryButton_Widget(
                               text: 'Update',
-                             onPressed: ()async {
-                               await building.updateBuildingDetails(buildingId);
-                             },
+                            onPressed: () async {
+                              if (building.buildingNameController.text.isEmpty ||
+                                  building.buildingNumberController.text.isEmpty ||
+                                  building.buildingLatitudeController.text.isEmpty ||
+                                  building.buildingLongitudeController.text.isEmpty ||
+                                  building.buildingAddressController.text.isEmpty ||
+                                  building.selectedRegion.isEmpty) {
+
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text("All fields are required!", style: TextStyle(color: Colors.white)),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+
+                              } else {
+                                await building.updateBuildingDetails(buildingId);
+                                back(context);
+                              }
+                            },
+
                           ),
                       )
                     ],
