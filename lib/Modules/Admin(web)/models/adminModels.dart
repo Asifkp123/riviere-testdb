@@ -7,20 +7,22 @@ class RegionModel {
 class BuildingsDetails {
   String buildingId;
   String buldingRegion;
+  String buldingRegionId;
   String buildingName;
   String buildingNumber;
   String buildingLatitude;
   String buildingLongitude;
   String buildingAddress;
   BuildingsDetails(
-    this.buildingId,
-    this.buldingRegion,
-    this.buildingName,
-    this.buildingNumber,
-    this.buildingLatitude,
-    this.buildingLongitude,
-    this.buildingAddress,
-  );
+      this.buildingId,
+      this.buldingRegion,
+      this.buldingRegionId,
+      this.buildingName,
+      this.buildingNumber,
+      this.buildingLatitude,
+      this.buildingLongitude,
+      this.buildingAddress,
+      );
 }
 
 class RouteDetails {

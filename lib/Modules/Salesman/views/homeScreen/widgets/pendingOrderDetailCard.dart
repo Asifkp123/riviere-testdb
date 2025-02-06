@@ -1,20 +1,14 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/sale%20Cancel%20Page.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/salesDetailsForShareToDriver.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
-
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/roomClipper.dart';
-
 import '../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../widgets/completedSalesDetails.dart';
 
@@ -35,7 +29,7 @@ class PendingOrderDetailCard extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        callNext(SalesDetailsScreen(), context);
+        callNext(SalesDetailsScreenShareToDriver(), context);
       },
       child: Container(
         width: double.infinity,

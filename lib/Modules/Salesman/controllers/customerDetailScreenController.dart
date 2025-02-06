@@ -98,6 +98,7 @@ class CustomerdetailscreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
 // Residence Customer List ..........................
   int currentIndexCustomer = 0;
 
@@ -105,7 +106,6 @@ class CustomerdetailscreenProvider with ChangeNotifier {
     currentIndexCustomer = index;
     notifyListeners();
   }
-
   String _selectedPTCategoryCustomer = "Call Back";
   String get selectedPTCategoryCustomer => _selectedPTCategoryCustomer;
 
@@ -113,14 +113,12 @@ class CustomerdetailscreenProvider with ChangeNotifier {
     _selectedPTCategoryCustomer = category;
     notifyListeners();
   }
-
   bool isExistingCustomerSalesMen = false;
 
   void existingCustomerSalseMen(bool value) {
     isExistingCustomerSalesMen = value;
     notifyListeners();
   }
-
   bool isSameAsMobileSalesMen = false;
   String whatsappNumberSalesMen = '';
   String mobileNumberSalesMen = '';
@@ -138,7 +136,6 @@ class CustomerdetailscreenProvider with ChangeNotifier {
     isBachelorSalesMen = value;
     notifyListeners();
   }
-
   bool isBachelor = false;
 
   void toggleBachelor(bool value) {
@@ -190,7 +187,6 @@ class CustomerdetailscreenProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   String selectedContainer = '';
   bool isSearchBarFocused = false;
   final TextEditingController searchController = TextEditingController();
@@ -221,4 +217,14 @@ class CustomerdetailscreenProvider with ChangeNotifier {
   bool get shouldShowContainers {
     return isSearchBarFocused && selectedContainer.isEmpty;
   }
+
+  String _selectedCategory = "New";
+
+  String get selectedCategory => _selectedCategory;
+
+  void setSelectedCategory(String category) {
+    _selectedCategory = category;
+    notifyListeners(); // Notify listeners to rebuild the UI
+  }
 }
+
