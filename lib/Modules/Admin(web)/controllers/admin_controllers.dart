@@ -1,6 +1,8 @@
 import 'dart:collection';
+import 'dart:nativewrappers/_internal/vm/lib/typed_data_patch.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -8,15 +10,17 @@ import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 
 class AdminController with ChangeNotifier {
 
-  AdminController(){
- getBuildingDetails();
- getRegionForAdmin();
-}
+  AdminController() {
+    getBuildingDetails();
+    getRegionForAdmin();
+  }
+
   final FirebaseFirestore db = FirebaseFirestore.instance;
   int _selectedIndex = 0;
   String _selectedCity = 'All';
 
   int get selectedIndex => _selectedIndex;
+
   String get selectedCity => _selectedCity;
 
   void setSelectedIndex(int index) {
@@ -99,6 +103,7 @@ class AdminController with ChangeNotifier {
   DateTime? _toDate;
 
   DateTime? get fromDate => _fromDate;
+
   DateTime? get toDate => _toDate;
 
   Future<void> selectFromDate(BuildContext context) async {
@@ -130,10 +135,12 @@ class AdminController with ChangeNotifier {
   ///route
 
   String _selectedRouteCategoryForMissingOrExcessAdjust = "Missing";
+
   String get selectedRouteCategoryForMissingOrExcessAdjust =>
       _selectedRouteCategoryForMissingOrExcessAdjust;
 
   final int _selectedRoutePageIndexForMissingOrExcessAdjust = 0;
+
   int get selectedRoutePageIndexForMissingOrExcessAdjust =>
       _selectedRoutePageIndexForMissingOrExcessAdjust;
 
@@ -143,6 +150,7 @@ class AdminController with ChangeNotifier {
   }
 
   int _selectedPageIndex = 0;
+
   int get selectedPageIndex => _selectedPageIndex;
 
   void setPageIndex(int index) {
@@ -213,6 +221,7 @@ class AdminController with ChangeNotifier {
   DateTime? _selectedCProductWiseToDate;
 
   DateTime? get selectedProductWiseFromDate => _selectedProductWiseFromDate;
+
   DateTime? get selectedProductWiseToDate => _selectedCProductWiseToDate;
 
   Future<void> selectProductWiseFromDate(BuildContext context) async {
@@ -246,12 +255,16 @@ class AdminController with ChangeNotifier {
   /// for add region-------------------------------------------------------------------
 
   TextEditingController regionNameController = TextEditingController();
+
   void addRegionForAdmin(String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> addRegion = HashMap();
 
     if (from == "NEW") {
-      id = DateTime.now().microsecondsSinceEpoch.toString();
+      id = DateTime
+          .now()
+          .microsecondsSinceEpoch
+          .toString();
       addRegion["REGION_ID"] = id;
     }
     addRegion["REGION_NAME"] = regionNameController.text;
@@ -260,19 +273,20 @@ class AdminController with ChangeNotifier {
 
     getRegionForAdmin();
     notifyListeners();
-  getRegionForAdmin();
-  notifyListeners();
-
+    getRegionForAdmin();
+    notifyListeners();
   }
 
   // region selection Function...........
   String _selectedRegion = '';
+
   String get selectedRegion => _selectedRegion;
 
   void updateRegion(String newRegion) {
     _selectedRegion = newRegion;
     notifyListeners();
   }
+
   void setSelectedRegion(String region) {
     _selectedRegion = region;
     notifyListeners();
@@ -282,6 +296,7 @@ class AdminController with ChangeNotifier {
   //get region
 
   List<Region> regionList = [];
+
   void getRegionForAdmin() {
     db.collection("REGIONS").get().then(
           (value) {
@@ -299,7 +314,6 @@ class AdminController with ChangeNotifier {
         notifyListeners();
       },
     );
-
   }
 
   //clear region
@@ -317,9 +331,10 @@ class AdminController with ChangeNotifier {
   //edit region
   String? editingRegionId;
   String? selectedRegionId;
+
   void editRegionForAdmin(String regionId) {
     db.collection("REGIONS").doc(regionId).get().then(
-      (value) {
+          (value) {
         Map<dynamic, dynamic> region = value.data() as Map;
         if (value.exists) {
           regionNameController.text = region["REGION_NAME"].toString();
@@ -340,34 +355,45 @@ class AdminController with ChangeNotifier {
 
   // Add Buildings...............
 
-  TextEditingController buildingNameController= TextEditingController();
-  TextEditingController buildingNumberController= TextEditingController();
-  TextEditingController buildingLatitudeController= TextEditingController();
-  TextEditingController buildingLongitudeController= TextEditingController();
-  TextEditingController buildingAddressController= TextEditingController();
+  TextEditingController buildingNameController = TextEditingController();
+  TextEditingController buildingNumberController = TextEditingController();
+  TextEditingController buildingLatitudeController = TextEditingController();
+  TextEditingController buildingLongitudeController = TextEditingController();
+  TextEditingController buildingAddressController = TextEditingController();
 
 
-
-  void addBuildings(){
+  void addBuildings() {
     String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
-    Map<String,dynamic> addBuildings = {
-       "BUILDING_ID":buildingId,
-       "REGION":_selectedRegion,
-       "BUILDING_NAME":buildingNameController.text,
-       "BUILDING_NUMBER":buildingNumberController.text,
-       "LATITUDE":buildingLatitudeController.text,
-       "LONGITUDE":buildingLongitudeController.text,
-       "ADDRESS":buildingAddressController.text,
-       "ADDED_BY":null,
-       "ADDED_DATE":DateTime.now(),
-    };
-    db.collection("BUILDINGS").doc(buildingId).set(addBuildings,SetOptions(merge: true));
-    notifyListeners();
 
+    // get RegionId............
+    String regionId = '';
+    for (Region region in regionList) {
+      // region id matches the selected region name
+      if (region.regionName == _selectedRegion) {
+        regionId = region.id;
+        break;
+      }
+    }
+
+    Map<String, dynamic> addBuildings = {
+      "BUILDING_ID": buildingId,
+      "REGION": _selectedRegion,
+      "REGION_ID": regionId,
+      "BUILDING_NAME": buildingNameController.text,
+      "BUILDING_NUMBER": buildingNumberController.text,
+      "LATITUDE": buildingLatitudeController.text,
+      "LONGITUDE": buildingLongitudeController.text,
+      "ADDRESS": buildingAddressController.text,
+      "ADDED_BY": "",
+      "ADDED_DATE": DateTime.now(),
+    };
+    db.collection("BUILDINGS").doc(buildingId).set(
+        addBuildings, SetOptions(merge: true));
+    notifyListeners();
   }
 
   // clear AddBuilding values.......
-  void clearBuildingValues(){
+  void clearBuildingValues() {
     _selectedRegion = '';
     buildingNameController.clear();
     buildingNumberController.clear();
@@ -380,50 +406,59 @@ class AdminController with ChangeNotifier {
   // Get Building Details........
 
   String? buildingId;
-  List<BuildingsDetails> buldingDetailsList= [];
+  List<BuildingsDetails> buldingDetailsList = [];
 
-  Future<void> getBuildingDetails()async{
-   var datas = await db.collection("BUILDINGS").get();
+  Future<void> getBuildingDetails() async {
+    var datas = await db.collection("BUILDINGS").get();
 
-   if (datas.docs.isNotEmpty){
-     buldingDetailsList.clear();
+    if (datas.docs.isNotEmpty) {
+      buldingDetailsList.clear();
 
-     for(var element in datas.docs){
-       Map<String,dynamic> map = element.data();
+      for (var element in datas.docs) {
+        Map<String, dynamic> map = element.data();
 
-       buildingId = map["BUILDING_ID"];
+        buildingId = map["BUILDING_ID"];
 
-       // print("------ Building Details ------");
-       //
-       // map.forEach((key,value){
-       //  print("$key: $value");
-       // });
+        // print("------ Building Details ------");
+        //
+        // map.forEach((key,value){
+        //  print("$key: $value");
+        // });
 
-       print("BuildingId:  $buildingId");
-       buldingDetailsList.add(BuildingsDetails(
-           map["BUILDING_ID"]??'',
-           map["REGION"]??'',
-           map["BUILDING_NAME"]??'',
-           map["BUILDING_NUMBER"]??'',
-           map["LATITUDE"]??'',
-           map["LONGITUDE"]??'',
-           map["ADDRESS"]??'',
-       ));
-     }
-     notifyListeners();
-   }
+        print("BuildingId:  $buildingId");
+        buldingDetailsList.add(BuildingsDetails(
+          map["BUILDING_ID"] ?? '',
+          map["REGION"] ?? '',
+          map["REGION_ID"] ?? '',
+          map["BUILDING_NAME"] ?? '',
+          map["BUILDING_NUMBER"] ?? '',
+          map["LATITUDE"] ?? '',
+          map["LONGITUDE"] ?? '',
+          map["ADDRESS"] ?? '',
+        ));
+      }
+      notifyListeners();
+    }
   }
 
   // Update Buildign Details..................
 
-  Future<void> updateBuildingDetails(String buildingId) async {
+  Future<void> editedBuildingDetails(String buildingId) async {
     try {
+      String regionId = '';
+      for (Region region in regionList) {
+        if (region.regionName == _selectedRegion) {
+          regionId = region.id;
+          break;
+        }
+      }
       print("Building ID: $buildingId");
       print("Selected Region: $_selectedRegion");
       print("Building Name: ${buildingNameController.text}");
 
       Map<String, dynamic> updateData = {
         "BUILDING_ID": buildingId,
+        "REGION_ID": regionId,
         "REGION": _selectedRegion,
         "BUILDING_NAME": buildingNameController.text,
         "BUILDING_NUMBER": buildingNumberController.text,
@@ -432,7 +467,20 @@ class AdminController with ChangeNotifier {
         "ADDRESS": buildingAddressController.text,
       };
 
-      await db.collection("BUILDINGS").doc(buildingId).update(updateData);
+      await db.collection("BUILDINGS").doc(buildingId).set(
+          updateData, SetOptions(merge: true));
+
+      // sub collection LOGS
+      String logId = DateTime
+          .now()
+          .millisecondsSinceEpoch
+          .toString();
+      await db.collection("BUILDINGS").doc(buildingId).collection("LOGS").doc(
+          logId).set({
+        "EDITED_BY": "",
+        "EDITED_TIME": DateTime.now(),
+      });
+
       await getBuildingDetails();
       notifyListeners();
     } catch (erorrrrrrrrrrrrr) {
@@ -442,9 +490,80 @@ class AdminController with ChangeNotifier {
 
 // Delete Buildings.................
 
-  Future<void> deleteBuilding(String buildingId) async {
+  Future<void> deleteBuilding(String buildingId, BuildContext context) async {
     await db.collection("BUILDINGS").doc(buildingId).delete();
     await getBuildingDetails();
     notifyListeners();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Building successfully deleted'),
+        backgroundColor: Colors.red,
+      ),
+    );
   }
+
+  // DeletedBuildings Collection.........
+
+  Future<void> deletedBuildings(String buildingId, BuildContext context) async {
+    var buildingDoc =await db.collection("BUILDINGS").doc(buildingId).get();
+
+    if (buildingDoc.exists) {
+      Map<String, dynamic> buildingData = buildingDoc.data()!;
+
+      db.collection("DELETED_BUILDINGS").doc(buildingId).set({
+        ...buildingData, // ... 3 dot using copy Map into the new Map
+
+        "DELETED_BY": "",
+        "DELETED_TIME": DateTime.now(),
+      });
+      await deleteBuilding(buildingId, context);
+      await getBuildingDetails();
+      notifyListeners();
+    }
+  }
+
+
+// Add Staf Details ..................
+
+  TextEditingController staffEmployeeIdController = TextEditingController();
+  TextEditingController staffRoteController = TextEditingController();
+  TextEditingController staffNameController = TextEditingController();
+  TextEditingController staffPhoneNumberController = TextEditingController();
+  TextEditingController staffWhatsappController = TextEditingController();
+  TextEditingController staffEmiratesIdController = TextEditingController();
+
+  void addStaffDetails(){
+    String StaffId = DateTime.now().millisecondsSinceEpoch.toString();
+    Map<String,dynamic> staffDetails = {
+      "STAFF_JOB_ROLE":selectedEmployeeType,
+      "STAFF_EMPLOYEE_ID":staffEmployeeIdController.text,
+      "STAFF_EMIRATES_ID":staffEmiratesIdController.text,
+      "STAFF_NAME":staffNameController.text,
+      "STAFF_IMAGE":selectedImage,
+      "STAFF_PHONE_NUMBER":staffPhoneNumberController.text,
+      "STAFF_WHATSAPP_NUMBER":staffWhatsappController.text,
+      "STAFF_ROUTE":staffRoteController.text,
+      "ADDED_BY":'',
+      "ADDED_TIME":DateTime.now(),
+    };
+    db.collection("STAFF_DETAILS").doc(StaffId).set(staffDetails,SetOptions(merge: true));
+    notifyListeners();
+  }
+
+  // Staff Image Picker Function...........
+
+  Uint8List? selectedImage;
+
+  Future<void> pickImage() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.image,
+      allowMultiple: false,
+    );
+
+    if (result != null && result.files.first.bytes != null) {
+      selectedImage = Uint8List.fromList(result.files.first.bytes!); // Convert to Uint8List
+    }
+
+// Get StaffDetails..............
+}
 }

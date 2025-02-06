@@ -54,17 +54,17 @@ class TabBarServiceAgreementDriver extends StatelessWidget {
   Widget getContentForSelectedCategoryDriver(String category) {
     switch (category) {
       case "New":
-        return ServiceAgrementsNew(); // Replace with your actual widget for Pending orders
+        return ServiceAgrementsNew();
       case "Extra":
-        return ServiceAgrementExtra(); // Replace with your actual widget for Completed orders
+        return ServiceAgrementExtra();
       case "Return":
         return ServiceAgrementReturn();
       case "Lost":
         return ServiceAgrementLost();
       case "Cancel":
-        return ServiceAgrementCancel(); // Replace with your actual widget for Cancelled orders
+        return ServiceAgrementCancel();
       default:
-        return ServiceAgrementsNew(); // Fallback content
+        return ServiceAgrementsNew();
     }
   }
 }

@@ -7,6 +7,7 @@ class Region{
 class BuildingsDetails{
   String buildingId;
   String buldingRegion;
+  String buldingRegionId;
   String buildingName;
   String buildingNumber;
   String buildingLatitude;
@@ -15,6 +16,7 @@ class BuildingsDetails{
   BuildingsDetails(
       this.buildingId,
       this.buldingRegion,
+      this.buldingRegionId,
       this.buildingName,
       this.buildingNumber,
       this.buildingLatitude,

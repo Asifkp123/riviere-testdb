@@ -217,5 +217,13 @@ class Customerdetailscreencontroller with ChangeNotifier {
     return isSearchBarFocused && selectedContainer.isEmpty;
   }
 
+  String _selectedCategory = "New";
+
+  String get selectedCategory => _selectedCategory;
+
+  void setSelectedCategory(String category) {
+    _selectedCategory = category;
+    notifyListeners(); // Notify listeners to rebuild the UI
+  }
 }
 
