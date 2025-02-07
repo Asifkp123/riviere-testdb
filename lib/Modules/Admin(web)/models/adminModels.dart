@@ -25,6 +25,34 @@ class BuildingsDetails{
       );
 }
 
+class StaffDetailsClass {
+   String staffJobRole;
+   String staffRegion;
+   String staffRegionId;
+   String staffEmployeeId;
+   String staffEmiratesId;
+   String staffName;
+   String staffImage;
+   String staffPhoneNumber;
+   String staffWhatsappNumber;
+   String staffRoute;
+
+  // Constructor
+  StaffDetailsClass(
+     this.staffJobRole,
+     this.staffRegion,
+     this.staffRegionId,
+     this.staffEmployeeId,
+     this.staffEmiratesId,
+     this.staffName,
+     this.staffImage,
+     this.staffPhoneNumber,
+     this.staffWhatsappNumber,
+     this.staffRoute,
+
+  );
+  }
+
 class CustomerTypeModel{
   String custId;
   String custName;

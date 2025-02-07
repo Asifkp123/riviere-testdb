@@ -39,8 +39,10 @@ class AddStaffScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final adminValue = Provider.of<AdminController>(context);
 
-    int totalNotifications = 100;
+
+    int totalNotifications = adminValue.addStaffDetailsList.length;
     int staffsOfSalesExecutive = 90;
     int staffsOfDriver = 220;
     int staffsOfStoreOperator = 120;
@@ -250,7 +252,6 @@ class AddStaffScreen extends StatelessWidget {
                                               Icons.person,
                                               color: greyEAED,
                                             )
-
                                                 : ClipRRect(
                                               borderRadius: BorderRadius.circular(30),
                                               child: Image.memory(
@@ -260,6 +261,7 @@ class AddStaffScreen extends StatelessWidget {
                                                 fit: BoxFit.cover,
                                               ),
                                             ),
+
                                           ),
                                         ),
                                         SizedBox(
@@ -268,6 +270,7 @@ class AddStaffScreen extends StatelessWidget {
                                         InkWell(
                                           onTap: () {
                                             staffValue.pickImage();
+                                            print("clikkkkkkkkkk");
                                           },
                                           child: Container(
                                             width: 130,
@@ -640,6 +643,7 @@ class AddStaffScreen extends StatelessWidget {
                                               );
                                             } else {
                                               staffValue.addStaffDetails();
+                                              staffValue.clearStaffField();
                                               ScaffoldMessenger.of(context)
                                                   .showSnackBar(
                                                 SnackBar(
@@ -649,7 +653,7 @@ class AddStaffScreen extends StatelessWidget {
                                                 ),
                                               );
                                               // Navigate back
-                                              back(context);
+                                              // back(context);
                                             }
                                           },
                                         ),
