@@ -28,7 +28,7 @@ class salesDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final countProvider =
-        Provider.of<SalesExecutiveHomeScreenController>(context);
+        Provider.of<SalesExecutiveHomeScreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 

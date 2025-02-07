@@ -14,7 +14,7 @@ class PhoneOrderScreenCustomer extends StatelessWidget {
   const PhoneOrderScreenCustomer({super.key});
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-    Provider.of<Customerdetailscreencontroller>(context, listen: false);
+        Provider.of<CustomerdetailscreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedfromDateforPhoneOrderr,
@@ -30,7 +30,7 @@ class PhoneOrderScreenCustomer extends StatelessWidget {
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-    Provider.of<Customerdetailscreencontroller>(context, listen: false);
+        Provider.of<CustomerdetailscreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedToDateforPhoneOrderr,
@@ -44,7 +44,7 @@ class PhoneOrderScreenCustomer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<Customerdetailscreencontroller>(context);
+    final homeProvider = Provider.of<CustomerdetailscreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -78,7 +78,7 @@ class PhoneOrderScreenCustomer extends StatelessWidget {
                         children: [
                           homeProvider.selectedfromDateforPhoneOrderr != null
                               ? Text(DateFormat('dd/MM/yyyy').format(
-                              homeProvider.selectedfromDateforPhoneOrderr!))
+                                  homeProvider.selectedfromDateforPhoneOrderr!))
                               : Text("From Date"),
                           const SizedBox(width: 8),
                           const Icon(
@@ -106,7 +106,7 @@ class PhoneOrderScreenCustomer extends StatelessWidget {
                         children: [
                           homeProvider.selectedToDateforPhoneOrder != null
                               ? Text(DateFormat('dd/MM/yyyy').format(
-                              homeProvider.selectedToDateforPhoneOrder!))
+                                  homeProvider.selectedToDateforPhoneOrder!))
                               : Text("To Date"),
                           const SizedBox(width: 8),
                           const Icon(
@@ -127,9 +127,9 @@ class PhoneOrderScreenCustomer extends StatelessWidget {
               itemBuilder: (BuildContext context, int index) {
                 return Container(
                     padding:
-                    const EdgeInsets.symmetric(vertical: 15, horizontal: 5),
+                        const EdgeInsets.symmetric(vertical: 15, horizontal: 5),
                     margin:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                     width: width / 1.1,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
@@ -144,7 +144,6 @@ class PhoneOrderScreenCustomer extends StatelessWidget {
                               border: Border.all(color: grey),
                               color: whiteFFFF,
                               shape: BoxShape.circle),
-
                           child: Image.asset('assets/bottleFilled_Img.png',
                               scale: 4.5),
                         ),

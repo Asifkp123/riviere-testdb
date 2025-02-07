@@ -11,7 +11,8 @@ import '../../../controllers/salesmanHomeScreenController.dart';
 class RescheduleDeliveryButton extends StatelessWidget {
   const RescheduleDeliveryButton({super.key});
   Future<void> _selectDate(BuildContext context) async {
-    final SalesmenHomescreenController dateProvider = Provider.of<SalesmenHomescreenController>(context, listen: false);
+    final SalesmenHomescreenProvider dateProvider =
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
@@ -61,8 +62,7 @@ class RescheduleDeliveryButton extends StatelessWidget {
               )
             ],
           ),
-        )
-    );
+        ));
   }
 
   void showDeliveryTimeDialog(BuildContext context) {
@@ -106,7 +106,9 @@ class RescheduleDeliveryButton extends StatelessWidget {
                       ),
                       child: TextField(
                         controller: TextEditingController(
-                          text: context.watch<SalesmenHomescreenController>().selectedDatee,
+                          text: context
+                              .watch<SalesmenHomescreenProvider>()
+                              .selectedDatee,
                         ),
                         decoration: InputDecoration(
                           border: InputBorder.none,
@@ -124,7 +126,6 @@ class RescheduleDeliveryButton extends StatelessWidget {
                       ),
                     ),
                   ),
-
                   sizedBoxWT10,
                   InkWell(
                     onTap: () => _selectDate(context),

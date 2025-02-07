@@ -10,9 +10,11 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 
-void showAddOtherProductDialog(BuildContext context,) {
+void showAddOtherProductDialog(
+  BuildContext context,
+) {
   final homeProvider =
-      Provider.of<SalesmenHomescreenController>(context, listen: false);
+      Provider.of<SalesmenHomescreenProvider>(context, listen: false);
 
   List<String> productimage = [
     'assets/hot&Cool Dispenser.png',
@@ -223,7 +225,7 @@ void showAddOtherProductDialog(BuildContext context,) {
                           Navigator.pop(context);
                         },
                         child: Container(
-                            padding:  EdgeInsets.symmetric(
+                            padding: EdgeInsets.symmetric(
                                 vertical: 10, horizontal: 10),
                             margin: EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 5),
@@ -295,7 +297,6 @@ void showAddOtherProductDialog(BuildContext context,) {
                               onTap: () {
                                 Navigator.push(
                                     context,
-
                                     MaterialPageRoute(
                                       builder: (context) =>
                                           ServiceAgreementSubscreen(),

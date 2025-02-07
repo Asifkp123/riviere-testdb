@@ -43,7 +43,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: SingleChildScrollView(
-          child: Consumer<SalesExecutiveScreenController>(
+          child: Consumer<SalesExecutiveScreenProvider>(
               builder: (context, value, child) {
             String selectedCategory = value.selectedCategory;
 
@@ -80,13 +80,14 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-
                                     Row(
-                                     // crossAxisAlignment: CrossAxisAlignment.start,
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      // crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
                                       children: [
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
                                               text: personName,
@@ -102,7 +103,8 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 10,
                                                       color: grey5454,
-                                                      fontWeight: FontWeight.w400,
+                                                      fontWeight:
+                                                          FontWeight.w400,
                                                     ),
                                                   ),
                                                   TextSpan(
@@ -110,13 +112,14 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 12,
                                                       color: blue008E,
-                                                      fontWeight: FontWeight.w600,
+                                                      fontWeight:
+                                                          FontWeight.w600,
                                                     ),
                                                   ),
                                                 ],
                                               ),
                                             ),
-                                             Text_Widget(
+                                            Text_Widget(
                                               text: "055 7483347",
                                               fontSize: 10,
                                               fontweight: FontWeight.w400,
@@ -132,12 +135,14 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                         ),
                                         Flexible(
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.end,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.end,
                                             children: [
-
                                               InkWell(
                                                 onTap: () {
-                                                  callNext(EditSalesExecutiveForRoute(), context);
+                                                  callNext(
+                                                      EditSalesExecutiveForRoute(),
+                                                      context);
                                                 },
                                                 child: Image.asset(
                                                   "assets/images/edits.png",
@@ -145,51 +150,53 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                                 ),
                                               ),
                                               sizedBoxHT10,
-                                              Consumer<SalesExecutiveScreenController>(
-                                                  builder: (context, lValue, child) {
-                                                    return Row(
-                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                      children: [
-                                                        sizedBoxWT5,
-                                                        InkWell(
-                                                          onTap: () {
-                                                            lValue.launchGoogleMaps();
-                                                          },
-                                                          child: Image.asset(
-                                                            'assets/mapButton.png',
-                                                            scale: 3,
-                                                          ),
-                                                        ),
-
-                                                        InkWell(
-                                                          onTap: () {
-                                                            lValue.launchWhatsApp();
-                                                          },
-                                                          child: Image.asset(
-                                                            'assets/whatsAppButton.png',
-                                                            scale: 3,
-                                                          ),
-                                                        ),
-
-                                                        InkWell(
-                                                          onTap: () {
-                                                            lValue.launchPhoneDialer();
-                                                          },
-                                                          child: Image.asset(
-                                                            'assets/callButton.png',
-                                                            scale: 2.8,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    );
-                                                  }),
+                                              Consumer<
+                                                      SalesExecutiveScreenProvider>(
+                                                  builder:
+                                                      (context, lValue, child) {
+                                                return Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    sizedBoxWT5,
+                                                    InkWell(
+                                                      onTap: () {
+                                                        lValue
+                                                            .launchGoogleMaps();
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/mapButton.png',
+                                                        scale: 3,
+                                                      ),
+                                                    ),
+                                                    InkWell(
+                                                      onTap: () {
+                                                        lValue.launchWhatsApp();
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/whatsAppButton.png',
+                                                        scale: 3,
+                                                      ),
+                                                    ),
+                                                    InkWell(
+                                                      onTap: () {
+                                                        lValue
+                                                            .launchPhoneDialer();
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/callButton.png',
+                                                        scale: 2.8,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                );
+                                              }),
                                             ],
                                           ),
                                         ),
-
                                       ],
                                     ),
-
                                   ],
                                 ),
                               ),
@@ -242,7 +249,6 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                   ],
                                 ),
                               ),
-
                             ],
                           ),
                         ],
@@ -251,7 +257,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT10,
-                Consumer<SalesExecutiveScreenController>(
+                Consumer<SalesExecutiveScreenProvider>(
                   builder: (context, provider, _) {
                     return provider.selectedCategory == "Enquiries"
                         ? Container(

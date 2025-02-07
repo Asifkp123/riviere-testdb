@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class SaleReportScreenController with ChangeNotifier {
+class SaleReportScreenProvider with ChangeNotifier {
   String _selectedCategory = "Dashboard"; // Default value
 
   String get selectedCategory => _selectedCategory;

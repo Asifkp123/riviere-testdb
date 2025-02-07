@@ -119,7 +119,7 @@ class CouponBookForExecutive extends StatelessWidget {
             ],
           ),
           sizedBoxHT5,
-          if (Provider.of<SalesExecutiveHomeScreenController>(context)
+          if (Provider.of<SalesExecutiveHomeScreenProvider>(context)
               .isCouponsBookSaleContainerVisible)
             CouponsBookSale_DatePicker(),
         ],

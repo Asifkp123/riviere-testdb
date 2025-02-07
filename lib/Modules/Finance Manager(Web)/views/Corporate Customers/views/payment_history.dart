@@ -58,7 +58,7 @@ class PaymentHistory extends StatelessWidget {
   }
 
   Widget _buildUserHeader(BuildContext context) {
-    final provider = Provider.of<DashboardScreenController>(context);
+    final provider = Provider.of<DashboardScreenProvider>(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(

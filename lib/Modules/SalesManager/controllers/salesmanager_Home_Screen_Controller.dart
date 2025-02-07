@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class SalesManagerHomeScreenController with ChangeNotifier {
+class SalesManagerHomeScreenProvider with ChangeNotifier {
   bool? isSubmitButtonClicked;
   void submitButtonClick() {
     isSubmitButtonClicked = true;
@@ -55,24 +55,24 @@ class SalesManagerHomeScreenController with ChangeNotifier {
 
   TextEditingController datePickerController = TextEditingController();
   TextEditingController datePickerControllerSalesByCard =
-  TextEditingController();
+      TextEditingController();
   TextEditingController datePickerControllerSalesByCredit =
-  TextEditingController();
+      TextEditingController();
   TextEditingController datePickerControllerSalesByOnlineCoupon =
-  TextEditingController();
+      TextEditingController();
   TextEditingController datePickerControllerSalesByOfflineCoupon =
-  TextEditingController();
+      TextEditingController();
   TextEditingController datePickerControllerClearance = TextEditingController();
   TextEditingController datePickerControllerMaintenanceCharge =
-  TextEditingController();
+      TextEditingController();
   TextEditingController datePickerControllerShortageCompansation =
-  TextEditingController();
+      TextEditingController();
   TextEditingController datePickerControllerSalesByCash =
-  TextEditingController();
+      TextEditingController();
   TextEditingController datePickerControllerCorporateCustomer =
-  TextEditingController();
+      TextEditingController();
   TextEditingController datePickerControllerCouponsBookSale =
-  TextEditingController();
+      TextEditingController();
 
   void updateDate(String date) {
     datePickerController.text = date;
@@ -131,17 +131,14 @@ class SalesManagerHomeScreenController with ChangeNotifier {
 
   Map<int, bool> approvalStatus = {};
 
-
   void toggleApprovalStatus(int index) {
     approvalStatus[index] = !(approvalStatus[index] ?? false);
     notifyListeners();
   }
 
-
   bool getApprovalStatus(int index) {
     return approvalStatus[index] ?? false;
   }
-
 
   // whatsApp Navigation Function
 
@@ -194,7 +191,6 @@ class SalesManagerHomeScreenController with ChangeNotifier {
   int get selectedIndex => _selectedIndex;
 
   void toggleSelectedIndex(int index) {
-  
     if (_selectedIndex == index) {
       _selectedIndex = -1;
     } else {
@@ -202,6 +198,7 @@ class SalesManagerHomeScreenController with ChangeNotifier {
     }
     notifyListeners();
   }
+
   int _selectedIndexSalesManger = 0;
 
   int get selectedIndexSalesManager => _selectedIndexSalesManger;

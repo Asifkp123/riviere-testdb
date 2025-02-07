@@ -9,9 +9,7 @@ import '../../Constants/myColors.dart';
 import '../textWidget/texts_Widget.dart';
 import '../../Modules/Sales Executive/controller/homeScreenController.dart';
 
-
 class petbottlesDropdownContainerTransfer_From extends StatelessWidget {
-
   final String imageicon_1;
   final String data1;
 
@@ -22,8 +20,8 @@ class petbottlesDropdownContainerTransfer_From extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-
-    final controllerFrom = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final controllerFrom =
+        Provider.of<SalesExecutiveHomeScreenProvider>(context);
 
     List<String> items = [
       '220 ml x 1 Carton',
@@ -40,7 +38,6 @@ class petbottlesDropdownContainerTransfer_From extends StatelessWidget {
       "Tissue 1*5 150 double ply",
     ];
 
-
     return Padding(
       padding: const EdgeInsets.all(13),
       child: Column(
@@ -56,7 +53,7 @@ class petbottlesDropdownContainerTransfer_From extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 8.0),
                     child: Container(
                       padding:
-                      EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       // height:height/15,
                       // width: width/1.1,
                       // margin:  EdgeInsets.only(top: 5,left: 16,right: 16),
@@ -99,14 +96,16 @@ class petbottlesDropdownContainerTransfer_From extends StatelessWidget {
                                   backgroundColor: blueE9FF,
                                   child: Center(
                                       child: Icon(
-                                        Icons.remove,
-                                        color: blue96E3,
-                                      )),
+                                    Icons.remove,
+                                    color: blue96E3,
+                                  )),
                                 ),
                               ),
                               sizedBoxWT10,
                               Text_Widget(
-                                text: controllerFrom.itemCountsPetBottlesFrom[index].toString(),
+                                text: controllerFrom
+                                    .itemCountsPetBottlesFrom[index]
+                                    .toString(),
                                 fontSize: font22,
                                 fontweight: wt500,
                                 color: black1111,
@@ -121,9 +120,9 @@ class petbottlesDropdownContainerTransfer_From extends StatelessWidget {
                                   backgroundColor: blueE9FF,
                                   child: Center(
                                       child: Icon(
-                                        Icons.add,
-                                        color: blue96E3,
-                                      )),
+                                    Icons.add,
+                                    color: blue96E3,
+                                  )),
                                 ),
                               ),
                             ],
@@ -157,8 +156,8 @@ class petbottlesDropdownContainerTransfer_From extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 8.0),
                     child: Container(
-                      padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 10),
                       // height:height/15,
                       // width: width/1.1,
                       // margin:  EdgeInsets.only(top: 5,left: 16,right: 16),
@@ -187,7 +186,6 @@ class petbottlesDropdownContainerTransfer_From extends StatelessWidget {
                                 fontweight: wt600,
                                 color: black1111,
                                 textOverflow: TextOverflow.ellipsis,
-
                               ),
                             ],
                           ),
@@ -196,21 +194,24 @@ class petbottlesDropdownContainerTransfer_From extends StatelessWidget {
                             children: [
                               InkWell(
                                 onTap: () {
-                                  controllerFrom.decrementAccessoriesFrom(index);
+                                  controllerFrom
+                                      .decrementAccessoriesFrom(index);
                                 },
                                 child: CircleAvatar(
                                   radius: 12,
                                   backgroundColor: blueE9FF,
                                   child: Center(
                                       child: Icon(
-                                        Icons.remove,
-                                        color: blue96E3,
-                                      )),
+                                    Icons.remove,
+                                    color: blue96E3,
+                                  )),
                                 ),
                               ),
                               sizedBoxWT10,
                               Text_Widget(
-                                text: controllerFrom.itemCountsAccessoriesFrom[index].toString(),
+                                text: controllerFrom
+                                    .itemCountsAccessoriesFrom[index]
+                                    .toString(),
                                 fontSize: font22,
                                 fontweight: wt500,
                                 color: black1111,
@@ -218,16 +219,17 @@ class petbottlesDropdownContainerTransfer_From extends StatelessWidget {
                               sizedBoxWT10,
                               InkWell(
                                 onTap: () {
-                                  controllerFrom.incrementAccessoriesFrom(index);
+                                  controllerFrom
+                                      .incrementAccessoriesFrom(index);
                                 },
                                 child: CircleAvatar(
                                   radius: 12,
                                   backgroundColor: blueE9FF,
                                   child: Center(
                                       child: Icon(
-                                        Icons.add,
-                                        color: blue96E3,
-                                      )),
+                                    Icons.add,
+                                    color: blue96E3,
+                                  )),
                                 ),
                               ),
                             ],

@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/widgets/custom_tabs_for_FM.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/tableData.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/summerySection.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/widgets/tableDataForMaintenanceChargeHC.dart';
 
@@ -25,11 +24,10 @@ class MaintenanceChargeDetailScreenHC extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenController>(context);
+    final provider = Provider.of<DashboardScreenProvider>(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child:
-          Consumer<FinanceManagerController>(builder: (context, value, child) {
+      child: Consumer<FinanceManagerProvider>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Row(
           children: [

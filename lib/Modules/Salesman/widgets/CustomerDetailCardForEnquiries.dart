@@ -127,8 +127,7 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                                 onPressed: () {
                                   // callNext(
                                   //     EditCustomerProfileScreen(), context);
-                                  callNext(
-                                      EditCustomerProfileScreenSales(),
+                                  callNext(EditCustomerProfileScreenSales(),
                                       context);
                                 },
                                 backgroundColor: blue8ED0,
@@ -561,7 +560,7 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                 ),
               );
             }),
-            Consumer<Customerdetailscreencontroller>(
+            Consumer<CustomerdetailscreenProvider>(
                 builder: (context1, value, child) {
               return Padding(
                 padding: const EdgeInsets.symmetric(
@@ -697,13 +696,12 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
               );
             }),
             sizedBoxHT20,
-
             InkWell(
               onTap: () {
                 callNext(PhoneOrderScreenCustomer(), context);
               },
               child: Container(
-                width: width/1.09,
+                width: width / 1.09,
                 padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -714,60 +712,87 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     sizedBoxHT5,
-                    Text_Widget(text: "Follow-Up History", fontSize: font15,fontweight: wt500,),
+                    Text_Widget(
+                      text: "Follow-Up History",
+                      fontSize: font15,
+                      fontweight: wt500,
+                    ),
                     sizedBoxHT10,
                     Text_Widget(
-                        text: "Remarks",
-                        color: grey9B9B,
-                        fontSize: font12,fontweight: wt400,),
+                      text: "Remarks",
+                      color: grey9B9B,
+                      fontSize: font12,
+                      fontweight: wt400,
+                    ),
                     sizedBoxHT5,
-                    Text_Widget(text: "Demo Remark", fontSize: font14,fontweight: wt400,),
+                    Text_Widget(
+                      text: "Demo Remark",
+                      fontSize: font14,
+                      fontweight: wt400,
+                    ),
                     sizedBoxHT5,
                     Text_Widget(
                       text: "18-10-2025  10:00 AM",
                       color: black5454,
-                      fontSize: font12,fontweight: wt400,),
+                      fontSize: font12,
+                      fontweight: wt400,
+                    ),
                     // second date.......
                     sizedBoxHT20,
                     sizedBoxHT10,
                     Text_Widget(
-                        text: "Remarks",
-                        color: grey9B9B,
-                        fontSize: font12,fontweight: wt400,),
+                      text: "Remarks",
+                      color: grey9B9B,
+                      fontSize: font12,
+                      fontweight: wt400,
+                    ),
                     sizedBoxHT5,
-                    Text_Widget(text: "Demo Remark", fontSize: font14,fontweight: wt400,),
+                    Text_Widget(
+                      text: "Demo Remark",
+                      fontSize: font14,
+                      fontweight: wt400,
+                    ),
                     sizedBoxHT5,
                     Text_Widget(
                       text: "14-10-2025  10:00 AM",
                       color: black5454,
-                      fontSize: font12,fontweight: wt400,),
+                      fontSize: font12,
+                      fontweight: wt400,
+                    ),
 
                     // 3rd date.......
                     sizedBoxHT20,
                     sizedBoxHT10,
                     Text_Widget(
-                        text: "Remarks",
-                        color: grey9B9B,
-                        fontSize: font12,fontweight: wt400,),
+                      text: "Remarks",
+                      color: grey9B9B,
+                      fontSize: font12,
+                      fontweight: wt400,
+                    ),
                     sizedBoxHT5,
-                    Text_Widget(text: "Demo Remark", fontSize: font14,fontweight: wt400,),
+                    Text_Widget(
+                      text: "Demo Remark",
+                      fontSize: font14,
+                      fontweight: wt400,
+                    ),
                     sizedBoxHT5,
                     Text_Widget(
                       text: "12-10-2025  10:00 AM",
                       color: black5454,
-                      fontSize: font12,fontweight: wt400,),
+                      fontSize: font12,
+                      fontweight: wt400,
+                    ),
                   ],
                 ),
               ),
             ),
-
             SizedBox(
               height: 15,
             ),
             Padding(
-              padding:  EdgeInsets.symmetric(horizontal: 2),
+              padding: EdgeInsets.symmetric(horizontal: 2),
               child: Container(
-                padding:  EdgeInsets.only(
+                padding: EdgeInsets.only(
                   left: 16.0,
                 ),
                 margin: EdgeInsets.symmetric(
@@ -806,9 +831,11 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
               child: SizedBox(
                 width: width,
                 height: 45,
-                child: PrimaryButton_Widget(text: "Continue", onPressed: () {
-                  callNext( SalesDetailsScreen_salesman(), context);
-                },
+                child: PrimaryButton_Widget(
+                  text: "Continue",
+                  onPressed: () {
+                    callNext(SalesDetailsScreen_salesman(), context);
+                  },
                 ),
               ),
             ),
@@ -832,7 +859,7 @@ class CalendarTextfield_MarckVacationDate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<Customerdetailscreencontroller>(
+    return Consumer<CustomerdetailscreenProvider>(
       builder: (context, value1, child) {
         return Padding(
           padding: const EdgeInsets.only(bottom: 8.0),
@@ -872,7 +899,7 @@ class CalendarTextfield_MarckVacationDate extends StatelessWidget {
   }
 
   void onTapFunction(
-      BuildContext context, Customerdetailscreencontroller value1) async {
+      BuildContext context, CustomerdetailscreenProvider value1) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
       lastDate: DateTime(9999),

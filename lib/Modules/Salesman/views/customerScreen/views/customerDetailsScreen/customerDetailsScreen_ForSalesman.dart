@@ -3,29 +3,24 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
-import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/EditCustomerProfileScreen/editCustomerDetails.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
-
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
-import '../../../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../../../../Widgets/customizedFormField2.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../../Driver/views/salesmanAssigned/ServiceAgreementDriver/ServiceAgrementDriver.dart';
-import '../../../../../Sales Executive/Dialogs/deactivateCustomersDialog.dart';
 import '../../../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
-import '../../../../../Sales Executive/activity_Screen.dart';
-import '../../../../../Sales Executive/phoneOrder_Screen.dart';
-import '../../../../../Sales Executive/sales_Screen.dart';
+import '../../../../Dialogs/deactiveCustomer_ForSM.dart';
+import '../../../../Dialogs/markVacation.dart';
+import '../../../../Dialogs/shiftCustomerLocation.dart';
 import '../PhoneOrderFroCustomer/PhoneOrderCustomer.dart';
+import '../PhoneOrderFroCustomer/ServiceAgreementForCustomerDetails/ServiceAgreementForCustomerDetails.dart';
 import 'in_hand_product_for_salesman.dart';
 
 class CustomerDetailsScreenForSalesman extends StatelessWidget {
@@ -657,7 +652,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => ServiceAgreementsScreenDriver()),
+                        builder: (context) => ServiceAgreementsScreenCustomerDetails()),
                   );
                 },
                 child: Container(
@@ -690,7 +685,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                                 builder: (context) =>
-                                    ServiceAgreementsScreenDriver()),
+                                    ServiceAgreementsScreenCustomerDetails()),
                           );
                         },
                         icon: Icon(
@@ -747,7 +742,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
             ),
 
             InkWell(
-              onTap: () => showServiceRequestDialog(context),
+              onTap: () => showServiceRequestForSMDialog(context),
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
@@ -771,7 +766,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     ),
                     const Spacer(),
                     IconButton(
-                      onPressed: () => showServiceRequestDialog(context),
+                      onPressed: () => showServiceRequestForSMDialog(context),
                       icon: Icon(
                         Icons.navigate_next_outlined,
                       ),
@@ -780,49 +775,14 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               ),
             ),
-            // InkWell(
-            //   onTap: () => showDeactivateCustomersDialog(context),
-            //   child: Container(
-            //     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            //     padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-            //     decoration: BoxDecoration(
-            //       borderRadius: BorderRadius.circular(8),
-            //       color: whiteFFFF,
-            //     ),
-            //     child: Row(
-            //       children: [
-            //         const CircleAvatar(
-            //           backgroundColor: redDE6E6,
-            //           child: ImageIcon(
-            //               AssetImage(
-            //                   'assets/icons/deactivateCustomer_Icon.png'),
-            //               color: red70000,
-            //               size: 20),
-            //         ),
-            //         sizedBoxWT10,
-            //         Text_Widget(
-            //           text: "Deactivate Customer",
-            //           fontSize: font14,
-            //         ),
-            //         const Spacer(),
-            //         IconButton(
-            //           onPressed: () => showDeactivateCustomersDialog(context),
-            //           icon: Icon(
-            //             Icons.navigate_next_outlined,
-            //           ),
-            //         ),
-            //       ],
-            //     ),
-            //   ),
-            // ),
             InkWell(
                 onTap: () {
-                  showMarkVacationDialog(context);
+                  showMarkVacationForSMDialog(context);
                 },
                 child: container),
             InkWell(
               onTap: () {
-                showShiftLocationDialog(context);
+                showShiftLocationForSMDialog(context);
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

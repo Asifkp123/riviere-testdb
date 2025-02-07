@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class SalesExecutiveAddEnquiryScreenController with ChangeNotifier {
+class SalesExecutiveAddEnquiryScreenProvider with ChangeNotifier {
   bool is220mlselected = false;
   bool is300mlselected = false;
   bool is500mlselected = false;

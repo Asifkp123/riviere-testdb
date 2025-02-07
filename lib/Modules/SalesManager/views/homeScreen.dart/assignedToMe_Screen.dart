@@ -92,8 +92,8 @@ Widget pending(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return Expanded(
-    child: Consumer<ServiceAgreementController>(
-        builder: (context, provider, child) {
+    child:
+        Consumer<ServiceAgreementProvider>(builder: (context, provider, child) {
       return ListView.separated(
           separatorBuilder: (BuildContext context, int index) {
             return SizedBox(
@@ -405,8 +405,8 @@ Widget Assigned(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return Expanded(
-    child: Consumer<ServiceAgreementController>(
-        builder: (context, provider, child) {
+    child:
+        Consumer<ServiceAgreementProvider>(builder: (context, provider, child) {
       return ListView.separated(
           separatorBuilder: (BuildContext context, int index) {
             return SizedBox(

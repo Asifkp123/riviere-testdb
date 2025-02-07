@@ -73,7 +73,7 @@ class HeadCashiersInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider =
-        Provider.of<DashboardScreenController>(context, listen: false);
+        Provider.of<DashboardScreenProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Padding(

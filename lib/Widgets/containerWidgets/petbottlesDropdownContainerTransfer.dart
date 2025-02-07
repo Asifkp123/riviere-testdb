@@ -10,7 +10,6 @@ import '../../Modules/Sales Executive/controller/homeScreenController.dart';
 import '../textWidget/texts_Widget.dart';
 
 class petbottlesDropdownContainerTransfer_To extends StatelessWidget {
-
   final String imageicon_1;
   final String data1;
 
@@ -21,8 +20,7 @@ class petbottlesDropdownContainerTransfer_To extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-
-    final controller = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final controller = Provider.of<SalesExecutiveHomeScreenProvider>(context);
 
     List<String> items = [
       '220 ml x 1 Carton',
@@ -38,7 +36,6 @@ class petbottlesDropdownContainerTransfer_To extends StatelessWidget {
       "Manual Pump",
       "Tissue 1*5 150 double",
     ];
-
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 13),
@@ -105,7 +102,8 @@ class petbottlesDropdownContainerTransfer_To extends StatelessWidget {
                               ),
                               sizedBoxWT10,
                               Text_Widget(
-                                text: controller.itemCountsPetBottlesTo[index].toString(),
+                                text: controller.itemCountsPetBottlesTo[index]
+                                    .toString(),
                                 fontSize: font22,
                                 fontweight: wt500,
                                 color: black1111,
@@ -156,8 +154,8 @@ class petbottlesDropdownContainerTransfer_To extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 8.0),
                     child: Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 10),
                       // height:height/15,
                       // width: width/1.1,
                       // margin:  EdgeInsets.only(top: 5,left: 16,right: 16),
@@ -186,7 +184,6 @@ class petbottlesDropdownContainerTransfer_To extends StatelessWidget {
                                 fontweight: wt600,
                                 color: black1111,
                                 textOverflow: TextOverflow.ellipsis,
-
                               ),
                             ],
                           ),
@@ -209,16 +206,17 @@ class petbottlesDropdownContainerTransfer_To extends StatelessWidget {
                               ),
                               sizedBoxWT10,
                               Text_Widget(
-                                text: controller.itemCountsAccessoriesTo[index].toString(),
+                                text: controller.itemCountsAccessoriesTo[index]
+                                    .toString(),
                                 fontSize: font22,
                                 fontweight: wt500,
                                 color: black1111,
                               ),
                               sizedBoxWT10,
                               InkWell(
-                                 onTap: () {
-                                   controller.incrementAccessoriesTo(index);
-                                 },
+                                onTap: () {
+                                  controller.incrementAccessoriesTo(index);
+                                },
                                 child: CircleAvatar(
                                   radius: 12,
                                   backgroundColor: blueE9FF,
@@ -242,7 +240,6 @@ class petbottlesDropdownContainerTransfer_To extends StatelessWidget {
     );
   }
 }
-
 
 class PetBottlesDropdownContainerTransfer extends StatelessWidget {
   final String imageicon_1;
@@ -326,14 +323,14 @@ class PetBottlesDropdownContainerTransfer extends StatelessWidget {
   }
 
   Widget _buildItemContainer(
-      BuildContext context, {
-        required String text,
-        required int quantity,
-        required VoidCallback onIncrement,
-        required VoidCallback onDecrement,
-        required Color iconColor,
-        required IconData iconData,
-      }) {
+    BuildContext context, {
+    required String text,
+    required int quantity,
+    required VoidCallback onIncrement,
+    required VoidCallback onDecrement,
+    required Color iconColor,
+    required IconData iconData,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),
       child: Container(

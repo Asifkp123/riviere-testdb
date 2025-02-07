@@ -24,7 +24,7 @@ class FinanceSettlementTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<FinanceManagerController>(builder: (context, value, child) {
+    return Consumer<FinanceManagerProvider>(builder: (context, value, child) {
       String selectedCategory = value.selectedTab;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

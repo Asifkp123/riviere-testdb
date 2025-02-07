@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class ServiceAgreementController with ChangeNotifier {
+class ServiceAgreementProvider with ChangeNotifier {
   String _selectedCategory = "New";
 
   String get selectedCategory => _selectedCategory;
@@ -20,11 +20,11 @@ class ServiceAgreementController with ChangeNotifier {
     _selectedDate = date;
     notifyListeners();
   }
+
   void clearDate() {
     _selectedDate = DateTime.now();
     notifyListeners();
   }
-
 
 // extra
   DateTime _selectDateExtra = DateTime.now(); // Default to current date
@@ -62,7 +62,6 @@ class ServiceAgreementController with ChangeNotifier {
     notifyListeners();
   }
 
-
 // cancel
   DateTime _selectedDateCancel = DateTime.now();
 
@@ -75,13 +74,11 @@ class ServiceAgreementController with ChangeNotifier {
     notifyListeners();
   }
 
-
-
   bool isExtraExpanded(int index) => _isExpandedList[index];
   bool isCancelExpanded(int index) => _isExpandedList[index];
   bool isLostExpanded(int index) => _isExpandedList[index];
   bool isReturnExpanded(int index) => _isExpandedList[index];
-   List<bool> _isExpandedList = List.filled(5, false); // Assuming 5 items
+  List<bool> _isExpandedList = List.filled(5, false); // Assuming 5 items
 
   bool isExpanded(int index) => _isExpandedList[index];
   void toggle(int index) {
@@ -244,7 +241,7 @@ class ServiceAgreementController with ChangeNotifier {
 
   // Toggle visibility state for the cancelation container
   bool _isExpanded = false;
-  bool get isExpandedd=> _isExpanded;
+  bool get isExpandedd => _isExpanded;
 
   void toggleCancelContainerVisibility() {
     _isExpanded = !_isExpanded;
@@ -259,6 +256,7 @@ class ServiceAgreementController with ChangeNotifier {
     _isChecked = !_isChecked;
     notifyListeners();
   }
+
   int _selectedIndex = 0; // Initialize with -1 to indicate no selection
 
   int get selectedIndex => _selectedIndex;

@@ -20,12 +20,12 @@ class TotalRecievedAmountAll extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenController>(context);
+    final provider = Provider.of<DashboardScreenProvider>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<FinanceManagerController>(
+        child: Consumer<FinanceManagerProvider>(
             builder: (context, value, child) {
           String selectedCategory = value.selectedTab;
           return Row(

@@ -36,7 +36,7 @@ class CustomerRefused_Screen extends StatelessWidget {
     }
 
     return SingleChildScrollView(
-      child: Consumer<SalesExecutiveHomeScreenController>(
+      child: Consumer<SalesExecutiveHomeScreenProvider>(
           builder: (context, sePro, child) {
         return Column(
           children: [

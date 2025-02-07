@@ -13,7 +13,6 @@ import '../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 
-
 class SalesDetailsContainer_Widget extends StatefulWidget {
   final VoidCallback? onPressed;
   const SalesDetailsContainer_Widget({super.key, this.onPressed});
@@ -29,7 +28,7 @@ class _SalesDetailsContainer_WidgetState
   TextEditingController toDateController = TextEditingController();
   Future<void> _selectFromDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesDetailsFromDate,
@@ -43,7 +42,7 @@ class _SalesDetailsContainer_WidgetState
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesDetailsToDate,
@@ -58,7 +57,7 @@ class _SalesDetailsContainer_WidgetState
   bool isExpanded = false;
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmenHomescreenController>(context);
+    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<MainProvider>(builder: (context, value, child) {

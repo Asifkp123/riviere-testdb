@@ -27,8 +27,7 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider =
-        Provider.of<SalesExecutiveHomeScreenController>(context);
+    final dateProvider = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     TextEditingController _dateController =
         TextEditingController(text: dateProvider.formattedDate);
     var height = MediaQuery.of(context).size.height;
@@ -221,8 +220,7 @@ class UpdateFollowUpDate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider =
-        Provider.of<SalesExecutiveHomeScreenController>(context);
+    final dateProvider = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     TextEditingController _dateController =
         TextEditingController(text: dateProvider.formattedDate);
     return AlertDialog(

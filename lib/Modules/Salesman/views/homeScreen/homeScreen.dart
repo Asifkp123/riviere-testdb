@@ -22,7 +22,7 @@ class HomeScreen extends StatelessWidget {
 
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedDate,
@@ -36,7 +36,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmenHomescreenController>(context);
+    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     int phoneOrderCount = 1;
     bool showPhoneOrderCount = phoneOrderCount == 0 ? false : true;
 
@@ -178,7 +178,7 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(SalesmenHomescreenController provider) {
+  Widget getContentForSelectedCategory(SalesmenHomescreenProvider provider) {
     switch (provider.selectedCategory) {
       case "Pending":
         if (provider.selectedMode == "Compact") {

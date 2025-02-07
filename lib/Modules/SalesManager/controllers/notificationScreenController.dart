@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class NotificationScreenController extends ChangeNotifier {
+class NotificationScreenProvider extends ChangeNotifier {
   String _selectedCategory = "Pending";
 
   String get selectedCategory => _selectedCategory;

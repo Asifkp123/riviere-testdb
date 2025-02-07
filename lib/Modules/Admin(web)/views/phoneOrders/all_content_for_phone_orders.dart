@@ -92,7 +92,6 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
       'gallons': '2',
       'status': 'Pending'
     },
-
   ];
 
   return Column(
@@ -126,27 +125,27 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
             case 'Residence Customer':
               containerColor = blueF3FF;
               imagePath = 'assets/images/user.png';
-              textColor=blue3F9D;
-              imageColor=blue3F9D;
+              textColor = blue3F9D;
+              imageColor = blue3F9D;
               imageScale = 4.6;
               break;
             case 'Corporate Customer':
               containerColor = yellowFEDB;
               imagePath = 'assets/icons/corporate.png';
-              textColor=yellowC500;
-              imageColor=yellowC500;
+              textColor = yellowC500;
+              imageColor = yellowC500;
               break;
             case 'Watchman':
               containerColor = greenF5E9;
               imagePath = 'assets/icons/watchman.png';
-              textColor=green9E2D;
-              imageColor=green9E2D;
+              textColor = green9E2D;
+              imageColor = green9E2D;
               break;
             case 'Shop':
               containerColor = orangeF4E5;
               imagePath = 'assets/icons/shop.png';
-              textColor=orange9501;
-              imageColor=orange9501;
+              textColor = orange9501;
+              imageColor = orange9501;
               break;
             default:
               containerColor = Colors.white;
@@ -184,15 +183,18 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                               ),
                               child: Row(
                                 children: [
-                                  Image.asset(imagePath,scale: imageScale,color: imageColor,),
+                                  Image.asset(
+                                    imagePath,
+                                    scale: imageScale,
+                                    color: imageColor,
+                                  ),
                                   sizedBoxWT5,
                                   Text(
                                     order['type'],
                                     style: GoogleFonts.poppins(
-                                      fontSize: width / 100,
-                                      color: textColor,
-                                      fontWeight: wt500
-                                    ),
+                                        fontSize: width / 100,
+                                        color: textColor,
+                                        fontWeight: wt500),
                                   ),
                                 ],
                               ),
@@ -235,7 +237,6 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                                 ),
                               ],
                             ),
-                    
                           ],
                         ),
                         sizedBoxHT10,
@@ -264,7 +265,6 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                                 ),
                               ],
                             ),
-                    
                           ],
                         ),
                         sizedBoxHT10,
@@ -322,14 +322,9 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                               width,
                             ),
                             sizedBoxWT10,
-                            _buildInfoRow(
-                              'Region',
-                              'Region',
-                              order['region'],
-                              'assets/images/location.png',
-                              width,
-                              isBlue: true
-                            ),
+                            _buildInfoRow('Region', 'Region', order['region'],
+                                'assets/images/location.png', width,
+                                isBlue: true),
                             sizedBoxWT10,
                             _buildInfoRow(
                               'Route',
@@ -338,7 +333,6 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                               'assets/icons/routeIcon.png',
                               width,
                             ),
-
                           ],
                         ),
                         sizedBoxHT10,
@@ -349,24 +343,21 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                                     textStyle: TextStyle(
                                         fontSize: width / 80,
                                         fontWeight: wt400,
-                                        color: grey5454)
-                                )),
+                                        color: grey5454))),
                             sizedBoxWT3,
                             Text('Muhammed Irfan',
                                 style: GoogleFonts.poppins(
-                                    textStyle: TextStyle(fontSize: width / 80,
-                                      fontWeight: wt500,
-                                      color: black1111
-                                    )
-                                )),
+                                    textStyle: TextStyle(
+                                        fontSize: width / 80,
+                                        fontWeight: wt500,
+                                        color: black1111))),
                           ],
                         ),
-                    
                       ],
                     ),
                   ),
                   Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Row(
                         children: [
@@ -392,18 +383,17 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                               style: GoogleFonts.poppins(
                                   fontSize: width / 106.66,
                                   color: red30000,
-                                  fontWeight: wt500
-                              ),
+                                  fontWeight: wt500),
                             ),
                           ),
                         ],
                       ),
                       sizedBoxHT10,
-                      Consumer<SalesmenHomescreenController>(
+                      Consumer<SalesmenHomescreenProvider>(
                         builder: (context, ref, child) {
                           var customerName;
                           return ref.isUpdateDeliveryTime == true &&
-                              customerName == 'Customer Name 1'
+                                  customerName == 'Customer Name 1'
                               ? EditDeliveryTimeButton()
                               : UpdateDeliveryTimeButton();
                         },
@@ -431,16 +421,12 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                       Text('20/06/2024 10:56 AM',
                           style: GoogleFonts.poppins(
                               textStyle: TextStyle(
-                                  fontSize: width / 91.42,
-                                  color: black1111)
-                          )),
+                                  fontSize: width / 91.42, color: black1111))),
                       sizedBoxHT10,
                       Text('CC Agent- Wati',
                           style: GoogleFonts.poppins(
                               textStyle: TextStyle(
-                                  fontSize: width / 91.42,
-                                  color: black1111)
-                          )),
+                                  fontSize: width / 91.42, color: black1111))),
                     ],
                   )
                 ],
@@ -536,7 +522,6 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
       'gallons': '2',
       'status': 'Delivered'
     },
-
   ];
 
   return Column(
@@ -570,27 +555,27 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
             case 'Residence Customer':
               containerColor = blueF3FF;
               imagePath = 'assets/images/user.png';
-              textColor=blue3F9D;
-              imageColor=blue3F9D;
+              textColor = blue3F9D;
+              imageColor = blue3F9D;
               imageScale = 4.6;
               break;
             case 'Corporate Customer':
               containerColor = yellowFEDB;
               imagePath = 'assets/icons/corporate.png';
-              textColor=yellowC500;
-              imageColor=yellowC500;
+              textColor = yellowC500;
+              imageColor = yellowC500;
               break;
             case 'Watchman':
               containerColor = greenF5E9;
               imagePath = 'assets/icons/watchman.png';
-              textColor=green9E2D;
-              imageColor=green9E2D;
+              textColor = green9E2D;
+              imageColor = green9E2D;
               break;
             case 'Shop':
               containerColor = orangeF4E5;
               imagePath = 'assets/icons/shop.png';
-              textColor=orange9501;
-              imageColor=orange9501;
+              textColor = orange9501;
+              imageColor = orange9501;
               break;
             default:
               containerColor = Colors.white;
@@ -628,15 +613,18 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                               ),
                               child: Row(
                                 children: [
-                                  Image.asset(imagePath,scale: imageScale,color: imageColor,),
+                                  Image.asset(
+                                    imagePath,
+                                    scale: imageScale,
+                                    color: imageColor,
+                                  ),
                                   sizedBoxWT5,
                                   Text(
                                     order['type'],
                                     style: GoogleFonts.poppins(
                                         fontSize: width / 100,
                                         color: textColor,
-                                        fontWeight: wt500
-                                    ),
+                                        fontWeight: wt500),
                                   ),
                                 ],
                               ),
@@ -679,7 +667,6 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                                 ),
                               ],
                             ),
-
                           ],
                         ),
                         sizedBoxHT10,
@@ -708,7 +695,6 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                                 ),
                               ],
                             ),
-
                           ],
                         ),
                         sizedBoxHT10,
@@ -766,14 +752,9 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                               width,
                             ),
                             sizedBoxWT10,
-                            _buildInfoRow(
-                                'Region',
-                                'Region',
-                                order['region'],
-                                'assets/images/location.png',
-                                width,
-                                isBlue: true
-                            ),
+                            _buildInfoRow('Region', 'Region', order['region'],
+                                'assets/images/location.png', width,
+                                isBlue: true),
                             sizedBoxWT10,
                             _buildInfoRow(
                               'Route',
@@ -782,7 +763,6 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                               'assets/icons/routeIcon.png',
                               width,
                             ),
-
                           ],
                         ),
                         sizedBoxHT10,
@@ -793,19 +773,16 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                                     textStyle: TextStyle(
                                         fontSize: width / 80,
                                         fontWeight: wt400,
-                                        color: grey5454)
-                                )),
+                                        color: grey5454))),
                             sizedBoxWT3,
                             Text('Muhammed Irfan',
                                 style: GoogleFonts.poppins(
-                                    textStyle: TextStyle(fontSize: width / 80,
+                                    textStyle: TextStyle(
+                                        fontSize: width / 80,
                                         fontWeight: wt500,
-                                        color: black1111
-                                    )
-                                )),
+                                        color: black1111))),
                           ],
                         ),
-
                       ],
                     ),
                   ),
@@ -836,8 +813,7 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                               style: GoogleFonts.poppins(
                                   fontSize: width / 106.66,
                                   color: green9E2D,
-                                  fontWeight: wt500
-                              ),
+                                  fontWeight: wt500),
                             ),
                           ),
                         ],
@@ -847,7 +823,8 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                         padding: EdgeInsets.symmetric(horizontal: 7),
                         height: 30,
                         decoration: BoxDecoration(
-                            color: blueF3FF, borderRadius: BorderRadius.circular(13)),
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(13)),
                         child: Row(
                           children: [
                             Image.asset("assets/icons/updateTimeIcon.png"),
@@ -885,16 +862,12 @@ Widget allDeliveredForPhoneOrders(BuildContext context) {
                       Text('20/06/2024 10:56 AM',
                           style: GoogleFonts.poppins(
                               textStyle: TextStyle(
-                                  fontSize: width / 91.42,
-                                  color: black1111)
-                          )),
+                                  fontSize: width / 91.42, color: black1111))),
                       sizedBoxHT10,
                       Text('CC Agent- Wati',
                           style: GoogleFonts.poppins(
                               textStyle: TextStyle(
-                                  fontSize: width / 91.42,
-                                  color: black1111)
-                          )),
+                                  fontSize: width / 91.42, color: black1111))),
                     ],
                   )
                 ],
@@ -990,7 +963,6 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
       'gallons': '2',
       'status': 'Cancelled'
     },
-
   ];
 
   return Column(
@@ -1024,27 +996,27 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
             case 'Residence Customer':
               containerColor = blueF3FF;
               imagePath = 'assets/images/user.png';
-              textColor=blue3F9D;
-              imageColor=blue3F9D;
+              textColor = blue3F9D;
+              imageColor = blue3F9D;
               imageScale = 4.6;
               break;
             case 'Corporate Customer':
               containerColor = yellowFEDB;
               imagePath = 'assets/icons/corporate.png';
-              textColor=yellowC500;
-              imageColor=yellowC500;
+              textColor = yellowC500;
+              imageColor = yellowC500;
               break;
             case 'Watchman':
               containerColor = greenF5E9;
               imagePath = 'assets/icons/watchman.png';
-              textColor=green9E2D;
-              imageColor=green9E2D;
+              textColor = green9E2D;
+              imageColor = green9E2D;
               break;
             case 'Shop':
               containerColor = orangeF4E5;
               imagePath = 'assets/icons/shop.png';
-              textColor=orange9501;
-              imageColor=orange9501;
+              textColor = orange9501;
+              imageColor = orange9501;
               break;
             default:
               containerColor = Colors.white;
@@ -1082,15 +1054,18 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                               ),
                               child: Row(
                                 children: [
-                                  Image.asset(imagePath,scale: imageScale,color: imageColor,),
+                                  Image.asset(
+                                    imagePath,
+                                    scale: imageScale,
+                                    color: imageColor,
+                                  ),
                                   sizedBoxWT5,
                                   Text(
                                     order['type'],
                                     style: GoogleFonts.poppins(
                                         fontSize: width / 100,
                                         color: textColor,
-                                        fontWeight: wt500
-                                    ),
+                                        fontWeight: wt500),
                                   ),
                                 ],
                               ),
@@ -1133,7 +1108,6 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                                 ),
                               ],
                             ),
-
                           ],
                         ),
                         sizedBoxHT10,
@@ -1162,7 +1136,6 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                                 ),
                               ],
                             ),
-
                           ],
                         ),
                         sizedBoxHT10,
@@ -1220,14 +1193,9 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                               width,
                             ),
                             sizedBoxWT10,
-                            _buildInfoRow(
-                                'Region',
-                                'Region',
-                                order['region'],
-                                'assets/images/location.png',
-                                width,
-                                isBlue: true
-                            ),
+                            _buildInfoRow('Region', 'Region', order['region'],
+                                'assets/images/location.png', width,
+                                isBlue: true),
                             sizedBoxWT10,
                             _buildInfoRow(
                               'Route',
@@ -1236,7 +1204,6 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                               'assets/icons/routeIcon.png',
                               width,
                             ),
-
                           ],
                         ),
                         sizedBoxHT10,
@@ -1247,19 +1214,16 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                                     textStyle: TextStyle(
                                         fontSize: width / 80,
                                         fontWeight: wt400,
-                                        color: grey5454)
-                                )),
+                                        color: grey5454))),
                             sizedBoxWT3,
                             Text('Muhammed Irfan',
                                 style: GoogleFonts.poppins(
-                                    textStyle: TextStyle(fontSize: width / 80,
+                                    textStyle: TextStyle(
+                                        fontSize: width / 80,
                                         fontWeight: wt500,
-                                        color: black1111
-                                    )
-                                )),
+                                        color: black1111))),
                           ],
                         ),
-
                       ],
                     ),
                   ),
@@ -1290,8 +1254,7 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                               style: GoogleFonts.poppins(
                                   fontSize: width / 106.66,
                                   color: red30000,
-                                  fontWeight: wt500
-                              ),
+                                  fontWeight: wt500),
                             ),
                           ),
                         ],
@@ -1301,7 +1264,8 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                         padding: EdgeInsets.symmetric(horizontal: 7),
                         height: 30,
                         decoration: BoxDecoration(
-                            color: blueF3FF, borderRadius: BorderRadius.circular(13)),
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(13)),
                         child: Row(
                           children: [
                             Image.asset("assets/icons/updateTimeIcon.png"),
@@ -1339,16 +1303,12 @@ Widget allCancelledForPhoneOrders(BuildContext context) {
                       Text('20/06/2024 10:56 AM',
                           style: GoogleFonts.poppins(
                               textStyle: TextStyle(
-                                  fontSize: width / 91.42,
-                                  color: black1111)
-                          )),
+                                  fontSize: width / 91.42, color: black1111))),
                       sizedBoxHT10,
                       Text('CC Agent- Wati',
                           style: GoogleFonts.poppins(
                               textStyle: TextStyle(
-                                  fontSize: width / 91.42,
-                                  color: black1111)
-                          )),
+                                  fontSize: width / 91.42, color: black1111))),
                     ],
                   )
                 ],
@@ -1444,7 +1404,6 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
       'gallons': '2',
       'status': 'Rescheduled'
     },
-
   ];
 
   return Column(
@@ -1478,27 +1437,27 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
             case 'Residence Customer':
               containerColor = blueF3FF;
               imagePath = 'assets/images/user.png';
-              textColor=blue3F9D;
-              imageColor=blue3F9D;
+              textColor = blue3F9D;
+              imageColor = blue3F9D;
               imageScale = 4.6;
               break;
             case 'Corporate Customer':
               containerColor = yellowFEDB;
               imagePath = 'assets/icons/corporate.png';
-              textColor=yellowC500;
-              imageColor=yellowC500;
+              textColor = yellowC500;
+              imageColor = yellowC500;
               break;
             case 'Watchman':
               containerColor = greenF5E9;
               imagePath = 'assets/icons/watchman.png';
-              textColor=green9E2D;
-              imageColor=green9E2D;
+              textColor = green9E2D;
+              imageColor = green9E2D;
               break;
             case 'Shop':
               containerColor = orangeF4E5;
               imagePath = 'assets/icons/shop.png';
-              textColor=orange9501;
-              imageColor=orange9501;
+              textColor = orange9501;
+              imageColor = orange9501;
               break;
             default:
               containerColor = Colors.white;
@@ -1536,15 +1495,18 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                               ),
                               child: Row(
                                 children: [
-                                  Image.asset(imagePath,scale: imageScale,color: imageColor,),
+                                  Image.asset(
+                                    imagePath,
+                                    scale: imageScale,
+                                    color: imageColor,
+                                  ),
                                   sizedBoxWT5,
                                   Text(
                                     order['type'],
                                     style: GoogleFonts.poppins(
                                         fontSize: width / 100,
                                         color: textColor,
-                                        fontWeight: wt500
-                                    ),
+                                        fontWeight: wt500),
                                   ),
                                 ],
                               ),
@@ -1587,7 +1549,6 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                                 ),
                               ],
                             ),
-
                           ],
                         ),
                         sizedBoxHT10,
@@ -1616,7 +1577,6 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                                 ),
                               ],
                             ),
-
                           ],
                         ),
                         sizedBoxHT10,
@@ -1674,14 +1634,9 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                               width,
                             ),
                             sizedBoxWT10,
-                            _buildInfoRow(
-                                'Region',
-                                'Region',
-                                order['region'],
-                                'assets/images/location.png',
-                                width,
-                                isBlue: true
-                            ),
+                            _buildInfoRow('Region', 'Region', order['region'],
+                                'assets/images/location.png', width,
+                                isBlue: true),
                             sizedBoxWT10,
                             _buildInfoRow(
                               'Route',
@@ -1690,7 +1645,6 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                               'assets/icons/routeIcon.png',
                               width,
                             ),
-
                           ],
                         ),
                         sizedBoxHT10,
@@ -1701,19 +1655,16 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                                     textStyle: TextStyle(
                                         fontSize: width / 80,
                                         fontWeight: wt400,
-                                        color: grey5454)
-                                )),
+                                        color: grey5454))),
                             sizedBoxWT3,
                             Text('Muhammed Irfan',
                                 style: GoogleFonts.poppins(
-                                    textStyle: TextStyle(fontSize: width / 80,
+                                    textStyle: TextStyle(
+                                        fontSize: width / 80,
                                         fontWeight: wt500,
-                                        color: black1111
-                                    )
-                                )),
+                                        color: black1111))),
                           ],
                         ),
-
                       ],
                     ),
                   ),
@@ -1744,8 +1695,7 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                               style: GoogleFonts.poppins(
                                   fontSize: width / 106.66,
                                   color: yellowC500,
-                                  fontWeight: wt500
-                              ),
+                                  fontWeight: wt500),
                             ),
                           ),
                         ],
@@ -1771,21 +1721,16 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                           ),
                         ],
                       ),
-
                       sizedBoxHT10,
                       Text('20/06/2024 10:56 AM',
                           style: GoogleFonts.poppins(
                               textStyle: TextStyle(
-                                  fontSize: width / 91.42,
-                                  color: black1111)
-                          )),
+                                  fontSize: width / 91.42, color: black1111))),
                       sizedBoxHT10,
                       Text('CC Agent- Wati',
                           style: GoogleFonts.poppins(
                               textStyle: TextStyle(
-                                  fontSize: width / 91.42,
-                                  color: black1111)
-                          )),
+                                  fontSize: width / 91.42, color: black1111))),
                     ],
                   )
                 ],
@@ -1798,7 +1743,9 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
   );
 }
 
-Widget _buildInfoRow(String label, String value,String labelValue, String iconPath, double width, {bool isBlue = false}) {
+Widget _buildInfoRow(String label, String value, String labelValue,
+    String iconPath, double width,
+    {bool isBlue = false}) {
   return Row(
     children: [
       Image.asset(
@@ -1827,6 +1774,7 @@ Widget _buildInfoRow(String label, String value,String labelValue, String iconPa
     ],
   );
 }
+
 List<Row> _buildHeaderItems(double width) {
   final headerItems = [
     {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
@@ -1844,22 +1792,19 @@ List<Row> _buildHeaderItems(double width) {
 
   return headerItems
       .expand((item) => [
-    Row(
-      children: [
-        Image.asset(item['icon']!, width: width / 67.36),
-        sizedBoxWT5,
-        Text(item['text']!,
-            style: GoogleFonts.poppins(
-                textStyle: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        fontSize: width / 110.42,
-                        fontWeight: FontWeight.w400)
-                )
-            )),
-        sizedBoxWT5,
-      ],
-    ),
-  ])
+            Row(
+              children: [
+                Image.asset(item['icon']!, width: width / 67.36),
+                sizedBoxWT5,
+                Text(item['text']!,
+                    style: GoogleFonts.poppins(
+                        textStyle: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                fontSize: width / 110.42,
+                                fontWeight: FontWeight.w400)))),
+                sizedBoxWT5,
+              ],
+            ),
+          ])
       .toList();
 }
-

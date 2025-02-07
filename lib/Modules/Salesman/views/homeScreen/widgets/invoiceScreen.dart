@@ -23,7 +23,7 @@ class InvoiceScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ServiceAgreementController>(context);
+    final provider = Provider.of<ServiceAgreementProvider>(context);
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -657,7 +657,7 @@ class CustomIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ServiceAgreementController>(context);
+    final provider = Provider.of<ServiceAgreementProvider>(context);
     final selectedIndex = provider.selectedIndex;
     final isSelected = selectedIndex == index;
     return GestureDetector(

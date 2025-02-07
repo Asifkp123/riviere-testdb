@@ -5,11 +5,10 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import '../../../../Sales Executive/controller/homeScreenController.dart';
 
-
 class DigitalCouponSale_DatePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     double width = MediaQuery.of(context).size.width;
 
     return Padding(
@@ -32,7 +31,7 @@ class DigitalCouponSale_DatePicker extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Container(
-                  padding: EdgeInsets.only(top: 5,bottom: 10),
+                  padding: EdgeInsets.only(top: 5, bottom: 10),
                   width: double.infinity,
                   child: Text(
                     'Current Month',
@@ -61,7 +60,7 @@ class DigitalCouponSale_DatePicker extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Container(
-                  padding: EdgeInsets.only(top: 10,bottom: 15),
+                  padding: EdgeInsets.only(top: 10, bottom: 15),
                   width: double.infinity,
                   child: Text(
                     'Last Month',
@@ -98,7 +97,7 @@ class DigitalCouponSale_DatePicker extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Container(
-                  padding: EdgeInsets.only(top: 5,bottom: 10),
+                  padding: EdgeInsets.only(top: 5, bottom: 10),
                   width: double.infinity,
                   child: Text(
                     'Select Date',

@@ -7,7 +7,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 class Modesection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final modeModel = Provider.of<SalesmenHomescreenController>(context);
+    final modeModel = Provider.of<SalesmenHomescreenProvider>(context);
 
     return Row(
       children: [
@@ -32,7 +32,9 @@ class Modesection extends StatelessWidget {
                     width: 10,
                   ),
                   Text(
-                    modeModel.selectedMode == "Expand" ? "Customers" :"Buildings" ,
+                    modeModel.selectedMode == "Expand"
+                        ? "Customers"
+                        : "Buildings",
                     style: TextStyle(
                         color: blue3F9D, fontSize: 13, fontWeight: wt400),
                   )

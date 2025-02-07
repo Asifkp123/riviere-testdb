@@ -47,7 +47,7 @@ class CustomerAddEnquiryScreenForSalesManager extends StatelessWidget {
           fontweight: FontWeight.w500,
         ),
       ),
-      body: Consumer<NotificationScreenController>(
+      body: Consumer<NotificationScreenProvider>(
         builder: (context, provider, child) {
           return ListView(
             children: [

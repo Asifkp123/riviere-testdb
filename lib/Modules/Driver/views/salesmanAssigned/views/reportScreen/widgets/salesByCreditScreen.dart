@@ -63,7 +63,6 @@ class salesByCreditScreen extends StatelessWidget {
                 ),
               ),
             ),
-       
             const Container_Widget(
                 backgroundColor: blueF1F5,
                 title: 'Sales By Credit',
@@ -71,7 +70,7 @@ class salesByCreditScreen extends StatelessWidget {
                 countData: '30',
                 textColor: blueAFC2),
             sizedBoxHT10,
-            Consumer<SaleReportScreenController>(
+            Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 10,

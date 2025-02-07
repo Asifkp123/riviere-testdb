@@ -25,7 +25,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Consumer<SalesmenHomescreenController>(
+          Consumer<SalesmenHomescreenProvider>(
               builder: (context, value, child) {
             return value.selectedCategory == 'Pending'
                 ? Container(

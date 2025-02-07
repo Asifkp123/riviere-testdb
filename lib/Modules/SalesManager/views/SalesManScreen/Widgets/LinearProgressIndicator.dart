@@ -29,7 +29,7 @@ class ProgressBarListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SalesmanController_SalesManager>(
+    return Consumer<SalesmanProvider_SalesManager>(
       builder: (context, provider, _) {
         return ListView.separated(
           separatorBuilder: (BuildContext context, int index) {
@@ -73,7 +73,6 @@ class ProgressBarListWidget extends StatelessWidget {
                           ],
                         ),
                       ),
-
                       Expanded(
                         flex: 3,
                         child: _buildProgressBar(progressBarItem),

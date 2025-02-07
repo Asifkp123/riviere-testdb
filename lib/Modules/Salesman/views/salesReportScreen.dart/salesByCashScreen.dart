@@ -21,15 +21,12 @@ class SalesByCashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
 
     if (value.datePickerSalesByCashController.text.isEmpty) {
       value.datePickerSalesByCashController.text =
           DateFormat('dd-MM-yyyy').format(value.salesByCashDate);
     }
-
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -48,7 +45,7 @@ class SalesByCashScreen extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 14),
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 14),
               child: SearchBar_Widget(
                 length: width,
                 label: "Search",
@@ -84,17 +81,18 @@ class SalesByCashScreen extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  height:height/18,
-                  width: width/7.7,
+                  height: height / 18,
+                  width: width / 7.7,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    color:whiteFFFF,
+                    color: whiteFFFF,
                   ),
-                  child:
-                  IconButton(
-                    color:black0000 ,
-                    icon: Icon(Icons.calendar_month_outlined,
-                      color: CupertinoColors.black,),
+                  child: IconButton(
+                    color: black0000,
+                    icon: Icon(
+                      Icons.calendar_month_outlined,
+                      color: CupertinoColors.black,
+                    ),
                     onPressed: () {
                       value.toggleSalesByCashContainerVisibility();
                     },
@@ -103,10 +101,7 @@ class SalesByCashScreen extends StatelessWidget {
               ],
             ),
             sizedBoxHT5,
-            if (value.isSalesByCashContainerVisible)
-              SalesByCash_DatePicker(),
-
-
+            if (value.isSalesByCashContainerVisible) SalesByCash_DatePicker(),
             const Container_Widget(
                 backgroundColor: orangeE6D2,
                 title: 'Sales By Cash',
@@ -114,7 +109,7 @@ class SalesByCashScreen extends StatelessWidget {
                 countData: '160',
                 textColor: orange770A),
             sizedBoxHT10,
-            Consumer<SaleReportScreenController>(
+            Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 10,

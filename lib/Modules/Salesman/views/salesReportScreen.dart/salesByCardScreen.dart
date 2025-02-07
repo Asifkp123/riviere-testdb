@@ -24,8 +24,7 @@ class salesByCardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -49,7 +48,7 @@ class salesByCardScreen extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 14),
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 14),
               child: SearchBar_Widget(
                 length: width,
                 label: "Search",
@@ -84,29 +83,28 @@ class salesByCardScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-        Container(
-          height:height/18,
-          width: width/7.7,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            color:whiteFFFF,
-          ),
-          child:
-          IconButton(
-            color:black0000 ,
-            icon: Icon(Icons.calendar_month_outlined,
-              color: CupertinoColors.black,),
-            onPressed: () {
-            value.toggleContainerVisibility();
-            },
-          ),
-        ),
+                Container(
+                  height: height / 18,
+                  width: width / 7.7,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: IconButton(
+                    color: black0000,
+                    icon: Icon(
+                      Icons.calendar_month_outlined,
+                      color: CupertinoColors.black,
+                    ),
+                    onPressed: () {
+                      value.toggleContainerVisibility();
+                    },
+                  ),
+                ),
               ],
             ),
             sizedBoxHT5,
-            if (value.isContainerVisible)
-              SalesByCardDatePicker(),
-
+            if (value.isContainerVisible) SalesByCardDatePicker(),
             const Container_Widget(
                 backgroundColor: greenF0CC,
                 title: 'Sales By Card',
@@ -114,7 +112,7 @@ class salesByCardScreen extends StatelessWidget {
                 countData: '20',
                 textColor: green7100),
             sizedBoxHT10,
-            Consumer<SaleReportScreenController>(
+            Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 10,

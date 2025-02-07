@@ -46,6 +46,18 @@ class HomeScreenForAdmin extends StatelessWidget {
     OffersScreen(),
     ReportsScreen(),
     CustomerScreen(),
+    Center(
+      child: Text('Subscription Prize Screen'),
+    ),
+    Center(
+      child: Text('Complaintes Category Screen'),
+    ),
+    Center(
+      child: Text('Refferals Screen'),
+    ),
+    Center(
+      child: Text('Dispenser QR Code Screen'),
+    ),
     AddRoutesScreen(),
     Consumer<AdminController>(
       builder: (context,regValue,child) {
@@ -66,6 +78,45 @@ class HomeScreenForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenControllerForAdmin>(context);
+    Widget getMainContent() {
+      switch (sidebarProvider.selectedIndex) {
+        case 0:
+          if (sidebarProvider.showEnquiryDetail == true)
+            return NewEnquiryDetailsForAdmin();
+
+          return sections[0];
+        case 2:
+          if (sidebarProvider.showServiceAgreement == true)
+            return const ServiceAgreementScreenForAdmin();
+          if (sidebarProvider.showMissingAdjustment == true)
+            return MissingAdjustmentsForAdmin();
+
+          if (sidebarProvider.showProductSalesReport == true)
+            return ProductWiseSalesReportForAdmin();
+          if (sidebarProvider.showBuildSettings == true)
+            return BuildingSettingsForAdmin();
+          if (sidebarProvider.showRouteDetail == true)
+            return RouteDetailScreenForAdmin();
+
+          return sections[2];
+        case 4:
+          if (sidebarProvider.showAddCoupon == true) return AddCouponScreen();
+
+          return sections[4];
+        case 5:
+          if (sidebarProvider.showAddProduct == true) return AddProductScreen();
+
+          return sections[5];
+        case 11:
+          if (sidebarProvider.showCustomerDetails == true)
+            return CustomerDetailsForAdmin();
+
+          return sections[11];
+
+        default:
+          return sections[sidebarProvider.selectedIndex];
+      }
+    }
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -78,45 +129,7 @@ class HomeScreenForAdmin extends StatelessWidget {
             sizedBoxWT10,
             // Main Content
             Expanded(
-              child: sidebarProvider.showCustomerDetails == true &&
-                      sidebarProvider.selectedIndex == 11
-                  ? CustomerDetailsForAdmin()
-                  : sidebarProvider.showAddProduct == true &&
-                          sidebarProvider.selectedIndex == 5
-                      ? AddProductScreen()
-                      : sidebarProvider.showAddCoupon == true &&
-                              sidebarProvider.selectedIndex == 4
-                          ? AddCouponScreen()
-                          : sidebarProvider.showEnquiryDetail == true &&
-                                  sidebarProvider.selectedIndex == 0
-                              ? NewEnquiryDetailsForAdmin()
-                              : sidebarProvider.showServiceAgreement == true &&
-                                      sidebarProvider.selectedIndex == 2
-                                  ? ServiceAgreementScreenForAdmin()
-                                  : sidebarProvider.showMissingAdjustment ==
-                                              true &&
-                                          sidebarProvider.selectedIndex == 2
-                                      ? MissingAdjustmentsForAdmin()
-                                      : sidebarProvider
-                                                      .showProductSalesReport ==
-                                                  true &&
-                                              sidebarProvider.selectedIndex == 2
-                                          ? ProductWiseSalesReportForAdmin()
-                                          : sidebarProvider.showBuildSettings ==
-                                                      true &&
-                                                  sidebarProvider
-                                                          .selectedIndex ==
-                                                      2
-                                              ? BuildingSettingsForAdmin()
-                                              : sidebarProvider
-                                                              .showRouteDetail ==
-                                                          true &&
-                                                      sidebarProvider
-                                                              .selectedIndex ==
-                                                          2
-                                                  ? RouteDetailScreenForAdmin()
-                                                  : sections[sidebarProvider
-                                                      .selectedIndex],
+              child: getMainContent(),
             ),
           ],
         ),

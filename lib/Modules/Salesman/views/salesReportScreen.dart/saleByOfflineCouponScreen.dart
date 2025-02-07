@@ -25,9 +25,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
 
     if (value.datePickerSalesByOfflineCouponController.text.isEmpty) {
       value.datePickerSalesByOfflineCouponController.text =
@@ -51,7 +49,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 14),
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 14),
               child: SearchBar_Widget(
                 length: width,
                 label: "Search",
@@ -87,17 +85,18 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  height:height/18,
-                  width: width/7.7,
+                  height: height / 18,
+                  width: width / 7.7,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    color:whiteFFFF,
+                    color: whiteFFFF,
                   ),
-                  child:
-                  IconButton(
-                    color:black0000 ,
-                    icon: Icon(Icons.calendar_month_outlined,
-                      color: CupertinoColors.black,),
+                  child: IconButton(
+                    color: black0000,
+                    icon: Icon(
+                      Icons.calendar_month_outlined,
+                      color: CupertinoColors.black,
+                    ),
                     onPressed: () {
                       value.toggleSalesByOfflineCouponContainerVisibility();
                     },
@@ -106,9 +105,8 @@ class saleByOfflineCouponScreen extends StatelessWidget {
               ],
             ),
             sizedBoxHT5,
-            if(value.isSalesByOfflineCouponContainerVisible)
+            if (value.isSalesByOfflineCouponContainerVisible)
               SalesByOflineCoupon_DatePicker(),
-
             const Container_Widget(
                 backgroundColor: blueE0F4,
                 title: 'Sale By Offline Coupon',
@@ -116,7 +114,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                 countData: '20',
                 textColor: blue51C2),
             sizedBoxHT10,
-            Consumer<SaleReportScreenController>(
+            Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 10,

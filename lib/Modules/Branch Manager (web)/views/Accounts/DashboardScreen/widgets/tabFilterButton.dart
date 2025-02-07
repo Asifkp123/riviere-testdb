@@ -19,7 +19,7 @@ class FilterButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filterProvider = Provider.of<DashboardScreenController>(context);
+    final filterProvider = Provider.of<DashboardScreenProvider>(context);
     return Row(
       children: cities.map((city) {
         return Padding(

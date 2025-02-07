@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-class Customerdetailscreencontroller with ChangeNotifier {
+class CustomerdetailscreenProvider with ChangeNotifier {
   DateTime? _selectedfromDate; // Default to current date
 
   // Getter
@@ -70,7 +70,7 @@ class Customerdetailscreencontroller with ChangeNotifier {
   }
 
   TextEditingController marckVacationfromDate = TextEditingController();
-  void clearField(){
+  void clearField() {
     marckVacationfromDate.clear();
     notifyListeners();
   }
@@ -78,7 +78,8 @@ class Customerdetailscreencontroller with ChangeNotifier {
   DateTime? _selectedfromDateforPhoneOrderr; // Default to current date
 
   // Getter
-  DateTime? get selectedfromDateforPhoneOrderr => _selectedfromDateforPhoneOrder;
+  DateTime? get selectedfromDateforPhoneOrderr =>
+      _selectedfromDateforPhoneOrder;
 
   // Method to update the date
   void fromDateforPhoneOrderr(DateTime? date) {
@@ -217,5 +218,13 @@ class Customerdetailscreencontroller with ChangeNotifier {
     return isSearchBarFocused && selectedContainer.isEmpty;
   }
 
+  String _selectedCategory = "New";
+
+  String get selectedCategory => _selectedCategory;
+
+  void setSelectedCategory(String category) {
+    _selectedCategory = category;
+    notifyListeners(); // Notify listeners to rebuild the UI
+  }
 }
 

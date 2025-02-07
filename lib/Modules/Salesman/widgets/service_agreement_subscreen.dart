@@ -22,12 +22,13 @@ class ServiceAgreementSubscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ServiceAgreementController>(
+    return Consumer<ServiceAgreementProvider>(
       builder: (context, provider, child) {
         var height = MediaQuery.of(context).size.height;
         return Scaffold(
           backgroundColor: whiteF7F7,
-          appBar: Appbar_Widget(title: "Service Agreement", height: height / 15),
+          appBar:
+              Appbar_Widget(title: "Service Agreement", height: height / 15),
           body: Padding(
             padding: const EdgeInsets.all(12.0),
             child: ListView(
@@ -41,7 +42,8 @@ class ServiceAgreementSubscreen extends StatelessWidget {
               ],
             ),
           ),
-          floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerDocked,
           floatingActionButton: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: Row(
@@ -62,7 +64,8 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                     text: 'Get OTP',
                     fontSize: font14,
                     onPressed: () {
-                      Provider.of<SalesmenHomescreenController>(context, listen: false)
+                      Provider.of<SalesmenHomescreenProvider>(context,
+                              listen: false)
                           .showServiceAgreementUpdate();
                       callNext(
                         OtpVerificationSalesManScreen(

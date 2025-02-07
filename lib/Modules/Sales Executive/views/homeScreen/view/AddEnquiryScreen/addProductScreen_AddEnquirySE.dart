@@ -13,7 +13,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesExecutiveAddEnquiryScreenController>(
+    final homeProvider = Provider.of<SalesExecutiveAddEnquiryScreenProvider>(
         context,
         listen: false);
 
@@ -59,7 +59,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
         },
         //height: 50,
       ),
-      bottomNavigationBar: Consumer<SalesExecutiveAddEnquiryScreenController>(
+      bottomNavigationBar: Consumer<SalesExecutiveAddEnquiryScreenProvider>(
           builder: (context, saleValue, child) {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
@@ -76,7 +76,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
           ),
         );
       }),
-      body: Consumer<SalesExecutiveAddEnquiryScreenController>(
+      body: Consumer<SalesExecutiveAddEnquiryScreenProvider>(
           builder: (context, saleValue, child) {
         return Container(
           width: double.infinity,

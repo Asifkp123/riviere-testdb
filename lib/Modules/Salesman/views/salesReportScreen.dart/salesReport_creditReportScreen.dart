@@ -18,7 +18,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
   const salesReport_creditReportScreen({super.key});
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedfromDate,
@@ -32,7 +32,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedToDate,
@@ -46,7 +46,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmenHomescreenController>(context);
+    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Column(
@@ -103,7 +103,9 @@ class salesReport_creditReportScreen extends StatelessWidget {
                       children: [
                         // const SizedBox(width: 8),
                         homeProvider.selectedToDate != null
-                            ? Text(DateFormat('dd/MM/yyyy').format(homeProvider.selectedToDate!)) : Text("To Date"),
+                            ? Text(DateFormat('dd/MM/yyyy')
+                                .format(homeProvider.selectedToDate!))
+                            : Text("To Date"),
                         const Icon(
                           Icons.calendar_month,
                           color: grey5454,
@@ -116,7 +118,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
             ],
           ),
         ),
-        Consumer<SaleReportScreenController>(builder: (context, value, child) {
+        Consumer<SaleReportScreenProvider>(builder: (context, value, child) {
           return Padding(
             padding: const EdgeInsets.only(left: 40, top: 16),
             child: Row(
@@ -170,7 +172,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
           );
         }),
         sizedBoxHT20,
-        Consumer<SaleReportScreenController>(builder: (context, value, child) {
+        Consumer<SaleReportScreenProvider>(builder: (context, value, child) {
           return value.currentItem == 'Creditors'
               ? const CreditorsScreen()
               : const SettledScreen();
@@ -178,7 +180,4 @@ class salesReport_creditReportScreen extends StatelessWidget {
       ],
     );
   }
-
-
-
 }

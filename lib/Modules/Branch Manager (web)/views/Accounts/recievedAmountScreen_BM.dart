@@ -22,97 +22,104 @@ class RecievedAmountScreenBM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenController>(context);
+    final provider = Provider.of<DashboardScreenProvider>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<FinanceManagerController>(
-            builder: (context, value, child) {
-              String selectedCategory = value.selectedTab;
-              return Column(
-                children: [
-                  Container(
-                    margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
-                    padding:   EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: whiteEBEB)),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding:EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              border: Border.all(color: greyF4F5),
-                              shape:  BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color:whiteEBEB.withOpacity(0.2),
-                                  spreadRadius: 1,
-                                  blurRadius: 2,
-                                  offset: const Offset(1, 1), // Changes position of shadow
-                                ),
-                              ]
-                          ),
-                          child: Icon(CupertinoIcons.back,size: 25,color: black0000,),
-                        ),
-                        sizedBoxWT25,
-                        Text_Widget(text: 'Received Amount', fontSize: font18,fontweight: wt500,color: black0000,)
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Container(
-                      padding:EdgeInsets.all(10),
+        child:
+            Consumer<FinanceManagerProvider>(builder: (context, value, child) {
+          String selectedCategory = value.selectedTab;
+          return Column(
+            children: [
+              Container(
+                margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+                padding: EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: whiteEBEB)),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(10),
                       decoration: BoxDecoration(
                           color: whiteFFFF,
                           border: Border.all(color: greyF4F5),
-
+                          shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color:whiteEBEB.withOpacity(0.2),
+                              color: whiteEBEB.withOpacity(0.2),
                               spreadRadius: 1,
                               blurRadius: 2,
-                              offset: const Offset(1, 1), // Changes position of shadow
+                              offset: const Offset(
+                                  1, 1), // Changes position of shadow
                             ),
-                          ]
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: Container(
-
-                              child: Column(
-                                children: [
-                                  sizedBoxHT20,
-                                  Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: CustomTabBarForFM(
-                                      tabs: _names,
-                                      onTabChanged: (selectedTab) {
-                                        value.selectTab(selectedTab);
-                                      },
-                                    ),
-                                  ),
-                                  sizedBoxHT20,
-                                  Expanded(
-                                      child: _getContentForSelectedCategory(
-                                          selectedCategory, context)),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Expanded(flex: 1, child: _buildSummarySection()),
-                        ],
+                          ]),
+                      child: Icon(
+                        CupertinoIcons.back,
+                        size: 25,
+                        color: black0000,
                       ),
                     ),
+                    sizedBoxWT25,
+                    Text_Widget(
+                      text: 'Received Amount',
+                      fontSize: font18,
+                      fontweight: wt500,
+                      color: black0000,
+                    )
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      border: Border.all(color: greyF4F5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: whiteEBEB.withOpacity(0.2),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset:
+                              const Offset(1, 1), // Changes position of shadow
+                        ),
+                      ]),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: Container(
+                          child: Column(
+                            children: [
+                              sizedBoxHT20,
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: CustomTabBarForFM(
+                                  tabs: _names,
+                                  onTabChanged: (selectedTab) {
+                                    value.selectTab(selectedTab);
+                                  },
+                                ),
+                              ),
+                              sizedBoxHT20,
+                              Expanded(
+                                  child: _getContentForSelectedCategory(
+                                      selectedCategory, context)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Expanded(flex: 1, child: _buildSummarySection()),
+                    ],
                   ),
-                ],
-              );
-            }),
+                ),
+              ),
+            ],
+          );
+        }),
       ),
     );
   }
@@ -122,11 +129,24 @@ class RecievedAmountScreenBM extends StatelessWidget {
       case "All":
         return const TotalReceivedAmountScreen();
       case "Ariff Muhammed":
-        return const Text_Widget(text: 'Ariff Muhammed',fontSize:14,color: grey5454,);
+        return const Text_Widget(
+          text: 'Ariff Muhammed',
+          fontSize: 14,
+          color: grey5454,
+        );
       case "Zainul Abidin":
-        return const Text_Widget(text: 'Zainul Abidin',fontSize:14,color: grey5454,);
+        return const Text_Widget(
+          text: 'Zainul Abidin',
+          fontSize: 14,
+          color: grey5454,
+        );
       default:
-        return const Center(child: Text_Widget(text: "No Data Available",fontSize:14,color: grey5454,));
+        return const Center(
+            child: Text_Widget(
+          text: "No Data Available",
+          fontSize: 14,
+          color: grey5454,
+        ));
     }
   }
 
@@ -192,7 +212,7 @@ class RecievedAmountScreenBM extends StatelessWidget {
 
   Widget _buildSalesByCardHeader() {
     return Container(
-     width: double.infinity,
+      width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(13),
         image: const DecorationImage(
