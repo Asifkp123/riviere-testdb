@@ -48,26 +48,30 @@ class CustomerTypeModel {
   String custName;
   CustomerTypeModel(this.custId, this.custName);
 }
-
-class StaffDetails {
-  final String staffJobRole;
-  final String staffEmployeeId;
-  final String staffEmiratesId;
-  final String staffName;
-  final String staffImage;
-  final String staffPhoneNumber;
-  final String staffWhatsappNumber;
-  final String staffRoute;
+class StaffDetailsClass {
+  String staffJobRole;
+  String staffRegion;
+  String staffRegionId;
+  String staffEmployeeId;
+  String staffEmiratesId;
+  String staffName;
+  String staffImage;
+  String staffPhoneNumber;
+  String staffWhatsappNumber;
+  String staffRoute;
 
   // Constructor
-  StaffDetails({
-    required this.staffJobRole,
-    required this.staffEmployeeId,
-    required this.staffEmiratesId,
-    required this.staffName,
-    required this.staffImage,
-    required this.staffPhoneNumber,
-    required this.staffWhatsappNumber,
-    required this.staffRoute,
-  });
+  StaffDetailsClass(
+      this.staffJobRole,
+      this.staffRegion,
+      this.staffRegionId,
+      this.staffEmployeeId,
+      this.staffEmiratesId,
+      this.staffName,
+      this.staffImage,
+      this.staffPhoneNumber,
+      this.staffWhatsappNumber,
+      this.staffRoute,
+
+      );
 }

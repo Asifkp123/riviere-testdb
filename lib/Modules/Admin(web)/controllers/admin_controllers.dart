@@ -14,7 +14,7 @@ class AdminController with ChangeNotifier {
     getBuildingDetails();
     getRegionsForAdmin();
     getCustomerType();
-    getStaffDetails();
+    // getStaffDetails();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
   int _selectedIndex = 0;
@@ -623,12 +623,22 @@ class AdminController with ChangeNotifier {
   TextEditingController staffWhatsappController = TextEditingController();
   TextEditingController staffEmiratesIdController = TextEditingController();
 
-  void addStaffDetails() {
+  void addStaffDetails(){
     String StaffId = DateTime.now().millisecondsSinceEpoch.toString();
+    String regionId ='';
+    for (RegionModel region in regionModelList) {
+      if (region.regionName == _selectedRegion) {
+        regionId = region.regionId;
+        break;
+      }
+    }
+
     Map<String, dynamic> staffDetails = {
       "STAFF_JOB_ROLE": selectedEmployeeType,
       "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
       "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
+      "STAFF_REGION_ID": regionId,
+      "STAFF_REGION": _selectedRegion,
       "STAFF_NAME": staffNameController.text,
       "STAFF_IMAGE": staffImageUrl,
       "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
@@ -637,35 +647,33 @@ class AdminController with ChangeNotifier {
       "ADDED_BY": '',
       "ADDED_TIME": DateTime.now(),
     };
-    db
-        .collection("STAFF_DETAILS")
-        .doc(StaffId)
-        .set(staffDetails, SetOptions(merge: true));
+    db.collection("STAFF_DETAILS").doc(StaffId).set(
+        staffDetails, SetOptions(merge: true));
     notifyListeners();
   }
 
-}
-  // Get Staff Details............
+  // Get Staff Details.............
 
-  List<StaffDetails> addStaffDetailsList = [];
+  List<StaffDetailsClass> addStaffDetailsList = [];
 
   Future<void> getStaffDetails() async {
     var datas = await db.collection("STAFF_DETAILS").get();
 
     if (datas.docs.isNotEmpty) {
       addStaffDetailsList.clear();
-
       for (var element in datas.docs) {
         Map<String, dynamic> map = element.data();
-        addStaffDetailsList.add(StaffDetails(
-          staffJobRole: map["STAFF_JOB_ROLE"] ?? '',
-          staffEmployeeId: map["STAFF_EMPLOYEE_ID"] ?? '',
-          staffEmiratesId: map["STAFF_EMIRATES_ID"] ?? '',
-          staffName: map["STAFF_NAME"] ?? '',
-          staffImage: map["STAFF_IMAGE"] ?? '',
-          staffPhoneNumber: map["STAFF_PHONE_NUMBER"] ?? '',
-          staffWhatsappNumber: map["STAFF_WHATSAPP_NUMBER"] ?? '',
-          staffRoute: map["STAFF_ROUTE"] ?? '',
+        addStaffDetailsList.add(StaffDetailsClass(
+          map["STAFF_JOB_ROLE"] ?? '',
+          map["STAFF_REGION"] ?? '',
+          map["STAFF_REGION_ID"] ?? '',
+          map["STAFF_EMPLOYEE_ID"] ?? '',
+          map["STAFF_EMIRATES_ID"] ?? '',
+          map["STAFF_NAME"] ?? '',
+          map["STAFF_IMAGE"] ?? '',
+          map["STAFF_PHONE_NUMBER"] ?? '',
+          map["STAFF_WHATSAPP_NUMBER"] ?? '',
+          map[ "STAFF_ROUTE"] ?? '',
         ));
       }
       notifyListeners();
@@ -674,6 +682,7 @@ class AdminController with ChangeNotifier {
     }
   }
 
+  // Clear Staff Details
   void clearStaffField() {
     staffEmployeeIdController.clear();
     staffRoteController.clear();
@@ -682,26 +691,34 @@ class AdminController with ChangeNotifier {
     staffWhatsappController.clear();
     staffEmiratesIdController.clear();
     _selectedEmployeeType = 'Select Job Role';
+    _selectedRegion = '';
+
   }
+
+
 
 // Image picker to select an image
   Uint8List? selectedImage;
   String? staffImageUrl;
   Future<void> pickImage() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.image,
-      allowMultiple: false,
-    );
+    try {
 
-    if (result != null && result.files.first.bytes != null) {
-      selectedImage = Uint8List.fromList(result.files.first.bytes!);
-      print("Image Selected Successfully!");
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.image,
+        allowMultiple: false,
+      );
 
-      // Upload image to Firebase and get URL
-      staffImageUrl = await uploadImageToFirebase();
+      if (result != null && result.files.first.bytes != null) {
+        selectedImage = Uint8List.fromList(result.files.first.bytes!);
+        notifyListeners();
 
-      // Call addStaffDetails after image selection and image URL is available
-      addStaffDetails();
+        staffImageUrl = await uploadImageToFirebase();
+        addStaffDetails();
+      }
+    } catch (e) {
+      print("Error picking/uploading image: $e");
+    } finally {
+
     }
   }
 
@@ -711,9 +728,7 @@ class AdminController with ChangeNotifier {
       throw Exception("No image selected");
     }
 
-    Reference ref = FirebaseStorage.instance
-        .ref()
-        .child("staff_images/${DateTime.now().millisecondsSinceEpoch}");
+    Reference ref = FirebaseStorage.instance.ref().child("staff_images/${DateTime.now().millisecondsSinceEpoch}");
     UploadTask uploadTask = ref.putData(selectedImage!);
 
     TaskSnapshot taskSnapshot = await uploadTask;
