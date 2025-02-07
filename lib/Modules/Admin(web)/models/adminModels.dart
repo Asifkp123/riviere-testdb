@@ -77,30 +77,4 @@ class CustomerTypeModel {
   String custName;
   CustomerTypeModel(this.custId,this.custName);
 }
-class StaffDetailsClass {
-  String staffJobRole;
-  String staffRegion;
-  String staffRegionId;
-  String staffEmployeeId;
-  String staffEmiratesId;
-  String staffName;
-  String staffImage;
-  String staffPhoneNumber;
-  String staffWhatsappNumber;
-  String staffRoute;
 
-  // Constructor
-  StaffDetailsClass(
-      this.staffJobRole,
-      this.staffRegion,
-      this.staffRegionId,
-      this.staffEmployeeId,
-      this.staffEmiratesId,
-      this.staffName,
-      this.staffImage,
-      this.staffPhoneNumber,
-      this.staffWhatsappNumber,
-      this.staffRoute,
-
-      );
-}
