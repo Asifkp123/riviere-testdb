@@ -25,7 +25,7 @@ class ReportDashboard_Screen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
 
     value.datePickerDashBoardController.text =
         DateFormat('dd-MM-yyyy').format(value.selectedDate);

@@ -3,12 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/widgets/sideBarItem.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 
-
 class Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider = Provider.of<DashboardScreenController>(context);
-    
+    final sidebarProvider = Provider.of<DashboardScreenProvider>(context);
 
     return Container(
       decoration: BoxDecoration(

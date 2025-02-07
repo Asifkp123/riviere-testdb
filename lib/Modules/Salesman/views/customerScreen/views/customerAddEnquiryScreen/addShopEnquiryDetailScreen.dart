@@ -86,7 +86,7 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                 //     );
                 //   },
                 // ),
-                Consumer<CustomerStatusScreenController>(
+                Consumer<CustomerStatusScreenProvider>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -104,20 +104,19 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                             // ),
                             shape: CircleBorder(),
                             activeColor: blue3F9D, // Color when selected
-                            checkColor:
-                            Colors.white, // Color of the checkmark
+                            checkColor: Colors.white, // Color of the checkmark
                             side: BorderSide(
                                 color:
-                                grey9F9F), // Border color when unselected
+                                    grey9F9F), // Border color when unselected
                           ),
                         ),
                         Text('Existing Customer',
                             style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
-                                  color: black0000,
-                                  fontWeight: wt500,
-                                  fontSize: font12,
-                                ))),
+                              color: black0000,
+                              fontWeight: wt500,
+                              fontSize: font12,
+                            ))),
                       ],
                     );
                   },
@@ -166,10 +165,10 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                     Text('WhatsApp number same as above',
                         style: GoogleFonts.poppins(
                             textStyle: TextStyle(
-                              color: black0000,
-                              fontWeight: wt500,
-                              fontSize: font12,
-                            ))),
+                          color: black0000,
+                          fontWeight: wt500,
+                          fontSize: font12,
+                        ))),
                   ],
                 );
               },
@@ -259,9 +258,7 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                 "Location",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -317,9 +314,7 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                 'Building Name',
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -354,40 +349,40 @@ class Addshopenquirydetailscreen extends StatelessWidget {
               children: [
                 Expanded(
                     child: Column(
-                      children: [
-                        sizedBoxHT10,
-                        Align(
-                          alignment: const Alignment(-0.75, 0),
-                          child: Text(
-                            "Region",
-                            style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                    color: grey5454,
-                                    fontSize: font13,
-                                    fontWeight: wt400)),
+                  children: [
+                    sizedBoxHT10,
+                    Align(
+                      alignment: const Alignment(-0.75, 0),
+                      child: Text(
+                        "Region",
+                        style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                color: grey5454,
+                                fontSize: font13,
+                                fontWeight: wt400)),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 1,
+                    ),
+                    Container(
+                      height: 40,
+                      padding: EdgeInsets.only(left: 10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(13)),
+                      child: const Center(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text_Widget(
+                            text: "Dubai",
+                            fontSize: 12,
                           ),
                         ),
-                        SizedBox(
-                          height: 1,
-                        ),
-                        Container(
-                          height: 40,
-                          padding: EdgeInsets.only(left: 10),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(13)),
-                          child: const Center(
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text_Widget(
-                                text: "Dubai",
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    )),
+                      ),
+                    ),
+                  ],
+                )),
                 sizedBoxWT10,
                 Expanded(
                   child: CustomAutocomplete(
@@ -530,15 +525,13 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                 "Follow Up Date",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
               height: 2,
             ),
-            Consumer<CustomerStatusScreenController>(
+            Consumer<CustomerStatusScreenProvider>(
               builder: (context, cValue, child) {
                 return Container(
                   padding: const EdgeInsets.only(
@@ -553,7 +546,8 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                   child: Center(
                     child: TextField(
                       onTap: () {
-                        cValue.pickshopDate(context); // Call pickEnquiryDate when tapped
+                        cValue.pickshopDate(
+                            context); // Call pickEnquiryDate when tapped
                       },
                       keyboardType: const TextInputType.numberWithOptions(),
                       style: GoogleFonts.poppins(
@@ -567,7 +561,8 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                       decoration: InputDecoration(
                         hintText: cValue.shopSelectedDate.isEmpty
                             ? ""
-                            : cValue.shopSelectedDate, // Show selected date or label if empty
+                            : cValue
+                                .shopSelectedDate, // Show selected date or label if empty
                         focusedBorder: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         errorBorder: InputBorder.none,
@@ -578,7 +573,8 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                             color: blue3F9D,
                           ),
                           onPressed: () {
-                            cValue.pickshopDate(context); // Open the date picker
+                            cValue
+                                .pickshopDate(context); // Open the date picker
                           },
                         ),
                       ),
@@ -687,8 +683,7 @@ class Addshopenquirydetailscreen extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: 'Continue',
                 onPressed: () {
-
-                  callNext( SalesDetailsScreen_salesman(), context);
+                  callNext(SalesDetailsScreen_salesman(), context);
                 },
               ),
             ),

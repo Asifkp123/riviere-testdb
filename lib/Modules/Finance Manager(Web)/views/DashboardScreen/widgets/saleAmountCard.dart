@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/homeScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/amountCard.dart';
 
 class SaleAmountCards extends StatelessWidget {
@@ -9,7 +8,7 @@ class SaleAmountCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filterProvider = Provider.of<DashboardScreenController>(context);
+    final filterProvider = Provider.of<DashboardScreenProvider>(context);
     return filterProvider.selectedCity == 'All'
         ? GridView(
             shrinkWrap: true,

@@ -24,8 +24,7 @@ class CompanyAdjustmentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     if (value.datePickerCompanyAdjustmentController.text.isEmpty) {
       value.datePickerCompanyAdjustmentController.text =
           DateFormat('dd-MM-yyyy').format(value.salesByCashDate);
@@ -46,7 +45,7 @@ class CompanyAdjustmentScreen extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 14),
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 14),
               child: SearchBar_Widget(
                 length: width,
                 label: "Search",
@@ -82,17 +81,18 @@ class CompanyAdjustmentScreen extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  height:height/18,
-                  width: width/7.7,
+                  height: height / 18,
+                  width: width / 7.7,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    color:whiteFFFF,
+                    color: whiteFFFF,
                   ),
-                  child:
-                  IconButton(
-                    color:black0000 ,
-                    icon: Icon(Icons.calendar_month_outlined,
-                      color: Colors.black,),
+                  child: IconButton(
+                    color: black0000,
+                    icon: Icon(
+                      Icons.calendar_month_outlined,
+                      color: Colors.black,
+                    ),
                     onPressed: () {
                       value.toggleCompanyAdjustmentContainerVisibility();
                     },
@@ -101,9 +101,8 @@ class CompanyAdjustmentScreen extends StatelessWidget {
               ],
             ),
             sizedBoxHT5,
-            if(value.isCompanyAdjustmentContainerVisible)
+            if (value.isCompanyAdjustmentContainerVisible)
               CompanyAdjustment_DatePicker(),
-
             const Container_Widget(
                 backgroundColor: greenFF95,
                 title: 'Company Adjustment',
@@ -111,7 +110,7 @@ class CompanyAdjustmentScreen extends StatelessWidget {
                 countData: '10',
                 textColor: greenC500),
             sizedBoxHT10,
-            Consumer<SaleReportScreenController>(
+            Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 6,

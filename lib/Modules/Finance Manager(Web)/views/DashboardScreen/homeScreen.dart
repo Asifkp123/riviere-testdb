@@ -54,7 +54,7 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider = Provider.of<DashboardScreenController>(context);
+    final sidebarProvider = Provider.of<DashboardScreenProvider>(context);
 
     return Scaffold(
       backgroundColor: whiteFFFF,

@@ -11,10 +11,10 @@ import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
 class SalesScreen extends StatelessWidget {
-   SalesScreen({super.key});
+  SalesScreen({super.key});
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<Customerdetailscreencontroller>(context, listen: false);
+        Provider.of<CustomerdetailscreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedfromDaterorSales,
@@ -28,7 +28,7 @@ class SalesScreen extends StatelessWidget {
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<Customerdetailscreencontroller>(context, listen: false);
+        Provider.of<CustomerdetailscreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedToDateforSales,
@@ -39,7 +39,8 @@ class SalesScreen extends StatelessWidget {
       dateProvider.toDateforSales(picked); // Update the date via provider
     }
   }
-  final List<String> bottleImage=[
+
+  final List<String> bottleImage = [
     "assets/hot_and_cool_dispenser.png",
     "assets/bottleRak.png",
     "assets/miniwaterdispenser.png",
@@ -47,7 +48,7 @@ class SalesScreen extends StatelessWidget {
     "assets/manual pump.png",
     "assets/Bottle.png",
   ];
-  final List<String> bottleName=[
+  final List<String> bottleName = [
     "1 Hot & Cool Dispenser",
     "2 Bottle Rak",
     "10 Mini Water Dispenser",
@@ -57,7 +58,7 @@ class SalesScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<Customerdetailscreencontroller>(context);
+    final homeProvider = Provider.of<CustomerdetailscreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -93,10 +94,9 @@ class SalesScreen extends StatelessWidget {
                           children: [
                             homeProvider.selectedfromDaterorSales != null
                                 ? Text(DateFormat('dd/MM/yyyy').format(
-                                homeProvider.selectedfromDaterorSales!))
+                                    homeProvider.selectedfromDaterorSales!))
                                 : Text("From Date"),
                             const SizedBox(width: 8),
-        
                             const Icon(
                               Icons.calendar_month,
                               color: grey5454,
@@ -120,10 +120,9 @@ class SalesScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-        
                             homeProvider.selectedToDateforSales != null
-                                ? Text(DateFormat('dd/MM/yyyy')
-                                .format(homeProvider.selectedToDateforSales!))
+                                ? Text(DateFormat('dd/MM/yyyy').format(
+                                    homeProvider.selectedToDateforSales!))
                                 : Text("To Date"),
                             const SizedBox(width: 8),
                             const Icon(
@@ -143,12 +142,12 @@ class SalesScreen extends StatelessWidget {
                 shrinkWrap: true,
                 physics: ScrollPhysics(),
                 itemBuilder: (BuildContext context, int index) {
-                  var bottle=bottleImage[index];
+                  var bottle = bottleImage[index];
                   return Container(
-                      padding:
-                          const EdgeInsets.symmetric(vertical: 15, horizontal: 5),
-                      margin:
-                          const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 15, horizontal: 5),
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 5),
                       width: width / 1.1,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(14),
@@ -157,7 +156,6 @@ class SalesScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-
                           Container(
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
@@ -166,7 +164,7 @@ class SalesScreen extends StatelessWidget {
                                 width: 0.1, // Border width
                               ),
                             ),
-                            child:  CircleAvatar(
+                            child: CircleAvatar(
                               radius: 18.4,
                               backgroundColor: grey8181,
                               child: CircleAvatar(
@@ -216,7 +214,6 @@ class SalesScreen extends StatelessWidget {
                             color: blue3F9D,
                           )
                         ],
-
                       ));
                 }),
             sizedBoxHT10,

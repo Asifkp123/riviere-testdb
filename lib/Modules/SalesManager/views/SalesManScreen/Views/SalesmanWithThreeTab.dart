@@ -28,7 +28,7 @@ class SalesmanWithThreeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phoneOrderProvider =
-        Provider.of<SalesmanController_SalesManager>(context);
+        Provider.of<SalesmanProvider_SalesManager>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
@@ -48,8 +48,7 @@ class SalesmanWithThreeTab extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () {},
-                  child:
-                  Container(
+                  child: Container(
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(14),
@@ -83,7 +82,8 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                           MainAxisAlignment.spaceBetween,
                                       children: [
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
                                               text: "Ahsan Abdullah",
@@ -99,7 +99,8 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 10,
                                                       color: grey5454,
-                                                      fontWeight: FontWeight.w400,
+                                                      fontWeight:
+                                                          FontWeight.w400,
                                                     ),
                                                   ),
                                                   TextSpan(
@@ -107,7 +108,8 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 12,
                                                       color: blue008E,
-                                                      fontWeight: FontWeight.w600,
+                                                      fontWeight:
+                                                          FontWeight.w600,
                                                     ),
                                                   ),
                                                 ],
@@ -129,12 +131,14 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                         ),
                                         Flexible(
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.end,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.end,
                                             children: [
-
                                               InkWell(
                                                 onTap: () {
-                                                  callNext(EditSalesManForRoute(), context);
+                                                  callNext(
+                                                      EditSalesManForRoute(),
+                                                      context);
                                                 },
                                                 child: Image.asset(
                                                   "assets/images/edits.png",
@@ -143,8 +147,11 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                               ),
                                               sizedBoxHT10,
                                               Row(
-                                                crossAxisAlignment: CrossAxisAlignment.end,
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.end,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
                                                 children: [
                                                   sizedBoxWT5,
                                                   Image.asset(
@@ -203,8 +210,6 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                         // ),
                                       ],
                                     ),
-
-
                                   ],
                                 ),
                               ),
@@ -253,15 +258,12 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                   ],
                                 ),
                               ),
-
                             ],
                           ),
                         ],
                       ),
                     ),
                   ),
-
-
                 ),
               ),
               sizedBoxHT5,

@@ -20,7 +20,7 @@ class AssignToRouteScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    var provider = Provider.of<SalesManagerHomeScreenController>(context);
+    var provider = Provider.of<SalesManagerHomeScreenProvider>(context);
     return Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
@@ -63,11 +63,13 @@ class AssignToRouteScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
                                   border: isSelected
-                                      ? Border.all(color: Colors.blue.withOpacity(1), width: 1)
+                                      ? Border.all(
+                                          color: Colors.blue.withOpacity(1),
+                                          width: 1)
                                       : Border.all(color: Colors.transparent),
-                                  color: isSelected? Colors.blue.withOpacity(0.14):
-                                  whiteFFFF
-                              ),
+                                  color: isSelected
+                                      ? Colors.blue.withOpacity(0.14)
+                                      : whiteFFFF),
                               child: Row(
                                 children: [
                                   Container(

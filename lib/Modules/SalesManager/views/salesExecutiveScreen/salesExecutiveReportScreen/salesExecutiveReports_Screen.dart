@@ -30,7 +30,7 @@ class SalesExecutiveReportScreen extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Consumer<SalesExecutiveScreenController>(
+              child: Consumer<SalesExecutiveScreenProvider>(
                 builder: (context, value, child) {
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -76,7 +76,7 @@ class SalesExecutiveReportScreen extends StatelessWidget {
                 },
               ),
             ),
-            Consumer<SalesExecutiveScreenController>(
+            Consumer<SalesExecutiveScreenProvider>(
                 builder: (context, value, child) {
               return value.selectedTab == 'Dashboard'
                   // ? const ReportDashboard_Screen()

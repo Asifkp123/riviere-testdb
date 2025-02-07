@@ -380,7 +380,7 @@ class AdminController with ChangeNotifier {
   String? selectedRegionId;
   void editRegionForAdmin(BuildContext context, String regionId) {
     db.collection("REGIONS").doc(regionId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> region = value.data() as Map;
         if (value.exists) {
           regionNameController.text = region["REGION_NAME"].toString();
@@ -432,7 +432,7 @@ class AdminController with ChangeNotifier {
   List<CustomerTypeModel> customerTypeList = [];
   void getCustomerType() {
     db.collection("CUSTOMERS").get().then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           customerTypeList.clear();
           for (var element in value.docs) {
@@ -470,7 +470,7 @@ class AdminController with ChangeNotifier {
   String? editingCustomerId; //editing an existing region or adding a new one.
   void editCustomerType(BuildContext context, String custId) {
     db.collection("CUSTOMERS").doc(custId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> cust = value.data() as Map;
         if (value.exists) {
           customerNameController.text = cust["CUSTOMER_NAME"].toString();
@@ -637,7 +637,6 @@ class AdminController with ChangeNotifier {
     notifyListeners();
   }
 
-
 // DeletedBuildings Collection.........
 
   Future<void> deletedBuildings(String buildingId, BuildContext context) async {
@@ -745,8 +744,6 @@ class AdminController with ChangeNotifier {
 // Image picker to select an image
   Uint8List? selectedImage;
   String? staffImageUrl;
-
-
   Future<void> pickImage() async {
     try {
 

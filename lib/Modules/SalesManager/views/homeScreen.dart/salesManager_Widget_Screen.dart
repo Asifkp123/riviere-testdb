@@ -14,7 +14,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/Route_Controllers.dart';
 
 Widget MissingViewScreen(BuildContext context) {
-  final provider = Provider.of<SalesManagerHomeScreenController>(
+  final provider = Provider.of<SalesManagerHomeScreenProvider>(
     context,
   );
   var height = MediaQuery.of(context).size.height;
@@ -240,50 +240,50 @@ Widget MissingViewScreen(BuildContext context) {
                             SizedBox(
                               width: width / 3.8,
                               child: Consumer<RouteProvider>(
-                                builder: (context1,value1,child) {
-                                  return Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      InkWell(
-                                        onTap: () {
-                                          value1.decrementMissing(index);
-                                        },
-                                        child: CircleAvatar(
-                                          radius: 14,
-                                          backgroundColor: blueF3FF,
-                                          child: Icon(
-                                            CupertinoIcons.minus,
-                                            color: blue2C3F,
-                                            size: 17,
-                                          ),
+                                  builder: (context1, value1, child) {
+                                return Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        value1.decrementMissing(index);
+                                      },
+                                      child: CircleAvatar(
+                                        radius: 14,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(
+                                          CupertinoIcons.minus,
+                                          color: blue2C3F,
+                                          size: 17,
                                         ),
                                       ),
-                                      Text_Widget(
-                                        text: value1.valuesMissingCount[index].toString(),
-                                        fontSize: 17,
-                                        fontweight: wt500,
-                                      ),
-                                      InkWell(
-                                        onTap: () {
-                                          value1.incrementMissing(index);
-                                          print("bottleCount");
-                                          print(mainPro.bottleCount);
-                                        },
-                                        child: CircleAvatar(
-                                          radius: 14,
-                                          backgroundColor: blueF3FF,
-                                          child: Icon(
-                                            CupertinoIcons.plus,
-                                            color: blue2C3F,
-                                            size: 17,
-                                          ),
+                                    ),
+                                    Text_Widget(
+                                      text: value1.valuesMissingCount[index]
+                                          .toString(),
+                                      fontSize: 17,
+                                      fontweight: wt500,
+                                    ),
+                                    InkWell(
+                                      onTap: () {
+                                        value1.incrementMissing(index);
+                                        print("bottleCount");
+                                        print(mainPro.bottleCount);
+                                      },
+                                      child: CircleAvatar(
+                                        radius: 14,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(
+                                          CupertinoIcons.plus,
+                                          color: blue2C3F,
+                                          size: 17,
                                         ),
                                       ),
-                                    ],
-                                  );
-                                }
-                              ),
+                                    ),
+                                  ],
+                                );
+                              }),
                             ),
                           ],
                         ),

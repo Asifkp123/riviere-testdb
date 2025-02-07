@@ -30,7 +30,7 @@ class AllCustomersScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Consumer<SalesExecutiveHomeScreenController>(
+    return Consumer<SalesExecutiveHomeScreenProvider>(
         builder: (context, sePro, child) {
       return Column(
         children: [

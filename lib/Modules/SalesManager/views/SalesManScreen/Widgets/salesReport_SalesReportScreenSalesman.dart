@@ -20,7 +20,7 @@ class salesReport_SalesReportScreenSalesman extends StatelessWidget {
   // Function to select "From Date"
   Future<void> _selectFromDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmanController_SalesManager>(context, listen: false);
+        Provider.of<SalesmanProvider_SalesManager>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesReportFromDate,
@@ -35,7 +35,7 @@ class salesReport_SalesReportScreenSalesman extends StatelessWidget {
   // Function to select "To Date"
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<SalesmanController_SalesManager>(context, listen: false);
+        Provider.of<SalesmanProvider_SalesManager>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesReportToDate,
@@ -49,7 +49,7 @@ class salesReport_SalesReportScreenSalesman extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmanController_SalesManager>(context);
+    final homeProvider = Provider.of<SalesmanProvider_SalesManager>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -124,7 +124,7 @@ class salesReport_SalesReportScreenSalesman extends StatelessWidget {
           ],
         ),
         sizedBoxHT16,
-        Consumer<SalesmanController_SalesManager>(
+        Consumer<SalesmanProvider_SalesManager>(
             builder: (context, provider, child) {
           return ListView.builder(
               itemCount: 10,

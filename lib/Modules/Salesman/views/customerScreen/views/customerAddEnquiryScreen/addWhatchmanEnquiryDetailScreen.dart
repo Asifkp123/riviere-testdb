@@ -21,9 +21,6 @@ import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 
 import '../../../../controllers/customerStatusScreenController.dart';
 
-
-
-
 class Addwhatchmanenquirydetailscreen extends StatelessWidget {
   const Addwhatchmanenquirydetailscreen({super.key});
 
@@ -50,11 +47,12 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                 return null;
               },
             ),
+
             ///forwatchman
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<CustomerStatusScreenController>(
+                Consumer<CustomerStatusScreenProvider>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -71,25 +69,24 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                             // ),
                             shape: CircleBorder(),
                             activeColor: blue3F9D, // Color when selected
-                            checkColor:
-                            Colors.white, // Color of the checkmark
+                            checkColor: Colors.white, // Color of the checkmark
                             side: BorderSide(
                                 color:
-                                grey9F9F), // Border color when unselected
+                                    grey9F9F), // Border color when unselected
                           ),
                         ),
                         Text('Bachelor',
                             style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
-                                  color: black0000,
-                                  fontWeight: wt500,
-                                  fontSize: font12,
-                                ))),
+                              color: black0000,
+                              fontWeight: wt500,
+                              fontSize: font12,
+                            ))),
                       ],
                     );
                   },
                 ),
-                Consumer<CustomerStatusScreenController>(
+                Consumer<CustomerStatusScreenProvider>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -106,20 +103,19 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                             // ),
                             shape: CircleBorder(),
                             activeColor: blue3F9D, // Color when selected
-                            checkColor:
-                            Colors.white, // Color of the checkmark
+                            checkColor: Colors.white, // Color of the checkmark
                             side: BorderSide(
                                 color:
-                                grey9F9F), // Border color when unselected
+                                    grey9F9F), // Border color when unselected
                           ),
                         ),
                         Text('Existing Customer',
                             style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
-                                  color: black0000,
-                                  fontWeight: wt500,
-                                  fontSize: font12,
-                                ))),
+                              color: black0000,
+                              fontWeight: wt500,
+                              fontSize: font12,
+                            ))),
                       ],
                     );
                   },
@@ -168,10 +164,10 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                     Text('WhatsApp number same as above',
                         style: GoogleFonts.poppins(
                             textStyle: TextStyle(
-                              color: black0000,
-                              fontWeight: wt500,
-                              fontSize: font12,
-                            ))),
+                          color: black0000,
+                          fontWeight: wt500,
+                          fontSize: font12,
+                        ))),
                   ],
                 );
               },
@@ -216,9 +212,7 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                 "Location",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -274,9 +268,7 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                 "Building Name",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -311,25 +303,27 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
               children: [
                 Expanded(
                     child: Column(
-                      children: [
-                        TextFormField2_Widget(
-                          title: "Region",
-                          controller: TextEditingController(text: "Dubai"), // set a predefined value
-                          enabled: false, // makes the TextFormField non-editable
-                          validator: (value) {
-                            // Optionally, if you still want a validator, but it will not be used since it's read-only
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your Region';
-                            }
-                            return null;
-                          },
-                        ),
-                      ],
-                    )),
+                  children: [
+                    TextFormField2_Widget(
+                      title: "Region",
+                      controller: TextEditingController(
+                          text: "Dubai"), // set a predefined value
+                      enabled: false, // makes the TextFormField non-editable
+                      validator: (value) {
+                        // Optionally, if you still want a validator, but it will not be used since it's read-only
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Region';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                )),
                 sizedBoxWT10,
                 TextFormField2_Widget(
                   title: "Route",
-                  controller: TextEditingController(text: "44"), // set a predefined value
+                  controller: TextEditingController(
+                      text: "44"), // set a predefined value
                   enabled: false, // makes the TextFormField non-editable
                   validator: (value) {
                     // Optionally, if you still want a validator, but it will not be used since it's read-only
@@ -412,7 +406,8 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                 ),
                 TextFormField2_Widget(
                   title: "Bottle Prize",
-                  controller: TextEditingController(text: "12 AED"), // set a predefined value
+                  controller: TextEditingController(
+                      text: "12 AED"), // set a predefined value
                   enabled: false, // makes the TextFormField non-editable
                   validator: (value) {
                     // Optionally, if you still want a validator, but it will not be used since it's read-only
@@ -448,15 +443,13 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                 "Follow Up Date",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
               height: 2,
             ),
-            Consumer<CustomerStatusScreenController>(
+            Consumer<CustomerStatusScreenProvider>(
               builder: (context, cValue, child) {
                 return Container(
                   padding: const EdgeInsets.only(
@@ -471,7 +464,8 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                   child: Center(
                     child: TextField(
                       onTap: () {
-                        cValue.pickWatchmanDate(context); // Call pickEnquiryDate when tapped
+                        cValue.pickWatchmanDate(
+                            context); // Call pickEnquiryDate when tapped
                       },
                       keyboardType: const TextInputType.numberWithOptions(),
                       style: GoogleFonts.poppins(
@@ -485,7 +479,8 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                       decoration: InputDecoration(
                         hintText: cValue.watchmanSelectedDate.isEmpty
                             ? ""
-                            : cValue.watchmanSelectedDate, // Show selected date or label if empty
+                            : cValue
+                                .watchmanSelectedDate, // Show selected date or label if empty
                         focusedBorder: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         errorBorder: InputBorder.none,
@@ -496,7 +491,8 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                             color: blue3F9D,
                           ),
                           onPressed: () {
-                            cValue.pickWatchmanDate(context); // Open the date picker
+                            cValue.pickWatchmanDate(
+                                context); // Open the date picker
                           },
                         ),
                       ),

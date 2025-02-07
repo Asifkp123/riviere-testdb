@@ -12,7 +12,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/salesmanHomeScreenController.dart';
-import 'otp page For ServiceAgreement.dart';  // Import the provider
+import 'otp page For ServiceAgreement.dart'; // Import the provider
 
 class ServiceAgreementForPhoneOrder extends StatelessWidget {
   const ServiceAgreementForPhoneOrder({super.key});
@@ -41,14 +41,15 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: Consumer<SalesmenHomescreenController>(
+      body: Consumer<SalesmenHomescreenProvider>(
         builder: (context, provider, child) {
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(24),
@@ -68,7 +69,8 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
                                   color: greyF4F5,
                                   borderRadius: BorderRadius.circular(16),
@@ -81,7 +83,8 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                               ),
                               sizedBoxWT8,
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
                                   color: greyF4F5,
                                   borderRadius: BorderRadius.circular(16),
@@ -105,7 +108,6 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                             fontSize: font13,
                             color: Colors.black,
                             fontweight: wt400,
-
                           ),
                           Text_Widget(
                             text: 'RD987456321359',
@@ -124,8 +126,11 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                             child: Row(
                               // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Image.asset("assets/assignment_returned.png", scale: 4),
-                                SizedBox(width: width/17.56,),
+                                Image.asset("assets/assignment_returned.png",
+                                    scale: 4),
+                                SizedBox(
+                                  width: width / 17.56,
+                                ),
                                 Text_Widget(
                                   text: 'Return',
                                   fontSize: font14,
@@ -218,7 +223,6 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                       //   ],
                       // ),
 
-
                       const Divider(
                         color: grey9B9B,
                         thickness: 0.45,
@@ -233,12 +237,10 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                             fontweight: wt600,
                           ),
                           Text_Widget(
-                            text: '0 AED',
-                            fontSize: font13,
-                            fontweight: wt600,
-                            color: Colors.black
-
-                          ),
+                              text: '0 AED',
+                              fontSize: font13,
+                              fontweight: wt600,
+                              color: Colors.black),
                         ],
                       ),
                     ],
@@ -246,84 +248,86 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Column(
-                    children: [
-                      sizedBoxHT5,
-                      Row(
-                        children: [
-                          Text_Widget(
-                            text: 'Summary',
-                            fontSize: font14,
-                            fontweight: wt500,
-                          ),
-                        ],
-                      ),
-                      sizedBoxHT10,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 13),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      children: [
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Text_Widget(
+                              text: 'Summary',
+                              fontSize: font14,
+                              fontweight: wt500,
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
                               text: "Hot & Cool Dispenser",
                               fontSize: font13,
-                            color: Colors.black,
+                              color: Colors.black,
                               fontweight: wt400,
-
                             ),
-                             Text_Widget(
+                            Text_Widget(
                               text: ' 0 AED',
-                               fontSize: font12,
-                               color: Colors.black,
-                               fontweight: wt400,
-                             ),
-                        ],
-                      ),
-                      sizedBoxHT5,
-                      const Divider(
-                        color: grey9B9B,
-                        thickness: 0.45,
-                      ),
-                      sizedBoxHT5,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                            text: 'Total Return Amount ',
-                            fontSize: font12,
-                            fontweight: wt600,
-                          ),
-                           Text_Widget(
+                              fontSize: font12,
+                              color: Colors.black,
+                              fontweight: wt400,
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        const Divider(
+                          color: grey9B9B,
+                          thickness: 0.45,
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: 'Total Return Amount ',
+                              fontSize: font12,
+                              fontweight: wt600,
+                            ),
+                            Text_Widget(
                               text: '0 AED',
                               fontSize: font12,
                               fontweight: wt600,
                             ),
-
-                        ],
-                      ),
-                    ],
-                  )
-                ),
+                          ],
+                        ),
+                      ],
+                    )),
                 Spacer(),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-
-                 Expanded(
-                   child: SecondaryButton_Widget(text: "Cancel", onPressed: () {
-                     back(context);
-                   },
-                   ),
-                 ),
-                    sizedBoxWT10,
-
                     Expanded(
-                      child: PrimaryButton_Widget(text: "Submit", onPressed: () {
-                        callNextReplacement(OtpPageServiceAgreement(), context);
-                      },),
+                      child: SecondaryButton_Widget(
+                        text: "Cancel",
+                        onPressed: () {
+                          back(context);
+                        },
+                      ),
+                    ),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Submit",
+                        onPressed: () {
+                          callNextReplacement(
+                              OtpPageServiceAgreement(), context);
+                        },
+                      ),
                     ),
                   ],
                 ),

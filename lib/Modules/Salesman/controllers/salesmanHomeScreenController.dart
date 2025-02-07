@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class SalesmenHomescreenController with ChangeNotifier {
+class SalesmenHomescreenProvider with ChangeNotifier {
   bool? isUpdateDeliveryTime;
   bool? is220mlselected;
   bool? is300mlselected;
@@ -275,7 +275,6 @@ class SalesmenHomescreenController with ChangeNotifier {
     }
   }
 
-
   String _selectedMode = "Expand";
   String get selectedMode => _selectedMode;
   String _selectedCategory = "Pending";
@@ -355,7 +354,6 @@ class SalesmenHomescreenController with ChangeNotifier {
     }
   }
 
-
   int _facilityCount = 0;
 
   int get facilityCount => _facilityCount;
@@ -387,7 +385,6 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   DateTime _selectedDate = DateTime.now(); // Default to current date
 
@@ -466,8 +463,8 @@ class SalesmenHomescreenController with ChangeNotifier {
 
 // date picker remove function SalesCard
 
-  String _salesByCardDateValue = DateFormat('dd-MM-yyyy').format(
-      DateTime.now());
+  String _salesByCardDateValue =
+      DateFormat('dd-MM-yyyy').format(DateTime.now());
   bool _isSalesByCardDateTextVisible = true;
 
   String get salesByCardDateValue => _salesByCardDateValue;
@@ -500,12 +497,12 @@ class SalesmenHomescreenController with ChangeNotifier {
     try {
       final Uri whatsappUri = Uri.parse("whatsapp://send?phone=917034756547");
 
-      if (!await launchUrl(
-          whatsappUri, mode: LaunchMode.externalNonBrowserApplication)) {
+      if (!await launchUrl(whatsappUri,
+          mode: LaunchMode.externalNonBrowserApplication)) {
         // If WhatsApp app fails, try web version
         final Uri webWhatsappUri = Uri.parse('https://wa.me/917034756547');
-        if (!await launchUrl(
-            webWhatsappUri, mode: LaunchMode.externalApplication)) {
+        if (!await launchUrl(webWhatsappUri,
+            mode: LaunchMode.externalApplication)) {
           throw 'Erorr';
         }
       }
@@ -524,7 +521,6 @@ class SalesmenHomescreenController with ChangeNotifier {
       print('Error:$e');
     }
   }
-
 
   Future<void> launchGoogleMaps() async {
     const String googleMapsUrl = "https://www.google.com/maps";
@@ -700,7 +696,6 @@ class SalesmenHomescreenController with ChangeNotifier {
     notifyListeners();
   }
 
-
   bool isDropdown = false;
 
   void toggleDropDown() {
@@ -734,7 +729,6 @@ class SalesmenHomescreenController with ChangeNotifier {
     isCouponGenerated = true;
     notifyListeners();
   }
-
 
   void select200mll() {
     is220mlselected = true;
@@ -1042,7 +1036,6 @@ class SalesmenHomescreenController with ChangeNotifier {
     notifyListeners();
   }
 
-
 // Add Product for Accessories ServiceAgreement Sreerag.....
 
 // Hot Cool Dispenser Sale
@@ -1067,7 +1060,8 @@ class SalesmenHomescreenController with ChangeNotifier {
 
   bool get isHotCoolDispenserSaleSelected => _isHotCoolDispenserSaleSelected;
   bool get isBottleRakSaleSelected => _isBottleRakSaleSelected;
-  bool get isMiniWaterDispenserSaleSelected => _isMiniWaterDispenserSaleSelected;
+  bool get isMiniWaterDispenserSaleSelected =>
+      _isMiniWaterDispenserSaleSelected;
   bool get isManualPumpSaleSelected => _isManualPumpSaleSelected;
   bool get isTissueDoubleplySaleSelected => _isTissueDoubleplySaleSelected;
 
@@ -1091,7 +1085,6 @@ class SalesmenHomescreenController with ChangeNotifier {
     notifyListeners();
   }
 
-
   void incrementHotCoolDispenserSaleCount() {
     _salesHotCoolDispenserSaleCount++;
     notifyListeners();
@@ -1103,6 +1096,7 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
   String _hotCoolDispenserValue = '';
 
   String get hotCoolDispenserValue => _hotCoolDispenserValue;
@@ -1126,7 +1120,6 @@ class SalesmenHomescreenController with ChangeNotifier {
     notifyListeners();
   }
 
-
   void incrementBottleRakSaleCount() {
     _salesBottleRakSaleCount++;
     notifyListeners();
@@ -1138,6 +1131,7 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
   String _bottleRackValue = '';
 
   String get bottleRackValue => _bottleRackValue;
@@ -1161,7 +1155,6 @@ class SalesmenHomescreenController with ChangeNotifier {
     notifyListeners();
   }
 
-
   void incrementMiniWaterDispenserSaleCount() {
     _salesMiniWaterDispenserSaleCount++;
     notifyListeners();
@@ -1173,6 +1166,7 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
   String _miniWaterDispenserValue = '';
 
   String get miniWaterDispenserValue => _miniWaterDispenserValue;
@@ -1208,6 +1202,7 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
   String _manualPumpValue = '';
 
   String get manualPumpValue => _manualPumpValue;
@@ -1274,7 +1269,6 @@ class SalesmenHomescreenController with ChangeNotifier {
     notifyListeners();
   }
 
-
   // increment and decreement for shiftCustomer
   int saleCountt = 1;
   int depositQuantityy = 2;
@@ -1315,6 +1309,7 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
 // increment and decreement for cancel
   bool _isExpanded = false;
   int _saleCountCancel = 1;
@@ -1343,7 +1338,6 @@ class SalesmenHomescreenController with ChangeNotifier {
 
   int depositQuantityCancelAgre = 4;
 
-
   void incrementDepositCancelAgre() {
     depositQuantityCancelAgre++;
     notifyListeners();
@@ -1359,13 +1353,12 @@ class SalesmenHomescreenController with ChangeNotifier {
   // lost Agreement
   int countLostAgreement = 1;
 
-
-  void incrementLostAgreement () {
+  void incrementLostAgreement() {
     countLostAgreement++;
     notifyListeners();
   }
 
-  void decrementLostAgreement () {
+  void decrementLostAgreement() {
     if (countLostAgreement > 1) {
       countLostAgreement--;
       notifyListeners();
@@ -1375,8 +1368,7 @@ class SalesmenHomescreenController with ChangeNotifier {
   // HOt nd cool
   int countHotCool = 1;
 
-
-  void incrementHot () {
+  void incrementHot() {
     countHotCool++;
     notifyListeners();
   }

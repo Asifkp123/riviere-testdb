@@ -53,9 +53,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
           IconButton(
             onPressed: () {
               showMarkVacationDialog(context);
-            }
-
-            ,
+            },
             icon: Icon(
               Icons.navigate_next_outlined,
             ),
@@ -237,49 +235,48 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                             Text_Widget(text: "6.5 AED", fontSize: font14),
                           ],
                         ),
-                        Consumer<SalesExecutiveScreenController>(
-                          builder: (context1,value1,child) {
-                            return Expanded(
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                      value1.launchGoogleMaps();
-                                      print('map Button clicked');
-                                    },
-                                    child: Image.asset(
-                                      'assets/mapButton.png',
-                                      scale: 2.4,
-                                    ),
+                        Consumer<SalesExecutiveScreenProvider>(
+                            builder: (context1, value1, child) {
+                          return Expanded(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    value1.launchGoogleMaps();
+                                    print('map Button clicked');
+                                  },
+                                  child: Image.asset(
+                                    'assets/mapButton.png',
+                                    scale: 2.4,
                                   ),
-                                  sizedBoxWT20,
-                                  InkWell(
-                                    onTap: () {
-                                      value1.launchWhatsApp();
-                                      print('whatapp Button clicked');
-                                    },
-                                    child: Image.asset(
-                                      'assets/whatsAppButton.png',
-                                      scale: 2.5,
-                                    ),
+                                ),
+                                sizedBoxWT20,
+                                InkWell(
+                                  onTap: () {
+                                    value1.launchWhatsApp();
+                                    print('whatapp Button clicked');
+                                  },
+                                  child: Image.asset(
+                                    'assets/whatsAppButton.png',
+                                    scale: 2.5,
                                   ),
-                                  sizedBoxWT20,
-                                  InkWell(
-                                    onTap: () {
-                                      value1.launchPhoneDialer();
-                                      print('call Button clicked');
-                                    },
-                                    child: Image.asset(
-                                      'assets/callButton.png',
-                                      scale: 2.4,
-                                    ),
+                                ),
+                                sizedBoxWT20,
+                                InkWell(
+                                  onTap: () {
+                                    value1.launchPhoneDialer();
+                                    print('call Button clicked');
+                                  },
+                                  child: Image.asset(
+                                    'assets/callButton.png',
+                                    scale: 2.4,
                                   ),
-                                ],
-                              ),
-                            );
-                          }
-                        ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
                       ],
                     ),
 
@@ -364,11 +361,11 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                           Row(
                             // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-
                               Expanded(
                                 child: SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -390,7 +387,8 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                               Expanded(
                                 child: SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -407,7 +405,8 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                               Expanded(
                                 child: SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -708,8 +707,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                       const CircleAvatar(
                         backgroundColor: violet00DA,
                         child: ImageIcon(
-                            AssetImage(
-                                'assets/icons/inHandIcon.png'),
+                            AssetImage('assets/icons/inHandIcon.png'),
                             color: violet100DA,
                             size: 20),
                       ),
@@ -814,6 +812,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                 ),
               ),
             ),
+
             ///shift location
             InkWell(
               onTap: () {

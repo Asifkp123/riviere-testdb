@@ -70,7 +70,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
                 countData: '20',
                 textColor: blue51C2),
             sizedBoxHT10,
-            Consumer<SaleReportScreenController>(
+            Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 10,
@@ -371,8 +371,8 @@ class CalenderBoxWithDate_Widget_SalesByOfflineCoupon extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    var datePickerController =
-        Provider.of<DriverProvider>(context).datePickerControllerSalesByOfflineCoupon;
+    var datePickerController = Provider.of<DriverProvider>(context)
+        .datePickerControllerSalesByOfflineCoupon;
 
     // Set default date as today's date
     if (datePickerController.text.isEmpty) {
@@ -428,7 +428,8 @@ class CalenderBoxWithDate_Widget_SalesByOfflineCoupon extends StatelessWidget {
 
     if (pickedDate != null) {
       Provider.of<DriverProvider>(context, listen: false)
-          .updateDateSalesByOfflineCoupon(DateFormat('dd-MM-yyyy').format(pickedDate));
+          .updateDateSalesByOfflineCoupon(
+              DateFormat('dd-MM-yyyy').format(pickedDate));
     }
   }
 }

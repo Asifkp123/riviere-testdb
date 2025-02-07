@@ -1,20 +1,16 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
-import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/CustomerDetails_Sales.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
+
 import '../../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
-
-
-
 
 class SalesDetailsContainerShareToDriver_Widget extends StatefulWidget {
   final VoidCallback? onPressed;
@@ -31,7 +27,7 @@ class _SalesDetailsContainer_WidgetState
   TextEditingController toDateController = TextEditingController();
   Future<void> _selectFromDate(BuildContext context) async {
     final dateProvider =
-    Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesDetailsFromDate,
@@ -45,7 +41,7 @@ class _SalesDetailsContainer_WidgetState
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-    Provider.of<SalesmenHomescreenController>(context, listen: false);
+        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesDetailsToDate,
@@ -60,7 +56,7 @@ class _SalesDetailsContainer_WidgetState
   bool isExpanded = false;
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmenHomescreenController>(context);
+    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<MainProvider>(builder: (context, value, child) {
@@ -102,7 +98,7 @@ class _SalesDetailsContainer_WidgetState
                       ),
                       Padding(
                         padding:
-                        const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                            const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
                           text: 'Residence Customer',
                           fontSize: font11,
@@ -231,7 +227,7 @@ class _SalesDetailsContainer_WidgetState
                     child: AnimatedContainer(
                       duration: Duration(milliseconds: 300),
                       padding:
-                      EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       width: width / 1,
                       decoration: BoxDecoration(
                         color: Colors.white,

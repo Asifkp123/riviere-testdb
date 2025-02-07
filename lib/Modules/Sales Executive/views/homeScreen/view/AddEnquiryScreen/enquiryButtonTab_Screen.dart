@@ -72,7 +72,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
               Container(
                 height: 32,
                 color: whiteF7F7,
-                child: Consumer<SalesExecutiveHomeScreenController>(
+                child: Consumer<SalesExecutiveHomeScreenProvider>(
                     builder: (context, value, child) {
                   return ListView.builder(
                     padding: EdgeInsets.zero,
@@ -136,7 +136,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
               SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.only(),
-                child: Consumer<SalesExecutiveAddEnquiryScreenController>(
+                child: Consumer<SalesExecutiveAddEnquiryScreenProvider>(
                   builder: (context, value, child) {
                     return Column(
                       children: [
@@ -245,7 +245,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                   },
                 ),
               ),
-              Consumer<SalesExecutiveAddEnquiryScreenController>(
+              Consumer<SalesExecutiveAddEnquiryScreenProvider>(
                 builder: (context, value, child) {
                   return value.currentIndex == 0
                       ? AddEnquiryResidence_Screen()

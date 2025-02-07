@@ -9,9 +9,11 @@ import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 
-void showAddOtherProductDialogSalesMen(BuildContext context,) {
+void showAddOtherProductDialogSalesMen(
+  BuildContext context,
+) {
   final homeProvider =
-  Provider.of<SalesmenHomescreenController>(context, listen: false);
+      Provider.of<SalesmenHomescreenProvider>(context, listen: false);
 
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
@@ -29,7 +31,7 @@ void showAddOtherProductDialogSalesMen(BuildContext context,) {
               Container(
                 width: 500,
                 padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
                 decoration: BoxDecoration(
                   color: whiteF7F7,
                   borderRadius: BorderRadius.circular(20.0),
@@ -197,7 +199,7 @@ void showAddOtherProductDialogSalesMen(BuildContext context,) {
                           Navigator.pop(context);
                         },
                         child: Container(
-                            padding:  EdgeInsets.symmetric(
+                            padding: EdgeInsets.symmetric(
                                 vertical: 10, horizontal: 10),
                             margin: EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 5),
@@ -248,7 +250,6 @@ void showAddOtherProductDialogSalesMen(BuildContext context,) {
                       //         child:
                       //       );
                       //     }),
-
                     ],
                   ),
                 ),

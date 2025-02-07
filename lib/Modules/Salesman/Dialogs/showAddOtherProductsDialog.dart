@@ -14,7 +14,7 @@ void showAddOtherProductDialog(
   BuildContext context,
 ) {
   final homeProvider =
-      Provider.of<SalesmenHomescreenController>(context, listen: false);
+      Provider.of<SalesmenHomescreenProvider>(context, listen: false);
 
   List<String> productimage = [
     'assets/hot&Cool Dispenser.png',

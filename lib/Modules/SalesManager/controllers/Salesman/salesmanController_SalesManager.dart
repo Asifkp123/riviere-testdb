@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class SalesmanController_SalesManager with ChangeNotifier {
+class SalesmanProvider_SalesManager with ChangeNotifier {
   //salesmen homescreen
 
   /// customer home screen tabs
@@ -50,9 +50,11 @@ class SalesmanController_SalesManager with ChangeNotifier {
     _selectedCategory = category;
     notifyListeners(); // Notify the UI of the change
   }
+
   String _selectedForsalesExeCustCategory = "All Customers"; // Default value
 
-  String get selectedForsalesExeCustCategory => _selectedForsalesExeCustCategory;
+  String get selectedForsalesExeCustCategory =>
+      _selectedForsalesExeCustCategory;
 
   void selectForsalesExeCustCategory(String category) {
     _selectedForsalesExeCustCategory = category;
@@ -339,13 +341,12 @@ class SalesmanController_SalesManager with ChangeNotifier {
     }
   }
 
-
-
   DateTime? selectedFromDateSalesManager;
   DateTime? selectedToDateSalesManager;
 
   Future<void> selectFromDate(BuildContext context) async {
-    final dateProvider = Provider.of<SalesmanController_SalesManager>(context, listen: false);
+    final dateProvider =
+        Provider.of<SalesmanProvider_SalesManager>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedFromDateSalesManager,
@@ -358,7 +359,8 @@ class SalesmanController_SalesManager with ChangeNotifier {
   }
 
   Future<void> selectToDate(BuildContext context) async {
-    final dateProvider = Provider.of<SalesmanController_SalesManager>(context, listen: false);
+    final dateProvider =
+        Provider.of<SalesmanProvider_SalesManager>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedToDateSalesManager,
@@ -393,9 +395,11 @@ class SalesmanController_SalesManager with ChangeNotifier {
     }
     notifyListeners();
   }
+
   bool isDropdownOpen(int index) {
     return _openDropdownIndices.contains(index);
   }
+
   ///for main
   int? expandedCardIndex;
 
@@ -411,6 +415,7 @@ class SalesmanController_SalesManager with ChangeNotifier {
   bool isCardExpanded(int index) {
     return expandedCardIndex == index;
   }
+
   /// whatsApp Navigation Function
 
   Future<void> launchWhatsApp() async {
@@ -455,10 +460,7 @@ class SalesmanController_SalesManager with ChangeNotifier {
       throw "Could not open the map.";
     }
   }
-
 }
-
-
 
 // Progress bar item class
 class ProgressBarItem {
@@ -471,7 +473,4 @@ class ProgressBarItem {
     required this.percentage2,
     required this.percentage3,
   });
-
-
-
 }

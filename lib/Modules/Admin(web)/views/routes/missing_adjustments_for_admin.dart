@@ -87,7 +87,7 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
                                           Icons.calendar_month,
                                           color: grey5454,
                                           size: width / 53.33,
-                                         ),
+                                        ),
                                         sizedBoxWT8,
                                         Flexible(
                                           child: mainPro.selectedFromDateMA !=
@@ -213,7 +213,7 @@ Widget _getContentForSelectedCategoryForMissingOrExcess(
 }
 
 Widget missingViewScreen(BuildContext context) {
-  final provider = Provider.of<SalesManagerHomeScreenController>(context);
+  final provider = Provider.of<SalesManagerHomeScreenProvider>(context);
   var width = MediaQuery.of(context).size.width;
 
   return Column(

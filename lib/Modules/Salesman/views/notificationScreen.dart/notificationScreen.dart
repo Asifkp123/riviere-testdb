@@ -25,7 +25,7 @@ class NotificationScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              Consumer<NotificationScreenController>(
+              Consumer<NotificationScreenProvider>(
                 builder: (context, controller, child) {
                   return NotificationTabBar(
                     onCategorySelected: (category) {
@@ -35,7 +35,7 @@ class NotificationScreen extends StatelessWidget {
                 },
               ),
               sizedBoxHT10,
-              Consumer<NotificationScreenController>(
+              Consumer<NotificationScreenProvider>(
                 builder: (context, controller, child) {
                   return getContentForSelectedCategory(
                       controller.selectedCategory);

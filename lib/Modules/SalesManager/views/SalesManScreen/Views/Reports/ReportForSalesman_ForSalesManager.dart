@@ -27,10 +27,9 @@ class ReportForSalesman_ForSalesManager extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-              child: Consumer<SaleReportScreenController>(
+              child: Consumer<SaleReportScreenProvider>(
                   builder: (context, provider, child) {
                 return Row(
-
                   children: [
                     Expanded(
                       child: ContainerButton_Widget(
@@ -38,9 +37,10 @@ class ReportForSalesman_ForSalesManager extends StatelessWidget {
                         fontweight: wt400,
                         fontSize: font14,
                         borderRadius: 8,
-                        backgroundColor: provider.selectedCategory == 'Dashboard'
-                            ? blue3F9D
-                            : whiteFFFF,
+                        backgroundColor:
+                            provider.selectedCategory == 'Dashboard'
+                                ? blue3F9D
+                                : whiteFFFF,
                         labelColor: provider.selectedCategory == 'Dashboard'
                             ? whiteFFFF
                             : grey5454,
@@ -54,13 +54,15 @@ class ReportForSalesman_ForSalesManager extends StatelessWidget {
                         fontweight: wt400,
                         fontSize: font14,
                         borderRadius: 8,
-                        backgroundColor: provider.selectedCategory == 'Sales Reports'
-                            ? blue3F9D
-                            : whiteFFFF,
+                        backgroundColor:
+                            provider.selectedCategory == 'Sales Reports'
+                                ? blue3F9D
+                                : whiteFFFF,
                         labelColor: provider.selectedCategory == 'Sales Reports'
                             ? whiteFFFF
                             : grey5454,
-                        onPressed: () => provider.selectCategory('Sales Reports'),
+                        onPressed: () =>
+                            provider.selectCategory('Sales Reports'),
                       ),
                     ),
                     sizedBoxWT5,
@@ -70,20 +72,23 @@ class ReportForSalesman_ForSalesManager extends StatelessWidget {
                         fontweight: wt400,
                         fontSize: font14,
                         borderRadius: 8,
-                        backgroundColor: provider.selectedCategory == 'Credit Settlement'
-                            ? blue3F9D
-                            : whiteFFFF,
-                        labelColor: provider.selectedCategory == 'Credit Settlement'
-                            ? whiteFFFF
-                            : grey5454,
-                        onPressed: () => provider.selectCategory('Credit Settlement'),
+                        backgroundColor:
+                            provider.selectedCategory == 'Credit Settlement'
+                                ? blue3F9D
+                                : whiteFFFF,
+                        labelColor:
+                            provider.selectedCategory == 'Credit Settlement'
+                                ? whiteFFFF
+                                : grey5454,
+                        onPressed: () =>
+                            provider.selectCategory('Credit Settlement'),
                       ),
                     ),
                   ],
                 );
               }),
             ),
-            Consumer<SaleReportScreenController>(
+            Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
               switch (provider.selectedCategory) {
                 case 'Dashboard':

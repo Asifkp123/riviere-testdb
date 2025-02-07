@@ -16,7 +16,8 @@ class CustomAlertDialog1 extends StatelessWidget {
   const CustomAlertDialog1({super.key});
   @override
   Widget build(BuildContext context) {
-    final provider=Provider.of<CustomerStatusScreenController>(context,listen: true);
+    final provider =
+        Provider.of<CustomerStatusScreenProvider>(context, listen: true);
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -39,11 +40,10 @@ class CustomAlertDialog1 extends StatelessWidget {
             children: [
               sizedBoxHT10,
               SpecialOrderStatusCard(
-                  text: "5 Gallon Bottle",
-                  iconName: 'assets/bottleFilled_Img.png',
-                  count: 0,
+                text: "5 Gallon Bottle",
+                iconName: 'assets/bottleFilled_Img.png',
+                count: 0,
                 controller: provider.fiveGallonBottleController,
-
               ),
               SizedBox(height: 10),
               Padding(
@@ -52,24 +52,32 @@ class CustomAlertDialog1 extends StatelessWidget {
               ),
               SizedBox(height: 10),
               SpecialOrderStatusCard(
-                  text: "220 ml x 1 Carton",
-                  iconName: 'assets/petBottles/220ml.png',
-                  count: 0, controller: provider.carton220mlController,),
+                text: "220 ml x 1 Carton",
+                iconName: 'assets/petBottles/220ml.png',
+                count: 0,
+                controller: provider.carton220mlController,
+              ),
               SizedBox(height: 10),
               SpecialOrderStatusCard(
-                  text: "330 ml x 24 Pcs",
-                  iconName: 'assets/petBottles/220ml.png',
-                  count: 0, controller: provider.pcs330mlController,),
+                text: "330 ml x 24 Pcs",
+                iconName: 'assets/petBottles/220ml.png',
+                count: 0,
+                controller: provider.pcs330mlController,
+              ),
               SizedBox(height: 10),
               SpecialOrderStatusCard(
-                  text: "500 ml x 24 Pcs",
-                  iconName: 'assets/petBottles/220ml.png',
-                  count: 0, controller: provider.pcs500mlController,),
+                text: "500 ml x 24 Pcs",
+                iconName: 'assets/petBottles/220ml.png',
+                count: 0,
+                controller: provider.pcs500mlController,
+              ),
               SizedBox(height: 10),
               SpecialOrderStatusCard(
-                  text: "1.5 Ltr x 12 Pcs",
-                  iconName: 'assets/petBottles/220ml.png',
-                  count: 0, controller: provider.pcs1_5LtrController,),
+                text: "1.5 Ltr x 12 Pcs",
+                iconName: 'assets/petBottles/220ml.png',
+                count: 0,
+                controller: provider.pcs1_5LtrController,
+              ),
               SizedBox(height: 10),
               Padding(
                 padding: const EdgeInsets.only(left: 10.0),
@@ -77,29 +85,39 @@ class CustomAlertDialog1 extends StatelessWidget {
               ),
               SizedBox(height: 10),
               SpecialOrderStatusCard(
-                  text: "Hot&Cool Dispenser",
-                  iconName: 'assets/hot&Cool Dispenser.png',
-                  count: 0, controller: provider.hotCoolDispenserController,),
+                text: "Hot&Cool Dispenser",
+                iconName: 'assets/hot&Cool Dispenser.png',
+                count: 0,
+                controller: provider.hotCoolDispenserController,
+              ),
               SizedBox(height: 10),
               SpecialOrderStatusCard(
-                  text: "Mini Water Dispenser",
-                  iconName: 'assets/miniwaterdispenser.png',
-                  count: 0, controller: provider.miniWaterDispenserController,),
+                text: "Mini Water Dispenser",
+                iconName: 'assets/miniwaterdispenser.png',
+                count: 0,
+                controller: provider.miniWaterDispenserController,
+              ),
               SizedBox(height: 10),
               SpecialOrderStatusCard(
-                  text: "Manual Pump",
-                  iconName: "assets/manual pump.png",
-                  count: 0, controller: provider.manualPumpController,),
+                text: "Manual Pump",
+                iconName: "assets/manual pump.png",
+                count: 0,
+                controller: provider.manualPumpController,
+              ),
               SizedBox(height: 10),
               SpecialOrderStatusCard(
                 text: "Tissue 1x5 150 Doubly",
                 iconName: "assets/Tissue.png",
-                count: 0, controller: provider.tissue150DoublePlyController,
-
+                count: 0,
+                controller: provider.tissue150DoublePlyController,
               ),
               SizedBox(height: 10),
               SpecialOrderStatusCard(
-                  text: "Bottle Rak", iconName: "assets/bottleRak.png", count: 0, controller: provider.bottleRakController,),
+                text: "Bottle Rak",
+                iconName: "assets/bottleRak.png",
+                count: 0,
+                controller: provider.bottleRakController,
+              ),
               SizedBox(height: 10),
               SizedBox(height: 20),
               Row(
@@ -128,7 +146,7 @@ class CustomAlertDialog1 extends StatelessWidget {
                                   ),
                                   Text_Widget(
                                     text:
-                                    'Are you sure you want to cancel this order?',
+                                        'Are you sure you want to cancel this order?',
                                     fontSize: font12,
                                     fontweight: wt400,
                                   ),
@@ -151,7 +169,8 @@ class CustomAlertDialog1 extends StatelessWidget {
                                           height: height / 23,
                                           width: width / 5,
                                           decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(8),
+                                            borderRadius:
+                                                BorderRadius.circular(8),
                                             color: blue3F9D,
                                           ),
                                           child: Center(
@@ -180,21 +199,54 @@ class CustomAlertDialog1 extends StatelessWidget {
                       text: "Submit",
                       onPressed: () {
                         final ordersToAdd = [
-                          {"name": "5 Gallon Bottle", "count": provider.fiveGallonBottleController.text},
-                          {"name": "220 ml x 1 Carton", "count": provider.carton220mlController.text},
-                          {"name": "330 ml x 24 Pcs", "count": provider.pcs330mlController.text},
-                          {"name": "500 ml x 24 Pcs", "count": provider.pcs500mlController.text},
-                          {"name": "1.5 Ltr x 12 Pcs", "count": provider.pcs1_5LtrController.text},
-                          {"name": "Hot&Cool Dispenser", "count": provider.hotCoolDispenserController.text},
-                          {"name": "Mini Water Dispenser", "count": provider.miniWaterDispenserController.text},
-                          {"name": "Manual Pump", "count": provider.manualPumpController.text},
-                          {"name": "Tissue 1x5 150 Doubly", "count": provider.tissue150DoublePlyController.text},
-                          {"name": "Bottle Rak", "count": provider.bottleRakController.text},
+                          {
+                            "name": "5 Gallon Bottle",
+                            "count": provider.fiveGallonBottleController.text
+                          },
+                          {
+                            "name": "220 ml x 1 Carton",
+                            "count": provider.carton220mlController.text
+                          },
+                          {
+                            "name": "330 ml x 24 Pcs",
+                            "count": provider.pcs330mlController.text
+                          },
+                          {
+                            "name": "500 ml x 24 Pcs",
+                            "count": provider.pcs500mlController.text
+                          },
+                          {
+                            "name": "1.5 Ltr x 12 Pcs",
+                            "count": provider.pcs1_5LtrController.text
+                          },
+                          {
+                            "name": "Hot&Cool Dispenser",
+                            "count": provider.hotCoolDispenserController.text
+                          },
+                          {
+                            "name": "Mini Water Dispenser",
+                            "count": provider.miniWaterDispenserController.text
+                          },
+                          {
+                            "name": "Manual Pump",
+                            "count": provider.manualPumpController.text
+                          },
+                          {
+                            "name": "Tissue 1x5 150 Doubly",
+                            "count": provider.tissue150DoublePlyController.text
+                          },
+                          {
+                            "name": "Bottle Rak",
+                            "count": provider.bottleRakController.text
+                          },
                         ];
 
                         for (var order in ordersToAdd) {
-                          if (order['count'] != null && int.tryParse(order['count']!) != null && int.parse(order['count']!) > 0) {
-                            provider.addOrder(order['name']!, int.parse(order['count']!));
+                          if (order['count'] != null &&
+                              int.tryParse(order['count']!) != null &&
+                              int.parse(order['count']!) > 0) {
+                            provider.addOrder(
+                                order['name']!, int.parse(order['count']!));
                           }
                         }
                         showDialog(
@@ -216,7 +268,7 @@ class CustomAlertDialog1 extends StatelessWidget {
                                   ),
                                   Text_Widget(
                                     text:
-                                    'Are you sure you want to submit this request?',
+                                        'Are you sure you want to submit this request?',
                                     fontSize: font12,
                                     fontweight: wt400,
                                   ),
@@ -234,7 +286,8 @@ class CustomAlertDialog1 extends StatelessWidget {
                                           height: height / 23,
                                           width: width / 5,
                                           decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(8),
+                                            borderRadius:
+                                                BorderRadius.circular(8),
                                             color: blue3F9D,
                                           ),
                                           child: Center(
@@ -252,7 +305,6 @@ class CustomAlertDialog1 extends StatelessWidget {
                                 ],
                               ),
                             );
-
                           },
                         );
                         provider.setOrderSubmitted(true);
@@ -274,14 +326,15 @@ class CustomAlertDialog1 extends StatelessWidget {
     );
   }
 }
+
 class SpecialOrderStatusCard extends StatelessWidget {
-  const SpecialOrderStatusCard(
-      {super.key,
-        required this.text,
-        required this.iconName,
-        required this.count,
-        required this.controller,
-      });
+  const SpecialOrderStatusCard({
+    super.key,
+    required this.text,
+    required this.iconName,
+    required this.count,
+    required this.controller,
+  });
   final String text;
   final String iconName;
   final int count;
@@ -290,8 +343,8 @@ class SpecialOrderStatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Only set the controller text when it's null or empty to avoid resetting on each build
 
-    if(controller.text.isEmpty){
-      controller.text=count.toString();
+    if (controller.text.isEmpty) {
+      controller.text = count.toString();
     }
 
     return Container(

@@ -43,8 +43,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
   ];
   @override
   Widget build(BuildContext context) {
-    final phoneOrderProvider =
-        Provider.of<SalesmenHomescreenController>(context);
+    final phoneOrderProvider = Provider.of<SalesmenHomescreenProvider>(context);
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -60,7 +59,6 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
         child: ListView(
           children: [
             SalesDetailsContainer_Widget(),
-
             const SizedBox(height: 20),
             Row(
               children: [

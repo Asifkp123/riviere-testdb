@@ -21,7 +21,7 @@ class DriversMainScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: const Appbar_Widget(title: "Drivers"),
-      body: Consumer<SalesExecutiveScreenController>(
+      body: Consumer<SalesExecutiveScreenProvider>(
           builder: (context, value, child) {
         String selected = value.driverScreenSelectedTab;
         return Padding(

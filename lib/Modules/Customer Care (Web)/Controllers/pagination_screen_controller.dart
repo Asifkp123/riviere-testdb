@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class PaginationScreenController with ChangeNotifier {
+class PaginationScreenProvider with ChangeNotifier {
   int _currentPage = 1; // Current page
   int _totalPages = 10; // Total number of pages
 

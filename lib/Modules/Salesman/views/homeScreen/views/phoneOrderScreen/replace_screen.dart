@@ -23,7 +23,6 @@ import '../../../serviceAgreementScreen/views/otpPageStandBySecond.dart';
 class ReplaceScreen extends StatelessWidget {
   const ReplaceScreen({super.key});
 
-
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
@@ -63,7 +62,6 @@ class ReplaceScreen extends StatelessWidget {
                         color: grey5454,
                       ),
                     ),
-
                     TextSpan(
                       text: 'on the product Customer holding',
                       style: TextStyle(
@@ -75,7 +73,6 @@ class ReplaceScreen extends StatelessWidget {
                   ],
                 ),
               ),
-
               sizedBoxHT20,
               Container(
                 decoration: BoxDecoration(
@@ -93,7 +90,8 @@ class ReplaceScreen extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: Image.asset(
-                    'assets/images/pickupscaner.png',scale: 4.5,
+                    'assets/images/pickupscaner.png',
+                    scale: 4.5,
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -165,8 +163,9 @@ class ReplaceScreen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                     // callNextReplacement(const Replace2Screen(), context);
-                     callNextReplacement(const ServiceAgreementForStandBy(), context);
+                      // callNextReplacement(const Replace2Screen(), context);
+                      callNextReplacement(
+                          const ServiceAgreementForStandBy(), context);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -193,11 +192,7 @@ class ReplaceScreen extends StatelessWidget {
       },
     );
   }
-
-
 }
-
-
 
 class Replace2Screen extends StatelessWidget {
   const Replace2Screen({super.key});
@@ -205,7 +200,7 @@ class Replace2Screen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-       alertReplace2ScanQr(context);
+      alertReplace2ScanQr(context);
     });
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -241,7 +236,6 @@ class Replace2Screen extends StatelessWidget {
                         color: grey5454,
                       ),
                     ),
-
                     TextSpan(
                       text: 'of the standby or product',
                       style: TextStyle(
@@ -253,7 +247,6 @@ class Replace2Screen extends StatelessWidget {
                   ],
                 ),
               ),
-
               sizedBoxHT20,
               Container(
                 decoration: BoxDecoration(
@@ -271,7 +264,8 @@ class Replace2Screen extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: Image.asset(
-                    'assets/images/pickupscaner.png',scale: 4.5,
+                    'assets/images/pickupscaner.png',
+                    scale: 4.5,
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -404,7 +398,6 @@ class Replace2Screen extends StatelessWidget {
                     fontweight: FontWeight.w400,
                     color: grey5454,
                   ),
-
                   Text_Widget(
                     text: "RD987456321254",
                     fontSize: 16,
@@ -428,7 +421,6 @@ class Replace2Screen extends StatelessWidget {
                     fontweight: FontWeight.w400,
                     color: grey5454,
                   ),
-
                   Text_Widget(
                     text: "RD987456321254",
                     fontSize: 16,
@@ -437,7 +429,6 @@ class Replace2Screen extends StatelessWidget {
                   ),
                 ],
               ),
-
               sizedBoxHT16,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -468,7 +459,7 @@ class Replace2Screen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                     callNext(ServiceAgreementForStandBySecond(), context);
+                      callNext(ServiceAgreementForStandBySecond(), context);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -501,7 +492,6 @@ class Replace2Screen extends StatelessWidget {
       context: context,
       builder: (context) {
         Future.delayed(const Duration(seconds: 3), () {
-
           Navigator.of(context).pop();
           callNextReplacement(const PhoneOrderScreen(), context);
         });
@@ -540,7 +530,6 @@ class Replace2Screen extends StatelessWidget {
   }
 }
 
-
 class ServiceAgreementForStandBy extends StatelessWidget {
   const ServiceAgreementForStandBy({super.key});
 
@@ -568,14 +557,15 @@ class ServiceAgreementForStandBy extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: Consumer<SalesmenHomescreenController>(
+      body: Consumer<SalesmenHomescreenProvider>(
         builder: (context, provider, child) {
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(24),
@@ -595,7 +585,8 @@ class ServiceAgreementForStandBy extends StatelessWidget {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
                                   color: greyF4F5,
                                   borderRadius: BorderRadius.circular(16),
@@ -608,7 +599,8 @@ class ServiceAgreementForStandBy extends StatelessWidget {
                               ),
                               sizedBoxWT8,
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
                                   color: greyF4F5,
                                   borderRadius: BorderRadius.circular(16),
@@ -632,7 +624,6 @@ class ServiceAgreementForStandBy extends StatelessWidget {
                             fontSize: font13,
                             color: Colors.black,
                             fontweight: wt400,
-
                           ),
                           Text_Widget(
                             text: 'RD987456321359',
@@ -651,8 +642,11 @@ class ServiceAgreementForStandBy extends StatelessWidget {
                             child: Row(
                               // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Image.asset("assets/assignment_returned.png", scale: 4),
-                                SizedBox(width: width/17.56,),
+                                Image.asset("assets/assignment_returned.png",
+                                    scale: 4),
+                                SizedBox(
+                                  width: width / 17.56,
+                                ),
                                 Text_Widget(
                                   text: 'Return',
                                   fontSize: font14,
@@ -666,13 +660,11 @@ class ServiceAgreementForStandBy extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.end,
                               children: [
-
                                 Text_Widget(
                                   text: '1',
                                   fontSize: font22,
                                   fontweight: wt500,
                                 ),
-
                               ],
                             ),
                           ),
@@ -723,9 +715,6 @@ class ServiceAgreementForStandBy extends StatelessWidget {
                       //   ],
                       // ),
 
-
-
-
                       const Divider(
                         color: grey9B9B,
                         thickness: 0.45,
@@ -743,8 +732,7 @@ class ServiceAgreementForStandBy extends StatelessWidget {
                               text: '0 AED',
                               fontSize: font14,
                               fontweight: wt600,
-                              color:  Colors.black
-                          ),
+                              color: Colors.black),
                         ],
                       ),
                     ],
@@ -752,7 +740,8 @@ class ServiceAgreementForStandBy extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 13),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(24),
@@ -778,7 +767,6 @@ class ServiceAgreementForStandBy extends StatelessWidget {
                               fontSize: font13,
                               color: Colors.black,
                               fontweight: wt400,
-
                             ),
                             Text_Widget(
                               text: ' 0 AED',
@@ -807,29 +795,31 @@ class ServiceAgreementForStandBy extends StatelessWidget {
                               fontSize: font12,
                               fontweight: wt600,
                             ),
-
                           ],
                         ),
                       ],
-                    )
-                ),
+                    )),
                 Spacer(),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-
                     Expanded(
-                      child: SecondaryButton_Widget(text: "Cancel", onPressed: () {
-                        back(context);
-                      },
+                      child: SecondaryButton_Widget(
+                        text: "Cancel",
+                        onPressed: () {
+                          back(context);
+                        },
                       ),
                     ),
                     sizedBoxWT10,
-
                     Expanded(
-                      child: PrimaryButton_Widget(text: "Submit", onPressed: () {
-                        callNext(OtpPageServiceAgreementForStandBy(), context);
-                      },),
+                      child: PrimaryButton_Widget(
+                        text: "Submit",
+                        onPressed: () {
+                          callNext(
+                              OtpPageServiceAgreementForStandBy(), context);
+                        },
+                      ),
                     ),
                   ],
                 ),
@@ -846,7 +836,6 @@ class OtpPageServiceAgreementForStandBy extends StatelessWidget {
   OtpPageServiceAgreementForStandBy({super.key});
 
   final TextEditingController otpController = TextEditingController();
-
 
   @override
   Widget build(BuildContext context) {
@@ -898,7 +887,8 @@ class OtpPageServiceAgreementForStandBy extends StatelessWidget {
                   children: const [
                     Text(
                       "Detecting OTP (29 s)",
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                     ),
                     SizedBox(height: 25),
                     Text(
@@ -929,17 +919,15 @@ class OtpPageServiceAgreementForStandBy extends StatelessWidget {
                 ),
                 focusedPinTheme: defaultPinTheme.copyWith(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(50),
-                      color: whiteFFFF,
-                    )),
+                  borderRadius: BorderRadius.circular(50),
+                  color: whiteFFFF,
+                )),
                 pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                 showCursor: true,
               ),
               const SizedBox(height: 25),
               TextButton(
-                onPressed: () {
-
-                },
+                onPressed: () {},
                 child: Text(
                   'Resend OTP',
                   style: GoogleFonts.poppins(
@@ -960,7 +948,7 @@ class OtpPageServiceAgreementForStandBy extends StatelessWidget {
         ],
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 33,horizontal: 20),
+        padding: const EdgeInsets.symmetric(vertical: 33, horizontal: 20),
         child: SizedBox(
           height: 52,
           child: ElevatedButton(
@@ -984,6 +972,7 @@ class OtpPageServiceAgreementForStandBy extends StatelessWidget {
     );
   }
 }
+
 void _showCustomBottomSheetAndNavigate(BuildContext context) {
   String gifImage = getGifForCategory();
 
@@ -1060,14 +1049,15 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: Consumer<SalesmenHomescreenController>(
+      body: Consumer<SalesmenHomescreenProvider>(
         builder: (context, provider, child) {
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(24),
@@ -1087,7 +1077,8 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
                                   color: greyF4F5,
                                   borderRadius: BorderRadius.circular(16),
@@ -1100,7 +1091,8 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                               ),
                               sizedBoxWT8,
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
                                 decoration: BoxDecoration(
                                   color: greyF4F5,
                                   borderRadius: BorderRadius.circular(16),
@@ -1144,7 +1136,9 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                               // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Image.asset("assets/tag.png", scale: 4),
-                                SizedBox(width: width/17.56,),
+                                SizedBox(
+                                  width: width / 17.56,
+                                ),
                                 Text_Widget(
                                   text: 'Facility',
                                   fontSize: font14,
@@ -1171,7 +1165,7 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                                 //   ),
                                 // ),
                                 Text_Widget(
-                                  text:"1",
+                                  text: "1",
                                   fontSize: font22,
                                   fontweight: wt500,
                                 ),
@@ -1205,7 +1199,9 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                               onChanged: (value) {
                                 provider.selectType(value!);
                               },
-                              activeColor: provider.selectedType == "Sale" ? Color(0xFF2C3F9D) : Colors.black,
+                              activeColor: provider.selectedType == "Sale"
+                                  ? Color(0xFF2C3F9D)
+                                  : Colors.black,
                             ),
                           ),
                           Text_Widget(
@@ -1225,7 +1221,9 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                               onChanged: (value) {
                                 provider.selectType(value!);
                               },
-                              activeColor: provider.selectedType == "Facility" ? Color(0xFF2C3F9D) : Colors.black,
+                              activeColor: provider.selectedType == "Facility"
+                                  ? Color(0xFF2C3F9D)
+                                  : Colors.black,
                             ),
                           ),
                           Text_Widget(
@@ -1254,8 +1252,7 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                               text: '0 AED',
                               fontSize: font14,
                               fontweight: wt600,
-                              color:  Colors.black
-                          ),
+                              color: Colors.black),
                         ],
                       ),
                     ],
@@ -1263,7 +1260,8 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 13),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(24),
@@ -1289,7 +1287,6 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                               fontSize: font13,
                               color: Colors.black,
                               fontweight: wt400,
-
                             ),
                             Text_Widget(
                               text: ' 0 AED',
@@ -1318,29 +1315,30 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                               fontSize: font12,
                               fontweight: wt600,
                             ),
-
                           ],
                         ),
                       ],
-                    )
-                ),
+                    )),
                 Spacer(),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-
                     Expanded(
-                      child: SecondaryButton_Widget(text: "Cancel", onPressed: () {
-                        back(context);
-                      },
+                      child: SecondaryButton_Widget(
+                        text: "Cancel",
+                        onPressed: () {
+                          back(context);
+                        },
                       ),
                     ),
                     sizedBoxWT10,
-
                     Expanded(
-                      child: PrimaryButton_Widget(text: "Submit", onPressed: () {
-                        callNext(OtpPageStandBySecond(), context);
-                      },),
+                      child: PrimaryButton_Widget(
+                        text: "Submit",
+                        onPressed: () {
+                          callNext(OtpPageStandBySecond(), context);
+                        },
+                      ),
                     ),
                   ],
                 ),

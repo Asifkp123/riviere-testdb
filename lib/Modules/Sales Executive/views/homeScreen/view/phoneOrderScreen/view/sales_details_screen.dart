@@ -28,7 +28,7 @@ class SalesDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final salesDetailProvider =
-        Provider.of<SalesExecutiveAddEnquiryScreenController>(context);
+        Provider.of<SalesExecutiveAddEnquiryScreenProvider>(context);
     final salesDetailsProvider =
         Provider.of<Createphoneorderscreencontroller>(context);
     var height = MediaQuery.of(context).size.height;

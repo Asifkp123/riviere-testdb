@@ -28,10 +28,9 @@ class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider =
-    Provider.of<Customerdetailscreencontroller>(context);
+    final dateProvider = Provider.of<CustomerdetailscreenProvider>(context);
     TextEditingController _dateController =
-    TextEditingController(text: dateProvider.formattedDate);
+        TextEditingController(text: dateProvider.formattedDate);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -43,7 +42,7 @@ class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
         color: whiteFFFF,
       ),
       child:
-      Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Column(
           children: [
             Row(
@@ -61,31 +60,31 @@ class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 3),
                         child: customerType == 'Residence Customer'
                             ? ImageIcon(
-                          AssetImage('assets/icons/person.png'),
-                          color: blue3F9D,
-                          size: 13,
-                        )
+                                AssetImage('assets/icons/person.png'),
+                                color: blue3F9D,
+                                size: 13,
+                              )
                             : customerType == 'Corporate Customer'
-                            ? ImageIcon(
-                          AssetImage('assets/icons/corporate.png'),
-                          color: blue3F9D,
-                          size: 13,
-                        )
-                            : customerType == 'Shop'
-                            ? ImageIcon(
-                          AssetImage('assets/icons/shop.png'),
-                          color: blue3F9D,
-                          size: 13,
-                        )
-                            : ImageIcon(
-                          AssetImage('assets/icons/watchman.png'),
-                          color: blue3F9D,
-                          size: 13,
-                        ),
+                                ? ImageIcon(
+                                    AssetImage('assets/icons/corporate.png'),
+                                    color: blue3F9D,
+                                    size: 13,
+                                  )
+                                : customerType == 'Shop'
+                                    ? ImageIcon(
+                                        AssetImage('assets/icons/shop.png'),
+                                        color: blue3F9D,
+                                        size: 13,
+                                      )
+                                    : ImageIcon(
+                                        AssetImage('assets/icons/watchman.png'),
+                                        color: blue3F9D,
+                                        size: 13,
+                                      ),
                       ),
                       Padding(
                         padding:
-                        const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                            const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
                           text: customerType,
                           fontSize: font11,
@@ -96,63 +95,63 @@ class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
                   ),
                 ),
                 dateProvider.showEditButton == false &&
-                    customerType == 'Residence Customer'
+                        customerType == 'Residence Customer'
                     ? InkWell(
-                  onTap: () {
-                    showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return UpdateFollowUpDate();
-                      },
-                    );
-                  },
-                  child: Container(
-                    height: 30,
-                    padding: EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                        color: blue8ED0,
-                        borderRadius: BorderRadius.circular(11)),
-                    child: Center(
-                      child: Text_Widget(
-                        text: 'Update Next Follow Up',
-                        color: whiteFFFF,
-                        fontSize: 13,
-                        fontweight: wt400,
-                      ),
-                    ),
-                  ),
-                )
-                    : Container(
-                  child: Row(
-                    children: [
-                      Icon(Icons.calendar_month_outlined),
-                      sizedBoxWT3,
-                      Text(dateProvider.formattedDate),
-                      sizedBoxWT3,
-                      SizedBox(
-                        height: 24,
-                        width: 43,
-                        child: ContainerButton_Widget(
-                          label: 'Edit',
-                          backgroundColor: blue3F9D,
-                          fontSize: font10,
-
-                          onPressed: onPressed ??
-                                  () {
-                                showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) {
-                                    return UpdateFollowUpDate();
-                                  },
-                                );
-                              },
-                          // width: width/5.5,
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return UpdateFollowUpDate();
+                            },
+                          );
+                        },
+                        child: Container(
+                          height: 30,
+                          padding: EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                              color: blue8ED0,
+                              borderRadius: BorderRadius.circular(11)),
+                          child: Center(
+                            child: Text_Widget(
+                              text: 'Update Next Follow Up',
+                              color: whiteFFFF,
+                              fontSize: 13,
+                              fontweight: wt400,
+                            ),
+                          ),
                         ),
                       )
-                      // height: height/100,)
-                    ],
-                  ),
-                )
+                    : Container(
+                        child: Row(
+                          children: [
+                            Icon(Icons.calendar_month_outlined),
+                            sizedBoxWT3,
+                            Text(dateProvider.formattedDate),
+                            sizedBoxWT3,
+                            SizedBox(
+                              height: 24,
+                              width: 43,
+                              child: ContainerButton_Widget(
+                                label: 'Edit',
+                                backgroundColor: blue3F9D,
+                                fontSize: font10,
+
+                                onPressed: onPressed ??
+                                    () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (BuildContext context) {
+                                          return UpdateFollowUpDate();
+                                        },
+                                      );
+                                    },
+                                // width: width/5.5,
+                              ),
+                            )
+                            // height: height/100,)
+                          ],
+                        ),
+                      )
               ],
             ),
             sizedBoxHT8,
@@ -161,7 +160,7 @@ class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
               children: [
                 Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(18),
                     color: greyF3F3,
@@ -175,7 +174,7 @@ class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
                 ),
                 Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(18),
                     color: greyF3F3,
@@ -222,10 +221,9 @@ class UpdateFollowUpDate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider =
-    Provider.of<Customerdetailscreencontroller>(context);
+    final dateProvider = Provider.of<CustomerdetailscreenProvider>(context);
     TextEditingController _dateController =
-    TextEditingController(text: dateProvider.formattedDate);
+        TextEditingController(text: dateProvider.formattedDate);
     return AlertDialog(
       insetPadding: EdgeInsets.symmetric(horizontal: 15),
       backgroundColor: whiteF4F4,
@@ -296,7 +294,7 @@ class UpdateFollowUpDate extends StatelessWidget {
               fillColor: whiteFFFF,
               filled: true,
               hintStyle:
-              TextStyle(color: grey5454, fontSize: 14, fontWeight: wt400),
+                  TextStyle(color: grey5454, fontSize: 14, fontWeight: wt400),
               hintText: 'Demo Remark',
               border: OutlineInputBorder(
                   borderSide: BorderSide.none,

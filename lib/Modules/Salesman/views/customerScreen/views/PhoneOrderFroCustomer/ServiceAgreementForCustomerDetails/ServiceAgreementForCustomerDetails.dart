@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -16,7 +17,7 @@ class ServiceAgreementsScreenCustomerDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<Customerdetailscreencontroller>(
+    return Consumer<CustomerdetailscreenProvider>(
         builder: (context, categoryProvider, child) {
           return Scaffold(
             backgroundColor: whiteF7F7,

@@ -14,7 +14,7 @@ void showAddOtherProductDialog2(
   BuildContext context,
 ) {
   final homeProvider =
-      Provider.of<SalesmenHomescreenController>(context, listen: false);
+      Provider.of<SalesmenHomescreenProvider>(context, listen: false);
 
   List<String> productimage = [
     'assets/hot&Cool Dispenser.png',
@@ -52,8 +52,7 @@ void showAddOtherProductDialog2(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20.0),
           ),
-          child:
-          Stack(
+          child: Stack(
             children: [
               Container(
                 width: 500,
@@ -172,7 +171,6 @@ void showAddOtherProductDialog2(
                               ],
                             )),
                       ),
-
                       InkWell(
                         onTap: () {
                           homeProvider.select500ml();
@@ -267,7 +265,6 @@ void showAddOtherProductDialog2(
                               ],
                             )),
                       ),
-
                       Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 10),

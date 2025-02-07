@@ -35,7 +35,7 @@ class Cancelleddsrscreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-          child: Consumer<SalesExecutiveScreenController>(
+          child: Consumer<SalesExecutiveScreenProvider>(
               builder: (context, value, child) {
             String selectedCategory = value.selectedPhoneOrderCategory;
             return Column(
@@ -66,48 +66,47 @@ class Cancelleddsrscreen extends StatelessWidget {
           }),
         ),
       ),
-      bottomNavigationBar: Consumer<RouteProvider>(
-          builder: (context1,value1,child) {
-            return Consumer<SalesExecutiveScreenController>(
-              builder: (context, value, child) {
-                bool anyCustomerSelected = value1.isSelected.contains(true);
+      bottomNavigationBar:
+          Consumer<RouteProvider>(builder: (context1, value1, child) {
+        return Consumer<SalesExecutiveScreenProvider>(
+          builder: (context, value, child) {
+            bool anyCustomerSelected = value1.isSelected.contains(true);
 
-                return value.selectedPhoneOrderCategory == "Pending"
-                    ? Padding(
-                  padding: const EdgeInsets.only(right: 15.0, left: 15, bottom: 15),
-                  child: InkWell(
-                    onTap: () {
-                      if (value.selectedPhoneOrderCategory == "Pending" &&
-                          anyCustomerSelected) {
-                        callNext(
-                            SalesExecutiveListForAssignCancelDSRScreen(),
-                            context);
-                      }
-                    },
-                    child: Container(
-                      decoration: BoxDecoration(
-                        // Remove the condition and always use blue3F9D
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      height: 50,
-                      width: double.infinity,
-                      child: Center(
-                        child: Text_Widget(
-                          text: "Assign To Sales Executive",
-                          fontSize: 14,
-                          fontweight: wt600,
-                          color: whiteFFFF,
+            return value.selectedPhoneOrderCategory == "Pending"
+                ? Padding(
+                    padding: const EdgeInsets.only(
+                        right: 15.0, left: 15, bottom: 15),
+                    child: InkWell(
+                      onTap: () {
+                        if (value.selectedPhoneOrderCategory == "Pending" &&
+                            anyCustomerSelected) {
+                          callNext(SalesExecutiveListForAssignCancelDSRScreen(),
+                              context);
+                        }
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          // Remove the condition and always use blue3F9D
+                          color: blue3F9D,
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        height: 50,
+                        width: double.infinity,
+                        child: Center(
+                          child: Text_Widget(
+                            text: "Assign To Sales Executive",
+                            fontSize: 14,
+                            fontweight: wt600,
+                            color: whiteFFFF,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                )
-                    : SizedBox.shrink();
-              },
-            );
-          }
-      ),
+                  )
+                : SizedBox.shrink();
+          },
+        );
+      }),
     );
   }
 
@@ -200,8 +199,8 @@ Widget pendingCancelledDSR(BuildContext context) {
                                       : Colors.transparent,
                                   border: Border.all(
                                     color: provider.isSelected[index]
-                                            ? greenC346
-                                            : Colors.grey,
+                                        ? greenC346
+                                        : Colors.grey,
                                     width: 2,
                                   ),
                                 ),

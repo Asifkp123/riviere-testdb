@@ -16,7 +16,7 @@ class CancelSalesDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
-    Provider.of<SalesmenHomescreenController>(context);
+        Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -34,7 +34,6 @@ class CancelSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-
               SalesDetailsContainer_Widget(),
               sizedBoxHT5,
               Container(
@@ -64,7 +63,6 @@ class CancelSalesDetailsScreen extends StatelessWidget {
                       fontSize: font13,
                       color: Colors.red,
                     ),
-
                   ],
                 ),
               ),
@@ -95,7 +93,6 @@ class CancelSalesDetailsScreen extends StatelessWidget {
                           fontSize: font13,
                           fontweight: wt500,
                         ),
-
                       ],
                     ),
                   ],
@@ -133,8 +130,6 @@ class CancelSalesDetailsScreen extends StatelessWidget {
     );
   }
 }
-
-
 
 class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
   CancelSalesDetailsScreenForBuilding({super.key});
@@ -142,7 +137,7 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
-    Provider.of<SalesmenHomescreenController>(context);
+        Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -160,7 +155,6 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-
               SalesDetailsContainer_Widget(),
               sizedBoxHT5,
               Container(
@@ -190,7 +184,6 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
                       fontSize: font13,
                       color: Colors.red,
                     ),
-
                   ],
                 ),
               ),
@@ -221,7 +214,6 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
                           fontSize: font13,
                           fontweight: wt500,
                         ),
-
                       ],
                     ),
                   ],
@@ -260,14 +252,13 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
   }
 }
 
-
 class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
   CancelSalesDetailsScreenForPhoneOrder({super.key});
 
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
-    Provider.of<SalesmenHomescreenController>(context);
+        Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -285,7 +276,6 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-
               SalesDetailsContainer_Widget(),
               sizedBoxHT5,
               Container(
@@ -315,7 +305,6 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
                       fontSize: font13,
                       color: Colors.red,
                     ),
-
                   ],
                 ),
               ),
@@ -346,7 +335,6 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
                           fontSize: font13,
                           fontweight: wt500,
                         ),
-
                       ],
                     ),
                   ],

@@ -31,7 +31,7 @@ class PhoneOrdersScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-          child: Consumer<SalesExecutiveScreenController>(
+          child: Consumer<SalesExecutiveScreenProvider>(
               builder: (context, value, child) {
             String selectedCategory = value.selectedPhoneOrderCategory;
             return Column(
@@ -210,7 +210,7 @@ Widget pendingForPhoneOrders(BuildContext context) {
                       ],
                     ),
                     sizedBoxHT5,
-                   CustomerCardWidget(),
+                    CustomerCardWidget(),
                   ],
                 ),
               ),

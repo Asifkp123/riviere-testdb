@@ -14,10 +14,9 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 class ServiceAgrementCancel extends StatelessWidget {
   ServiceAgrementCancel({super.key});
 
-
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-    Provider.of<ServiceAgreementController>(context, listen: false);
+        Provider.of<ServiceAgreementProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedDateCancel,
@@ -28,6 +27,7 @@ class ServiceAgrementCancel extends StatelessWidget {
       dateProvider.updateSelectedDateCancel(picked);
     }
   }
+
   List<String> Servicename = [
     "Cancel",
     "Cancel",
@@ -37,7 +37,7 @@ class ServiceAgrementCancel extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<ServiceAgreementController>(context);
+    final homeProvider = Provider.of<ServiceAgreementProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Padding(
@@ -67,7 +67,7 @@ class ServiceAgrementCancel extends StatelessWidget {
             ),
           ),
           sizedBoxHT10,
-          Consumer<ServiceAgreementController>(
+          Consumer<ServiceAgreementProvider>(
               builder: (context, provider, child) {
             return ListView.builder(
                 itemCount: 5,

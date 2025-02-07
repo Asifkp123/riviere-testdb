@@ -22,7 +22,7 @@ class CurrentStatusScreen extends StatelessWidget {
     {
       'text': "220 ml x 1 Carton",
       // 'iconName': 'assets/petBottles/b330ml.png',
-      'iconName':  "assets/petBottles/220ml.png",
+      'iconName': "assets/petBottles/220ml.png",
       'count': '20',
     },
     {
@@ -34,12 +34,12 @@ class CurrentStatusScreen extends StatelessWidget {
     {
       'text': "500 ml x 24 Pcs",
       // 'iconName': 'assets/petBottles/b500ml.png',
-      'iconName':  "assets/petBottles/220ml.png",
+      'iconName': "assets/petBottles/220ml.png",
       'count': '50',
     },
     {
       'text': "1.5 Ltr x 12 Pcs",
-      'iconName':  "assets/petBottles/220ml.png",
+      'iconName': "assets/petBottles/220ml.png",
       'count': '80',
     },
   ];
@@ -74,7 +74,8 @@ class CurrentStatusScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<CustomerStatusScreenController>(context);    return Scaffold(
+    final provider = Provider.of<CustomerStatusScreenProvider>(context);
+    return Scaffold(
         backgroundColor: greyF3F3,
         body: Padding(
           padding: const EdgeInsets.all(14.55),
@@ -104,6 +105,7 @@ class CurrentStatusScreen extends StatelessWidget {
               SizedBox(
                 height: 22,
               ),
+
               ///5 Gallon Bottles - 50
               Container(
                 height: 108,
@@ -163,7 +165,7 @@ class CurrentStatusScreen extends StatelessWidget {
                           ),
                         ),
                         SizedBox(
-                         child: Row(
+                          child: Row(
                             children: [
                               SizedBox(
                                   height: 50,
@@ -235,6 +237,7 @@ class CurrentStatusScreen extends StatelessWidget {
                 fontSize: font14,
                 fontweight: wt600,
               ),
+
               ///Pet Bottles
               ListView.separated(
                 physics: NeverScrollableScrollPhysics(),
@@ -265,6 +268,7 @@ class CurrentStatusScreen extends StatelessWidget {
               SizedBox(
                 height: 13,
               ),
+
               ///Accessories
               ListView.separated(
                 physics: NeverScrollableScrollPhysics(),
@@ -291,8 +295,8 @@ class CurrentStatusScreen extends StatelessWidget {
               // SizedBox(
               //   height: 13,
               // ),
-              if(provider.isOrderSubmitted)
-              SpecialOrderSection(),
+              if (provider.isOrderSubmitted) SpecialOrderSection(),
+
               ///Special Order Request
               SizedBox(
                 height: 13,
@@ -326,9 +330,7 @@ class CurrentStatusScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) {
-        return
-
-            callNext(CustomAlertDialog1, context);
+        return callNext(CustomAlertDialog1, context);
       },
     );
   }
@@ -356,8 +358,6 @@ class CurrentStatusScreen extends StatelessWidget {
   //     },
   //   );
   // }
-
-
 }
 
 class StatusCard extends StatelessWidget {
@@ -438,8 +438,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       height: 65,
       decoration: BoxDecoration(
-          color: whiteFFFF,
-          borderRadius: BorderRadius.circular(13)),
+          color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
       child: Row(
         children: [
           Container(
@@ -535,7 +534,7 @@ class SpecialOrderSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var width=MediaQuery.of(context).size.width;
+    var width = MediaQuery.of(context).size.width;
     return Column(
       children: [
         Row(
@@ -555,31 +554,28 @@ class SpecialOrderSection extends StatelessWidget {
         SizedBox(
           height: 5,
         ),
-
         Container(
           width: width,
           padding: EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-
           decoration: BoxDecoration(
             color: blueF3FF,
             borderRadius: BorderRadius.circular(11),
           ),
-          child: Consumer<CustomerStatusScreenController>(
+          child: Consumer<CustomerStatusScreenProvider>(
             builder: (context, sValue, child) {
               return Wrap(
                 spacing: 10, // Horizontal space between containers
                 runSpacing: 10, // Vertical space between rows
                 children: sValue.submittedOrders.map<Widget>((order) {
                   return Container(
-
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(5),
                     ),
                     child: Row(
-
-                      mainAxisSize: MainAxisSize.min, // Adjust width based on content
+                      mainAxisSize:
+                          MainAxisSize.min, // Adjust width based on content
                       children: [
                         Text_Widget(
                           text: order['name'],
@@ -600,7 +596,6 @@ class SpecialOrderSection extends StatelessWidget {
             },
           ),
         )
-
       ],
     );
   }

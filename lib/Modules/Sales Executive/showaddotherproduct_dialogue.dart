@@ -12,10 +12,10 @@ import '../../../Constants/myColors.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 
 void showAddOtherProductDialogExecutive(
-    BuildContext context,
-    ) {
+  BuildContext context,
+) {
   final homeProvider =
-  Provider.of<SalesmenHomescreenController>(context, listen: false);
+      Provider.of<SalesmenHomescreenProvider>(context, listen: false);
 
   List<String> productimage = [
     'assets/hot&Cool Dispenser.png',
@@ -58,7 +58,7 @@ void showAddOtherProductDialogExecutive(
               Container(
                 width: 500,
                 padding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
                 decoration: BoxDecoration(
                   color: whiteF7F7,
                   borderRadius: BorderRadius.circular(20.0),
@@ -298,10 +298,9 @@ void showAddOtherProductDialogExecutive(
                               onTap: () {
                                 Navigator.push(
                                     context,
-
                                     MaterialPageRoute(
                                       builder: (context) =>
-                                          salesDetailsScreen (),
+                                          salesDetailsScreen(),
                                     ));
                               },
                               child: Container(
@@ -323,7 +322,7 @@ void showAddOtherProductDialogExecutive(
                                           padding: EdgeInsets.all(6),
                                           decoration: BoxDecoration(
                                             borderRadius:
-                                            BorderRadius.circular(10),
+                                                BorderRadius.circular(10),
                                             boxShadow: const [
                                               BoxShadow(
                                                 color: grey0D0D,
@@ -334,7 +333,7 @@ void showAddOtherProductDialogExecutive(
                                             color: whiteFFFF,
                                           ),
                                           child:
-                                          Image.asset(productimage[index])),
+                                              Image.asset(productimage[index])),
                                       Text_Widget(
                                         text: productename[index],
                                         fontSize: font12,

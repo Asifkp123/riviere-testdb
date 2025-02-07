@@ -1,5 +1,3 @@
-
-
 ///new code
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,13 +10,11 @@ import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddE
 
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../controllers/customerDetailScreenController.dart';
 import '../../../../widgets/AddEnquiry Lists.dart';
-
 
 class CustomerAddEnquiryScreen extends StatefulWidget {
   CustomerAddEnquiryScreen({super.key});
@@ -30,7 +26,7 @@ class CustomerAddEnquiryScreen extends StatefulWidget {
 class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
   Future<void> _refreshData() async {
     MainProvider mainProvider =
-    Provider.of<MainProvider>(context, listen: false);
+        Provider.of<MainProvider>(context, listen: false);
     mainProvider.setLoading(true); // Set loading state to true
 
     // Simulate a network call or data refresh
@@ -55,8 +51,8 @@ class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
 
   @override
   Widget build(
-      BuildContext context,
-      ) {
+    BuildContext context,
+  ) {
     // final mainProvider = Provider.of<MainProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -77,7 +73,6 @@ class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               Row(
                 children: [
                   Text_Widget(
@@ -90,29 +85,29 @@ class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
               SizedBox(height: 15),
               Container(
                 padding:
-                const EdgeInsets.only(), // Ensure no extra padding here
-                child: Consumer<Customerdetailscreencontroller>(
+                    const EdgeInsets.only(), // Ensure no extra padding here
+                child: Consumer<CustomerdetailscreenProvider>(
                   builder: (context, value, child) {
                     return GridView.builder(
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         childAspectRatio: 1,
                         mainAxisExtent:
-                        40, // Consider adjusting this if the space is too large or small
+                            40, // Consider adjusting this if the space is too large or small
                         crossAxisSpacing: 8,
                         crossAxisCount:
-                        2, // This defines how many columns you want
+                            2, // This defines how many columns you want
                         mainAxisSpacing: 8,
                       ),
                       physics: const NeverScrollableScrollPhysics(),
                       padding: EdgeInsets.zero, // No extra padding for the grid
                       itemCount: 4,
                       shrinkWrap:
-                      true, // Ensures grid only takes the space it needs
+                          true, // Ensures grid only takes the space it needs
                       itemBuilder: (BuildContext context, int index) {
                         bool isSelected = value.currentIndexEnqu == index;
                         return GestureDetector(
-                          onTap: () =>
-                              value.updateIndexCustomerEnqu(index), // Handle button press
+                          onTap: () => value.updateIndexCustomerEnqu(
+                              index), // Handle button press
                           child: ButtonContainerSalesMenEnquiries(
                             IconColor: value.currentIndexEnqu == index
                                 ? whiteFFFF // Change color when selected
@@ -132,15 +127,15 @@ class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
                   },
                 ),
               ),
-              Consumer<Customerdetailscreencontroller>(
+              Consumer<CustomerdetailscreenProvider>(
                 builder: (context, value, child) {
                   return value.currentIndexEnqu == 0
                       ? EditEnquiryResidence_Screen_SalseMen()
                       : value.currentIndexEnqu == 1
-                      ?  EditEnquiryWatchman_Screen_SalseMen()
-                      : value.currentIndexEnqu == 2
-                      ?  EditEnquiryCorporate_Screen_SalseMen()
-                      :  EditEnquiryShop_Screen_SalseMen();
+                          ? EditEnquiryWatchman_Screen_SalseMen()
+                          : value.currentIndexEnqu == 2
+                              ? EditEnquiryCorporate_Screen_SalseMen()
+                              : EditEnquiryShop_Screen_SalseMen();
                 },
               ),
               // Custom TabBar not in AppBar
@@ -184,7 +179,6 @@ class ButtonContainerSalesMenEnquiries extends StatelessWidget {
           ),
         ],
       ),
-
       child: Center(
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -207,4 +201,3 @@ class ButtonContainerSalesMenEnquiries extends StatelessWidget {
     );
   }
 }
-

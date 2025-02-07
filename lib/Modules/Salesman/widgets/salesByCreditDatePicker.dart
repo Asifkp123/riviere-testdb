@@ -9,7 +9,7 @@ import '../../Sales Executive/controller/homeScreenController.dart';
 class salseByCredit_DatePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     double width = MediaQuery.of(context).size.width;
 
     return Padding(
@@ -32,7 +32,7 @@ class salseByCredit_DatePicker extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Container(
-                  padding: EdgeInsets.only(top: 5,bottom: 10),
+                  padding: EdgeInsets.only(top: 5, bottom: 10),
                   width: double.infinity,
                   child: Text(
                     'Current Month',
@@ -53,14 +53,13 @@ class salseByCredit_DatePicker extends StatelessWidget {
             ),
             InkWell(
               onTap: () {
-
                 value.updateSalesByCreditToLastMonth();
                 value.toggleSalesByCreditContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Container(
-                  padding: EdgeInsets.only(top: 10,bottom: 15),
+                  padding: EdgeInsets.only(top: 10, bottom: 15),
                   width: double.infinity,
                   child: Text(
                     'Last Month',
@@ -95,7 +94,7 @@ class salseByCredit_DatePicker extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Container(
-                  padding: EdgeInsets.only(top: 10,bottom: 6),
+                  padding: EdgeInsets.only(top: 10, bottom: 6),
                   width: double.infinity,
                   child: Text(
                     'Select Date',

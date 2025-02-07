@@ -19,7 +19,7 @@ class ProductDistributionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sePro = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final sePro = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(

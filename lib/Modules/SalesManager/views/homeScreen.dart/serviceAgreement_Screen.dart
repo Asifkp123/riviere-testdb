@@ -19,7 +19,7 @@ class ServiceAgreementScreen extends StatelessWidget {
 
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<ServiceAgreementController>(context, listen: false);
+        Provider.of<ServiceAgreementProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedDate,
@@ -33,7 +33,7 @@ class ServiceAgreementScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<ServiceAgreementController>(context);
+    final homeProvider = Provider.of<ServiceAgreementProvider>(context);
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -106,7 +106,8 @@ class ServiceAgreementScreen extends StatelessWidget {
                             const SizedBox(width: 8),
                             // Display the selected date here
                             Text(
-                              DateFormat('dd/MM/yyyy').format(homeProvider.selectedDate),
+                              DateFormat('dd/MM/yyyy')
+                                  .format(homeProvider.selectedDate),
                               style: GoogleFonts.poppins(
                                 color: grey5454,
                                 fontWeight: FontWeight.w400,
@@ -242,7 +243,7 @@ List<String> Servicename = [
 Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Consumer<ServiceAgreementController>(
+  return Consumer<ServiceAgreementProvider>(
     builder: (context, provider, child) {
       return ListView.builder(
         itemCount: Servicename.length,
@@ -521,7 +522,7 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
 Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Consumer<ServiceAgreementController>(
+  return Consumer<ServiceAgreementProvider>(
     builder: (context, provider, child) {
       return ListView.builder(
         itemCount: Servicename.length,
@@ -800,7 +801,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context) {
 Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Consumer<ServiceAgreementController>(
+  return Consumer<ServiceAgreementProvider>(
     builder: (context, provider, child) {
       return ListView.builder(
         itemCount: 3,
@@ -1077,7 +1078,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context) {
 Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Consumer<ServiceAgreementController>(
+  return Consumer<ServiceAgreementProvider>(
     builder: (context, provider, child) {
       return ListView.builder(
         itemCount: Servicename.length,
@@ -1374,7 +1375,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context) {
 Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Consumer<ServiceAgreementController>(
+  return Consumer<ServiceAgreementProvider>(
     builder: (context, provider, child) {
       return ListView.builder(
         itemCount: Servicename.length,
@@ -1651,7 +1652,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context) {
 Widget SalesMAnagerNewServiceAgreement6(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Consumer<ServiceAgreementController>(
+  return Consumer<ServiceAgreementProvider>(
     builder: (context, provider, child) {
       return ListView.builder(
         itemCount: Servicename.length,

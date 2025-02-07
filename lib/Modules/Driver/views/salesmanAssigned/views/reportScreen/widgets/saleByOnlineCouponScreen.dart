@@ -19,16 +19,12 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Salesman/widgets/salseByOnlineCouponDatePicker.dart';
 
-
-
 class saleByOnlineCouponScreen extends StatelessWidget {
   const saleByOnlineCouponScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-
-
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
 
     value.datePickerSalesByOnlineCouponController.text =
         DateFormat('dd-MM-yyyy').format(value.salesByOnlineCouponDate);
@@ -74,7 +70,7 @@ class saleByOnlineCouponScreen extends StatelessWidget {
                 ),
               ),
             ),
-            if(value.isSalesByOnlineCouponContainerVisible)
+            if (value.isSalesByOnlineCouponContainerVisible)
               SalesByOnlineCoupon_DatePicker(),
             const Container_Widget(
                 backgroundColor: yellowFFC1,
@@ -83,7 +79,7 @@ class saleByOnlineCouponScreen extends StatelessWidget {
                 countData: '40',
                 textColor: yellowB500),
             sizedBoxHT10,
-            Consumer<SaleReportScreenController>(
+            Consumer<SaleReportScreenProvider>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 10,

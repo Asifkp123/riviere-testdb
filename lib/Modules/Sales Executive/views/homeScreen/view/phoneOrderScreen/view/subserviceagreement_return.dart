@@ -15,7 +15,7 @@ class SubserviceagreementReturn extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<ServiceAgreementController>(
+    return Consumer<ServiceAgreementProvider>(
         builder: (context1, value1, child) {
       return Column(
         children: [

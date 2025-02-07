@@ -104,8 +104,7 @@ class ReportSalesReport_ScreenForTab extends StatelessWidget {
             ],
           ),
         ),
-        Consumer<SaleReportScreenController>(
-            builder: (context, provider, child) {
+        Consumer<SaleReportScreenProvider>(builder: (context, provider, child) {
           return ListView.builder(
               itemCount: 10,
               shrinkWrap: true,

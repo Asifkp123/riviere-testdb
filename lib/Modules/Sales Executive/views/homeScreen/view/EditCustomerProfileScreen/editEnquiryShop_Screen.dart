@@ -86,7 +86,7 @@ class EditEnquiryShop_Screen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Consumer<SalesExecutiveHomeScreenController>(
+                Consumer<SalesExecutiveHomeScreenProvider>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -139,7 +139,7 @@ class EditEnquiryShop_Screen extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<SalesExecutiveHomeScreenController>(
+            Consumer<SalesExecutiveHomeScreenProvider>(
                 builder: (context, value, child) {
               return Row(
                 children: [
@@ -168,7 +168,7 @@ class EditEnquiryShop_Screen extends StatelessWidget {
                 ],
               );
             }),
-            Consumer<SalesExecutiveHomeScreenController>(
+            Consumer<SalesExecutiveHomeScreenProvider>(
                 builder: (context, value, child) {
               return TextFormField_Widget(
                 showMandatoryIcon: true,

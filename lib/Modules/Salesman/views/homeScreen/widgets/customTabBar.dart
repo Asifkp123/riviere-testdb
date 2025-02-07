@@ -17,7 +17,7 @@ class CustomTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final categoryProvider = Provider.of<SalesmenHomescreenController>(context);
+    final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context);
     String selectedCategory = categoryProvider.selectedCategory;
     return Container(
       width: double.infinity,
@@ -97,8 +97,6 @@ class CustomTabBar extends StatelessWidget {
   }
 }
 
-
-
 // tab bar for PhoneOrder salseMen
 class CustomTabBarPhoneOrder extends StatelessWidget {
   final Function(String) onCategorySelected;
@@ -108,7 +106,7 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final phoneOrderValue = Provider.of<SalesmenHomescreenController>(context);
+    final phoneOrderValue = Provider.of<SalesmenHomescreenProvider>(context);
     String selectedCategory = phoneOrderValue.currentTabPhoneOrder;
     return Container(
       width: double.infinity,
@@ -135,7 +133,7 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
                   ? blue3F9D
                   : const Color.fromRGBO(243, 243, 243, 1),
               textColor:
-              selectedCategory == "Pending" ? Colors.white : Colors.black,
+                  selectedCategory == "Pending" ? Colors.white : Colors.black,
             ),
             sizedBoxWT10,
             if (showServiceTab == true)
@@ -165,7 +163,7 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
                   ? blue3F9D
                   : const Color.fromRGBO(243, 243, 243, 1),
               textColor:
-              selectedCategory == "Completed" ? Colors.white : Colors.black,
+                  selectedCategory == "Completed" ? Colors.white : Colors.black,
             ),
             sizedBoxWT10,
             BasicButton_Widget_PhoneOrder(
@@ -179,7 +177,7 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
                   ? blue3F9D
                   : const Color.fromRGBO(243, 243, 243, 1),
               textColor:
-              selectedCategory == "Cancelled" ? Colors.white : Colors.black,
+                  selectedCategory == "Cancelled" ? Colors.white : Colors.black,
             ),
           ],
         ),
@@ -187,7 +185,6 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
     );
   }
 }
-
 
 class BasicButton_Widget_PhoneOrder extends StatelessWidget {
   final String text;
@@ -231,39 +228,40 @@ class BasicButton_Widget_PhoneOrder extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           color: backgroundColor,
         ),
-        child: Consumer<SalesmenHomescreenController>(builder: (context1, val, child) {
+        child: Consumer<SalesmenHomescreenProvider>(
+            builder: (context1, val, child) {
           return Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               val.currentTabPhoneOrder == text
                   ? Row(
-                children: [
-                  Text_Widget(
-                    text: text,
-                    fontSize: fontSize ?? font13,
-                    fontweight: fontweight,
-                    color: textColor,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(3),
-                    child: CircleAvatar(
-                      backgroundColor: white24,
-                      radius: radius,
-                      child: Text_Widget(
-                        text: text1,
-                        fontSize: fontSize ?? font13,
-                        color: textColor,
-                      ),
-                    ),
-                  )
-                ],
-              )
+                      children: [
+                        Text_Widget(
+                          text: text,
+                          fontSize: fontSize ?? font13,
+                          fontweight: fontweight,
+                          color: textColor,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: CircleAvatar(
+                            backgroundColor: white24,
+                            radius: radius,
+                            child: Text_Widget(
+                              text: text1,
+                              fontSize: fontSize ?? font13,
+                              color: textColor,
+                            ),
+                          ),
+                        )
+                      ],
+                    )
                   : Text_Widget(
-                text: text,
-                fontSize: fontSize ?? font13,
-                fontweight: fontweight,
-                color: textColor,
-              ),
+                      text: text,
+                      fontSize: fontSize ?? font13,
+                      fontweight: fontweight,
+                      color: textColor,
+                    ),
             ],
           );
         }),

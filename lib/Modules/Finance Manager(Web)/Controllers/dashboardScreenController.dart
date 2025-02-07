@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class DashboardScreenController with ChangeNotifier {
+class DashboardScreenProvider with ChangeNotifier {
   int _selectedIndex = 0;
 
   int get selectedIndex => _selectedIndex;

@@ -18,15 +18,13 @@ class NavBarScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmenHomescreenController>(context);
+    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     final List<Widget> _pages = [
-
       const HomeScreen(),
       const SalesReportScreen(),
       CurrentStatusScreen(),
       const ServiceAgrimetScreen(),
       const CustomersScreen(),
-
     ];
 
     return Scaffold(

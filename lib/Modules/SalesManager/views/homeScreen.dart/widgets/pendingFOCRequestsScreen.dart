@@ -45,7 +45,6 @@ class PendingFocRequestsScreen extends StatelessWidget {
             ],
             onSelected: (String selection) {
               FocusScope.of(context).unfocus();
-
             },
             borderRadius: 14,
           ),
@@ -54,7 +53,10 @@ class PendingFocRequestsScreen extends StatelessWidget {
               physics: NeverScrollableScrollPhysics(),
               shrinkWrap: true,
               itemBuilder: (context, index) => FOCRequestedPendingDetailCard(
-                  showRedGreenIcon: false, customerType: customerType[index],index: index,),
+                    showRedGreenIcon: false,
+                    customerType: customerType[index],
+                    index: index,
+                  ),
               separatorBuilder: (context, index) => sizedBoxHT10,
               itemCount: customerType.length)
         ],
@@ -65,14 +67,17 @@ class PendingFocRequestsScreen extends StatelessWidget {
 
 class FOCRequestedPendingDetailCard extends StatelessWidget {
   const FOCRequestedPendingDetailCard(
-      {super.key, required this.customerType, required this.showRedGreenIcon,required this.index});
+      {super.key,
+      required this.customerType,
+      required this.showRedGreenIcon,
+      required this.index});
   final String customerType;
   final bool showRedGreenIcon;
   final int index;
 
   @override
   Widget build(BuildContext context) {
-    final focProvider = Provider.of<SalesManagerHomeScreenController>(context);
+    final focProvider = Provider.of<SalesManagerHomeScreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     bool isApproved = focProvider.getApprovalStatus(index);
@@ -193,48 +198,48 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Consumer<RouteProvider>(
-                  builder: (context1,value1,child) {
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        InkWell(
-                          onTap:(){
-                            value1.decrementMissingFoc(index);
-                    },
-                          child: CircleAvatar(
-                            radius: 15,
-                            backgroundColor: blueF3FF,
-                            child: Icon(
-                              CupertinoIcons.minus,
-                              color: blue3F9D,
-                              size: 18,
-                            ),
+                child:
+                    Consumer<RouteProvider>(builder: (context1, value1, child) {
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          value1.decrementMissingFoc(index);
+                        },
+                        child: CircleAvatar(
+                          radius: 15,
+                          backgroundColor: blueF3FF,
+                          child: Icon(
+                            CupertinoIcons.minus,
+                            color: blue3F9D,
+                            size: 18,
                           ),
                         ),
-                        Text_Widget(
-                          text: '${value1.valuesMissingCountFoc[index].toString()}',
-                          fontSize: font22,
-                          fontweight: wt500,
-                        ),
-                        InkWell(
-                          onTap: (){
-                            value1.incrementMissingFoc(index);
-                          },
-                          child: CircleAvatar(
-                            radius: 15,
-                            backgroundColor: blueF3FF,
-                            child: Icon(
-                              CupertinoIcons.plus,
-                              color: blue3F9D,
-                              size: 18,
-                            ),
+                      ),
+                      Text_Widget(
+                        text:
+                            '${value1.valuesMissingCountFoc[index].toString()}',
+                        fontSize: font22,
+                        fontweight: wt500,
+                      ),
+                      InkWell(
+                        onTap: () {
+                          value1.incrementMissingFoc(index);
+                        },
+                        child: CircleAvatar(
+                          radius: 15,
+                          backgroundColor: blueF3FF,
+                          child: Icon(
+                            CupertinoIcons.plus,
+                            color: blue3F9D,
+                            size: 18,
                           ),
                         ),
-                      ],
-                    );
-                  }
-                ),
+                      ),
+                    ],
+                  );
+                }),
               ),
               sizedBoxWT8,
               Expanded(
@@ -245,9 +250,8 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                     assignSuccessAlertDialog(context);
                     await Future.delayed(Duration(seconds: 2));
                     back(context);
-
                   },
-                  child: Consumer<SalesManagerHomeScreenController>(
+                  child: Consumer<SalesManagerHomeScreenProvider>(
                     builder: (context, focProvider, child) {
                       bool isApproved = focProvider.getApprovalStatus(index);
 
@@ -264,7 +268,8 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                             text: isApproved ? "Approved" : "Approve",
                             fontSize: 16,
                             fontweight: wt500,
-                            color: isApproved ? Color(0xFF2C3F9D) : Colors.white,
+                            color:
+                                isApproved ? Color(0xFF2C3F9D) : Colors.white,
                           ),
                         ),
                       );
@@ -272,7 +277,6 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                   ),
                 ),
               ),
-
             ],
           )
         ],
