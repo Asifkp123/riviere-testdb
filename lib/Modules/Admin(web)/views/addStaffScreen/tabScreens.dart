@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/tabbars.dart';
 
@@ -185,128 +186,127 @@ class EmployeeDetailScreen extends StatelessWidget {
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
       int crossAxisCount = constraints.maxWidth >= 950 ? 2 : 1;
-      return GridView.builder(
-        itemCount: 10,
-        shrinkWrap: true,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            mainAxisExtent: 190,
-            mainAxisSpacing: 16,
-            crossAxisSpacing: 16),
-        itemBuilder: (context, index) =>
-            // Container(
-            //   child: Center(
-            //     child: Text('All'),
-            //   ),
-            // )
-
-            Container(
-          padding: const EdgeInsets.all(8),
-          margin: EdgeInsets.only(bottom: 10),
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Container(
-                    height: 100,
-                    width: 100,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(17),
-                      image: DecorationImage(
-                        image: AssetImage("assets/images/Ahsan.png"),
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT5,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+      return Consumer<AdminController>(
+        builder: (context1,staffDetails,child) {
+          return
+            staffDetails.addStaffDetailsList.isNotEmpty?
+            GridView.builder(
+            itemCount: staffDetails.addStaffDetailsList.length,
+            shrinkWrap: true,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 1,
+                mainAxisExtent: 190,
+                mainAxisSpacing: 16,
+                crossAxisSpacing: 16),
+            itemBuilder: (context, index) {
+              var staff = staffDetails.addStaffDetailsList[index];
+             return Container(
+                padding: const EdgeInsets.all(8),
+                margin: EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: "Ahsan Abdullah",
-                              fontSize: 14,
-                              fontweight: FontWeight.w500,
-                              color: black1111,
+                        Container(
+                          height: 100,
+                          width: 100,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(17),
+                            image: DecorationImage(
+                              image: AssetImage("assets/images/Ahsan.png"),
+                              fit: BoxFit.cover,
                             ),
-                            provider.selectedEmployee == 'All'
-                                ? Text_Widget(
+                          ),
+                        ),
+                        sizedBoxWT5,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text:staff.staffName,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                    color: black1111,
+                                  ),
+                                  provider.selectedEmployee == 'All'
+                                      ? Text_Widget(
                                     text: employeeType[index],
                                     fontSize: 14,
                                     fontweight: wt400,
                                   )
-                                : getEmployeeType(
-                                    context, provider.selectedEmployee)
-                          ],
-                        ),
-                        sizedBoxHT10,
-                        Row(
-                          // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                      : getEmployeeType(
+                                      context, provider.selectedEmployee)
+                                ],
+                              ),
+
+                              Row(
+                                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  RichText(
-                                    text: TextSpan(
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        TextSpan(
-                                          text: "EMP ID ",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 10,
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w400,
+                                        RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: "EMP ID ",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 10,
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: staff.staffEmployeeId,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 12,
+                                                  color: blue008E,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
-                                        TextSpan(
-                                          text: "1030",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 12,
-                                            color: blue008E,
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                        sizedBoxWT3,
+                                         Text_Widget(
+                                          text: staff.staffPhoneNumber,
+                                          fontSize: 10,
+                                          fontweight: FontWeight.w400,
+                                          color: grey5454,
+                                        ),
+                                        sizedBoxWT3,
+                                         Text_Widget(
+                                          text: "EID ${staff.staffEmiratesId}",
+                                          fontSize: 10,
+                                          fontweight: FontWeight.w400,
+                                          color: grey5454,
                                         ),
                                       ],
                                     ),
                                   ),
-                                  sizedBoxWT3,
-                                  const Text_Widget(
-                                    text: "055 7483347",
-                                    fontSize: 10,
-                                    fontweight: FontWeight.w400,
-                                    color: grey5454,
-                                  ),
-                                  sizedBoxWT3,
-                                  const Text_Widget(
-                                    text: "EID 784 9876 12345671",
-                                    fontSize: 10,
-                                    fontweight: FontWeight.w400,
-                                    color: grey5454,
-                                  ),
+                                  sizedBoxHT20,
                                 ],
                               ),
-                            ),
-                            sizedBoxHT20,
-                          ],
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-              sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  routeNumbers.length > 1
-                      ? Container(
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        routeNumbers.length > 1
+                            ? Container(
                           padding: const EdgeInsets.only(
                               top: 1, left: 6, right: 6, bottom: 1),
                           decoration: const BoxDecoration(
@@ -338,7 +338,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                                           decoration: BoxDecoration(
                                             color: whiteFFFF,
                                             borderRadius:
-                                                BorderRadius.circular(18),
+                                            BorderRadius.circular(18),
                                           ),
                                           child: Center(
                                             child: Text_Widget(
@@ -357,7 +357,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                             ],
                           ),
                         )
-                      : Container(
+                            : Container(
                           padding: const EdgeInsets.only(
                               top: 1, left: 6, right: 6, bottom: 1),
                           decoration: const BoxDecoration(
@@ -395,32 +395,38 @@ class EmployeeDetailScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Image.asset(
-                          'assets/mapButton.png',
-                          scale: 2.1,
-                        ),
-                        sizedBoxWT15,
-                        Image.asset(
-                          'assets/whatsAppButton.png',
-                          scale: 2.3,
-                        ),
-                        sizedBoxWT15,
-                        Image.asset(
-                          'assets/callButton.png',
-                          scale: 2.1,
+                        Expanded(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Image.asset(
+                                'assets/mapButton.png',
+                                scale: 2.1,
+                              ),
+                              sizedBoxWT15,
+                              Image.asset(
+                                'assets/whatsAppButton.png',
+                                scale: 2.3,
+                              ),
+                              sizedBoxWT15,
+                              Image.asset(
+                                'assets/callButton.png',
+                                scale: 2.1,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
-                    ),
-                  ),
-                ],
-              )
-            ],
-          ),
-        ),
+                    )
+                  ],
+                ),
+              );
+            }
+
+          ):Center(
+              child: Text("No Data",style: TextStyle(color: Colors.black,fontSize: 20),),
+            );
+        }
       );
     });
   }

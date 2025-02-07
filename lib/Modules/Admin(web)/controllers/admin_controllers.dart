@@ -1,6 +1,5 @@
 import 'dart:collection';
-import 'dart:typed_data'; // Add this correct import
-
+import 'dart:typed_data';  // Add this correct import
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -14,7 +13,7 @@ class AdminController with ChangeNotifier {
     getBuildingDetails();
     getRegionsForAdmin();
     getCustomerType();
-    // getStaffDetails();
+    getStaffDetails();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
   int _selectedIndex = 0;
@@ -466,16 +465,27 @@ class AdminController with ChangeNotifier {
   TextEditingController buildingAddressController = TextEditingController();
 
   void addBuildings() {
+
+      // get RegionId............
+  String regionId = '';
+  for (RegionModel region in regionModelList) {
+    // region id matches the selected region name
+    if (region.regionName == _selectedRegion) {
+      regionId = region.regionId;
+      break;
+    }
+  }
     String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
     Map<String, dynamic> addBuildings = {
       "BUILDING_ID": buildingId,
       "REGION": _selectedRegion,
+      "REGION_ID": regionId,
       "BUILDING_NAME": buildingNameController.text,
       "BUILDING_NUMBER": buildingNumberController.text,
       "LATITUDE": buildingLatitudeController.text,
       "LONGITUDE": buildingLongitudeController.text,
       "ADDRESS": buildingAddressController.text,
-      "ADDED_BY": null,
+      "ADDED_BY": "",
       "ADDED_DATE": DateTime.now(),
     };
     db
@@ -560,19 +570,16 @@ class AdminController with ChangeNotifier {
         "ADDRESS": buildingAddressController.text,
       };
 
-      await db
-          .collection("BUILDINGS")
-          .doc(buildingId)
-          .set(updateData, SetOptions(merge: true));
+      await db.collection("BUILDINGS").doc(buildingId).set(
+          updateData, SetOptions(merge: true));
 
       // sub collection LOGS
-      String logId = DateTime.now().millisecondsSinceEpoch.toString();
-      await db
-          .collection("BUILDINGS")
-          .doc(buildingId)
-          .collection("LOGS")
-          .doc(logId)
-          .set({
+      String logId = DateTime
+          .now()
+          .millisecondsSinceEpoch
+          .toString();
+      await db.collection("BUILDINGS").doc(buildingId).collection("LOGS").doc(
+          logId).set({
         "EDITED_BY": "",
         "EDITED_TIME": DateTime.now(),
       });
@@ -606,13 +613,12 @@ class AdminController with ChangeNotifier {
         "DELETED_BY": "",
         "DELETED_TIME": DateTime.now(),
       });
-      await deleteBuilding(
-        buildingId,
-      );
+      await deleteBuilding(buildingId,);
       await getBuildingDetails();
       notifyListeners();
     }
   }
+
 
 // Add Staf Details ..................
 
@@ -625,7 +631,7 @@ class AdminController with ChangeNotifier {
 
   void addStaffDetails(){
     String StaffId = DateTime.now().millisecondsSinceEpoch.toString();
-    String regionId ='';
+     String regionId ='';
     for (RegionModel region in regionModelList) {
       if (region.regionName == _selectedRegion) {
         regionId = region.regionId;
@@ -736,4 +742,5 @@ class AdminController with ChangeNotifier {
 
     return imageUrl;
   }
+
 }
