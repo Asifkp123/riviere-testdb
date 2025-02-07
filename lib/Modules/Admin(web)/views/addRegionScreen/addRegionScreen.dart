@@ -9,10 +9,7 @@ import 'package:riviere/Modules/Admin(web)/widgets/alertBox/confirmDeleteBox.dar
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AddRegionScreen extends StatelessWidget {
-  // String from,oldId;
   AddRegionScreen({super.key,
-    // required this.from,
-    // required this.oldId
   });
   @override
   Widget build(BuildContext context) {
@@ -65,7 +62,8 @@ class AddRegionScreen extends StatelessWidget {
                                 value.toggleRegionSelection(region.regionId);
                               },
                               child: Container(
-                                width: 250, // Fixed width
+                                // width: 250,
+                                  width: (region.regionName.length * 10).clamp(250, constraints.maxWidth * 0.8).toDouble(),
                                 height: 60,
                                 decoration: BoxDecoration(
                                   color: blueF3FF,

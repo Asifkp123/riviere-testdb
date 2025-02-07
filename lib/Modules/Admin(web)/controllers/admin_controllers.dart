@@ -247,35 +247,8 @@ class AdminController with ChangeNotifier {
   /// for add region-------------------------------------------------------------------
 
   TextEditingController regionNameController = TextEditingController();
-  // void addRegionsForAdmin(BuildContext context,String from, String oldId) {
-  //   String id = oldId;
-  //   HashMap<String, Object> addRegion = HashMap();
-  //
-  //   if (from == "NEW") {
-  //     id = DateTime.now().microsecondsSinceEpoch.toString();
-  //     addRegion["REGION_ID"] = "R"+id;
-  //     addRegion["ADDED_DATE"] = DateTime.now();
-  //
-  //   }
-  //   addRegion["REGION_NAME"] = regionNameController.text;
-  //   addRegion["ADDED_BY"] = "";
-  //   addRegion["DELETED_BY"] = "";
-  //   addRegion["EDITED_BY"] = "";
-  //   db.collection("REGIONS").doc(id).set(addRegion, SetOptions(merge: true));
-  //   if(from=="NEW"){
-  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added New Region"),backgroundColor: Colors.grey,));
-  //
-  //   }
-  //   else{
-  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Region Edited successfully"),backgroundColor: Colors.grey,));
-  //
-  //   }
-  //   getRegionsForAdmin();
-  //   notifyListeners();
-  //
-  //
-  // }
-  ///
+
+
   void addRegionsForAdmin(BuildContext context,String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> addRegion = HashMap();
@@ -307,8 +280,6 @@ class AdminController with ChangeNotifier {
 
     getRegionsForAdmin();
     notifyListeners();
-
-
   }
 
 
@@ -347,18 +318,17 @@ class AdminController with ChangeNotifier {
   //   getRegionsForAdmin();
   //   notifyListeners();
   // }
-  // Delete region
+
  /// Delete region
   void deleteRegionForAdmin(BuildContext context, String regionId) async {
       DocumentSnapshot value = await db.collection("REGIONS").doc(regionId).get();
 
       if (value.exists) {
         Map<String, dynamic> delRegions = Map<String, dynamic>.from(value.data() as Map);
-        delRegions["DELETED_BY"] = "admin";
+        delRegions["DELETED_BY"] = "";
         delRegions["DELETED_TIME"] = DateTime.now();
         await db.collection("DELETED_REGIONS").doc(regionId).set(delRegions);
         await db.collection("REGIONS").doc(regionId).delete();
-        print("deleted");
         getRegionsForAdmin();
         notifyListeners();
       }
@@ -593,8 +563,6 @@ class AdminController with ChangeNotifier {
     await getBuildingDetails();
       notifyListeners();
   }
-
-
 
 }
 

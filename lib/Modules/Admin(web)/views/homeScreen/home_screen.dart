@@ -50,11 +50,7 @@ class HomeScreenForAdmin extends StatelessWidget {
     Consumer<AdminController>(
       builder: (context,regValue,child) {
         regValue.getRegionsForAdmin();
-        return AddRegionScreen(
-          // from: 'NEW',
-          // oldId: '',
-
-        );
+        return AddRegionScreen();
       }
     ),
     AddBuildingScreen(),
