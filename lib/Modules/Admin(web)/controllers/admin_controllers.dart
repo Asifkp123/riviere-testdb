@@ -380,11 +380,22 @@ class AdminController with ChangeNotifier {
     custType["CUSTOMER_NAME"]=customerNameController.text;
     custType["ADDED_BY"]="";
     db.collection("CUSTOMERS").doc(id).set(custType,SetOptions(merge:  true));
+    // if(from=="NEW"){
+    //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("successfully added"),backgroundColor: Colors.grey,));
+    //
+    // }
+    // else{
+    //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Edited successfully"),backgroundColor: Colors.grey,));
+    //
+    // }
     if(from=="NEW"){
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("successfully added"),backgroundColor: Colors.grey,));
-
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added"),backgroundColor: Colors.grey,));
     }
     else{
+      HashMap<String, Object> logmap = HashMap();
+      logmap["EDITED_BY"] = "";
+      logmap["EDITED_TIME"] =DateTime.now();
+      db.collection("CUSTOMERS").doc(oldId).collection("LOGS").doc(id).set(logmap,SetOptions(merge: true));
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Edited successfully"),backgroundColor: Colors.grey,));
 
     }

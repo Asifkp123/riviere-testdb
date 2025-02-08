@@ -233,7 +233,7 @@ List<Widget> _buildDetailsRow(double width) {
                 style: GoogleFonts.poppins(
                   textStyle: TextStyle(
                     fontSize: 16,
-                    fontWeight: FontWeight.w400,
+                    fontWeight: FontWeight.w500,
                     color: detail['isBlue'] ? blue8ED0 : black1111,
                   ),
                 )),
