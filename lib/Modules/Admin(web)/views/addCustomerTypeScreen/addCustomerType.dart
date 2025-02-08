@@ -48,40 +48,6 @@ class AddCustomerTypeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  ///using listview
-                  // Container(
-                  //   padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                  //   width: 300,
-                  //   child: ListView.separated(
-                  //     shrinkWrap: true,
-                  //     physics: NeverScrollableScrollPhysics(),
-                  //     itemCount: custValue.customerTypeList.length,
-                  //     itemBuilder:
-                  //         (context, index) {
-                  //           return Container(
-                  //             width: 250,
-                  //             decoration: BoxDecoration(
-                  //               color: blueF3FF,
-                  //               borderRadius: BorderRadius.circular(4),
-                  //             ),
-                  //             padding: EdgeInsets.symmetric(vertical: 12, horizontal: 30),
-                  //             child: Center(
-                  //                 child: Text_Widget(
-                  //                   text: custValue.customerTypeList[index].custName,
-                  //                   fontSize: 16,
-                  //                   fontweight: wt500,
-                  //                 )),
-                  //           );
-                  //         },
-                  //     //     (context, index) => CustomerContainer(
-                  //     //   title: customerType[index],
-                  //     // ),
-                  //     separatorBuilder: (context, index) => SizedBox(
-                  //       height: 16,
-                  //     ),
-                  //   ),
-                  // ),
-                  ///corrected code
 
                   Container(
                     padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),

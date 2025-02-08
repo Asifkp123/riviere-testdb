@@ -27,7 +27,6 @@ void showDeleteConfirmationDialog(BuildContext context, String id,String  from) 
                     back(context);
                   }
                   else if(from=="deleteCustomer"){
-                    print("Exited confirmation");
                     value.deleteCustomerType(context,id);
                     back(context);
                   }
