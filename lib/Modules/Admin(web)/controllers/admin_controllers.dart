@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 
 import '../models/adminModels.dart';
 
@@ -57,6 +58,11 @@ class AdminController with ChangeNotifier {
 
   void updateEmployeeType(String newCategory) {
     _selectedEmployeeType = newCategory;
+    notifyListeners();
+  }
+
+  void setSelectedJobRole(String jobRole) {
+    _selectedEmployeeType = jobRole;
     notifyListeners();
   }
 
@@ -250,35 +256,7 @@ class AdminController with ChangeNotifier {
   /// for add region-------------------------------------------------------------------
 
   TextEditingController regionNameController = TextEditingController();
-  // void addRegionsForAdmin(BuildContext context,String from, String oldId) {
-  //   String id = oldId;
-  //   HashMap<String, Object> addRegion = HashMap();
-  //
-  //   if (from == "NEW") {
-  //     id = DateTime.now().microsecondsSinceEpoch.toString();
-  //     addRegion["REGION_ID"] = "R"+id;
-  //     addRegion["ADDED_DATE"] = DateTime.now();
-  //
-  //   }
-  //   addRegion["REGION_NAME"] = regionNameController.text;
-  //   addRegion["ADDED_BY"] = "";
-  //   addRegion["DELETED_BY"] = "";
-  //   addRegion["EDITED_BY"] = "";
-  //   db.collection("REGIONS").doc(id).set(addRegion, SetOptions(merge: true));
-  //   if(from=="NEW"){
-  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added New Region"),backgroundColor: Colors.grey,));
-  //
-  //   }
-  //   else{
-  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Region Edited successfully"),backgroundColor: Colors.grey,));
-  //
-  //   }
-  //   getRegionsForAdmin();
-  //   notifyListeners();
-  //
-  //
-  // }
-  ///
+
   void addRegionsForAdmin(BuildContext context, String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> addRegion = HashMap();
@@ -356,7 +334,7 @@ class AdminController with ChangeNotifier {
   //   getRegionsForAdmin();
   //   notifyListeners();
   // }
-  // Delete region
+
   /// Delete region
   void deleteRegionForAdmin(BuildContext context, String regionId) async {
     DocumentSnapshot value = await db.collection("REGIONS").doc(regionId).get();
@@ -364,11 +342,10 @@ class AdminController with ChangeNotifier {
     if (value.exists) {
       Map<String, dynamic> delRegions =
           Map<String, dynamic>.from(value.data() as Map);
-      delRegions["DELETED_BY"] = "admin";
+      delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
       await db.collection("DELETED_REGIONS").doc(regionId).set(delRegions);
       await db.collection("REGIONS").doc(regionId).delete();
-      print("deleted");
       getRegionsForAdmin();
       notifyListeners();
     }
@@ -415,12 +392,29 @@ class AdminController with ChangeNotifier {
     custType["CUSTOMER_NAME"] = customerNameController.text;
     custType["ADDED_BY"] = "";
     db.collection("CUSTOMERS").doc(id).set(custType, SetOptions(merge: true));
+    // if(from=="NEW"){
+    //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("successfully added"),backgroundColor: Colors.grey,));
+    //
+    // }
+    // else{
+    //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Edited successfully"),backgroundColor: Colors.grey,));
+    //
+    // }
     if (from == "NEW") {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text("successfully added"),
+        content: Text("Successfully Added"),
         backgroundColor: Colors.grey,
       ));
     } else {
+      HashMap<String, Object> logmap = HashMap();
+      logmap["EDITED_BY"] = "";
+      logmap["EDITED_TIME"] = DateTime.now();
+      db
+          .collection("CUSTOMERS")
+          .doc(oldId)
+          .collection("LOGS")
+          .doc(id)
+          .set(logmap, SetOptions(merge: true));
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text("Edited successfully"),
         backgroundColor: Colors.grey,
@@ -481,21 +475,34 @@ class AdminController with ChangeNotifier {
     );
   }
 
-  /// Add Buildings---------------------------------
-
   // region selection Function...........
   String _selectedRegion = '';
+  bool _regionEditable = true; // Default: Editable
+
   String get selectedRegion => _selectedRegion;
+  bool get regionEditable => _regionEditable;
 
   void updateRegion(String newRegion) {
-    _selectedRegion = newRegion;
-    notifyListeners();
+    if (_regionEditable) {
+      _selectedRegion = newRegion;
+      print("Updated Region: $_selectedRegion");
+      notifyListeners();
+    }
   }
 
+  // Set Initial Region
   void setSelectedRegion(String region) {
     _selectedRegion = region;
     notifyListeners();
   }
+
+  // Enable/Disable Region Editing
+  void setRegionEditable(bool isEditable) {
+    _regionEditable = isEditable;
+    notifyListeners();
+  }
+
+  // Add Buildings---------------------------------
 
   TextEditingController buildingNameController = TextEditingController();
   TextEditingController buildingNumberController = TextEditingController();
@@ -504,16 +511,26 @@ class AdminController with ChangeNotifier {
   TextEditingController buildingAddressController = TextEditingController();
 
   void addBuildings() {
+    // get RegionId............
+    String regionId = '';
+    for (RegionModel region in regionModelList) {
+      // region id matches the selected region name
+      if (region.regionName == _selectedRegion) {
+        regionId = region.regionId;
+        break;
+      }
+    }
     String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
     Map<String, dynamic> addBuildings = {
       "BUILDING_ID": buildingId,
       "REGION": _selectedRegion,
+      "REGION_ID": regionId,
       "BUILDING_NAME": buildingNameController.text,
       "BUILDING_NUMBER": buildingNumberController.text,
       "LATITUDE": buildingLatitudeController.text,
       "LONGITUDE": buildingLongitudeController.text,
       "ADDRESS": buildingAddressController.text,
-      "ADDED_BY": null,
+      "ADDED_BY": "",
       "ADDED_DATE": DateTime.now(),
     };
     db
@@ -661,48 +678,78 @@ class AdminController with ChangeNotifier {
   TextEditingController staffWhatsappController = TextEditingController();
   TextEditingController staffEmiratesIdController = TextEditingController();
 
-  void addStaffDetails() {
-    String StaffId = DateTime.now().millisecondsSinceEpoch.toString();
+  void addStaffDetails(BuildContext context) {
+    String staffId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    String regionId = '';
+    for (RegionModel region in regionModelList) {
+      if (region.regionName == _selectedRegion) {
+        regionId = region.regionId;
+        break;
+      }
+    }
+
+    final routeValue =
+        Provider.of<DatabaseFunctionProvider>(context, listen: false);
+
+    String routeId = '';
+    for (RouteDetails route in routeValue.routeDetailsList) {
+      if (route.routeNo == _selectedRouteNo) {
+        routeId = route.routeId;
+        break;
+      }
+    }
+
     Map<String, dynamic> staffDetails = {
       "STAFF_JOB_ROLE": selectedEmployeeType,
+      "STAFF_ID": staffId,
       "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
       "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
+      "STAFF_REGION_ID": regionId,
+      "STAFF_REGION": _selectedRegion,
       "STAFF_NAME": staffNameController.text,
-      "STAFF_IMAGE": staffImageUrl,
+      "STAFF_IMAGE": "",
       "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
       "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
-      "STAFF_ROUTE": staffRoteController.text,
+      "STAFF_ROUTE": selectedRouteNo,
+      "STAFF_ROUTE_ID": routeId,
+      "ACTIVE_CUSTOMER": "YES",
       "ADDED_BY": '',
       "ADDED_TIME": DateTime.now(),
     };
     db
         .collection("STAFF_DETAILS")
-        .doc(StaffId)
+        .doc(staffId)
         .set(staffDetails, SetOptions(merge: true));
     notifyListeners();
   }
 
-  // Get Staff Details............
+  // Get Staff Details.............
 
-  List<StaffDetails> addStaffDetailsList = [];
+  List<StaffDetailsClass> addStaffDetailsList = [];
 
   Future<void> getStaffDetails() async {
     var datas = await db.collection("STAFF_DETAILS").get();
 
     if (datas.docs.isNotEmpty) {
       addStaffDetailsList.clear();
-
       for (var element in datas.docs) {
         Map<String, dynamic> map = element.data();
-        addStaffDetailsList.add(StaffDetails(
-          staffJobRole: map["STAFF_JOB_ROLE"] ?? '',
-          staffEmployeeId: map["STAFF_EMPLOYEE_ID"] ?? '',
-          staffEmiratesId: map["STAFF_EMIRATES_ID"] ?? '',
-          staffName: map["STAFF_NAME"] ?? '',
-          staffImage: map["STAFF_IMAGE"] ?? '',
-          staffPhoneNumber: map["STAFF_PHONE_NUMBER"] ?? '',
-          staffWhatsappNumber: map["STAFF_WHATSAPP_NUMBER"] ?? '',
-          staffRoute: map["STAFF_ROUTE"] ?? '',
+        addStaffDetailsList.add(StaffDetailsClass(
+          map["STAFF_JOB_ROLE"] ?? '',
+          map["STAFF_ID"] ?? '',
+          map["STAFF_REGION"] ?? '',
+          map["STAFF_REGION_ID"] ?? '',
+          map["STAFF_EMPLOYEE_ID"] ?? '',
+          map["STAFF_EMIRATES_ID"] ?? '',
+          map["STAFF_NAME"] ?? '',
+          map["STAFF_IMAGE"] ?? '',
+          map["STAFF_PHONE_NUMBER"] ?? '',
+          map["STAFF_WHATSAPP_NUMBER"] ?? '',
+          map["STAFF_ROUTE"] ?? '',
+          map["STAFF_ROUTE_ID"] ?? '',
+          map["ACTIVE_CUSTOMER"] ?? '',
+          isDeactivated: map["ACTIVE_CUSTOMER"] == "NO",
         ));
       }
       notifyListeners();
@@ -711,6 +758,157 @@ class AdminController with ChangeNotifier {
     }
   }
 
+  // Edit StaffDetails...........
+
+  void editStaffDetails(BuildContext context, staffId) {
+    String regionId = '';
+    for (RegionModel region in regionModelList) {
+      if (region.regionName == _selectedRegion) {
+        regionId = region.regionId;
+        break;
+      }
+    }
+
+    final routeValue =
+        Provider.of<DatabaseFunctionProvider>(context, listen: false);
+
+    String routeId = '';
+    for (RouteDetails route in routeValue.routeDetailsList) {
+      if (route.routeNo == _selectedRouteNo) {
+        routeId = route.routeId;
+        break;
+      }
+    }
+
+    Map<String, dynamic> editStaff = {
+      "STAFF_JOB_ROLE": selectedEmployeeType,
+      "STAFF_ID": staffId,
+      "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
+      "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
+      "STAFF_REGION_ID": regionId,
+      "STAFF_REGION": _selectedRegion,
+      "STAFF_NAME": staffNameController.text,
+      "STAFF_IMAGE": "",
+      "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
+      "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
+      "STAFF_ROUTE": selectedRouteNo,
+      "STAFF_ROUTE_ID": routeId,
+      "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
+      "ADDED_BY": '',
+      "ADDED_TIME": DateTime.now(),
+    };
+    db
+        .collection("STAFF_DETAILS")
+        .doc(staffId)
+        .set(editStaff, SetOptions(merge: true));
+
+    // Log Collection,
+    String logId = DateTime.now().millisecondsSinceEpoch.toString();
+    db
+        .collection("STAFF_DETAILS")
+        .doc(staffId)
+        .collection("LOGS")
+        .doc(logId)
+        .set({
+      "EDITED_BY": '',
+      "EDITED_TIME": DateTime.now(),
+    });
+    getStaffDetails();
+    notifyListeners();
+  }
+
+  // Customer Deactive RadioButton........
+  bool _isDeactivated = false;
+  bool _tempDeactivationStatus = false;
+
+  bool get tempDeactivationStatus => _tempDeactivationStatus;
+  bool get isDeactivated => _isDeactivated;
+
+  void toggleDeactivation(bool value) {
+    _isDeactivated = value;
+    notifyListeners();
+  }
+
+// data save tem.... Then update click value store...............
+  void setTempDeactivation(bool value) {
+    _tempDeactivationStatus = value;
+    notifyListeners();
+  }
+
+  // get Deactivate Status for EditStaff Page...........
+
+  Future<void> fetchDeactivationStatus(String staffId) async {
+    var datas = await FirebaseFirestore.instance
+        .collection("STAFF_DETAILS")
+        .doc(staffId)
+        .get();
+
+    if (datas.exists) {
+      String status = datas["ACTIVE_CUSTOMER"] ?? "YES";
+      _isDeactivated = status == "NO";
+      _tempDeactivationStatus = _isDeactivated;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateDeactivationStatus(String staffId) async {
+    try {
+      // Update Firebase
+      await db
+          .collection("STAFF_DETAILS")
+          .doc(staffId)
+          .update({"ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"});
+
+      var staffIndex =
+          addStaffDetailsList.indexWhere((staff) => staff.staffId == staffId);
+      if (staffIndex != -1) {
+        addStaffDetailsList[staffIndex].isDeactivated = _tempDeactivationStatus;
+        addStaffDetailsList[staffIndex].activeCustomer =
+            _tempDeactivationStatus ? "NO" : "YES";
+      }
+
+      _isDeactivated = _tempDeactivationStatus;
+      notifyListeners();
+    } catch (e) {
+      print("Error updating deactivation status: $e");
+    }
+  }
+
+  // select Route .............
+
+  String _selectedRouteNo = '';
+  bool _isEditable = false;
+
+  String get selectedRouteNo => _selectedRouteNo;
+  bool get isEditable => _isEditable;
+
+  void updateRoute(String newRoute) {
+    _selectedRouteNo = newRoute;
+    notifyListeners();
+  }
+
+  void setSelectedRoute(String route) {
+    _selectedRouteNo = route;
+    notifyListeners();
+  }
+
+  void toggleEditMode(bool value) {
+    _isEditable = value;
+    notifyListeners();
+  }
+
+  // same whatsapp number function
+  bool isSameAsMobileTwo = false;
+  String whatsappNumber = '';
+  String mobileNumber = '';
+
+  void toggleSameAsMobileTwo(bool value) {
+    isSameAsMobileTwo = value;
+    whatsappNumber = isSameAsMobileTwo ? mobileNumber : '';
+    notifyListeners();
+  }
+
+  // Clear Staff Details........
   void clearStaffField() {
     staffEmployeeIdController.clear();
     staffRoteController.clear();
@@ -719,27 +917,30 @@ class AdminController with ChangeNotifier {
     staffWhatsappController.clear();
     staffEmiratesIdController.clear();
     _selectedEmployeeType = 'Select Job Role';
+    _selectedRegion = '';
+    _selectedRouteNo = '';
   }
 
 // Image picker to select an image
   Uint8List? selectedImage;
   String? staffImageUrl;
-  Future<void> pickImage() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.image,
-      allowMultiple: false,
-    );
+  Future<void> pickImage(BuildContext context) async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.image,
+        allowMultiple: false,
+      );
 
-    if (result != null && result.files.first.bytes != null) {
-      selectedImage = Uint8List.fromList(result.files.first.bytes!);
-      print("Image Selected Successfully!");
+      if (result != null && result.files.first.bytes != null) {
+        selectedImage = Uint8List.fromList(result.files.first.bytes!);
+        notifyListeners();
 
-      // Upload image to Firebase and get URL
-      staffImageUrl = await uploadImageToFirebase();
-
-      // Call addStaffDetails after image selection and image URL is available
-      addStaffDetails();
-    }
+        staffImageUrl = await uploadImageToFirebase();
+        addStaffDetails(context);
+      }
+    } catch (e) {
+      print("Error picking/uploading image: $e");
+    } finally {}
   }
 
   // Upload image to Firebase Storage and get the URL
