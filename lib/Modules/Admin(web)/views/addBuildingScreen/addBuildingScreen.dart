@@ -812,9 +812,7 @@ class UpdateBuildings extends StatelessWidget {
                                 builder: (context, categoryProvider, child) {
                                   return DropdownButtonHideUnderline(
                                     child: DropdownButton<String>(
-                                      value: categoryProvider.selectedRegion.isNotEmpty
-                                          ? categoryProvider.selectedRegion
-                                          : buildingRegion, // default selected region see..
+                                      value: categoryProvider.selectedRegion.isNotEmpty ? categoryProvider.selectedRegion : buildingRegion, // default selected region see..
                                       hint: Text("Select Region"),
                                       items: categoryProvider.regionModelList.map((region) {
                                         return DropdownMenuItem<String>(

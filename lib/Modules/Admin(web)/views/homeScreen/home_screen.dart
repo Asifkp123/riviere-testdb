@@ -25,7 +25,7 @@ import 'package:riviere/Modules/Admin(web)/views/routes/route_home_screen_for_ad
 import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
-import '../addStaffScreen/addStaffScreen.dart';
+import '../addStaffScreen/StaffListScreen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import '../customersScreen/cusomerScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
@@ -37,7 +37,7 @@ class HomeScreenForAdmin extends StatelessWidget {
     NewEnquiresForAdmin(),
     PhoneOrdersHomeForAdmin(),
     RouteHomeScreenForAdmin(),
-    AddStaffScreen(),
+    StaffListPage(),
     CouponsScreen(),
     ProductScreen(),
     CompanyAdjustmentsForAdmin(),

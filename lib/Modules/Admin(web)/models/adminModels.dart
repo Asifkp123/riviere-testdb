@@ -27,6 +27,7 @@ class BuildingsDetails{
 
 class StaffDetailsClass {
    String staffJobRole;
+   String staffId;
    String staffRegion;
    String staffRegionId;
    String staffEmployeeId;
@@ -36,10 +37,14 @@ class StaffDetailsClass {
    String staffPhoneNumber;
    String staffWhatsappNumber;
    String staffRoute;
+   String staffRouteId;
+   String activeCustomer;
+   bool isDeactivated = false;
 
   // Constructor
   StaffDetailsClass(
      this.staffJobRole,
+     this.staffId,
      this.staffRegion,
      this.staffRegionId,
      this.staffEmployeeId,
@@ -49,6 +54,9 @@ class StaffDetailsClass {
      this.staffPhoneNumber,
      this.staffWhatsappNumber,
      this.staffRoute,
+     this.staffRouteId,
+     this.activeCustomer,
+      {this.isDeactivated = false}
 
   );
   }
