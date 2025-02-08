@@ -1,0 +1,219 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
+import 'package:riviere/Modules/Admin(web)/views/addJobRollScreen/confirmDeleteBox.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+class AddJobRollScreen extends StatelessWidget {
+  AddJobRollScreen({
+    super.key,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      body: Padding(
+        padding: const EdgeInsets.only(left: 10.0),
+        child: Consumer<DatabaseFunctionProvider>(
+            builder: (context, value, child) {
+          return Container(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.1),
+                        spreadRadius: 1,
+                        blurRadius: 2,
+                        offset:
+                            const Offset(0, 4), // changes position of shadow
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Text_Widget(
+                        text: "Add Job Roll",
+                        fontSize: 22,
+                        fontweight: wt500,
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return Wrap(
+                        spacing: 16, // Space between containers horizontally
+                        runSpacing: 16, // Space between rows
+                        children: value.jobRollModelList.map((jobRoll) {
+                          bool isSelected =
+                              value.selectedJobRollId == jobRoll.jobRollId;
+                          return GestureDetector(
+                            onTap: () {
+                              value.toggleJobRollSelection(jobRoll.jobRollId);
+                            },
+                            child: Container(
+                              width: 250, // Fixed width
+                              height: 60,
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              padding: EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 10),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min, // Wrap content
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      jobRoll.jobRollTitle,
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          fontFamily:
+                                              GoogleFonts.poppins().fontFamily),
+                                      overflow: TextOverflow.ellipsis,
+                                      softWrap: true,
+                                    ),
+                                  ),
+                                  if (isSelected)
+                                    Row(
+                                      children: [
+                                        sizedBoxWT5,
+                                        Opacity(
+                                          opacity: isSelected ? 1 : 0,
+                                          child: Container(
+                                            height: 35,
+                                            width: 35,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              border:
+                                                  Border.all(color: black1111),
+                                            ),
+                                            child: IconButton(
+                                              style: IconButton.styleFrom(
+                                                backgroundColor: whiteFFFF,
+                                              ),
+                                              onPressed: () {
+                                                value.editJobRollForAdmin(
+                                                    context, jobRoll.jobRollId);
+                                              },
+                                              icon: Image.asset(
+                                                  "assets/icons/editbutton.png",
+                                                  scale: 4),
+                                            ),
+                                          ),
+                                        ),
+                                        sizedBoxWT5,
+                                        Opacity(
+                                          opacity: isSelected ? 1 : 0,
+                                          child: Container(
+                                            height: 35,
+                                            width: 35,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              border:
+                                                  Border.all(color: black1111),
+                                            ),
+                                            child: IconButton(
+                                              style: IconButton.styleFrom(
+                                                backgroundColor: whiteFFFF,
+                                              ),
+                                              onPressed: () {
+                                                showDeleteConfirmationDialogforJobRoll(
+                                                    context,
+                                                    jobRoll.jobRollId,
+                                                    "deleteJobRoll");
+                                                // value.deleteRegionForAdmin(region.id);
+                                              },
+                                              icon: Image.asset(
+                                                  "assets/icons/deletebutton.png",
+                                                  scale: 4),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  ),
+                ),
+                Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      width: 300,
+                      child: TextField(
+                        controller: value.jobRollNameController,
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: greyF4F5,
+                          border:
+                              OutlineInputBorder(borderSide: BorderSide.none),
+                          hintText: 'Enter New Region',
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 50,
+                      child: FloatingActionButton(
+                        backgroundColor: whiteFFFF,
+                        onPressed: () {
+                          if (value.editingJobRollId?.isNotEmpty ?? false) {
+                            value.addJobRollsForAdmin(
+                                context, "EDIT", value.editingJobRollId ?? "");
+                          } else {
+                            value.addJobRollsForAdmin(context, "NEW", "");
+                          }
+
+                          value.clearJobRollForAdmin();
+                          value.editingJobRollId = "";
+                        },
+                        shape: CircleBorder(side: BorderSide(color: blue3F9D)),
+                        child: (value.editingJobRollId != null &&
+                                value.editingJobRollId!.isNotEmpty)
+                            ? Text_Widget(
+                                text: "Save",
+                                fontSize: 14,
+                                fontweight: FontWeight.w500,
+                                color: violet3F9D,
+                              )
+                            : Icon(
+                                Icons.add,
+                                color: blue3F9D,
+                                size: 30,
+                              ),
+                      ),
+                    )
+                  ],
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+}
