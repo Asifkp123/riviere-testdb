@@ -22,7 +22,7 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
 
-    return Consumer<CustomerController>(
+    return Consumer<CustomerProvider>(
       builder: (context, customerValue, child) {
         return Scaffold(
           backgroundColor: Colors.white,

@@ -758,4 +758,21 @@ class AdminController with ChangeNotifier {
 
     return imageUrl;
   }
+
+  List<String> _complaintTitles = [
+    'Quality',
+    'Service',
+    'Leaking',
+    'Dispenser',
+    'Replacement'
+  ];
+
+  List<String> get complaintTitles => _complaintTitles;
+
+  void addCategory(String category) {
+    if (category.isNotEmpty && !_complaintTitles.contains(category)) {
+      _complaintTitles.add(category);
+      notifyListeners(); // Notify UI to update
+    }
+  }
 }

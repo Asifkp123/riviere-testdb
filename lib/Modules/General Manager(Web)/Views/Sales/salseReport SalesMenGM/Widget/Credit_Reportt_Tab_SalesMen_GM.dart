@@ -14,7 +14,7 @@ Widget Credit_Reportt_Tab_SalseMen_GM(BuildContext context, int index) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
 
-  return Consumer<GeneralController>(builder: (context, generalValue, child) {
+  return Consumer<GeneralProvider>(builder: (context, generalValue, child) {
     return Container(
       height: height,
       // width: width,
@@ -31,14 +31,19 @@ Widget Credit_Reportt_Tab_SalseMen_GM(BuildContext context, int index) {
                         child: Text_Widget(
                           text: 'Creditors',
                           fontSize:
-                          generalValue.currentSalesReportSalesMenTabGM == 'Creditors' ? font22 : font14,
+                              generalValue.currentSalesReportSalesMenTabGM ==
+                                      'Creditors'
+                                  ? font22
+                                  : font14,
                           fontweight: wt500,
                         ),
                         onTap: () {
-                          generalValue.updateSalesReportSalesMenTab('Creditors');
+                          generalValue
+                              .updateSalesReportSalesMenTab('Creditors');
                         },
                       ),
-                      if (generalValue.currentSalesReportSalesMenTabGM == 'Creditors')
+                      if (generalValue.currentSalesReportSalesMenTabGM ==
+                          'Creditors')
                         Container(
                           margin: const EdgeInsets.only(top: 4),
                           height: 3,
@@ -57,13 +62,17 @@ Widget Credit_Reportt_Tab_SalseMen_GM(BuildContext context, int index) {
                           text: 'Settled',
                           fontweight: wt500,
                           fontSize:
-                          generalValue.currentSalesReportSalesMenTabGM == 'Settled' ? font22 : font14,
+                              generalValue.currentSalesReportSalesMenTabGM ==
+                                      'Settled'
+                                  ? font22
+                                  : font14,
                         ),
                         onTap: () {
                           generalValue.updateSalesReportSalesMenTab('Settled');
                         },
                       ),
-                      if (generalValue.currentSalesReportSalesMenTabGM == 'Settled')
+                      if (generalValue.currentSalesReportSalesMenTabGM ==
+                          'Settled')
                         Container(
                           margin: const EdgeInsets.only(top: 4),
                           height: 3,
@@ -81,10 +90,9 @@ Widget Credit_Reportt_Tab_SalseMen_GM(BuildContext context, int index) {
             child: generalValue.currentSalesReportSalesMenTabGM == 'Creditors'
                 ? Creditors_ListFor_SalesMen_GM(context)
                 : generalValue.currentSalesReportSalesMenTabGM == 'Settled'
-                ? Settled_ListFor_SalesMen_GM(context)
-                : Center(child: Text("No data")),
+                    ? Settled_ListFor_SalesMen_GM(context)
+                    : Center(child: Text("No data")),
           ),
-
         ],
       ),
     );

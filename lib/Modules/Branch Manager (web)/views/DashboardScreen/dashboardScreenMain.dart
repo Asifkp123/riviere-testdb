@@ -305,8 +305,7 @@ class DashboardScreenForBM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenControllerForBM>(context);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context);
 
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {

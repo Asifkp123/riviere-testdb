@@ -103,7 +103,7 @@ class TotalSalesAmountForHeadCashiers extends StatelessWidget {
   }
 
   Widget _buildMainTableSection(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Container(
       margin: const EdgeInsets.all(8),
       decoration: _buildBoxDecoration(),
@@ -176,7 +176,7 @@ class TotalSalesAmountForHeadCashiers extends StatelessWidget {
   }
 
   Widget _buildHeaderWithBackButton(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(

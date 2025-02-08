@@ -19,8 +19,7 @@ import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Branch Manager (web)/views/sales/sales Report for Sales Exicutive/Widget/Container Widgets.dart';
 import 'companyadjustment.dart';
 
-
-Widget SalesReportDashboardGeneral(BuildContext context,int index) {
+Widget SalesReportDashboardGeneral(BuildContext context, int index) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return SingleChildScrollView(
@@ -125,7 +124,7 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
                 child: Column(
                   children: [
                     InkWell(
-                      onTap: (){
+                      onTap: () {
                         callNext(SalesbycardGm(), context);
                       },
                       child: Container_Widget_For_SalesReport(
@@ -137,7 +136,7 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
                       ),
                     ),
                     InkWell(
-                      onTap: (){
+                      onTap: () {
                         callNext(SalebyofflineGm(), context);
                       },
                       child: Container_Widget_For_SalesReport(
@@ -154,7 +153,7 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
                 child: Column(
                   children: [
                     InkWell(
-                      onTap: (){
+                      onTap: () {
                         callNext(SalesbycreditGm(), context);
                       },
                       child: Container_Widget_For_SalesReport(
@@ -165,7 +164,7 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
                           textColor: blueAFC2),
                     ),
                     InkWell(
-                      onTap: (){
+                      onTap: () {
                         callNext(SalebyonlineGm(), context);
                       },
                       child: Container_Widget_For_SalesReport(
@@ -182,12 +181,12 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
           ),
         ),
         SizedBox(
-          width: width/1,
+          width: width / 1,
           child: Row(
             children: [
               Expanded(
                 child: Container(
-                  margin: const EdgeInsets.only(right: 10,left: 10),
+                  margin: const EdgeInsets.only(right: 10, left: 10),
                   height: 1,
                   color: greyB2B2,
                 ),
@@ -200,7 +199,7 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
               ),
               Expanded(
                 child: Container(
-                  margin: const EdgeInsets.only(left: 10,right: 10),
+                  margin: const EdgeInsets.only(left: 10, right: 10),
                   height: 1,
                   color: greyB2B2,
                 ),
@@ -221,7 +220,7 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
                 child: Column(
                   children: [
                     InkWell(
-                      onTap: (){
+                      onTap: () {
                         callNext(SalesbycashGm(), context);
                       },
                       child: Container_Widget_For_SalesReport(
@@ -233,7 +232,7 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
                       ),
                     ),
                     InkWell(
-                      onTap: (){
+                      onTap: () {
                         callNext(CompanyadjustmentGm(), context);
                       },
                       child: Container_Widget_For_SalesReport(
@@ -250,7 +249,7 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
                 child: Column(
                   children: [
                     InkWell(
-                      onTap: (){
+                      onTap: () {
                         callNext(PenaltyGm(), context);
                       },
                       child: Container_Widget_For_SalesReport(
@@ -267,7 +266,8 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
                         borderRadius: BorderRadius.circular(15),
                         color: Color(0xffDBF3FF),
                       ),
-                      margin: const EdgeInsets.only(left: 17,right: 17,top: 17),
+                      margin:
+                          const EdgeInsets.only(left: 17, right: 17, top: 17),
                       child: Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -299,7 +299,7 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
   );
 }
 
-Widget ReportListGeneral(BuildContext context,int index,List<String>name){
+Widget ReportListGeneral(BuildContext context, int index, List<String> name) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return SizedBox(
@@ -319,7 +319,7 @@ Widget ReportListGeneral(BuildContext context,int index,List<String>name){
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 5),
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 5),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.start,
@@ -341,8 +341,8 @@ Widget ReportListGeneral(BuildContext context,int index,List<String>name){
                             ),
                           ),
                           Padding(
-                            padding:
-                            const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                            padding: const EdgeInsets.only(
+                                top: 3, bottom: 3, left: 5),
                             child: Text_Widget(
                               text: 'Residence Customer',
                               fontSize: font11,
@@ -355,7 +355,8 @@ Widget ReportListGeneral(BuildContext context,int index,List<String>name){
                     sizedBoxHT8,
                     Row(
                       children: [
-                        Image.asset('assets/icons/person2_Icon.png', scale: 3.5),
+                        Image.asset('assets/icons/person2_Icon.png',
+                            scale: 3.5),
                         sizedBoxWT8,
                         Text(
                           'Muhammed Irfan',
@@ -384,53 +385,87 @@ Widget ReportListGeneral(BuildContext context,int index,List<String>name){
                     sizedBoxHT8,
                     Row(
                       children: [
-                        Image(image: AssetImage(
-                          'assets/icons/idIcon.png',),width: 20,
+                        Image(
+                          image: AssetImage(
+                            'assets/icons/idIcon.png',
+                          ),
+                          width: 20,
                         ),
                         sizedBoxWT8,
-                        Text_Widget(text: 'ID987654',
-                          fontSize:font12 ,
-                          fontweight: wt500,)
+                        Text_Widget(
+                          text: 'ID987654',
+                          fontSize: font12,
+                          fontweight: wt500,
+                        )
                       ],
                     ),
                     sizedBoxHT8,
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3 ),
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
                       child: Row(
                         children: [
-                          Image.asset("assets/icons/bottleOutlined.png",width: 9,),
+                          Image.asset(
+                            "assets/icons/bottleOutlined.png",
+                            width: 9,
+                          ),
                           sizedBoxWT15,
-                          Text_Widget(text: '2',
-                            fontSize:font12 ,
-                            fontweight: wt500,),
-
+                          Text_Widget(
+                            text: '2',
+                            fontSize: font12,
+                            fontweight: wt500,
+                          ),
                           sizedBoxWT15,
-                          Image.asset("assets/icons/book .png",width: 15,),
-                          SizedBox(width: 4,),
-                          Text_Widget(text: '5',
-                            fontSize:font12 ,
-                            fontweight: wt500,),
-
+                          Image.asset(
+                            "assets/icons/book .png",
+                            width: 15,
+                          ),
+                          SizedBox(
+                            width: 4,
+                          ),
+                          Text_Widget(
+                            text: '5',
+                            fontSize: font12,
+                            fontweight: wt500,
+                          ),
                           sizedBoxWT15,
-                          Image.asset("assets/icons/bedList.png",width: 15,),
-                          SizedBox(width: 4,),
-                          Text_Widget(text: '306',
-                            fontSize:font12 ,
-                            fontweight: wt500,),
-
+                          Image.asset(
+                            "assets/icons/bedList.png",
+                            width: 15,
+                          ),
+                          SizedBox(
+                            width: 4,
+                          ),
+                          Text_Widget(
+                            text: '306',
+                            fontSize: font12,
+                            fontweight: wt500,
+                          ),
                           sizedBoxWT15,
-                          Image.asset("assets/icons/location.png",width: 15,),
-                          SizedBox(width: 4,),
-                          Text_Widget(text: 'Ajman',
-                            fontSize:font10 ,
-                            fontweight: wt500,),
-
+                          Image.asset(
+                            "assets/icons/location.png",
+                            width: 15,
+                          ),
+                          SizedBox(
+                            width: 4,
+                          ),
+                          Text_Widget(
+                            text: 'Ajman',
+                            fontSize: font10,
+                            fontweight: wt500,
+                          ),
                           sizedBoxWT15,
-                          Image.asset("assets/icons/routeIcon.png",width: 15,),
-                          SizedBox(width: 4,),
-                          Text_Widget(text: '109',
-                            fontSize:font12 ,
-                            fontweight: wt500,),
+                          Image.asset(
+                            "assets/icons/routeIcon.png",
+                            width: 15,
+                          ),
+                          SizedBox(
+                            width: 4,
+                          ),
+                          Text_Widget(
+                            text: '109',
+                            fontSize: font12,
+                            fontweight: wt500,
+                          ),
                         ],
                       ),
                     ),
@@ -453,40 +488,54 @@ Widget ReportListGeneral(BuildContext context,int index,List<String>name){
                         ),
                         sizedBoxWT8,
                         Text_Widget(
-                            text: 'Shadiya Buliding - 101 A',
-                            fontSize: font12),
+                            text: 'Shadiya Buliding - 101 A', fontSize: font12),
                       ],
                     ),
                     sizedBoxHT15,
                     Row(
                       children: [
-                        Image.asset("assets/icons/note.png",width: 15,),
+                        Image.asset(
+                          "assets/icons/note.png",
+                          width: 15,
+                        ),
                         sizedBoxWT8,
                         Row(
                           children: [
+                            Text_Widget(text: '2024125', fontSize: font12),
+                            sizedBoxWT15,
+                            Image.asset(
+                              "assets/icons/call Exi.png",
+                              width: 15,
+                            ),
+                            SizedBox(
+                              width: 4,
+                            ),
                             Text_Widget(
-                                text: '2024125',
-                                fontSize: font12),
+                              text: '6.5 AED',
+                              fontSize: font12,
+                              fontweight: wt500,
+                            ),
                             sizedBoxWT15,
-                            Image.asset("assets/icons/call Exi.png",width: 15,),
-                            SizedBox(width: 4,),
-                            Text_Widget(text: '6.5 AED',
-                              fontSize:font12 ,
-                              fontweight: wt500,),
-
-                            sizedBoxWT15,
-                            Image.asset("assets/icons/coupon.png",width: 17,),
-                            SizedBox(width: 4,),
-                            Text_Widget(text: name[index],
-                              fontSize:font10 ,
-                              fontweight: wt500,),
+                            Image.asset(
+                              "assets/icons/coupon.png",
+                              width: 17,
+                            ),
+                            SizedBox(
+                              width: 4,
+                            ),
+                            Text_Widget(
+                              text: name[index],
+                              fontSize: font10,
+                              fontweight: wt500,
+                            ),
                           ],
                         ),
                       ],
                     ),
                     sizedBoxHT15,
-                    Text_Widget(text: '12-08-2024   12:40 PM',
-                      fontSize:font12 ,
+                    Text_Widget(
+                      text: '12-08-2024   12:40 PM',
+                      fontSize: font12,
                       fontweight: wt500,
                       color: Color(0xff545454),
                     ),
@@ -501,13 +550,11 @@ Widget ReportListGeneral(BuildContext context,int index,List<String>name){
   );
 }
 
-
-
 Widget CrediReportSalesGeneral(BuildContext context, int index) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
 
-  return Consumer<GeneralController>(builder: (context, genValue, child) {
+  return Consumer<GeneralProvider>(builder: (context, genValue, child) {
     return Container(
       height: height,
       // width: width,
@@ -523,8 +570,9 @@ Widget CrediReportSalesGeneral(BuildContext context, int index) {
                       InkWell(
                         child: Text_Widget(
                           text: 'Creditors',
-                          fontSize:
-                          genValue.currentItem == 'Creditors' ? font22 : font14,
+                          fontSize: genValue.currentItem == 'Creditors'
+                              ? font22
+                              : font14,
                           fontweight: wt500,
                         ),
                         onTap: () {
@@ -549,8 +597,9 @@ Widget CrediReportSalesGeneral(BuildContext context, int index) {
                         child: Text_Widget(
                           text: 'Settled',
                           fontweight: wt500,
-                          fontSize:
-                          genValue.currentItem == 'Settled' ? font22 : font14,
+                          fontSize: genValue.currentItem == 'Settled'
+                              ? font22
+                              : font14,
                         ),
                         onTap: () {
                           genValue.creditReportScreenTabString('Settled');
@@ -574,18 +623,18 @@ Widget CrediReportSalesGeneral(BuildContext context, int index) {
             child: genValue.currentItem == 'Creditors'
                 ? Credlist_SalesExecutive(context)
                 : genValue.currentItem == 'Settled'
-                ? SettledList_SalesExecutive(context)
-                : Center(child: Text("No data")),
+                    ? SettledList_SalesExecutive(context)
+                    : Center(child: Text("No data")),
           ),
-
         ],
       ),
     );
   });
 }
 
-
-Widget Credlist_SalesExecutive(BuildContext context,){
+Widget Credlist_SalesExecutive(
+  BuildContext context,
+) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return Column(
@@ -646,7 +695,8 @@ Widget Credlist_SalesExecutive(BuildContext context,){
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 5),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 6, horizontal: 5),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -660,7 +710,8 @@ Widget Credlist_SalesExecutive(BuildContext context,){
                             child: Row(
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 3),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 3),
                                   child: Icon(
                                     CupertinoIcons.person,
                                     color: blue3F9D,
@@ -668,8 +719,8 @@ Widget Credlist_SalesExecutive(BuildContext context,){
                                   ),
                                 ),
                                 Padding(
-                                  padding:
-                                  const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                                  padding: const EdgeInsets.only(
+                                      top: 3, bottom: 3, left: 5),
                                   child: Text_Widget(
                                     text: 'Residence Customer',
                                     fontSize: font11,
@@ -682,7 +733,8 @@ Widget Credlist_SalesExecutive(BuildContext context,){
                           sizedBoxHT8,
                           Row(
                             children: [
-                              Image.asset('assets/icons/person2_Icon.png', scale: 3.5),
+                              Image.asset('assets/icons/person2_Icon.png',
+                                  scale: 3.5),
                               sizedBoxWT8,
                               Text(
                                 'Muhammed Irfan',
@@ -724,28 +776,45 @@ Widget Credlist_SalesExecutive(BuildContext context,){
                           ),
                           sizedBoxHT8,
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 3 ),
+                            padding: const EdgeInsets.symmetric(horizontal: 3),
                             child: Row(
                               children: [
-                                Image.asset("assets/icons/bottleOutlined.png",width: 9,),
+                                Image.asset(
+                                  "assets/icons/bottleOutlined.png",
+                                  width: 9,
+                                ),
                                 sizedBoxWT15,
-                                Text_Widget(text: '2',
-                                  fontSize:font12 ,
-                                  fontweight: wt500,),
-
+                                Text_Widget(
+                                  text: '2',
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                ),
                                 sizedBoxWT15,
-                                Image.asset("assets/icons/book .png",width: 15,),
-                                SizedBox(width: 4,),
-                                Text_Widget(text: '5',
-                                  fontSize:font12 ,
-                                  fontweight: wt500,),
-
+                                Image.asset(
+                                  "assets/icons/book .png",
+                                  width: 15,
+                                ),
+                                SizedBox(
+                                  width: 4,
+                                ),
+                                Text_Widget(
+                                  text: '5',
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                ),
                                 sizedBoxWT15,
-                                Image.asset("assets/icons/bedList.png",width: 15,),
-                                SizedBox(width: 4,),
-                                Text_Widget(text: '306',
-                                  fontSize:font12 ,
-                                  fontweight: wt500,),
+                                Image.asset(
+                                  "assets/icons/bedList.png",
+                                  width: 15,
+                                ),
+                                SizedBox(
+                                  width: 4,
+                                ),
+                                Text_Widget(
+                                  text: '306',
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                ),
                               ],
                             ),
                           ),
@@ -754,17 +823,20 @@ Widget Credlist_SalesExecutive(BuildContext context,){
                     ),
                     // SizedBox(width: 300,),
                     Padding(
-                      padding: const EdgeInsets.only(top: 45,right: 12),
+                      padding: const EdgeInsets.only(top: 45, right: 12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Text_Widget(
                             text: '13 AED',
-                            fontSize: font12,color: Colors.red,),
+                            fontSize: font12,
+                            color: Colors.red,
+                          ),
                           sizedBoxHT65,
-                          Text_Widget(text: '12-08-2024   12:40 PM',
-                            fontSize:font12 ,
+                          Text_Widget(
+                            text: '12-08-2024   12:40 PM',
+                            fontSize: font12,
                             fontweight: wt500,
                             color: Color(0xff545454),
                           ),
@@ -782,8 +854,9 @@ Widget Credlist_SalesExecutive(BuildContext context,){
   );
 }
 
-
-Widget SettledList_SalesExecutive(BuildContext context,){
+Widget SettledList_SalesExecutive(
+  BuildContext context,
+) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return Column(
@@ -844,7 +917,8 @@ Widget SettledList_SalesExecutive(BuildContext context,){
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 5),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 6, horizontal: 5),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -858,7 +932,8 @@ Widget SettledList_SalesExecutive(BuildContext context,){
                             child: Row(
                               children: [
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 3),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 3),
                                   child: Icon(
                                     CupertinoIcons.person,
                                     color: blue3F9D,
@@ -866,8 +941,8 @@ Widget SettledList_SalesExecutive(BuildContext context,){
                                   ),
                                 ),
                                 Padding(
-                                  padding:
-                                  const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                                  padding: const EdgeInsets.only(
+                                      top: 3, bottom: 3, left: 5),
                                   child: Text_Widget(
                                     text: 'Residence Customer',
                                     fontSize: font11,
@@ -880,7 +955,8 @@ Widget SettledList_SalesExecutive(BuildContext context,){
                           sizedBoxHT8,
                           Row(
                             children: [
-                              Image.asset('assets/icons/person2_Icon.png', scale: 3.5),
+                              Image.asset('assets/icons/person2_Icon.png',
+                                  scale: 3.5),
                               sizedBoxWT8,
                               Text(
                                 'Muhammed Irfan',
@@ -922,28 +998,45 @@ Widget SettledList_SalesExecutive(BuildContext context,){
                           ),
                           sizedBoxHT8,
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 3 ),
+                            padding: const EdgeInsets.symmetric(horizontal: 3),
                             child: Row(
                               children: [
-                                Image.asset("assets/icons/bottleOutlined.png",width: 9,),
+                                Image.asset(
+                                  "assets/icons/bottleOutlined.png",
+                                  width: 9,
+                                ),
                                 sizedBoxWT15,
-                                Text_Widget(text: '2',
-                                  fontSize:font12 ,
-                                  fontweight: wt500,),
-
+                                Text_Widget(
+                                  text: '2',
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                ),
                                 sizedBoxWT15,
-                                Image.asset("assets/icons/book .png",width: 15,),
-                                SizedBox(width: 4,),
-                                Text_Widget(text: '5',
-                                  fontSize:font12 ,
-                                  fontweight: wt500,),
-
+                                Image.asset(
+                                  "assets/icons/book .png",
+                                  width: 15,
+                                ),
+                                SizedBox(
+                                  width: 4,
+                                ),
+                                Text_Widget(
+                                  text: '5',
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                ),
                                 sizedBoxWT15,
-                                Image.asset("assets/icons/bedList.png",width: 15,),
-                                SizedBox(width: 4,),
-                                Text_Widget(text: '306',
-                                  fontSize:font12 ,
-                                  fontweight: wt500,),
+                                Image.asset(
+                                  "assets/icons/bedList.png",
+                                  width: 15,
+                                ),
+                                SizedBox(
+                                  width: 4,
+                                ),
+                                Text_Widget(
+                                  text: '306',
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                ),
                               ],
                             ),
                           ),
@@ -952,7 +1045,7 @@ Widget SettledList_SalesExecutive(BuildContext context,){
                     ),
                     // SizedBox(width: 300,),
                     Padding(
-                      padding: const EdgeInsets.only(top: 45,right: 12),
+                      padding: const EdgeInsets.only(top: 45, right: 12),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -963,16 +1056,12 @@ Widget SettledList_SalesExecutive(BuildContext context,){
                                 TextSpan(
                                   text: 'Settled ',
                                   style: TextStyle(
-                                      color: Colors.grey,
-                                      fontSize: font13
-                                  ),
+                                      color: Colors.grey, fontSize: font13),
                                 ),
                                 TextSpan(
                                   text: '   :15 AED',
                                   style: TextStyle(
-                                      color: Colors.green,
-                                      fontSize: font13
-                                  ),
+                                      color: Colors.green, fontSize: font13),
                                 ),
                               ],
                             ),
@@ -980,18 +1069,19 @@ Widget SettledList_SalesExecutive(BuildContext context,){
                           sizedBoxHT8,
                           Text_Widget(
                             text: 'Credit     :20 AED',
-                            fontSize:font12 ,
+                            fontSize: font12,
                             color: Colors.grey,
                           ),
                           sizedBoxHT8,
                           Text_Widget(
                             text: 'Balance  :05 AED',
-                            fontSize:font12 ,
+                            fontSize: font12,
                             color: Colors.grey,
                           ),
                           sizedBoxHT8,
-                          Text_Widget(text: '12-08-2024   12:40 PM',
-                            fontSize:font12 ,
+                          Text_Widget(
+                            text: '12-08-2024   12:40 PM',
+                            fontSize: font12,
                             fontweight: wt500,
                             color: Colors.grey,
                           ),
@@ -1007,16 +1097,14 @@ Widget SettledList_SalesExecutive(BuildContext context,){
       ),
     ],
   );
-
 }
 
-
-
-Widget ProductwiseReportGeneral(BuildContext context,int index){
+Widget ProductwiseReportGeneral(BuildContext context, int index) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return  Container(
-    width: width,height: height,
+  return Container(
+    width: width,
+    height: height,
     child: SingleChildScrollView(
       child: Column(
         children: [
@@ -1030,17 +1118,16 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                   color: Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                      color: CupertinoColors.inactiveGray
-                          .withOpacity(0.34),
-                      width: 1)
-              ),
+                      color: CupertinoColors.inactiveGray.withOpacity(0.34),
+                      width: 1)),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 8),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 6, horizontal: 8),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.start,
@@ -1050,8 +1137,7 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                                 color: grey5454,
                                 fontWeight: FontWeight.w500,
                                 fontSize: 11,
-                              )
-                          ),
+                              )),
                           sizedBoxHT10,
                           Row(
                             children: [
@@ -1059,17 +1145,14 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                                 height: 35,
                                 width: 40,
                                 decoration: BoxDecoration(
-                                    borderRadius:
-                                    BorderRadius.circular(10),
+                                    borderRadius: BorderRadius.circular(10),
                                     color: Colors.transparent,
                                     border: Border.all(
-                                        color: CupertinoColors
-                                            .inactiveGray
+                                        color: CupertinoColors.inactiveGray
                                             .withOpacity(0.10),
                                         width: 1),
                                     image: DecorationImage(
-                                      image: AssetImage(
-                                          "assets/Bottle.png"),
+                                      image: AssetImage("assets/Bottle.png"),
                                       scale: 2,
                                     )),
                               ),
@@ -1078,8 +1161,7 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                                     color: grey5454,
                                     fontWeight: FontWeight.w500,
                                     fontSize: 11,
-                                  )
-                              ),
+                                  )),
                             ],
                           ),
                         ],
@@ -1134,12 +1216,10 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                   color: Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                      color: CupertinoColors.inactiveGray
-                          .withOpacity(0.34),
+                      color: CupertinoColors.inactiveGray.withOpacity(0.34),
                       width: 1)),
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 5),
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1159,12 +1239,10 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                           height: 35,
                           width: 40,
                           decoration: BoxDecoration(
-                              borderRadius:
-                              BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(10),
                               color: Colors.transparent,
                               border: Border.all(
-                                  color: CupertinoColors
-                                      .inactiveGray
+                                  color: CupertinoColors.inactiveGray
                                       .withOpacity(0.10),
                                   width: 1),
                               image: DecorationImage(
@@ -1196,12 +1274,10 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                           height: 35,
                           width: 40,
                           decoration: BoxDecoration(
-                              borderRadius:
-                              BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(10),
                               color: Colors.transparent,
                               border: Border.all(
-                                  color: CupertinoColors
-                                      .inactiveGray
+                                  color: CupertinoColors.inactiveGray
                                       .withOpacity(0.10),
                                   width: 1),
                               image: DecorationImage(
@@ -1233,12 +1309,10 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                           height: 35,
                           width: 40,
                           decoration: BoxDecoration(
-                              borderRadius:
-                              BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(10),
                               color: Colors.transparent,
                               border: Border.all(
-                                  color: CupertinoColors
-                                      .inactiveGray
+                                  color: CupertinoColors.inactiveGray
                                       .withOpacity(0.10),
                                   width: 1),
                               image: DecorationImage(
@@ -1270,12 +1344,10 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                           height: 35,
                           width: 40,
                           decoration: BoxDecoration(
-                              borderRadius:
-                              BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(10),
                               color: Colors.transparent,
                               border: Border.all(
-                                  color: CupertinoColors
-                                      .inactiveGray
+                                  color: CupertinoColors.inactiveGray
                                       .withOpacity(0.10),
                                   width: 1),
                               image: DecorationImage(
@@ -1297,8 +1369,7 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                               color: Colors.black,
                               fontWeight: FontWeight.w600,
                               fontSize: 12,
-                            )
-                        ),
+                            )),
                       ],
                     ),
                   ],
@@ -1316,12 +1387,10 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                   color: Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                      color: CupertinoColors.inactiveGray
-                          .withOpacity(0.34),
+                      color: CupertinoColors.inactiveGray.withOpacity(0.34),
                       width: 1)),
-              child:Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 5),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1341,17 +1410,15 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                           height: 35,
                           width: 40,
                           decoration: BoxDecoration(
-                              borderRadius:
-                              BorderRadius.circular(5),
+                              borderRadius: BorderRadius.circular(5),
                               color: Colors.transparent,
                               border: Border.all(
-                                  color: CupertinoColors
-                                      .inactiveGray
+                                  color: CupertinoColors.inactiveGray
                                       .withOpacity(0.10),
                                   width: 1),
                               image: DecorationImage(
-                                image: AssetImage(
-                                    "assets/hot&Cool Dispenser.png"),
+                                image:
+                                    AssetImage("assets/hot&Cool Dispenser.png"),
                                 scale: 4,
                               )),
                         ),
@@ -1378,17 +1445,15 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                           height: 35,
                           width: 40,
                           decoration: BoxDecoration(
-                              borderRadius:
-                              BorderRadius.circular(5),
+                              borderRadius: BorderRadius.circular(5),
                               color: Colors.transparent,
                               border: Border.all(
-                                  color: CupertinoColors
-                                      .inactiveGray
+                                  color: CupertinoColors.inactiveGray
                                       .withOpacity(0.10),
                                   width: 1),
                               image: DecorationImage(
-                                image: AssetImage(
-                                    "assets/miniwaterdispenser.png"),
+                                image:
+                                    AssetImage("assets/miniwaterdispenser.png"),
                                 scale: 4,
                               )),
                         ),
@@ -1415,17 +1480,14 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                           height: 35,
                           width: 40,
                           decoration: BoxDecoration(
-                              borderRadius:
-                              BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(10),
                               color: Colors.transparent,
                               border: Border.all(
-                                  color: CupertinoColors
-                                      .inactiveGray
+                                  color: CupertinoColors.inactiveGray
                                       .withOpacity(0.10),
                                   width: 1),
                               image: DecorationImage(
-                                image: AssetImage(
-                                    "assets/manual pump.png"),
+                                image: AssetImage("assets/manual pump.png"),
                                 scale: 4,
                               )),
                         ),
@@ -1452,17 +1514,14 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                           height: 35,
                           width: 40,
                           decoration: BoxDecoration(
-                              borderRadius:
-                              BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(10),
                               color: Colors.transparent,
                               border: Border.all(
-                                  color: CupertinoColors
-                                      .inactiveGray
+                                  color: CupertinoColors.inactiveGray
                                       .withOpacity(0.10),
                                   width: 1),
                               image: DecorationImage(
-                                image: AssetImage(
-                                    "assets/bottleRak.png"),
+                                image: AssetImage("assets/bottleRak.png"),
                                 scale: 4,
                               )),
                         ),
@@ -1489,17 +1548,14 @@ Widget ProductwiseReportGeneral(BuildContext context,int index){
                           height: 35,
                           width: 40,
                           decoration: BoxDecoration(
-                              borderRadius:
-                              BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(10),
                               color: Colors.transparent,
                               border: Border.all(
-                                  color: CupertinoColors
-                                      .inactiveGray
+                                  color: CupertinoColors.inactiveGray
                                       .withOpacity(0.10),
                                   width: 1),
                               image: DecorationImage(
-                                image: AssetImage(
-                                    "assets/Tissue.png"),
+                                image: AssetImage("assets/Tissue.png"),
                                 scale: 4,
                               )),
                         ),

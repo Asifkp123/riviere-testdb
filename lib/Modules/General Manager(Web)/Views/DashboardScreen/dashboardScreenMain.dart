@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
@@ -123,15 +122,14 @@ class DashboardScreenForGM extends StatelessWidget {
     AddBuildingScreen(),
     AddRoutesScreen(),
     AddRegionScreen(
-      // from: 'NEW',
-      // oldId: '',
-    ),
+        // from: 'NEW',
+        // oldId: '',
+        ),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenControllerForGM>(context);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForGM>(context);
 
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {

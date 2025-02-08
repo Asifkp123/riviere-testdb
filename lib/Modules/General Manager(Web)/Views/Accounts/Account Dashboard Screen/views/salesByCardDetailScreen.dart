@@ -22,12 +22,12 @@ class SalesByCardDetailScreenGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Container(
       color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<DashboardScreenControllerForGM>(
+        child: Consumer<DashboardScreenProviderForGM>(
             builder: (context, value, child) {
           String selectedCategory = value.selectedTab;
           return Column(
@@ -164,7 +164,8 @@ class SalesByCardDetailScreenGM extends StatelessWidget {
     );
   }
 
-  Widget _getContentForSelectedCategoryGM(String category, BuildContext context) {
+  Widget _getContentForSelectedCategoryGM(
+      String category, BuildContext context) {
     switch (category) {
       case "All":
         return TableDataForSalesByCardGM();

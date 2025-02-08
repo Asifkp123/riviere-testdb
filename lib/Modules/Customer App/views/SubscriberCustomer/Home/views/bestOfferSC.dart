@@ -239,7 +239,7 @@ class BestOfferSC extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  Consumer<SubscriberController>(builder:
+                                  Consumer<SubscriberProvider>(builder:
                                       (context, custController, child) {
                                     return Row(
                                       children: [
@@ -549,14 +549,15 @@ class BestOfferSC extends StatelessWidget {
                 //     ),
                 //   );
                 // }),
-                Consumer<SubscriberController>(
+                Consumer<SubscriberProvider>(
                   builder: (context, subValue, child) {
                     return InkWell(
                       onTap: () {
                         if (subValue.buttonText == "Go to Cart") {
                           // Navigate to CartpageSubscriber
                           Navigator.of(context).push(
-                            MaterialPageRoute(builder: (context) => CartpageSubscriber()),
+                            MaterialPageRoute(
+                                builder: (context) => CartpageSubscriber()),
                           );
                         } else {
                           // Show the dialog with the GIF
@@ -565,7 +566,8 @@ class BestOfferSC extends StatelessWidget {
                             barrierDismissible: false,
                             builder: (_) {
                               return Center(
-                                child: Image.asset("assets/gif/cartLoading.gif"),
+                                child:
+                                    Image.asset("assets/gif/cartLoading.gif"),
                               );
                             },
                           );
@@ -579,11 +581,14 @@ class BestOfferSC extends StatelessWidget {
                       child: Container(
                         height: height / 14,
                         width: width / 2,
-                        padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 30), // Padding inside the container
                         decoration: BoxDecoration(
                           color: whiteFFFF, // White background
-                          borderRadius: BorderRadius.circular(50), // Rounded corners
-                          border: Border.all(color: whiteFFFF, width: 2), // White border
+                          borderRadius:
+                              BorderRadius.circular(50), // Rounded corners
+                          border: Border.all(
+                              color: whiteFFFF, width: 2), // White border
                         ),
                         child: Center(
                           child: Text_Widget(

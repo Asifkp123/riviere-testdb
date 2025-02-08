@@ -148,7 +148,7 @@ class existingcustomersGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
@@ -179,7 +179,7 @@ class existingcustomersGM extends StatelessWidget {
                                 4), // Vertical and horizontal offset (depth-0, depth-100)
                             blurRadius: 8, // Blur radius (depth-100)
                             spreadRadius:
-                            -1, // Spread radius (negative value -025)
+                                -1, // Spread radius (negative value -025)
                             color: Colors.black.withOpacity(
                                 0.2), // Shadow color (adjust opacity for the black shade)
                           ),
@@ -343,7 +343,6 @@ class existingcustomersGM extends StatelessWidget {
                           ),
                         );
                       }),
-
                       sizedBoxWT12,
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
@@ -389,62 +388,62 @@ class existingcustomersGM extends StatelessWidget {
                       sizedBoxWT20,
                       Expanded(
                           child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: DropDownButton_Widget(
-                              height: 35,
-                              items: [
-                                'Dubai',
-                                'Ajman',
-                                'Sharjah',
-                                'Abu Dhabi',
-                                'Al Ain'
-                              ],
-                              label: 'Select Region',
-                              textColor: black0000,
-                            ),
-                          )),
+                        height: 37.8,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(
+                                    1, 3), // Changes position of shadow
+                              ),
+                            ]),
+                        child: DropDownButton_Widget(
+                          height: 35,
+                          items: [
+                            'Dubai',
+                            'Ajman',
+                            'Sharjah',
+                            'Abu Dhabi',
+                            'Al Ain'
+                          ],
+                          label: 'Select Region',
+                          textColor: black0000,
+                        ),
+                      )),
                       sizedBoxWT12,
                       Expanded(
                           child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: DropDownButton_Widget(
-                              height: 35,
-                              items: [
-                                '102',
-                                '104',
-                                '106',
-                                '206',
-                              ],
-                              label: 'Select Route',
-                              textColor: black0000,
-                            ),
-                          )),
+                        height: 37.8,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(
+                                    1, 3), // Changes position of shadow
+                              ),
+                            ]),
+                        child: DropDownButton_Widget(
+                          height: 35,
+                          items: [
+                            '102',
+                            '104',
+                            '106',
+                            '206',
+                          ],
+                          label: 'Select Route',
+                          textColor: black0000,
+                        ),
+                      )),
                       sizedBoxWT12,
                       Expanded(
                         child: Container(
@@ -456,7 +455,7 @@ class existingcustomersGM extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: blue3F9D, // Background color
                             borderRadius:
-                            BorderRadius.circular(28), // Rounded corners
+                                BorderRadius.circular(28), // Rounded corners
                             boxShadow: [
                               BoxShadow(
                                 color: greyDADA,
@@ -528,8 +527,8 @@ class existingcustomersGM extends StatelessWidget {
                   Row(
                     children: [
                       Container(
-                        padding:
-                        EdgeInsets.only(top: 8,bottom: 8, left: 16,right: 280),
+                        padding: EdgeInsets.only(
+                            top: 8, bottom: 8, left: 16, right: 280),
                         decoration: BoxDecoration(
                             color: blueDAEE,
                             borderRadius: BorderRadius.circular(8)),
@@ -662,7 +661,7 @@ class existingcustomersGM extends StatelessWidget {
               ],
               rows: List.generate(
                 rows.length,
-                    (index) {
+                (index) {
                   return DataRow(
                     color: MaterialStateProperty.all(
                       index.isEven ? Colors.white : whiteF5F5,

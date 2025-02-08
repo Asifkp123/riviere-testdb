@@ -19,7 +19,7 @@ class ServiceAgreementForGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
@@ -100,12 +100,12 @@ class ServiceAgreementForGM extends StatelessWidget {
                       provider.currentServiceTab == 'New'
                           ? NewServiceAgreementGM()
                           : provider.currentServiceTab == 'Extra'
-                          ? ExtraServiceAgreementGM()
-                          : provider.currentServiceTab == 'Return'
-                          ? ReturnServiceAgreementGM()
-                          : provider.currentServiceTab == 'Lost'
-                          ? LostServiceAgreementGM()
-                          : CancelServiceAgreementGM()
+                              ? ExtraServiceAgreementGM()
+                              : provider.currentServiceTab == 'Return'
+                                  ? ReturnServiceAgreementGM()
+                                  : provider.currentServiceTab == 'Lost'
+                                      ? LostServiceAgreementGM()
+                                      : CancelServiceAgreementGM()
                     ],
                   ),
                 ),
@@ -130,7 +130,7 @@ class FilterButtons extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
-    final filterProvider = Provider.of<DashboardScreenControllerForGM>(context);
+    final filterProvider = Provider.of<DashboardScreenProviderForGM>(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: categories.map((category) {

@@ -17,7 +17,7 @@ class AddDriverScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    List<String> name=[
+    List<String> name = [
       "Rahman Ali",
       "Rahman Ali",
       "Rahman Ali",
@@ -28,8 +28,8 @@ class AddDriverScreen extends StatelessWidget {
       "Rahman Ali",
     ];
 
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
-    final salePro = Provider.of<SalesController>(context);
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
+    final salePro = Provider.of<SalesProvider>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
@@ -49,8 +49,8 @@ class AddDriverScreen extends StatelessWidget {
                       color: Colors.transparent,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                          color: CupertinoColors.inactiveGray
-                              .withOpacity(0.34))),
+                          color:
+                              CupertinoColors.inactiveGray.withOpacity(0.34))),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
@@ -106,53 +106,58 @@ class AddDriverScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(14),
-                          border:Border.all(color: whiteEEEE),
+                          border: Border.all(color: whiteEEEE),
                         ),
                         child: SearchBar_Widget(
                             length: 600,
-                            borderRadius:12,
+                            borderRadius: 12,
                             borderColor: whiteEEEE,
                             label: 'Search Name,EMP ID',
                             iconSize: 18,
                             iconColor: grey8181,
-                            fontSize:font14),
+                            fontSize: font14),
                       ),
                       ListView.builder(
                           shrinkWrap: true,
                           itemCount: name.length,
                           itemBuilder: (context, index) {
-                            final isSelected=salePro.selectedSalesManIndex==index;
+                            final isSelected =
+                                salePro.selectedSalesManIndex == index;
                             return Container(
                               width: 630,
                               padding: const EdgeInsets.all(8),
                               margin: EdgeInsets.only(bottom: 10),
                               decoration: BoxDecoration(
-                                color:isSelected?blueF3FF: whiteFFFF,
+                                color: isSelected ? blueF3FF : whiteFFFF,
                                 borderRadius: BorderRadius.circular(14),
-                                border:Border.all(color: whiteEEEE),
+                                border: Border.all(color: whiteEEEE),
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.all(8.0),
                                 child: Column(
                                   children: [
                                     Row(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Container(
                                           height: 70,
                                           width: 70,
                                           decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(17),
+                                            borderRadius:
+                                                BorderRadius.circular(17),
                                             image: DecorationImage(
-                                              image: AssetImage("assets/images/Ahsan.png"),
+                                              image: AssetImage(
+                                                  "assets/images/Ahsan.png"),
                                               fit: BoxFit.cover,
                                             ),
                                           ),
                                         ),
-                                        SizedBox(width:8),
+                                        SizedBox(width: 8),
                                         Expanded(
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Text_Widget(
                                                 text: "${name[index]}",
@@ -166,25 +171,37 @@ class AddDriverScreen extends StatelessWidget {
                                                 children: [
                                                   Expanded(
                                                     child: Column(
-                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .start,
                                                       children: [
                                                         RichText(
                                                           text: TextSpan(
                                                             children: [
                                                               TextSpan(
                                                                 text: "EMP ID ",
-                                                                style: GoogleFonts.poppins(
+                                                                style:
+                                                                    GoogleFonts
+                                                                        .poppins(
                                                                   fontSize: 10,
-                                                                  color: grey5454,
-                                                                  fontWeight: FontWeight.w400,
+                                                                  color:
+                                                                      grey5454,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w400,
                                                                 ),
                                                               ),
                                                               TextSpan(
                                                                 text: "1030",
-                                                                style: GoogleFonts.poppins(
+                                                                style:
+                                                                    GoogleFonts
+                                                                        .poppins(
                                                                   fontSize: 12,
-                                                                  color: blue008E,
-                                                                  fontWeight: FontWeight.w600,
+                                                                  color:
+                                                                      blue008E,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
                                                                 ),
                                                               ),
                                                             ],
@@ -194,14 +211,17 @@ class AddDriverScreen extends StatelessWidget {
                                                         const Text_Widget(
                                                           text: "055 7483347",
                                                           fontSize: 10,
-                                                          fontweight: FontWeight.w400,
+                                                          fontweight:
+                                                              FontWeight.w400,
                                                           color: grey5454,
                                                         ),
                                                         // SizedBox(width:width/192),
                                                         const Text_Widget(
-                                                          text: "EID 784 9876 12345671",
+                                                          text:
+                                                              "EID 784 9876 12345671",
                                                           fontSize: 10,
-                                                          fontweight: FontWeight.w400,
+                                                          fontweight:
+                                                              FontWeight.w400,
                                                           color: grey5454,
                                                         ),
                                                       ],
@@ -209,9 +229,12 @@ class AddDriverScreen extends StatelessWidget {
                                                   ),
                                                   Radio<int>(
                                                     value: index,
-                                                    groupValue: salePro.selectedSalesManIndex,
+                                                    groupValue: salePro
+                                                        .selectedSalesManIndex,
                                                     onChanged: (value) {
-                                                      salePro.selectSalesManIndex(value!);
+                                                      salePro
+                                                          .selectSalesManIndex(
+                                                              value!);
                                                     },
                                                     activeColor: violet3F9D,
                                                   ),
@@ -221,17 +244,14 @@ class AddDriverScreen extends StatelessWidget {
                                             ],
                                           ),
                                         ),
-
                                       ],
                                     ),
                                   ],
                                 ),
                               ),
                             );
-                          }
-                      ),
+                          }),
                       sizedBoxHT20,
-
                     ],
                   ),
                 ),
@@ -247,11 +267,10 @@ class AddDriverScreen extends StatelessWidget {
           children: [
             SizedBox(
               width: 284,
-      
               child: SecondaryButtonGM(
                 text: 'Cancel',
                 onPressed: () {
-                       provider.backRoutDetailForSalesScreen();
+                  provider.backRoutDetailForSalesScreen();
                 },
               ),
             ),
@@ -261,14 +280,13 @@ class AddDriverScreen extends StatelessWidget {
               child: PrimaryButtonGM(
                 text: "Submit",
                 onPressed: () {
-                      provider.backRoutDetailForSalesScreen();
+                  provider.backRoutDetailForSalesScreen();
                 },
               ),
             ),
           ],
         ),
       ),
-
     );
   }
 }

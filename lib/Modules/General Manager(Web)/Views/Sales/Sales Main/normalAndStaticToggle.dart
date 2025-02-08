@@ -46,7 +46,7 @@ class NormalAndStaticScreenGM extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<SalesControllerGM>(builder: (context, salesValue, child) {
+    return Consumer<SalesProviderGM>(builder: (context, salesValue, child) {
       return Scaffold(
           backgroundColor: Colors.white,
           body: SingleChildScrollView(
@@ -268,7 +268,7 @@ class SalesRouteButtons extends StatelessWidget {
       builder: (context, constraints) {
         var width = constraints.maxWidth;
 
-        return Consumer<SalesControllerGM>(
+        return Consumer<SalesProviderGM>(
           builder: (context, value, child) {
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10.0),

@@ -12,9 +12,9 @@ class DashboardScreenForAccInBM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider = Provider.of<DashboardScreenControllerForBM>(context);
-    return Scaffold(body
-        : Container(
+    final dateProvider = Provider.of<DashboardScreenProviderForBM>(context);
+    return Scaffold(
+      body: Container(
         height: double.infinity,
         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
@@ -54,7 +54,8 @@ class DashboardScreenForAccInBM extends StatelessWidget {
                       }
                     },
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(30),
                         border: Border.all(color: Colors.grey, width: 1),
@@ -94,9 +95,9 @@ class DashboardScreenForAccInBM extends StatelessWidget {
               //
               // // Sale Amount Cards
               //SaleAmountCards(),
-      
+
               SizedBox(height: 16),
-      
+
               // Grid of Stat Cards
               StatsGrid(),
               SizedBox(height: 16),
@@ -225,7 +226,7 @@ class FilterButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filterProvider = Provider.of<DashboardScreenControllerForBM>(context);
+    final filterProvider = Provider.of<DashboardScreenProviderForBM>(context);
     return Row(
       children: cities.map((city) {
         return Padding(

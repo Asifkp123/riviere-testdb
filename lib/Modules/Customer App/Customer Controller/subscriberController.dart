@@ -1,11 +1,8 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
 
-class SubscriberController extends ChangeNotifier{
-
-
+class SubscriberProvider extends ChangeNotifier {
   /// date picker for mark vacation
-
 
   DateTime? _selectedFromDate;
   DateTime? _selectedToDate;
@@ -78,10 +75,6 @@ class SubscriberController extends ChangeNotifier{
     }
   }
 
-
-
-
-
   final List<int> _counts = List.generate(4, (index) => 1);
 
   List<int> get counts => _counts;
@@ -98,15 +91,12 @@ class SubscriberController extends ChangeNotifier{
     }
   }
 
-
   bool isExpanded = false;
 
   void toggle() {
     isExpanded = !isExpanded;
     notifyListeners();
   }
-
-
 
   String _selectedtab = "All Orders";
   String get selectedTab => _selectedtab;
@@ -124,9 +114,6 @@ class SubscriberController extends ChangeNotifier{
     notifyListeners();
   }
 
-
-
-
   // Bottom Navigation Bar For SubscriberApp
   int _subscriberCurrentIndex = 0;
   int get subscriberCurrentIndex => _subscriberCurrentIndex;
@@ -135,7 +122,6 @@ class SubscriberController extends ChangeNotifier{
     _subscriberCurrentIndex = index;
     notifyListeners();
   }
-
 
   // SubScriberApp home screen coupon expiry change container
 

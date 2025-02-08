@@ -1,4 +1,3 @@
-
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,29 +11,29 @@ import '../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../../widget/containerWidget.dart';
 import '../../../../SubscriberCustomer/PaymentPage/PaymentPageSubApp.dart';
 
-
 class HotCoolDispenserScreen extends StatelessWidget {
   const HotCoolDispenserScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
     return SafeArea(
       child: Scaffold(
-        backgroundColor:whiteFFFF,
+        backgroundColor: whiteFFFF,
         appBar: AppBar(
-          title: Text_Widget(text: "Hot & Cool Dispenser", fontSize: 18,fontweight: FontWeight.w500),
+          title: Text_Widget(
+              text: "Hot & Cool Dispenser",
+              fontSize: 18,
+              fontweight: FontWeight.w500),
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
           // backgroundColor: greyF9F9,
           leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
           elevation: 0,
         ),
-        body:
-        Stack(
+        body: Stack(
           children: [
             // Scrollable Content
             SingleChildScrollView(
@@ -70,7 +69,8 @@ class HotCoolDispenserScreen extends StatelessWidget {
                                     fontSize: 18,
                                     fontWeight: FontWeight.w400,
                                     color: Colors.grey,
-                                    decoration: TextDecoration.lineThrough, // Adds line above the text
+                                    decoration: TextDecoration
+                                        .lineThrough, // Adds line above the text
                                   ),
                                 ),
                                 TextSpan(
@@ -89,9 +89,9 @@ class HotCoolDispenserScreen extends StatelessWidget {
                             text: TextSpan(
                               text: "Hot & Cool Dispenser ",
                               style: TextStyle(
-                                color: Colors.black,  // Black color
-                                fontSize: 16,          // Font size 16
-                                fontWeight: FontWeight.w500,  // Font weight 500
+                                color: Colors.black, // Black color
+                                fontSize: 16, // Font size 16
+                                fontWeight: FontWeight.w500, // Font weight 500
                               ),
                             ),
                           ),
@@ -100,9 +100,9 @@ class HotCoolDispenserScreen extends StatelessWidget {
                             text: TextSpan(
                               text: "1.5Ltr X 12Psc",
                               style: TextStyle(
-                                color: Colors.grey,  // Grey color
-                                fontSize: 13,         // Font size 13
-                                fontWeight: FontWeight.w500,  // Font weight 500
+                                color: Colors.grey, // Grey color
+                                fontSize: 13, // Font size 13
+                                fontWeight: FontWeight.w500, // Font weight 500
                               ),
                             ),
                           ),
@@ -117,7 +117,8 @@ class HotCoolDispenserScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(26),
-                              border: Border.all(color: const Color(0xFFEBEBEB)),
+                              border:
+                                  Border.all(color: const Color(0xFFEBEBEB)),
                               boxShadow: const [
                                 BoxShadow(
                                   color: Color(0x1F000000),
@@ -128,7 +129,8 @@ class HotCoolDispenserScreen extends StatelessWidget {
                             ),
                             child: Center(
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceAround,
                                 children: [
                                   const Padding(
                                     padding: EdgeInsets.only(left: 13),
@@ -141,54 +143,54 @@ class HotCoolDispenserScreen extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  Consumer<CustomerController>(
-                                      builder: (context,custController,child) {
-                                        return Row(
-                                          children: [
-                                            GestureDetector(
-                                              onTap: () {
-                                                custController.decrement();
-                                              },
-                                              child: Container(
-                                                height:25,
-                                                width:25 ,
-                                                decoration: BoxDecoration(
-                                                    color: blue8ED0,
-                                                    borderRadius: BorderRadius.circular(20)
-                                                ),
-                                                child: Center(child: Icon(Icons.remove, color: Colors.white)),
-
-                                              ),
-                                            ),
-                                            SizedBox(width: 10),
-                                            Text(
-                                              "${custController.quantity}",
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                            SizedBox(width: 10),
-                                            GestureDetector(
-                                              onTap: () {
-                                                custController.increment();
-                                              },
-                                              child: Container(
-                                                height:25,
-                                                width:25 ,
-                                                decoration: BoxDecoration(
-                                                    color: blue8ED0,
-                                                    borderRadius: BorderRadius.circular(20)
-                                                ),
-                                                child: Center(child: Icon(Icons.add, color: Colors.white)),
-
-                                              ),
-                                            ),
-                                          ],
-                                        );
-                                      }
-                                  )
-
+                                  Consumer<CustomerProvider>(builder:
+                                      (context, custController, child) {
+                                    return Row(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            custController.decrement();
+                                          },
+                                          child: Container(
+                                            height: 25,
+                                            width: 25,
+                                            decoration: BoxDecoration(
+                                                color: blue8ED0,
+                                                borderRadius:
+                                                    BorderRadius.circular(20)),
+                                            child: Center(
+                                                child: Icon(Icons.remove,
+                                                    color: Colors.white)),
+                                          ),
+                                        ),
+                                        SizedBox(width: 10),
+                                        Text(
+                                          "${custController.quantity}",
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        SizedBox(width: 10),
+                                        GestureDetector(
+                                          onTap: () {
+                                            custController.increment();
+                                          },
+                                          child: Container(
+                                            height: 25,
+                                            width: 25,
+                                            decoration: BoxDecoration(
+                                                color: blue8ED0,
+                                                borderRadius:
+                                                    BorderRadius.circular(20)),
+                                            child: Center(
+                                                child: Icon(Icons.add,
+                                                    color: Colors.white)),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  })
                                 ],
                               ),
                             ),
@@ -199,7 +201,8 @@ class HotCoolDispenserScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   Text_Widget(
-                    text: "Enjoy the perfect temperature for every drink with our Hot and Cool Water Dispenser. Designed for convenience and efficiency, this dispenser offers:",
+                    text:
+                        "Enjoy the perfect temperature for every drink with our Hot and Cool Water Dispenser. Designed for convenience and efficiency, this dispenser offers:",
                     fontSize: 12,
                     fontweight: FontWeight.w400,
                     color: Colors.black,
@@ -233,11 +236,12 @@ class HotCoolDispenserScreen extends StatelessWidget {
                   ),
                   sizedBoxHT15,
                   hot$CoolListWidgetSubApp(context),
-                  SizedBox(height: 15,)
+                  SizedBox(
+                    height: 15,
+                  )
                 ],
               ),
             ),
-
 
             // Fixed "Go to Cart" and "Buy Now" Buttons
             // Positioned(
@@ -276,22 +280,26 @@ class HotCoolDispenserScreen extends StatelessWidget {
               bottom: 0,
               left: 0,
               right: 0,
-              child:
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly, // Adjust spacing between the containers
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment
+                    .spaceEvenly, // Adjust spacing between the containers
                 children: [
                   // Go to Cart Container
                   Container(
                     height: height / 14,
                     width: width / 2.2,
-                    padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 30), // Padding inside the container
                     decoration: BoxDecoration(
                       color: whiteFFFF, // White background
-                      borderRadius: BorderRadius.circular(50), // Rounded corners
-                      border: Border.all(color: whiteFAFA, width: 2), // White border
+                      borderRadius:
+                          BorderRadius.circular(50), // Rounded corners
+                      border: Border.all(
+                          color: whiteFAFA, width: 2), // White border
                     ),
                     child: Center(
-                      child: Text_Widget( // Assuming Text_Widget exists and works properly
+                      child: Text_Widget(
+                        // Assuming Text_Widget exists and works properly
                         text: 'Add to Cart',
                         color: blue2C3F, // Blue text color
                         fontSize: 16,
@@ -300,10 +308,13 @@ class HotCoolDispenserScreen extends StatelessWidget {
                     ),
                   ),
                   // Buy Now Container
-                  RoundedBlueButton(width: width/2, text: "Buy Now",onPressed: () {
-                    callNext(PaymentPageSubApp(), context);
-                  },),
-
+                  RoundedBlueButton(
+                    width: width / 2,
+                    text: "Buy Now",
+                    onPressed: () {
+                      callNext(PaymentPageSubApp(), context);
+                    },
+                  ),
                 ],
               ),
             ),
@@ -313,10 +324,10 @@ class HotCoolDispenserScreen extends StatelessWidget {
     );
   }
 }
+
 class CustomCarousel extends StatelessWidget {
   final ValueNotifier<int> _currentIndex = ValueNotifier<int>(0);
   final List<String> images = [
-
     'assets/adminImages/hot&cooldispenser.png',
     'assets/adminImages/hot&cooldispenser.png',
   ];
@@ -482,7 +493,7 @@ Widget hot$CoolListWidgetSubApp(BuildContext context) {
                             builder: (_) {
                               return Center(
                                 child:
-                                Image.asset("assets/gif/cartLoading.gif"),
+                                    Image.asset("assets/gif/cartLoading.gif"),
                               );
                             },
                           );
@@ -515,15 +526,15 @@ Widget hot$CoolListWidgetSubApp(BuildContext context) {
                             backgroundColor: Colors.transparent,
                             child: isItemAdded[index]
                                 ? Image.asset(
-                              "assets/cartImageGreen.png",
-                              fit: BoxFit.contain,
-                              height: width / 16,
-                            )
+                                    "assets/cartImageGreen.png",
+                                    fit: BoxFit.contain,
+                                    height: width / 16,
+                                  )
                                 : Icon(
-                              Icons.shopping_cart_outlined,
-                              color: Colors.black,
-                              size: width / 18.45,
-                            ),
+                                    Icons.shopping_cart_outlined,
+                                    color: Colors.black,
+                                    size: width / 18.45,
+                                  ),
                           ),
                         ),
                       ),
@@ -535,7 +546,12 @@ Widget hot$CoolListWidgetSubApp(BuildContext context) {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text_Widget(text: bottleName[index],fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                      Text_Widget(
+                        text: bottleName[index],
+                        fontSize: 14,
+                        fontweight: FontWeight.w400,
+                        color: black1111,
+                      ),
 
                       sizedBoxHT5,
                       // Price, MRP, and Offer
@@ -576,7 +592,7 @@ Widget hot$CoolListWidgetSubApp(BuildContext context) {
                           width: double.infinity,
                           child: OutlinedButton(
                             onPressed: () {
-                             callNext(PaymentPageSubApp(), context);
+                              callNext(PaymentPageSubApp(), context);
                             },
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.white,

@@ -12,7 +12,7 @@ class CreateRoutesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     var height = MediaQuery.of(context).size.height;
     List<List<String>> buildingName = [
       ["The Grand Horizon Towers"],
@@ -181,7 +181,7 @@ class CreateRoutesScreen extends StatelessWidget {
                             ),
                           ),
                           sizedBoxWT10,
-                          Consumer<SalesController>(
+                          Consumer<SalesProvider>(
                             builder: (context, salesPro, child) {
                               return Flexible(
                                 child: SingleChildScrollView(

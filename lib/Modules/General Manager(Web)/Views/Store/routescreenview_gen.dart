@@ -62,7 +62,7 @@ class RoutescreenviewGen extends StatelessWidget {
                     border: Border.all(color: whiteEBEB)),
                 child: Row(
                   children: [
-                    Consumer<DashboardScreenControllerForGM>(
+                    Consumer<DashboardScreenProviderForGM>(
                       builder: (_, provider, __) {
                         return InkWell(
                           onTap: () {

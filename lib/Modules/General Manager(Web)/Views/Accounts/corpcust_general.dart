@@ -20,7 +20,7 @@ class CorpcustGeneral extends StatelessWidget {
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<GeneralController>(builder: (context, val, child) {
+        child: Consumer<GeneralProvider>(builder: (context, val, child) {
           return Container(
             height: double.infinity,
             padding: const EdgeInsets.all(8),
@@ -158,7 +158,7 @@ class CorpcustGeneral extends StatelessWidget {
 }
 
 Widget detailScreen(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForGM>(context);
+  final provider = Provider.of<DashboardScreenProviderForGM>(context);
   List<String> name = [
     'Tech Innovations Inc.',
     'Future Solutions LLC',

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class DashboardScreenControllerForBM with ChangeNotifier {
+class DashboardScreenProviderForBM with ChangeNotifier {
   final List<String> jobRoles = ['Job Role 1', 'Job Role 2', 'Job Role 3'];
   String _selectedJobRole = 'Job Role 1';
   late TabController _tabController;
@@ -129,8 +129,6 @@ class DashboardScreenControllerForBM with ChangeNotifier {
   bool? showExistingCustomer;
   bool? showSplitAccount;
   bool? showRouteWiseStorageStatus;
-
-
 
   void showRouteWiseStorageStatusScreen() {
     showRouteWiseStorageStatus = true;
@@ -714,7 +712,7 @@ class DashboardScreenControllerForBM with ChangeNotifier {
 //   }
 }
 
-class SideBarController with ChangeNotifier {
+class SideBarProvider with ChangeNotifier {
   bool _isAccountsToggleExpanded = false;
 
   bool get isAccountsToggleExpanded => _isAccountsToggleExpanded;

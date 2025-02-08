@@ -18,7 +18,7 @@ class RoutePage extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     return Scaffold(
       backgroundColor: Colors.white,
       body: SingleChildScrollView(

@@ -1,5 +1,3 @@
-
-
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -11,18 +9,15 @@ import '../views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.d
 import '../views/SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import '../views/SubscriberCustomer/Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 
-class CustomerController extends ChangeNotifier{
-
-
+class CustomerProvider extends ChangeNotifier {
   // Bottom Navigation Bar For GuestCutomerApp
   int _currentIndex = 0;
   int get currentIndex => _currentIndex;
 
-  void updatedIndexForCustomerAppBottomBar(int index){
+  void updatedIndexForCustomerAppBottomBar(int index) {
     _currentIndex = index;
     notifyListeners();
   }
-
 
   // Bottom Navigation Bar For LoginCustomerApp
   int _LoginAppCurrentIndex = 0;
@@ -32,7 +27,6 @@ class CustomerController extends ChangeNotifier{
     _LoginAppCurrentIndex = index;
     notifyListeners();
   }
-
 
   //for increment and decrement for operations
 
@@ -51,7 +45,6 @@ class CustomerController extends ChangeNotifier{
       notifyListeners();
     }
   }
-
 
   final List<int> _counts = List.generate(4, (index) => 1);
 
@@ -76,7 +69,6 @@ class CustomerController extends ChangeNotifier{
     notifyListeners();
   }
 
-
   String _selectedtab = "All Orders";
   String get selectedTab => _selectedtab;
 
@@ -84,8 +76,6 @@ class CustomerController extends ChangeNotifier{
     _selectedtab = category;
     notifyListeners();
   }
-
-
 
   int _selectedIndextab = 0; // Default: No subject selected
   int get selectedIndexTab => _selectedIndextab;
@@ -102,8 +92,6 @@ class CustomerController extends ChangeNotifier{
     notifyListeners();
   }
 
-
-
   int? _selectedIndex;
 
   int? get selectedIndex => _selectedIndex;
@@ -113,15 +101,12 @@ class CustomerController extends ChangeNotifier{
     notifyListeners();
   }
 
-
-
   bool isExpandedsub = false;
 
   void toggleSub() {
     isExpandedsub = !isExpandedsub;
     notifyListeners();
   }
-
 
   bool _isautoval = false;
   bool get isautoval => _isautoval;
@@ -139,7 +124,6 @@ class CustomerController extends ChangeNotifier{
     notifyListeners();
   }
 
-
   bool _isotp = false;
   bool get isotp => _isotp;
 
@@ -147,8 +131,6 @@ class CustomerController extends ChangeNotifier{
     _isotp = value;
     notifyListeners();
   }
-
-
 
   bool isExpandedmethod = false;
 
@@ -183,7 +165,6 @@ class CustomerController extends ChangeNotifier{
     notifyListeners(); // Notify listeners to update the UI
   }
 
-
   // service and pending change for previous complainPage
 
   // Maintain the status of each complaint (initially all are 'Pending')
@@ -192,26 +173,27 @@ class CustomerController extends ChangeNotifier{
   // Function to change the status to 'Serviced' and notify listeners
   void changeStatusToServiced(int index) {
     complaintStatus[index] = "Serviced";
-    notifyListeners();  // Notify all listeners (widgets) to rebuild
+    notifyListeners(); // Notify all listeners (widgets) to rebuild
   }
 
   // check page Navigation For CustomerApp otp page
   TextEditingController otpControllerCA = TextEditingController();
 
-  int  firstOtp = 111111;
-  int  secondOtp = 222222;
-  int  thirdOtp = 333333;
-  void pageNavigationForCustomerApp(BuildContext context){
+  int firstOtp = 111111;
+  int secondOtp = 222222;
+  int thirdOtp = 333333;
+  void pageNavigationForCustomerApp(BuildContext context) {
     final enterOtp = otpControllerCA.text.trim();
 
-    if(enterOtp == firstOtp.toString()){
-      callNextReplacement(BottomNavigationBarForGuestCustomerApp(),context);
-    }else if(enterOtp == secondOtp.toString()){
-      callNextReplacement(BottomNavigationBarForLoginCustomer(),context);
-    }else if(enterOtp == thirdOtp.toString()){
-      callNextReplacement(BottomNavigationBarForSubscriberCustomer(),context);
+    if (enterOtp == firstOtp.toString()) {
+      callNextReplacement(BottomNavigationBarForGuestCustomerApp(), context);
+    } else if (enterOtp == secondOtp.toString()) {
+      callNextReplacement(BottomNavigationBarForLoginCustomer(), context);
+    } else if (enterOtp == thirdOtp.toString()) {
+      callNextReplacement(BottomNavigationBarForSubscriberCustomer(), context);
     }
   }
+
   notifyListeners();
 
   // increment for GallonBottle guestApp
@@ -258,6 +240,7 @@ class CustomerController extends ChangeNotifier{
       notifyListeners();
     }
   }
+
   /// for cart gif to go to cart
 
   String _buttonText = 'Add to Cart';
@@ -268,6 +251,4 @@ class CustomerController extends ChangeNotifier{
     _buttonText = newText;
     notifyListeners();
   }
-
-
 }

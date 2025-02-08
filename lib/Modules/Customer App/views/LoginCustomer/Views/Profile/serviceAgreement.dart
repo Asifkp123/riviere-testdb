@@ -19,7 +19,7 @@ class serviceAgreement extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<CustomerController>(context);
+    final homeProvider = Provider.of<CustomerProvider>(context);
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -49,11 +49,9 @@ class serviceAgreement extends StatelessWidget {
                 ServiceLost: 2,
                 ServiceCancel: 3,
               ),
-
               SizedBox(
                 height: 16,
               ),
-
               Expanded(
                 child: getContentForSelectedCategoryForSalesManager(
                     categoryProvider.selectedSalesManagerCategory, context),
@@ -90,7 +88,7 @@ List<String> Services = [
 Widget CustomerAppNewServiceAgreement(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Consumer<CustomerController>(
+  return Consumer<CustomerProvider>(
     builder: (context, provider, child) {
       return ListView.builder(
         itemCount: 1,
@@ -213,7 +211,12 @@ Widget CustomerAppNewServiceAgreement(BuildContext context) {
                           )
                         ],
                       ),
-                      Text_Widget(text: '08/06/2024', fontSize: font12,fontweight: wt500,color: grey5454,),
+                      Text_Widget(
+                        text: '08/06/2024',
+                        fontSize: font12,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
                     ],
                   ),
                   sizedBoxHT10,
@@ -251,10 +254,11 @@ Widget CustomerAppNewServiceAgreement(BuildContext context) {
     },
   );
 }
+
 Widget CustomerAppNewServiceAgreement2(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Consumer<CustomerController>(
+  return Consumer<CustomerProvider>(
     builder: (context, provider, child) {
       return ListView.builder(
         itemCount: Services.length,
@@ -348,7 +352,12 @@ Widget CustomerAppNewServiceAgreement2(BuildContext context) {
                           )
                         ],
                       ),
-                      Text_Widget(text: '08/06/2024', fontSize: font12,fontweight: wt500,color: grey5454,),
+                      Text_Widget(
+                        text: '08/06/2024',
+                        fontSize: font12,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
                     ],
                   ),
                   sizedBoxHT10,
@@ -387,13 +396,10 @@ Widget CustomerAppNewServiceAgreement2(BuildContext context) {
   );
 }
 
-
-
-
 Widget CustomerAppNewServiceAgreement3(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Consumer<CustomerController>(
+  return Consumer<CustomerProvider>(
     builder: (context, provider, child) {
       return ListView.builder(
         itemCount: 1,
@@ -489,7 +495,12 @@ Widget CustomerAppNewServiceAgreement3(BuildContext context) {
                           )
                         ],
                       ),
-                      Text_Widget(text: '08/06/2024', fontSize: font12,fontweight: wt500,color: grey5454,),
+                      Text_Widget(
+                        text: '08/06/2024',
+                        fontSize: font12,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
                     ],
                   ),
                   sizedBoxHT10,
@@ -531,7 +542,7 @@ Widget CustomerAppNewServiceAgreement3(BuildContext context) {
 Widget CustomerAppNewServiceAgreement4(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Consumer<CustomerController>(
+  return Consumer<CustomerProvider>(
     builder: (context, provider, child) {
       return ListView.builder(
         itemCount: 1,
@@ -627,7 +638,12 @@ Widget CustomerAppNewServiceAgreement4(BuildContext context) {
                           )
                         ],
                       ),
-                      Text_Widget(text: '08/06/2024', fontSize: font12,fontweight: wt500,color: grey5454,),
+                      Text_Widget(
+                        text: '08/06/2024',
+                        fontSize: font12,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
                     ],
                   ),
                   sizedBoxHT10,
@@ -669,7 +685,7 @@ Widget CustomerAppNewServiceAgreement4(BuildContext context) {
 Widget CustomerAppNewServiceAgreement5(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Consumer<CustomerController>(
+  return Consumer<CustomerProvider>(
     builder: (context, provider, child) {
       return ListView.builder(
         itemCount: 1,
@@ -765,7 +781,12 @@ Widget CustomerAppNewServiceAgreement5(BuildContext context) {
                           )
                         ],
                       ),
-                      Text_Widget(text: '08/06/2024', fontSize: font12,fontweight: wt500,color: grey5454,),
+                      Text_Widget(
+                        text: '08/06/2024',
+                        fontSize: font12,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
                     ],
                   ),
                   sizedBoxHT10,
@@ -802,10 +823,12 @@ Widget CustomerAppNewServiceAgreement5(BuildContext context) {
       );
     },
   );
-}Widget CustomerAppNewServiceAgreement6(BuildContext context) {
+}
+
+Widget CustomerAppNewServiceAgreement6(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Consumer<CustomerController>(
+  return Consumer<CustomerProvider>(
     builder: (context, provider, child) {
       return ListView.builder(
         itemCount: 1,
@@ -928,7 +951,12 @@ Widget CustomerAppNewServiceAgreement5(BuildContext context) {
                           )
                         ],
                       ),
-                      Text_Widget(text: '08/06/2024', fontSize: font12,fontweight: wt500,color: grey5454,),
+                      Text_Widget(
+                        text: '08/06/2024',
+                        fontSize: font12,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
                     ],
                   ),
                   sizedBoxHT10,

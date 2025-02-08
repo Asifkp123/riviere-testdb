@@ -310,8 +310,8 @@ class AddSalesmanScreenGM extends StatelessWidget {
       "Rahman Ali",
     ];
 
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
-    final salePro = Provider.of<SalesControllerGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
+    final salePro = Provider.of<SalesProviderGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
@@ -552,7 +552,7 @@ class AddSalesmanScreenGM extends StatelessWidget {
               child: SecondaryButtonGM(
                 text: 'Cancel',
                 onPressed: () {
-            provider.backRoutDetailForSalesScreen();
+                  provider.backRoutDetailForSalesScreen();
                 },
               ),
             ),
@@ -562,7 +562,7 @@ class AddSalesmanScreenGM extends StatelessWidget {
               child: PrimaryButtonGM(
                 text: "Submit",
                 onPressed: () {
-                    provider.backRoutDetailForSalesScreen();
+                  provider.backRoutDetailForSalesScreen();
                 },
               ),
             ),

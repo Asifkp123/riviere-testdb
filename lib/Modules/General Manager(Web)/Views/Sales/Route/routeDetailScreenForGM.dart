@@ -17,7 +17,7 @@ import '../../../Widgets/pendingDetailsCardGM.dart';
 
 class RouteDetailScreenForGM extends StatelessWidget {
   RouteDetailScreenForGM({super.key});
-  GeneralController mainPro = GeneralController();
+  GeneralProvider mainPro = GeneralProvider();
 
   List<String> routeNumbers = ["111", "123", "345", "349"];
 
@@ -33,8 +33,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final provider = Provider.of<DashboardScreenControllerForGM>(context);
-        final generalValue = Provider.of<GeneralController>(context);
+        final provider = Provider.of<DashboardScreenProviderForGM>(context);
+        final generalValue = Provider.of<GeneralProvider>(context);
         var width = constraints.maxWidth;
         var height = constraints.maxHeight;
         return Container(
@@ -71,7 +71,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
     );
   }
 
-  Widget _buildRouteNavigation(DashboardScreenControllerForGM provider) {
+  Widget _buildRouteNavigation(DashboardScreenProviderForGM provider) {
     return Container(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 13),
@@ -123,8 +123,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
   Widget _buildMainContent(
       BuildContext context,
       BoxConstraints constraints,
-      DashboardScreenControllerForGM provider,
-      GeneralController generalValue,
+      DashboardScreenProviderForGM provider,
+      GeneralProvider generalValue,
       double width,
       double height) {
     return Container(
@@ -166,7 +166,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
   }
 
   Widget _buildDatePickerSection(BuildContext context,
-      BoxConstraints constraints, GeneralController generalValue) {
+      BoxConstraints constraints, GeneralProvider generalValue) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
       child: constraints.minWidth > 900
@@ -232,7 +232,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
   }
 
   Widget _buildGridButtons(
-      DashboardScreenControllerForGM provider, BoxConstraints constraints) {
+      DashboardScreenProviderForGM provider, BoxConstraints constraints) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
       child: GridView(
@@ -585,7 +585,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
   }
 
   Widget _buildBuildingSection(
-      DashboardScreenControllerForGM provider, double width, double height) {
+      DashboardScreenProviderForGM provider, double width, double height) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

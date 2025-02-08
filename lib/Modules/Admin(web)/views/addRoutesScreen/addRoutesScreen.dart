@@ -30,7 +30,7 @@ class AddRoutesScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DatabaseFunctionController>(context);
+    final provider = Provider.of<DatabaseFunctionProvider>(context);
 
     return Scaffold(
         body: Container(
@@ -95,15 +95,17 @@ class AddRoutesScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10)),
                         height: 50,
                         width: 400,
-                        child: Consumer<AdminController>(
+                        child: Consumer<DatabaseFunctionProvider>(
                           builder: (context, categoryProvider, child) {
                             return DropdownButtonHideUnderline(
                               child: DropdownButton<String>(
-                                value: provider.selectedRegion.isNotEmpty
-                                    ? provider.selectedRegion
-                                    : null,
+                                value:
+                                    categoryProvider.selectedRegion.isNotEmpty
+                                        ? categoryProvider.selectedRegion
+                                        : null,
                                 hint: Text("Select Region"),
-                                items: provider.regionModelList.map((region) {
+                                items: categoryProvider.regionModelList
+                                    .map((region) {
                                   return DropdownMenuItem<String>(
                                     value: region.regionName,
                                     child: Text(region.regionName,
@@ -112,7 +114,7 @@ class AddRoutesScreen extends StatelessWidget {
                                   );
                                 }).toList(),
                                 onChanged: (value) {
-                                  provider.updateRegion(value!);
+                                  categoryProvider.updateRegion(value!);
                                 },
                                 icon: Icon(Icons.keyboard_arrow_down_outlined,
                                     color: Colors.black),
@@ -120,25 +122,6 @@ class AddRoutesScreen extends StatelessWidget {
                             );
                           },
                         )),
-                    // Container(
-                    //   decoration: BoxDecoration(
-                    //     color: whiteF5F5,
-                    //     borderRadius: BorderRadius.circular(14),
-                    //   ),
-                    //   child: CustomAutocomplete(
-                    //       hintTextSize: 14,
-                    //       hintTextWeight: wt400,
-                    //       hintTextColor: Colors.black,
-                    //       height: 50,
-                    //       backgroundColor: whiteF5F5,
-                    //       title: '',
-                    //       borderRadius: 14,
-                    //       borderColor: whiteF5F5,
-                    //       showTitle: false,
-                    //       hintText: 'Regions',
-                    //       options: [adminProvider.regionList[index]],
-                    //       onSelected: (String selection) {}),
-                    // ),
                   ),
                   sizedBoxWT15,
                   Expanded(
@@ -162,9 +145,17 @@ class AddRoutesScreen extends StatelessWidget {
                                 showTitle: false,
                                 hintText: 'Select Route',
                                 options: provider.selectedRegion.isNotEmpty
-                                    ? []
+                                    ? provider.routeDetailsList
+                                        .where((route) =>
+                                            route.region ==
+                                            provider
+                                                .selectedRegion) // Filtering by selectedRegion
+                                        .map((route) => route.routeNo)
+                                        .toList()
                                     : [],
-                                onSelected: (String selection) {}),
+                                onSelected: (String selection) {
+                                
+                                }),
                           ),
                           InkWell(
                             onTap: () {
@@ -213,6 +204,21 @@ class AddRoutesScreen extends StatelessWidget {
                                                       text: "Save",
                                                       onPressed: () {
                                                         provider.addRoute();
+                                                        ScaffoldMessenger.of(
+                                                                context)
+                                                            .showSnackBar(
+                                                          SnackBar(
+                                                            content: Text(
+                                                                'Route added successfully!'),
+                                                            duration: Duration(
+                                                                seconds: 2),
+                                                            behavior:
+                                                                SnackBarBehavior
+                                                                    .floating,
+                                                            backgroundColor:
+                                                                Colors.green,
+                                                          ),
+                                                        );
 
                                                         provider
                                                             .addNewRouteController

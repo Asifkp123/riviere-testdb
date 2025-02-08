@@ -170,7 +170,7 @@ class pensingTaskGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     int selectedIndex = 0;
 
     final List<String> menuItems = [
@@ -389,7 +389,6 @@ class pensingTaskGM extends StatelessWidget {
                           ),
                         );
                       }),
-
                       sizedBoxWT12,
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
@@ -435,62 +434,62 @@ class pensingTaskGM extends StatelessWidget {
                       sizedBoxWT20,
                       Expanded(
                           child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: DropDownButton_Widget(
-                              height: 35,
-                              items: [
-                                'Dubai',
-                                'Ajman',
-                                'Sharjah',
-                                'Abu Dhabi',
-                                'Al Ain'
-                              ],
-                              label: 'Select Region',
-                              textColor: black0000,
-                            ),
-                          )),
+                        height: 37.8,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(
+                                    1, 3), // Changes position of shadow
+                              ),
+                            ]),
+                        child: DropDownButton_Widget(
+                          height: 35,
+                          items: [
+                            'Dubai',
+                            'Ajman',
+                            'Sharjah',
+                            'Abu Dhabi',
+                            'Al Ain'
+                          ],
+                          label: 'Select Region',
+                          textColor: black0000,
+                        ),
+                      )),
                       sizedBoxWT12,
                       Expanded(
                           child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: DropDownButton_Widget(
-                              height: 35,
-                              items: [
-                                '102',
-                                '104',
-                                '106',
-                                '206',
-                              ],
-                              label: 'Select Route',
-                              textColor: black0000,
-                            ),
-                          )),
+                        height: 37.8,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(
+                                    1, 3), // Changes position of shadow
+                              ),
+                            ]),
+                        child: DropDownButton_Widget(
+                          height: 35,
+                          items: [
+                            '102',
+                            '104',
+                            '106',
+                            '206',
+                          ],
+                          label: 'Select Route',
+                          textColor: black0000,
+                        ),
+                      )),
                       sizedBoxWT12,
                       Expanded(
                         child: Container(
@@ -502,7 +501,7 @@ class pensingTaskGM extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: blue3F9D, // Background color
                             borderRadius:
-                            BorderRadius.circular(28), // Rounded corners
+                                BorderRadius.circular(28), // Rounded corners
                             boxShadow: [
                               BoxShadow(
                                 color: greyDADA,
@@ -540,101 +539,112 @@ class pensingTaskGM extends StatelessWidget {
                       )
                     ],
                   ),
-        Row(
-          children: [
-            // Search Bar Section
-            Expanded(
-              flex: 3,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 32),
-                child: Container(
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: transparent,
-                    borderRadius: BorderRadius.circular(25),
-                    boxShadow: [
-                      BoxShadow(
-                        color: grey9B9B.withOpacity(0.3),
-                        spreadRadius: 0,
-                        blurRadius: 1,
-                        offset: const Offset(1, 3), // Shadow positioning
-                      ),
-                    ],
-                  ),
-                  child: SearchBar_Widget(
-                    borderColor: grey9B9B,
-                    borderRadius: 25,
-                    label: 'Search Customer Name, Id',
-                    length: 524,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(width: 10), // Spacer between sections
-            // Horizontal Menu Section
-            Expanded(
-              flex: 2,
-              child: Consumer<BranchController>(
-                builder: (context, branchValue, child) {
-                  return Container(
-                    height: 43,
-                    padding: const EdgeInsets.all(2),
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: menuItems.length,
-                      itemBuilder: (context, index) {
-                        final isSelected = branchValue.selectedIndex == index;
-                        return GestureDetector(
-                          onTap: () {
-                            branchValue.setSelectedIndex(index);
-                          },
+                  Row(
+                    children: [
+                      // Search Bar Section
+                      Expanded(
+                        flex: 3,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 32),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            margin: const EdgeInsets.symmetric(horizontal: 13),
-                            alignment: Alignment.center,
+                            height: 48,
                             decoration: BoxDecoration(
-                              color: isSelected
-                                  ? const Color(0xff008ED0)
-                                  : const Color(0xffFFFFFF),
-                              borderRadius: BorderRadius.circular(15),
-                              border: Border.all(
-                                color: isSelected ? const Color(0xff008ED0) : whiteEBEB,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  getIconData(Icns[index]), // Dynamically get IconData
-                                  color: isSelected ? Colors.white : Colors.black,
-                                  size: 20.0,
-                                ),
-                                sizedBoxWT5,
-                                Text(
-                                  menuItems[index],
-                                  style: TextStyle(
-                                    color: isSelected ? Colors.white : Colors.black,
-                                    fontSize: font14,
-                                  ),
+                              color: transparent,
+                              borderRadius: BorderRadius.circular(25),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: grey9B9B.withOpacity(0.3),
+                                  spreadRadius: 0,
+                                  blurRadius: 1,
+                                  offset:
+                                      const Offset(1, 3), // Shadow positioning
                                 ),
                               ],
                             ),
+                            child: SearchBar_Widget(
+                              borderColor: grey9B9B,
+                              borderRadius: 25,
+                              label: 'Search Customer Name, Id',
+                              length: 524,
+                            ),
                           ),
-                        );
-                      },
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+                        ),
+                      ),
+                      SizedBox(width: 10), // Spacer between sections
+                      // Horizontal Menu Section
+                      Expanded(
+                        flex: 2,
+                        child: Consumer<BranchController>(
+                          builder: (context, branchValue, child) {
+                            return Container(
+                              height: 43,
+                              padding: const EdgeInsets.all(2),
+                              child: ListView.builder(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: menuItems.length,
+                                itemBuilder: (context, index) {
+                                  final isSelected =
+                                      branchValue.selectedIndex == index;
+                                  return GestureDetector(
+                                    onTap: () {
+                                      branchValue.setSelectedIndex(index);
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 20),
+                                      margin: const EdgeInsets.symmetric(
+                                          horizontal: 13),
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? const Color(0xff008ED0)
+                                            : const Color(0xffFFFFFF),
+                                        borderRadius: BorderRadius.circular(15),
+                                        border: Border.all(
+                                          color: isSelected
+                                              ? const Color(0xff008ED0)
+                                              : whiteEBEB,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            getIconData(Icns[
+                                                index]), // Dynamically get IconData
+                                            color: isSelected
+                                                ? Colors.white
+                                                : Colors.black,
+                                            size: 20.0,
+                                          ),
+                                          sizedBoxWT5,
+                                          Text(
+                                            menuItems[index],
+                                            style: TextStyle(
+                                              color: isSelected
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                              fontSize: font14,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
                         child: Container(
                           padding:
-                          EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -664,7 +674,7 @@ class pensingTaskGM extends StatelessWidget {
                       Expanded(
                         child: Container(
                           padding:
-                          EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -694,7 +704,7 @@ class pensingTaskGM extends StatelessWidget {
                       Expanded(
                         child: Container(
                           padding:
-                          EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -724,7 +734,7 @@ class pensingTaskGM extends StatelessWidget {
                       Expanded(
                         child: Container(
                           padding:
-                          EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -787,15 +797,15 @@ class pensingTaskGM extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     child: _buildPagination(),
                   ),
-        ],
+                ],
               ),
             ),
-
           ],
         ),
       ),
     );
   }
+
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
     final double tableWidth = MediaQuery.of(context).size.width * 2;
@@ -883,7 +893,7 @@ class pensingTaskGM extends StatelessWidget {
               ],
               rows: List.generate(
                 rows.length,
-                    (index) {
+                (index) {
                   return DataRow(
                     color: MaterialStateProperty.all(
                       index.isEven ? Colors.white : whiteF5F5,
@@ -977,6 +987,7 @@ class pensingTaskGM extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildPagination() {
     return Container(
       decoration: const BoxDecoration(
@@ -1024,6 +1035,7 @@ class pensingTaskGM extends StatelessWidget {
       ),
     );
   }
+
   IconData getIconData(String iconName) {
     switch (iconName) {
       case "phone":

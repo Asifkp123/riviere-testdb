@@ -16,7 +16,7 @@ class DashboardScreenForCMR extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
 
     ;
     return Scaffold(

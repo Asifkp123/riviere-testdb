@@ -18,7 +18,7 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<Createphoneorderscreencontroller>(context);
+    final provider = Provider.of<CreatephoneorderscreenProvider>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -128,7 +128,7 @@ class SelectBuildingNameContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<Createphoneorderscreencontroller>(context);
+    final provider = Provider.of<CreatephoneorderscreenProvider>(context);
     List<String> filteredBuildings = provider.buildings
         .where((building) =>
             building.toLowerCase().contains(provider.searchQuery.toLowerCase()))
@@ -231,7 +231,7 @@ class SelectFloorNumberContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<Createphoneorderscreencontroller>(context);
+    final provider = Provider.of<CreatephoneorderscreenProvider>(context);
     List<String> filteredFloors = provider.floors
         .where((floor) =>
             floor.toLowerCase().contains(provider.searchQuery.toLowerCase()))
@@ -334,7 +334,7 @@ class SelectRoomNumberContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<Createphoneorderscreencontroller>(context);
+    final provider = Provider.of<CreatephoneorderscreenProvider>(context);
     List<String> filteredRooms = provider.rooms
         .where((room) =>
             room.toLowerCase().contains(provider.searchQuery.toLowerCase()))

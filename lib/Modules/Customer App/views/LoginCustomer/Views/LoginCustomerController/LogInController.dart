@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 
-class LogInController extends ChangeNotifier {
-
+class LogInProvider extends ChangeNotifier {
   //LogIn home screen coupon expiry change container
 
   int number = 25;
@@ -11,7 +10,6 @@ class LogInController extends ChangeNotifier {
     number = newValue;
     notifyListeners();
   }
-
 
   //for increment and decrement for operations
 
@@ -30,6 +28,7 @@ class LogInController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   String _selectedDay = '';
 
   String get selectedDay => _selectedDay;

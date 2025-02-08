@@ -17,7 +17,7 @@ class AgreementReciepScreenSE extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ServiceAgreementControllerForSE>(context);
+    final provider = Provider.of<ServiceAgreementProviderForSE>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -651,7 +651,7 @@ class CustomIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ServiceAgreementControllerForSE>(context);
+    final provider = Provider.of<ServiceAgreementProviderForSE>(context);
     final selectedIndex = provider.selectedIndex;
     final isSelected = selectedIndex == index;
     return GestureDetector(

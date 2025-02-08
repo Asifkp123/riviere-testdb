@@ -17,9 +17,9 @@ import 'Widgets/ExcessList.dart';
 import 'Widgets/MissingList.dart';
 
 class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
-   MissingAdjustmentAndExcessTabBar({super.key});
+  MissingAdjustmentAndExcessTabBar({super.key});
 
-  List<String> bottleCount =[
+  List<String> bottleCount = [
     "2",
     "3",
     "1",
@@ -31,267 +31,295 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {final provider=Provider.of<DashboardScreenControllerForBM>(context);
+  Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Consumer<MainProvider>(
-        builder: (context2,mainPro,child) {
-          return Consumer<BranchController>(
-            builder: (context3,branchValue,child) {
-              return SingleChildScrollView(
-                child: Column(
-                  children: [
-                    sizedBoxHT16,
-                    Container(
-                      child:Padding(
-                        padding:  EdgeInsets.symmetric(horizontal: 17),
-                        child: Container(
-                          height: 60,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                              color: Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                  color: CupertinoColors.inactiveGray.withOpacity(0.34)
-                              )
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                 provider.backToPreviousScreen();
-                                },
-                                child: Container(
-                                  height: 30,
-                                  width: 30,
-                                  decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      border:  Border.all(
-                                          color: CupertinoColors.inactiveGray.withOpacity(0.34)
-                                      ),
-                                      shape: BoxShape.circle
-                                  ),
-                                  child: Icon(
-                                    Icons.arrow_back_ios_new,
-                                    color: grey4F4F,
-                                    size: 16,
-                                  ),
-                                ),
-                              ),
-                              sizedBoxWT15,
-                              Text_Widget(
-                                text: "Missing Adjustment",
-                                fontSize: 13,
-                                fontweight: FontWeight.w600,
-                                color: black1111,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    sizedBoxHT15,
-                    Padding(
-                      padding:  EdgeInsets.symmetric(
-                        horizontal: 16,
+      body: Consumer<MainProvider>(builder: (context2, mainPro, child) {
+        return Consumer<BranchController>(
+            builder: (context3, branchValue, child) {
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                sizedBoxHT16,
+                Container(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 17),
+                    child: Container(
+                      height: 60,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
                         vertical: 4,
                       ),
-                      child: Container(
-                        width: width,
-                        height: height,
-                        decoration: BoxDecoration(
-                            color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                                color: CupertinoColors.inactiveGray.withOpacity(0.34)
-                            )
-                        ),
-                        child: Padding(
-                          padding:  EdgeInsets.symmetric(horizontal: 12),
-                          child: SingleChildScrollView(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding:  EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 4,
-                                  ),
-                                ),
-                                sizedBoxHT10,
-                                Padding(
-                                  padding:  EdgeInsets.symmetric(horizontal: 12),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Flexible(
-                                        child: SizedBox(
-                                          width: width / 2.31,
-                                          child:
-                                          CustomToggleMissingExcess(
-                                            categories: const ['Missing', 'Excess'],
-                                            selectedCategory: branchValue.selectedCategoryForMissingExcessPage,
-                                            selectedContainerColor: blue8ED0,
-                                            onCategorySelected: (category) {
-                                              branchValue.setSelectedCattegory(category);
-                                            },
-                                            onToggleIndexChanged: (index) {
-                                              branchValue.setPageIndexForMissingExcess(index);
-                                            },
-                                          )
-                                        ),
-                                      ),
-                                      Spacer(),
-                                      Expanded(
-                                        flex: 1,
-                                        child:
-                                            Row(
-                                              children: [
-                                                Flexible(
-                                                  flex: 1,
-                                                  child: Container(
-                                                    padding: EdgeInsets.symmetric(vertical: 3),
-                                                      width: 150,
-                                                      decoration: BoxDecoration(
-                                                          color: Colors.transparent,
-                                                          borderRadius:
-                                                          BorderRadius.circular(14),
-                                                          border: Border.all(
-                                                              color: CupertinoColors
-                                                                  .inactiveGray
-                                                                  .withOpacity(0.34),
-                                                              width: 1)),
-                                                      child: const RoutDropDownButton_Widget(
-                                                        items: ["Route 109", 'Route 110', 'Route 112'],
-                                                        label: 'Route 109',
-                                                        textColor: black1111,
-                                                      )),
-                                                ),
-                                                sizedBoxWT20,
-                                                Flexible(
-                                                  flex: 1,
-                                                  child: InkWell(
-                                                    onTap: () =>
-                                                        branchValue.fromeDatepickerForMissingpage(context),
-                                                    child: Container(
-                                                      width: 150,
-                                                      padding: const EdgeInsets.symmetric(
-                                                          vertical: 10, horizontal: 16),
-                                                      decoration: BoxDecoration(
-                                                          color: Colors.transparent,
-                                                          borderRadius:
-                                                          BorderRadius.circular(14),
-                                                          border: Border.all(
-                                                              color: CupertinoColors
-                                                                  .inactiveGray
-                                                                  .withOpacity(0.34),
-                                                              width: 1)),
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                        MainAxisAlignment.spaceBetween,
-                                                        children: [
-                                                          branchValue.selectedFromDateMissingpage !=
-                                                              null
-                                                              ? Text(DateFormat('dd/MM/yyyy')
-                                                              .format(branchValue
-                                                              .selectedFromDateMissingpage!))
-                                                              : Flexible(
-                                                                child: Text("From Date",
-                                                                style: GoogleFonts.poppins(
-                                                                  color: grey5454,
-                                                                  fontWeight:
-                                                                  FontWeight.w400,
-                                                                  fontSize: 14,
-                                                                ),
-                                                                  overflow: TextOverflow.ellipsis,
-                                                                ),
-                                                              ),
-                                                          const Icon(
-                                                            Icons.calendar_month,
-                                                            color: grey5454,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                sizedBoxWT20,
-                                                Flexible(
-                                                  flex: 1,
-                                                  child: InkWell(
-                                                    onTap: () =>
-                                                        branchValue.ToDatepickerForMissingpage(context),
-                                                    child: Container(
-                                                      width: 150,
-                                                      padding: const EdgeInsets.symmetric(
-                                                          vertical: 10, horizontal: 16),
-                                                      decoration: BoxDecoration(
-                                                          color: Colors.transparent,
-                                                          borderRadius:
-                                                          BorderRadius.circular(14),
-                                                          border: Border.all(
-                                                              color: CupertinoColors
-                                                                  .inactiveGray
-                                                                  .withOpacity(0.34),
-                                                              width: 1)),
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                        MainAxisAlignment.spaceBetween,
-                                                        children: [
-                                                          branchValue.selectedToDateMissingpage !=
-                                                              null
-                                                              ? Text(DateFormat('dd/MM/yyyy')
-                                                              .format(branchValue
-                                                              .selectedToDateMissingpage!))
-                                                              : Flexible(
-                                                                child: Text("To Date",
-                                                                style: GoogleFonts.poppins(
-                                                                  color: grey5454,
-                                                                  fontWeight:
-                                                                  FontWeight.w400,
-                                                                  fontSize: 14,
-                                                                ),
-                                                                  overflow: TextOverflow.ellipsis,
-                                                                ),
-                                                              ),
-                                                          const Icon(
-                                                            Icons.calendar_month,
-                                                            color: grey5454,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                branchValue.selectedCategoryForMissingExcessPage == "Missing"
-                                    ? MissingbuildListWidget(context,branchValue)
-                                    : ExcessgbuildListWidget(context,branchValue,bottleCount),
-                              ],
+                      decoration: BoxDecoration(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                              color: CupertinoColors.inactiveGray
+                                  .withOpacity(0.34))),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          InkWell(
+                            onTap: () {
+                              provider.backToPreviousScreen();
+                            },
+                            child: Container(
+                              height: 30,
+                              width: 30,
+                              decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(
+                                      color: CupertinoColors.inactiveGray
+                                          .withOpacity(0.34)),
+                                  shape: BoxShape.circle),
+                              child: Icon(
+                                Icons.arrow_back_ios_new,
+                                color: grey4F4F,
+                                size: 16,
+                              ),
                             ),
                           ),
+                          sizedBoxWT15,
+                          Text_Widget(
+                            text: "Missing Adjustment",
+                            fontSize: 13,
+                            fontweight: FontWeight.w600,
+                            color: black1111,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                sizedBoxHT15,
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  child: Container(
+                    width: width,
+                    height: height,
+                    decoration: BoxDecoration(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                            color: CupertinoColors.inactiveGray
+                                .withOpacity(0.34))),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 4,
+                              ),
+                            ),
+                            sizedBoxHT10,
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 12),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Flexible(
+                                    child: SizedBox(
+                                        width: width / 2.31,
+                                        child: CustomToggleMissingExcess(
+                                          categories: const [
+                                            'Missing',
+                                            'Excess'
+                                          ],
+                                          selectedCategory: branchValue
+                                              .selectedCategoryForMissingExcessPage,
+                                          selectedContainerColor: blue8ED0,
+                                          onCategorySelected: (category) {
+                                            branchValue
+                                                .setSelectedCattegory(category);
+                                          },
+                                          onToggleIndexChanged: (index) {
+                                            branchValue
+                                                .setPageIndexForMissingExcess(
+                                                    index);
+                                          },
+                                        )),
+                                  ),
+                                  Spacer(),
+                                  Expanded(
+                                    flex: 1,
+                                    child: Row(
+                                      children: [
+                                        Flexible(
+                                          flex: 1,
+                                          child: Container(
+                                              padding: EdgeInsets.symmetric(
+                                                  vertical: 3),
+                                              width: 150,
+                                              decoration: BoxDecoration(
+                                                  color: Colors.transparent,
+                                                  borderRadius:
+                                                      BorderRadius.circular(14),
+                                                  border: Border.all(
+                                                      color: CupertinoColors
+                                                          .inactiveGray
+                                                          .withOpacity(0.34),
+                                                      width: 1)),
+                                              child:
+                                                  const RoutDropDownButton_Widget(
+                                                items: [
+                                                  "Route 109",
+                                                  'Route 110',
+                                                  'Route 112'
+                                                ],
+                                                label: 'Route 109',
+                                                textColor: black1111,
+                                              )),
+                                        ),
+                                        sizedBoxWT20,
+                                        Flexible(
+                                          flex: 1,
+                                          child: InkWell(
+                                            onTap: () => branchValue
+                                                .fromeDatepickerForMissingpage(
+                                                    context),
+                                            child: Container(
+                                              width: 150,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 10,
+                                                      horizontal: 16),
+                                              decoration: BoxDecoration(
+                                                  color: Colors.transparent,
+                                                  borderRadius:
+                                                      BorderRadius.circular(14),
+                                                  border: Border.all(
+                                                      color: CupertinoColors
+                                                          .inactiveGray
+                                                          .withOpacity(0.34),
+                                                      width: 1)),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  branchValue.selectedFromDateMissingpage !=
+                                                          null
+                                                      ? Text(DateFormat(
+                                                              'dd/MM/yyyy')
+                                                          .format(branchValue
+                                                              .selectedFromDateMissingpage!))
+                                                      : Flexible(
+                                                          child: Text(
+                                                            "From Date",
+                                                            style: GoogleFonts
+                                                                .poppins(
+                                                              color: grey5454,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                              fontSize: 14,
+                                                            ),
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                        ),
+                                                  const Icon(
+                                                    Icons.calendar_month,
+                                                    color: grey5454,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        sizedBoxWT20,
+                                        Flexible(
+                                          flex: 1,
+                                          child: InkWell(
+                                            onTap: () => branchValue
+                                                .ToDatepickerForMissingpage(
+                                                    context),
+                                            child: Container(
+                                              width: 150,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 10,
+                                                      horizontal: 16),
+                                              decoration: BoxDecoration(
+                                                  color: Colors.transparent,
+                                                  borderRadius:
+                                                      BorderRadius.circular(14),
+                                                  border: Border.all(
+                                                      color: CupertinoColors
+                                                          .inactiveGray
+                                                          .withOpacity(0.34),
+                                                      width: 1)),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  branchValue.selectedToDateMissingpage !=
+                                                          null
+                                                      ? Text(DateFormat(
+                                                              'dd/MM/yyyy')
+                                                          .format(branchValue
+                                                              .selectedToDateMissingpage!))
+                                                      : Flexible(
+                                                          child: Text(
+                                                            "To Date",
+                                                            style: GoogleFonts
+                                                                .poppins(
+                                                              color: grey5454,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                              fontSize: 14,
+                                                            ),
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                        ),
+                                                  const Icon(
+                                                    Icons.calendar_month,
+                                                    color: grey5454,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            branchValue.selectedCategoryForMissingExcessPage ==
+                                    "Missing"
+                                ? MissingbuildListWidget(context, branchValue)
+                                : ExcessgbuildListWidget(
+                                    context, branchValue, bottleCount),
+                          ],
                         ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              );
-            }
+              ],
+            ),
           );
-        }
-      ),
+        });
+      }),
     );
   }
 }
@@ -313,7 +341,8 @@ class CustomToggleMissingExcess extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  State<CustomToggleMissingExcess> createState() => _CustomToggleMissingExcessState();
+  State<CustomToggleMissingExcess> createState() =>
+      _CustomToggleMissingExcessState();
 }
 
 class _CustomToggleMissingExcessState extends State<CustomToggleMissingExcess> {
@@ -328,7 +357,7 @@ class _CustomToggleMissingExcessState extends State<CustomToggleMissingExcess> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 4,horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
       height: 45,
       decoration: BoxDecoration(
         color: Colors.grey.withOpacity(0.14),
@@ -351,7 +380,9 @@ class _CustomToggleMissingExcessState extends State<CustomToggleMissingExcess> {
               },
               child: Container(
                 decoration: BoxDecoration(
-                  color: isSelected ? widget.selectedContainerColor : Colors.transparent,
+                  color: isSelected
+                      ? widget.selectedContainerColor
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,

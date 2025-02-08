@@ -52,7 +52,7 @@ class AddBuildingScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final value = Provider.of<GeneralController>(context);
+    final value = Provider.of<GeneralProvider>(context);
     return Scaffold(
         body: Container(
       color: whiteFFFF,

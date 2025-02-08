@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
@@ -12,6 +11,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../Branch Controller/serviceAgreementControllers.dart';
+
 class ServiceAgreementWithLost extends StatelessWidget {
   const ServiceAgreementWithLost({super.key});
 
@@ -31,169 +31,167 @@ class ServiceAgreementWithLost extends StatelessWidget {
           child: Column(
             children: [
               sizedBoxHT20,
-              Consumer<ServiceArgmntController>(
-                  builder: (context,servicePro,child) {
-                    return Row(
-                      children: [
-                        Container(
-                          width: width / 2.3,
-                          height: 48,
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(10),
+              Consumer<ServiceArgmntProvider>(
+                  builder: (context, servicePro, child) {
+                return Row(
+                  children: [
+                    Container(
+                      width: width / 2.3,
+                      height: 48,
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: whiteEBEB),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(
+                                  0, 4), // Changes position of shadow
+                            ),
+                          ]),
+                      child: TextField(
+                        decoration: InputDecoration(
+                          prefixIcon:
+                              Icon(Icons.search, color: grey9B9B, size: 20),
+                          hintText: "Search Customer ",
+                          hintStyle: TextStyle(color: grey9B9B, fontSize: 16),
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.symmetric(
+                              vertical: 0, horizontal: 16),
+                          alignLabelWithHint: true,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT20,
+                    SizedBox(
+                      width: 300, // Fixed width for Route 109
+                      child: CustomAutocomplete(
+                        showTitle: false,
+                        title: "",
+                        hintText: "Route 109",
+                        hintTextWeight: FontWeight.w400,
+                        hintTextSize: 16,
+                        hintTextColor: black5454,
+                        options: const [
+                          '101',
+                          '102',
+                          '103',
+                          '104',
+                          '105',
+                          '106',
+                          '109',
+                        ],
+                        onSelected: (String selection) {},
+                        borderRadius: 12,
+                        borderColor: whiteEBEB,
+                      ),
+                    ),
+                    sizedBoxWT20,
+                    Expanded(
+                      child: SizedBox(
+                        width: 300,
+                        // Fixed width for FromDate
+                        height: 48,
+                        child: InkWell(
+                          onTap: () {
+                            servicePro.selectFromDate(context);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: Colors.white,
                               border: Border.all(color: whiteEBEB),
                               boxShadow: [
+                                // BoxShadow(
+                                //   color: whiteEBEB,
+                                //   blurRadius: 4,
+                                //   offset: const Offset(0, 2),
+                                // ),
                                 BoxShadow(
-                                  color: Colors.grey.withOpacity(0.1),
-                                  spreadRadius: 1,
-                                  blurRadius: 2,
-                                  offset: const Offset(
-                                      0, 4), // Changes position of shadow
+                                  color: whiteEBEB,
+                                  blurRadius: 6,
+                                  spreadRadius: -0.25,
+                                  offset: const Offset(0, 4),
                                 ),
-                              ]),
-                          child: TextField(
-                            decoration: InputDecoration(
-                              prefixIcon:
-                              Icon(Icons.search, color: grey9B9B, size: 20),
-                              hintText: "Search Customer ",
-                              hintStyle: TextStyle(color: grey9B9B, fontSize: 16),
-                              filled: true,
-                              fillColor: Colors.white,
-                              contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 0, horizontal: 16),
-                              alignLabelWithHint: true,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30),
-                                borderSide: BorderSide.none,
-                              ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.calendar_month_outlined,
+                                    color: Colors.black, size: 18),
+                                SizedBox(width: 5),
+                                Text(
+                                  "From Date",
+                                  // inventoryPro.formattedSelectedToDate,
+                                  style: TextStyle(fontSize: 15),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
                             ),
                           ),
                         ),
-
-                        sizedBoxWT20,
-                        SizedBox(
-                          width: 300, // Fixed width for Route 109
-                          child: CustomAutocomplete(
-                            showTitle: false,
-                            title: "",
-                            hintText: "Route 109",
-                            hintTextWeight: FontWeight.w400,
-                            hintTextSize: 16,
-                            hintTextColor: black5454,
-                            options: const [
-                              '101',
-                              '102',
-                              '103',
-                              '104',
-                              '105',
-                              '106',
-                              '109',
-                            ],
-                            onSelected: (String selection) {},
-                            borderRadius: 12,
-                            borderColor: whiteEBEB,
-                          ),
-                        ),
-                        sizedBoxWT20,
-                        Expanded(
-                          child: SizedBox(
-                            width: 300,
-                            // Fixed width for FromDate
-                            height:48,
-                            child: InkWell(
-                              onTap: () {
-                                servicePro.selectFromDate(context);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: Colors.white,
-                                  border: Border.all(color: whiteEBEB),
-                                  boxShadow: [
-                                    // BoxShadow(
-                                    //   color: whiteEBEB,
-                                    //   blurRadius: 4,
-                                    //   offset: const Offset(0, 2),
-                                    // ),
-                                    BoxShadow(
-                                      color: whiteEBEB,
-                                      blurRadius: 6,
-                                      spreadRadius: -0.25,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
+                      ),
+                    ),
+                    sizedBoxWT20,
+                    Expanded(
+                      child: SizedBox(
+                        width: 300,
+                        // Fixed width for FromDate
+                        height: 48,
+                        child: InkWell(
+                          onTap: () {
+                            servicePro.selectToDate(context);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: Colors.white,
+                              border: Border.all(color: whiteEBEB),
+                              boxShadow: [
+                                // BoxShadow(
+                                //   color: whiteEBEB,
+                                //   blurRadius: 4,
+                                //   offset: const Offset(0, 2),
+                                // ),
+                                BoxShadow(
+                                  color: whiteEBEB,
+                                  blurRadius: 6,
+                                  spreadRadius: -0.25,
+                                  offset: const Offset(0, 4),
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.calendar_month_outlined,
-                                        color: Colors.black, size: 18),
-                                    SizedBox(width: 5),
-                                    Text(
-                                      "From Date",
-                                      // inventoryPro.formattedSelectedToDate,
-                                      style: TextStyle(fontSize: 15),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.calendar_month_outlined,
+                                    color: Colors.black, size: 18),
+                                SizedBox(width: 5),
+                                Text(
+                                  "To Date",
+                                  // inventoryPro.formattedSelectedToDate,
+                                  style: TextStyle(fontSize: 15),
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                              ),
+                              ],
                             ),
                           ),
                         ),
-                        sizedBoxWT20,
-                        Expanded(
-                          child: SizedBox(
-                            width: 300,
-                            // Fixed width for FromDate
-                            height:48,
-                            child: InkWell(
-                              onTap: () {
-                                servicePro.selectToDate(context);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: Colors.white,
-                                  border: Border.all(color: whiteEBEB),
-                                  boxShadow: [
-                                    // BoxShadow(
-                                    //   color: whiteEBEB,
-                                    //   blurRadius: 4,
-                                    //   offset: const Offset(0, 2),
-                                    // ),
-                                    BoxShadow(
-                                      color: whiteEBEB,
-                                      blurRadius: 6,
-                                      spreadRadius: -0.25,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.calendar_month_outlined,
-                                        color: Colors.black, size: 18),
-                                    SizedBox(width: 5),
-                                    Text(
-                                      "To Date",
-                                      // inventoryPro.formattedSelectedToDate,
-                                      style: TextStyle(fontSize: 15),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  }
-              ),
+                      ),
+                    ),
+                  ],
+                );
+              }),
               sizedBoxHT25,
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -284,7 +282,6 @@ class ServiceAgreementWithLost extends StatelessWidget {
                 ],
               ),
               sizedBoxHT15,
-
               ValueListenableBuilder<int>(
                 valueListenable: expandedIndex,
                 builder: (context, _expandedIndex, child) {
@@ -313,7 +310,8 @@ class ServiceAgreementWithLost extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     "Five Gallon Bottle",
@@ -333,60 +331,73 @@ class ServiceAgreementWithLost extends StatelessWidget {
                               ),
                               const SizedBox(height: 6),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text_Widget(text: "Lost", fontSize: 14,fontweight: FontWeight.w600,),
-
+                                  Text_Widget(
+                                    text: "Lost",
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w600,
+                                  ),
                                   Row(
                                     children: [
                                       isExpanded
                                           ? RichText(
-                                        text: TextSpan(
-                                          children: [
-                                            TextSpan(
-                                              text: '40 AED ',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                                color: red3B30,
+                                              text: TextSpan(
+                                                children: [
+                                                  TextSpan(
+                                                    text: '40 AED ',
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: red3B30,
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text: '- 40 AED ',
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: greenC759,
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text: '= 0 AED',
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: Colors.black,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                            ),
-                                            TextSpan(
-                                              text: '- 40 AED ',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                                color: greenC759,
-                                              ),
-                                            ),
-                                            TextSpan(
-                                              text: '= 0 AED',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                                color: Colors.black,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      )
+                                            )
                                           : Row(
-                                        children: [
-                                          Text(
-                                            '2',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w600,
-                                              color: Colors.black,
+                                              children: [
+                                                Text(
+                                                  '2',
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Colors.black,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 10),
+                                                const Text(" | ",
+                                                    style: TextStyle(
+                                                        color: Colors.grey)),
+                                                const SizedBox(width: 5),
+                                                Text_Widget(
+                                                  text: '- 20 AED',
+                                                  fontSize: 14,
+                                                  fontweight: FontWeight.w500,
+                                                  color: red3B30,
+                                                ),
+                                              ],
                                             ),
-                                          ),
-                                          const SizedBox(width: 10),
-                                          const Text(" | ", style: TextStyle(color: Colors.grey)),
-                                          const SizedBox(width: 5),
-                                          Text_Widget(text: '- 20 AED', fontSize: 14,fontweight: FontWeight.w500,color: red3B30,),
-
-                                        ],
-                                      ),
                                     ],
                                   ),
                                 ],
@@ -394,8 +405,6 @@ class ServiceAgreementWithLost extends StatelessWidget {
                               if (isExpanded) // Show expanded content conditionally
                                 Column(
                                   children: [
-
-
                                     sizedBoxHT10,
                                     Row(
                                       children: [
@@ -471,9 +480,13 @@ class ServiceAgreementWithLost extends StatelessWidget {
                                       ],
                                     ),
                                     sizedBoxHT5,
-                                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Row(mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceAround,
                                           children: [
                                             Row(
                                               children: [
@@ -492,7 +505,9 @@ class ServiceAgreementWithLost extends StatelessWidget {
                                                 )
                                               ],
                                             ),
-                                            SizedBox(width: 4,),
+                                            SizedBox(
+                                              width: 4,
+                                            ),
                                             Row(
                                               children: [
                                                 Image.asset(
@@ -510,7 +525,9 @@ class ServiceAgreementWithLost extends StatelessWidget {
                                                 )
                                               ],
                                             ),
-                                            SizedBox(width: 4,),
+                                            SizedBox(
+                                              width: 4,
+                                            ),
                                             Row(
                                               children: [
                                                 Image.asset(
@@ -528,7 +545,9 @@ class ServiceAgreementWithLost extends StatelessWidget {
                                                 )
                                               ],
                                             ),
-                                            SizedBox(width: 4,),
+                                            SizedBox(
+                                              width: 4,
+                                            ),
                                             Row(
                                               children: [
                                                 Image.asset(
@@ -546,7 +565,9 @@ class ServiceAgreementWithLost extends StatelessWidget {
                                                 )
                                               ],
                                             ),
-                                            SizedBox(width: 4,),
+                                            SizedBox(
+                                              width: 4,
+                                            ),
                                             Row(
                                               children: [
                                                 Image.asset(
@@ -583,12 +604,15 @@ class ServiceAgreementWithLost extends StatelessWidget {
                                             height: height / 19,
                                             decoration: BoxDecoration(
                                               color: Colors.white,
-                                              borderRadius: BorderRadius.circular(10),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
                                               border: Border.all(
-                                                  color: Colors.black, width: 0.5),
+                                                  color: Colors.black,
+                                                  width: 0.5),
                                             ),
                                             child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
                                               children: [
                                                 Image.asset(
                                                   "assets/images/export.png",
@@ -616,13 +640,18 @@ class ServiceAgreementWithLost extends StatelessWidget {
                                               height: height / 19,
                                               decoration: BoxDecoration(
                                                 color: blue8ED0,
-                                                borderRadius: BorderRadius.circular(10),
-
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
                                               ),
                                               child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
                                                 children: [
-                                                  Icon(Icons.add_circle_outline_outlined,color: Colors.white,),
+                                                  Icon(
+                                                    Icons
+                                                        .add_circle_outline_outlined,
+                                                    color: Colors.white,
+                                                  ),
                                                   SizedBox(
                                                     width: 7,
                                                   ),
@@ -665,7 +694,8 @@ class ServiceAgreementWithLost extends StatelessWidget {
                                       Icon(
                                         isExpanded
                                             ? Icons.keyboard_arrow_up_outlined
-                                            : Icons.keyboard_arrow_down_outlined,
+                                            : Icons
+                                                .keyboard_arrow_down_outlined,
                                         size: 15,
                                       ),
                                     ],
@@ -680,8 +710,6 @@ class ServiceAgreementWithLost extends StatelessWidget {
                   );
                 },
               )
-
-
             ],
           ),
         ),
@@ -709,11 +737,11 @@ void _showDialog(BuildContext context) {
             ),
             child: Icon(Icons.close),
           ),
-
           sizedBoxHT20,
         ],
       ),
-      content: SingleChildScrollView( // Allow scrolling if content overflows
+      content: SingleChildScrollView(
+        // Allow scrolling if content overflows
         child: Column(
           mainAxisSize: MainAxisSize.min, // Minimizes dialog size
           children: [
@@ -747,7 +775,8 @@ void _showDialog(BuildContext context) {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Flexible(  // Use Flexible to prevent overflow
+                  Flexible(
+                    // Use Flexible to prevent overflow
                     child: Text_Widget(
                       text: "Five Gallon Bottle",
                       fontSize: 14,
@@ -784,7 +813,9 @@ void _showDialog(BuildContext context) {
               child: TextButton(
                 style: TextButton.styleFrom(
                   backgroundColor: whiteFFFF,
-                  side: BorderSide(color: violet3F9D, width: 1), // Add border color and width
+                  side: BorderSide(
+                      color: violet3F9D,
+                      width: 1), // Add border color and width
                 ),
                 onPressed: () => Navigator.of(context).pop(),
                 child: const Text_Widget(
@@ -795,7 +826,6 @@ void _showDialog(BuildContext context) {
               ),
             ),
             sizedBoxWT10,
-
             Expanded(
               child: TextButton(
                 style: TextButton.styleFrom(
@@ -815,4 +845,3 @@ void _showDialog(BuildContext context) {
     ),
   );
 }
-

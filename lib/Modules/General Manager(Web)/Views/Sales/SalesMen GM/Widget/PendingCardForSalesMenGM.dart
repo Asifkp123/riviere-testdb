@@ -38,15 +38,9 @@ class PendingDetailsCardWidgetSalesGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Provider.of<GeneralController>(context);
-    final width = MediaQuery
-        .of(context)
-        .size
-        .width;
-    final height = MediaQuery
-        .of(context)
-        .size
-        .height;
+    final controller = Provider.of<GeneralProvider>(context);
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -79,7 +73,6 @@ class PendingDetailsCardWidgetSalesGM extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Row(
-
                       children: [
                         Row(
                           children: [
@@ -106,7 +99,8 @@ class PendingDetailsCardWidgetSalesGM extends StatelessWidget {
                         if (showFloorToggleButton)
                           FloorToggleButton(
                             isVisible: controller.isFloorListVisibleSalesMenGM,
-                            onToggle: controller.toggleFloorListVisibilitySalesMenGM,
+                            onToggle:
+                                controller.toggleFloorListVisibilitySalesMenGM,
                           ),
                       ],
                     ),
@@ -118,13 +112,14 @@ class PendingDetailsCardWidgetSalesGM extends StatelessWidget {
         ),
 
         // Expanded Floor List
-        if (controller.isFloorListVisibleSalesMenGM) _buildFlfoorListSales_GM(context),
+        if (controller.isFloorListVisibleSalesMenGM)
+          _buildFlfoorListSales_GM(context),
       ],
     );
   }
 
-  Widget _buildDeliveryButtonSales_GM(double width, double height,
-      BuildContext context) {
+  Widget _buildDeliveryButtonSales_GM(
+      double width, double height, BuildContext context) {
     return InkWell(
       onTap: () {
         if (shareToDriveButtonName == "Change Day or Route") {
@@ -148,7 +143,6 @@ class PendingDetailsCardWidgetSalesGM extends StatelessWidget {
               color: shareToDriveButtonIconColor ?? blue3F9D,
               scale: 3,
             ),
-
             Padding(
               padding: const EdgeInsets.only(left: 4),
               child: Text(
@@ -169,69 +163,68 @@ class PendingDetailsCardWidgetSalesGM extends StatelessWidget {
   }
 
   Widget _buildFlfoorListSales_GM(BuildContext context) {
-    final controller = context
-        .watch<GeneralController>();
+    final controller = context.watch<GeneralProvider>();
 
     return ListView.builder(
       shrinkWrap: true,
       itemCount: 3,
       physics: const NeverScrollableScrollPhysics(),
-      itemBuilder: (context, index) =>
-          Column(
-            children: [
-              sizedBoxHT10,
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                height: 42,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(13.6),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.2),
-                      spreadRadius: 2,
-                      blurRadius: 13.5,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+      itemBuilder: (context, index) => Column(
+        children: [
+          sizedBoxHT10,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            height: 42,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(13.6),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.2),
+                  spreadRadius: 2,
+                  blurRadius: 13.5,
+                  offset: const Offset(0, 3),
                 ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.layers_outlined, color: blue3F9D),
-                    sizedBoxWT10,
-                    const Text(
-                      "Floor 01",
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold, color: blue3F9D),
-                    ),
-                    sizedBoxWT20,
-                    Image.asset(
-                      'assets/icons/waterBottleIcon.png',
-                      color: blue3F9D,
-                    ),
-                    const SizedBox(width: 5),
-                    const Text(
-                      '60',
-                      style: TextStyle(
-                        color: blue3F9D,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15,
-                      ),
-                    ),
-                    const Spacer(),
-                    OrderToggleButtonSales_GM(
-                      isVisible: controller.isOrderListVisibleSalesMenGM,
-                      onToggle: controller.toggleOrderListVisibilitySalesMenGM,
-                    ),
-                  ],
+              ],
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.layers_outlined, color: blue3F9D),
+                sizedBoxWT10,
+                const Text(
+                  "Floor 01",
+                  style:
+                      TextStyle(fontWeight: FontWeight.bold, color: blue3F9D),
                 ),
-              ),
-              const SizedBox(
-                height: 14,
-              ),
-              if (controller.isOrderListVisibleSalesMenGM) FloordetailslistWidgetSales_GM(),
-            ],
+                sizedBoxWT20,
+                Image.asset(
+                  'assets/icons/waterBottleIcon.png',
+                  color: blue3F9D,
+                ),
+                const SizedBox(width: 5),
+                const Text(
+                  '60',
+                  style: TextStyle(
+                    color: blue3F9D,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                  ),
+                ),
+                const Spacer(),
+                OrderToggleButtonSales_GM(
+                  isVisible: controller.isOrderListVisibleSalesMenGM,
+                  onToggle: controller.toggleOrderListVisibilitySalesMenGM,
+                ),
+              ],
+            ),
           ),
+          const SizedBox(
+            height: 14,
+          ),
+          if (controller.isOrderListVisibleSalesMenGM)
+            FloordetailslistWidgetSales_GM(),
+        ],
+      ),
     );
   }
 
@@ -259,9 +252,29 @@ class PendingDetailsCardWidgetSalesGM extends StatelessWidget {
                   fontweight: wt600,
                   color: black1111,
                 ),
-                const DropDownButton_Widget_SalesMen_GM(items: ['Route 101','Route 102','Route 103','Route 104','Route 105'],label: 'Route',title: 'Category',),
+                const DropDownButton_Widget_SalesMen_GM(
+                  items: [
+                    'Route 101',
+                    'Route 102',
+                    'Route 103',
+                    'Route 104',
+                    'Route 105'
+                  ],
+                  label: 'Route',
+                  title: 'Category',
+                ),
                 sizedBoxHT10,
-                const DropDownButton_Widget_SalesMen_GM(items: ['Route 101','Route 102','Route 103','Route 104','Route 105'],label: 'Route',title: 'Change to',),
+                const DropDownButton_Widget_SalesMen_GM(
+                  items: [
+                    'Route 101',
+                    'Route 102',
+                    'Route 103',
+                    'Route 104',
+                    'Route 105'
+                  ],
+                  label: 'Route',
+                  title: 'Change to',
+                ),
                 sizedBoxHT20,
                 Row(
                   children: [
@@ -355,60 +368,55 @@ class OrderToggleButtonSales_GM extends StatelessWidget {
   }
 }
 
-
 class SecondaryButton_WidgetSalse_GM extends StatelessWidget {
-
   final String text;
   final VoidCallback onPressed;
   final Color? backgroundColor;
   final Color? borderColor;
   final Color? textColor;
 
-
   double? width;
   double? height;
   double? fontSize;
 
-
-  SecondaryButton_WidgetSalse_GM({super.key,
-    required this.text,
-    required this.onPressed,
-    this.backgroundColor,
-    this.width,
-    this.height,
-    this.fontSize,
-    this.borderColor,
-    this.textColor
-
-  });
+  SecondaryButton_WidgetSalse_GM(
+      {super.key,
+      required this.text,
+      required this.onPressed,
+      this.backgroundColor,
+      this.width,
+      this.height,
+      this.fontSize,
+      this.borderColor,
+      this.textColor});
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
       onPressed: onPressed,
-
       style: ElevatedButton.styleFrom(
-        backgroundColor: backgroundColor??whiteFFFF,
-        side:BorderSide(width: 1,
-          color:borderColor ?? blue3F9D,),
-        shape:  RoundedRectangleBorder(
+        backgroundColor: backgroundColor ?? whiteFFFF,
+        side: BorderSide(
+          width: 1,
+          color: borderColor ?? blue3F9D,
+        ),
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(25), // Rounded corners
         ),
-        fixedSize: Size(width??177,height??41),
+        fixedSize: Size(width ?? 177, height ?? 41),
       ),
-      child:
-      Text(text,style: GoogleFonts.poppins(
-        textStyle: TextStyle(
-            color:textColor??blue3F9D,
-            fontWeight: wt600,
-            fontSize: fontSize??14),)
-      ),
+      child: Text(text,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+                color: textColor ?? blue3F9D,
+                fontWeight: wt600,
+                fontSize: fontSize ?? 14),
+          )),
     );
   }
 }
 
 class PrimaryButton_WidgetSales_GM extends StatelessWidget {
-
   final String text;
   final VoidCallback onPressed;
   final Color? backgroundColor;
@@ -416,15 +424,12 @@ class PrimaryButton_WidgetSales_GM extends StatelessWidget {
   final FontWeight? fontweight;
   final Color? textColor;
 
-
-
   double? width;
   double? height;
   double? fontSize;
 
-
-
-  PrimaryButton_WidgetSales_GM({super.key,
+  PrimaryButton_WidgetSales_GM({
+    super.key,
     required this.text,
     required this.onPressed,
     this.backgroundColor,
@@ -434,26 +439,24 @@ class PrimaryButton_WidgetSales_GM extends StatelessWidget {
     this.width,
     this.height,
     this.fontSize,
-
   });
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
-      onPressed:
-      onPressed,
+      onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: backgroundColor??blue3F9D,
-        fixedSize: Size(width??177,height??41),
-        shape:shapeBorder,
+        backgroundColor: backgroundColor ?? blue3F9D,
+        fixedSize: Size(width ?? 177, height ?? 41),
+        shape: shapeBorder,
       ),
-      child:
-      Text(text,style: GoogleFonts.poppins(
-        textStyle: TextStyle(
-            color: textColor??whiteFFFF,
-            fontWeight: fontweight??wt600,
-            fontSize: fontSize??14),)
-      ),
+      child: Text(text,
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+                color: textColor ?? whiteFFFF,
+                fontWeight: fontweight ?? wt600,
+                fontSize: fontSize ?? 14),
+          )),
     );
   }
 }
@@ -475,30 +478,31 @@ class DropDownButton_Widget_SalesMen_GM extends StatefulWidget {
   final double? borderRadius;
   final double? height;
 
-  const DropDownButton_Widget_SalesMen_GM({
-    super.key,
-    required this.items,
-    this.fontSize,
-    this.label,
-    this.title,
-    this.textColor,
-    this.fontWeight,
-    this.initialValue,
-    this.onChanged,
-    this.titleAlignment,
-    this.itemStyle,
-    this.showPrefixIcon = false,
-    this.width,
-    this.borderColor,
-    this.borderRadius,
-    this.height
-  });
+  const DropDownButton_Widget_SalesMen_GM(
+      {super.key,
+      required this.items,
+      this.fontSize,
+      this.label,
+      this.title,
+      this.textColor,
+      this.fontWeight,
+      this.initialValue,
+      this.onChanged,
+      this.titleAlignment,
+      this.itemStyle,
+      this.showPrefixIcon = false,
+      this.width,
+      this.borderColor,
+      this.borderRadius,
+      this.height});
 
   @override
-  State<DropDownButton_Widget_SalesMen_GM> createState() => _DropDownButton_Widget_SalesMen_GMState();
+  State<DropDownButton_Widget_SalesMen_GM> createState() =>
+      _DropDownButton_Widget_SalesMen_GMState();
 }
 
-class _DropDownButton_Widget_SalesMen_GMState extends State<DropDownButton_Widget_SalesMen_GM> {
+class _DropDownButton_Widget_SalesMen_GMState
+    extends State<DropDownButton_Widget_SalesMen_GM> {
   String? selectedBuilding;
 
   @override
@@ -527,7 +531,7 @@ class _DropDownButton_Widget_SalesMen_GMState extends State<DropDownButton_Widge
           ),
         if (widget.title != null) const SizedBox(height: 1),
         Container(
-          height:widget.height?? 44,
+          height: widget.height ?? 44,
           width: widget.width,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
@@ -569,7 +573,6 @@ class _DropDownButton_Widget_SalesMen_GMState extends State<DropDownButton_Widge
                 ),
               ),
             ),
-
             value: selectedBuilding,
             isExpanded: true,
             icon: const Icon(
@@ -602,5 +605,3 @@ class _DropDownButton_Widget_SalesMen_GMState extends State<DropDownButton_Widge
     );
   }
 }
-
-

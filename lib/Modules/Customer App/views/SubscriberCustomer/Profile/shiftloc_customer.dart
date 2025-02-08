@@ -68,7 +68,7 @@ class ShiftlocCustomer extends StatelessWidget {
                                 fit: BoxFit.fill)),
                       ),
                       InkWell(
-                        onTap: (){
+                        onTap: () {
                           callNext(PreviouslocCustomer(), context);
                         },
                         child: Container(
@@ -76,8 +76,8 @@ class ShiftlocCustomer extends StatelessWidget {
                           padding: EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            color:
-                                Colors.white, // Background color of the container
+                            color: Colors
+                                .white, // Background color of the container
                             boxShadow: [
                               BoxShadow(
                                 color: const Color(
@@ -413,12 +413,12 @@ void alertloc(
         fontweight: FontWeight.w600,
         color: black1111,
       ),
-      insetPadding: EdgeInsets.symmetric(horizontal: 8,vertical: 0),
+      insetPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 0),
       contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       backgroundColor: whiteFFFF,
       content: Container(
         width: width,
-        child: Consumer<CustomerController>(builder: (context, val, child) {
+        child: Consumer<CustomerProvider>(builder: (context, val, child) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -447,28 +447,30 @@ void alertloc(
                 shrinkWrap: true,
                 itemCount: names.length,
                 itemBuilder: (context, index) {
-                  return Consumer<CustomerController>(
+                  return Consumer<CustomerProvider>(
                     builder: (context, val, child) {
                       return Container(
                         width: width,
                         margin: EdgeInsets.only(bottom: 10),
-                        padding: EdgeInsets.symmetric( vertical: 5),
+                        padding: EdgeInsets.symmetric(vertical: 5),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
-                          color: Colors.white, // Background color of the container
+                          color:
+                              Colors.white, // Background color of the container
                           boxShadow: [
                             BoxShadow(
-                              color:
-                              const Color(0x1A000000), // Equivalent to #0000000F
-                              offset:
-                              Offset(0, 0), // No horizontal or vertical offset
+                              color: const Color(
+                                  0x1A000000), // Equivalent to #0000000F
+                              offset: Offset(
+                                  0, 0), // No horizontal or vertical offset
                               blurRadius: 10, // Creates a 10px blur
                               spreadRadius:
-                              0.2, // Spreads the shadow outward by 0.2px
+                                  0.2, // Spreads the shadow outward by 0.2px
                             ),
                           ],
                         ),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Padding(
                               padding: const EdgeInsets.only(left: 8.0),
@@ -486,8 +488,8 @@ void alertloc(
                                 shape: const CircleBorder(),
                                 checkColor: Colors.white,
                                 value: val.selectedIndex == index,
-                                side: const BorderSide(
-                                    color: grey9B9B, width: 1),
+                                side:
+                                    const BorderSide(color: grey9B9B, width: 1),
                                 onChanged: (bool? value) {
                                   if (value == true) {
                                     val.selectIndex(index);
@@ -496,7 +498,6 @@ void alertloc(
                               ),
                             ),
                           ],
-
                         ),
                       );
                     },

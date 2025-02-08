@@ -11,6 +11,7 @@ import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Controllers/dashboardScreenControllerForGM.dart';
 import '../../../../Controllers/generalcontroller.dart';
 import '../../../../Widgets/regionFilterButton.dart';
+
 class ProductWiseSalesReportGM extends StatelessWidget {
   const ProductWiseSalesReportGM({super.key});
 
@@ -18,9 +19,9 @@ class ProductWiseSalesReportGM extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
 
-    return Consumer<GeneralController>(builder: (context, generalValue, child) {
+    return Consumer<GeneralProvider>(builder: (context, generalValue, child) {
       return Scaffold(
           backgroundColor: Colors.white,
           body: SingleChildScrollView(
@@ -101,45 +102,61 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 16),
                               child: Row(
                                 children: [
                                   RegionFilterButton(
                                     label: "All",
-                                    isSelected: generalValue.selectedFilterBtn == "All",
-                                    onTap: () => generalValue.updateFilterBtn("All"),
+                                    isSelected:
+                                        generalValue.selectedFilterBtn == "All",
+                                    onTap: () =>
+                                        generalValue.updateFilterBtn("All"),
                                   ),
                                   sizedBoxWT10,
                                   RegionFilterButton(
                                     label: "Dubai",
-                                    isSelected: generalValue.selectedFilterBtn == "Dubai",
-                                    onTap: () => generalValue.updateFilterBtn("Dubai"),
+                                    isSelected:
+                                        generalValue.selectedFilterBtn ==
+                                            "Dubai",
+                                    onTap: () =>
+                                        generalValue.updateFilterBtn("Dubai"),
                                   ),
-
                                   sizedBoxWT10,
                                   RegionFilterButton(
                                     label: "Abu Dhabi",
-                                    isSelected: generalValue.selectedFilterBtn == "Abu Dhabi",
-                                    onTap: () => generalValue.updateFilterBtn("Abu Dhabi"),
+                                    isSelected:
+                                        generalValue.selectedFilterBtn ==
+                                            "Abu Dhabi",
+                                    onTap: () => generalValue
+                                        .updateFilterBtn("Abu Dhabi"),
                                   ),
                                   sizedBoxWT10,
                                   RegionFilterButton(
                                     label: "Al Ain",
-                                    isSelected: generalValue.selectedFilterBtn == "Al Ain",
-                                    onTap: () => generalValue.updateFilterBtn("Al Ain"),
+                                    isSelected:
+                                        generalValue.selectedFilterBtn ==
+                                            "Al Ain",
+                                    onTap: () =>
+                                        generalValue.updateFilterBtn("Al Ain"),
                                   ),
                                   sizedBoxWT10,
                                   RegionFilterButton(
                                     label: "Sharjah",
-                                    isSelected: generalValue.selectedFilterBtn == "Sharjah",
-                                    onTap: () => generalValue.updateFilterBtn("Sharjah"),
+                                    isSelected:
+                                        generalValue.selectedFilterBtn ==
+                                            "Sharjah",
+                                    onTap: () =>
+                                        generalValue.updateFilterBtn("Sharjah"),
                                   ),
                                   sizedBoxWT10,
-
                                   RegionFilterButton(
                                     label: "Ajman",
-                                    isSelected: generalValue.selectedFilterBtn == "Ajman",
-                                    onTap: () => generalValue.updateFilterBtn("Ajman"),
+                                    isSelected:
+                                        generalValue.selectedFilterBtn ==
+                                            "Ajman",
+                                    onTap: () =>
+                                        generalValue.updateFilterBtn("Ajman"),
                                   ),
                                 ],
                               ),
@@ -161,7 +178,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                       InkWell(
                                         onTap: () => generalValue
                                             .fromeDatepickerForProductPage(
-                                            context),
+                                                context),
                                         child: Container(
                                           width: 150,
                                           padding: const EdgeInsets.symmetric(
@@ -169,7 +186,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                           decoration: BoxDecoration(
                                               color: Colors.transparent,
                                               borderRadius:
-                                              BorderRadius.circular(14),
+                                                  BorderRadius.circular(14),
                                               border: Border.all(
                                                   color: CupertinoColors
                                                       .inactiveGray
@@ -177,22 +194,22 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                   width: 1)),
                                           child: Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               generalValue.selectedFromDateProductPage !=
-                                                  null
+                                                      null
                                                   ? Text(DateFormat(
-                                                  'dd/MM/yyyy')
-                                                  .format(generalValue
-                                                  .selectedFromDateProductPage!))
+                                                          'dd/MM/yyyy')
+                                                      .format(generalValue
+                                                          .selectedFromDateProductPage!))
                                                   : Text("From Date",
-                                                  style:
-                                                  GoogleFonts.poppins(
-                                                    color: grey5454,
-                                                    fontWeight:
-                                                    FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                        color: grey5454,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                        fontSize: 14,
+                                                      )),
                                               const Icon(
                                                 Icons.calendar_month,
                                                 color: grey5454,
@@ -205,7 +222,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                       InkWell(
                                         onTap: () => generalValue
                                             .ToDatepickerForProductPage(
-                                            context),
+                                                context),
                                         child: Container(
                                           width: 150,
                                           padding: const EdgeInsets.symmetric(
@@ -213,7 +230,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                           decoration: BoxDecoration(
                                               color: Colors.transparent,
                                               borderRadius:
-                                              BorderRadius.circular(14),
+                                                  BorderRadius.circular(14),
                                               border: Border.all(
                                                   color: CupertinoColors
                                                       .inactiveGray
@@ -221,22 +238,22 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                   width: 1)),
                                           child: Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               generalValue.selectedToDateProductPage !=
-                                                  null
+                                                      null
                                                   ? Text(DateFormat(
-                                                  'dd/MM/yyyy')
-                                                  .format(generalValue
-                                                  .selectedToDateProductPage!))
+                                                          'dd/MM/yyyy')
+                                                      .format(generalValue
+                                                          .selectedToDateProductPage!))
                                                   : Text("To Date",
-                                                  style:
-                                                  GoogleFonts.poppins(
-                                                    color: grey5454,
-                                                    fontWeight:
-                                                    FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                        color: grey5454,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                        fontSize: 14,
+                                                      )),
                                               const Icon(
                                                 Icons.calendar_month,
                                                 color: grey5454,
@@ -253,7 +270,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                             sizedBoxHT10,
                             Padding(
                               padding:
-                              const EdgeInsets.symmetric(horizontal: 12),
+                                  const EdgeInsets.symmetric(horizontal: 12),
                               child: Container(
                                 width: width,
                                 height: 84,
@@ -267,41 +284,43 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                 child: Padding(
                                   padding: EdgeInsets.symmetric(
                                       horizontal: 12, vertical: 5),
-                                  child:
-                                  Column(
+                                  child: Column(
                                     // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
-                                            child: Text_Widget(text: "Five Gallon Bottle",color: grey5454,
-                                                  fontweight: FontWeight.w500,
-                                                  fontSize: 15,
-                                              textAlign: TextAlign.left,
-                                                )),
-
-
+                                              child: Text_Widget(
+                                            text: "Five Gallon Bottle",
+                                            color: grey5454,
+                                            fontweight: FontWeight.w500,
+                                            fontSize: 15,
+                                            textAlign: TextAlign.left,
+                                          )),
                                           Expanded(
-                                            child: Text_Widget(text: "Quantity",color: grey5454,
-                                                  fontweight: FontWeight.w500,
-                                                  fontSize: 14,
-                                              textAlign: TextAlign.center,
-                                                )),
-
-
+                                              child: Text_Widget(
+                                            text: "Quantity",
+                                            color: grey5454,
+                                            fontweight: FontWeight.w500,
+                                            fontSize: 14,
+                                            textAlign: TextAlign.center,
+                                          )),
                                           Expanded(
-                                            child: Text_Widget(text: "Amount", color: grey5454,
-                                                  fontweight: FontWeight.w500,
-                                                  fontSize: 15,textAlign: TextAlign.right,
-
-                                                )),
-
+                                              child: Text_Widget(
+                                            text: "Amount",
+                                            color: grey5454,
+                                            fontweight: FontWeight.w500,
+                                            fontSize: 15,
+                                            textAlign: TextAlign.right,
+                                          )),
                                         ],
                                       ),
                                       sizedBoxHT12,
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
                                             child: Row(
@@ -311,12 +330,14 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                   width: 40,
                                                   decoration: BoxDecoration(
                                                       borderRadius:
-                                                      BorderRadius.circular(10),
+                                                          BorderRadius.circular(
+                                                              10),
                                                       color: Colors.transparent,
                                                       border: Border.all(
                                                           color: CupertinoColors
                                                               .inactiveGray
-                                                              .withOpacity(0.10),
+                                                              .withOpacity(
+                                                                  0.10),
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
@@ -325,29 +346,33 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                       )),
                                                 ),
                                                 sizedBoxWT8,
-                                                Text_Widget(text: "Five Gallon Bottle",textAlign: TextAlign.left,
+                                                Text_Widget(
+                                                  text: "Five Gallon Bottle",
+                                                  textAlign: TextAlign.left,
                                                   color: Colors.black,
-                                                      fontweight: FontWeight.w500,
-                                                      fontSize: 14,
-                                                    )
+                                                  fontweight: FontWeight.w500,
+                                                  fontSize: 14,
+                                                )
                                               ],
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "2000",
-                                                  color: Colors.black,
-                                                  fontweight: FontWeight.w600,
-                                                  fontSize: 14,
+                                            child: Text_Widget(
+                                              text: "2000",
+                                              color: Colors.black,
+                                              fontweight: FontWeight.w600,
+                                              fontSize: 14,
                                               textAlign: TextAlign.center,
-                                                ),
+                                            ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "40,000 AED",
-                                                  color: Colors.black,
-                                                  fontweight: FontWeight.w600,
-                                                  fontSize: 14,
+                                            child: Text_Widget(
+                                              text: "40,000 AED",
+                                              color: Colors.black,
+                                              fontweight: FontWeight.w600,
+                                              fontSize: 14,
                                               textAlign: TextAlign.right,
-                                                ),
+                                            ),
                                           ),
                                         ],
                                       )
@@ -357,10 +382,11 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                               ),
                             ),
                             sizedBoxHT10,
+
                             ///pet bottles
                             Padding(
                               padding:
-                              const EdgeInsets.symmetric(horizontal: 13),
+                                  const EdgeInsets.symmetric(horizontal: 13),
                               child: Container(
                                 width: width,
                                 height: 250,
@@ -375,32 +401,35 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                   padding: EdgeInsets.symmetric(
                                       horizontal: 12, vertical: 5),
                                   child: Column(
-
                                     children: [
-                                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
-                                            child: Text_Widget(text: "Pet Bottles",
-                                                  color: grey5454,
-                                                  fontweight: FontWeight.w500,
-                                                  fontSize: 16,
-                                                    textAlign: TextAlign.left,
-                                                )),
-
+                                              child: Text_Widget(
+                                            text: "Pet Bottles",
+                                            color: grey5454,
+                                            fontweight: FontWeight.w500,
+                                            fontSize: 16,
+                                            textAlign: TextAlign.left,
+                                          )),
                                           Expanded(
-                                              child: Text_Widget(text: "Quantity",color: grey5454,
-                                                fontweight: FontWeight.w500,
-                                                fontSize: 14,
-                                                textAlign: TextAlign.center,
-                                              )),
-
-
+                                              child: Text_Widget(
+                                            text: "Quantity",
+                                            color: grey5454,
+                                            fontweight: FontWeight.w500,
+                                            fontSize: 14,
+                                            textAlign: TextAlign.center,
+                                          )),
                                           Expanded(
-                                              child: Text_Widget(text: "Amount", color: grey5454,
-                                                fontweight: FontWeight.w500,
-                                                fontSize: 15,textAlign: TextAlign.right,
-
-                                              )),
+                                              child: Text_Widget(
+                                            text: "Amount",
+                                            color: grey5454,
+                                            fontweight: FontWeight.w500,
+                                            fontSize: 15,
+                                            textAlign: TextAlign.right,
+                                          )),
                                         ],
                                       ),
                                       //
@@ -408,7 +437,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                       // Pet Bottles list Starting .......
                                       sizedBoxHT12,
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
                                             child: Row(
@@ -418,12 +448,14 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                   width: 40,
                                                   decoration: BoxDecoration(
                                                       borderRadius:
-                                                      BorderRadius.circular(10),
+                                                          BorderRadius.circular(
+                                                              10),
                                                       color: Colors.transparent,
                                                       border: Border.all(
                                                           color: CupertinoColors
                                                               .inactiveGray
-                                                              .withOpacity(0.10),
+                                                              .withOpacity(
+                                                                  0.10),
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
@@ -432,7 +464,9 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                       )),
                                                 ),
                                                 sizedBoxWT8,
-                                                Text_Widget(text: "200 ml x 1 Carton",textAlign: TextAlign.left,
+                                                Text_Widget(
+                                                  text: "200 ml x 1 Carton",
+                                                  textAlign: TextAlign.left,
                                                   color: Colors.black,
                                                   fontweight: FontWeight.w500,
                                                   fontSize: 14,
@@ -441,7 +475,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "4000",
+                                            child: Text_Widget(
+                                              text: "4000",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -449,7 +484,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "2,000 AED",
+                                            child: Text_Widget(
+                                              text: "2,000 AED",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -461,7 +497,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
 
                                       sizedBoxHT18,
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
                                             child: Row(
@@ -471,12 +508,14 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                   width: 40,
                                                   decoration: BoxDecoration(
                                                       borderRadius:
-                                                      BorderRadius.circular(10),
+                                                          BorderRadius.circular(
+                                                              10),
                                                       color: Colors.transparent,
                                                       border: Border.all(
                                                           color: CupertinoColors
                                                               .inactiveGray
-                                                              .withOpacity(0.10),
+                                                              .withOpacity(
+                                                                  0.10),
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
@@ -485,7 +524,9 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                       )),
                                                 ),
                                                 sizedBoxWT8,
-                                                Text_Widget(text: "330 ml x 24 Pcs",textAlign: TextAlign.left,
+                                                Text_Widget(
+                                                  text: "330 ml x 24 Pcs",
+                                                  textAlign: TextAlign.left,
                                                   color: Colors.black,
                                                   fontweight: FontWeight.w500,
                                                   fontSize: 14,
@@ -494,7 +535,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "4000",
+                                            child: Text_Widget(
+                                              text: "4000",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -502,7 +544,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "2,000 AED",
+                                            child: Text_Widget(
+                                              text: "2,000 AED",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -513,7 +556,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                       ),
                                       sizedBoxHT18,
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
                                             child: Row(
@@ -523,12 +567,14 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                   width: 40,
                                                   decoration: BoxDecoration(
                                                       borderRadius:
-                                                      BorderRadius.circular(10),
+                                                          BorderRadius.circular(
+                                                              10),
                                                       color: Colors.transparent,
                                                       border: Border.all(
                                                           color: CupertinoColors
                                                               .inactiveGray
-                                                              .withOpacity(0.10),
+                                                              .withOpacity(
+                                                                  0.10),
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
@@ -537,7 +583,9 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                       )),
                                                 ),
                                                 sizedBoxWT8,
-                                                Text_Widget(text: "500 ml x 24 Pcs",textAlign: TextAlign.left,
+                                                Text_Widget(
+                                                  text: "500 ml x 24 Pcs",
+                                                  textAlign: TextAlign.left,
                                                   color: Colors.black,
                                                   fontweight: FontWeight.w500,
                                                   fontSize: 14,
@@ -546,7 +594,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "4000",
+                                            child: Text_Widget(
+                                              text: "4000",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -554,7 +603,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "2,000 AED",
+                                            child: Text_Widget(
+                                              text: "2,000 AED",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -565,7 +615,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                       ),
                                       sizedBoxHT18,
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
                                             child: Row(
@@ -575,12 +626,14 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                   width: 40,
                                                   decoration: BoxDecoration(
                                                       borderRadius:
-                                                      BorderRadius.circular(10),
+                                                          BorderRadius.circular(
+                                                              10),
                                                       color: Colors.transparent,
                                                       border: Border.all(
                                                           color: CupertinoColors
                                                               .inactiveGray
-                                                              .withOpacity(0.10),
+                                                              .withOpacity(
+                                                                  0.10),
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
@@ -589,7 +642,9 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                       )),
                                                 ),
                                                 sizedBoxWT8,
-                                                Text_Widget(text: "1.50 ltr x 12 Pcs",textAlign: TextAlign.left,
+                                                Text_Widget(
+                                                  text: "1.50 ltr x 12 Pcs",
+                                                  textAlign: TextAlign.left,
                                                   color: Colors.black,
                                                   fontweight: FontWeight.w500,
                                                   fontSize: 14,
@@ -598,7 +653,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "4000",
+                                            child: Text_Widget(
+                                              text: "4000",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -606,7 +662,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "2,000 AED",
+                                            child: Text_Widget(
+                                              text: "2,000 AED",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -626,7 +683,7 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                             sizedBoxHT10,
                             Padding(
                               padding:
-                              const EdgeInsets.symmetric(horizontal: 13),
+                                  const EdgeInsets.symmetric(horizontal: 13),
                               child: Container(
                                 width: width,
                                 height: 290,
@@ -643,39 +700,44 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
-                                              child: Text_Widget(text: "Accessories",
-                                                color: grey5454,
-                                                fontweight: FontWeight.w500,
-                                                fontSize: 16,
-                                                textAlign: TextAlign.left,
-                                              )),
-
+                                              child: Text_Widget(
+                                            text: "Accessories",
+                                            color: grey5454,
+                                            fontweight: FontWeight.w500,
+                                            fontSize: 16,
+                                            textAlign: TextAlign.left,
+                                          )),
                                           Expanded(
-                                              child: Text_Widget(text: "Quantity",color: grey5454,
-                                                fontweight: FontWeight.w500,
-                                                fontSize: 14,
-                                                textAlign: TextAlign.center,
-                                              )),
-
-
+                                              child: Text_Widget(
+                                            text: "Quantity",
+                                            color: grey5454,
+                                            fontweight: FontWeight.w500,
+                                            fontSize: 14,
+                                            textAlign: TextAlign.center,
+                                          )),
                                           Expanded(
-                                              child: Text_Widget(text: "Amount", color: grey5454,
-                                                fontweight: FontWeight.w500,
-                                                fontSize: 15,textAlign: TextAlign.right,
-
-                                              )),
+                                              child: Text_Widget(
+                                            text: "Amount",
+                                            color: grey5454,
+                                            fontweight: FontWeight.w500,
+                                            fontSize: 15,
+                                            textAlign: TextAlign.right,
+                                          )),
                                         ],
                                       ),
 
-
                                       // Pet Bottles list Starting .......
                                       sizedBoxHT12,
-                                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
                                             child: Row(
@@ -685,12 +747,14 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                   width: 40,
                                                   decoration: BoxDecoration(
                                                       borderRadius:
-                                                      BorderRadius.circular(5),
+                                                          BorderRadius.circular(
+                                                              5),
                                                       color: Colors.transparent,
                                                       border: Border.all(
                                                           color: CupertinoColors
                                                               .inactiveGray
-                                                              .withOpacity(0.10),
+                                                              .withOpacity(
+                                                                  0.10),
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
@@ -699,17 +763,19 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                       )),
                                                 ),
                                                 sizedBoxWT8,
-                                                Text  ("Hot & Cool Dispenser",
+                                                Text("Hot & Cool Dispenser",
                                                     style: GoogleFonts.inter(
                                                       color: Colors.black,
-                                                      fontWeight: FontWeight.w500,
+                                                      fontWeight:
+                                                          FontWeight.w500,
                                                       fontSize: 12,
                                                     )),
                                               ],
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "50",
+                                            child: Text_Widget(
+                                              text: "50",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -717,7 +783,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "2,000 AED",
+                                            child: Text_Widget(
+                                              text: "2,000 AED",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -727,7 +794,9 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                         ],
                                       ),
                                       sizedBoxHT18,
-                                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
                                             child: Row(
@@ -737,12 +806,14 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                   width: 40,
                                                   decoration: BoxDecoration(
                                                       borderRadius:
-                                                      BorderRadius.circular(5),
+                                                          BorderRadius.circular(
+                                                              5),
                                                       color: Colors.transparent,
                                                       border: Border.all(
                                                           color: CupertinoColors
                                                               .inactiveGray
-                                                              .withOpacity(0.10),
+                                                              .withOpacity(
+                                                                  0.10),
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
@@ -751,17 +822,19 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                       )),
                                                 ),
                                                 sizedBoxWT8,
-                                                Text  ("Mini Water Dispenser",
+                                                Text("Mini Water Dispenser",
                                                     style: GoogleFonts.inter(
                                                       color: Colors.black,
-                                                      fontWeight: FontWeight.w500,
+                                                      fontWeight:
+                                                          FontWeight.w500,
                                                       fontSize: 12,
                                                     )),
                                               ],
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "50",
+                                            child: Text_Widget(
+                                              text: "50",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -769,7 +842,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "2,000 AED",
+                                            child: Text_Widget(
+                                              text: "2,000 AED",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -779,7 +853,9 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                         ],
                                       ),
                                       sizedBoxHT18,
-                                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
                                             child: Row(
@@ -789,12 +865,14 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                   width: 40,
                                                   decoration: BoxDecoration(
                                                       borderRadius:
-                                                      BorderRadius.circular(5),
+                                                          BorderRadius.circular(
+                                                              5),
                                                       color: Colors.transparent,
                                                       border: Border.all(
                                                           color: CupertinoColors
                                                               .inactiveGray
-                                                              .withOpacity(0.10),
+                                                              .withOpacity(
+                                                                  0.10),
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
@@ -803,17 +881,19 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                       )),
                                                 ),
                                                 sizedBoxWT8,
-                                                Text  ("Manual Pump",
+                                                Text("Manual Pump",
                                                     style: GoogleFonts.inter(
                                                       color: Colors.black,
-                                                      fontWeight: FontWeight.w500,
+                                                      fontWeight:
+                                                          FontWeight.w500,
                                                       fontSize: 12,
                                                     )),
                                               ],
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "50",
+                                            child: Text_Widget(
+                                              text: "50",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -821,7 +901,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "2,000 AED",
+                                            child: Text_Widget(
+                                              text: "2,000 AED",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -832,7 +913,9 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                       ),
 
                                       sizedBoxHT18,
-                                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
                                             child: Row(
@@ -842,12 +925,14 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                   width: 40,
                                                   decoration: BoxDecoration(
                                                       borderRadius:
-                                                      BorderRadius.circular(5),
+                                                          BorderRadius.circular(
+                                                              5),
                                                       color: Colors.transparent,
                                                       border: Border.all(
                                                           color: CupertinoColors
                                                               .inactiveGray
-                                                              .withOpacity(0.10),
+                                                              .withOpacity(
+                                                                  0.10),
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
@@ -856,17 +941,19 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                       )),
                                                 ),
                                                 sizedBoxWT8,
-                                                Text  ("Bottle Rank",
+                                                Text("Bottle Rank",
                                                     style: GoogleFonts.inter(
                                                       color: Colors.black,
-                                                      fontWeight: FontWeight.w500,
+                                                      fontWeight:
+                                                          FontWeight.w500,
                                                       fontSize: 12,
                                                     )),
                                               ],
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "50",
+                                            child: Text_Widget(
+                                              text: "50",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -874,7 +961,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "2,000 AED",
+                                            child: Text_Widget(
+                                              text: "2,000 AED",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -885,7 +973,9 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                       ),
 
                                       sizedBoxHT18,
-                                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Expanded(
                                             child: Row(
@@ -895,12 +985,14 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                   width: 40,
                                                   decoration: BoxDecoration(
                                                       borderRadius:
-                                                      BorderRadius.circular(5),
+                                                          BorderRadius.circular(
+                                                              5),
                                                       color: Colors.transparent,
                                                       border: Border.all(
                                                           color: CupertinoColors
                                                               .inactiveGray
-                                                              .withOpacity(0.10),
+                                                              .withOpacity(
+                                                                  0.10),
                                                           width: 1),
                                                       image: DecorationImage(
                                                         image: AssetImage(
@@ -909,17 +1001,20 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                       )),
                                                 ),
                                                 sizedBoxWT8,
-                                                Text  ("Tissue 1*5 150 double ply",
+                                                Text(
+                                                    "Tissue 1*5 150 double ply",
                                                     style: GoogleFonts.inter(
                                                       color: Colors.black,
-                                                      fontWeight: FontWeight.w500,
+                                                      fontWeight:
+                                                          FontWeight.w500,
                                                       fontSize: 12,
                                                     )),
                                               ],
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "50",
+                                            child: Text_Widget(
+                                              text: "50",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -927,7 +1022,8 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                             ),
                                           ),
                                           Expanded(
-                                            child: Text_Widget(text: "2,000 AED",
+                                            child: Text_Widget(
+                                              text: "2,000 AED",
                                               color: Colors.black,
                                               fontweight: FontWeight.w600,
                                               fontSize: 14,
@@ -953,4 +1049,3 @@ class ProductWiseSalesReportGM extends StatelessWidget {
     });
   }
 }
-

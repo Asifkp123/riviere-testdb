@@ -33,8 +33,8 @@ class AddSalesExecutiveScreen extends StatelessWidget {
       "Rahman Ali",
     ];
 
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
-    final salePro = Provider.of<SalesControllerGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
+    final salePro = Provider.of<SalesProviderGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(

@@ -8,7 +8,7 @@ import '../../../../../Constants/SizedBox.dart';
 import 'Widgets/normalList Widgets.dart';
 
 Widget normalViewList(BuildContext context, BranchController branchValue) {
-  final provider = Provider.of<DashboardScreenControllerForBM>(context);
+  final provider = Provider.of<DashboardScreenProviderForBM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return MasonryGridView(

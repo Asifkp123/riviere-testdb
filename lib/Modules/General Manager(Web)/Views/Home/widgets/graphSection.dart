@@ -21,7 +21,7 @@ class HorizontalGraphSection extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final mainPro = Provider.of<MainProvider>(context);
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 13),
       child: Row(
@@ -698,7 +698,7 @@ class VerticalGraphSection extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final mainPro = Provider.of<MainProvider>(context);
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return LayoutBuilder(
       builder: (context, BoxConstraints constrains) {
         return Padding(

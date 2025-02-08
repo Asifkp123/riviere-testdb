@@ -10,34 +10,35 @@ import '../../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../Constants/myColors.dart';
-Widget MissingbuildListGM(BuildContext context, GeneralController generalValue) {
+
+Widget MissingbuildListGM(BuildContext context, GeneralProvider generalValue) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  List<String>Region=[
+  List<String> Region = [
     "Dubai",
     "Dubai",
     "Dubai",
     "Dubai",
   ];
-  List<String>name=[
+  List<String> name = [
     "Arif Khan",
     "Arif Khan",
     "Arif Khan",
     "Arif Khan",
   ];
-  List<String>Route=[
+  List<String> Route = [
     "Route 109",
     "Route 109",
     "Route 109",
     "Route 109",
   ];
-  List<String>Price=[
+  List<String> Price = [
     "40 AED ",
     "40 AED ",
     "40 AED ",
     "40 AED ",
   ];
-  List<String>bottleName=[
+  List<String> bottleName = [
     "Filled Five Gallon Bottle",
     "Filled Five Gallon Bottle",
     "Filled Five Gallon Bottle",
@@ -158,95 +159,140 @@ Widget MissingbuildListGM(BuildContext context, GeneralController generalValue) 
               child: Container(
                 padding: EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  // color: Colors.blue,
-                  border:Border.all(color: whiteF1F1),
-                  borderRadius: BorderRadius.circular(12)
-                ),
+                    // color: Colors.blue,
+                    border: Border.all(color: whiteF1F1),
+                    borderRadius: BorderRadius.circular(12)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                        child: Column(
-                          // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Image.asset("assets/images/location.png",height: 20,),
-                                    sizedBoxWT5,
-                                    Text_Widget(text: Region[index], fontSize: 14,fontweight: FontWeight.w600,),
-                                  ],
-                                ),
-                        
-                                Row(
-                                  children: [
-                                    Image.asset("assets/images/routeimg.png",height: 24,color: black1111,),
-                                            sizedBoxWT5,
-                                            Text_Widget(text: Route[index], fontSize: 14,fontweight: FontWeight.w600,)
-                                  ],
-                                ),
-                        
-                                Row(
-                                  children: [
-                                    Text_Widget(text: "40 AED ", fontSize: 14,fontweight: FontWeight.w600,color: red3B30,)
-                                  ],
-                                )
-                        
-                        
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(text: name[index],fontSize: 14,fontweight: FontWeight.w500,color: grey5454,),
-                                Text_Widget(text: '23/08/2025',fontSize: 14,fontweight: FontWeight.w500,color: grey5454,),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    SizedBox(width: 24,),
-                    Expanded(
-                      child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Column(
+                        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text_Widget(text: bottleName[index], fontSize: 14,fontweight: FontWeight.w600,color: black1111,textAlign: TextAlign.left,),
-                              Consumer<GeneralController>(
-                                  builder: (context,gValue,child) {
-                                    return Row(
-                                      children: [
-                                        GestureDetector(
-                                          onTap: () {
-                                            gValue.decrementMA(index);
-                                          },
-                                          child: CircleAvatar(
-                                            backgroundColor: blueF3FF,
-                                            radius:15,
-                                            child: Icon(Icons.remove,color: violet3F9D,),
-                                          ),
-                                        ),
-                                        sizedBoxWT10,
-                                        Text_Widget(text: "${gValue.getCount(index)}", fontSize: 16,fontweight: FontWeight.w500,color: black1111,textAlign: TextAlign.center,),
-                                        sizedBoxWT10,
-                                        GestureDetector(
-                                          onTap: () {
-                                            gValue.incrementMA(index);
-                                          },
-                                          child: CircleAvatar(
-                                            backgroundColor: blueF3FF,
-                                            radius:15,
-                                            child: Icon(Icons.add,color: violet3F9D,),
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  }
+                              Row(
+                                children: [
+                                  Image.asset(
+                                    "assets/images/location.png",
+                                    height: 20,
+                                  ),
+                                  sizedBoxWT5,
+                                  Text_Widget(
+                                    text: Region[index],
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w600,
+                                  ),
+                                ],
                               ),
+                              Row(
+                                children: [
+                                  Image.asset(
+                                    "assets/images/routeimg.png",
+                                    height: 24,
+                                    color: black1111,
+                                  ),
+                                  sizedBoxWT5,
+                                  Text_Widget(
+                                    text: Route[index],
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w600,
+                                  )
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  Text_Widget(
+                                    text: "40 AED ",
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w600,
+                                    color: red3B30,
+                                  )
+                                ],
+                              )
+                            ],
+                          ),
+                          sizedBoxHT10,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: name[index],
+                                fontSize: 14,
+                                fontweight: FontWeight.w500,
+                                color: grey5454,
+                              ),
+                              Text_Widget(
+                                text: '23/08/2025',
+                                fontSize: 14,
+                                fontweight: FontWeight.w500,
+                                color: grey5454,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      width: 24,
+                    ),
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: bottleName[index],
+                                fontSize: 14,
+                                fontweight: FontWeight.w600,
+                                color: black1111,
+                                textAlign: TextAlign.left,
+                              ),
+                              Consumer<GeneralProvider>(
+                                  builder: (context, gValue, child) {
+                                return Row(
+                                  children: [
+                                    GestureDetector(
+                                      onTap: () {
+                                        gValue.decrementMA(index);
+                                      },
+                                      child: CircleAvatar(
+                                        backgroundColor: blueF3FF,
+                                        radius: 15,
+                                        child: Icon(
+                                          Icons.remove,
+                                          color: violet3F9D,
+                                        ),
+                                      ),
+                                    ),
+                                    sizedBoxWT10,
+                                    Text_Widget(
+                                      text: "${gValue.getCount(index)}",
+                                      fontSize: 16,
+                                      fontweight: FontWeight.w500,
+                                      color: black1111,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    sizedBoxWT10,
+                                    GestureDetector(
+                                      onTap: () {
+                                        gValue.incrementMA(index);
+                                      },
+                                      child: CircleAvatar(
+                                        backgroundColor: blueF3FF,
+                                        radius: 15,
+                                        child: Icon(
+                                          Icons.add,
+                                          color: violet3F9D,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }),
                             ],
                           ),
                           sizedBoxHT10,
@@ -259,30 +305,36 @@ Widget MissingbuildListGM(BuildContext context, GeneralController generalValue) 
                                 decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(30),
-                                    border: Border.all(color: grey5454)
-                                ),
-                                child: Center(child: Text_Widget(text: "Reject", fontSize: 14,fontweight: FontWeight.w600,color: red3B30,)),
+                                    border: Border.all(color: grey5454)),
+                                child: Center(
+                                    child: Text_Widget(
+                                  text: "Reject",
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w600,
+                                  color: red3B30,
+                                )),
                               ),
-                      
                               Container(
                                 height: 40,
                                 width: 250,
                                 decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(30),
-                                    border: Border.all(color: grey5454)
-                                ),
-                                child: Center(child: Text_Widget(text: "Approve", fontSize: 14,fontweight: FontWeight.w600,color: greenC759,)),
+                                    border: Border.all(color: grey5454)),
+                                child: Center(
+                                    child: Text_Widget(
+                                  text: "Approve",
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w600,
+                                  color: greenC759,
+                                )),
                               ),
                             ],
-                          ) ,
-                      
-                      
+                          ),
                         ],
                       ),
                     ),
                     // sizedBoxWT10,
-
                   ],
                 ),
               ),

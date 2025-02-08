@@ -3,13 +3,12 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/widgets/amountCard.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
-
 class SaleAmountCardsGM extends StatelessWidget {
   const SaleAmountCardsGM({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final filterProvider = Provider.of<DashboardScreenControllerForGM>(context);
+    final filterProvider = Provider.of<DashboardScreenProviderForGM>(context);
     return filterProvider.selectedCity == 'All'
         ? GridView(
             shrinkWrap: true,

@@ -18,7 +18,7 @@ class CustomersToggle_GM extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
-    final generalValue = Provider.of<GeneralController>(context);
+    final generalValue = Provider.of<GeneralProvider>(context);
     return Scaffold(
       backgroundColor: Colors.white,
       body: Container(
@@ -63,7 +63,7 @@ class FilterButtons extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
-    final filterProvider = Provider.of<GeneralController>(context);
+    final filterProvider = Provider.of<GeneralProvider>(context);
     return Row(
       children: [
         Expanded(

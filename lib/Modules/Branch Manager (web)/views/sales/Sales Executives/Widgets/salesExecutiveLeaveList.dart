@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../../Branch Controller/dashboardScreenControllerForBM.dart';
 
 Widget salesExecutiveBuildLeaveGrid(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForBM>(context);
+  final provider = Provider.of<DashboardScreenProviderForBM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(

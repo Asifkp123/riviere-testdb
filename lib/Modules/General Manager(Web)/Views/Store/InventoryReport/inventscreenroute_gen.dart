@@ -16,7 +16,7 @@ class InventscreenrouteGen extends StatelessWidget {
   List<String> generateRoutes() {
     return List.generate(
       55,
-          (index) => 'Route-${101 + index}',
+      (index) => 'Route-${101 + index}',
     );
   }
 
@@ -29,21 +29,18 @@ class InventscreenrouteGen extends StatelessWidget {
     'Balance'
   ];
   List<List<String>> allRows = [
-    ['30/09/2024','8:30 AM','Route-121', '200','', '1485'],
-    ['30/09/2024','8:30 AM','Route-121', '','200', '5485'],
-    ['30/09/2024','8:30 AM','Route-121', '','180', '5405'],
-    ['30/09/2024','8:30 AM','Route-121', '200','', '1485'],
-    ['30/09/2024','8:30 AM','Route-121', '','200', '5485'],
-    ['30/09/2024','8:30 AM','Route-121', '','180', '5405'],
-    ['30/09/2024','8:30 AM','Route-121', '200','', '1485'],
-    ['30/09/2024','8:30 AM','Route-121', '','200', '5485'],
-    ['30/09/2024','8:30 AM','Route-121', '','180', '5405'],
-    ['30/09/2024','8:30 AM','Route-121', '200','', '1485'],
-    ['30/09/2024','8:30 AM','Route-121', '','200', '5485'],
-    ['30/09/2024','8:30 AM','Route-121', '','180', '5405'],
-
-
-
+    ['30/09/2024', '8:30 AM', 'Route-121', '200', '', '1485'],
+    ['30/09/2024', '8:30 AM', 'Route-121', '', '200', '5485'],
+    ['30/09/2024', '8:30 AM', 'Route-121', '', '180', '5405'],
+    ['30/09/2024', '8:30 AM', 'Route-121', '200', '', '1485'],
+    ['30/09/2024', '8:30 AM', 'Route-121', '', '200', '5485'],
+    ['30/09/2024', '8:30 AM', 'Route-121', '', '180', '5405'],
+    ['30/09/2024', '8:30 AM', 'Route-121', '200', '', '1485'],
+    ['30/09/2024', '8:30 AM', 'Route-121', '', '200', '5485'],
+    ['30/09/2024', '8:30 AM', 'Route-121', '', '180', '5405'],
+    ['30/09/2024', '8:30 AM', 'Route-121', '200', '', '1485'],
+    ['30/09/2024', '8:30 AM', 'Route-121', '', '200', '5485'],
+    ['30/09/2024', '8:30 AM', 'Route-121', '', '180', '5405'],
     [
       'Total',
       '',
@@ -112,7 +109,7 @@ class InventscreenrouteGen extends StatelessWidget {
               ],
               rows: List.generate(
                 rows.length,
-                    (index) {
+                (index) {
                   // Check if the first cell is "Total"
                   if (rows[index][0] == 'Total') {
                     return DataRow(
@@ -128,11 +125,7 @@ class InventscreenrouteGen extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         )),
-                        ...rows[index]
-                            .sublist(1)
-                            .asMap()
-                            .entries
-                            .map((entry) {
+                        ...rows[index].sublist(1).asMap().entries.map((entry) {
                           final cell = entry.value;
                           final columnIndex = entry.key + 1;
                           return DataCell(
@@ -148,8 +141,7 @@ class InventscreenrouteGen extends StatelessWidget {
                               ),
                             ),
                           );
-                        })
-                            .toList(),
+                        }).toList(),
                       ],
                     );
                   }
@@ -168,10 +160,7 @@ class InventscreenrouteGen extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       )),
-                      ...rows[index]
-                          .asMap()
-                          .entries
-                          .map((entry) {
+                      ...rows[index].asMap().entries.map((entry) {
                         final cell = entry.value;
                         final columnIndex = entry.key;
                         return DataCell(
@@ -187,8 +176,7 @@ class InventscreenrouteGen extends StatelessWidget {
                             ),
                           ),
                         );
-                      })
-                          .toList(),
+                      }).toList(),
                     ],
                   );
                 },
@@ -208,7 +196,6 @@ class InventscreenrouteGen extends StatelessWidget {
     }
     return false;
   }
-
 
   Widget _buildPagination() {
     return Container(
@@ -276,7 +263,7 @@ class InventscreenrouteGen extends StatelessWidget {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: Consumer<GeneralController>(
+            child: Consumer<GeneralProvider>(
               builder: (context, genPro, child) {
                 return Padding(
                   padding: const EdgeInsets.all(15),
@@ -292,20 +279,30 @@ class InventscreenrouteGen extends StatelessWidget {
                             padding: EdgeInsets.all(width / 91.42),
                             decoration: BoxDecoration(
                                 color: blueDAEE,
-                                borderRadius: BorderRadius.circular(width / 128)),
+                                borderRadius:
+                                    BorderRadius.circular(width / 128)),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-
                                 sizedBoxWT10,
                                 Flexible(
                                   // Added Flexible
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text_Widget(text: "Opening Balance", fontSize: 14,color:black1111 ,fontweight: FontWeight.w600,),
-                                      Text_Widget(text: "2152", fontSize: 14,color:black1111 ,fontweight: FontWeight.w600,),
-
+                                      Text_Widget(
+                                        text: "Opening Balance",
+                                        fontSize: 14,
+                                        color: black1111,
+                                        fontweight: FontWeight.w600,
+                                      ),
+                                      Text_Widget(
+                                        text: "2152",
+                                        fontSize: 14,
+                                        color: black1111,
+                                        fontweight: FontWeight.w600,
+                                      ),
                                     ],
                                   ),
                                 )
@@ -318,20 +315,30 @@ class InventscreenrouteGen extends StatelessWidget {
                             padding: EdgeInsets.all(width / 91.42),
                             decoration: BoxDecoration(
                                 color: blueDAEE,
-                                borderRadius: BorderRadius.circular(width / 128)),
+                                borderRadius:
+                                    BorderRadius.circular(width / 128)),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-
                                 sizedBoxWT10,
                                 Flexible(
                                   // Added Flexible
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text_Widget(text: "Closing Balance", fontSize: 14,color:black1111 ,fontweight: FontWeight.w600,),
-                                      Text_Widget(text: "2152", fontSize: 14,color:black1111 ,fontweight: FontWeight.w600,),
-
+                                      Text_Widget(
+                                        text: "Closing Balance",
+                                        fontSize: 14,
+                                        color: black1111,
+                                        fontweight: FontWeight.w600,
+                                      ),
+                                      Text_Widget(
+                                        text: "2152",
+                                        fontSize: 14,
+                                        color: black1111,
+                                        fontweight: FontWeight.w600,
+                                      ),
                                     ],
                                   ),
                                 )
@@ -379,14 +386,16 @@ class InventscreenrouteGen extends StatelessWidget {
                                       genPro.selectFromDate(context);
                                     },
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(12),
                                         color: Colors.white,
                                         border: Border.all(color: Colors.grey),
                                       ),
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           Icon(
                                             Icons.calendar_month,
@@ -394,9 +403,13 @@ class InventscreenrouteGen extends StatelessWidget {
                                             size: 24,
                                           ),
                                           SizedBox(width: 5),
-                                          Text("From Date",
+                                          Text(
+                                            "From Date",
                                             // inventoryPro.formattedSelectedToDate,
-                                            style: TextStyle(fontSize: 15,fontWeight: FontWeight.w600,color: black5454),
+                                            style: TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w600,
+                                                color: black5454),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ],
@@ -412,14 +425,16 @@ class InventscreenrouteGen extends StatelessWidget {
                                       genPro.selectToDate(context);
                                     },
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(12),
                                         color: Colors.white,
                                         border: Border.all(color: Colors.grey),
                                       ),
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           Icon(
                                             Icons.calendar_month,
@@ -427,9 +442,13 @@ class InventscreenrouteGen extends StatelessWidget {
                                             size: 24,
                                           ),
                                           SizedBox(width: 5),
-                                          Text("To Date",
+                                          Text(
+                                            "To Date",
                                             // inventoryPro.formattedSelectedToDate,
-                                            style: TextStyle(fontSize: 15,fontWeight: FontWeight.w600,color: black5454),
+                                            style: TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w600,
+                                                color: black5454),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ],
@@ -438,9 +457,9 @@ class InventscreenrouteGen extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(width: 16.0),
-
                                 Flexible(
-                                  flex: 2, // Larger width for Filled 5 Gallon Bottle
+                                  flex:
+                                      2, // Larger width for Filled 5 Gallon Bottle
                                   fit: FlexFit.tight,
                                   child: CustomAutocomplete(
                                     showTitle: false,
@@ -462,7 +481,6 @@ class InventscreenrouteGen extends StatelessWidget {
                           ),
                         ],
                       ),
-
 
                       sizedBoxHT10,
 

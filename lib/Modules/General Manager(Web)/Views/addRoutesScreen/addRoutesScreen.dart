@@ -29,7 +29,7 @@ class AddRoutesScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final value = Provider.of<GeneralController>(context);
+    final value = Provider.of<GeneralProvider>(context);
     return Scaffold(
         body: Container(
       height: double.infinity,

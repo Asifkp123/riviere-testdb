@@ -212,7 +212,7 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
@@ -264,7 +264,7 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
               ),
             ),
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 16, vertical:8),
+              margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
@@ -279,168 +279,7 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                           child: InkWell(
                             onTap: () {
                               value.selectedLocFromDateGM(context);
-
                             },
-                            child: Container(
-                              height: 41,
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(25),
-                                  border: Border.all(color: grey9B9B),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: grey9B9B.withOpacity(0.3),
-                                      spreadRadius: 0,
-                                      blurRadius: 1,
-                                      offset: const Offset(
-                                          1, 3), // Changes position of shadow
-                                    ),
-                                  ]),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
-                                  SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: value.selectedShiftFromDate != null
-                                        ? "${value.selectedShiftFromDate!.day} - ${value.selectedShiftFromDate!.month} - ${value.selectedShiftFromDate!.year}"
-                                        : "From date",
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                  )
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                      sizedBoxWT12,
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              value.selectedLocToDateGM(context);
-                            } ,
-                            child: Container(
-                              height: 41,
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(25),
-                                  border: Border.all(color: grey9B9B),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: grey9B9B.withOpacity(0.3),
-                                      spreadRadius: 0,
-                                      blurRadius: 1,
-                                      offset: const Offset(
-                                          1, 3), // Changes position of shadow
-                                    ),
-                                  ]),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
-                                  SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: value.selectedShiftToDate != null
-                                        ? "${value.selectedShiftToDate!.day} - ${value.selectedShiftToDate!.month} - ${value.selectedShiftToDate!.year}"
-                                        : "To date",
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                  )
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                      sizedBoxWT12,
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              if (value.selectedLocShiftedMonthDateGM != null) {
-                                // Get weeks for the selected month
-                                List<String> weeks = value.calculateLocShiftedWeeks(value.selectedLocShiftedMonthDateGM!);
-
-                                // Display the weeks in a dialog
-                                showDialog(
-                                  context: context,
-                                  builder: (context) => AlertDialog(
-                                    title: Text("Weeks in ${DateFormat.MMMM().format(value.selectedLocShiftedMonthDateGM!)}"),
-                                    content: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: weeks.map((week) {
-                                        return ListTile(
-                                          title: Text(week ?? "Unknown week"), // Null-safe handling
-                                          onTap: () {
-                                            // Set the selected week when a week is tapped
-                                            value.setSelectedLocShiftedWeek(week ?? "Unknown week"); // Avoid null weeks
-
-                                            // Close the dialog after selecting a week
-                                            Navigator.pop(context);
-                                          },
-                                        );
-                                      }).toList(),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(context),
-                                        child: Text("Close"),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              } else {
-                                // Show a message if no month is selected
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text_Widget(text: "Please select a month first!", fontSize: font14,), backgroundColor: Colors.red),
-                                );
-                              }
-                            },
-                            child: Container(
-                              height: 41,
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(1, 3), // Changes position of shadow
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.calendar_month, color: grey5454, size: 20.6),
-                                  SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: value.selectedLocShiftedWeek ?? "Select week",  // Display the selected week
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                      sizedBoxWT12,
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              value.locShiftedMonthPicker(context);
-                              },
                             child: Container(
                               height: 41,
                               decoration: BoxDecoration(
@@ -463,7 +302,181 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                                       color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
-                                    text:   value.selectedLocShiftedMonthDateGM != null
+                                    text: value.selectedShiftFromDate != null
+                                        ? "${value.selectedShiftFromDate!.day} - ${value.selectedShiftFromDate!.month} - ${value.selectedShiftFromDate!.year}"
+                                        : "From date",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                      sizedBoxWT12,
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              value.selectedLocToDateGM(context);
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedShiftToDate != null
+                                        ? "${value.selectedShiftToDate!.day} - ${value.selectedShiftToDate!.month} - ${value.selectedShiftToDate!.year}"
+                                        : "To date",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                      sizedBoxWT12,
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              if (value.selectedLocShiftedMonthDateGM != null) {
+                                // Get weeks for the selected month
+                                List<String> weeks =
+                                    value.calculateLocShiftedWeeks(
+                                        value.selectedLocShiftedMonthDateGM!);
+
+                                // Display the weeks in a dialog
+                                showDialog(
+                                  context: context,
+                                  builder: (context) => AlertDialog(
+                                    title: Text(
+                                        "Weeks in ${DateFormat.MMMM().format(value.selectedLocShiftedMonthDateGM!)}"),
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: weeks.map((week) {
+                                        return ListTile(
+                                          title: Text(week ??
+                                              "Unknown week"), // Null-safe handling
+                                          onTap: () {
+                                            // Set the selected week when a week is tapped
+                                            value.setSelectedLocShiftedWeek(week ??
+                                                "Unknown week"); // Avoid null weeks
+
+                                            // Close the dialog after selecting a week
+                                            Navigator.pop(context);
+                                          },
+                                        );
+                                      }).toList(),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: Text("Close"),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              } else {
+                                // Show a message if no month is selected
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                      content: Text_Widget(
+                                        text: "Please select a month first!",
+                                        fontSize: font14,
+                                      ),
+                                      backgroundColor: Colors.red),
+                                );
+                              }
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(color: grey9B9B),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    spreadRadius: 0,
+                                    blurRadius: 1,
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedLocShiftedWeek ??
+                                        "Select week", // Display the selected week
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                      sizedBoxWT12,
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              value.locShiftedMonthPicker(context);
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedLocShiftedMonthDateGM !=
+                                            null
                                         ? "${DateFormat.MMMM().format(value.selectedLocShiftedMonthDateGM!)} ${value.selectedLocShiftedMonthDateGM!.year}"
                                         : "Month date",
                                     color: grey5454,

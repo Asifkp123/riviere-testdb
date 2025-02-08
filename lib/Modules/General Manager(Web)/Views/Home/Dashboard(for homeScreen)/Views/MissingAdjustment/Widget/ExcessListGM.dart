@@ -8,9 +8,9 @@ import '../../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../Constants/myColors.dart';
+
 Widget ExcessgbuildListGM(
-    BuildContext context,
-    GeneralController branchValue, List<String> numbers) {
+    BuildContext context, GeneralProvider branchValue, List<String> numbers) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return SingleChildScrollView(
@@ -119,7 +119,7 @@ Widget ExcessgbuildListGM(
         ListView.builder(
           itemCount: numbers.length,
           shrinkWrap: true,
-          physics: ScrollPhysics(),// Define the number of items
+          physics: ScrollPhysics(), // Define the number of items
           itemBuilder: (context, index) {
             return Column(
               children: [
@@ -203,9 +203,7 @@ Widget ExcessgbuildListGM(
             );
           },
         )
-
       ],
     ),
   );
-
 }

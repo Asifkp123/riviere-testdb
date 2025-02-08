@@ -1,4 +1,4 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -32,7 +32,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final adminProvider =
-        Provider.of<DatabaseFunctionController>(context, listen: false);
+        Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
     // Fetch route details when the screen is built
     adminProvider.getRouteDetails();
@@ -205,55 +205,9 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
 
 Widget abuDhabiContent(BuildContext context) {
   final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
-  final adminProvider = Provider.of<DatabaseFunctionController>(context);
+  final adminProvider = Provider.of<DatabaseFunctionProvider>(context);
 
   var width = MediaQuery.of(context).size.width;
-  final CollectionReference Routes =
-      FirebaseFirestore.instance.collection('Routes');
-  List<Map<String, dynamic>> routeData = [
-    {
-      'routeNumber': '105',
-      'location': 'Dubai',
-      'buildings': '569',
-      'customers': '1526',
-      'team': {
-        'driver': 'Sanul Abid',
-        'salesman1': 'Amina Farooq',
-        'salesman2': 'Zainab Malik',
-        'salesExecutive1': 'Omar Khan',
-        'salesExecutive2': 'Fatima Noor',
-        'salesExecutive3': 'Yusuf Ali',
-      }
-    },
-    {
-      'routeNumber': '105',
-      'location': 'Dubai',
-      'buildings': '569',
-      'customers': '1526',
-      'team': {
-        'driver': 'Sanul Abid',
-        'salesman1': 'Amina Farooq',
-        'salesman2': 'Zainab Malik',
-        'salesExecutive1': 'Omar Khan',
-        'salesExecutive2': 'Fatima Noor',
-        'salesExecutive3': 'Yusuf Ali',
-      }
-    },
-    {
-      'routeNumber': '105',
-      'location': 'Dubai',
-      'buildings': '569',
-      'customers': '1526',
-      'team': {
-        'driver': 'Sanul Abid',
-        'salesman1': 'Amina Farooq',
-        'salesman2': 'Zainab Malik',
-        'salesExecutive1': 'Omar Khan',
-        'salesExecutive2': 'Fatima Noor',
-        'salesExecutive3': 'Yusuf Ali',
-      }
-    },
-  ];
 
   if (adminProvider.routeDetailsList.isEmpty) {
     return Center(child: Text("No routes found"));
