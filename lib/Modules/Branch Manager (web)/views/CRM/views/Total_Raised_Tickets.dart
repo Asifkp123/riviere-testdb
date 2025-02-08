@@ -231,7 +231,7 @@ class TotalRaisedTickets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -248,7 +248,7 @@ class TotalRaisedTickets extends StatelessWidget {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: Consumer<InventoryControllers>(
+            child: Consumer<InventoryProvider>(
               builder: (context, inventoryPro, child) {
                 return Padding(
                   padding: const EdgeInsets.all(15),
@@ -294,7 +294,7 @@ class TotalRaisedTickets extends StatelessWidget {
 
                       sizedBoxHT20,
 
-                      Consumer<CRMController>(
+                      Consumer<CRMProvider>(
                         builder: (context, crmPro, child) {
                           return Row(
                             children: [

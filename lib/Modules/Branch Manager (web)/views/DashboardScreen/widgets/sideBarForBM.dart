@@ -10,9 +10,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 class SidebarForBM extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenControllerForBM>(context);
-    final provider = Provider.of<SideBarController>(context);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForBM>(context);
+    final provider = Provider.of<SideBarProvider>(context);
     return Container(
       width: 300,
       height: double.infinity,

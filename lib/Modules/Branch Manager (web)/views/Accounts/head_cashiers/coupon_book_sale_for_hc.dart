@@ -25,7 +25,7 @@ class CouponBookSaleForHc extends StatelessWidget {
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<DashboardScreenControllerForBM>(
+        child: Consumer<DashboardScreenProviderForBM>(
             builder: (context, value, child) {
           String selectedCategory = value.selectedTab;
           return Row(

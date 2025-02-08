@@ -10,7 +10,7 @@ class HeadCashiersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
@@ -54,7 +54,7 @@ class HeadCashiersPage extends StatelessWidget {
                 },
                 child: Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(18),

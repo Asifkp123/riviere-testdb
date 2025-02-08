@@ -11,13 +11,13 @@ import '../../../../../../Constants/fontSize.dart';
 import '../widgets/statsGrids.dart';
 
 class DashboardScreenForAccInGM extends StatelessWidget {
-  const DashboardScreenForAccInGM ({super.key});
+  const DashboardScreenForAccInGM({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider = Provider.of<DashboardScreenControllerForGM>(context);
-    return Scaffold(body
-        : Container(
+    final dateProvider = Provider.of<DashboardScreenProviderForGM>(context);
+    return Scaffold(
+      body: Container(
         height: double.infinity,
         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
@@ -32,138 +32,156 @@ class DashboardScreenForAccInGM extends StatelessWidget {
           ],
         ),
         child: SingleChildScrollView(
-          child: Consumer<MainProvider>(
-            builder: (context,value,child) {
-              return Column(
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          AccountTabButton(),
-                          sizedBoxWT8,
-                          InkWell(
-                            onTap: () async {
-                              DateTime? pickedDate = await showDatePicker(
-                                context: context,
-                                initialDate: dateProvider.selectedDate,
-                                firstDate: DateTime(2000),
-                                lastDate: DateTime.now(),
-                              );
-                              if (pickedDate != null) {
-                                dateProvider.updateDate(pickedDate);
-                              }
-                            },
-                            child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.grey, width: 1),
-                                color: Colors.white,
-                              ),
-                              child: Center(
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      dateProvider.selectedDate == DateTime.now()
-                                          ? "Today"
-                                          : "${dateProvider.selectedDate.toLocal()}"
-                                          .split(' ')[0],
-                                      style: TextStyle(fontSize: 16),
-                                    ),
-                                    SizedBox(width: 4),
-                                    Container(
-                                      height: 20,
-                                      width: 2,
-                                      color: grey,
-                                    ),
-                                    SizedBox(width: 4),
-                                    Icon(
-                                      Icons.calendar_month,
-                                      size: 18,
-                                      color: Colors.black,
-                                    ),
-                                  ],
-                                ),
+          child: Consumer<MainProvider>(builder: (context, value, child) {
+            return Column(
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        AccountTabButton(),
+                        sizedBoxWT8,
+                        InkWell(
+                          onTap: () async {
+                            DateTime? pickedDate = await showDatePicker(
+                              context: context,
+                              initialDate: dateProvider.selectedDate,
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime.now(),
+                            );
+                            if (pickedDate != null) {
+                              dateProvider.updateDate(pickedDate);
+                            }
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 15, vertical: 8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(color: Colors.grey, width: 1),
+                              color: Colors.white,
+                            ),
+                            child: Center(
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    dateProvider.selectedDate == DateTime.now()
+                                        ? "Today"
+                                        : "${dateProvider.selectedDate.toLocal()}"
+                                            .split(' ')[0],
+                                    style: TextStyle(fontSize: 16),
+                                  ),
+                                  SizedBox(width: 4),
+                                  Container(
+                                    height: 20,
+                                    width: 2,
+                                    color: grey,
+                                  ),
+                                  SizedBox(width: 4),
+                                  Icon(
+                                    Icons.calendar_month,
+                                    size: 18,
+                                    color: Colors.black,
+                                  ),
+                                ],
                               ),
                             ),
                           ),
-
-                        ],
-                      ),
-                      sizedBoxHT20,
-                       value.currentAccountTab=='All'?
-                      SizedBox(
-                        child: Column(
-                          children: [
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text_Widget(
-                                text: '  Sale Amount',
-                                fontSize: 18,
-                                fontweight: wt600,
-                              ),
-                            ),
-                            sizedBoxHT16,
-                            Row(
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT20,
+                    value.currentAccountTab == 'All'
+                        ? SizedBox(
+                            child: Column(
                               children: [
-                                Expanded(
-                                  child:PriceBox(amount: 'AED 20,000', regionName: 'Abu Dhabi'),),
-                                sizedBoxWT16, Expanded(
-                                  child:PriceBox(amount: 'AED 20,000', regionName: 'Dubai'),),
-                                sizedBoxWT16, Expanded(
-                                  child:PriceBox(amount: 'AED 20,000', regionName: 'Sharjah'),),
-                                sizedBoxWT16, Expanded(
-                                  child:PriceBox(amount: 'AED 20,000', regionName: 'Ajman'),),
-                                sizedBoxWT16, Expanded(
-                                  child:PriceBox(amount: 'AED 20,000', regionName: 'Al Ain'),),
-                                sizedBoxWT16,
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text_Widget(
+                                    text: '  Sale Amount',
+                                    fontSize: 18,
+                                    fontweight: wt600,
+                                  ),
+                                ),
+                                sizedBoxHT16,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: PriceBox(
+                                          amount: 'AED 20,000',
+                                          regionName: 'Abu Dhabi'),
+                                    ),
+                                    sizedBoxWT16,
+                                    Expanded(
+                                      child: PriceBox(
+                                          amount: 'AED 20,000',
+                                          regionName: 'Dubai'),
+                                    ),
+                                    sizedBoxWT16,
+                                    Expanded(
+                                      child: PriceBox(
+                                          amount: 'AED 20,000',
+                                          regionName: 'Sharjah'),
+                                    ),
+                                    sizedBoxWT16,
+                                    Expanded(
+                                      child: PriceBox(
+                                          amount: 'AED 20,000',
+                                          regionName: 'Ajman'),
+                                    ),
+                                    sizedBoxWT16,
+                                    Expanded(
+                                      child: PriceBox(
+                                          amount: 'AED 20,000',
+                                          regionName: 'Al Ain'),
+                                    ),
+                                    sizedBoxWT16,
+                                  ],
+                                )
                               ],
-                            )
-                          ],
-                        ),
-                      ) : sizedBoxWT8,
-                    ],
-                  ),
-                  // SizedBox(height: 16),
-                  //
-                  // // Sale Amount Cards
-                  //SaleAmountCards(),
+                            ),
+                          )
+                        : sizedBoxWT8,
+                  ],
+                ),
+                // SizedBox(height: 16),
+                //
+                // // Sale Amount Cards
+                //SaleAmountCards(),
 
-                  SizedBox(height: 16),
+                SizedBox(height: 16),
 
-                  // Grid of Stat Cards
-                  StatsGridGM(),
-                  SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Divider(
-                          color: grey5454,
-                        ),
+                // Grid of Stat Cards
+                StatsGridGM(),
+                SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Divider(
+                        color: grey5454,
                       ),
-                      Text_Widget(
-                        text: '  Allocated Coupon Book  ',
-                        fontSize: 13,
-                        fontweight: wt600,
+                    ),
+                    Text_Widget(
+                      text: '  Allocated Coupon Book  ',
+                      fontSize: 13,
+                      fontweight: wt600,
+                    ),
+                    Expanded(
+                      child: const Divider(
+                        height: 1,
+                        color: grey5454,
                       ),
-                      Expanded(
-                        child: const Divider(
-                          height: 1,
-                          color: grey5454,
-                        ),
-                      )
-                    ],
-                  ),
-                  SizedBox(height: 16),
-                  CouponCardSectionGM()
-                ],
-              );
-            }
-          ),
+                    )
+                  ],
+                ),
+                SizedBox(height: 16),
+                CouponCardSectionGM()
+              ],
+            );
+          }),
         ),
       ),
     );
@@ -171,7 +189,8 @@ class DashboardScreenForAccInGM extends StatelessWidget {
 }
 
 class CouponCardGM extends StatelessWidget {
-  const CouponCardGM({super.key, required this.couponCode, required this.count});
+  const CouponCardGM(
+      {super.key, required this.couponCode, required this.count});
   final String couponCode;
   final String count;
 
@@ -283,7 +302,9 @@ class AccountTabButton extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 42, vertical: 11),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Color.fromRGBO(155, 155, 155, 1), ),
+                    border: Border.all(
+                      color: Color.fromRGBO(155, 155, 155, 1),
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.grey.withOpacity(0.2),
@@ -316,13 +337,12 @@ class PriceBox extends StatelessWidget {
   final String regionName;
   final String amount;
 
-   PriceBox({super.key,required this.amount,required this.regionName}
-       );
+  PriceBox({super.key, required this.amount, required this.regionName});
 
   @override
   Widget build(BuildContext context) {
-    return  Container(
-      padding: EdgeInsets.symmetric(horizontal: 30,vertical: 10),
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
       decoration: BoxDecoration(
         color: whiteFFFF,
         boxShadow: [
@@ -333,16 +353,22 @@ class PriceBox extends StatelessWidget {
             spreadRadius: -24,
           ),
         ],
-
       ),
       child: Column(
         children: [
-          Text_Widget(text: regionName, fontSize: font18,color: grey5454,),
+          Text_Widget(
+            text: regionName,
+            fontSize: font18,
+            color: grey5454,
+          ),
           sizedBoxHT10,
-          Text_Widget(text: amount, fontSize: font20,fontweight: wt600,),
+          Text_Widget(
+            text: amount,
+            fontSize: font20,
+            fontweight: wt600,
+          ),
         ],
       ),
     );
   }
 }
-

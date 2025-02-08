@@ -54,9 +54,7 @@ import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 
-class CRMController extends ChangeNotifier {
-
-
+class CRMProvider extends ChangeNotifier {
   // date picker for CRM
   DateTime? _selectedCusFromDate;
   DateTime? _selectedCusToDate;
@@ -193,7 +191,8 @@ class CRMController extends ChangeNotifier {
 
     if (pickedDate != null) {
       // Calculate the start of the week (e.g., Monday of the selected week)
-      DateTime startOfWeek = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      DateTime startOfWeek =
+          pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
 
       // Set the selected start of the week
       _selectedWeekStartDate = startOfWeek;

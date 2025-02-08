@@ -29,7 +29,7 @@ class HeadCashiersHomeGM extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         child: SingleChildScrollView(
-          child: Consumer<DashboardScreenControllerForGM>(
+          child: Consumer<DashboardScreenProviderForGM>(
               builder: (context, value, child) {
             String selectedCategory = value.selectedTab;
             return Column(

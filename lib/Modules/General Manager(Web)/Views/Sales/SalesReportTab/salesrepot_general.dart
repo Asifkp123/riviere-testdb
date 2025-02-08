@@ -21,19 +21,19 @@ class SalesrepotGeneralTab extends StatelessWidget {
     'Sales Reports',
     'Credit Report',
     'Product Wise'
-  ]; final List<String> names = [
+  ];
+  final List<String> names = [
     'Cash',
     'Coupon',
     'Cash',
     'Coupon',
   ];
 
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<GeneralController>(builder: (context, genValue, child) {
+    return Consumer<GeneralProvider>(builder: (context, genValue, child) {
       return Scaffold(
         body: SingleChildScrollView(
           child: Column(
@@ -47,7 +47,8 @@ class SalesrepotGeneralTab extends StatelessWidget {
                       color: Colors.transparent,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                          color: CupertinoColors.inactiveGray.withOpacity(0.34))),
+                          color:
+                              CupertinoColors.inactiveGray.withOpacity(0.34))),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
@@ -110,7 +111,8 @@ class SalesrepotGeneralTab extends StatelessWidget {
                               Expanded(
                                 child: Container(
                                   height: 45,
-                                  padding: EdgeInsets.symmetric(vertical: 4,horizontal: 10),
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 4, horizontal: 10),
                                   decoration: BoxDecoration(
                                       color: Colors.transparent,
                                       borderRadius: BorderRadius.circular(10),
@@ -120,40 +122,50 @@ class SalesrepotGeneralTab extends StatelessWidget {
                                   child: GridView.builder(
                                     itemCount: menuItems.length,
                                     physics: NeverScrollableScrollPhysics(),
-                                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 4, // Set the number of items per row
-                                      crossAxisSpacing: 10.0, // Spacing between columns
-                                      mainAxisSpacing: 10,
-                                      mainAxisExtent: 35// Spacing between rows
-                                    ),
+                                    gridDelegate:
+                                        const SliverGridDelegateWithFixedCrossAxisCount(
+                                            crossAxisCount:
+                                                4, // Set the number of items per row
+                                            crossAxisSpacing:
+                                                10.0, // Spacing between columns
+                                            mainAxisSpacing: 10,
+                                            mainAxisExtent:
+                                                35 // Spacing between rows
+                                            ),
                                     itemBuilder: (context, index) {
                                       return GestureDetector(
                                         onTap: () {
                                           genValue.setSelectedIndexSales(index);
                                         },
                                         child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10),
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(
-                                            color: genValue.selectedIndexsales == index
-                                                ? const Color(0xFF3F51B5)
-                                                : Color(0xffEBEBEB).withOpacity(1),
-                                            borderRadius: BorderRadius.circular(8),
+                                            color:
+                                                genValue.selectedIndexsales ==
+                                                        index
+                                                    ? const Color(0xFF3F51B5)
+                                                    : Color(0xffEBEBEB)
+                                                        .withOpacity(1),
+                                            borderRadius:
+                                                BorderRadius.circular(8),
                                           ),
                                           child: Text(
                                             menuItems[index],
                                             style: TextStyle(
-                                              color: genValue.selectedIndexsales == index
-                                                  ? Colors.white
-                                                  : Colors.black,
+                                              color:
+                                                  genValue.selectedIndexsales ==
+                                                          index
+                                                      ? Colors.white
+                                                      : Colors.black,
                                               fontSize: font14,
                                             ),
                                           ),
                                         ),
                                       );
                                     },
-                                  )
-                                  ,
+                                  ),
                                 ),
                               ),
                               sizedBoxWT20,
@@ -165,16 +177,18 @@ class SalesrepotGeneralTab extends StatelessWidget {
                                       child: InkWell(
                                         onTap: () => genValue
                                             .fromeDatepickerForSalesReportTabPage(
-                                            context),
+                                                context),
                                         child: Container(
                                           width: 298,
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 8, horizontal: 16),
                                           decoration: BoxDecoration(
                                               color: Colors.transparent,
-                                              borderRadius: BorderRadius.circular(14),
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
                                               border: Border.all(
-                                                  color: CupertinoColors.inactiveGray
+                                                  color: CupertinoColors
+                                                      .inactiveGray
                                                       .withOpacity(0.34),
                                                   width: 1)),
                                           child: Row(
@@ -184,22 +198,25 @@ class SalesrepotGeneralTab extends StatelessWidget {
                                                 color: grey5454,
                                               ),
                                               genValue.selectedFromDateSalesReportTab !=
-                                                  null
-                                                  ? Text(DateFormat('dd/MM/yyyy')
-                                                  .format(genValue
-                                                  .selectedFromDateSalesReportTab!))
+                                                      null
+                                                  ? Text(DateFormat(
+                                                          'dd/MM/yyyy')
+                                                      .format(genValue
+                                                          .selectedFromDateSalesReportTab!))
                                                   : Flexible(
-                                                child: Text(
-                                                  "From Date",
-                                                  style: GoogleFonts.poppins(
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  ),
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                    
+                                                      child: Text(
+                                                        "From Date",
+                                                        style:
+                                                            GoogleFonts.poppins(
+                                                          color: grey5454,
+                                                          fontWeight:
+                                                              FontWeight.w400,
+                                                          fontSize: 14,
+                                                        ),
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                      ),
+                                                    ),
                                             ],
                                           ),
                                         ),
@@ -210,16 +227,19 @@ class SalesrepotGeneralTab extends StatelessWidget {
                                       flex: 1,
                                       child: InkWell(
                                         onTap: () => genValue
-                                            .ToDatepickerForSalesReportTabPage(context),
+                                            .ToDatepickerForSalesReportTabPage(
+                                                context),
                                         child: Container(
                                           width: 298,
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 8, horizontal: 16),
                                           decoration: BoxDecoration(
                                               color: Colors.transparent,
-                                              borderRadius: BorderRadius.circular(14),
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
                                               border: Border.all(
-                                                  color: CupertinoColors.inactiveGray
+                                                  color: CupertinoColors
+                                                      .inactiveGray
                                                       .withOpacity(0.34),
                                                   width: 1)),
                                           child: Row(
@@ -229,22 +249,25 @@ class SalesrepotGeneralTab extends StatelessWidget {
                                                 color: grey5454,
                                               ),
                                               genValue.selectedToDateSalesReportTab !=
-                                                  null
-                                                  ? Text(DateFormat('dd/MM/yyyy')
-                                                  .format(genValue
-                                                  .selectedToDateSalesReportTab!))
+                                                      null
+                                                  ? Text(DateFormat(
+                                                          'dd/MM/yyyy')
+                                                      .format(genValue
+                                                          .selectedToDateSalesReportTab!))
                                                   : Flexible(
-                                                child: Text(
-                                                  "To Date",
-                                                  style: GoogleFonts.poppins(
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  ),
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
-                                              ),
-                                
+                                                      child: Text(
+                                                        "To Date",
+                                                        style:
+                                                            GoogleFonts.poppins(
+                                                          color: grey5454,
+                                                          fontWeight:
+                                                              FontWeight.w400,
+                                                          fontSize: 14,
+                                                        ),
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                      ),
+                                                    ),
                                             ],
                                           ),
                                         ),
@@ -253,27 +276,32 @@ class SalesrepotGeneralTab extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              
                             ],
                           ),
                           Center(
                             child: Builder(
                               builder: (context) {
                                 if (genValue.selectedIndexsales == 0) {
-                                  return SalesReportDashboardGeneral(context, genValue.selectedIndexsales,);
+                                  return SalesReportDashboardGeneral(
+                                    context,
+                                    genValue.selectedIndexsales,
+                                  );
                                 } else if (genValue.selectedIndexsales == 1) {
-                                  return ReportListGeneral(context, genValue.selectedIndexsales,names);
-                                } else if(genValue.selectedIndexsales == 2){
-                                  return  CrediReportSalesGeneral(context, genValue.selectedIndexsales);
-                                }else if(genValue.selectedIndexsales == 3){
-                                  return  ProductwiseReportGeneral(context, genValue.selectedIndexsales);
-                                }else{
-                                  return Text('No data available for the selected item.');
+                                  return ReportListGeneral(context,
+                                      genValue.selectedIndexsales, names);
+                                } else if (genValue.selectedIndexsales == 2) {
+                                  return CrediReportSalesGeneral(
+                                      context, genValue.selectedIndexsales);
+                                } else if (genValue.selectedIndexsales == 3) {
+                                  return ProductwiseReportGeneral(
+                                      context, genValue.selectedIndexsales);
+                                } else {
+                                  return Text(
+                                      'No data available for the selected item.');
                                 }
                               },
                             ),
                           )
-
                         ],
                       ),
                     ),

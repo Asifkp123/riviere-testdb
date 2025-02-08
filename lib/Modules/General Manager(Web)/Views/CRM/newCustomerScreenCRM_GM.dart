@@ -136,7 +136,7 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
@@ -206,7 +206,6 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                           child: InkWell(
                             onTap: () {
                               value.selectedNewEnquiryDateGM(context);
-
                             },
                             child: Container(
                               height: 41,
@@ -228,7 +227,7 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
                                     text: value.selectedEnquiryDateGM != null
@@ -250,7 +249,6 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                           child: InkWell(
                             onTap: () {
                               value.selectedNewFollowUpDateGM(context);
-
                             },
                             child: Container(
                               height: 41,
@@ -271,8 +269,8 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                   Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
                                     text: value.selectedFollowUpDateGM != null
@@ -757,7 +755,7 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                               ),
                             ),
                           );
-                        } else if (columns[colIndex] =='Customer Status') {
+                        } else if (columns[colIndex] == 'Customer Status') {
                           Color containerColor;
                           String statusText = cell;
                           Color textColor = black0000;

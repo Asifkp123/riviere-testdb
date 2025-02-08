@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../Controllers/generalcontroller.dart';
 
 Widget RegionSelectionForNewCustomerGM(String text, int index) {
-  return Consumer<GeneralController>(
+  return Consumer<GeneralProvider>(
     builder: (context, controller, child) {
       bool isSelected = index == controller.selectedIndexForNewCustomer;
 
@@ -42,9 +42,12 @@ Widget RegionSelectionForNewCustomerGM(String text, int index) {
                   softWrap: true,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
-                    fontSize: 14, // Slightly smaller font size for responsiveness
+                    fontSize:
+                        14, // Slightly smaller font size for responsiveness
                     fontWeight: FontWeight.w400,
-                    color: isSelected ? Colors.white : Color(0xff545454).withOpacity(1),
+                    color: isSelected
+                        ? Colors.white
+                        : Color(0xff545454).withOpacity(1),
                   ),
                 ),
               ),

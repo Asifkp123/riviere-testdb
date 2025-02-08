@@ -349,7 +349,7 @@ class CalenderBoxWithDate_Widget_SalseReport extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value =
-        Provider.of<Createphoneorderscreencontroller>(context, listen: false);
+        Provider.of<CreatephoneorderscreenProvider>(context, listen: false);
     TextEditingController datePickerController = TextEditingController(
         text: DateFormat('dd-MM-yyyy').format(DateTime.now()));
     var height = MediaQuery.of(context).size.height;
@@ -374,7 +374,7 @@ class CalenderBoxWithDate_Widget_SalseReport extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         color: whiteFFFF,
       ),
-      child: Consumer<Createphoneorderscreencontroller>(
+      child: Consumer<CreatephoneorderscreenProvider>(
           builder: (context1, value, child) {
         return Row(
           mainAxisSize: MainAxisSize.min,

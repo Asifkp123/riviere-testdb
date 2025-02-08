@@ -4,6 +4,14 @@ class RegionModel{
   RegionModel(this.regionId,this.regionName);
 }
 
+class JobRollModel {
+  String jobRollId;
+  String jobRollTitle;
+  JobRollModel(this.jobRollId, this.jobRollTitle);
+}
+
+
+
 class BuildingsDetails{
   String buildingId;
   String buldingRegion;

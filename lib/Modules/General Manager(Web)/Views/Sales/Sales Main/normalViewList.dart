@@ -9,8 +9,8 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../Controllers/salesControllerGM.dart';
 import 'Widgets/normalList Widgets.dart';
 
-Widget normalViewListGM(BuildContext context, SalesControllerGM salesValue) {
-  final provider = Provider.of<DashboardScreenControllerForGM>(context);
+Widget normalViewListGM(BuildContext context, SalesProviderGM salesValue) {
+  final provider = Provider.of<DashboardScreenProviderForGM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return Padding(

@@ -1,4 +1,3 @@
-
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -118,7 +117,8 @@ class HotCoolDispenserLC extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(26),
-                              border: Border.all(color: const Color(0xFFEBEBEB)),
+                              border:
+                                  Border.all(color: const Color(0xFFEBEBEB)),
                               boxShadow: const [
                                 BoxShadow(
                                   color: Color(0x1F000000),
@@ -129,7 +129,8 @@ class HotCoolDispenserLC extends StatelessWidget {
                             ),
                             child: Center(
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceAround,
                                 children: [
                                   const Padding(
                                     padding: EdgeInsets.only(left: 13),
@@ -142,54 +143,54 @@ class HotCoolDispenserLC extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  Consumer<LogInController>(
-                                      builder: (context,custController,child) {
-                                        return Row(
-                                          children: [
-                                            GestureDetector(
-                                              onTap: () {
-                                                custController.decrement();
-                                              },
-                                              child: Container(
-                                                height:25,
-                                                width:25 ,
-                                                decoration: BoxDecoration(
-                                                    color: blue8ED0,
-                                                    borderRadius: BorderRadius.circular(20)
-                                                ),
-                                                child: Center(child: Icon(Icons.remove, color: Colors.white)),
-
-                                              ),
-                                            ),
-                                            SizedBox(width: 10),
-                                            Text(
-                                              "${custController.quantity}",
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                            SizedBox(width: 10),
-                                            GestureDetector(
-                                              onTap: () {
-                                                custController.increment();
-                                              },
-                                              child: Container(
-                                                height:25,
-                                                width:25 ,
-                                                decoration: BoxDecoration(
-                                                    color: blue8ED0,
-                                                    borderRadius: BorderRadius.circular(20)
-                                                ),
-                                                child: Center(child: Icon(Icons.add, color: Colors.white)),
-
-                                              ),
-                                            ),
-                                          ],
-                                        );
-                                      }
-                                  )
-
+                                  Consumer<LogInProvider>(builder:
+                                      (context, custController, child) {
+                                    return Row(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            custController.decrement();
+                                          },
+                                          child: Container(
+                                            height: 25,
+                                            width: 25,
+                                            decoration: BoxDecoration(
+                                                color: blue8ED0,
+                                                borderRadius:
+                                                    BorderRadius.circular(20)),
+                                            child: Center(
+                                                child: Icon(Icons.remove,
+                                                    color: Colors.white)),
+                                          ),
+                                        ),
+                                        SizedBox(width: 10),
+                                        Text(
+                                          "${custController.quantity}",
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        SizedBox(width: 10),
+                                        GestureDetector(
+                                          onTap: () {
+                                            custController.increment();
+                                          },
+                                          child: Container(
+                                            height: 25,
+                                            width: 25,
+                                            decoration: BoxDecoration(
+                                                color: blue8ED0,
+                                                borderRadius:
+                                                    BorderRadius.circular(20)),
+                                            child: Center(
+                                                child: Icon(Icons.add,
+                                                    color: Colors.white)),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  })
                                 ],
                               ),
                             ),
@@ -270,7 +271,7 @@ class HotCoolDispenserLC extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text_Widget(
                     text:
-                    "Enjoy the perfect temperature for every drink with our Hot and Cool Water Dispenser. Designed for convenience and efficiency, this dispenser offers:",
+                        "Enjoy the perfect temperature for every drink with our Hot and Cool Water Dispenser. Designed for convenience and efficiency, this dispenser offers:",
                     fontSize: 12,
                     fontweight: FontWeight.w400,
                     color: Colors.black,
@@ -355,7 +356,6 @@ class HotCoolDispenserLC extends StatelessWidget {
 class CustomCarousel extends StatelessWidget {
   final ValueNotifier<int> _currentIndex = ValueNotifier<int>(0);
   final List<String> images = [
-
     'assets/adminImages/hot&cooldispenser.png',
     'assets/adminImages/hot&cooldispenser.png',
   ];
@@ -521,7 +521,7 @@ Widget hot$CoolListWidgetSubApp(BuildContext context) {
                             builder: (_) {
                               return Center(
                                 child:
-                                Image.asset("assets/gif/cartLoading.gif"),
+                                    Image.asset("assets/gif/cartLoading.gif"),
                               );
                             },
                           );
@@ -554,15 +554,15 @@ Widget hot$CoolListWidgetSubApp(BuildContext context) {
                             backgroundColor: Colors.transparent,
                             child: isItemAdded[index]
                                 ? Image.asset(
-                              "assets/cartImageGreen.png",
-                              fit: BoxFit.contain,
-                              height: width / 16,
-                            )
+                                    "assets/cartImageGreen.png",
+                                    fit: BoxFit.contain,
+                                    height: width / 16,
+                                  )
                                 : Icon(
-                              Icons.shopping_cart_outlined,
-                              color: Colors.black,
-                              size: width / 18.45,
-                            ),
+                                    Icons.shopping_cart_outlined,
+                                    color: Colors.black,
+                                    size: width / 18.45,
+                                  ),
                           ),
                         ),
                       ),
@@ -574,7 +574,12 @@ Widget hot$CoolListWidgetSubApp(BuildContext context) {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text_Widget(text: bottleName[index],fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                      Text_Widget(
+                        text: bottleName[index],
+                        fontSize: 14,
+                        fontweight: FontWeight.w400,
+                        color: black1111,
+                      ),
 
                       sizedBoxHT5,
                       // Price, MRP, and Offer

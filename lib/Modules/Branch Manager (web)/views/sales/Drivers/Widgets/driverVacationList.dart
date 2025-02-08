@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 
 Widget DriverVacationGrid(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForBM>(context);
+  final provider = Provider.of<DashboardScreenProviderForBM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(

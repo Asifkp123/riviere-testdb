@@ -17,7 +17,7 @@ class BuildSettingsScreenGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     final width = MediaQuery.of(context).size.width;
 
     return Scaffold(
@@ -66,7 +66,7 @@ class BuildSettingsScreenGM extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, double width) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Container(
       child: Container(
         height: 72,

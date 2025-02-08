@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-class ServiceAgreementControllerGM with ChangeNotifier {
+class ServiceAgreementProviderGM with ChangeNotifier {
   int _selectedIndex = 0;
   String _selectedCity = 'All';
 
@@ -146,7 +146,8 @@ class ServiceAgreementControllerGM with ChangeNotifier {
   DateTime? selectedToDateMA;
 
   Future<void> selectFromDateMA(BuildContext context) async {
-    final dateProvider = Provider.of<ServiceAgreementControllerGM>(context, listen: false);
+    final dateProvider =
+        Provider.of<ServiceAgreementProviderGM>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedFromDateMA,
@@ -159,7 +160,8 @@ class ServiceAgreementControllerGM with ChangeNotifier {
   }
 
   Future<void> selectToDateMA(BuildContext context) async {
-    final dateProvider = Provider.of<ServiceAgreementControllerGM>(context, listen: false);
+    final dateProvider =
+        Provider.of<ServiceAgreementProviderGM>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedToDateMA,

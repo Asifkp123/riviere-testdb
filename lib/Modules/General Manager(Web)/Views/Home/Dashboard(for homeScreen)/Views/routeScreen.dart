@@ -21,7 +21,7 @@ class RouteScreenGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final List<String> Route = [
@@ -110,7 +110,7 @@ class RouteScreenGM extends StatelessWidget {
                           builder: (context, constraints) {
                             final crossAxisCount =
                                 constraints.maxWidth > 900 ? 6 : 3;
-                            return Consumer<GeneralController>(
+                            return Consumer<GeneralProvider>(
                               builder: (context, generalValue, child) {
                                 return Padding(
                                   padding:

@@ -1,13 +1,14 @@
 import 'dart:collection';
-import 'dart:typed_data';  // Add this correct import
+import 'dart:typed_data'; // Add this correct import
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 
 import '../models/adminModels.dart';
-import 'databaseFuctionsController.dart';
 
 class AdminController with ChangeNotifier {
   AdminController() {
@@ -59,6 +60,7 @@ class AdminController with ChangeNotifier {
     _selectedEmployeeType = newCategory;
     notifyListeners();
   }
+
   void setSelectedJobRole(String jobRole) {
     _selectedEmployeeType = jobRole;
     notifyListeners();
@@ -544,7 +546,6 @@ class AdminController with ChangeNotifier {
   String get selectedRegion => _selectedRegion;
   bool get regionEditable => _regionEditable;
 
-
   void updateRegion(String newRegion) {
     if (_regionEditable) {
       _selectedRegion = newRegion;
@@ -565,7 +566,6 @@ class AdminController with ChangeNotifier {
     notifyListeners();
   }
 
-
   // Add Buildings---------------------------------
 
   TextEditingController buildingNameController = TextEditingController();
@@ -575,15 +575,15 @@ class AdminController with ChangeNotifier {
   TextEditingController buildingAddressController = TextEditingController();
 
   void addBuildings() {
-      // get RegionId............
-  String regionId = '';
-  for (RegionModel region in regionModelList) {
-    // region id matches the selected region name
-    if (region.regionName == _selectedRegion) {
-      regionId = region.regionId;
-      break;
+    // get RegionId............
+    String regionId = '';
+    for (RegionModel region in regionModelList) {
+      // region id matches the selected region name
+      if (region.regionName == _selectedRegion) {
+        regionId = region.regionId;
+        break;
+      }
     }
-  }
     String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
     Map<String, dynamic> addBuildings = {
       "BUILDING_ID": buildingId,
@@ -679,12 +679,19 @@ class AdminController with ChangeNotifier {
         "ADDRESS": buildingAddressController.text,
       };
 
-      await db.collection("BUILDINGS").doc(buildingId).set(
-          updateData, SetOptions(merge: true));
+      await db
+          .collection("BUILDINGS")
+          .doc(buildingId)
+          .set(updateData, SetOptions(merge: true));
 
       // sub collection LOGS
       String logId = DateTime.now().millisecondsSinceEpoch.toString();
-      await db.collection("BUILDINGS").doc(buildingId).collection("LOGS").doc(logId).set({
+      await db
+          .collection("BUILDINGS")
+          .doc(buildingId)
+          .collection("LOGS")
+          .doc(logId)
+          .set({
         "EDITED_BY": "",
         "EDITED_TIME": DateTime.now(),
       });
@@ -718,12 +725,13 @@ class AdminController with ChangeNotifier {
         "DELETED_BY": "",
         "DELETED_TIME": DateTime.now(),
       });
-      await deleteBuilding(buildingId,);
+      await deleteBuilding(
+        buildingId,
+      );
       await getBuildingDetails();
       notifyListeners();
     }
   }
-
 
 // Add Staf Details ..................
 
@@ -734,10 +742,10 @@ class AdminController with ChangeNotifier {
   TextEditingController staffWhatsappController = TextEditingController();
   TextEditingController staffEmiratesIdController = TextEditingController();
 
-  void addStaffDetails(BuildContext context){
+  void addStaffDetails(BuildContext context) {
     String staffId = DateTime.now().millisecondsSinceEpoch.toString();
 
-     String regionId ='';
+    String regionId = '';
     for (RegionModel region in regionModelList) {
       if (region.regionName == _selectedRegion) {
         regionId = region.regionId;
@@ -745,9 +753,10 @@ class AdminController with ChangeNotifier {
       }
     }
 
-    final routeValue = Provider.of<DatabaseFunctionController>(context, listen: false);
+    final routeValue =
+        Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
-    String routeId ='';
+    String routeId = '';
     for (RouteDetails route in routeValue.routeDetailsList) {
       if (route.routeNo == _selectedRouteNo) {
         routeId = route.routeId;
@@ -768,11 +777,14 @@ class AdminController with ChangeNotifier {
       "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
       "STAFF_ROUTE": selectedRouteNo,
       "STAFF_ROUTE_ID": routeId,
-      "ACTIVE_CUSTOMER":"YES",
+      "ACTIVE_CUSTOMER": "YES",
       "ADDED_BY": '',
       "ADDED_TIME": DateTime.now(),
     };
-    db.collection("STAFF_DETAILS").doc(staffId).set(staffDetails, SetOptions(merge: true));
+    db
+        .collection("STAFF_DETAILS")
+        .doc(staffId)
+        .set(staffDetails, SetOptions(merge: true));
     notifyListeners();
   }
 
@@ -802,8 +814,6 @@ class AdminController with ChangeNotifier {
           map["STAFF_ROUTE_ID"] ?? '',
           map["ACTIVE_CUSTOMER"] ?? '',
           isDeactivated: map["ACTIVE_CUSTOMER"] == "NO",
-
-
         ));
       }
       notifyListeners();
@@ -814,9 +824,8 @@ class AdminController with ChangeNotifier {
 
   // Edit StaffDetails...........
 
-  void editStaffDetails(BuildContext context, staffId){
-
-    String regionId ='';
+  void editStaffDetails(BuildContext context, staffId) {
+    String regionId = '';
     for (RegionModel region in regionModelList) {
       if (region.regionName == _selectedRegion) {
         regionId = region.regionId;
@@ -824,9 +833,10 @@ class AdminController with ChangeNotifier {
       }
     }
 
-    final routeValue = Provider.of<DatabaseFunctionController>(context, listen: false);
+    final routeValue =
+        Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
-    String routeId ='';
+    String routeId = '';
     for (RouteDetails route in routeValue.routeDetailsList) {
       if (route.routeNo == _selectedRouteNo) {
         routeId = route.routeId;
@@ -834,7 +844,7 @@ class AdminController with ChangeNotifier {
       }
     }
 
-    Map<String,dynamic>  editStaff ={
+    Map<String, dynamic> editStaff = {
       "STAFF_JOB_ROLE": selectedEmployeeType,
       "STAFF_ID": staffId,
       "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
@@ -851,13 +861,21 @@ class AdminController with ChangeNotifier {
       "ADDED_BY": '',
       "ADDED_TIME": DateTime.now(),
     };
-    db.collection("STAFF_DETAILS").doc(staffId).set(editStaff,SetOptions(merge: true));
+    db
+        .collection("STAFF_DETAILS")
+        .doc(staffId)
+        .set(editStaff, SetOptions(merge: true));
 
     // Log Collection,
     String logId = DateTime.now().millisecondsSinceEpoch.toString();
-    db.collection("STAFF_DETAILS").doc(staffId).collection("LOGS").doc(logId).set({
+    db
+        .collection("STAFF_DETAILS")
+        .doc(staffId)
+        .collection("LOGS")
+        .doc(logId)
+        .set({
       "EDITED_BY": '',
-      "EDITED_TIME":DateTime.now(),
+      "EDITED_TIME": DateTime.now(),
     });
     getStaffDetails();
     notifyListeners();
@@ -874,6 +892,7 @@ class AdminController with ChangeNotifier {
     _isDeactivated = value;
     notifyListeners();
   }
+
 // data save tem.... Then update click value store...............
   void setTempDeactivation(bool value) {
     _tempDeactivationStatus = value;
@@ -883,7 +902,8 @@ class AdminController with ChangeNotifier {
   // get Deactivate Status for EditStaff Page...........
 
   Future<void> fetchDeactivationStatus(String staffId) async {
-    var datas = await FirebaseFirestore.instance.collection("STAFF_DETAILS")
+    var datas = await FirebaseFirestore.instance
+        .collection("STAFF_DETAILS")
         .doc(staffId)
         .get();
 
@@ -895,24 +915,24 @@ class AdminController with ChangeNotifier {
     }
   }
 
-
   Future<void> updateDeactivationStatus(String staffId) async {
     try {
       // Update Firebase
-      await db.collection("STAFF_DETAILS").doc(staffId).update({
-        "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"
-      });
+      await db
+          .collection("STAFF_DETAILS")
+          .doc(staffId)
+          .update({"ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"});
 
-
-      var staffIndex = addStaffDetailsList.indexWhere((staff) => staff.staffId == staffId);
+      var staffIndex =
+          addStaffDetailsList.indexWhere((staff) => staff.staffId == staffId);
       if (staffIndex != -1) {
         addStaffDetailsList[staffIndex].isDeactivated = _tempDeactivationStatus;
-        addStaffDetailsList[staffIndex].activeCustomer = _tempDeactivationStatus ? "NO" : "YES";
+        addStaffDetailsList[staffIndex].activeCustomer =
+            _tempDeactivationStatus ? "NO" : "YES";
       }
 
       _isDeactivated = _tempDeactivationStatus;
       notifyListeners();
-
     } catch (e) {
       print("Error updating deactivation status: $e");
     }
@@ -941,13 +961,10 @@ class AdminController with ChangeNotifier {
     notifyListeners();
   }
 
-
-
   // same whatsapp number function
   bool isSameAsMobileTwo = false;
   String whatsappNumber = '';
   String mobileNumber = '';
-
 
   void toggleSameAsMobileTwo(bool value) {
     isSameAsMobileTwo = value;
@@ -966,17 +983,13 @@ class AdminController with ChangeNotifier {
     _selectedEmployeeType = 'Select Job Role';
     _selectedRegion = '';
     _selectedRouteNo = '';
-
   }
-
-
 
 // Image picker to select an image
   Uint8List? selectedImage;
   String? staffImageUrl;
   Future<void> pickImage(BuildContext context) async {
     try {
-
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.image,
         allowMultiple: false,
@@ -991,9 +1004,7 @@ class AdminController with ChangeNotifier {
       }
     } catch (e) {
       print("Error picking/uploading image: $e");
-    } finally {
-
-    }
+    } finally {}
   }
 
   // Upload image to Firebase Storage and get the URL
@@ -1002,7 +1013,9 @@ class AdminController with ChangeNotifier {
       throw Exception("No image selected");
     }
 
-    Reference ref = FirebaseStorage.instance.ref().child("staff_images/${DateTime.now().millisecondsSinceEpoch}");
+    Reference ref = FirebaseStorage.instance
+        .ref()
+        .child("staff_images/${DateTime.now().millisecondsSinceEpoch}");
     UploadTask uploadTask = ref.putData(selectedImage!);
 
     TaskSnapshot taskSnapshot = await uploadTask;
@@ -1011,4 +1024,20 @@ class AdminController with ChangeNotifier {
     return imageUrl;
   }
 
+  List<String> _complaintTitles = [
+    'Quality',
+    'Service',
+    'Leaking',
+    'Dispenser',
+    'Replacement'
+  ];
+
+  List<String> get complaintTitles => _complaintTitles;
+
+  void addCategory(String category) {
+    if (category.isNotEmpty && !_complaintTitles.contains(category)) {
+      _complaintTitles.add(category);
+      notifyListeners(); // Notify UI to update
+    }
+  }
 }

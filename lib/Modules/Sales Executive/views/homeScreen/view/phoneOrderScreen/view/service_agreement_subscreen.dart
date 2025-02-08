@@ -28,7 +28,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ServiceAgreementControllerForSE>(
+    return Consumer<ServiceAgreementProviderForSE>(
       builder: (context, provider, child) {
         var height = MediaQuery.of(context).size.height;
         return Scaffold(
@@ -70,7 +70,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                     text: 'Get OTP',
                     fontSize: font14,
                     onPressed: () {
-                      Provider.of<Createphoneorderscreencontroller>(context,
+                      Provider.of<CreatephoneorderscreenProvider>(context,
                               listen: false)
                           .showServiceAgreementUpdate();
                       callNext(
@@ -358,7 +358,7 @@ class OrderCancelCompletedSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-               SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(),
               sizedBoxHT10,
               Column(
                 children: [
@@ -543,7 +543,7 @@ class OrderCancelCompletedSalesDetailsScreen extends StatelessWidget {
       builder: (BuildContext context) {
         Future.delayed(const Duration(seconds: 3), () {
           back(context);
-          callNext( BottomNavigation(), context);
+          callNext(BottomNavigation(), context);
         });
 
         return Container(

@@ -33,10 +33,9 @@ class ServiceAgreementsWithNew extends StatelessWidget {
           child: Column(
             children: [
               sizedBoxHT20,
-              Consumer<ServiceArgmntController>(
+              Consumer<ServiceArgmntProvider>(
                   builder: (context, servicePro, child) {
-                return
-                  Row(
+                return Row(
                   children: [
                     Container(
                       width: width / 2.3,
@@ -72,7 +71,6 @@ class ServiceAgreementsWithNew extends StatelessWidget {
                         ),
                       ),
                     ),
-
                     sizedBoxWT20,
                     SizedBox(
                       width: 300, // Fixed width for Route 109
@@ -102,7 +100,7 @@ class ServiceAgreementsWithNew extends StatelessWidget {
                       child: SizedBox(
                         width: 300,
                         // Fixed width for FromDate
-                        height:48,
+                        height: 48,
                         child: InkWell(
                           onTap: () {
                             servicePro.selectFromDate(context);
@@ -113,19 +111,19 @@ class ServiceAgreementsWithNew extends StatelessWidget {
                               borderRadius: BorderRadius.circular(12),
                               color: Colors.white,
                               border: Border.all(color: whiteEBEB),
-                                boxShadow: [
-                                      // BoxShadow(
-                                      //   color: whiteEBEB,
-                                      //   blurRadius: 4,
-                                      //   offset: const Offset(0, 2),
-                                      // ),
-                                      BoxShadow(
-                                        color: whiteEBEB,
-                                        blurRadius: 6,
-                                        spreadRadius: -0.25,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                    ],
+                              boxShadow: [
+                                // BoxShadow(
+                                //   color: whiteEBEB,
+                                //   blurRadius: 4,
+                                //   offset: const Offset(0, 2),
+                                // ),
+                                BoxShadow(
+                                  color: whiteEBEB,
+                                  blurRadius: 6,
+                                  spreadRadius: -0.25,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -150,7 +148,7 @@ class ServiceAgreementsWithNew extends StatelessWidget {
                       child: SizedBox(
                         width: 300,
                         // Fixed width for FromDate
-                        height:48,
+                        height: 48,
                         child: InkWell(
                           onTap: () {
                             servicePro.selectToDate(context);

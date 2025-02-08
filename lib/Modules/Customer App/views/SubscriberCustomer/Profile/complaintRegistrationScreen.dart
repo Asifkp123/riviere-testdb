@@ -13,7 +13,6 @@ import '../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../widget/containerWidget.dart';
 import '../PreviousComplaints/PreviousComplaintPage.dart';
 
-
 class ComplaintRegistrationScreen extends StatelessWidget {
   const ComplaintRegistrationScreen({super.key});
 
@@ -37,10 +36,11 @@ class ComplaintRegistrationScreen extends StatelessWidget {
             centerTitle: true,
             backgroundColor: Color(0xFFF9F9F9),
             leading: InkWell(
-              onTap: () {
-                back(context);
-              },
-                child: const Icon(Icons.arrow_back_ios, color: black1111, size: 18)),
+                onTap: () {
+                  back(context);
+                },
+                child: const Icon(Icons.arrow_back_ios,
+                    color: black1111, size: 18)),
             elevation: 0,
           ),
           body: SingleChildScrollView(
@@ -61,8 +61,8 @@ class ComplaintRegistrationScreen extends StatelessWidget {
                       callNext(PreviousComplaintPage(), context);
                     },
                     child: Container(
-                      height: height/16,
-                      width: width/2.2,
+                      height: height / 16,
+                      width: width / 2.2,
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(20),
@@ -89,7 +89,7 @@ class ComplaintRegistrationScreen extends StatelessWidget {
                   ),
                   sizedBoxHT10,
                   Container(
-                    height: height/15,
+                    height: height / 15,
                     width: width,
                     decoration: BoxDecoration(
                       color: whiteFFFF,
@@ -106,7 +106,8 @@ class ComplaintRegistrationScreen extends StatelessWidget {
                     ),
                     child: Center(
                       child: Text_Widget(
-                        text: "Click on Previous History to view previously \nregistered complaints.",
+                        text:
+                            "Click on Previous History to view previously \nregistered complaints.",
                         fontSize: 12,
                         fontweight: FontWeight.w400,
                         color: black1111,
@@ -116,11 +117,9 @@ class ComplaintRegistrationScreen extends StatelessWidget {
                   ),
                   sizedBoxHT16,
                   InkWell(
-                    onTap: () {
-
-                    },
+                    onTap: () {},
                     child: Container(
-                      height: height/7,
+                      height: height / 7,
                       width: 120,
                       decoration: BoxDecoration(
                         color: whiteFFFF,
@@ -155,9 +154,7 @@ class ComplaintRegistrationScreen extends StatelessWidget {
                   sizedBoxHT35,
                   RadioButton(),
                   sizedBoxHT20,
-
                   CustomTextFormField_Widget(
-
                     title: 'Brief the Complaint',
                     keyboardType: TextInputType.name,
                   ),
@@ -203,6 +200,7 @@ class ComplaintRegistrationScreen extends StatelessWidget {
     );
   }
 }
+
 class CustomTextFormField_Widget extends StatelessWidget {
   final TextEditingController? controller;
   final TextInputType? keyboardType;
@@ -276,14 +274,16 @@ class CustomTextFormField_Widget extends StatelessWidget {
     );
   }
 }
+
 class RadioButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround, // Ensures proper spacing
+      mainAxisAlignment:
+          MainAxisAlignment.spaceAround, // Ensures proper spacing
       children: [
         // First container with radio button
-        Consumer<CustomerController>(
+        Consumer<CustomerProvider>(
           builder: (context, radioButtonState, child) {
             return _buildRadioContainer(
               label: 'Quality',
@@ -298,7 +298,7 @@ class RadioButton extends StatelessWidget {
           },
         ),
         // Second container with radio button
-        Consumer<CustomerController>(
+        Consumer<CustomerProvider>(
           builder: (context, radioButtonState, child) {
             return _buildRadioContainer(
               label: 'Service',
@@ -313,7 +313,7 @@ class RadioButton extends StatelessWidget {
           },
         ),
         // Third container with radio button
-        Consumer<CustomerController>(
+        Consumer<CustomerProvider>(
           builder: (context, radioButtonState, child) {
             return _buildRadioContainer(
               label: 'Leaking',
@@ -367,12 +367,11 @@ class RadioButton extends StatelessWidget {
             value: value,
             groupValue: groupValue,
             onChanged: onChanged,
-            fillColor: MaterialStateProperty.resolveWith<Color>(
-                    (states) => blue3F9D),
+            fillColor:
+                MaterialStateProperty.resolveWith<Color>((states) => blue3F9D),
           ),
         ],
       ),
     );
   }
 }
-

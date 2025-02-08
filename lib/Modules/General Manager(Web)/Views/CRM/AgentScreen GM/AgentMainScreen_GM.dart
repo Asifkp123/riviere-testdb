@@ -21,20 +21,20 @@ class _AgentMainScreen_GMState extends State<AgentMainScreen_GM>
   @override
   void initState() {
     super.initState();
-    Provider.of<DashboardScreenControllerForGM>(context, listen: false)
+    Provider.of<DashboardScreenProviderForGM>(context, listen: false)
         .initTabController(this);
   }
 
   @override
   void dispose() {
-    Provider.of<DashboardScreenControllerForGM>(context, listen: false)
+    Provider.of<DashboardScreenProviderForGM>(context, listen: false)
         .disposeTabController();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
 
     return Container(
       padding: EdgeInsets.all(10),

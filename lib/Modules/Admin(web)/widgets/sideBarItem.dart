@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/myColors.dart';
 
 class SidebarItemForAdmin extends StatelessWidget {
-  final String selectedicon;
   final String unselectedicon;
   final String label;
   final bool selected;
@@ -11,7 +11,6 @@ class SidebarItemForAdmin extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    required this.selectedicon,
     required this.unselectedicon,
   });
 
@@ -35,8 +34,9 @@ class SidebarItemForAdmin extends StatelessWidget {
         ),
         child: ListTile(
           leading: Image.asset(
-            selected ? selectedicon : unselectedicon,
-            scale: 3.5,
+            unselectedicon,
+            color: selected ? whiteFFFF : Colors.black87,
+            scale: 3,
           ),
           title: Text(
             label,

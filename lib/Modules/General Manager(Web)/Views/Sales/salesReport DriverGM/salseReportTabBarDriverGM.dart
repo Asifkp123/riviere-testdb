@@ -15,7 +15,6 @@ import 'Widget/DashboardListFor_Driver_GM.dart';
 import 'Widget/ProductWise_ListFor_Driver_GM.dart';
 import 'Widget/Sales_Report_ListFor_Driver_GM.dart';
 
-
 class SalesReportTabBarForDriver_GM extends StatelessWidget {
   SalesReportTabBarForDriver_GM({super.key});
 
@@ -26,19 +25,19 @@ class SalesReportTabBarForDriver_GM extends StatelessWidget {
     'Sales Reports',
     'Credit Report',
     'Product Wise'
-  ]; final List<String> names = [
+  ];
+  final List<String> names = [
     'Cash',
     'Coupon',
     'Cash',
     'Coupon',
   ];
 
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<GeneralController>(builder: (context, generalValue, child) {
+    return Consumer<GeneralProvider>(builder: (context, generalValue, child) {
       return Scaffold(
         backgroundColor: Colors.white,
         body: SingleChildScrollView(
@@ -53,7 +52,8 @@ class SalesReportTabBarForDriver_GM extends StatelessWidget {
                       color: Colors.transparent,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                          color: CupertinoColors.inactiveGray.withOpacity(0.34))),
+                          color:
+                              CupertinoColors.inactiveGray.withOpacity(0.34))),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
@@ -116,7 +116,8 @@ class SalesReportTabBarForDriver_GM extends StatelessWidget {
                               Expanded(
                                 child: Container(
                                   height: 45,
-                                  padding: EdgeInsets.symmetric(vertical: 4,horizontal: 10),
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 4, horizontal: 10),
                                   decoration: BoxDecoration(
                                       color: Colors.transparent,
                                       borderRadius: BorderRadius.circular(10),
@@ -126,32 +127,43 @@ class SalesReportTabBarForDriver_GM extends StatelessWidget {
                                   child: GridView.builder(
                                     itemCount: menuItems.length,
                                     physics: NeverScrollableScrollPhysics(),
-                                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: 4, // Set the number of items per row
-                                        crossAxisSpacing: 10.0, // Spacing between columns
-                                        mainAxisSpacing: 10,
-                                        mainAxisExtent: 35// Spacing between rows
-                                    ),
+                                    gridDelegate:
+                                        const SliverGridDelegateWithFixedCrossAxisCount(
+                                            crossAxisCount:
+                                                4, // Set the number of items per row
+                                            crossAxisSpacing:
+                                                10.0, // Spacing between columns
+                                            mainAxisSpacing: 10,
+                                            mainAxisExtent:
+                                                35 // Spacing between rows
+                                            ),
                                     itemBuilder: (context, index) {
                                       return GestureDetector(
                                         onTap: () {
-                                          generalValue.setSelectedSalesReportDriverGMIndex(index);
+                                          generalValue
+                                              .setSelectedSalesReportDriverGMIndex(
+                                                  index);
                                         },
-                                        child:Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10),
                                           alignment: Alignment.center,
                                           decoration: BoxDecoration(
-                                            color:  generalValue.selectedSalesReportDriverGMIndex == index
+                                            color: generalValue
+                                                        .selectedSalesReportDriverGMIndex ==
+                                                    index
                                                 ? const Color(0xFF3F51B5)
                                                 : Color(0xffEBEBEB)
-                                                .withOpacity(1),
+                                                    .withOpacity(1),
                                             borderRadius:
-                                            BorderRadius.circular(8),
+                                                BorderRadius.circular(8),
                                           ),
                                           child: Text(
                                             menuItems[index],
                                             style: TextStyle(
-                                              color:generalValue.selectedSalesReportDriverGMIndex == index
+                                              color: generalValue
+                                                          .selectedSalesReportDriverGMIndex ==
+                                                      index
                                                   ? Colors.white
                                                   : Colors.black,
                                               fontSize: font14,
@@ -209,16 +221,18 @@ class SalesReportTabBarForDriver_GM extends StatelessWidget {
                                       child: InkWell(
                                         onTap: () => generalValue
                                             .fromDatePickerForSalesReportDriverGM(
-                                            context),
+                                                context),
                                         child: Container(
                                           width: 298,
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 8, horizontal: 16),
                                           decoration: BoxDecoration(
                                               color: Colors.transparent,
-                                              borderRadius: BorderRadius.circular(14),
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
                                               border: Border.all(
-                                                  color: CupertinoColors.inactiveGray
+                                                  color: CupertinoColors
+                                                      .inactiveGray
                                                       .withOpacity(0.34),
                                                   width: 1)),
                                           child: Row(
@@ -228,20 +242,23 @@ class SalesReportTabBarForDriver_GM extends StatelessWidget {
                                                 color: grey5454,
                                               ),
                                               generalValue.selectedFromDateSalesReportDriverGM !=
-                                                  null
-                                                  ? Text(DateFormat('dd/MM/yyyy')
-                                                  .format(generalValue
-                                                  .selectedFromDateSalesReportDriverGM!))
+                                                      null
+                                                  ? Text(DateFormat(
+                                                          'dd/MM/yyyy')
+                                                      .format(generalValue
+                                                          .selectedFromDateSalesReportDriverGM!))
                                                   : Text(
-                                                "From Date",
-                                                style: GoogleFonts.poppins(
-                                                  color: grey5454,
-                                                  fontWeight: FontWeight.w400,
-                                                  fontSize: 14,
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-
+                                                      "From Date",
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                        color: grey5454,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                        fontSize: 14,
+                                                      ),
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
                                             ],
                                           ),
                                         ),
@@ -252,16 +269,19 @@ class SalesReportTabBarForDriver_GM extends StatelessWidget {
                                       flex: 1,
                                       child: InkWell(
                                         onTap: () => generalValue
-                                            .toDatePickerForSalesReportDriverGM(context),
+                                            .toDatePickerForSalesReportDriverGM(
+                                                context),
                                         child: Container(
                                           width: 298,
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 8, horizontal: 16),
                                           decoration: BoxDecoration(
                                               color: Colors.transparent,
-                                              borderRadius: BorderRadius.circular(14),
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
                                               border: Border.all(
-                                                  color: CupertinoColors.inactiveGray
+                                                  color: CupertinoColors
+                                                      .inactiveGray
                                                       .withOpacity(0.34),
                                                   width: 1)),
                                           child: Row(
@@ -271,19 +291,23 @@ class SalesReportTabBarForDriver_GM extends StatelessWidget {
                                                 color: grey5454,
                                               ),
                                               generalValue.selectedToDateSalesReportDriverGM !=
-                                                  null
-                                                  ? Text(DateFormat('dd/MM/yyyy')
-                                                  .format(generalValue
-                                                  .selectedToDateSalesReportDriverGM!))
+                                                      null
+                                                  ? Text(DateFormat(
+                                                          'dd/MM/yyyy')
+                                                      .format(generalValue
+                                                          .selectedToDateSalesReportDriverGM!))
                                                   : Text(
-                                                "To Date",
-                                                style: GoogleFonts.poppins(
-                                                  color: grey5454,
-                                                  fontWeight: FontWeight.w400,
-                                                  fontSize: 14,
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
+                                                      "To Date",
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                        color: grey5454,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                        fontSize: 14,
+                                                      ),
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
                                             ],
                                           ),
                                         ),
@@ -297,21 +321,43 @@ class SalesReportTabBarForDriver_GM extends StatelessWidget {
                           Center(
                             child: Builder(
                               builder: (context) {
-                                if (generalValue.selectedSalesReportDriverGMIndex == 0) {
-                                  return DashboardListFor_Driver_GM(context, generalValue.selectedSalesReportDriverGMIndex,);
-                                } else if (generalValue.selectedSalesReportDriverGMIndex == 1) {
-                                  return Sales_Report_ListFor_Driver_GM(context, generalValue.selectedSalesReportDriverGMIndex,names);
-                                } else if(generalValue.selectedSalesReportDriverGMIndex == 2){
-                                  return  Credit_Reportt_Tab_Driver_GM(context, generalValue.selectedSalesReportDriverGMIndex);
-                                }else if(generalValue.selectedSalesReportDriverGMIndex == 3){
-                                  return  ProductWise_ListFor_Driver_GM(context, generalValue.selectedSalesReportDriverGMIndex);
-                                }else{
-                                  return Text('No data available for the selected item.');
+                                if (generalValue
+                                        .selectedSalesReportDriverGMIndex ==
+                                    0) {
+                                  return DashboardListFor_Driver_GM(
+                                    context,
+                                    generalValue
+                                        .selectedSalesReportDriverGMIndex,
+                                  );
+                                } else if (generalValue
+                                        .selectedSalesReportDriverGMIndex ==
+                                    1) {
+                                  return Sales_Report_ListFor_Driver_GM(
+                                      context,
+                                      generalValue
+                                          .selectedSalesReportDriverGMIndex,
+                                      names);
+                                } else if (generalValue
+                                        .selectedSalesReportDriverGMIndex ==
+                                    2) {
+                                  return Credit_Reportt_Tab_Driver_GM(
+                                      context,
+                                      generalValue
+                                          .selectedSalesReportDriverGMIndex);
+                                } else if (generalValue
+                                        .selectedSalesReportDriverGMIndex ==
+                                    3) {
+                                  return ProductWise_ListFor_Driver_GM(
+                                      context,
+                                      generalValue
+                                          .selectedSalesReportDriverGMIndex);
+                                } else {
+                                  return Text(
+                                      'No data available for the selected item.');
                                 }
                               },
                             ),
                           )
-
                         ],
                       ),
                     ),

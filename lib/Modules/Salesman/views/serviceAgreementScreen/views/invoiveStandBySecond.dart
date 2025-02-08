@@ -22,7 +22,7 @@ class InvoiceForServiceAgreementStadBy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ServiceAgreementControllerForSE>(context);
+    final provider = Provider.of<ServiceAgreementProviderForSE>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -39,7 +39,6 @@ class InvoiceForServiceAgreementStadBy extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-
               sizedBoxHT10,
               provider.selectedIndex == 1
                   ? AgreementContainerServiceAgreement()
@@ -286,7 +285,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                     Text(
                       "Inside (ICAD - Building #504 - Al Jazair St - 1)",
                       style: GoogleFonts.inter(
-                        fontSize:width/51.37 ,
+                        fontSize: width / 51.37,
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
@@ -298,7 +297,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
-                    ) ,
+                    ),
                     Text(
                       "email: info@rivierewater.com",
                       style: GoogleFonts.inter(
@@ -329,7 +328,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                       children: [
                         const TextSpan(
                           text:
-                          "This agreed between both parties mentioned here under on the ",
+                              "This agreed between both parties mentioned here under on the ",
                         ),
                         TextSpan(
                           text: "Date of 01/01/2025",
@@ -341,7 +340,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                         ),
                         const TextSpan(
                           text:
-                          " Riviere Mineral Water desalination & filling factory shall be called first party and",
+                              " Riviere Mineral Water desalination & filling factory shall be called first party and",
                         ),
                       ],
                     ),
@@ -450,14 +449,14 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                     dataRowMinHeight: 5,
                     dataRowMaxHeight: 15,
                     headingRowColor: MaterialStateColor.resolveWith(
-                          (states) => whiteFFFF,
+                      (states) => whiteFFFF,
                     ),
                     dividerThickness: 1.01,
                     showBottomBorder: true,
                     border: TableBorder.symmetric(
-                      // inside: BorderSide(color: Colors.transparent),
-                      //outside: BorderSide(color: Colors.transparent),
-                    ),
+                        // inside: BorderSide(color: Colors.transparent),
+                        //outside: BorderSide(color: Colors.transparent),
+                        ),
                     headingRowHeight: 20,
                     columns: <DataColumn>[
                       DataColumn(
@@ -510,7 +509,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                             Text(
                               "Hot & Cool Dispenser  (RD987456321359)",
                               style: GoogleFonts.inter(
-                                fontSize: width/55.16,
+                                fontSize: width / 55.16,
                                 color: Colors.black,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -703,7 +702,6 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
     );
   }
 }
-
 
 class AgreementContainerServiceAgreementNew extends StatelessWidget {
   const AgreementContainerServiceAgreementNew({super.key});
@@ -783,7 +781,7 @@ class AgreementContainerServiceAgreementNew extends StatelessWidget {
                     Text(
                       "Inside (ICAD - Building #504 - Al Jazair St - 1)",
                       style: GoogleFonts.inter(
-                        fontSize:width/51.37 ,
+                        fontSize: width / 51.37,
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
@@ -795,7 +793,7 @@ class AgreementContainerServiceAgreementNew extends StatelessWidget {
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
-                    ) ,
+                    ),
                     Text(
                       "email: info@rivierewater.com",
                       style: GoogleFonts.inter(
@@ -826,7 +824,7 @@ class AgreementContainerServiceAgreementNew extends StatelessWidget {
                       children: [
                         const TextSpan(
                           text:
-                          "This agreed between both parties mentioned here under on the ",
+                              "This agreed between both parties mentioned here under on the ",
                         ),
                         TextSpan(
                           text: "Date of 01/01/2025",
@@ -838,7 +836,7 @@ class AgreementContainerServiceAgreementNew extends StatelessWidget {
                         ),
                         const TextSpan(
                           text:
-                          " Riviere Mineral Water desalination & filling factory shall be called first party and",
+                              " Riviere Mineral Water desalination & filling factory shall be called first party and",
                         ),
                       ],
                     ),
@@ -947,14 +945,14 @@ class AgreementContainerServiceAgreementNew extends StatelessWidget {
                     dataRowMinHeight: 5,
                     dataRowMaxHeight: 15,
                     headingRowColor: MaterialStateColor.resolveWith(
-                          (states) => whiteFFFF,
+                      (states) => whiteFFFF,
                     ),
                     dividerThickness: 1.01,
                     showBottomBorder: true,
                     border: TableBorder.symmetric(
-                      // inside: BorderSide(color: Colors.transparent),
-                      //outside: BorderSide(color: Colors.transparent),
-                    ),
+                        // inside: BorderSide(color: Colors.transparent),
+                        //outside: BorderSide(color: Colors.transparent),
+                        ),
                     headingRowHeight: 20,
                     columns: <DataColumn>[
                       DataColumn(
@@ -1007,7 +1005,7 @@ class AgreementContainerServiceAgreementNew extends StatelessWidget {
                             Text(
                               "Hot & Cool Dispenser  (RD987456321359)",
                               style: GoogleFonts.inter(
-                                fontSize: width/55.16,
+                                fontSize: width / 55.16,
                                 color: Colors.black,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -1201,10 +1199,6 @@ class AgreementContainerServiceAgreementNew extends StatelessWidget {
   }
 }
 
-
-
-
-
 // class AgreementBackContainerServiveAgreement extends StatelessWidget {
 //   const AgreementBackContainerServiveAgreement({super.key});
 //
@@ -1241,14 +1235,14 @@ class CustomIconButton extends StatelessWidget {
   final VoidCallback onTap;
   const CustomIconButton(
       {super.key,
-        this.size,
-        required this.icon,
-        required this.onTap,
-        required this.index});
+      this.size,
+      required this.icon,
+      required this.onTap,
+      required this.index});
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ServiceAgreementControllerForSE>(context);
+    final provider = Provider.of<ServiceAgreementProviderForSE>(context);
     final selectedIndex = provider.selectedIndex;
     final isSelected = selectedIndex == index;
     return GestureDetector(
@@ -1259,23 +1253,23 @@ class CustomIconButton extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border.all(
               color:
-              isSelected ? grey : const Color.fromARGB(122, 158, 158, 158)),
+                  isSelected ? grey : const Color.fromARGB(122, 158, 158, 158)),
           borderRadius: BorderRadius.circular(100),
           color: isSelected ? whiteFFFF : whiteF4F4,
           boxShadow: [
             isSelected
                 ? const BoxShadow(
-              color: Colors.grey,
-              offset: Offset(0, 0),
-              blurRadius: 4,
-              spreadRadius: 0,
-            )
+                    color: Colors.grey,
+                    offset: Offset(0, 0),
+                    blurRadius: 4,
+                    spreadRadius: 0,
+                  )
                 : const BoxShadow(
-              color: whiteF4F4,
-              offset: Offset(0, 0),
-              blurRadius: 4,
-              spreadRadius: 0,
-            ),
+                    color: whiteF4F4,
+                    offset: Offset(0, 0),
+                    blurRadius: 4,
+                    spreadRadius: 0,
+                  ),
           ],
         ),
         child: Icon(

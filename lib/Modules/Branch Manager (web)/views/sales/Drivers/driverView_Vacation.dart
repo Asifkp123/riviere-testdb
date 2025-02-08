@@ -16,7 +16,6 @@ import '../../../../General Manager(Web)/Views/Sales/Driver GM/Widget/Damaged Co
 import '../Sales Executives/Widgets/Pending cards.dart';
 import '../Sales Executives/Widgets/cards.dart';
 
-
 final List<Product> petBottlesData = [
   const Product(
     image: 'assets/petBottles/petBottle.png',
@@ -77,17 +76,16 @@ final List<Product> accessoriesData = [
   ),
 ];
 
-
-
 class DriverViewVacation extends StatefulWidget {
   const DriverViewVacation({super.key});
 
   @override
-  State<DriverViewVacation> createState() => _SalesExecutiveview_VacationState();
+  State<DriverViewVacation> createState() =>
+      _SalesExecutiveview_VacationState();
 }
 
 class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
-  List<String> names =[
+  List<String> names = [
     "Muhammed Irfan",
     "Muhammed Irfan",
     "Muhammed Irfan",
@@ -100,13 +98,14 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
   int selectedIndex = 1;
 
   @override
-  Widget build(BuildContext context) { final provider = Provider.of<DashboardScreenControllerForBM>(context);
+  Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<BranchController>(builder: (context, branchValue, child) {
       return Scaffold(
-        backgroundColor: Colors.white,
+          backgroundColor: Colors.white,
           body: SingleChildScrollView(
             child: Column(
               children: [
@@ -179,7 +178,8 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                         color: Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                            color: CupertinoColors.inactiveGray.withOpacity(0.34))),
+                            color: CupertinoColors.inactiveGray
+                                .withOpacity(0.34))),
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       child: SingleChildScrollView(
@@ -196,7 +196,7 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                 children: [
                                   // Left Profile Container
                                   Expanded(
-                                    flex:2,
+                                    flex: 2,
                                     child: Container(
                                       width: 650,
                                       decoration: BoxDecoration(
@@ -213,16 +213,17 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                           children: [
                                             Row(
                                               mainAxisAlignment:
-                                              MainAxisAlignment.start,
+                                                  MainAxisAlignment.start,
                                               crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 Container(
                                                   height: 85,
-                                                  width:85,
+                                                  width: 85,
                                                   decoration: BoxDecoration(
                                                     borderRadius:
-                                                    BorderRadius.circular(20),
+                                                        BorderRadius.circular(
+                                                            20),
                                                     image: DecorationImage(
                                                       image: AssetImage(
                                                           "assets/images/personimg.png"),
@@ -234,17 +235,19 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                                 Expanded(
                                                   child: Column(
                                                     crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
+                                                        CrossAxisAlignment
+                                                            .start,
                                                     children: [
                                                       Row(
                                                         mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
                                                         children: [
                                                           Text_Widget(
                                                             text: "Rehnman Ali",
                                                             fontSize: 14,
-                                                            fontweight: FontWeight.w500,
+                                                            fontweight:
+                                                                FontWeight.w500,
                                                             color: black1111,
                                                           ),
                                                           InkWell(
@@ -261,22 +264,24 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                                           children: [
                                                             TextSpan(
                                                               text: "EMP ID ",
-                                                              style:
-                                                              GoogleFonts.poppins(
+                                                              style: GoogleFonts
+                                                                  .poppins(
                                                                 fontSize: 10,
                                                                 color: grey5454,
                                                                 fontWeight:
-                                                                FontWeight.w400,
+                                                                    FontWeight
+                                                                        .w400,
                                                               ),
                                                             ),
                                                             TextSpan(
                                                               text: "1030",
-                                                              style:
-                                                              GoogleFonts.poppins(
+                                                              style: GoogleFonts
+                                                                  .poppins(
                                                                 fontSize: 12,
                                                                 color: blue008E,
                                                                 fontWeight:
-                                                                FontWeight.w600,
+                                                                    FontWeight
+                                                                        .w600,
                                                               ),
                                                             ),
                                                           ],
@@ -286,14 +291,17 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                                       Text_Widget(
                                                         text: "055 7483347",
                                                         fontSize: 10,
-                                                        fontweight: FontWeight.w400,
+                                                        fontweight:
+                                                            FontWeight.w400,
                                                         color: grey5454,
                                                       ),
                                                       sizedBoxHT3,
                                                       Text_Widget(
-                                                        text: "EID 784 9876 1234567 1",
+                                                        text:
+                                                            "EID 784 9876 1234567 1",
                                                         fontSize: 10,
-                                                        fontweight: FontWeight.w400,
+                                                        fontweight:
+                                                            FontWeight.w400,
                                                         color: grey5454,
                                                       ),
                                                       sizedBoxHT3,
@@ -301,7 +309,8 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                                         text: TextSpan(
                                                           style: TextStyle(
                                                             fontSize: 10,
-                                                            fontWeight: FontWeight.w400,
+                                                            fontWeight:
+                                                                FontWeight.w400,
                                                             color: Colors.grey,
                                                           ),
                                                           children: [
@@ -310,8 +319,10 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                                               style: TextStyle(
                                                                 fontSize: 11,
                                                                 fontWeight:
-                                                                FontWeight.w400,
-                                                                color: Colors.grey,
+                                                                    FontWeight
+                                                                        .w400,
+                                                                color:
+                                                                    Colors.grey,
                                                               ),
                                                             ),
                                                             TextSpan(
@@ -319,8 +330,10 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                                               style: TextStyle(
                                                                 fontSize: 13,
                                                                 fontWeight:
-                                                                FontWeight.w400,
-                                                                color: Colors.black,
+                                                                    FontWeight
+                                                                        .w400,
+                                                                color: Colors
+                                                                    .black,
                                                               ),
                                                             ),
                                                             TextSpan(
@@ -328,17 +341,22 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                                               style: TextStyle(
                                                                 fontSize: 11,
                                                                 fontWeight:
-                                                                FontWeight.w400,
-                                                                color: Colors.grey,
+                                                                    FontWeight
+                                                                        .w400,
+                                                                color:
+                                                                    Colors.grey,
                                                               ),
                                                             ),
                                                             TextSpan(
-                                                              text: "04-12-2024",
+                                                              text:
+                                                                  "04-12-2024",
                                                               style: TextStyle(
                                                                 fontSize: 13,
                                                                 fontWeight:
-                                                                FontWeight.w400,
-                                                                color: Colors.black,
+                                                                    FontWeight
+                                                                        .w400,
+                                                                color: Colors
+                                                                    .black,
                                                               ),
                                                             ),
                                                           ],
@@ -355,10 +373,11 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                                   height: 20,
                                                   width: 100,
                                                   decoration: BoxDecoration(
-                                                    color:
-                                                    Colors.yellow.withOpacity(0.30),
+                                                    color: Colors.yellow
+                                                        .withOpacity(0.30),
                                                     borderRadius:
-                                                    BorderRadius.circular(17),
+                                                        BorderRadius.circular(
+                                                            17),
                                                   ),
                                                   child: Center(
                                                     child: Text(
@@ -366,7 +385,8 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                                       style: TextStyle(
                                                         color: Color(0xF49E01)
                                                             .withOpacity(1),
-                                                        fontWeight: FontWeight.bold,
+                                                        fontWeight:
+                                                            FontWeight.bold,
                                                         fontSize: 11,
                                                       ),
                                                     ),
@@ -402,30 +422,30 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                       child: GridView(
                                         shrinkWrap: true,
                                         gridDelegate:
-                                        SliverGridDelegateWithFixedCrossAxisCount(
-                                            crossAxisCount: 2,
-                                            mainAxisExtent: 80,
-                                            crossAxisSpacing: 10,
-                                            mainAxisSpacing: 10),
+                                            SliverGridDelegateWithFixedCrossAxisCount(
+                                                crossAxisCount: 2,
+                                                mainAxisExtent: 80,
+                                                crossAxisSpacing: 10,
+                                                mainAxisSpacing: 10),
                                         children: [
                                           buildColumn(
                                               "Sales Report",
                                               "assets/icons/report.png",
                                               double.infinity,
                                               context,
-                                                  () {}),
+                                              () {}),
                                           buildColumn(
                                               "Customers",
                                               "assets/icons/report.png",
                                               double.infinity,
                                               context,
-                                                  () {}),
+                                              () {}),
                                           buildColumn(
                                               "Phone Orders",
                                               "assets/icons/phoneorder.png",
                                               double.infinity,
                                               context,
-                                                  () {}),
+                                              () {}),
                                         ],
                                       )),
                                 ],
@@ -440,15 +460,16 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                       child: Expanded(
                                           child: HorizontalCalendar())),
                                 ),
-                                SizedBox(width: 23,),
+                                SizedBox(
+                                  width: 23,
+                                ),
                                 Expanded(
                                   flex: 1,
                                   child: Column(
                                     children: [
                                       InkWell(
                                         onTap: () => branchValue
-                                            .fromDatePickerDriverBM(
-                                            context),
+                                            .fromDatePickerDriverBM(context),
                                         child: Container(
                                           // width: 170,
                                           padding: const EdgeInsets.symmetric(
@@ -456,7 +477,7 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                           decoration: BoxDecoration(
                                               color: Colors.transparent,
                                               borderRadius:
-                                              BorderRadius.circular(14),
+                                                  BorderRadius.circular(14),
                                               border: Border.all(
                                                   color: CupertinoColors
                                                       .inactiveGray
@@ -464,22 +485,22 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                                   width: 1)),
                                           child: Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               branchValue.selectedFromDateDriverBM !=
-                                                  null
+                                                      null
                                                   ? Text(DateFormat(
-                                                  'dd/MM/yyyy')
-                                                  .format(branchValue
-                                                  .selectedFromDateDriverBM!))
+                                                          'dd/MM/yyyy')
+                                                      .format(branchValue
+                                                          .selectedFromDateDriverBM!))
                                                   : Text("From Date",
-                                                  style:
-                                                  GoogleFonts.poppins(
-                                                    color: grey5454,
-                                                    fontWeight:
-                                                    FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                        color: grey5454,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                        fontSize: 14,
+                                                      )),
                                               const Icon(
                                                 Icons.calendar_month,
                                                 color: grey5454,
@@ -499,7 +520,7 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                           decoration: BoxDecoration(
                                               color: Colors.transparent,
                                               borderRadius:
-                                              BorderRadius.circular(14),
+                                                  BorderRadius.circular(14),
                                               border: Border.all(
                                                   color: CupertinoColors
                                                       .inactiveGray
@@ -507,22 +528,22 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                                                   width: 1)),
                                           child: Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               branchValue.selectedToDateDriverBM !=
-                                                  null
+                                                      null
                                                   ? Text(DateFormat(
-                                                  'dd/MM/yyyy')
-                                                  .format(branchValue
-                                                  .selectedToDateDriverBM!))
+                                                          'dd/MM/yyyy')
+                                                      .format(branchValue
+                                                          .selectedToDateDriverBM!))
                                                   : Text("To Date",
-                                                  style:
-                                                  GoogleFonts.poppins(
-                                                    color: grey5454,
-                                                    fontWeight:
-                                                    FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                        color: grey5454,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                        fontSize: 14,
+                                                      )),
                                               const Icon(
                                                 Icons.calendar_month,
                                                 color: grey5454,
@@ -547,9 +568,6 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                             sizedBoxHT18,
 
                             _buildMainContent(context, width, height),
-
-
-
                           ],
                         ),
                       ),
@@ -623,6 +641,7 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
       ),
     );
   }
+
   Widget _buildProductSection({
     required String title,
     required List<Product> products,
@@ -655,6 +674,7 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
       ),
     );
   }
+
   Widget _buildSectionHeader() {
     return Row(
       children: [
@@ -697,6 +717,7 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
       ],
     );
   }
+
   Widget _buildProductRow({
     required Product product,
     required double width,
@@ -756,10 +777,10 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
   }
 
   Widget _buildProductImage(
-      String image, {
-        required double width,
-        required double height,
-      }) {
+    String image, {
+    required double width,
+    required double height,
+  }) {
     return Container(
       height: height / 19,
       width: width / 20,
@@ -814,7 +835,8 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
             if (isSelected && count != null) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
@@ -833,4 +855,5 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
         ),
       ),
     );
-  }}
+  }
+}

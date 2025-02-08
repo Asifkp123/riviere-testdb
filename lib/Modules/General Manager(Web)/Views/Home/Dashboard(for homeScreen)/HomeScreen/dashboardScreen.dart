@@ -38,11 +38,10 @@ class DashboardScreen_GM extends StatelessWidget {
       "Sharjah",
       "Ajman"
     ];
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
 
     return Consumer<MainProvider>(builder: (context, mainPro, child) {
-      return Consumer<GeneralController>(
-          builder: (context, generalValue, child) {
+      return Consumer<GeneralProvider>(builder: (context, generalValue, child) {
         String selectedFilter = generalValue.selectedFilterBtn;
 
         ///filter the region list based on selected filter
@@ -134,7 +133,7 @@ class DashboardScreen_GM extends StatelessWidget {
   }
 
   Widget _buildRegionFilterButtons(
-      BoxConstraints constraints, GeneralController generalValue) {
+      BoxConstraints constraints, GeneralProvider generalValue) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: GridView(
@@ -182,7 +181,7 @@ class DashboardScreen_GM extends StatelessWidget {
   }
 
   Widget _buildCalendarDatePicker(BuildContext context,
-      BoxConstraints constraints, GeneralController generalValue) {
+      BoxConstraints constraints, GeneralProvider generalValue) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
       child: constraints.minWidth > 900
@@ -259,7 +258,7 @@ class DashboardScreen_GM extends StatelessWidget {
   }
 
   Widget _buildGridView(
-      BoxConstraints constraints, DashboardScreenControllerForGM provider) {
+      BoxConstraints constraints, DashboardScreenProviderForGM provider) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
       child: GridView(
@@ -436,7 +435,7 @@ class DashboardScreen_GM extends StatelessWidget {
   }
 
   Widget _buildCRMSection(
-      BoxConstraints constraints, DashboardScreenControllerForGM provider) {
+      BoxConstraints constraints, DashboardScreenProviderForGM provider) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

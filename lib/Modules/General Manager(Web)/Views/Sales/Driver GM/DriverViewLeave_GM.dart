@@ -128,11 +128,11 @@ class DriverLeaveView_GM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<GeneralController>(builder: (context, generalValue, child) {
+    return Consumer<GeneralProvider>(builder: (context, generalValue, child) {
       return Consumer<BranchController>(builder: (context, branchValue, child) {
         return Scaffold(
             backgroundColor: Colors.white,
@@ -159,9 +159,10 @@ class DriverLeaveView_GM extends StatelessWidget {
                         children: [
                           Padding(
                             padding: const EdgeInsets.all(3.0),
-                            child: InkWell( onTap: () {
-                              provider.backToPreviousScreen();
-                            },
+                            child: InkWell(
+                              onTap: () {
+                                provider.backToPreviousScreen();
+                              },
                               child: Container(
                                   decoration: BoxDecoration(
                                       color: Colors.white,
@@ -178,7 +179,7 @@ class DriverLeaveView_GM extends StatelessWidget {
                                       ),
                                     ),
                                     onPressed: () {
-                                       provider.backToPreviousScreen();
+                                      provider.backToPreviousScreen();
                                     },
                                   )),
                             ),
@@ -640,7 +641,7 @@ class DriverLeaveView_GM extends StatelessWidget {
 
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
-    final generalController = Provider.of<GeneralController>(context);
+    final generalController = Provider.of<GeneralProvider>(context);
     final isSelected = generalController.selectedToggleIndex == index;
 
     return GestureDetector(

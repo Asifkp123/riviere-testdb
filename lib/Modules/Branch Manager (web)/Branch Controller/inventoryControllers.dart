@@ -1,7 +1,7 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
 
-class InventoryControllers extends ChangeNotifier{
+class InventoryProvider extends ChangeNotifier{
 //Date picker for inventory Screen
 
   DateTime? _selectedFromDate;

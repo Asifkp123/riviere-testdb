@@ -18,9 +18,7 @@ class SE_CouponBookForExecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-
-    final value = Provider.of<SalesManagerReportController>(context);
+    final value = Provider.of<SalesManagerReportProvider>(context);
 
     if (value.datePickerCouponBookForExecutiveController.text.isEmpty) {
       value.datePickerCouponBookForExecutiveController.text =
@@ -44,7 +42,7 @@ class SE_CouponBookForExecutive extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 14),
+              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 14),
               child: SearchBar_Widget(
                 length: width,
                 label: "Search",
@@ -69,7 +67,8 @@ class SE_CouponBookForExecutive extends StatelessWidget {
                         color: black0000,
                       ),
                     ),
-                    controller: value.datePickerCouponBookForExecutiveController,
+                    controller:
+                        value.datePickerCouponBookForExecutiveController,
                     //readOnly: true,
                     decoration: const InputDecoration(
                       focusedBorder: InputBorder.none,
@@ -80,17 +79,18 @@ class SE_CouponBookForExecutive extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  height:height/18,
-                  width: width/7.7,
+                  height: height / 18,
+                  width: width / 7.7,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    color:whiteFFFF,
+                    color: whiteFFFF,
                   ),
-                  child:
-                  IconButton(
-                    color:black0000 ,
-                    icon: Icon(Icons.calendar_month_outlined,
-                      color: CupertinoColors.black,),
+                  child: IconButton(
+                    color: black0000,
+                    icon: Icon(
+                      Icons.calendar_month_outlined,
+                      color: CupertinoColors.black,
+                    ),
                     onPressed: () {
                       value.toggleCouponBookForExecutiveContainerVisibility();
                     },
@@ -99,9 +99,8 @@ class SE_CouponBookForExecutive extends StatelessWidget {
               ],
             ),
             sizedBoxHT5,
-            if(value.isCouponBookForExecutiveContainerVisible)
+            if (value.isCouponBookForExecutiveContainerVisible)
               SE_CouponBookForExecutiveDatePicker(),
-
             const Container_Widget(
                 backgroundColor: violetC9F8,
                 title: 'Coupon Book Sale',
@@ -109,280 +108,280 @@ class SE_CouponBookForExecutive extends StatelessWidget {
                 countData: '3',
                 textColor: violet13A2),
             sizedBoxHT10,
-            Consumer<SalesManagerReportController>(
+            Consumer<SalesManagerReportProvider>(
                 builder: (context, provider, child) {
-                  return ListView.builder(
-                      itemCount: 10,
-                      shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        return InkWell(
-                          onTap: () {
-                            provider.toggle(index); // Toggle the specific index
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 10),
-                            margin: const EdgeInsets.only(
-                                left: 16, right: 16, bottom: 16),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: grey.withOpacity(0.2),
-                                  spreadRadius: 1,
-                                  blurRadius: 2,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
+              return ListView.builder(
+                  itemCount: 10,
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemBuilder: (context, index) {
+                    return InkWell(
+                      onTap: () {
+                        provider.toggle(index); // Toggle the specific index
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 10),
+                        margin: const EdgeInsets.only(
+                            left: 16, right: 16, bottom: 16),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.2),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                Row(
-                                  children: [
-                                    Text_Widget(
-                                        text: "Customer Type", fontSize: font11),
-                                    Container(
-                                      padding:
+                                Text_Widget(
+                                    text: "Customer Type", fontSize: font11),
+                                Container(
+                                  padding:
                                       const EdgeInsets.symmetric(horizontal: 6),
-                                      margin:
+                                  margin:
                                       const EdgeInsets.symmetric(horizontal: 5),
-                                      constraints:
+                                  constraints:
                                       BoxConstraints(maxWidth: width / 1.6),
-                                      decoration: BoxDecoration(
-                                        color: greyF3F3,
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Text_Widget(
-                                        text: 'Residency Customer',
-                                        fontSize: font11,
-                                        color: blue3F9D,
-                                      ),
-                                    )
-                                  ],
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Row(
-                                    children: [
-                                      Text_Widget(
-                                          text: "Building Name", fontSize: font11),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 6),
-                                        margin: const EdgeInsets.symmetric(
-                                            horizontal: 5),
-                                        constraints:
-                                        BoxConstraints(maxWidth: width / 1.6),
-                                        decoration: BoxDecoration(
-                                          color: greyF3F3,
-                                          borderRadius: BorderRadius.circular(16),
-                                        ),
-                                        child: Text_Widget(
-                                          text: 'Residency Customer',
-                                          fontSize: font11,
-                                          color: blue3F9D,
-                                        ),
-                                      )
-                                    ],
+                                  decoration: BoxDecoration(
+                                    color: greyF3F3,
+                                    borderRadius: BorderRadius.circular(16),
                                   ),
-                                ),
-
-                                // Expanded content
-                                if (provider.isExpanded(index))
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6),
-                                        child: Row(
-                                          children: [
-                                            Text_Widget(
-                                                text: "Invoice ID",
-                                                fontSize: font11),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 6),
-                                              margin: const EdgeInsets.symmetric(
-                                                  horizontal: 5),
-                                              constraints: BoxConstraints(
-                                                  maxWidth: width / 1.6),
-                                              decoration: BoxDecoration(
-                                                color: greyF3F3,
-                                                borderRadius:
-                                                BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text: '042023001',
-                                                fontSize: font11,
-                                                color: blue3F9D,
-                                              ),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6),
-                                        child: Row(
-                                          children: [
-                                            Text_Widget(
-                                                text: "Customer Name",
-                                                fontSize: font11),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 6),
-                                              margin: const EdgeInsets.symmetric(
-                                                  horizontal: 5),
-                                              constraints: BoxConstraints(
-                                                  maxWidth: width / 1.6),
-                                              decoration: BoxDecoration(
-                                                color: greyF3F3,
-                                                borderRadius:
-                                                BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text: 'Muhammed Irfan',
-                                                fontSize: font11,
-                                                color: blue3F9D,
-                                              ),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6),
-                                        child: Row(
-                                          children: [
-                                            Text_Widget(
-                                                text: "Mobile Number",
-                                                fontSize: font11),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 6),
-                                              margin: const EdgeInsets.symmetric(
-                                                  horizontal: 5),
-                                              constraints: BoxConstraints(
-                                                  maxWidth: width / 1.6),
-                                              decoration: BoxDecoration(
-                                                color: greyF3F3,
-                                                borderRadius:
-                                                BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text: '055 748 3347',
-                                                fontSize: font11,
-                                                color: blue3F9D,
-                                              ),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6),
-                                        child: Row(
-                                          children: [
-                                            Text_Widget(
-                                                text: "Floor Number",
-                                                fontSize: font11),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 6),
-                                              margin: const EdgeInsets.symmetric(
-                                                  horizontal: 5),
-                                              constraints: BoxConstraints(
-                                                  maxWidth: width / 1.6),
-                                              decoration: BoxDecoration(
-                                                color: greyF3F3,
-                                                borderRadius:
-                                                BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text: '5',
-                                                fontSize: font11,
-                                                color: blue3F9D,
-                                              ),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6),
-                                        child: Row(
-                                          children: [
-                                            Text_Widget(
-                                                text: "Room Number",
-                                                fontSize: font11),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 6),
-                                              margin: const EdgeInsets.symmetric(
-                                                  horizontal: 5),
-                                              constraints: BoxConstraints(
-                                                  maxWidth: width / 1.6),
-                                              decoration: BoxDecoration(
-                                                color: greyF3F3,
-                                                borderRadius:
-                                                BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text: '306',
-                                                fontSize: font11,
-                                                color: blue3F9D,
-                                              ),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6),
-                                        child: Row(
-                                          children: [
-                                            Text_Widget(
-                                                text: "Bottle count",
-                                                fontSize: font11),
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 6),
-                                              margin: const EdgeInsets.symmetric(
-                                                  horizontal: 5),
-                                              constraints: BoxConstraints(
-                                                  maxWidth: width / 1.6),
-                                              decoration: BoxDecoration(
-                                                color: greyF3F3,
-                                                borderRadius:
-                                                BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text: '15',
-                                                fontSize: font11,
-                                                color: blue3F9D,
-                                              ),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    ],
+                                  child: Text_Widget(
+                                    text: 'Residency Customer',
+                                    fontSize: font11,
+                                    color: blue3F9D,
                                   ),
-
+                                )
                               ],
                             ),
-                          ),
-                        );
-                      });
-                }),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                      text: "Building Name", fontSize: font11),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6),
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: 5),
+                                    constraints:
+                                        BoxConstraints(maxWidth: width / 1.6),
+                                    decoration: BoxDecoration(
+                                      color: greyF3F3,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Text_Widget(
+                                      text: 'Residency Customer',
+                                      fontSize: font11,
+                                      color: blue3F9D,
+                                    ),
+                                  )
+                                ],
+                              ),
+                            ),
+
+                            // Expanded content
+                            if (provider.isExpanded(index))
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Row(
+                                      children: [
+                                        Text_Widget(
+                                            text: "Invoice ID",
+                                            fontSize: font11),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6),
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 5),
+                                          constraints: BoxConstraints(
+                                              maxWidth: width / 1.6),
+                                          decoration: BoxDecoration(
+                                            color: greyF3F3,
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                          ),
+                                          child: Text_Widget(
+                                            text: '042023001',
+                                            fontSize: font11,
+                                            color: blue3F9D,
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Row(
+                                      children: [
+                                        Text_Widget(
+                                            text: "Customer Name",
+                                            fontSize: font11),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6),
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 5),
+                                          constraints: BoxConstraints(
+                                              maxWidth: width / 1.6),
+                                          decoration: BoxDecoration(
+                                            color: greyF3F3,
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                          ),
+                                          child: Text_Widget(
+                                            text: 'Muhammed Irfan',
+                                            fontSize: font11,
+                                            color: blue3F9D,
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Row(
+                                      children: [
+                                        Text_Widget(
+                                            text: "Mobile Number",
+                                            fontSize: font11),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6),
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 5),
+                                          constraints: BoxConstraints(
+                                              maxWidth: width / 1.6),
+                                          decoration: BoxDecoration(
+                                            color: greyF3F3,
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                          ),
+                                          child: Text_Widget(
+                                            text: '055 748 3347',
+                                            fontSize: font11,
+                                            color: blue3F9D,
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Row(
+                                      children: [
+                                        Text_Widget(
+                                            text: "Floor Number",
+                                            fontSize: font11),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6),
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 5),
+                                          constraints: BoxConstraints(
+                                              maxWidth: width / 1.6),
+                                          decoration: BoxDecoration(
+                                            color: greyF3F3,
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                          ),
+                                          child: Text_Widget(
+                                            text: '5',
+                                            fontSize: font11,
+                                            color: blue3F9D,
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Row(
+                                      children: [
+                                        Text_Widget(
+                                            text: "Room Number",
+                                            fontSize: font11),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6),
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 5),
+                                          constraints: BoxConstraints(
+                                              maxWidth: width / 1.6),
+                                          decoration: BoxDecoration(
+                                            color: greyF3F3,
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                          ),
+                                          child: Text_Widget(
+                                            text: '306',
+                                            fontSize: font11,
+                                            color: blue3F9D,
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Row(
+                                      children: [
+                                        Text_Widget(
+                                            text: "Bottle count",
+                                            fontSize: font11),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6),
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 5),
+                                          constraints: BoxConstraints(
+                                              maxWidth: width / 1.6),
+                                          decoration: BoxDecoration(
+                                            color: greyF3F3,
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                          ),
+                                          child: Text_Widget(
+                                            text: '15',
+                                            fontSize: font11,
+                                            color: blue3F9D,
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  });
+            }),
           ],
         ),
       ),
     );
   }
 }
+
 class SE_CouponBookForExecutiveDatePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final value = Provider.of<SalesManagerReportController>(context);
+    final value = Provider.of<SalesManagerReportProvider>(context);
     double width = MediaQuery.of(context).size.width;
 
     return Padding(
@@ -426,7 +425,6 @@ class SE_CouponBookForExecutiveDatePicker extends StatelessWidget {
             // Last Month
             InkWell(
               onTap: () {
-
                 value.updateCouponBookForExecutiveToLastMonth();
                 value.toggleCouponBookForExecutiveContainerVisibility();
               },

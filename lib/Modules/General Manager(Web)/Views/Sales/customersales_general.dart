@@ -10,10 +10,8 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
-
 class CustomersalesGeneral extends StatelessWidget {
-   CustomersalesGeneral({super.key});
-
+  CustomersalesGeneral({super.key});
 
   List<String> listImages = [
     "assets/icons/personBlack.png",
@@ -48,20 +46,14 @@ class CustomersalesGeneral extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery
-        .of(context)
-        .size
-        .height;
-    var width = MediaQuery
-        .of(context)
-        .size
-        .width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
           child: Column(
             children: [
               Container(
@@ -74,15 +66,12 @@ class CustomersalesGeneral extends StatelessWidget {
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                        color: CupertinoColors.inactiveGray
-                            .withOpacity(0.34))),
+                        color: CupertinoColors.inactiveGray.withOpacity(0.34))),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     InkWell(
-                      onTap: () {
-
-                      },
+                      onTap: () {},
                       child: Padding(
                         padding: const EdgeInsets.all(3.0),
                         child: Container(
@@ -191,26 +180,25 @@ class CustomersalesGeneral extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: Colors.transparent,
                                   borderRadius: BorderRadius.circular(15),
-                                  border:
-                                  Border.all(color: Color(0xFF9B9B9B).withOpacity(0.20)),
+                                  border: Border.all(
+                                      color:
+                                          Color(0xFF9B9B9B).withOpacity(0.20)),
                                 ),
                                 child: TextField(
                                   decoration: InputDecoration(
                                     prefixIcon: Icon(Icons.search,
                                         color: grey9B9B, size: 20),
                                     hintText:
-                                    "Search Name, Phone Number , ID, Building Name",
+                                        "Search Name, Phone Number , ID, Building Name",
                                     hintStyle: TextStyle(
                                         color: grey9B9B, fontSize: 14),
                                     filled: true,
                                     fillColor: Colors.transparent,
-                                    contentPadding:
-                                    const EdgeInsets.symmetric(
+                                    contentPadding: const EdgeInsets.symmetric(
                                         vertical: 0, horizontal: 16),
                                     alignLabelWithHint: true,
                                     border: OutlineInputBorder(
-                                      borderRadius:
-                                      BorderRadius.circular(30),
+                                      borderRadius: BorderRadius.circular(30),
                                       borderSide: BorderSide.none,
                                     ),
                                   ),
@@ -230,7 +218,7 @@ class CustomersalesGeneral extends StatelessWidget {
                               return Padding(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal:
-                                    8.0), // Adds space between items
+                                        8.0), // Adds space between items
                                 child: Row(
                                   children: [
                                     Image.asset(
@@ -241,7 +229,10 @@ class CustomersalesGeneral extends StatelessWidget {
                                     SizedBox(width: 10),
                                     Text(
                                       listNames[index],
-                                      style: GoogleFonts.poppins(fontSize: 12,color: grey8181,fontWeight:FontWeight.w400 ),
+                                      style: GoogleFonts.poppins(
+                                          fontSize: 12,
+                                          color: grey8181,
+                                          fontWeight: FontWeight.w400),
                                     ),
                                   ],
                                 ),
@@ -249,7 +240,7 @@ class CustomersalesGeneral extends StatelessWidget {
                             },
                           ),
                         ),
-                        Consumer<GeneralController>(
+                        Consumer<GeneralProvider>(
                           builder: (context, gmValue, _) {
                             final selectedIndex =
                                 gmValue.selectedSalesIndexSales;
@@ -274,9 +265,10 @@ class CustomersalesGeneral extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
-    final branchController = Provider.of<GeneralController>(context);
+    final branchController = Provider.of<GeneralProvider>(context);
     final isSelected = branchController.selectedSalesIndexSales == index;
 
     return GestureDetector(
@@ -300,13 +292,13 @@ class CustomersalesGeneral extends StatelessWidget {
               style: TextStyle(
                   color: isSelected ? Colors.white : Colors.black,
                   fontWeight: FontWeight.w500,
-                  fontSize: 14
-              ),
+                  fontSize: 14),
             ),
             if (count != null) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Colors.white.withOpacity(0.2)
@@ -338,13 +330,11 @@ Widget CustomerGM(BuildContext context) {
         crossAxisCount: 1,
         crossAxisSpacing: 20,
         mainAxisSpacing: 16,
-        mainAxisExtent:240
-    ),
-
+        mainAxisExtent: 240),
     shrinkWrap: true,
     itemCount: 6,
     itemBuilder: (context, index) {
-      return  Container(
+      return Container(
         padding: EdgeInsets.all(width / 160),
         decoration: BoxDecoration(
             color: whiteFFFF,
@@ -357,34 +347,47 @@ Widget CustomerGM(BuildContext context) {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
-                  width:180,
-                  padding: EdgeInsets.symmetric(horizontal: width/240,vertical: height/236),
+                  width: 180,
+                  padding: EdgeInsets.symmetric(
+                      horizontal: width / 240, vertical: height / 236),
                   decoration: BoxDecoration(
                       color: blueF3FF,
                       borderRadius: BorderRadius.circular(width / 106.66),
                       border: Border.all(color: whiteEBEB)),
-
-                  child:Row(
+                  child: Row(
                     children: [
-                      Icon(CupertinoIcons.person,color: blue3F9D,size: 12),
-                      SizedBox(width: width/192,),
-                      Text_Widget(text: 'Residence Costumer', fontSize: 10,color: blue3F9D)
+                      Icon(CupertinoIcons.person, color: blue3F9D, size: 12),
+                      SizedBox(
+                        width: width / 192,
+                      ),
+                      Text_Widget(
+                          text: 'Residence Costumer',
+                          fontSize: 10,
+                          color: blue3F9D)
                     ],
-                  ) ,
-
+                  ),
                 ),
-                Row(mainAxisAlignment: MainAxisAlignment.end,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     SizedBox(
                       width: 100,
                       child: Stack(
                         fit: StackFit.loose,
                         children: [
-                          Icon(Icons.circle,color:greenCF08,size: 12,),
+                          Icon(
+                            Icons.circle,
+                            color: greenCF08,
+                            size: 12,
+                          ),
                           Positioned(
                               height: 0,
                               width: 24,
-                              child: Icon(CupertinoIcons.minus_circle_fill,color: red30000,size: 12,))
+                              child: Icon(
+                                CupertinoIcons.minus_circle_fill,
+                                color: red30000,
+                                size: 12,
+                              ))
                         ],
                       ),
                     ),
@@ -392,44 +395,68 @@ Widget CustomerGM(BuildContext context) {
                 ),
               ],
             ),
-            SizedBox(height: height/94,),
+            SizedBox(
+              height: height / 94,
+            ),
             Row(
               children: [
-                Image(image: AssetImage(
-                    'assets/icons/person2_Icon.png'),
-                  width:12,),
-                SizedBox(width: width / 192,),
-                Text_Widget(text: 'Muhammed Irfan',
+                Image(
+                  image: AssetImage('assets/icons/person2_Icon.png'),
+                  width: 12,
+                ),
+                SizedBox(
+                  width: width / 192,
+                ),
+                Text_Widget(
+                  text: 'Muhammed Irfan',
                   fontSize: 16,
-                  fontweight: wt500,)
+                  fontweight: wt500,
+                )
               ],
             ),
-            SizedBox(height: height / 75,),
+            SizedBox(
+              height: height / 75,
+            ),
             Row(
               children: [
-                Icon(Icons.corporate_fare_outlined,
-                  color: black0000, size: 12,),
-                SizedBox(width: width / 192,),
-                Text_Widget(text: 'Shadiya Buliding - 101 A',
+                Icon(
+                  Icons.corporate_fare_outlined,
+                  color: black0000,
+                  size: 12,
+                ),
+                SizedBox(
+                  width: width / 192,
+                ),
+                Text_Widget(
+                  text: 'Shadiya Buliding - 101 A',
                   fontSize: 16,
-                  fontweight: wt500,),
+                  fontweight: wt500,
+                ),
               ],
             ),
-            SizedBox(height: height / 75,),
-
+            SizedBox(
+              height: height / 75,
+            ),
             Row(
               children: [
-                Icon(Icons.phone_outlined, color: black0000,
-                  size: 12,),
-                SizedBox(width: width / 192,),
-                Text_Widget(text: '055 748 3347',
+                Icon(
+                  Icons.phone_outlined,
+                  color: black0000,
+                  size: 12,
+                ),
+                SizedBox(
+                  width: width / 192,
+                ),
+                Text_Widget(
+                  text: '055 748 3347',
                   fontSize: 16,
-                  fontweight: wt500,),
+                  fontweight: wt500,
+                ),
               ],
             ),
-
-
-            SizedBox(height: height / 95,),
+            SizedBox(
+              height: height / 95,
+            ),
             Row(
               children: [
                 Expanded(
@@ -438,30 +465,39 @@ Widget CustomerGM(BuildContext context) {
                       SizedBox(
                         child: Row(
                           children: [
-                            Image(image: AssetImage(
-                                'assets/icons/idIcon.png'),
-                              width:12,),
-                            SizedBox(width: width / 192,),
-                            Text_Widget(text: 'ID987654',
+                            Image(
+                              image: AssetImage('assets/icons/idIcon.png'),
+                              width: 12,
+                            ),
+                            SizedBox(
+                              width: width / 192,
+                            ),
+                            Text_Widget(
+                              text: 'ID987654',
                               fontSize: 16,
-                              fontweight: wt500,)
+                              fontweight: wt500,
+                            )
                           ],
                         ),
                       ),
-
-                      SizedBox(width: width / 60,),
-
+                      SizedBox(
+                        width: width / 60,
+                      ),
                       SizedBox(
                         child: Row(
                           children: [
-                            Image(image: AssetImage(
-                                'assets/icons/img.png'
+                            Image(
+                              image: AssetImage('assets/icons/img.png'),
+                              width: 12,
                             ),
-                              width:12,),
-                            SizedBox(width: width / 192,),
-                            Text_Widget(text: '6.5 AED',
+                            SizedBox(
+                              width: width / 192,
+                            ),
+                            Text_Widget(
+                              text: '6.5 AED',
                               fontSize: 16,
-                              fontweight: wt500,),
+                              fontweight: wt500,
+                            ),
                           ],
                         ),
                       ),
@@ -469,12 +505,10 @@ Widget CustomerGM(BuildContext context) {
                   ),
                 ),
 
-
                 //SizedBox(width: width / 80,),
                 Expanded(
                   child: SizedBox(
-                    child:
-                    Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         Row(
@@ -487,7 +521,7 @@ Widget CustomerGM(BuildContext context) {
                             sizedBoxWT20,
                             Image.asset(
                               'assets/whatsAppButton.png',
-                              scale: 3  ,
+                              scale: 3,
                             ),
                             sizedBoxWT20,
                             Image.asset(
@@ -500,97 +534,132 @@ Widget CustomerGM(BuildContext context) {
                     ),
                   ),
                 )
-
               ],
             ),
-            SizedBox(height: height / 75,),
+            SizedBox(
+              height: height / 75,
+            ),
             Row(
               children: [
                 SizedBox(
                   child: Row(
                     children: [
-                      Image(image: AssetImage(
-                          'assets/icons/bottleOutlined.png'),
-                        width: 10,),
-                      SizedBox(width: width / 192,),
-                      Text_Widget(text: '2',
+                      Image(
+                        image: AssetImage('assets/icons/bottleOutlined.png'),
+                        width: 10,
+                      ),
+                      SizedBox(
+                        width: width / 192,
+                      ),
+                      Text_Widget(
+                        text: '2',
                         fontSize: 14,
-                        fontweight: wt500,)
+                        fontweight: wt500,
+                      )
                     ],
                   ),
                 ),
-                SizedBox(width: width / 80,),
                 SizedBox(
-                  child: Row(
-                    children: [
-                      Icon(CupertinoIcons.square_stack_3d_up,
-                        color: black0000,
-                        size: 12,),
-                      SizedBox(width: width / 192,),
-                      Text_Widget(text: '5',
-                        fontSize: 14,
-                        fontweight: wt500,)
-                    ],
-                  ),
+                  width: width / 80,
                 ),
-                SizedBox(width: width / 80,),
                 SizedBox(
                   child: Row(
                     children: [
                       Icon(
-                        Icons.bed_outlined, color: black0000,
-                        size: 12,),
-                      SizedBox(width: width / 192,),
-                      Text_Widget(text: '306',
-                        fontSize: 14,
-                        fontweight: wt500,)
-                    ],
-                  ),
-                ),
-                SizedBox(width: width / 80,),
-
-                SizedBox(
-                  child: Row(
-                    children: [
-                      Image(image: AssetImage(
-                          'assets/icons/location.png'),
-                        width:12,),
-                      SizedBox(width: width / 192,),
-                      Text_Widget(text: 'Ajman',
-                        fontSize: 14,
-                        fontweight: wt500,)
-                    ],
-                  ),
-                ),
-                SizedBox(width: width / 80,),
-
-                SizedBox(
-                  child: Row(
-                    children: [
-                      Image(image: AssetImage(
-                          'assets/icons/route-03New.png'),
+                        CupertinoIcons.square_stack_3d_up,
                         color: black0000,
-                        width: 12,),
-                      SizedBox(width: width / 192,),
-                      Text_Widget(text: '2',
+                        size: 12,
+                      ),
+                      SizedBox(
+                        width: width / 192,
+                      ),
+                      Text_Widget(
+                        text: '5',
                         fontSize: 14,
-                        fontweight: wt500,)
+                        fontweight: wt500,
+                      )
                     ],
                   ),
                 ),
-                SizedBox(width: width / 80,),
+                SizedBox(
+                  width: width / 80,
+                ),
+                SizedBox(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.bed_outlined,
+                        color: black0000,
+                        size: 12,
+                      ),
+                      SizedBox(
+                        width: width / 192,
+                      ),
+                      Text_Widget(
+                        text: '306',
+                        fontSize: 14,
+                        fontweight: wt500,
+                      )
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  width: width / 80,
+                ),
+                SizedBox(
+                  child: Row(
+                    children: [
+                      Image(
+                        image: AssetImage('assets/icons/location.png'),
+                        width: 12,
+                      ),
+                      SizedBox(
+                        width: width / 192,
+                      ),
+                      Text_Widget(
+                        text: 'Ajman',
+                        fontSize: 14,
+                        fontweight: wt500,
+                      )
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  width: width / 80,
+                ),
+                SizedBox(
+                  child: Row(
+                    children: [
+                      Image(
+                        image: AssetImage('assets/icons/route-03New.png'),
+                        color: black0000,
+                        width: 12,
+                      ),
+                      SizedBox(
+                        width: width / 192,
+                      ),
+                      Text_Widget(
+                        text: '2',
+                        fontSize: 14,
+                        fontweight: wt500,
+                      )
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  width: width / 80,
+                ),
                 Spacer(),
-                Text_Widget(text: '05-07-2024',
+                Text_Widget(
+                  text: '05-07-2024',
                   fontSize: 14,
-                  fontweight: wt500,)
-
+                  fontweight: wt500,
+                )
               ],
             ),
           ],
         ),
-
       );
     },
   );
 }
-

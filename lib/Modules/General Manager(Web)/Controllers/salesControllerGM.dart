@@ -76,15 +76,12 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
 
-class SalesControllerGM extends ChangeNotifier {
+class SalesProviderGM extends ChangeNotifier {
   DateTime? _selectedFromDate;
   DateTime? _selectedToDate;
 
-
-
   DateTime? get selectedFromDate => _selectedFromDate;
   DateTime? get selectedToDate => _selectedToDate;
-
 
   String get formattedSelectedFromDate => _selectedFromDate != null
       ? "${_selectedFromDate!.day}/${_selectedFromDate!.month}/${_selectedFromDate!.year}"
@@ -122,7 +119,6 @@ class SalesControllerGM extends ChangeNotifier {
     }
   }
 
-
   List<List<String>> buildingName = [
     ["The Grand Horizon Towers"],
     ["Skyline Vista Apartments"],
@@ -139,7 +135,6 @@ class SalesControllerGM extends ChangeNotifier {
     ["48"],
     ["60"]
   ];
-
 
   List<String> selectedBuildings = [];
 
@@ -169,9 +164,7 @@ class SalesControllerGM extends ChangeNotifier {
     notifyListeners();
   }
 
-
-
-  String _selectedCategoryNormalExcess = "Normal View";  // Default value മാറ്റി
+  String _selectedCategoryNormalExcess = "Normal View"; // Default value മാറ്റി
   int _pageIndex1 = 0;
 
   String get selectedCategoryForNormalExcess => _selectedCategoryNormalExcess;
@@ -188,16 +181,13 @@ class SalesControllerGM extends ChangeNotifier {
     notifyListeners();
   }
 
-
   String _currentSalesRouteTab = 'All';
-  String get currentSalesRouteTab=>_currentSalesRouteTab;
+  String get currentSalesRouteTab => _currentSalesRouteTab;
 
   void updateSalesRouteTab(String item) {
     _currentSalesRouteTab = item;
     notifyListeners();
   }
-
-
 
   // Continue with selected buildings (you can modify this to handle whatever logic is needed)
   // void continueWithSelectedBuildings() {
@@ -209,7 +199,6 @@ class SalesControllerGM extends ChangeNotifier {
   ///for sales route details
 
   //linear progress
-
 
   bool _isFloorListVisibleGM = false;
   bool _isOrderListVisibleGM = false;

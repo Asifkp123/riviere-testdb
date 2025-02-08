@@ -9,7 +9,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/widget/sta
 class status_Grid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     return GridView(
       shrinkWrap: true,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -107,12 +107,12 @@ class status_Grid extends StatelessWidget {
           },
           child: status_crd(
             color: whiteFFFF,
-              icon: "assets/finantialManager/penalty.png",
-              themeColor: red70000,
-              title: 'Penalty',
-              count: '452',
-              amount: '45253',
-             ),
+            icon: "assets/finantialManager/penalty.png",
+            themeColor: red70000,
+            title: 'Penalty',
+            count: '452',
+            amount: '45253',
+          ),
         ),
         InkWell(
           onTap: () {

@@ -9,6 +9,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../widget/containerWidget.dart';
+
 class YouAreOnVacationScreen extends StatelessWidget {
   const YouAreOnVacationScreen({super.key});
 
@@ -24,21 +25,32 @@ class YouAreOnVacationScreen extends StatelessWidget {
           children: [
             Center(
               child: Container(
-                height: height/4,
-                width: width/1.2,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20)
+                height: height / 4,
+                width: width / 1.2,
+                decoration:
+                    BoxDecoration(borderRadius: BorderRadius.circular(20)),
+                child: Image.asset(
+                  "assets/images/onvacation.png",
+                  fit: BoxFit.fill,
                 ),
-                
-                child: Image.asset("assets/images/onvacation.png",fit: BoxFit.fill,),
               ),
             ),
-            Text_Widget(text: "You are on vacation.", fontSize: 16,fontweight: FontWeight.w600,color: black1111,),
-            Text_Widget(text: "You are still on leave. Click the Deactivate \nbutton to cancel the leave.", fontSize: 14,fontweight: FontWeight.w400,color: black1111, textAlign: TextAlign.center,),
-
+            Text_Widget(
+              text: "You are on vacation.",
+              fontSize: 16,
+              fontweight: FontWeight.w600,
+              color: black1111,
+            ),
+            Text_Widget(
+              text:
+                  "You are still on leave. Click the Deactivate \nbutton to cancel the leave.",
+              fontSize: 14,
+              fontweight: FontWeight.w400,
+              color: black1111,
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
-
         bottomNavigationBar: BottomAppBar(
           color: whiteFFFF,
           elevation: 8,
@@ -74,15 +86,14 @@ class YouAreOnVacationScreen extends StatelessWidget {
             ),
           ),
         ),
-
       ),
     );
   }
 }
 
 void showLocationWithDrawalAlert(
-    BuildContext context,
-    ) {
+  BuildContext context,
+) {
   List<String> names = [
     "Urgent, needed right today.",
     "Tomorrow",
@@ -103,12 +114,12 @@ void showLocationWithDrawalAlert(
           fontweight: FontWeight.w600,
           color: black1111,
         ),
-        insetPadding: EdgeInsets.symmetric(horizontal: 8,vertical: 0),
+        insetPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 0),
         contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
         backgroundColor: whiteFFFF,
         content: Container(
           width: width,
-          child: Consumer<CustomerController>(builder: (context, val, child) {
+          child: Consumer<CustomerProvider>(builder: (context, val, child) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -118,11 +129,10 @@ void showLocationWithDrawalAlert(
                   child: Text_Widget(
                     textAlign: TextAlign.center,
                     text:
-                    "You have chosen to cancel your vacation plans. If you need water delivery, please select a preferred time or day from the options provided.",
+                        "You have chosen to cancel your vacation plans. If you need water delivery, please select a preferred time or day from the options provided.",
                     fontSize: 14,
                     fontweight: FontWeight.w400,
                     color: black1111,
-
                   ),
                 ),
                 sizedBoxHT10,
@@ -138,7 +148,7 @@ void showLocationWithDrawalAlert(
                   shrinkWrap: true,
                   itemCount: names.length,
                   itemBuilder: (context, index) {
-                    return Consumer<SubscriberController>(
+                    return Consumer<SubscriberProvider>(
                       builder: (context, val, child) {
                         return Container(
                           width: width,
@@ -146,13 +156,17 @@ void showLocationWithDrawalAlert(
                           padding: EdgeInsets.symmetric(vertical: 5),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            color: Colors.white, // Background color of the container
+                            color: Colors
+                                .white, // Background color of the container
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0x1A000000), // Equivalent to #0000000F
-                                offset: Offset(0, 0), // No horizontal or vertical offset
+                                color: const Color(
+                                    0x1A000000), // Equivalent to #0000000F
+                                offset: Offset(
+                                    0, 0), // No horizontal or vertical offset
                                 blurRadius: 10, // Creates a 10px blur
-                                spreadRadius: 0.2, // Spreads the shadow outward by 0.2px
+                                spreadRadius:
+                                    0.2, // Spreads the shadow outward by 0.2px
                               ),
                             ],
                           ),
@@ -187,7 +201,8 @@ void showLocationWithDrawalAlert(
                                   shape: const CircleBorder(),
                                   checkColor: Colors.white,
                                   value: val.selectedIndex == index,
-                                  side: const BorderSide(color: grey9B9B, width: 1),
+                                  side: const BorderSide(
+                                      color: grey9B9B, width: 1),
                                   onChanged: (bool? value) {
                                     if (value == true) {
                                       val.selectIndex(index);
@@ -202,7 +217,6 @@ void showLocationWithDrawalAlert(
                     );
                   },
                 ),
-
               ],
             );
           }),
@@ -219,16 +233,17 @@ void showLocationWithDrawalAlert(
                     padding: EdgeInsets.symmetric(vertical: 15),
                     width: width / 2,
                     decoration: BoxDecoration(
-                        color: Colors.white, // Background color of the container
+                        color:
+                            Colors.white, // Background color of the container
                         boxShadow: [
                           BoxShadow(
                             color: const Color(
                                 0x1A000000), // Equivalent to #0000000F
-                            offset:
-                            Offset(0, 0), // No horizontal or vertical offset
+                            offset: Offset(
+                                0, 0), // No horizontal or vertical offset
                             blurRadius: 10, // Creates a 10px blur
                             spreadRadius:
-                            0.2, // Spreads the shadow outward by 0.2px
+                                0.2, // Spreads the shadow outward by 0.2px
                           ),
                         ], // Background color of the container
                         borderRadius: BorderRadius.circular(50)),
@@ -250,7 +265,6 @@ void showLocationWithDrawalAlert(
               Expanded(
                 child: TextButton(
                   onPressed: () {
-
                     callNext(ProfilescreenSubscriber(), context);
                     // callNext(MarkVacationScreen(), context);
                   },
@@ -258,7 +272,8 @@ void showLocationWithDrawalAlert(
                     width: width / 2,
                     padding: EdgeInsets.symmetric(vertical: 15),
                     decoration: BoxDecoration(
-                        color: blue2C3F, borderRadius: BorderRadius.circular(50)),
+                        color: blue2C3F,
+                        borderRadius: BorderRadius.circular(50)),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

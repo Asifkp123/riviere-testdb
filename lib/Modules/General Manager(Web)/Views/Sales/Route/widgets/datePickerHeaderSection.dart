@@ -13,7 +13,7 @@ class ResponsiveDatePickerHeaderSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final branchValue = Provider.of<GeneralController>(context);
+    final branchValue = Provider.of<GeneralProvider>(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0),
       child: Column(

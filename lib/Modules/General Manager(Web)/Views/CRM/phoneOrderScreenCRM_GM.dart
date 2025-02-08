@@ -231,7 +231,7 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
@@ -317,8 +317,8 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                   Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
                                     text: value.selectedPhOrdFromDateGM != null
@@ -359,8 +359,8 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                   Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
                                     text: value.selectedPhOrdToDateGM != null
@@ -383,13 +383,16 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                             onTap: () {
                               if (value.selectedPhoneOrderMonthDateGM != null) {
                                 // Get weeks for the selected month
-                                List<String> weeks = value.calculatePhoneOrderWeeks(value.selectedPhoneOrderMonthDateGM!);
+                                List<String> weeks =
+                                    value.calculatePhoneOrderWeeks(
+                                        value.selectedPhoneOrderMonthDateGM!);
 
                                 // Display the weeks in a dialog
                                 showDialog(
                                   context: context,
                                   builder: (context) => AlertDialog(
-                                    title: Text("Weeks in ${DateFormat.MMMM().format(value.selectedPhoneOrderMonthDateGM!)}"),
+                                    title: Text(
+                                        "Weeks in ${DateFormat.MMMM().format(value.selectedPhoneOrderMonthDateGM!)}"),
                                     content: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: weeks.map((week) {
@@ -397,7 +400,8 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                                           title: Text(week),
                                           onTap: () {
                                             // Set the selected week when a week is tapped
-                                            value.setSelectedPhoneOrderWeek(week);
+                                            value.setSelectedPhoneOrderWeek(
+                                                week);
 
                                             // Close the dialog after selecting a week
                                             Navigator.pop(context);
@@ -416,7 +420,10 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                               } else {
                                 // Show a message if no month is selected
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text("Please select a month first!"), backgroundColor: Colors.red),
+                                  SnackBar(
+                                      content:
+                                          Text("Please select a month first!"),
+                                      backgroundColor: Colors.red),
                                 );
                               }
                             },
@@ -431,18 +438,21 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                                     color: grey9B9B.withOpacity(0.3),
                                     spreadRadius: 0,
                                     blurRadius: 1,
-                                    offset: const Offset(1, 3), // Changes position of shadow
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
                                   ),
                                 ],
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.calendar_month, color: grey5454, size: 20.6),
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
-                                    text:  value.selectedPhoneOrderWeek != null
-                                        ? value.selectedPhoneOrderWeek! : "Select week", // Display the selected week
+                                    text: value.selectedPhoneOrderWeek != null
+                                        ? value.selectedPhoneOrderWeek!
+                                        : "Select week", // Display the selected week
                                     color: grey5454,
                                     fontSize: 14,
                                     fontweight: FontWeight.w500,
@@ -459,7 +469,6 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                           child: InkWell(
                             onTap: () {
                               value.phoneOrderMonthPicker(context);
-
                             },
                             child: Container(
                               height: 41,
@@ -479,11 +488,12 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                 Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
-                                    text:  value.selectedPhoneOrderMonthDateGM != null
+                                    text: value.selectedPhoneOrderMonthDateGM !=
+                                            null
                                         ? "${DateFormat.MMMM().format(value.selectedPhoneOrderMonthDateGM!)} ${value.selectedPhoneOrderMonthDateGM!.year}"
                                         : "Month date",
                                     color: grey5454,
@@ -898,7 +908,11 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                                   fontWeight: FontWeight.w500),
                             )),
                         sizedBoxWT8,
-                        Icon(Icons.filter_list,color: black0000,size: 20,)
+                        Icon(
+                          Icons.filter_list,
+                          color: black0000,
+                          size: 20,
+                        )
                       ],
                     );
                   } else {
@@ -957,7 +971,7 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                               ),
                             ),
                           );
-                        }else if(columns[colIndex] == "Call") {
+                        } else if (columns[colIndex] == "Call") {
                           return DataCell(
                             Center(
                               child: InkWell(
@@ -981,10 +995,7 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                               ),
                             ),
                           );
-                        }
-
-
-                        else if (columns[colIndex] == 'Delivery Status') {
+                        } else if (columns[colIndex] == 'Delivery Status') {
                           Color containerColor;
                           String statusText = cell;
                           Color textColor = black0000;
@@ -1001,7 +1012,8 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                           return DataCell(
                             Center(
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: containerColor,
                                   borderRadius: BorderRadius.circular(20),

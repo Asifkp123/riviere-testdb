@@ -53,9 +53,9 @@ class SubserviceAgreementExtra extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<Createphoneorderscreencontroller>(
+    return Consumer<CreatephoneorderscreenProvider>(
         builder: (context, salesDetailsProvider, child) {
-      return Consumer<ServiceAgreementControllerForSE>(
+      return Consumer<ServiceAgreementProviderForSE>(
           builder: (context1, value1, child) {
         return Column(
           children: [
@@ -395,7 +395,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           MainAxisAlignment.spaceBetween,
                                       children: [
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return InkWell(
                                             onTap: value
@@ -412,7 +412,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           );
                                         }),
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return Text_Widget(
                                             text: value.salesHotCoolDispenser
@@ -422,7 +422,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           );
                                         }),
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return InkWell(
                                             onTap: value
@@ -561,7 +561,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           MainAxisAlignment.spaceBetween,
                                       children: [
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return InkWell(
                                             onTap: value.decrementBottleRakSale,
@@ -577,7 +577,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           );
                                         }),
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return Text_Widget(
                                             text:
@@ -587,7 +587,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           );
                                         }),
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return InkWell(
                                             onTap: value.incrementBottleRakSale,
@@ -725,7 +725,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           MainAxisAlignment.spaceBetween,
                                       children: [
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return InkWell(
                                             onTap: value
@@ -742,7 +742,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           );
                                         }),
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return Text_Widget(
                                             text: value.salesMiniWaterDispenser
@@ -752,7 +752,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           );
                                         }),
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return InkWell(
                                             onTap: value
@@ -891,7 +891,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           MainAxisAlignment.spaceBetween,
                                       children: [
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return InkWell(
                                             onTap:
@@ -908,7 +908,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           );
                                         }),
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return Text_Widget(
                                             text: value.salesManualPamp
@@ -918,7 +918,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           );
                                         }),
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return InkWell(
                                             onTap:
@@ -1057,7 +1057,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           MainAxisAlignment.spaceBetween,
                                       children: [
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return InkWell(
                                             onTap: value
@@ -1074,7 +1074,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           );
                                         }),
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return Text_Widget(
                                             text: value.salesTissueDoublePly
@@ -1084,7 +1084,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                           );
                                         }),
                                         Consumer<
-                                                Createphoneorderscreencontroller>(
+                                                CreatephoneorderscreenProvider>(
                                             builder: (context, value, child) {
                                           return InkWell(
                                             onTap: value

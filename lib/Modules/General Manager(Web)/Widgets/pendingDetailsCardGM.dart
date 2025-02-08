@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
 
-
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
@@ -13,6 +12,7 @@ import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Views/Sales/Route/floorDetailsListGM.dart';
+
 class PendingDetailsCardGM extends StatelessWidget {
   final String locationName;
   final String bottleCount;
@@ -37,15 +37,9 @@ class PendingDetailsCardGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Provider.of<SalesControllerGM>(context);
-    final width = MediaQuery
-        .of(context)
-        .size
-        .width;
-    final height = MediaQuery
-        .of(context)
-        .size
-        .height;
+    final controller = Provider.of<SalesProviderGM>(context);
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -78,7 +72,6 @@ class PendingDetailsCardGM extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Row(
-
                       children: [
                         Row(
                           children: [
@@ -122,8 +115,8 @@ class PendingDetailsCardGM extends StatelessWidget {
     );
   }
 
-  Widget _buildDeliveryButton(double width, double height,
-      BuildContext context) {
+  Widget _buildDeliveryButton(
+      double width, double height, BuildContext context) {
     return InkWell(
       onTap: () {
         if (shareToDriveButtonName == "Change Day or Route") {
@@ -147,7 +140,6 @@ class PendingDetailsCardGM extends StatelessWidget {
               color: shareToDriveButtonIconColor ?? blue3F9D,
               scale: 3,
             ),
-
             Padding(
               padding: const EdgeInsets.only(left: 4),
               child: Text(
@@ -166,16 +158,18 @@ class PendingDetailsCardGM extends StatelessWidget {
       ),
     );
   }
+
   ///second code
   Widget _buildFloorList(BuildContext context) {
-    final controller = context.watch<SalesControllerGM>();  // Watch the state
+    final controller = context.watch<SalesProviderGM>(); // Watch the state
 
     return ListView.builder(
       shrinkWrap: true,
       itemCount: 3,
       physics: const NeverScrollableScrollPhysics(),
       itemBuilder: (context, index) {
-        bool isExpanded = controller.expandedIndex == index;  // Check if the current index is expanded
+        bool isExpanded = controller.expandedIndex ==
+            index; // Check if the current index is expanded
 
         return Column(
           children: [
@@ -201,8 +195,8 @@ class PendingDetailsCardGM extends StatelessWidget {
                   sizedBoxWT10,
                   const Text(
                     "Floor 01",
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, color: blue3F9D),
+                    style:
+                        TextStyle(fontWeight: FontWeight.bold, color: blue3F9D),
                   ),
                   sizedBoxWT20,
                   Image.asset(
@@ -233,7 +227,8 @@ class PendingDetailsCardGM extends StatelessWidget {
             const SizedBox(
               height: 14,
             ),
-            if (isExpanded) FloorDetailsListGM(),  // Display this only if expanded
+            if (isExpanded)
+              FloorDetailsListGM(), // Display this only if expanded
           ],
         );
       },
@@ -313,7 +308,7 @@ class PendingDetailsCardGM extends StatelessWidget {
 //       },
 //     );
 //   }
-///first code
+  ///first code
 //   Widget _buildFloorList(BuildContext context) {
 //     final controller = context
 //         .watch<SalesController>();
@@ -405,9 +400,29 @@ class PendingDetailsCardGM extends StatelessWidget {
                   fontweight: wt600,
                   color: black1111,
                 ),
-                const DropDownButton_Widget(items: ['Route 101','Route 102','Route 103','Route 104','Route 105'],label: 'Route',title: 'Category',),
+                const DropDownButton_Widget(
+                  items: [
+                    'Route 101',
+                    'Route 102',
+                    'Route 103',
+                    'Route 104',
+                    'Route 105'
+                  ],
+                  label: 'Route',
+                  title: 'Category',
+                ),
                 sizedBoxHT10,
-                const DropDownButton_Widget(items: ['Route 101','Route 102','Route 103','Route 104','Route 105'],label: 'Route',title: 'Change to',),
+                const DropDownButton_Widget(
+                  items: [
+                    'Route 101',
+                    'Route 102',
+                    'Route 103',
+                    'Route 104',
+                    'Route 105'
+                  ],
+                  label: 'Route',
+                  title: 'Change to',
+                ),
                 sizedBoxHT20,
                 Row(
                   children: [
