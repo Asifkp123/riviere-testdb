@@ -342,9 +342,6 @@ class AdminController with ChangeNotifier {
       notifyListeners();
   }
   ///
-
-
-
   String? editingRegionId;//editing an existing region or adding a new one.
   String? selectedRegionId;
   void editRegionForAdmin(BuildContext context,String regionId) {
@@ -458,7 +455,87 @@ class AdminController with ChangeNotifier {
     },);
   }
 
+  ///Supplier------------------------------------------------------------
 
+  TextEditingController supplierNameController=TextEditingController();
+  void addSupplier(BuildContext context,String from,String oldId){
+
+    String id=oldId;
+    HashMap<String,Object> custType=HashMap();
+    if(from=="NEW"){
+      id=DateTime.now().microsecondsSinceEpoch.toString();
+      custType["SUPPLIER_ID"]="S"+id;
+      custType["ADDED_DATE"]=DateTime.now();
+    }
+
+    custType["SUPPLIER_NAME"]=supplierNameController.text;
+    custType["ADDED_BY"]="";
+    db.collection("SUPPLIER").doc(id).set(custType,SetOptions(merge:  true));
+
+    if(from=="NEW"){
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added"),backgroundColor: Colors.grey,));
+    }
+    else{
+      HashMap<String, Object> logmap = HashMap();
+      logmap["EDITED_BY"] = "";
+      logmap["EDITED_TIME"] =DateTime.now();
+      db.collection("SUPPLIER").doc(oldId).collection("LOGS").doc(id).set(logmap,SetOptions(merge: true));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Edited successfully"),backgroundColor: Colors.grey,));
+
+    }
+    getCustomerType();
+    notifyListeners();
+  }
+
+  List<SupplierModel>supplierModelList=[];
+  void getSupplier(){
+    db.collection("CUSTOMERS").get().then((value) {
+      if(value.docs.isNotEmpty){
+        customerTypeList.clear();
+        for(var element in value.docs){
+          Map<String,dynamic> custType=element.data();
+          customerTypeList.add(CustomerTypeModel(
+              element.id,
+              custType["CUSTOMER_NAME"].toString()??""
+          )
+
+          );
+        }
+        notifyListeners();
+      }
+    },);
+  }
+  //
+  // void clearCustomerType(){
+  //   customerNameController.clear();
+  // }
+  //
+  // void deleteCustomerType(BuildContext context,String custId) {
+  //   db.collection("CUSTOMERS").doc(custId).delete();
+  //   getCustomerType();
+  //   notifyListeners();
+  // }
+  //
+  // String? selectedCustId;
+  // void toggleCustTypeSelection(String custId) {
+  //   if (selectedCustId == custId) {
+  //     selectedCustId = null;
+  //   } else {
+  //     selectedCustId = custId;
+  //   }
+  //   notifyListeners();
+  // }
+  // //edit customer
+  // String? editingCustomerId;//editing an existing region or adding a new one.
+  // void editCustomerType(BuildContext context,String custId){
+  //   db.collection("CUSTOMERS").doc(custId).get().then((value) {
+  //     Map<dynamic,dynamic> cust=value.data() as Map;
+  //     if(value.exists){
+  //       customerNameController.text=cust["CUSTOMER_NAME"].toString();
+  //       editingCustomerId=custId;
+  //     }
+  //   },);
+  // }
 
   // region selection Function...........
   String _selectedRegion = '';

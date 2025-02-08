@@ -26,6 +26,7 @@ import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
 import '../addStaffScreen/StaffListScreen.dart';
+import '../addSupplierScreen/addSupplierScreen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import '../customersScreen/cusomerScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
@@ -70,6 +71,12 @@ class HomeScreenForAdmin extends StatelessWidget {
       builder: (context,custValue,child) {
         custValue.getCustomerType();
         return AddCustomerTypeScreen();
+      }
+    ),
+    Consumer<AdminController>(
+      builder: (context,custValue,child) {
+        // custValue.getCustomerType();
+        return addSupplierScreen();
       }
     ),
   ];
