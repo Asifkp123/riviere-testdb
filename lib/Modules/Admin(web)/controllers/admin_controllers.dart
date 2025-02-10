@@ -6,7 +6,9 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../Constants/my_functions.dart';
 import '../models/adminModels.dart';
+import '../views/homeScreen/home_screen.dart';
 import 'databaseFuctionsController.dart';
 
 class AdminController with ChangeNotifier {
@@ -15,6 +17,10 @@ class AdminController with ChangeNotifier {
     getRegionsForAdmin();
     getCustomerType();
     getStaffDetails();
+    getProductCategories();
+    getAllProducts();
+    getProductsPriceByCategory();
+
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
   int _selectedIndex = 0;
@@ -61,15 +67,6 @@ class AdminController with ChangeNotifier {
   }
   void setSelectedJobRole(String jobRole) {
     _selectedEmployeeType = jobRole;
-    notifyListeners();
-  }
-
-  String _selectedCategory = 'Pet Bottles';
-
-  String get selectedCategory => _selectedCategory;
-
-  void updateCategory(String newCategory) {
-    _selectedCategory = newCategory;
     notifyListeners();
   }
 
@@ -810,23 +807,24 @@ class AdminController with ChangeNotifier {
 
   Future<void> updateDeactivationStatus(String staffId) async {
     try {
-      // Update Firebase
-      await db.collection("STAFF_DETAILS").doc(staffId).update({
-        "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"
-      });
-
 
       var staffIndex = addStaffDetailsList.indexWhere((staff) => staff.staffId == staffId);
       if (staffIndex != -1) {
         addStaffDetailsList[staffIndex].isDeactivated = _tempDeactivationStatus;
         addStaffDetailsList[staffIndex].activeCustomer = _tempDeactivationStatus ? "NO" : "YES";
+
+        // Update Firebase
+        await db.collection("STAFF_DETAILS").doc(staffId).update({
+          "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"
+        });
+
       }
 
       _isDeactivated = _tempDeactivationStatus;
       notifyListeners();
 
-    } catch (e) {
-      print("Error updating deactivation status: $e");
+    } catch (erorrrrrr) {
+      print("Error updating deactivation status: $erorrrrrr");
     }
   }
 
@@ -922,5 +920,464 @@ class AdminController with ChangeNotifier {
 
     return imageUrl;
   }
+
+
+
+  // ProductsCategory DropDown value..........
+  String _selectedCategoryForProducts = 'Select Category';
+
+  String get selectedCategoryForProducts =>
+      (_selectedCategoryForProducts != 'Select Category' && _selectedCategoryForProducts.isNotEmpty)
+          ? _selectedCategoryForProducts
+          : 'Select Category';
+
+  void updateCategory(String newCategory) {
+    _selectedCategoryForProducts = newCategory;
+    notifyListeners();
+  }
+
+  //  Add Product Category Map............
+
+  void addProductCategory(){
+    String categoryId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    //  category mapping.........
+    Map<String, String> categoryKeys = {
+      "PET BOTTLES": "PET_BOTTLES",
+      "FIVE GALLON BOTTLE": "FIVE_GALLONBOTTLE",
+      "ACCESSORIES": "ACCESSORIES",
+    };
+
+    // Get the category key from the selected category name
+    String categoryKey = categoryKeys[_selectedCategoryForProducts] ?? _selectedCategoryForProducts.toUpperCase().replaceAll(" ", "");
+
+    // categoryData mapping.....
+    Map<String, dynamic> categoryData = {
+      "CATEGORY_NAME": _selectedCategoryForProducts,
+      "CATEGORY_ID": categoryId,
+    };
+
+    db.collection("DEFAULTS").doc("PRODUCTS").set({categoryKey: categoryData,}, SetOptions(merge: true));
+    notifyListeners();
+  }
+
+
+
+ // get productCategories........
+
+  List<ProductCategoriesClass> productCategoriesList = [];
+
+  Future<void> getProductCategories() async {
+    var docSnapshot = await db.collection("DEFAULTS").doc("PRODUCTS").get();
+
+    if (docSnapshot.exists) {
+      Map<String, dynamic>? data = docSnapshot.data();
+
+      if (data != null) {
+        productCategoriesList.clear();
+
+
+        data.forEach((key, value) {
+          print("Category Key: $key, Value: $value");
+          if (value is Map<String, dynamic>) {
+            print("Category ID: ${value["CATEGORY_ID"]}");
+            productCategoriesList.add(ProductCategoriesClass(
+              value["CATEGORY_ID"] ?? 'No ID Found',
+              value["CATEGORY_NAME"] ?? 'No Name Found',
+            ));
+          }
+        });
+
+        notifyListeners();
+      }
+    }
+  }
+
+
+
+  // Add Products...........
+  bool isAddProductLoading = false;
+
+  void addProduct(BuildContext context) async {
+
+    isAddProductLoading = true;
+    notifyListeners();
+
+    await getProductCategories();
+    String productId = DateTime.now().millisecondsSinceEpoch.toString();
+
+    String selectedCategoryId = '';
+    for (ProductCategoriesClass category in productCategoriesList) {
+      if (category.productCategoryName == _selectedCategoryForProducts) {
+        selectedCategoryId = category.productCategoryId;
+        break;
+      }
+    }
+
+    Map<String, dynamic> addProduct = {
+      "PRODUCT_ID": productId,
+      "PRODUCT_NAME": productNameController.text,
+      "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+      "PRODUCT_CATEGORY_ID": selectedCategoryId,
+      "PRODUCT_IMAGE": "",
+      "PRODUCT_DESCRIPTION": productDescriptionController.text,
+      "ADDED_BY": "",
+      "ADDED_BY_NAME": "",
+      "ADDED_TIME": DateTime.now(),
+      "PRODUCT_PRICE": {
+        "DUBAI": {
+          "OFF_PRICE": productOffPriceDubaiController.text,
+          "PRICE": productPriceDubaiController.text,
+          "OFFER_PRICE": productOfferPriceDubaiController.text,
+        },
+        "ABU_DHABI": {
+          "OFF_PRICE": productOffPriceAbuDhabiController.text,
+          "PRICE": productPriceAbuDhabiController.text,
+          "OFFER_PRICE": productOfferPriceAbuDhabiController.text,
+        },
+        "AL_AIN": {
+          "OFF_PRICE": productOffPriceAlAinController.text,
+          "PRICE": productPriceAlAinController.text,
+          "OFFER_PRICE": productOfferPriceAlAinController.text,
+        },
+        "SHARJAH": {
+          "OFF_PRICE": productOffPriceSharjahController.text,
+          "PRICE": productPriceSharjaController.text,
+          "OFFER_PRICE": productOfferPriceSharjahController.text,
+        },
+        "AJMAN": {
+          "OFF_PRICE": productOffPriceAjmanController.text,
+          "PRICE": productPriceAjmanController.text,
+          "OFFER_PRICE": productOfferPriceAjmanController.text,
+        },
+      },
+    };
+
+    await db.collection("PRODUCTS").doc(productId).set(addProduct, SetOptions(merge: true));
+
+      getProductCategories();
+      getProductsPriceByCategory();
+
+      clearAddProductField();
+
+      isAddProductLoading = false;
+      notifyListeners();
+
+    notifyListeners();
+  }
+
+
+// get Product Details................
+
+  List<ProductClass> accessoriesList = [];
+  List<ProductClass> petBottlesList = [];
+  List<ProductClass> fiveGallonList = [];
+  Future<void> getAllProducts() async {
+    try {
+      accessoriesList.clear();
+      petBottlesList.clear();
+      fiveGallonList.clear();
+
+      var productSnapshot = await db.collection("PRODUCTS").get();
+
+      if (productSnapshot.docs.isNotEmpty) {
+        for (var doc in productSnapshot.docs) {
+          Map<String, dynamic> productData = doc.data();
+
+          print("Accessories List Length: ${accessoriesList.length}");
+          print("Pet Bottles List Length: ${petBottlesList.length}");
+          print("Five Gallon List Length: ${fiveGallonList.length}");
+
+          // pass the price data
+          ProductClass product = ProductClass(
+              productData['PRODUCT_ID'] ?? '',
+              productData['PRODUCT_NAME'] ?? '',
+              productData['PRODUCT_CATEGORY_NAME'] ?? '',
+              productData['PRODUCT_CATEGORY_ID'] ?? '',
+              productData['PRODUCT_IMAGE'] ?? '',
+              productData['PRODUCT_DESCRIPTION'] ?? '',
+              productData['ADDED_BY'] ?? '',
+              productData['ADDED_BY_NAME'] ?? '',
+              productData['ADDED_TIME']?.toString() ?? '',
+
+
+          );
+
+          switch (productData['PRODUCT_CATEGORY_NAME']) {
+            case 'Accessories':
+              accessoriesList.add(product);
+              break;
+            case 'Pet Bottles':
+              petBottlesList.add(product);
+              break;
+            case 'Five Gallon Bottle':
+              fiveGallonList.add(product);
+              break;
+          }
+        }
+        notifyListeners();
+      }
+    } catch (error) {
+      print("Error fetching products: $error");
+    }
+  }
+
+
+  // get Location based Price List.................
+  List<LocationPrices> accessoriesLocationPrices = [];
+  List<LocationPrices> petBottlesLocationPrices = [];
+  List<LocationPrices> fiveGallonLocationPrices = [];
+
+  Future<void> getProductsPriceByCategory() async {
+    try {
+
+      var productPriceData = await db.collection("PRODUCTS").get();
+
+      if (productPriceData.docs.isNotEmpty) {
+        for (var doc in productPriceData.docs) {
+          Map<String, dynamic> productData = doc.data();
+          Map<String, dynamic> priceData = productData['PRODUCT_PRICE'] ?? {};
+
+          print("Price Data: $priceData");
+
+          LocationPrice dubaiPrice = LocationPrice(
+              priceData['DUBAI']?['OFF_PRICE'] ??' 0.0',
+              priceData['DUBAI']?['PRICE'] ?? '0.0',
+              priceData['DUBAI']?['OFFER_PRICE'] ?? '0.0'
+          );
+
+
+          LocationPrice abuDhabiPrice = LocationPrice(
+              priceData['ABU_DHABI']?['OFF_PRICE']?.toString() ?? '0.0',
+              priceData['ABU_DHABI']?['PRICE']?.toString() ?? '0.0',
+              priceData['ABU_DHABI']?['OFFER_PRICE']?.toString() ?? '0.0'
+          );
+
+
+          LocationPrice alAinPrice = LocationPrice(
+              priceData['AL_AIN']?['OFF_PRICE']?.toString() ?? '0.0',
+              priceData['AL_AIN']?['PRICE']?.toString() ?? '0.0',
+              priceData['AL_AIN']?['OFFER_PRICE']?.toString() ?? '0.0'
+          );
+
+          LocationPrice sharjahPrice = LocationPrice(
+              priceData['SHARJAH']?['OFF_PRICE']?.toString() ?? '0.0',
+              priceData['SHARJAH']?['PRICE']?.toString() ?? '0.0',
+              priceData['SHARJAH']?['OFFER_PRICE']?.toString() ?? '0.0'
+          );
+
+          LocationPrice ajmanPrice = LocationPrice(
+              priceData['AJMAN']?['OFF_PRICE']?.toString() ?? '0.0',
+              priceData['AJMAN']?['PRICE']?.toString() ?? '0.0',
+              priceData['AJMAN']?['OFFER_PRICE']?.toString() ?? '0.0'
+          );
+
+
+
+          print("Accessories Price List Length: ${accessoriesLocationPrices.length}");
+          print("Pet Bottles Price List Length: ${petBottlesLocationPrices.length}");
+          print("Five Gallon Price List Length: ${fiveGallonLocationPrices.length}");
+
+          if (productData['PRODUCT_CATEGORY_NAME'] == 'Accessories') {
+            accessoriesLocationPrices.add(LocationPrices(
+                dubai: dubaiPrice,
+                abuDhabi: abuDhabiPrice,
+                alAin: alAinPrice,
+                sharjah: sharjahPrice,
+                ajman: ajmanPrice
+            ));
+          } else if (productData['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
+            petBottlesLocationPrices.add(LocationPrices(
+                dubai: dubaiPrice,
+                abuDhabi: abuDhabiPrice,
+                alAin: alAinPrice,
+                sharjah: sharjahPrice,
+                ajman: ajmanPrice
+            ));
+          } else if (productData['PRODUCT_CATEGORY_NAME'] == 'Five Gallon Bottle') {
+            fiveGallonLocationPrices.add(LocationPrices(
+                dubai: dubaiPrice,
+                abuDhabi: abuDhabiPrice,
+                alAin: alAinPrice,
+                sharjah: sharjahPrice,
+                ajman: ajmanPrice
+            ));
+          }
+        }
+        notifyListeners();
+      }
+    } catch (error) {
+      print("Error fetching products: $error");
+    }
+  }
+
+  // Edit Product ....................
+
+  void editProductDetails(String productId){
+
+    String selectedCategoryId = '';
+    for (ProductCategoriesClass category in productCategoriesList) {
+      if (category.productCategoryName == _selectedCategoryForProducts) {
+        selectedCategoryId = category.productCategoryId;
+        break;
+      }
+    }
+
+    Map<String,dynamic> editProduct={
+      "PRODUCT_ID": productId,
+      "PRODUCT_NAME": productNameController.text,
+      "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+      "PRODUCT_CATEGORY_ID": selectedCategoryId,
+      "PRODUCT_IMAGE": "",
+      "PRODUCT_DESCRIPTION": productDescriptionController.text,
+      "ADDED_BY": "",
+      "ADDED_BY_NAME": "",
+      "ADDED_TIME": DateTime.now(),
+      "PRODUCT_PRICE": {
+        "DUBAI": {
+          "OFF_PRICE": productOffPriceDubaiController.text,
+          "PRICE": productPriceDubaiController.text,
+          "OFFER_PRICE": productOfferPriceDubaiController.text,
+        },
+        "ABU_DHABI": {
+          "OFF_PRICE": productOffPriceAbuDhabiController.text,
+          "PRICE": productPriceAbuDhabiController.text,
+          "OFFER_PRICE": productOfferPriceAbuDhabiController.text,
+        },
+        "AL_AIN": {
+          "OFF_PRICE": productOffPriceAlAinController.text,
+          "PRICE": productPriceAlAinController.text,
+          "OFFER_PRICE": productOfferPriceAlAinController.text,
+        },
+        "SHARJAH": {
+          "OFF_PRICE": productOffPriceSharjahController.text,
+          "PRICE": productPriceSharjaController.text,
+          "OFFER_PRICE": productOfferPriceSharjahController.text,
+        },
+        "AJMAN": {
+          "OFF_PRICE": productOffPriceAjmanController.text,
+          "PRICE": productPriceAjmanController.text,
+          "OFFER_PRICE": productOfferPriceAjmanController.text,
+        },
+      },
+    };
+    db.collection("PRODUCTS").doc(productId).set(editProduct,SetOptions(merge: true));
+
+    String logIdForProductEdit =  DateTime.now().millisecondsSinceEpoch.toString();
+    db.collection("PRODUCTS").doc(productId).collection("LOGS").doc(logIdForProductEdit).set({
+      "EDITED_BY": '',
+      "EDITED_TIME":DateTime.now(),
+    });
+  }
+
+  // delete products........
+  void deleteProduct(String productId) async {
+    try {
+      await db.collection("PRODUCTS").doc(productId).delete();
+      print("Product deleted successfully");
+    } catch (e) {
+      print("Error deleting product: $e");
+    }
+  }
+
+
+  // product image pick Function..........
+
+  Uint8List? selectedProductImage;
+  String? productImageUrl;
+
+  Future<void> pickProductImage(BuildContext context) async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.image,
+        allowMultiple: false,
+      );
+
+      if (result != null && result.files.first.bytes != null) {
+        selectedProductImage = Uint8List.fromList(result.files.first.bytes!);
+        notifyListeners();
+
+        productImageUrl = await uploadProductImageToFirebase();
+        addProduct(context);
+      }
+    } catch (e) {
+      print("Error picking/uploading product image: $e");
+    }
+  }
+
+
+// Upload product image to Firebase Storage and get the URL
+
+  Future<String> uploadProductImageToFirebase() async {
+    if (selectedProductImage == null) {
+      throw Exception("No product image selected");
+    }
+
+    Reference ref = FirebaseStorage.instance.ref().child("product_images/${DateTime.now().millisecondsSinceEpoch}");
+    UploadTask uploadTask = ref.putData(selectedProductImage!);
+
+    TaskSnapshot taskSnapshot = await uploadTask;
+    String imageUrl = await taskSnapshot.ref.getDownloadURL();
+
+    return imageUrl;
+  }
+  void clearAddProductField() {
+    _selectedCategoryForProducts = 'Select Category';
+    productNameController.clear();
+    productDescriptionController.clear();
+    productOffPriceDubaiController.clear();
+    productPriceDubaiController.clear();
+    productOfferPriceDubaiController.clear();
+    productOffPriceAbuDhabiController.clear();
+    productPriceAbuDhabiController.clear();
+    productOfferPriceAbuDhabiController.clear();
+    productOffPriceAlAinController.clear();
+    productPriceAlAinController.clear();
+    productOfferPriceAlAinController.clear();
+    productOffPriceSharjahController.clear();
+    productPriceSharjaController.clear();
+    productOfferPriceSharjahController.clear();
+    productOffPriceAjmanController.clear();
+    productPriceAjmanController.clear();
+    productOfferPriceAjmanController.clear();
+
+    notifyListeners();
+  }
+
+
+
+  // Controllers................
+
+  // product controllers.......
+  TextEditingController productNameController = TextEditingController();
+  TextEditingController productDescriptionController = TextEditingController();
+
+// Dubai-specific Controllers
+  TextEditingController productOffPriceDubaiController = TextEditingController();
+  TextEditingController productPriceDubaiController = TextEditingController();
+  TextEditingController productOfferPriceDubaiController = TextEditingController();
+
+// Abu Dhabi-specific Controllers
+  TextEditingController productOffPriceAbuDhabiController = TextEditingController();
+  TextEditingController productPriceAbuDhabiController = TextEditingController();
+  TextEditingController productOfferPriceAbuDhabiController = TextEditingController();
+
+// Al Ain-specific Controllers
+  TextEditingController productOffPriceAlAinController = TextEditingController();
+  TextEditingController productPriceAlAinController = TextEditingController();
+  TextEditingController productOfferPriceAlAinController = TextEditingController();
+
+// Sharjah-specific Controllers
+  TextEditingController productOffPriceSharjahController = TextEditingController();
+  TextEditingController productPriceSharjaController = TextEditingController();
+  TextEditingController productOfferPriceSharjahController = TextEditingController();
+
+// Ajman-specific Controllers
+  TextEditingController productOffPriceAjmanController = TextEditingController();
+  TextEditingController productPriceAjmanController = TextEditingController();
+  TextEditingController productOfferPriceAjmanController = TextEditingController();
+
+
+
 
 }

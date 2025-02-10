@@ -718,7 +718,7 @@ class CreateBuildingScreen extends StatelessWidget {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text('Building successfully added'),
-                                    backgroundColor: Colors.grey,
+                                    backgroundColor: Colors.green,
                                   ),
                                 );
                               }
@@ -1033,7 +1033,7 @@ class UpdateBuildings extends StatelessWidget {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text('Building successfully updated'),
-                                    backgroundColor: Colors.grey,
+                                    backgroundColor: Colors.green,
                                   ),
                                 );
                               }

@@ -431,7 +431,7 @@ class AddStaffPage extends StatelessWidget {
                                       SnackBar(
                                         content: Text(
                                             'Staff details added successfully!'),
-                                        backgroundColor: Colors.grey,
+                                        backgroundColor: Colors.green,
                                       ),
                                     );
                                     Navigator.pop(context);

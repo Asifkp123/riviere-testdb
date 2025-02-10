@@ -494,7 +494,7 @@ class StaffEditPage extends StatelessWidget {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text('Staff details updated'),
-                                        backgroundColor: Colors.grey,
+                                        backgroundColor: Colors.green,
                                       ),
                                     );
                                     staffValue.editStaffDetails(context,staffId);

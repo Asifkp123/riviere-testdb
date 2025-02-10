@@ -220,7 +220,7 @@ class CategoryDropDown extends StatelessWidget {
               builder: (context, categoryProvider, child) {
                 return DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
-                    value: categoryProvider.selectedCategory,
+                    value: categoryProvider.selectedCategoryForProducts,
                     items: categories.map((category) {
                       return DropdownMenuItem<String>(
                         value: category,

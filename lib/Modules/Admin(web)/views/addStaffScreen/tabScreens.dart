@@ -188,7 +188,6 @@ class EmployeeDetailScreen extends StatelessWidget {
     final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-      int crossAxisCount = constraints.maxWidth >= 950 ? 2 : 1;
       return Consumer<AdminController>(
         builder: (context1,staffDetails,child) {
           return

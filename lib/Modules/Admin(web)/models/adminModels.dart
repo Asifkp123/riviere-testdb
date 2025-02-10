@@ -86,3 +86,65 @@ class CustomerTypeModel {
   CustomerTypeModel(this.custId,this.custName);
 }
 
+// Product categories class.....
+class ProductCategoriesClass {
+  String productCategoryId;
+  String productCategoryName;
+
+  ProductCategoriesClass(
+      this.productCategoryId,
+      this.productCategoryName,
+      );
+}
+
+// product get Class
+class ProductClass {
+  String productId;
+  String productName;
+  String productCategoryName;
+  String productCategoryId;
+  String productImage;
+  String productDescription;
+  String productAddedBy;
+  final dynamic addedTime;
+  String productAddedByName;
+
+  ProductClass(
+      this.productId,
+      this.productName,
+      this.productCategoryName,
+      this.productCategoryId,
+      this.productImage,
+      this.productDescription,
+      this.productAddedBy,
+      this.addedTime,
+      this.productAddedByName,
+
+      );
+}
+
+// location vase product Price Class
+
+class LocationPrice {
+  String offPrice;
+  String price;
+  String offerPrice;
+
+  LocationPrice(this.offPrice, this.price, this.offerPrice);
+}
+class LocationPrices {
+  final LocationPrice dubai;
+  final LocationPrice abuDhabi;
+  final LocationPrice alAin;
+  final LocationPrice sharjah;
+  final LocationPrice ajman;
+
+  LocationPrices({
+    required this.dubai,
+    required this.abuDhabi,
+    required this.alAin,
+    required this.sharjah,
+    required this.ajman,
+  });
+}
+
