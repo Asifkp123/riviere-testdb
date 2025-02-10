@@ -28,7 +28,7 @@ class othercallBM extends StatelessWidget {
     double basePadding = (screenWidth / 1920) * 10;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Container(
@@ -73,7 +73,7 @@ class othercallBM extends StatelessWidget {
             sizedBoxHT15,
             Row(
               children: [
-                Consumer<CRMController>(builder: (context, value, child) {
+                Consumer<CRMProvider>(builder: (context, value, child) {
                   return ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
@@ -123,7 +123,7 @@ class othercallBM extends StatelessWidget {
                   );
                 }),
                 sizedBoxWT5,
-                Consumer<CRMController>(builder: (context, value, child) {
+                Consumer<CRMProvider>(builder: (context, value, child) {
                   return ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
@@ -173,7 +173,7 @@ class othercallBM extends StatelessWidget {
                   );
                 }),
                 sizedBoxWT5,
-                Consumer<CRMController>(builder: (context, value, child) {
+                Consumer<CRMProvider>(builder: (context, value, child) {
                   return ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
@@ -223,7 +223,7 @@ class othercallBM extends StatelessWidget {
                   );
                 }),
                 sizedBoxWT5,
-                Consumer<CRMController>(builder: (context, value, child) {
+                Consumer<CRMProvider>(builder: (context, value, child) {
                   return ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       elevation: 0,

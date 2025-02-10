@@ -39,9 +39,7 @@ class PendingOrdersList_salesExecutive extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) =>
-                        SalesDetailsScreen(
-                            ),
+                    builder: (context) => SalesDetailsScreen(),
                   ));
             },
             child: PendingOrderCard_salesExecutive(
@@ -60,7 +58,7 @@ class PhoneOrderDetailScreenForSalesExecutive extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phoneOrderProvider =
-        Provider.of<Createphoneorderscreencontroller>(context);
+        Provider.of<CreatephoneorderscreenProvider>(context);
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -143,7 +141,8 @@ class PhoneOrderDetailScreenForSalesExecutive extends StatelessWidget {
                           dropdownColor: whiteFFFF,
                           menuMaxHeight: 200,
                           alignment: AlignmentDirectional.center,
-                          items: phoneOrderProvider.timeOptions.map((String time) {
+                          items:
+                              phoneOrderProvider.timeOptions.map((String time) {
                             return DropdownMenuItem<String>(
                               value: time,
                               child: Text(

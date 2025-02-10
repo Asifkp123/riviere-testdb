@@ -23,7 +23,7 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     return Scaffold(
       body: Container(
         margin: EdgeInsets.symmetric(),
@@ -278,7 +278,7 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                           flex: 1,
                           child: InkWell(
                             onTap: () {
-                              Provider.of<CRMController>(context, listen: false)
+                              Provider.of<CRMProvider>(context, listen: false)
                                   .selectFromDate(context);
                             },
                             child: Container(
@@ -321,7 +321,7 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                           flex: 1,
                           child: InkWell(
                             onTap: () {
-                              Provider.of<CRMController>(context, listen: false)
+                              Provider.of<CRMProvider>(context, listen: false)
                                   .selectToDate(context);
                             },
                             child: Container(

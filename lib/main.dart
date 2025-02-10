@@ -35,6 +35,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Admin(web)/views/addSupplierScreen/addSupplierScreen.dart';
 import 'Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
 import 'Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
@@ -139,7 +140,7 @@ void main() async {
       create: (context) => DashboardScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => CashierControllers(),
+      create: (context) => CashierProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => LoginScreenController(),
@@ -178,76 +179,76 @@ void main() async {
       create: (context) => BranchController(),
     ),
     ChangeNotifierProvider(
-      create: (context) => InventoryControllers(),
+      create: (context) => InventoryProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => ServiceAgreementProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => DashboardScreenControllerForBM(),
+      create: (context) => DashboardScreenProviderForBM(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SideBarController(),
+      create: (context) => SideBarProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SalesController(),
+      create: (context) => SalesProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => CRMController(),
+      create: (context) => CRMProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => CustomerController(),
+      create: (context) => CustomerProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceArgmntController(),
+      create: (context) => ServiceArgmntProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SubscriberController(),
+      create: (context) => SubscriberProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceArgmntController(),
+      create: (context) => ServiceArgmntProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceAgreementSEController(),
+      create: (context) => ServiceAgreementSEProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => GeneralController(),
+      create: (context) => GeneralProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => DashboardScreenControllerForGM(),
+      create: (context) => DashboardScreenProviderForGM(),
     ),
     ChangeNotifierProvider(
-      create: (context) => LogInController(),
+      create: (context) => LogInProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SalesControllerGM(),
+      create: (context) => SalesProviderGM(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SideBarControllerForGM(),
+      create: (context) => SideBarProviderForGM(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceAgreementControllerGM(),
+      create: (context) => ServiceAgreementProviderGM(),
     ),
     ChangeNotifierProvider(
-      create: (context) => Createphoneorderscreencontroller(),
+      create: (context) => CreatephoneorderscreenProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => DriverProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SaleReportScreenController_Driver(),
+      create: (context) => SaleReportScreenProvider_Driver(),
     ),
     ChangeNotifierProvider(
       create: (context) => StoreOperator_provider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceAgreementControllerForSE(),
+      create: (context) => ServiceAgreementProviderForSE(),
     ),
     ChangeNotifierProvider(
-      create: (context) => DatabaseFunctionController(),
+      create: (context) => DatabaseFunctionProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SalesManagerReportController(),
+      create: (context) => SalesManagerReportProvider(),
     ),
   ], child: MyApp()));
 }
@@ -278,8 +279,8 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              // home: SalesManagerNavBarScreen()
-              home: HomeScreenForAdmin()
+              home: addSupplierScreen()
+              // home: HomeScreenForAdmin()
           );
         });
   }
@@ -481,4 +482,3 @@ class ScreenUtil {
 
   double dynamicHeight(double value) => size.height * value;
 }
-

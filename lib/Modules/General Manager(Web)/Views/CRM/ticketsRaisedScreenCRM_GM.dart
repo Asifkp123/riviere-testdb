@@ -101,7 +101,8 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
       '----',
       'Service Technician',
       'Pending',
-    ],[
+    ],
+    [
       'Dubai',
       '106',
       'Muhammed Ch',
@@ -229,10 +230,9 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
     ],
   ];
 
-
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
 
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -285,7 +285,7 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
               ),
             ),
             Container(
-              margin: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
+              margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
               padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
@@ -320,7 +320,7 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
                                     text: value.selectedTicketFromDateGM != null
@@ -361,8 +361,8 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                   Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
                                     text: value.selectedTicketToDateGM != null
@@ -385,13 +385,15 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                             onTap: () {
                               if (value.selectedTicketMonthDateGM != null) {
                                 // Get weeks for the selected month
-                                List<String> weeks = value.getWeeksInMonth(value.selectedTicketMonthDateGM!);
+                                List<String> weeks = value.getWeeksInMonth(
+                                    value.selectedTicketMonthDateGM!);
 
                                 // Display the weeks in a dialog
                                 showDialog(
                                   context: context,
                                   builder: (context) => AlertDialog(
-                                    title: Text("Weeks in ${DateFormat.MMMM().format(value.selectedTicketMonthDateGM!)}"),
+                                    title: Text(
+                                        "Weeks in ${DateFormat.MMMM().format(value.selectedTicketMonthDateGM!)}"),
                                     content: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: weeks.map((week) {
@@ -418,7 +420,11 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                               } else {
                                 // Show a message if no month is selected
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text("Please select a month first!"),backgroundColor: red30000,),
+                                  SnackBar(
+                                    content:
+                                        Text("Please select a month first!"),
+                                    backgroundColor: red30000,
+                                  ),
                                 );
                               }
                             },
@@ -433,17 +439,21 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                                     color: grey9B9B.withOpacity(0.3),
                                     spreadRadius: 0,
                                     blurRadius: 1,
-                                    offset: const Offset(1, 3), // Changes position of shadow
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
                                   ),
                                 ],
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.calendar_month, color: grey5454, size: 20.6),
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
-                                    text: value.selectedWeek != null ? value.selectedWeek! : "Select week", // Display the selected week
+                                    text: value.selectedWeek != null
+                                        ? value.selectedWeek!
+                                        : "Select week", // Display the selected week
                                     color: grey5454,
                                     fontSize: 14,
                                     fontweight: FontWeight.w500,
@@ -480,13 +490,13 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
-                                    text:  value.selectedTicketMonthDateGM != null
+                                    text: value.selectedTicketMonthDateGM !=
+                                            null
                                         ? "${DateFormat.MMMM().format(value.selectedTicketMonthDateGM!)} ${value.selectedTicketMonthDateGM!.year}"
                                         : "Month date",
-
                                     color: grey5454,
                                     fontSize: 14,
                                     fontweight: FontWeight.w500,
@@ -497,10 +507,6 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                           ),
                         );
                       }),
-
-
-
-
                       sizedBoxWT12,
                       Expanded(
                           child: Container(
@@ -875,7 +881,11 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                                   fontWeight: FontWeight.w500),
                             )),
                         sizedBoxWT8,
-                        Icon(Icons.filter_list,color: black0000,size: 20,)
+                        Icon(
+                          Icons.filter_list,
+                          color: black0000,
+                          size: 20,
+                        )
                       ],
                     );
                   } else {
@@ -934,8 +944,8 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                               ),
                             ),
                           );
-                          } else if (columns[colIndex] == 'Delivery Status') {
-                            Color containerColor;
+                        } else if (columns[colIndex] == 'Delivery Status') {
+                          Color containerColor;
                           String statusText = cell;
                           Color textColor = black0000;
 
@@ -951,7 +961,8 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                           return DataCell(
                             Center(
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: containerColor,
                                   borderRadius: BorderRadius.circular(20),

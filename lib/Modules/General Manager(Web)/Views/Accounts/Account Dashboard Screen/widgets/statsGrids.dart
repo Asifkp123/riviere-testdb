@@ -9,7 +9,7 @@ import 'package:riviere/Providers/MainProvider.dart';
 class StatsGridGM extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Consumer<MainProvider>(builder: (context, value, child) {
       return GridView(
         shrinkWrap: true,

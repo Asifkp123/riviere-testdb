@@ -157,7 +157,7 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
@@ -222,9 +222,9 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
                           child: InkWell(
-                              onTap: () {
-                                value.fromDateOnVacationGM(context);
-                                },
+                            onTap: () {
+                              value.fromDateOnVacationGM(context);
+                            },
                             child: Container(
                               height: 41,
                               decoration: BoxDecoration(
@@ -243,8 +243,8 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                 Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
                                     text: value.selectedOnVacFromDateGM != null
@@ -266,10 +266,9 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                           child: InkWell(
                             onTap: () {
                               value.toDateOnVacationGM(context);
-
                             },
                             child: Container(
-                              height:41,
+                              height: 41,
                               decoration: BoxDecoration(
                                   color: whiteFFFF,
                                   borderRadius: BorderRadius.circular(25),
@@ -287,7 +286,7 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
                                     text: value.selectedOnVacToDateGM != null
@@ -307,53 +306,55 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
                           child: InkWell(
+                            onTap: () {
+                              if (value.onVacationMonthDateGM != null) {
+                                // Get weeks for the selected month
+                                List<String> weeks =
+                                    value.getWeeksInVacationMonth(
+                                        value.onVacationMonthDateGM!);
 
-                              onTap: () {
-                                if (value.onVacationMonthDateGM != null) {
-                                  // Get weeks for the selected month
-                                  List<String> weeks = value.getWeeksInVacationMonth(value.onVacationMonthDateGM!);
+                                // Display the weeks in a dialog
+                                showDialog(
+                                  context: context,
+                                  builder: (context) => AlertDialog(
+                                    title: Text(
+                                        "Weeks in ${DateFormat.MMMM().format(value.onVacationMonthDateGM!)}"),
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: weeks.map((week) {
+                                        return ListTile(
+                                          title: Text(
+                                              week), // No need for null-safe handling as weeks are non-null
+                                          onTap: () {
+                                            // Set the selected week when a week is tapped
+                                            value.setSelectedVacationWeek(week);
 
-                                  // Display the weeks in a dialog
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) => AlertDialog(
-                                      title: Text("Weeks in ${DateFormat.MMMM().format(value.onVacationMonthDateGM!)}"),
-                                      content: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: weeks.map((week) {
-                                          return ListTile(
-                                            title: Text(week), // No need for null-safe handling as weeks are non-null
-                                            onTap: () {
-                                              // Set the selected week when a week is tapped
-                                              value.setSelectedVacationWeek(week);
-
-                                              // Close the dialog after selecting a week
-                                              Navigator.pop(context);
-                                            },
-                                          );
-                                        }).toList(),
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () => Navigator.pop(context),
-                                          child: Text("Close"),
-                                        ),
-                                      ],
+                                            // Close the dialog after selecting a week
+                                            Navigator.pop(context);
+                                          },
+                                        );
+                                      }).toList(),
                                     ),
-                                  );
-                                } else {
-                                  // Show a message if no month is selected
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text_Widget(
-                                        text: "Please select a month first!",
-                                        fontSize: font14,
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: Text("Close"),
                                       ),
-                                      backgroundColor: Colors.red,
+                                    ],
+                                  ),
+                                );
+                              } else {
+                                // Show a message if no month is selected
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text_Widget(
+                                      text: "Please select a month first!",
+                                      fontSize: font14,
                                     ),
-                                  );
-                                }
-
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
                             },
                             child: Container(
                               height: 41,
@@ -374,10 +375,11 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
-                                    text:value.selectedVacationWeek ?? "Select week",
+                                    text: value.selectedVacationWeek ??
+                                        "Select week",
                                     color: grey5454,
                                     fontSize: 14,
                                     fontweight: FontWeight.w500,
@@ -394,7 +396,6 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                           child: InkWell(
                             onTap: () {
                               value.monthDateOnVacationGM(context);
-
                             },
                             child: Container(
                               height: 41,
@@ -414,11 +415,11 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                   Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
-                                    text:value.onVacationMonthDateGM != null
+                                    text: value.onVacationMonthDateGM != null
                                         ? "${DateFormat.MMMM().format(value.onVacationMonthDateGM!)} ${value.onVacationMonthDateGM!.year}"
                                         : "Month date",
                                     color: grey5454,

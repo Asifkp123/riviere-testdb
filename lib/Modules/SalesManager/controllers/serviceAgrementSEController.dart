@@ -1,6 +1,6 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 
-class ServiceAgreementSEController extends ChangeNotifier{
+class ServiceAgreementSEProvider extends ChangeNotifier {
   String _selectedCategory = "New";
 
   String get selectedCategory => _selectedCategory;
@@ -20,11 +20,11 @@ class ServiceAgreementSEController extends ChangeNotifier{
     _selectedDate = date;
     notifyListeners();
   }
+
   void clearDate() {
     _selectedDate = DateTime.now();
     notifyListeners();
   }
-
 
 // extra
   DateTime _selectDateExtra = DateTime.now(); // Default to current date
@@ -62,7 +62,6 @@ class ServiceAgreementSEController extends ChangeNotifier{
     notifyListeners();
   }
 
-
 // cancel
   DateTime _selectedDateCancel = DateTime.now();
 
@@ -74,8 +73,6 @@ class ServiceAgreementSEController extends ChangeNotifier{
     _selectedDateCancel = date;
     notifyListeners();
   }
-
-
 
   bool isExtraExpanded(int index) => _isExpandedList[index];
   bool isCancelExpanded(int index) => _isExpandedList[index];
@@ -108,5 +105,4 @@ class ServiceAgreementSEController extends ChangeNotifier{
     _isExpandedList[index] = !_isExpandedList[index];
     notifyListeners();
   }
-
 }

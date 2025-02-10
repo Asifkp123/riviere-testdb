@@ -26,7 +26,7 @@ class _AgentOverviewStaticSectionCRM_GMState
     extends State<AgentOverviewStaticSectionCRM_GM> {
   @override
   Widget build(BuildContext context) {
-    final genController = Provider.of<GeneralController>(context);
+    final genController = Provider.of<GeneralProvider>(context);
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
     double baseFontSize = (screenWidth / 1920) * 15;
@@ -272,62 +272,62 @@ class _AgentOverviewStaticSectionCRM_GMState
           children: [
             Expanded(
                 child: CountCategoryContainerCRM_GM(
-                  categoryTitle: 'Total Calls',
-                  count: 232,
-                )),
+              categoryTitle: 'Total Calls',
+              count: 232,
+            )),
             sizedBoxWT15,
             Expanded(
                 child: const CountCategoryContainerCRM_GM(
-                  categoryTitle: 'Ticket Handled',
-                  count: 232,
-                )),
+              categoryTitle: 'Ticket Handled',
+              count: 232,
+            )),
             sizedBoxWT15,
             Expanded(
                 child: CountCategoryContainerCRM_GM(
-                  categoryTitle: 'Total Staffs',
-                  count: 232,
-                )),
+              categoryTitle: 'Total Staffs',
+              count: 232,
+            )),
             sizedBoxWT15,
             Expanded(
                 child: CountCategoryContainerCRM_GM(
-                  categoryTitle: 'Active Staffs',
-                  count: 232,
-                )),
+              categoryTitle: 'Active Staffs',
+              count: 232,
+            )),
             sizedBoxWT15,
             Expanded(
                 child: CountCategoryContainerCRM_GM(
-                  categoryTitle: 'Staffs on Vacation',
-                  count: 232,
-                )),
+              categoryTitle: 'Staffs on Vacation',
+              count: 232,
+            )),
             sizedBoxWT15,
             Expanded(
                 child: CountCategoryContainerCRM_GM(
-                  categoryTitle: 'Staffs on Leave',
-                  count: 232,
-                )),
+              categoryTitle: 'Staffs on Leave',
+              count: 232,
+            )),
             sizedBoxWT15,
             Expanded(
                 child: InkWell(
-                  onTap: () {},
-                  child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 15),
-                    decoration: BoxDecoration(
-                        color: blue3F9D, borderRadius: BorderRadius.circular(27)),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset("assets/icons/excelIcon.png"),
-                        sizedBoxWT5,
-                        Text_Widget(
-                          text: 'Download',
-                          fontSize: 15,
-                          fontweight: FontWeight.w500,
-                          color: whiteF4F4,
-                        )
-                      ],
-                    ),
-                  ),
-                )),
+              onTap: () {},
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: 15),
+                decoration: BoxDecoration(
+                    color: blue3F9D, borderRadius: BorderRadius.circular(27)),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset("assets/icons/excelIcon.png"),
+                    sizedBoxWT5,
+                    Text_Widget(
+                      text: 'Download',
+                      fontSize: 15,
+                      fontweight: FontWeight.w500,
+                      color: whiteF4F4,
+                    )
+                  ],
+                ),
+              ),
+            )),
           ],
         ),
         SizedBox(
@@ -667,11 +667,11 @@ class _AgentOverviewStaticSectionCRM_GMState
 }
 
 TableRow _buildTableRow(
-    context,
-    List<String> cells, {
-      required bool isHeading,
-      bool isOddRow = false,
-    }) {
+  context,
+  List<String> cells, {
+  required bool isHeading,
+  bool isOddRow = false,
+}) {
   return TableRow(
     decoration: BoxDecoration(
       color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
@@ -680,219 +680,219 @@ TableRow _buildTableRow(
       Widget content;
       cell == 'Profile'
           ? content = Container(
-        height: 40,
-        width: 40,
-        decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            image: DecorationImage(
-              image: AssetImage('assets/images/image 36.png'),
-            )),
-      )
+              height: 40,
+              width: 40,
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  image: DecorationImage(
+                    image: AssetImage('assets/images/image 36.png'),
+                  )),
+            )
           : cell == "Active"
-          ? content = Container(
-        alignment: Alignment.center,
-        padding:
-        const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-        decoration: BoxDecoration(
-          color: greenFFC7,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Text(
-          cell,
-          style: GoogleFonts.poppins(
-            fontWeight: wt600,
-            fontSize: font12,
-            color: black1111,
-          ),
-        ),
-      )
-          : cell == "Leave"
-          ? content = Container(
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(
-            vertical: 6, horizontal: 12),
-        decoration: BoxDecoration(
-          color: Color.fromRGBO(195, 236, 255, 1),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Text(
-          cell,
-          style: GoogleFonts.poppins(
-            fontWeight: wt600,
-            fontSize: font12,
-            color: black1111,
-          ),
-        ),
-      )
-          : cell == "On Vacation"
-          ? content = Container(
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(
-            vertical: 6, horizontal: 12),
-        decoration: BoxDecoration(
-          color: Color.fromRGBO(255, 204, 0, 0.7),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Text(
-          cell,
-          style: GoogleFonts.poppins(
-            fontWeight: wt600,
-            fontSize: font12,
-            color: black1111,
-          ),
-        ),
-      )
-          : cell == "Resigned"
-          ? content = Container(
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(
-            vertical: 6, horizontal: 12),
-        decoration: BoxDecoration(
-          color: Color.fromRGBO(255, 203, 200, 1),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Text(
-          cell,
-          style: GoogleFonts.poppins(
-            fontWeight: wt600,
-            fontSize: font12,
-            color: black1111,
-          ),
-        ),
-      )
-          : cell == "Call"
-          ? content = Container(
-          alignment: Alignment.center,
-          child: Row(
-            children: [
-              Image.asset(
-                "assets/icons/phonelogo.png",
-                scale: 2.5,
-              ),
-            ],
-          ))
-          : cell == "Whatsapp"
-          ? content = Container(
-          alignment: Alignment.center,
-          child: Row(
-            children: [
-              Image.asset(
-                "assets/icons/Whatsapplogo.png",
-                scale: 2.5,
-              ),
-            ],
-          ))
-          : cell == "Call or Whatsapp"
-          ? content = Container(
-          alignment: Alignment.center,
-          child: Row(
-            children: [
-              Image.asset(
-                "assets/icons/phonelogo.png",
-                scale: 2.5,
-              ),
-              sizedBoxWT3,
-              Image.asset(
-                "assets/icons/Whatsapplogo.png",
-                scale: 2.5,
-              )
-            ],
-          ))
-          : cell == "Edit Profile Data"
-          ? content = InkWell(
-        onTap: () {
-          showDialog(
-            context: context,
-            builder: (context) =>
-                EditProfileDialog(),
-          );
-        },
-        child: Container(
-          alignment: Alignment.center,
-          padding:
-          const EdgeInsets.symmetric(
-              vertical: 6,
-              horizontal: 12),
-          decoration: BoxDecoration(
-            color: blue3F9D,
-            borderRadius:
-            BorderRadius.circular(4),
-          ),
-          child: Text(
-            'Edit',
-            style: GoogleFonts.poppins(
-              fontWeight: wt600,
-              fontSize: font12,
-              color: whiteFFFF,
-            ),
-          ),
-        ),
-      )
-          : cell == "Change Roll Data"
-          ? content = InkWell(
-        onTap: () {
-          showDialog(
-            context: context,
-            builder: (context) =>
-                ChangeRollDialog(),
-          );
-        },
-        child: Container(
-          alignment: Alignment.center,
-          padding: const EdgeInsets
-              .symmetric(
-              vertical: 6,
-              horizontal: 12),
-          decoration: BoxDecoration(
-            color: Color.fromRGBO(
-                0, 142, 208, 1),
-            borderRadius:
-            BorderRadius.circular(
-                5),
-          ),
-          child: Row(
-            mainAxisAlignment:
-            MainAxisAlignment
-                .center,
-            children: [
-              Image.asset(
-                'assets/icons/change_circle.png',
-                scale: 1,
-                color: whiteFFFF,
-              ),
-              sizedBoxWT3,
-              Text(
-                "Change",
-                style: GoogleFonts
-                    .poppins(
-                  fontWeight: wt600,
-                  fontSize: font12,
-                  color: whiteFFFF,
-                ),
-              ),
-            ],
-          ),
-        ),
-      )
-          : content = Container(
-        alignment: Alignment.center,
-        padding: const EdgeInsets
-            .symmetric(
-            vertical: 6,
-            horizontal: 12),
-        child: Text(
-          cell,
-          textAlign: TextAlign.center,
-          softWrap: false,
-          overflow:
-          TextOverflow.ellipsis,
-          style: GoogleFonts.poppins(
-            fontWeight: wt500,
-            fontSize: font12,
-            color: black1111,
-          ),
-        ),
-      );
+              ? content = Container(
+                  alignment: Alignment.center,
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                  decoration: BoxDecoration(
+                    color: greenFFC7,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Text(
+                    cell,
+                    style: GoogleFonts.poppins(
+                      fontWeight: wt600,
+                      fontSize: font12,
+                      color: black1111,
+                    ),
+                  ),
+                )
+              : cell == "Leave"
+                  ? content = Container(
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 6, horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: Color.fromRGBO(195, 236, 255, 1),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Text(
+                        cell,
+                        style: GoogleFonts.poppins(
+                          fontWeight: wt600,
+                          fontSize: font12,
+                          color: black1111,
+                        ),
+                      ),
+                    )
+                  : cell == "On Vacation"
+                      ? content = Container(
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 6, horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: Color.fromRGBO(255, 204, 0, 0.7),
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Text(
+                            cell,
+                            style: GoogleFonts.poppins(
+                              fontWeight: wt600,
+                              fontSize: font12,
+                              color: black1111,
+                            ),
+                          ),
+                        )
+                      : cell == "Resigned"
+                          ? content = Container(
+                              alignment: Alignment.center,
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 6, horizontal: 12),
+                              decoration: BoxDecoration(
+                                color: Color.fromRGBO(255, 203, 200, 1),
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: Text(
+                                cell,
+                                style: GoogleFonts.poppins(
+                                  fontWeight: wt600,
+                                  fontSize: font12,
+                                  color: black1111,
+                                ),
+                              ),
+                            )
+                          : cell == "Call"
+                              ? content = Container(
+                                  alignment: Alignment.center,
+                                  child: Row(
+                                    children: [
+                                      Image.asset(
+                                        "assets/icons/phonelogo.png",
+                                        scale: 2.5,
+                                      ),
+                                    ],
+                                  ))
+                              : cell == "Whatsapp"
+                                  ? content = Container(
+                                      alignment: Alignment.center,
+                                      child: Row(
+                                        children: [
+                                          Image.asset(
+                                            "assets/icons/Whatsapplogo.png",
+                                            scale: 2.5,
+                                          ),
+                                        ],
+                                      ))
+                                  : cell == "Call or Whatsapp"
+                                      ? content = Container(
+                                          alignment: Alignment.center,
+                                          child: Row(
+                                            children: [
+                                              Image.asset(
+                                                "assets/icons/phonelogo.png",
+                                                scale: 2.5,
+                                              ),
+                                              sizedBoxWT3,
+                                              Image.asset(
+                                                "assets/icons/Whatsapplogo.png",
+                                                scale: 2.5,
+                                              )
+                                            ],
+                                          ))
+                                      : cell == "Edit Profile Data"
+                                          ? content = InkWell(
+                                              onTap: () {
+                                                showDialog(
+                                                  context: context,
+                                                  builder: (context) =>
+                                                      EditProfileDialog(),
+                                                );
+                                              },
+                                              child: Container(
+                                                alignment: Alignment.center,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 6,
+                                                        horizontal: 12),
+                                                decoration: BoxDecoration(
+                                                  color: blue3F9D,
+                                                  borderRadius:
+                                                      BorderRadius.circular(4),
+                                                ),
+                                                child: Text(
+                                                  'Edit',
+                                                  style: GoogleFonts.poppins(
+                                                    fontWeight: wt600,
+                                                    fontSize: font12,
+                                                    color: whiteFFFF,
+                                                  ),
+                                                ),
+                                              ),
+                                            )
+                                          : cell == "Change Roll Data"
+                                              ? content = InkWell(
+                                                  onTap: () {
+                                                    showDialog(
+                                                      context: context,
+                                                      builder: (context) =>
+                                                          ChangeRollDialog(),
+                                                    );
+                                                  },
+                                                  child: Container(
+                                                    alignment: Alignment.center,
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        vertical: 6,
+                                                        horizontal: 12),
+                                                    decoration: BoxDecoration(
+                                                      color: Color.fromRGBO(
+                                                          0, 142, 208, 1),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              5),
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Image.asset(
+                                                          'assets/icons/change_circle.png',
+                                                          scale: 1,
+                                                          color: whiteFFFF,
+                                                        ),
+                                                        sizedBoxWT3,
+                                                        Text(
+                                                          "Change",
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            fontWeight: wt600,
+                                                            fontSize: font12,
+                                                            color: whiteFFFF,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                )
+                                              : content = Container(
+                                                  alignment: Alignment.center,
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      vertical: 6,
+                                                      horizontal: 12),
+                                                  child: Text(
+                                                    cell,
+                                                    textAlign: TextAlign.center,
+                                                    softWrap: false,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: GoogleFonts.poppins(
+                                                      fontWeight: wt500,
+                                                      fontSize: font12,
+                                                      color: black1111,
+                                                    ),
+                                                  ),
+                                                );
 
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),

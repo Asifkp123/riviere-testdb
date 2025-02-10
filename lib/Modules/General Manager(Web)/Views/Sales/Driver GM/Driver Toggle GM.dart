@@ -174,7 +174,7 @@ class DriverToggleGm extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        Consumer<GeneralController>(
+                        Consumer<GeneralProvider>(
                           builder: (context, gmValue, _) {
                             final selectedIndex = gmValue.selectedDriverGMIndex;
                             if (selectedIndex == 0) {
@@ -201,7 +201,7 @@ class DriverToggleGm extends StatelessWidget {
 
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
-    final branchController = Provider.of<GeneralController>(context);
+    final branchController = Provider.of<GeneralProvider>(context);
     final isSelected = branchController.selectedDriverGMIndex == index;
 
     return GestureDetector(

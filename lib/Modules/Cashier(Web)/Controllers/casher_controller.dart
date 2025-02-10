@@ -3,7 +3,7 @@ import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 
 import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
 
-class CashierControllers with ChangeNotifier {
+class CashierProvider with ChangeNotifier {
   ///select date for coupon details
 
   String selectedDate = '';
@@ -22,7 +22,6 @@ class CashierControllers with ChangeNotifier {
 
   final Map<int, bool> _visibilityStates = {};
 
-
   void toggleVisibility(int index) {
     if (_visibilityStates.containsKey(index)) {
       _visibilityStates[index] = !_visibilityStates[index]!;
@@ -32,11 +31,11 @@ class CashierControllers with ChangeNotifier {
     notifyListeners();
   }
 
-
   bool isVisible(int index) {
     return _visibilityStates[index] ?? false;
   }
-/// allocated coupon selection
+
+  /// allocated coupon selection
   final List<String> _selectedCoupons = [];
 
   List<String> get selectedCoupons => _selectedCoupons;
@@ -72,7 +71,6 @@ class CashierControllers with ChangeNotifier {
 
   final Map<int, bool> isCashier = {};
 
-
   void toggleCashier(int index) {
     if (isCashier.containsKey(index)) {
       isCashier[index] = !isCashier[index]!;
@@ -82,16 +80,14 @@ class CashierControllers with ChangeNotifier {
     notifyListeners();
   }
 
-
   bool isVisiblecashier(int index) {
-    return isCashier[index]??false;
+    return isCashier[index] ?? false;
   }
 
   List<Map<String, dynamic>> _tabs = [
     {"title": "Route 115 - A", "page": CashierHomeScreen()},
     {"title": "Route 116 - B", "page": CashierHomeScreen()},
     {"title": "Route 116 - C", "page": CashierHomeScreen()},
-
   ];
 
   List<Map<String, dynamic>> get tabs => _tabs;
@@ -105,7 +101,6 @@ class CashierControllers with ChangeNotifier {
     _tabs.removeAt(index);
     notifyListeners();
   }
-
 
   List<Map<String, String>> _items = [
     {"route": "Route No :105 A", "salesman": "Sainul Abid, Muhammed Naushad"},
@@ -121,7 +116,4 @@ class CashierControllers with ChangeNotifier {
     _items.removeAt(index);
     notifyListeners(); // Notify listeners to rebuild the UI
   }
-
-
-
 }

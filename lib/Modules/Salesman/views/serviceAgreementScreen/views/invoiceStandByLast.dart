@@ -16,13 +16,12 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/AgreementRecieptScreen.dart';
 import 'invoiveStandBySecond.dart';
 
-
 class InvoiceForServiceAgreementStadByLast extends StatelessWidget {
   const InvoiceForServiceAgreementStadByLast({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ServiceAgreementControllerForSE>(context);
+    final provider = Provider.of<ServiceAgreementProviderForSE>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -39,13 +38,12 @@ class InvoiceForServiceAgreementStadByLast extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-            AgreementContainerServiceAgreementNew(),
+              AgreementContainerServiceAgreementNew(),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 15.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                  ],
+                  children: [],
                 ),
               )
             ],
@@ -189,9 +187,6 @@ class InvoiceForServiceAgreementStadByLast extends StatelessWidget {
   }
 }
 
-
-
-
 class AgreementContainerServiceAgreement extends StatelessWidget {
   const AgreementContainerServiceAgreement({super.key});
 
@@ -270,7 +265,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                     Text(
                       "Inside (ICAD - Building #504 - Al Jazair St - 1)",
                       style: GoogleFonts.inter(
-                        fontSize:width/51.37 ,
+                        fontSize: width / 51.37,
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
@@ -282,7 +277,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
-                    ) ,
+                    ),
                     Text(
                       "email: info@rivierewater.com",
                       style: GoogleFonts.inter(
@@ -313,7 +308,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                       children: [
                         const TextSpan(
                           text:
-                          "This agreed between both parties mentioned here under on the ",
+                              "This agreed between both parties mentioned here under on the ",
                         ),
                         TextSpan(
                           text: "Date of 01/01/2025",
@@ -325,7 +320,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                         ),
                         const TextSpan(
                           text:
-                          " Riviere Mineral Water desalination & filling factory shall be called first party and",
+                              " Riviere Mineral Water desalination & filling factory shall be called first party and",
                         ),
                       ],
                     ),
@@ -434,14 +429,14 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                     dataRowMinHeight: 5,
                     dataRowMaxHeight: 15,
                     headingRowColor: MaterialStateColor.resolveWith(
-                          (states) => whiteFFFF,
+                      (states) => whiteFFFF,
                     ),
                     dividerThickness: 1.01,
                     showBottomBorder: true,
                     border: TableBorder.symmetric(
-                      // inside: BorderSide(color: Colors.transparent),
-                      //outside: BorderSide(color: Colors.transparent),
-                    ),
+                        // inside: BorderSide(color: Colors.transparent),
+                        //outside: BorderSide(color: Colors.transparent),
+                        ),
                     headingRowHeight: 20,
                     columns: <DataColumn>[
                       DataColumn(
@@ -494,7 +489,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
                             Text(
                               "Hot & Cool Dispenser  (RD987456321359)",
                               style: GoogleFonts.inter(
-                                fontSize: width/55.16,
+                                fontSize: width / 55.16,
                                 color: Colors.black,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -687,6 +682,7 @@ class AgreementContainerServiceAgreement extends StatelessWidget {
     );
   }
 }
+
 class AgreementContainerServiceAgreementNewStandByLast extends StatelessWidget {
   const AgreementContainerServiceAgreementNewStandByLast({super.key});
 
@@ -765,7 +761,7 @@ class AgreementContainerServiceAgreementNewStandByLast extends StatelessWidget {
                     Text(
                       "Inside (ICAD - Building #504 - Al Jazair St - 1)",
                       style: GoogleFonts.inter(
-                        fontSize:width/51.37 ,
+                        fontSize: width / 51.37,
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
@@ -777,7 +773,7 @@ class AgreementContainerServiceAgreementNewStandByLast extends StatelessWidget {
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
-                    ) ,
+                    ),
                     Text(
                       "email: info@rivierewater.com",
                       style: GoogleFonts.inter(
@@ -808,7 +804,7 @@ class AgreementContainerServiceAgreementNewStandByLast extends StatelessWidget {
                       children: [
                         const TextSpan(
                           text:
-                          "This agreed between both parties mentioned here under on the ",
+                              "This agreed between both parties mentioned here under on the ",
                         ),
                         TextSpan(
                           text: "Date of 01/01/2025",
@@ -820,7 +816,7 @@ class AgreementContainerServiceAgreementNewStandByLast extends StatelessWidget {
                         ),
                         const TextSpan(
                           text:
-                          " Riviere Mineral Water desalination & filling factory shall be called first party and",
+                              " Riviere Mineral Water desalination & filling factory shall be called first party and",
                         ),
                       ],
                     ),
@@ -929,14 +925,14 @@ class AgreementContainerServiceAgreementNewStandByLast extends StatelessWidget {
                     dataRowMinHeight: 5,
                     dataRowMaxHeight: 15,
                     headingRowColor: MaterialStateColor.resolveWith(
-                          (states) => whiteFFFF,
+                      (states) => whiteFFFF,
                     ),
                     dividerThickness: 1.01,
                     showBottomBorder: true,
                     border: TableBorder.symmetric(
-                      // inside: BorderSide(color: Colors.transparent),
-                      //outside: BorderSide(color: Colors.transparent),
-                    ),
+                        // inside: BorderSide(color: Colors.transparent),
+                        //outside: BorderSide(color: Colors.transparent),
+                        ),
                     headingRowHeight: 20,
                     columns: <DataColumn>[
                       DataColumn(
@@ -989,7 +985,7 @@ class AgreementContainerServiceAgreementNewStandByLast extends StatelessWidget {
                             Text(
                               "Hot & Cool Dispenser  (RD987456321359)",
                               style: GoogleFonts.inter(
-                                fontSize: width/55.16,
+                                fontSize: width / 55.16,
                                 color: Colors.black,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -1182,5 +1178,3 @@ class AgreementContainerServiceAgreementNewStandByLast extends StatelessWidget {
     );
   }
 }
-
-

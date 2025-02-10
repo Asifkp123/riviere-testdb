@@ -25,7 +25,7 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Scaffold(
       body: Container(
         margin: EdgeInsets.symmetric(),
@@ -36,183 +36,182 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
             border: Border.all(color: whiteEBEB)),
         child: Column(
           children: [
-        Container(
-          height: 130,
-          decoration: BoxDecoration(
-            color: blue96E3,
-            image: const DecorationImage(
-                image: AssetImage(
-                  "assets/images/blueBgBox.png",
-                ),
-                fit: BoxFit.cover),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              SizedBox(height: 10),
-              Text(
-                "Service  Overview",
-                style: GoogleFonts.balooBhaijaan2(
-                    fontSize: 20,
-                    fontWeight: wt400,
-                    color: whiteFFFF),
+            Container(
+              height: 130,
+              decoration: BoxDecoration(
+                color: blue96E3,
+                image: const DecorationImage(
+                    image: AssetImage(
+                      "assets/images/blueBgBox.png",
+                    ),
+                    fit: BoxFit.cover),
+                borderRadius: BorderRadius.circular(20),
               ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  sizedBoxWT77,
-                  Expanded(
-                    child: Container(
-                      height: 66,
-                      decoration: BoxDecoration(
-                        color: whiteFAFA,
-                        borderRadius: BorderRadius.circular(
-                            10), // Updated border radius
-                        image: const DecorationImage(
-                          image: AssetImage("assets/images/whiteBgBox.png"),
-                          fit: BoxFit.cover,
+                  SizedBox(height: 10),
+                  Text(
+                    "Service  Overview",
+                    style: GoogleFonts.balooBhaijaan2(
+                        fontSize: 20, fontWeight: wt400, color: whiteFFFF),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      sizedBoxWT77,
+                      Expanded(
+                        child: Container(
+                          height: 66,
+                          decoration: BoxDecoration(
+                            color: whiteFAFA,
+                            borderRadius: BorderRadius.circular(
+                                10), // Updated border radius
+                            image: const DecorationImage(
+                              image: AssetImage("assets/images/whiteBgBox.png"),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              GradientText(
+                                text: "138",
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF0596FD),
+                                    Color(0xFF007FE6),
+                                    Color(0xFF0075E1),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              Text_Widget(
+                                text: "Total",
+                                fontSize: 12,
+                                fontweight: FontWeight.w500,
+                                color: blue017A,
+                              ),
+                              SizedBox(
+                                height: 2,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          GradientText(
-                            text: "138",
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            gradient: LinearGradient(
-                              colors: [
-                                Color(0xFF0596FD),
-                                Color(0xFF007FE6),
-                                Color(0xFF0075E1),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+                      sizedBoxWT10,
+                      Expanded(
+                        child: Container(
+                          height: 66,
+                          decoration: BoxDecoration(
+                            color: whiteFAFA,
+                            borderRadius: BorderRadius.circular(
+                                10), // Updated border radius
+                            image: const DecorationImage(
+                              image: AssetImage("assets/images/whiteBgBox.png"),
+                              fit: BoxFit.fitWidth,
                             ),
                           ),
-                          Text_Widget(
-                            text: "Total",
-                            fontSize: 12,
-                            fontweight: FontWeight.w500,
-                            color: blue017A,
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              GradientText(
+                                text: "100",
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF00CF75),
+                                    Color(0xFF00BC5E),
+                                    Color(0xFF009E2D),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              Text_Widget(
+                                text: "Completed",
+                                fontSize: 12,
+                                fontweight: FontWeight.w500,
+                                color: green01AD,
+                              ),
+                              SizedBox(
+                                height: 2,
+                              ),
+                            ],
                           ),
-                          SizedBox(
-                            height: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: Container(
-                      height: 66,
-                      decoration: BoxDecoration(
-                        color: whiteFAFA,
-                        borderRadius: BorderRadius.circular(
-                            10), // Updated border radius
-                        image: const DecorationImage(
-                          image: AssetImage("assets/images/whiteBgBox.png"),
-                          fit: BoxFit.fitWidth,
                         ),
                       ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          GradientText(
-                            text: "100",
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            gradient: LinearGradient(
-                              colors: [
-                                Color(0xFF00CF75),
-                                Color(0xFF00BC5E),
-                                Color(0xFF009E2D),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
+                      sizedBoxWT10,
+                      Expanded(
+                        child: Container(
+                          height: 66,
+                          decoration: BoxDecoration(
+                            color: whiteFAFA,
+                            borderRadius: BorderRadius.circular(
+                                10), // Updated border radius
+                            image: const DecorationImage(
+                              image: AssetImage("assets/images/whiteBgBox.png"),
+                              fit: BoxFit.fitWidth,
                             ),
                           ),
-                          Text_Widget(
-                            text: "Completed",
-                            fontSize: 12,
-                            fontweight: FontWeight.w500,
-                            color: green01AD,
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              GradientText(
+                                text: "38",
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFFF8BA00),
+                                    Color(0xFFF6A900),
+                                    Color(0xFFF29200),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              Text_Widget(
+                                text: "Pending",
+                                fontSize: 12,
+                                fontweight: FontWeight.w500,
+                                color: yellowF49D,
+                              ),
+                              SizedBox(
+                                height: 2,
+                              ),
+                            ],
                           ),
-                          SizedBox(
-                            height: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: Container(
-                      height: 66,
-                      decoration: BoxDecoration(
-                        color: whiteFAFA,
-                        borderRadius: BorderRadius.circular(
-                            10), // Updated border radius
-                        image: const DecorationImage(
-                          image: AssetImage("assets/images/whiteBgBox.png"),
-                          fit: BoxFit.fitWidth,
                         ),
                       ),
-                      child: const Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          GradientText(
-                            text: "38",
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            gradient: LinearGradient(
-                              colors: [
-                                Color(0xFFF8BA00),
-                                Color(0xFFF6A900),
-                                Color(0xFFF29200),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                          ),
-                          Text_Widget(
-                            text: "Pending",
-                            fontSize: 12,
-                            fontweight: FontWeight.w500,
-                            color: yellowF49D,
-                          ),
-                          SizedBox(
-                            height: 2,
-                          ),
-                        ],
-                      ),
-                    ),
+                      sizedBoxWT77
+                    ],
                   ),
-                  sizedBoxWT77
+                  sizedBoxHT15,
                 ],
               ),
-              sizedBoxHT15,
-            ],
-          ),
-        ),
+            ),
             const SizedBox(height: 20),
             Expanded(
-              child: Container(padding: EdgeInsets.all(16),
+              child: Container(
+                padding: EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: whiteEBEB)),
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: whiteEBEB)),
                 child: Column(
                   children: [
                     Row(
@@ -259,10 +258,11 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                             ),
                             child: TextField(
                               decoration: InputDecoration(
-                                prefixIcon:
-                                Icon(Icons.search, color: grey9B9B, size: 20),
+                                prefixIcon: Icon(Icons.search,
+                                    color: grey9B9B, size: 20),
                                 hintText: "Search Customer Name, Product",
-                                hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
+                                hintStyle:
+                                    TextStyle(color: grey9B9B, fontSize: 14),
                                 filled: true,
                                 fillColor: Colors.white,
                                 contentPadding: const EdgeInsets.symmetric(
@@ -280,7 +280,7 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                           flex: 1,
                           child: InkWell(
                             onTap: () {
-                              Provider.of<CRMController>(context, listen: false)
+                              Provider.of<CRMProvider>(context, listen: false)
                                   .selectFromDate(context);
                             },
                             child: Container(
@@ -323,7 +323,7 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                           flex: 1,
                           child: InkWell(
                             onTap: () {
-                              Provider.of<CRMController>(context, listen: false)
+                              Provider.of<CRMProvider>(context, listen: false)
                                   .selectToDate(context);
                             },
                             child: Container(
@@ -377,7 +377,8 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Image.asset("assets/icons/report.png", scale: 5),
+                                  Image.asset("assets/icons/report.png",
+                                      scale: 5),
                                   const SizedBox(width: 5),
                                   Text_Widget(
                                     text: 'Service Report',
@@ -445,8 +446,7 @@ class CustomToggle extends StatelessWidget {
               },
               child: Container(
                 decoration: BoxDecoration(
-                  color:
-                      isSelected ? blue8ED0 : Colors.transparent,
+                  color: isSelected ? blue8ED0 : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,

@@ -27,7 +27,7 @@ class SalesByCardForGM extends StatelessWidget {
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<DashboardScreenControllerForGM>(
+        child: Consumer<DashboardScreenProviderForGM>(
             builder: (context, value, child) {
           String selectedCategory = value.selectedTab;
           return Row(
@@ -96,7 +96,8 @@ class SalesByCardForGM extends StatelessWidget {
     );
   }
 
-  Widget _getContentForSelectedCategoryGM(String category, BuildContext context) {
+  Widget _getContentForSelectedCategoryGM(
+      String category, BuildContext context) {
     switch (category) {
       case "All":
         return const SalesByCardAllGM();

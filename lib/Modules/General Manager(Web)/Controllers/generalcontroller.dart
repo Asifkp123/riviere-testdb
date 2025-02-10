@@ -3,14 +3,16 @@ import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
-class GeneralController extends ChangeNotifier {
+class GeneralProvider extends ChangeNotifier {
   String selectedcreditsettlementdate = '';
 
   void selectCreditSettlementDate(String date) {
     selectedcreditsettlementdate = date;
     notifyListeners();
   }
- TextEditingController fromDateControllerForBrachHome = TextEditingController();
+
+  TextEditingController fromDateControllerForBrachHome =
+      TextEditingController();
   TextEditingController toDateControllerForBrachHome = TextEditingController();
 
   DateTime? selectedFromDateBranchHome;
@@ -43,6 +45,7 @@ class GeneralController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   // Toggle for sales exicutive active,vacation,leave  GM.........
   int _selectedSalesIndex = 0;
 
@@ -52,6 +55,7 @@ class GeneralController extends ChangeNotifier {
     _selectedSalesIndex = index;
     notifyListeners();
   }
+
   // toggle vacation leave..........
   int _selectedDriverGMIndex = 0;
 
@@ -61,6 +65,7 @@ class GeneralController extends ChangeNotifier {
     _selectedDriverGMIndex = index;
     notifyListeners();
   }
+
 // sales men gm vacation leave............
   int _selectedSalesMenGMIndex = 0;
 
@@ -90,6 +95,7 @@ class GeneralController extends ChangeNotifier {
     selectedSalesMenIndex = index;
     notifyListeners();
   }
+
   // Driver selection index Gm
   int selectedDriverIndex = 0; // Default selected driver index
 
@@ -97,8 +103,6 @@ class GeneralController extends ChangeNotifier {
     selectedDriverIndex = index;
     notifyListeners();
   }
-
-
 
   // Toggle For SalesExicutive view Gm
 
@@ -187,7 +191,6 @@ class GeneralController extends ChangeNotifier {
   }
 
   // Date picker for Branch home page
-  
 
   Future<void> fromeDatepickerForGeneralHome(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -216,7 +219,8 @@ class GeneralController extends ChangeNotifier {
       notifyListeners();
     }
   }
-DateTime? selectedFromDateInSalesRout;
+
+  DateTime? selectedFromDateInSalesRout;
   DateTime? selectedToDateInSalesRout;
 
   Future<void> fromeDatepickerForSalesRoute(BuildContext context) async {
@@ -488,7 +492,7 @@ DateTime? selectedFromDateInSalesRout;
   DateTime? selectedToDateMA;
 
   Future<void> selectFromDateMA(BuildContext context) async {
-    final dateProvider = Provider.of<GeneralController>(context, listen: false);
+    final dateProvider = Provider.of<GeneralProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedFromDateMA,
@@ -501,7 +505,7 @@ DateTime? selectedFromDateInSalesRout;
   }
 
   Future<void> selectToDateMA(BuildContext context) async {
-    final dateProvider = Provider.of<GeneralController>(context, listen: false);
+    final dateProvider = Provider.of<GeneralProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedToDateMA,
@@ -1079,25 +1083,28 @@ DateTime? selectedFromDateInSalesRout;
     notifyListeners();
   }
 
-
-
   // Date picker for Sales Executive GM Sales Report Tab Page
 
-  TextEditingController fromDateControllerForSalesExecutiveGMSalesReport = TextEditingController();
-  TextEditingController toDateControllerForSalesExecutiveGMSalesReport = TextEditingController();
+  TextEditingController fromDateControllerForSalesExecutiveGMSalesReport =
+      TextEditingController();
+  TextEditingController toDateControllerForSalesExecutiveGMSalesReport =
+      TextEditingController();
 
   DateTime? selectedFromDateSalesExecutiveGMSalesReport;
   DateTime? selectedToDateSalesExecutiveGMSalesReport;
 
-  Future<void> fromDatePickerForSalesExecutiveGMSalesReport(BuildContext context) async {
+  Future<void> fromDatePickerForSalesExecutiveGMSalesReport(
+      BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: selectedFromDateSalesExecutiveGMSalesReport ?? DateTime.now(),
+      initialDate:
+          selectedFromDateSalesExecutiveGMSalesReport ?? DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2050),
     );
 
-    if (picked != null && picked != selectedFromDateSalesExecutiveGMSalesReport) {
+    if (picked != null &&
+        picked != selectedFromDateSalesExecutiveGMSalesReport) {
       selectedFromDateSalesExecutiveGMSalesReport = picked;
       notifyListeners();
     }
@@ -1105,13 +1112,16 @@ DateTime? selectedFromDateInSalesRout;
 
   // Date picker for Sales Report Driver GM Tab Page
 
-  TextEditingController fromDateControllerForSalesReportDriverGM = TextEditingController();
-  TextEditingController toDateControllerForSalesReportDriverGM = TextEditingController();
+  TextEditingController fromDateControllerForSalesReportDriverGM =
+      TextEditingController();
+  TextEditingController toDateControllerForSalesReportDriverGM =
+      TextEditingController();
 
   DateTime? selectedFromDateSalesReportDriverGM;
   DateTime? selectedToDateSalesReportDriverGM;
 
-  Future<void> fromDatePickerForSalesReportDriverGM(BuildContext context) async {
+  Future<void> fromDatePickerForSalesReportDriverGM(
+      BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: selectedFromDateSalesReportDriverGM ?? DateTime.now(),
@@ -1127,13 +1137,16 @@ DateTime? selectedFromDateInSalesRout;
 
   // Date picker for Sales Report Sales Men Tab Page
 
-  TextEditingController fromDateControllerForSalesReportSalesMen = TextEditingController();
-  TextEditingController toDateControllerForSalesReportSalesMen = TextEditingController();
+  TextEditingController fromDateControllerForSalesReportSalesMen =
+      TextEditingController();
+  TextEditingController toDateControllerForSalesReportSalesMen =
+      TextEditingController();
 
   DateTime? selectedFromDateSalesReportSalesMen;
   DateTime? selectedToDateSalesReportSalesMen;
 
-  Future<void> fromDatePickerForSalesReportSalesMen(BuildContext context) async {
+  Future<void> fromDatePickerForSalesReportSalesMen(
+      BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: selectedFromDateSalesReportSalesMen ?? DateTime.now(),
@@ -1161,7 +1174,6 @@ DateTime? selectedFromDateInSalesRout;
     }
   }
 
-
   Future<void> toDatePickerForSalesReportDriverGM(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -1176,8 +1188,8 @@ DateTime? selectedFromDateInSalesRout;
     }
   }
 
-
-  Future<void> toDatePickerForSalesExecutiveGMSalesReport(BuildContext context) async {
+  Future<void> toDatePickerForSalesExecutiveGMSalesReport(
+      BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: selectedToDateSalesExecutiveGMSalesReport ?? DateTime.now(),
@@ -1193,7 +1205,8 @@ DateTime? selectedFromDateInSalesRout;
 
   // Tab Bar For Sales Executive GM
   String _currentSalesReportSalesExecutiveGMTab = 'Creditors';
-  String get currentSalesReportSalesExecutiveGMTab => _currentSalesReportSalesExecutiveGMTab;
+  String get currentSalesReportSalesExecutiveGMTab =>
+      _currentSalesReportSalesExecutiveGMTab;
 
 // Function to update the selected tab
   void updateSalesReportSalesExecutiveGMTab(String tabName) {
@@ -1220,11 +1233,4 @@ DateTime? selectedFromDateInSalesRout;
     _currentSalesReportSalesMenTab = tabName;
     notifyListeners();
   }
-
-
-
-
-
-
 }
-

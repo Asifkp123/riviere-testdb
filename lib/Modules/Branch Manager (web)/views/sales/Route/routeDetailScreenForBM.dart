@@ -33,7 +33,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final provider = Provider.of<DashboardScreenControllerForBM>(context);
+        final provider = Provider.of<DashboardScreenProviderForBM>(context);
         final generalValue = Provider.of<BranchController>(context);
         var width = constraints.maxWidth;
         var height = constraints.maxHeight;
@@ -70,7 +70,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
     );
   }
 
-  Widget _buildRouteNavigation(DashboardScreenControllerForBM provider) {
+  Widget _buildRouteNavigation(DashboardScreenProviderForBM provider) {
     return Container(
       child: Container(
         height: 72,
@@ -118,7 +118,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
   Widget _buildMainContent(
       BuildContext context,
       BoxConstraints constraints,
-      DashboardScreenControllerForBM provider,
+      DashboardScreenProviderForBM provider,
       BranchController generalValue,
       double width,
       double height) {
@@ -227,7 +227,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
   }
 
   Widget _buildGridButtons(
-      DashboardScreenControllerForBM provider, BoxConstraints constraints) {
+      DashboardScreenProviderForBM provider, BoxConstraints constraints) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
       child: GridView(
@@ -580,7 +580,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
   }
 
   Widget _buildBuildingSection(
-      DashboardScreenControllerForBM provider, double width, double height) {
+      DashboardScreenProviderForBM provider, double width, double height) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

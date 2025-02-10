@@ -12,7 +12,6 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
-
 class Product {
   final String image;
   final String text;
@@ -26,6 +25,7 @@ class Product {
     required this.amount,
   });
 }
+
 final List<Product> petBottlesData = [
   const Product(
     image: 'assets/petBottles/petBottle.png',
@@ -86,16 +86,13 @@ final List<Product> accessoriesData = [
   ),
 ];
 
-
-
-
 class ProductWiseSalesReport extends StatelessWidget {
   const ProductWiseSalesReport({super.key});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
 
     return Consumer<BranchController>(builder: (context, branchValue, child) {
       return Scaffold(
@@ -261,7 +258,8 @@ class ProductWiseSalesReport extends StatelessWidget {
                                                           'dd/MM/yyyy')
                                                       .format(branchValue
                                                           .selectedToDateProductPage!))
-                                                  : Text("To Date",
+                                                  : Text(
+                                                      "To Date",
                                                       style:
                                                           GoogleFonts.poppins(
                                                         color: grey5454,
@@ -269,7 +267,7 @@ class ProductWiseSalesReport extends StatelessWidget {
                                                             FontWeight.w400,
                                                         fontSize: 14,
                                                       ),
-                                              ),
+                                                    ),
                                               const Icon(
                                                 Icons.calendar_month,
                                                 color: grey5454,
@@ -283,7 +281,6 @@ class ProductWiseSalesReport extends StatelessWidget {
                                 ),
                               ],
                             ),
-
                             sizedBoxHT18,
                             _buildMainContent(context, width, height),
                           ],
@@ -298,7 +295,6 @@ class ProductWiseSalesReport extends StatelessWidget {
     });
   }
 }
-
 
 Widget _buildMainContent(BuildContext context, double width, double height) {
   return Container(
@@ -361,6 +357,7 @@ Widget _buildProductList(double width, double height) {
     ),
   );
 }
+
 Widget _buildProductSection({
   required String title,
   required List<Product> products,
@@ -393,6 +390,7 @@ Widget _buildProductSection({
     ),
   );
 }
+
 Widget _buildSectionHeader() {
   return Row(
     children: [
@@ -435,6 +433,7 @@ Widget _buildSectionHeader() {
     ],
   );
 }
+
 Widget _buildProductRow({
   required Product product,
   required double width,
@@ -494,10 +493,10 @@ Widget _buildProductRow({
 }
 
 Widget _buildProductImage(
-    String image, {
-      required double width,
-      required double height,
-    }) {
+  String image, {
+  required double width,
+  required double height,
+}) {
   return Container(
     height: height / 19,
     width: width / 20,

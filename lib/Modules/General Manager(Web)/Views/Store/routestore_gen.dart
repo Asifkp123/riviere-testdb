@@ -28,7 +28,7 @@ class RoutestoreGen extends StatelessWidget {
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: whiteEBEB)),
-        child: Consumer<GeneralController>(builder: (context, value, child) {
+        child: Consumer<GeneralProvider>(builder: (context, value, child) {
           return SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,7 +246,7 @@ class RoutestoreGen extends StatelessWidget {
                   shrinkWrap: true,
                   itemCount: 6,
                   itemBuilder: (context, index) {
-                    return Consumer<DashboardScreenControllerForGM>(
+                    return Consumer<DashboardScreenProviderForGM>(
                       builder: (_, provider, __) {
                         return InkWell(
                           onTap: () {

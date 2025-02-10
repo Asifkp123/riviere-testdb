@@ -386,7 +386,7 @@ class InventoryScreenWithOut extends StatelessWidget {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: Consumer<InventoryControllers>(
+            child: Consumer<InventoryProvider>(
               builder: (context, inventoryPro, child) {
                 return Padding(
                   padding: const EdgeInsets.all(15),

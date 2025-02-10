@@ -95,7 +95,7 @@ class CashierHomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
-        child: Consumer<CashierControllers>(builder: (context, val, child) {
+        child: Consumer<CashierProvider>(builder: (context, val, child) {
           return Column(
             children: [
               Container(
@@ -1380,7 +1380,7 @@ class DatePicker extends StatelessWidget {
           ),
         ],
       ),
-      child: Consumer<CashierControllers>(
+      child: Consumer<CashierProvider>(
         builder: (context, dateProvider, _) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1404,7 +1404,7 @@ class DatePicker extends StatelessWidget {
   }
 
   Future<void> _showDatePicker(
-      BuildContext context, CashierControllers dateProvider) async {
+      BuildContext context, CashierProvider dateProvider) async {
     final DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),

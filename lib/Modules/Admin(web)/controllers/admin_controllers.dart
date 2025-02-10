@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 
 import '../../../Constants/my_functions.dart';
 import '../models/adminModels.dart';
@@ -65,8 +66,18 @@ class AdminController with ChangeNotifier {
     _selectedEmployeeType = newCategory;
     notifyListeners();
   }
+
   void setSelectedJobRole(String jobRole) {
     _selectedEmployeeType = jobRole;
+    notifyListeners();
+  }
+
+  String _selectedCategory = 'Pet Bottles';
+
+  String get selectedCategory => _selectedCategory;
+
+  void updateCategory(String newCategory) {
+    _selectedCategory = newCategory;
     notifyListeners();
   }
 
@@ -382,11 +393,22 @@ class AdminController with ChangeNotifier {
     custType["CUSTOMER_NAME"]=customerNameController.text;
     custType["ADDED_BY"]="";
     db.collection("CUSTOMERS").doc(id).set(custType,SetOptions(merge:  true));
+    // if(from=="NEW"){
+    //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("successfully added"),backgroundColor: Colors.grey,));
+    //
+    // }
+    // else{
+    //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Edited successfully"),backgroundColor: Colors.grey,));
+    //
+    // }
     if(from=="NEW"){
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("successfully added"),backgroundColor: Colors.grey,));
-
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added"),backgroundColor: Colors.grey,));
     }
     else{
+      HashMap<String, Object> logmap = HashMap();
+      logmap["EDITED_BY"] = "";
+      logmap["EDITED_TIME"] =DateTime.now();
+      db.collection("CUSTOMERS").doc(oldId).collection("LOGS").doc(id).set(logmap,SetOptions(merge: true));
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Edited successfully"),backgroundColor: Colors.grey,));
 
     }
@@ -444,7 +466,87 @@ class AdminController with ChangeNotifier {
     },);
   }
 
+  ///Supplier------------------------------------------------------------
 
+  TextEditingController supplierNameController=TextEditingController();
+  void addSupplier(BuildContext context,String from,String oldId){
+
+    String id=oldId;
+    HashMap<String,Object> custType=HashMap();
+    if(from=="NEW"){
+      id=DateTime.now().microsecondsSinceEpoch.toString();
+      custType["SUPPLIER_ID"]="S"+id;
+      custType["ADDED_DATE"]=DateTime.now();
+    }
+
+    custType["SUPPLIER_NAME"]=supplierNameController.text;
+    custType["ADDED_BY"]="";
+    db.collection("SUPPLIER").doc(id).set(custType,SetOptions(merge:  true));
+
+    if(from=="NEW"){
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added"),backgroundColor: Colors.grey,));
+    }
+    else{
+      HashMap<String, Object> logmap = HashMap();
+      logmap["EDITED_BY"] = "";
+      logmap["EDITED_TIME"] =DateTime.now();
+      db.collection("SUPPLIER").doc(oldId).collection("LOGS").doc(id).set(logmap,SetOptions(merge: true));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Edited successfully"),backgroundColor: Colors.grey,));
+
+    }
+    getCustomerType();
+    notifyListeners();
+  }
+
+  List<SupplierModel>supplierModelList=[];
+  void getSupplier(){
+    db.collection("CUSTOMERS").get().then((value) {
+      if(value.docs.isNotEmpty){
+        customerTypeList.clear();
+        for(var element in value.docs){
+          Map<String,dynamic> custType=element.data();
+          customerTypeList.add(CustomerTypeModel(
+              element.id,
+              custType["CUSTOMER_NAME"].toString()??""
+          )
+
+          );
+        }
+        notifyListeners();
+      }
+    },);
+  }
+  //
+  // void clearCustomerType(){
+  //   customerNameController.clear();
+  // }
+  //
+  // void deleteCustomerType(BuildContext context,String custId) {
+  //   db.collection("CUSTOMERS").doc(custId).delete();
+  //   getCustomerType();
+  //   notifyListeners();
+  // }
+  //
+  // String? selectedCustId;
+  // void toggleCustTypeSelection(String custId) {
+  //   if (selectedCustId == custId) {
+  //     selectedCustId = null;
+  //   } else {
+  //     selectedCustId = custId;
+  //   }
+  //   notifyListeners();
+  // }
+  // //edit customer
+  // String? editingCustomerId;//editing an existing region or adding a new one.
+  // void editCustomerType(BuildContext context,String custId){
+  //   db.collection("CUSTOMERS").doc(custId).get().then((value) {
+  //     Map<dynamic,dynamic> cust=value.data() as Map;
+  //     if(value.exists){
+  //       customerNameController.text=cust["CUSTOMER_NAME"].toString();
+  //       editingCustomerId=custId;
+  //     }
+  //   },);
+  // }
 
   // region selection Function...........
   String _selectedRegion = '';
@@ -452,7 +554,6 @@ class AdminController with ChangeNotifier {
 
   String get selectedRegion => _selectedRegion;
   bool get regionEditable => _regionEditable;
-
 
   void updateRegion(String newRegion) {
     if (_regionEditable) {
@@ -677,11 +778,14 @@ class AdminController with ChangeNotifier {
       "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
       "STAFF_ROUTE": selectedRouteNo,
       "STAFF_ROUTE_ID": routeId,
-      "ACTIVE_CUSTOMER":"YES",
+      "ACTIVE_CUSTOMER": "YES",
       "ADDED_BY": '',
       "ADDED_TIME": DateTime.now(),
     };
-    db.collection("STAFF_DETAILS").doc(staffId).set(staffDetails, SetOptions(merge: true));
+    db
+        .collection("STAFF_DETAILS")
+        .doc(staffId)
+        .set(staffDetails, SetOptions(merge: true));
     notifyListeners();
   }
 
@@ -1380,4 +1484,20 @@ class AdminController with ChangeNotifier {
 
 
 
+  List<String> _complaintTitles = [
+    'Quality',
+    'Service',
+    'Leaking',
+    'Dispenser',
+    'Replacement'
+  ];
+
+  List<String> get complaintTitles => _complaintTitles;
+
+  void addCategory(String category) {
+    if (category.isNotEmpty && !_complaintTitles.contains(category)) {
+      _complaintTitles.add(category);
+      notifyListeners(); // Notify UI to update
+    }
+  }
 }

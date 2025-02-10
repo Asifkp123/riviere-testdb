@@ -190,7 +190,7 @@ class SplitAccountScreenCRMGM extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
@@ -276,8 +276,8 @@ class SplitAccountScreenCRMGM extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
                                     text: value.selectedSplitFromDateGM != null
@@ -299,128 +299,6 @@ class SplitAccountScreenCRMGM extends StatelessWidget {
                           child: InkWell(
                             onTap: () {
                               value.toDateSplitAccountGM(context);
-                              },
-                            child: Container(
-                              height: 41,
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(25),
-                                  border: Border.all(color: grey9B9B),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: grey9B9B.withOpacity(0.3),
-                                      spreadRadius: 0,
-                                      blurRadius: 1,
-                                      offset: const Offset(
-                                          1, 3), // Changes position of shadow
-                                    ),
-                                  ]),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.calendar_month,
-                                          color: grey5454, size: 20.6),
-                                  SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: value.selectedSplitToDateGM != null
-                                        ? "${value.selectedSplitToDateGM!.day} - ${value.selectedSplitToDateGM!.month} - ${value.selectedSplitToDateGM!.year}"
-                                        : "To date",
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                  )
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                      sizedBoxWT12,
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              if (value.selectedSplitAmountMonthDateGM != null) {
-                                // Get weeks for the selected month (splitAmount)
-                                List<String> weeks = value.getWeeksInSplitAmountMonth(value.selectedSplitAmountMonthDateGM!);
-
-                                // Display the weeks in a dialog
-                                showDialog(
-                                  context: context,
-                                  builder: (context) => AlertDialog(
-                                    title: Text("Weeks in ${DateFormat.MMMM().format(value.selectedSplitAmountMonthDateGM!)}"),
-                                    content: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: weeks.map((week) {
-                                        return ListTile(
-                                          title: Text(week), // Null-safe handling
-                                          onTap: () {
-                                            // Set the selected week when a week is tapped
-                                            value.setSelectedSplitAmountWeek(week);
-
-                                            // Close the dialog after selecting a week
-                                            Navigator.pop(context);
-                                          },
-                                        );
-                                      }).toList(),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(context),
-                                        child: Text("Close"),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              } else {
-                                // Show a message if no month is selected (splitAmount month is null)
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text_Widget(text: "Please select a month first!", fontSize: font14,), backgroundColor: Colors.red),
-                                );
-                              }
-                            },
-                            child: Container(
-                              height: 41,
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(1, 3), // Changes position of shadow
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.calendar_month, color: grey5454, size: 20.6),
-                                  SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: value.selectedSplitAmountMonthDateGM != null
-                                        ? value.selectedSplitAmountWeek ?? "Select week" // Display the selected week
-                                        : "Select week", // Display the selected week
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                      sizedBoxWT12,
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              value.monthDateSplitAmount(context); // Pick a month for split amount
-
-
                             },
                             child: Container(
                               height: 41,
@@ -444,7 +322,144 @@ class SplitAccountScreenCRMGM extends StatelessWidget {
                                       color: grey5454, size: 20.6),
                                   SizedBox(width: 8),
                                   Text_Widget(
-                                    text:  value.selectedSplitAmountMonthDateGM != null
+                                    text: value.selectedSplitToDateGM != null
+                                        ? "${value.selectedSplitToDateGM!.day} - ${value.selectedSplitToDateGM!.month} - ${value.selectedSplitToDateGM!.year}"
+                                        : "To date",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                      sizedBoxWT12,
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              if (value.selectedSplitAmountMonthDateGM !=
+                                  null) {
+                                // Get weeks for the selected month (splitAmount)
+                                List<String> weeks =
+                                    value.getWeeksInSplitAmountMonth(
+                                        value.selectedSplitAmountMonthDateGM!);
+
+                                // Display the weeks in a dialog
+                                showDialog(
+                                  context: context,
+                                  builder: (context) => AlertDialog(
+                                    title: Text(
+                                        "Weeks in ${DateFormat.MMMM().format(value.selectedSplitAmountMonthDateGM!)}"),
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: weeks.map((week) {
+                                        return ListTile(
+                                          title:
+                                              Text(week), // Null-safe handling
+                                          onTap: () {
+                                            // Set the selected week when a week is tapped
+                                            value.setSelectedSplitAmountWeek(
+                                                week);
+
+                                            // Close the dialog after selecting a week
+                                            Navigator.pop(context);
+                                          },
+                                        );
+                                      }).toList(),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: Text("Close"),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              } else {
+                                // Show a message if no month is selected (splitAmount month is null)
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                      content: Text_Widget(
+                                        text: "Please select a month first!",
+                                        fontSize: font14,
+                                      ),
+                                      backgroundColor: Colors.red),
+                                );
+                              }
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(color: grey9B9B),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    spreadRadius: 0,
+                                    blurRadius: 1,
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedSplitAmountMonthDateGM !=
+                                            null
+                                        ? value.selectedSplitAmountWeek ??
+                                            "Select week" // Display the selected week
+                                        : "Select week", // Display the selected week
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                      sizedBoxWT12,
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: InkWell(
+                            onTap: () {
+                              value.monthDateSplitAmount(
+                                  context); // Pick a month for split amount
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                      color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedSplitAmountMonthDateGM !=
+                                            null
                                         ? "${DateFormat.MMMM().format(value.selectedSplitAmountMonthDateGM!)} ${value.selectedSplitAmountMonthDateGM!.year}"
                                         : "Month date",
                                     color: grey5454,

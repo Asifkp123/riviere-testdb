@@ -30,6 +30,11 @@ class NewEnquiresForAdmin extends StatelessWidget {
     'Call Center',
     'Sales Man',
   ];
+  final List<FilterItem> statusItems = [
+    FilterItem(name: 'Enquiries', count: 100),
+    FilterItem(name: 'Approved Enquiries', count: 40),
+    FilterItem(name: 'Converted Leads', count: 20),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +128,6 @@ class NewEnquiresForAdmin extends StatelessWidget {
                   ],
                 ),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -268,160 +272,207 @@ class NewEnquiresForAdmin extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Row(
-                      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      // crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        SizedBox(
-                          width: 1000,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: CustomAutocomplete(
-                                  showTitle: false,
-                                  title: "",
-                                  hintText: "Select Routes",
-                                  hintTextSize: 16,
-                                  options: generateRoutes(),
-                                  onSelected: (String selection) {},
-                                  borderRadius: 30,
-                                  borderColor: grey9B9B,
-                                  showShadow: true,
-                                ),
-                              ),
-                              sizedBoxWT10,
-                              Expanded(
-                                child: CustomDropdownWidget(
-                                  title: '',
-                                  showTitle: false,
-                                  borderColor: grey9B9B,
-                                  borderRadius: 30,
-                                  width: 200,
-                                  label: 'Enquiry By',
-                                  textColor: grey5454,
-                                  fontSize: 16,
-                                  fontWeight: wt400,
-                                  items: const [
-                                    'Sales Executives',
-                                    'Call Center',
-                                    'SalesMan',
-                                  ],
-                                  showShadow: true,
-                                ),
-                              ),
-                              sizedBoxWT10,
-                              Container(
-                                width:210,
-                                height: 50,
-                                padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  border: Border.all(color: grey9B9B),
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x1A000000),
-                                      offset: Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -2,
-                                    ),
-                                    BoxShadow(
-                                      color: Color(0x33000000),
-                                      offset: Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -2,
-                                    ),
-                                  ],
-                                ),
-                                child: const TextField(
-                                  textAlign: TextAlign.start,
-                                  textAlignVertical: TextAlignVertical.center,
-                                  decoration: InputDecoration(
-                                    contentPadding: EdgeInsets.symmetric(vertical: 10),
-                                    hintText: "Search Executive Name",
-                                    hintStyle: TextStyle(color: grey5454),
-                                    border: InputBorder.none,
+                    sizedBoxHT10,
 
+                    SizedBox(
+                      height: 60, // Set a definite height to avoid unbounded issues
+                      child: Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Row(
+                              children: [
+                                // Select Routes
+                                SizedBox(
+                                  width: 210, // Adjust width as needed
+                                  child: CustomAutocomplete(
+                                    showTitle: false,
+                                    title: "",
+                                    hintText: "Select Routes",
+                                    hintTextSize: 16,
+                                    options: generateRoutes(),
+                                    onSelected: (String selection) {},
+                                    borderRadius: 30,
+                                    borderColor: grey9B9B,
+                                    showShadow: true,
                                   ),
                                 ),
-                              ),
-                              sizedBoxWT10,
-                              PrimaryButton_Widget(text: "Search", width:112 ,height:50,onPressed: () {
+                                const SizedBox(width: 10),
 
-                              },),
-                              sizedBoxWT10,
-                              Container(
-                                width:50,
-                                height: 49,
-                                padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
-                                decoration: BoxDecoration(
+                                // Enquiry By Dropdown
+                                SizedBox(
+                                  width: 210,
+                                  child: CustomDropdownWidget(
+                                    title: '',
+                                    showTitle: false,
+                                    borderColor: grey9B9B,
+                                    borderRadius: 30,
+                                    width: 250,
+                                    label: 'Enquiry By',
+                                    textColor: grey5454,
+                                    fontSize: 16,
+                                    fontWeight: wt400,
+                                    items: const [
+                                      'Sales Executives',
+                                      'Call Center',
+                                      'SalesMan',
+                                    ],
+                                    showShadow: true,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                              ],
+                            ),
+                          ),
+
+
+                          // Search Executive Name TextField
+                          Container(
+                            width: 210,
+                            height: 50,
+                            padding: const EdgeInsets.fromLTRB(15, 10, 18, 10),
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              border: Border.all(color: grey9B9B),
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x1A000000),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 10,
+                                  spreadRadius: -2,
+                                ),
+                                BoxShadow(
+                                  color: Color(0x33000000),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 10,
+                                  spreadRadius: -2,
+                                ),
+                              ],
+                            ),
+                            child: const TextField(
+                              textAlign: TextAlign.start,
+                              textAlignVertical: TextAlignVertical.center,
+                              decoration: InputDecoration(
+                                contentPadding: EdgeInsets.symmetric(vertical: 10),
+                                hintText: "Search Executive Name",
+                                hintStyle: TextStyle(color: grey5454),
+                                border: InputBorder.none,
+                              ),
+                            ),
+                          ),
+                          // const SizedBox(width: 67),
+                          Spacer(),
+                          // Search Button
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 15),
+                            decoration: BoxDecoration(
+                                color: blue3F9D,
+                                borderRadius: BorderRadius.circular(27)),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.search,
                                   color: whiteFFFF,
-                                  border: Border.all(color: grey9B9B),
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x1A000000),
-                                      offset: Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -2,
-                                    ),
-                                    BoxShadow(
-                                      color: Color(0x33000000),
-                                      offset: Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -2,
-                                    ),
-                                  ],
                                 ),
-                                child: Image.asset("assets/icons/replay.png",)
-                               
+                                sizedBoxWT5,
+                                Text_Widget(
+                                  text: 'Search',
+                                  fontSize: 15,
+                                  fontweight: FontWeight.w500,
+                                  color: whiteF4F4,
+                                )
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 15),
+                          Container(
+                              height: 50,
+                              width: 50,
+                              padding: EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: grey),
+                                shape: BoxShape.circle,
                               ),
-                              sizedBoxWT10,
-                              Container(
-                                height: 50,
-                                width: 200,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: width / 106.6,
+                              child: Center(
+                                child: Icon(
+                                  Icons.replay,
+                                  size: 30,
+                                  color: black0000,
                                 ),
-                                decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0xFF333333),
-                                      offset: Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -2,
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/excel icon.png",
-                                      width: 35,
-                                      height: 35,
-                                    ),
-                                    SizedBox(
-                                      width: width / 300,
-                                    ),
-                                    Text_Widget(
-                                      text: "Download",
-                                      fontSize: 18,
-                                      fontweight: wt500,
-                                      color: whiteFFFF,
-                                    ),
-                                  ],
-                                ),
-                              )
+                              )),
+                          const SizedBox(width: 15),
 
+                          // Download Button
+                          Container(
+                            height: 50,
+                            width: 200,
+                            padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width / 106.6),
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0xFF333333),
+                                  offset: Offset(0, 4),
+                                  blurRadius: 10,
+                                  spreadRadius: -2,
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  "assets/images/excel icon.png",
+                                  width: 35,
+                                  height: 35,
+                                ),
+                                SizedBox(width: MediaQuery.of(context).size.width / 300),
+                                Text_Widget(
+                                  text: "Download",
+                                  fontSize: 18,
+                                  fontweight: wt500,
+                                  color: whiteFFFF,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: Row(
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: FilterButtonsForAdminWithCount(
+                                  unSelectedTextColor: black0000,
+                                  unSelectedColor: whiteF3F3,
+                                  borderColor: Colors.transparent,
+                                  borderRadius: 8,
+                                  items: statusItems,
+                                  onItemSelected: (item) {
+                                    int index = statusItems.indexOf(item);
+                                    dateProvider.setSelectedIndex(index);
+                                  },
+                                  isStatusFilter: true,
+                                ),
+                              ),
                             ],
                           ),
                         ),
 
                       ],
                     ),
+
                   ],
                 ),
               ),

@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -9,7 +8,6 @@ import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextFiel
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -46,7 +44,6 @@ class StaffEditPage extends StatelessWidget {
     required this.staffRegion,
     required this.staffJobRole,
     required this.staffRoute,
-
   });
 
   @override
@@ -86,19 +83,19 @@ class StaffEditPage extends StatelessWidget {
                           child: Center(
                             child: staffValue.selectedImage == null
                                 ? Icon(
-                              size: 55,
-                              Icons.person,
-                              color: greyEAED,
-                            )
+                                    size: 55,
+                                    Icons.person,
+                                    color: greyEAED,
+                                  )
                                 : ClipRRect(
-                              borderRadius: BorderRadius.circular(30),
-                              child: Image.memory(
-                                staffValue.selectedImage!,
-                                width: 120,
-                                height: 120,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                                    borderRadius: BorderRadius.circular(30),
+                                    child: Image.memory(
+                                      staffValue.selectedImage!,
+                                      width: 120,
+                                      height: 120,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
                           ),
                         ),
                         SizedBox(height: 15),
@@ -154,13 +151,15 @@ class StaffEditPage extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: Consumer<AdminController>(
-                                      builder: (context, categoryProvider, child) {
+                                      builder:
+                                          (context, categoryProvider, child) {
                                         return DropdownButtonHideUnderline(
                                           child: DropdownButton<String>(
                                             dropdownColor: Colors.white,
                                             value: categoryProvider
                                                 .selectedEmployeeType,
-                                            items: employeeTypes.map((category) {
+                                            items:
+                                                employeeTypes.map((category) {
                                               return DropdownMenuItem<String>(
                                                 value: category,
                                                 child: Text(
@@ -177,7 +176,8 @@ class StaffEditPage extends StatelessWidget {
                                                   .updateEmployeeType(value!);
                                             },
                                             icon: Icon(
-                                              Icons.keyboard_arrow_down_outlined,
+                                              Icons
+                                                  .keyboard_arrow_down_outlined,
                                               color: Colors.black,
                                             ),
                                           ),
@@ -215,17 +215,20 @@ class StaffEditPage extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: Consumer<AdminController>(
-                                      builder: (context, categoryProvider, child) {
+                                      builder:
+                                          (context, categoryProvider, child) {
                                         return DropdownButtonHideUnderline(
                                           child: DropdownButton<String>(
                                             value: categoryProvider
-                                                .selectedRegion.isNotEmpty
-                                                ? categoryProvider.selectedRegion
+                                                    .selectedRegion.isNotEmpty
+                                                ? categoryProvider
+                                                    .selectedRegion
                                                 : null,
                                             hint: Text("Select Region",
                                                 style: TextStyle(
                                                     color: Colors.black)),
-                                            items: categoryProvider.regionModelList
+                                            items: categoryProvider
+                                                .regionModelList
                                                 .map((region) {
                                               return DropdownMenuItem<String>(
                                                 value: region.regionName,
@@ -240,7 +243,8 @@ class StaffEditPage extends StatelessWidget {
                                                   .updateRegion(value!);
                                             },
                                             icon: Icon(
-                                                Icons.keyboard_arrow_down_outlined,
+                                                Icons
+                                                    .keyboard_arrow_down_outlined,
                                                 color: Colors.black),
                                           ),
                                         );
@@ -289,34 +293,46 @@ class StaffEditPage extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: Consumer<AdminController>(
-                                        builder: (context1,value1,child) {
-                                          return Consumer<DatabaseFunctionController>(
-                                            builder: (context, categoryProvider, child) {
-                                              return DropdownButtonHideUnderline(
-                                                child: DropdownButton<String>(
-                                                  value: categoryProvider.selectedRegion.isNotEmpty
-                                                      ? categoryProvider.selectedRegion
-                                                      : null,
-                                                  hint: Text("Select Region", style: TextStyle(color: Colors.black)),
-                                                  items: categoryProvider.regionModelList.map((region) {
-                                                    return DropdownMenuItem<String>(
-                                                      value: region.regionName,
-                                                      child: Text(region.regionName,
-                                                          style: TextStyle(fontSize: 16, color: Colors.black)),
-                                                    );
-                                                  }).toList(),
-                                                  onChanged: value1.regionEditable
-                                                      ? (value) {
-                                                    categoryProvider.updateRegion(value!);
-                                                  }
-                                                      : null, // Readonly ആണെങ്കിൽ Disable ആകും
-                                                  icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
-                                                ),
-                                              );
-                                            },
+                                        builder: (context1, value1, child) {
+                                      return Consumer<DatabaseFunctionProvider>(
+                                        builder:
+                                            (context, categoryProvider, child) {
+                                          return DropdownButtonHideUnderline(
+                                            child: DropdownButton<String>(
+                                              value: categoryProvider
+                                                      .selectedRegion.isNotEmpty
+                                                  ? categoryProvider
+                                                      .selectedRegion
+                                                  : null,
+                                              hint: Text("Select Region",
+                                                  style: TextStyle(
+                                                      color: Colors.black)),
+                                              items: categoryProvider
+                                                  .regionModelList
+                                                  .map((region) {
+                                                return DropdownMenuItem<String>(
+                                                  value: region.regionName,
+                                                  child: Text(region.regionName,
+                                                      style: TextStyle(
+                                                          fontSize: 16,
+                                                          color: Colors.black)),
+                                                );
+                                              }).toList(),
+                                              onChanged: value1.regionEditable
+                                                  ? (value) {
+                                                      categoryProvider
+                                                          .updateRegion(value!);
+                                                    }
+                                                  : null, // Readonly ആണെങ്കിൽ Disable ആകും
+                                              icon: Icon(
+                                                  Icons
+                                                      .keyboard_arrow_down_outlined,
+                                                  color: Colors.black),
+                                            ),
                                           );
-                                        }
-                                    ),
+                                        },
+                                      );
+                                    }),
                                   ),
                                 ],
                               ),
@@ -366,21 +382,24 @@ class StaffEditPage extends StatelessWidget {
                                         style: TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w500,
-                                            color: Colors.red
-                                        ),
+                                            color: Colors.red),
                                       ),
                                       sizedBoxWT30,
                                       GestureDetector(
                                         onTap: () {
-                                          showDeactivationDialog(context,staffProvider,staffId);
+                                          showDeactivationDialog(
+                                              context, staffProvider, staffId);
                                         },
                                         child: Container(
-                                          margin: const EdgeInsets.only(left: 8),
+                                          margin:
+                                              const EdgeInsets.only(left: 8),
                                           width: 24,
                                           height: 24,
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
-                                            color: staffProvider.isDeactivated ? Colors.red : Colors.white,
+                                            color: staffProvider.isDeactivated
+                                                ? Colors.red
+                                                : Colors.white,
                                             border: Border.all(
                                               color: Colors.red,
                                               width: 2,
@@ -388,10 +407,10 @@ class StaffEditPage extends StatelessWidget {
                                           ),
                                           child: staffProvider.isDeactivated
                                               ? const Icon(
-                                            Icons.check,
-                                            size: 16,
-                                            color: Colors.white,
-                                          )
+                                                  Icons.check,
+                                                  size: 16,
+                                                  color: Colors.white,
+                                                )
                                               : null,
                                         ),
                                       ),
@@ -413,11 +432,15 @@ class StaffEditPage extends StatelessWidget {
                                     value: value.isSameAsMobileTwo,
                                     onChanged: (bool? value1) {
                                       value.toggleSameAsMobileTwo(value1!);
-                                      if(value1){
-                                        staffValue.staffWhatsappController.text=
-                                            staffValue.staffPhoneNumberController.text;
-                                      }else{
-                                        staffValue.staffWhatsappController.clear();
+                                      if (value1) {
+                                        staffValue
+                                                .staffWhatsappController.text =
+                                            staffValue
+                                                .staffPhoneNumberController
+                                                .text;
+                                      } else {
+                                        staffValue.staffWhatsappController
+                                            .clear();
                                       }
                                     },
                                     shape: RoundedRectangleBorder(
@@ -470,37 +493,37 @@ class StaffEditPage extends StatelessWidget {
                               child: PrimaryButton_Widget(
                                 text: 'Update',
                                 onPressed: () {
-                                  if(
-                                  staffValue.staffEmployeeIdController.text
-                                      .isEmpty ||
+                                  if (staffValue.staffEmployeeIdController.text.isEmpty ||
                                       staffValue.staffEmiratesIdController.text
                                           .isEmpty ||
-                                      staffValue.staffNameController.text.isEmpty ||
+                                      staffValue
+                                          .staffNameController.text.isEmpty ||
                                       staffValue.staffPhoneNumberController.text
                                           .isEmpty ||
-                                      staffValue.staffWhatsappController.text.isEmpty ||
-                                      staffValue.selectedRegion.isEmpty||
-                                      staffValue.selectedRouteNo.isEmpty||
-                                      staffValue.selectedEmployeeType.isEmpty
-                                  ){
+                                      staffValue.staffWhatsappController.text
+                                          .isEmpty ||
+                                      staffValue.selectedRegion.isEmpty ||
+                                      staffValue.selectedRouteNo.isEmpty ||
+                                      staffValue.selectedEmployeeType.isEmpty) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text('Please fill all fields!'),
+                                        content:
+                                            Text('Please fill all fields!'),
                                         backgroundColor: Colors.red,
                                       ),
                                     );
-                                  }
-                                  else{
+                                  } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text('Staff details updated'),
                                         backgroundColor: Colors.green,
                                       ),
                                     );
-                                    staffValue.editStaffDetails(context,staffId);
-                                    callNextReplacement(HomeScreenForAdmin(), context);
+                                    staffValue.editStaffDetails(
+                                        context, staffId);
+                                    callNextReplacement(
+                                        HomeScreenForAdmin(), context);
                                   }
-
                                 },
                               ),
                             ),
@@ -518,18 +541,20 @@ class StaffEditPage extends StatelessWidget {
     );
   }
 }
-void showDeactivationDialog(BuildContext context, AdminController staffProvider, String staffId) {
+
+void showDeactivationDialog(
+    BuildContext context, AdminController staffProvider, String staffId) {
   bool isCurrentlyDeactivated = staffProvider.isDeactivated;
 
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(isCurrentlyDeactivated ? "Activate Customer" : "Confirm Deactivation"),
-      content: Text(
-          isCurrentlyDeactivated
-              ? "Do you want to activate this customer?"
-              : "Are you sure you want to deactivate this customer?"
-      ),
+      title: Text(isCurrentlyDeactivated
+          ? "Activate Customer"
+          : "Confirm Deactivation"),
+      content: Text(isCurrentlyDeactivated
+          ? "Do you want to activate this customer?"
+          : "Are you sure you want to deactivate this customer?"),
       actions: [
         TextButton(
           onPressed: () {

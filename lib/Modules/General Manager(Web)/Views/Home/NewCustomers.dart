@@ -331,7 +331,7 @@ class NewCustomersGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
 
     final homeProvider = Provider.of<AdminControllerTwo>(context);
     return Scaffold(

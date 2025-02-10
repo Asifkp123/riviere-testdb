@@ -16,8 +16,6 @@ import '../../../../General Manager(Web)/Views/Sales/Driver GM/Widget/Damaged Co
 import '../Sales Executives/Widgets/Pending cards.dart';
 import '../Sales Executives/Widgets/cards.dart';
 
-
-
 final List<Product> petBottlesData = [
   const Product(
     image: 'assets/petBottles/petBottle.png',
@@ -79,18 +77,19 @@ final List<Product> accessoriesData = [
 ];
 
 class DriverViewActive extends StatelessWidget {
-   DriverViewActive({super.key});
+  DriverViewActive({super.key});
 
   int selectedIndex = 1;
 
   @override
-  Widget build(BuildContext context) { final provider = Provider.of<DashboardScreenControllerForBM>(context);
+  Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<BranchController>(builder: (context, branchValue, child) {
       return Scaffold(
-        backgroundColor: Colors.white,
+          backgroundColor: Colors.white,
           body: SingleChildScrollView(
             child: Column(
               children: [
@@ -134,7 +133,7 @@ class DriverViewActive extends StatelessWidget {
                                     ),
                                   ),
                                   onPressed: () {
-                                     provider.backToPreviousScreen();
+                                    provider.backToPreviousScreen();
                                   },
                                 )),
                           ),
@@ -163,7 +162,8 @@ class DriverViewActive extends StatelessWidget {
                         color: Colors.transparent,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                            color: CupertinoColors.inactiveGray.withOpacity(0.34))),
+                            color: CupertinoColors.inactiveGray
+                                .withOpacity(0.34))),
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       child: SingleChildScrollView(
@@ -199,7 +199,7 @@ class DriverViewActive extends StatelessWidget {
                                             // Profile Info Row
                                             Row(
                                               crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 // Profile Image
                                                 Container(
@@ -207,8 +207,8 @@ class DriverViewActive extends StatelessWidget {
                                                   width: 85,
                                                   decoration: BoxDecoration(
                                                     borderRadius:
-                                                    BorderRadius.circular(
-                                                        20),
+                                                        BorderRadius.circular(
+                                                            20),
                                                     image: DecorationImage(
                                                       image: AssetImage(
                                                           "assets/images/personimg.png"),
@@ -221,23 +221,23 @@ class DriverViewActive extends StatelessWidget {
                                                 Expanded(
                                                   child: Column(
                                                     crossAxisAlignment:
-                                                    CrossAxisAlignment
-                                                        .start,
+                                                        CrossAxisAlignment
+                                                            .start,
                                                     children: [
                                                       Row(
                                                         mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
                                                         children: [
                                                           Text(
                                                             "Ahsan Abdullah",
                                                             style: TextStyle(
                                                               fontSize: 14,
                                                               fontWeight:
-                                                              FontWeight
-                                                                  .w500,
+                                                                  FontWeight
+                                                                      .w500,
                                                               color:
-                                                              Colors.black,
+                                                                  Colors.black,
                                                             ),
                                                           ),
                                                           InkWell(
@@ -259,10 +259,10 @@ class DriverViewActive extends StatelessWidget {
                                                                   .poppins(
                                                                 fontSize: 10,
                                                                 color:
-                                                                Colors.grey,
+                                                                    Colors.grey,
                                                                 fontWeight:
-                                                                FontWeight
-                                                                    .w400,
+                                                                    FontWeight
+                                                                        .w400,
                                                               ),
                                                             ),
                                                             TextSpan(
@@ -271,10 +271,10 @@ class DriverViewActive extends StatelessWidget {
                                                                   .poppins(
                                                                 fontSize: 12,
                                                                 color:
-                                                                Colors.blue,
+                                                                    Colors.blue,
                                                                 fontWeight:
-                                                                FontWeight
-                                                                    .w600,
+                                                                    FontWeight
+                                                                        .w600,
                                                               ),
                                                             ),
                                                           ],
@@ -286,7 +286,7 @@ class DriverViewActive extends StatelessWidget {
                                                         style: TextStyle(
                                                           fontSize: 10,
                                                           fontWeight:
-                                                          FontWeight.w400,
+                                                              FontWeight.w400,
                                                           color: Colors.grey,
                                                         ),
                                                       ),
@@ -296,7 +296,7 @@ class DriverViewActive extends StatelessWidget {
                                                         style: TextStyle(
                                                           fontSize: 10,
                                                           fontWeight:
-                                                          FontWeight.w400,
+                                                              FontWeight.w400,
                                                           color: Colors.grey,
                                                         ),
                                                       ),
@@ -317,11 +317,11 @@ class DriverViewActive extends StatelessWidget {
                                                   decoration: BoxDecoration(
                                                     color: Color(0xFFDBF3FF),
                                                     borderRadius:
-                                                    BorderRadius.only(
+                                                        BorderRadius.only(
                                                       topRight:
-                                                      Radius.circular(26),
+                                                          Radius.circular(26),
                                                       bottomRight:
-                                                      Radius.circular(26),
+                                                          Radius.circular(26),
                                                     ),
                                                   ),
                                                   child: Row(
@@ -331,30 +331,30 @@ class DriverViewActive extends StatelessWidget {
                                                         style: TextStyle(
                                                           fontSize: 10,
                                                           color:
-                                                          Color(0xFF2C3F7E),
+                                                              Color(0xFF2C3F7E),
                                                           fontWeight:
-                                                          FontWeight.w400,
+                                                              FontWeight.w400,
                                                         ),
                                                       ),
                                                       const SizedBox(width: 5),
                                                       Container(
                                                         padding: EdgeInsets
                                                             .symmetric(
-                                                            horizontal: 10,
-                                                            vertical: 4),
+                                                                horizontal: 10,
+                                                                vertical: 4),
                                                         decoration:
-                                                        BoxDecoration(
+                                                            BoxDecoration(
                                                           color: Colors.white,
                                                           borderRadius:
-                                                          BorderRadius
-                                                              .circular(18),
+                                                              BorderRadius
+                                                                  .circular(18),
                                                         ),
                                                         child: Text(
                                                           "102",
                                                           style: TextStyle(
                                                             fontSize: 12,
                                                             fontWeight:
-                                                            FontWeight.w400,
+                                                                FontWeight.w400,
                                                             color: Colors.black,
                                                           ),
                                                         ),
@@ -391,30 +391,30 @@ class DriverViewActive extends StatelessWidget {
                                       child: GridView(
                                         shrinkWrap: true,
                                         gridDelegate:
-                                        SliverGridDelegateWithFixedCrossAxisCount(
-                                            crossAxisCount: 2,
-                                            mainAxisExtent: 80,
-                                            crossAxisSpacing: 10,
-                                            mainAxisSpacing: 10),
+                                            SliverGridDelegateWithFixedCrossAxisCount(
+                                                crossAxisCount: 2,
+                                                mainAxisExtent: 80,
+                                                crossAxisSpacing: 10,
+                                                mainAxisSpacing: 10),
                                         children: [
                                           buildColumn(
                                               "Sales Report",
                                               "assets/icons/report.png",
                                               double.infinity,
                                               context,
-                                                  () {}),
+                                              () {}),
                                           buildColumn(
                                               "Customers",
                                               "assets/icons/report.png",
                                               double.infinity,
                                               context,
-                                                  () {}),
+                                              () {}),
                                           buildColumn(
                                               "Phone Orders",
                                               "assets/icons/phoneorder.png",
                                               double.infinity,
                                               context,
-                                                  () {}),
+                                              () {}),
                                         ],
                                       )),
                                 ],
@@ -429,15 +429,16 @@ class DriverViewActive extends StatelessWidget {
                                       child: Expanded(
                                           child: HorizontalCalendar())),
                                 ),
-                                SizedBox(width: 23,),
+                                SizedBox(
+                                  width: 23,
+                                ),
                                 Expanded(
                                   flex: 1,
                                   child: Column(
                                     children: [
                                       InkWell(
                                         onTap: () => branchValue
-                                            .fromDatePickerDriverBM(
-                                            context),
+                                            .fromDatePickerDriverBM(context),
                                         child: Container(
                                           // width: 170,
                                           padding: const EdgeInsets.symmetric(
@@ -445,7 +446,7 @@ class DriverViewActive extends StatelessWidget {
                                           decoration: BoxDecoration(
                                               color: Colors.transparent,
                                               borderRadius:
-                                              BorderRadius.circular(14),
+                                                  BorderRadius.circular(14),
                                               border: Border.all(
                                                   color: CupertinoColors
                                                       .inactiveGray
@@ -453,22 +454,22 @@ class DriverViewActive extends StatelessWidget {
                                                   width: 1)),
                                           child: Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               branchValue.selectedFromDateDriverBM !=
-                                                  null
+                                                      null
                                                   ? Text(DateFormat(
-                                                  'dd/MM/yyyy')
-                                                  .format(branchValue
-                                                  .selectedFromDateDriverBM!))
+                                                          'dd/MM/yyyy')
+                                                      .format(branchValue
+                                                          .selectedFromDateDriverBM!))
                                                   : Text("From Date",
-                                                  style:
-                                                  GoogleFonts.poppins(
-                                                    color: grey5454,
-                                                    fontWeight:
-                                                    FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                        color: grey5454,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                        fontSize: 14,
+                                                      )),
                                               const Icon(
                                                 Icons.calendar_month,
                                                 color: grey5454,
@@ -488,7 +489,7 @@ class DriverViewActive extends StatelessWidget {
                                           decoration: BoxDecoration(
                                               color: Colors.transparent,
                                               borderRadius:
-                                              BorderRadius.circular(14),
+                                                  BorderRadius.circular(14),
                                               border: Border.all(
                                                   color: CupertinoColors
                                                       .inactiveGray
@@ -496,22 +497,22 @@ class DriverViewActive extends StatelessWidget {
                                                   width: 1)),
                                           child: Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               branchValue.selectedToDateDriverBM !=
-                                                  null
+                                                      null
                                                   ? Text(DateFormat(
-                                                  'dd/MM/yyyy')
-                                                  .format(branchValue
-                                                  .selectedToDateDriverBM!))
+                                                          'dd/MM/yyyy')
+                                                      .format(branchValue
+                                                          .selectedToDateDriverBM!))
                                                   : Text("To Date",
-                                                  style:
-                                                  GoogleFonts.poppins(
-                                                    color: grey5454,
-                                                    fontWeight:
-                                                    FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
+                                                      style:
+                                                          GoogleFonts.poppins(
+                                                        color: grey5454,
+                                                        fontWeight:
+                                                            FontWeight.w400,
+                                                        fontSize: 14,
+                                                      )),
                                               const Icon(
                                                 Icons.calendar_month,
                                                 color: grey5454,
@@ -536,9 +537,6 @@ class DriverViewActive extends StatelessWidget {
                             sizedBoxHT18,
 
                             _buildMainContent(context, width, height),
-
-
-
                           ],
                         ),
                       ),
@@ -612,7 +610,8 @@ class DriverViewActive extends StatelessWidget {
       ),
     );
   }
-Widget _buildProductSection({
+
+  Widget _buildProductSection({
     required String title,
     required List<Product> products,
     required double width,
@@ -644,7 +643,8 @@ Widget _buildProductSection({
       ),
     );
   }
- Widget _buildSectionHeader() {
+
+  Widget _buildSectionHeader() {
     return Row(
       children: [
         Expanded(
@@ -686,6 +686,7 @@ Widget _buildProductSection({
       ],
     );
   }
+
   Widget _buildProductRow({
     required Product product,
     required double width,
@@ -745,10 +746,10 @@ Widget _buildProductSection({
   }
 
   Widget _buildProductImage(
-      String image, {
-        required double width,
-        required double height,
-      }) {
+    String image, {
+    required double width,
+    required double height,
+  }) {
     return Container(
       height: height / 19,
       width: width / 20,
@@ -803,7 +804,8 @@ Widget _buildProductSection({
             if (isSelected && count != null) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
@@ -822,4 +824,5 @@ Widget _buildProductSection({
         ),
       ),
     );
-  }}
+  }
+}

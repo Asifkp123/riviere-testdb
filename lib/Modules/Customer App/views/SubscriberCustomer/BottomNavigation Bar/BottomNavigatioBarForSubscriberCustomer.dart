@@ -10,17 +10,15 @@ import '../Home/views/HomeScreen/CouponPage/CouponPageSubApp.dart';
 import '../Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 import '../Profile/profilescreen.dart';
 
-
 class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
   BottomNavigationBarForSubscriberCustomer({super.key});
 
   @override
-  Widget build(BuildContext context){
-
+  Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
 
-    return Consumer<SubscriberController>(
+    return Consumer<SubscriberProvider>(
       builder: (context, customerValue, child) {
         return Scaffold(
           backgroundColor: Colors.white,

@@ -21,7 +21,7 @@ class HorizontalGraphSection extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final mainPro = Provider.of<MainProvider>(context);
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 13),
       child: Row(

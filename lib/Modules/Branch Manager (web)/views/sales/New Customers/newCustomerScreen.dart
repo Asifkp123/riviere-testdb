@@ -14,7 +14,7 @@ class NewCustomerScreen extends StatelessWidget {
   List<String> generateRoutes() {
     return List.generate(
       55,
-          (index) => 'Route-${101 + index}',
+      (index) => 'Route-${101 + index}',
     );
   }
 
@@ -30,19 +30,59 @@ class NewCustomerScreen extends StatelessWidget {
     '2nd Last week'
   ];
   List<List<String>> allRows = [
-    ['109', 'Muhammed AI Waris', '08/12/2024', 'Rahman KP', '2','2','2','2','2',],
-    ['109', 'Faris KP','08/12/2024/', 'Muhammed RC', '2','2','2','2','2'],
-    ['108', 'Rahman TH','07/12/2024', 'Mustafa', '2','2','2','2','2'],
-    ['108', 'Mustafa','07/12/2024', 'Faris KP', '2','2','2','2','2'],
-    ['109', 'Muhammed AI Waris', '08/12/2024', 'Rahman KP', '2','2','2','2','2'],
-    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2','2','2','2','2'],
-    ['108', 'Rahman TH','07/12/2024', 'Mustafa', '2','2','2','2','2'],
-    ['108', 'Mustafa','07/12/2024', 'Faris KP', '2','2','2','2','2'],
-    ['109', 'Muhammed AI Waris', '08/12/2024', 'Rahman KP', '2','2','2','2','2'],
-    ['109', 'Faris KP','08/12/2024/', 'Muhammed RC', '2','2','2','2','2',],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2','2','2','2','2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2','2','2', '2','2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2','2','2', '2','2'],
+    [
+      '109',
+      'Muhammed AI Waris',
+      '08/12/2024',
+      'Rahman KP',
+      '2',
+      '2',
+      '2',
+      '2',
+      '2',
+    ],
+    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
+    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
+    [
+      '109',
+      'Muhammed AI Waris',
+      '08/12/2024',
+      'Rahman KP',
+      '2',
+      '2',
+      '2',
+      '2',
+      '2'
+    ],
+    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
+    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
+    [
+      '109',
+      'Muhammed AI Waris',
+      '08/12/2024',
+      'Rahman KP',
+      '2',
+      '2',
+      '2',
+      '2',
+      '2'
+    ],
+    [
+      '109',
+      'Faris KP',
+      '08/12/2024/',
+      'Muhammed RC',
+      '2',
+      '2',
+      '2',
+      '2',
+      '2',
+    ],
+    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
   ];
 
   Widget _buildDataTable(
@@ -90,7 +130,14 @@ class NewCustomerScreen extends StatelessWidget {
                   );
 
                   // Check if we need to add the sort icon
-                  if (['Joined Date', 'Initial Bottles','DSR Bottles', 'This Week', 'Last Week', '2nd Last week'].contains(column)) {
+                  if ([
+                    'Joined Date',
+                    'Initial Bottles',
+                    'DSR Bottles',
+                    'This Week',
+                    'Last Week',
+                    '2nd Last week'
+                  ].contains(column)) {
                     label = Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -112,7 +159,7 @@ class NewCustomerScreen extends StatelessWidget {
               ],
               rows: List.generate(
                 rows.length,
-                    (index) {
+                (index) {
                   return DataRow(
                     color: MaterialStateProperty.all(
                       index.isEven ? Colors.white : whiteF5F5,
@@ -146,20 +193,20 @@ class NewCustomerScreen extends StatelessWidget {
     );
   }
 
-
   bool _isAlignedRight(int columnIndex, List<String> columns) {
     // Define the columns to align to the right
-    final alignedColumns = ['Initial Bottles',
+    final alignedColumns = [
+      'Initial Bottles',
       'DSR Bottles',
       'This Week',
       'Last Week',
-      '2nd Last week'];
+      '2nd Last week'
+    ];
     if (columnIndex < columns.length) {
       return alignedColumns.contains(columns[columnIndex]);
     }
     return false;
   }
-
 
   Widget _buildPagination() {
     return Container(
@@ -227,7 +274,7 @@ class NewCustomerScreen extends StatelessWidget {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: Consumer<SalesController>(
+            child: Consumer<SalesProvider>(
               builder: (context, salesPro, child) {
                 return Padding(
                   padding: const EdgeInsets.all(15),
@@ -243,20 +290,30 @@ class NewCustomerScreen extends StatelessWidget {
                             padding: EdgeInsets.all(width / 91.42),
                             decoration: BoxDecoration(
                                 color: blueDAEE,
-                                borderRadius: BorderRadius.circular(width / 128)),
+                                borderRadius:
+                                    BorderRadius.circular(width / 128)),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-
                                 sizedBoxWT10,
                                 Flexible(
                                   // Added Flexible
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text_Widget(text: "Opening Balance", fontSize: 14,color:black1111 ,fontweight: FontWeight.w600,),
-                                      Text_Widget(text: "2152", fontSize: 14,color:black1111 ,fontweight: FontWeight.w600,),
-
+                                      Text_Widget(
+                                        text: "Opening Balance",
+                                        fontSize: 14,
+                                        color: black1111,
+                                        fontweight: FontWeight.w600,
+                                      ),
+                                      Text_Widget(
+                                        text: "2152",
+                                        fontSize: 14,
+                                        color: black1111,
+                                        fontweight: FontWeight.w600,
+                                      ),
                                     ],
                                   ),
                                 )
@@ -269,20 +326,30 @@ class NewCustomerScreen extends StatelessWidget {
                             padding: EdgeInsets.all(width / 91.42),
                             decoration: BoxDecoration(
                                 color: blueDAEE,
-                                borderRadius: BorderRadius.circular(width / 128)),
+                                borderRadius:
+                                    BorderRadius.circular(width / 128)),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-
                                 sizedBoxWT10,
                                 Flexible(
                                   // Added Flexible
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      Text_Widget(text: "Closing Balance", fontSize: 14,color:black1111 ,fontweight: FontWeight.w600,),
-                                      Text_Widget(text: "2152", fontSize: 14,color:black1111 ,fontweight: FontWeight.w600,),
-
+                                      Text_Widget(
+                                        text: "Closing Balance",
+                                        fontSize: 14,
+                                        color: black1111,
+                                        fontweight: FontWeight.w600,
+                                      ),
+                                      Text_Widget(
+                                        text: "2152",
+                                        fontSize: 14,
+                                        color: black1111,
+                                        fontweight: FontWeight.w600,
+                                      ),
                                     ],
                                   ),
                                 )
@@ -330,14 +397,16 @@ class NewCustomerScreen extends StatelessWidget {
                                       salesPro.selectFromDate(context);
                                     },
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(12),
                                         color: Colors.white,
                                         border: Border.all(color: Colors.grey),
                                       ),
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           Icon(
                                             Icons.calendar_month,
@@ -345,9 +414,13 @@ class NewCustomerScreen extends StatelessWidget {
                                             size: 24,
                                           ),
                                           SizedBox(width: 5),
-                                          Text("From Date",
+                                          Text(
+                                            "From Date",
                                             // inventoryPro.formattedSelectedToDate,
-                                            style: TextStyle(fontSize: 15,fontWeight: FontWeight.w600,color: black5454),
+                                            style: TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w600,
+                                                color: black5454),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ],
@@ -363,14 +436,16 @@ class NewCustomerScreen extends StatelessWidget {
                                       salesPro.selectToDate(context);
                                     },
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(12),
                                         color: Colors.white,
                                         border: Border.all(color: Colors.grey),
                                       ),
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           Icon(
                                             Icons.calendar_month,
@@ -378,9 +453,13 @@ class NewCustomerScreen extends StatelessWidget {
                                             size: 24,
                                           ),
                                           SizedBox(width: 5),
-                                          Text("To Date",
+                                          Text(
+                                            "To Date",
                                             // inventoryPro.formattedSelectedToDate,
-                                            style: TextStyle(fontSize: 15,fontWeight: FontWeight.w600,color: black5454),
+                                            style: TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w600,
+                                                color: black5454),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ],
@@ -389,9 +468,9 @@ class NewCustomerScreen extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(width: 16.0),
-
                                 Flexible(
-                                  flex: 2, // Larger width for Filled 5 Gallon Bottle
+                                  flex:
+                                      2, // Larger width for Filled 5 Gallon Bottle
                                   fit: FlexFit.tight,
                                   child: CustomAutocomplete(
                                     showTitle: false,
@@ -412,7 +491,8 @@ class NewCustomerScreen extends StatelessWidget {
                             ),
                           ),
                         ],
-                      ), sizedBoxHT10,
+                      ),
+                      sizedBoxHT10,
                       // Data Table
                       _buildDataTable(allColumns, allRows, context),
                       // Pagination

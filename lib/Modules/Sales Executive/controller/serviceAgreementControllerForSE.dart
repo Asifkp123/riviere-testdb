@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class ServiceAgreementControllerForSE with ChangeNotifier {
+class ServiceAgreementProviderForSE with ChangeNotifier {
   String _selectedCategory = "New";
 
   String get selectedCategory => _selectedCategory;
@@ -261,5 +261,4 @@ class ServiceAgreementControllerForSE with ChangeNotifier {
     _selectedIndexforinvoice = index;
     notifyListeners();
   }
-  
 }

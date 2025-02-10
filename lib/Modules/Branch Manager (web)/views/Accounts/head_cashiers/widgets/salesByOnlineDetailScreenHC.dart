@@ -21,12 +21,12 @@ class SalesByOnlineDetailScreenHC extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenProviderForBM>(context);
     return Container(
       color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<DashboardScreenControllerForBM>(
+        child: Consumer<DashboardScreenProviderForBM>(
             builder: (context, value, child) {
           String selectedCategory = value.selectedTab;
           return Column(

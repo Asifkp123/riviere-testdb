@@ -8,11 +8,8 @@ import '../../../../../../Constants/my_functions.dart';
 import '../../../../../Branch Manager (web)/views/sales/Sales Executives/sales ExecutiveView_Active.dart';
 import '../DriverViewActive_GM.dart';
 
-
-
-
 Widget DriverBuildActiveGrid_GM(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForGM>(context);
+  final provider = Provider.of<DashboardScreenProviderForGM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(
@@ -26,7 +23,7 @@ Widget DriverBuildActiveGrid_GM(BuildContext context) {
       ),
       itemBuilder: (context, index) {
         return InkWell(
-          onTap: () =>provider.showDriverActiveDetailScreen(),
+          onTap: () => provider.showDriverActiveDetailScreen(),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
@@ -41,7 +38,7 @@ Widget DriverBuildActiveGrid_GM(BuildContext context) {
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
-                   // crossAxisAlignment: CrossAxisAlignment.start,
+                    // crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
                         height: 85,
@@ -194,6 +191,5 @@ Widget DriverBuildActiveGrid_GM(BuildContext context) {
             ),
           ),
         );
-      }
-  );
+      });
 }

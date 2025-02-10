@@ -10,13 +10,12 @@ import '../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'CustomAutoComplete_GM.dart';
 import 'RegionWidget.dart';
 
-
 class NewCustomerScreen_Gm extends StatelessWidget {
   NewCustomerScreen_Gm({super.key});
   List<String> generateRoutes() {
     return List.generate(
       55,
-          (index) => 'Route-${101 + index}',
+      (index) => 'Route-${101 + index}',
     );
   }
 
@@ -32,19 +31,59 @@ class NewCustomerScreen_Gm extends StatelessWidget {
     '2nd Last week'
   ];
   List<List<String>> allRows = [
-    ['109', 'Muhammed AI Waris', '08/12/2024', 'Rahman KP', '2','2','2','2','2',],
-    ['109', 'Faris KP','08/12/2024/', 'Muhammed RC', '2','2','2','2','2'],
-    ['108', 'Rahman TH','07/12/2024', 'Mustafa', '2','2','2','2','2'],
-    ['108', 'Mustafa','07/12/2024', 'Faris KP', '2','2','2','2','2'],
-    ['109', 'Muhammed AI Waris', '08/12/2024', 'Rahman KP', '2','2','2','2','2'],
-    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2','2','2','2','2'],
-    ['108', 'Rahman TH','07/12/2024', 'Mustafa', '2','2','2','2','2'],
-    ['108', 'Mustafa','07/12/2024', 'Faris KP', '2','2','2','2','2'],
-    ['109', 'Muhammed AI Waris', '08/12/2024', 'Rahman KP', '2','2','2','2','2'],
-    ['109', 'Faris KP','08/12/2024/', 'Muhammed RC', '2','2','2','2','2',],
-    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2','2','2','2','2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2','2','2', '2','2'],
-    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2','2','2', '2','2'],
+    [
+      '109',
+      'Muhammed AI Waris',
+      '08/12/2024',
+      'Rahman KP',
+      '2',
+      '2',
+      '2',
+      '2',
+      '2',
+    ],
+    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
+    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
+    [
+      '109',
+      'Muhammed AI Waris',
+      '08/12/2024',
+      'Rahman KP',
+      '2',
+      '2',
+      '2',
+      '2',
+      '2'
+    ],
+    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2', '2', '2', '2', '2'],
+    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
+    [
+      '109',
+      'Muhammed AI Waris',
+      '08/12/2024',
+      'Rahman KP',
+      '2',
+      '2',
+      '2',
+      '2',
+      '2'
+    ],
+    [
+      '109',
+      'Faris KP',
+      '08/12/2024/',
+      'Muhammed RC',
+      '2',
+      '2',
+      '2',
+      '2',
+      '2',
+    ],
+    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2', '2', '2', '2', '2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2', '2', '2', '2', '2'],
   ];
 
   Widget _buildDataTableForGm(
@@ -92,7 +131,14 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                   );
 
                   // Check if we need to add the sort icon
-                  if (['Joined Date', 'Initial Bottles','DSR Bottles', 'This Week', 'Last Week', '2nd Last week'].contains(column)) {
+                  if ([
+                    'Joined Date',
+                    'Initial Bottles',
+                    'DSR Bottles',
+                    'This Week',
+                    'Last Week',
+                    '2nd Last week'
+                  ].contains(column)) {
                     label = Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -114,7 +160,7 @@ class NewCustomerScreen_Gm extends StatelessWidget {
               ],
               rows: List.generate(
                 rows.length,
-                    (index) {
+                (index) {
                   return DataRow(
                     color: MaterialStateProperty.all(
                       index.isEven ? Colors.white : whiteF5F5,
@@ -148,20 +194,20 @@ class NewCustomerScreen_Gm extends StatelessWidget {
     );
   }
 
-
   bool _isAlignedRight(int columnIndex, List<String> columns) {
     // Define the columns to align to the right
-    final alignedColumns = ['Initial Bottles',
+    final alignedColumns = [
+      'Initial Bottles',
       'DSR Bottles',
       'This Week',
       'Last Week',
-      '2nd Last week'];
+      '2nd Last week'
+    ];
     if (columnIndex < columns.length) {
       return alignedColumns.contains(columns[columnIndex]);
     }
     return false;
   }
-
 
   Widget _buildPagination() {
     return Container(
@@ -229,7 +275,7 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: Consumer<GeneralController>(
+            child: Consumer<GeneralProvider>(
               builder: (context, salesPro, child) {
                 return Padding(
                   padding: const EdgeInsets.all(15),
@@ -240,12 +286,23 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          Expanded(child: RegionSelectionForNewCustomerGM("All", 0)),
-                          Expanded(child:RegionSelectionForNewCustomerGM("Dubai", 1)),
-                          Expanded(child: RegionSelectionForNewCustomerGM("Abu Dhabi", 2)),
-                          Expanded(child: RegionSelectionForNewCustomerGM("Al Ain", 3)),
-                          Expanded(child: RegionSelectionForNewCustomerGM("Sharjah", 4)),
-                          Expanded(child: RegionSelectionForNewCustomerGM("Ajman", 5)),
+                          Expanded(
+                              child: RegionSelectionForNewCustomerGM("All", 0)),
+                          Expanded(
+                              child:
+                                  RegionSelectionForNewCustomerGM("Dubai", 1)),
+                          Expanded(
+                              child: RegionSelectionForNewCustomerGM(
+                                  "Abu Dhabi", 2)),
+                          Expanded(
+                              child:
+                                  RegionSelectionForNewCustomerGM("Al Ain", 3)),
+                          Expanded(
+                              child: RegionSelectionForNewCustomerGM(
+                                  "Sharjah", 4)),
+                          Expanded(
+                              child:
+                                  RegionSelectionForNewCustomerGM("Ajman", 5)),
                         ],
                       ),
                       sizedBoxHT20,
@@ -257,7 +314,8 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                                 salesPro.selectFromDatee(context);
                               },
                               child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
                                   color: Colors.white,
@@ -274,7 +332,10 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                                     SizedBox(width: 5),
                                     Text(
                                       "From Date",
-                                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: black5454),
+                                      style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                          color: black5454),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ],
@@ -289,7 +350,8 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                                 salesPro.selectToDatee(context);
                               },
                               child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
                                   color: Colors.white,
@@ -306,7 +368,10 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                                     SizedBox(width: 5),
                                     Text(
                                       "To Date",
-                                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: black5454),
+                                      style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                          color: black5454),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ],
@@ -323,7 +388,15 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                               hintTextWeight: FontWeight.w600,
                               hintTextSize: 16,
                               hintTextColor: black5454,
-                              options: const ['101', '102', '103', '104', '105', '106', '109'],
+                              options: const [
+                                '101',
+                                '102',
+                                '103',
+                                '104',
+                                '105',
+                                '106',
+                                '109'
+                              ],
                               onSelected: (String selection) {},
                               borderRadius: 12,
                               borderColor: grey,
@@ -338,13 +411,19 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                               hintTextWeight: FontWeight.w600,
                               hintTextSize: 16,
                               hintTextColor: black5454,
-                              options: const ["Sales Executive", "Sales Men", "Sales Driver"],
+                              options: const [
+                                "Sales Executive",
+                                "Sales Men",
+                                "Sales Driver"
+                              ],
                               onSelected: (String selection) {},
                               borderRadius: 12,
                               borderColor: grey,
                             ),
                           ),
-                          SizedBox(width: 16.0),  // Added spacing between Sales Executive and Search
+                          SizedBox(
+                              width:
+                                  16.0), // Added spacing between Sales Executive and Search
                           Expanded(
                             child: Container(
                               height: 50,
@@ -382,7 +461,8 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                                           fontSize: 16.0,
                                         ),
                                         border: InputBorder.none,
-                                        contentPadding: EdgeInsets.symmetric(horizontal: 12.0),
+                                        contentPadding: EdgeInsets.symmetric(
+                                            horizontal: 12.0),
                                       ),
                                       onChanged: (value) {
                                         // Add your search logic here
@@ -402,7 +482,7 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                       _buildDataTableForGm(allColumns, allRows, context),
                       // Pagination
                       Padding(
-                        padding:  EdgeInsets.all(16),
+                        padding: EdgeInsets.all(16),
                         child: _buildPagination(),
                       ),
                     ],
@@ -417,5 +497,4 @@ class NewCustomerScreen_Gm extends StatelessWidget {
   }
 }
 
-class RegionWidget {
-}
+class RegionWidget {}

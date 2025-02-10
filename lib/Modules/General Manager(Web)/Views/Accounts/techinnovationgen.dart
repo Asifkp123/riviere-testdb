@@ -60,7 +60,7 @@ class Techinnovationgen extends StatelessWidget {
   Widget _buildCustomerDetailsCard(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: Consumer<GeneralController>(
+      child: Consumer<GeneralProvider>(
         builder: (context, controller, child) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -101,7 +101,7 @@ class Techinnovationgen extends StatelessWidget {
   }
 
   Widget _buildCompanyInfo(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -169,7 +169,7 @@ class Techinnovationgen extends StatelessWidget {
   }
 
   Widget _buildPaymentHistoryButton(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return InkWell(
       onTap: () {
         provider.showPaymentHistory();
@@ -380,7 +380,7 @@ class Techinnovationgen extends StatelessWidget {
   }
 
   Widget _buildViewLessButton() {
-    return Consumer<GeneralController>(
+    return Consumer<GeneralProvider>(
       builder: (context, controller, child) {
         return GestureDetector(
           onTap: controller.toggleExpansion,
@@ -529,7 +529,7 @@ class Techinnovationgen extends StatelessWidget {
 
   Widget _buildPaymentMethodChip(
       String label, BuildContext context, int index) {
-    final selectionProvider = Provider.of<GeneralController>(context);
+    final selectionProvider = Provider.of<GeneralProvider>(context);
     final bool isSelected = selectionProvider.isSelected(index);
     return Container(
       padding: const EdgeInsets.only(top: 3, bottom: 3, left: 4, right: 14),

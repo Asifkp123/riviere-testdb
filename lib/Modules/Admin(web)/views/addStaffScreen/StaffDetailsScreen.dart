@@ -4,22 +4,15 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
 
-import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/databaseFuctionsController.dart';
 import 'EditStaff.dart';
 
 class StaffDetailsPage extends StatelessWidget {
-
-  List<String>
-
-  employeeTypes = [
+  List<String> employeeTypes = [
     'Select Job Role',
     'Sales Executive',
     'Salesman',
@@ -41,17 +34,17 @@ class StaffDetailsPage extends StatelessWidget {
   final String staffRegion;
   final String staffJobRole;
   final String staffRoute;
-  StaffDetailsPage({super.key,
-  required this.staffId,
-  required this.staffImage,
-  required this.staffRegion,
-  required this.staffJobRole,
-  required this.staffRoute,
+  StaffDetailsPage({
+    super.key,
+    required this.staffId,
+    required this.staffImage,
+    required this.staffRegion,
+    required this.staffJobRole,
+    required this.staffRoute,
   });
 
   @override
   Widget build(BuildContext context) {
-
     final staffProvider = Provider.of<AdminController>(context, listen: false);
     staffProvider.fetchDeactivationStatus(staffId);
     return Scaffold(
@@ -87,19 +80,19 @@ class StaffDetailsPage extends StatelessWidget {
                           child: Center(
                             child: staffValue.selectedImage == null
                                 ? Icon(
-                              size: 55,
-                              Icons.person,
-                              color: greyEAED,
-                            )
+                                    size: 55,
+                                    Icons.person,
+                                    color: greyEAED,
+                                  )
                                 : ClipRRect(
-                              borderRadius: BorderRadius.circular(30),
-                              child: Image.memory(
-                                staffValue.selectedImage!,
-                                width: 120,
-                                height: 120,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                                    borderRadius: BorderRadius.circular(30),
+                                    child: Image.memory(
+                                      staffValue.selectedImage!,
+                                      width: 120,
+                                      height: 120,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
                           ),
                         ),
                         SizedBox(height: 15),
@@ -155,13 +148,19 @@ class StaffDetailsPage extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: Consumer<AdminController>(
-                                      builder: (context, categoryProvider, child) {
+                                      builder:
+                                          (context, categoryProvider, child) {
                                         return DropdownButtonHideUnderline(
                                           child: DropdownButton<String>(
                                             dropdownColor: Colors.white,
-                                            value: categoryProvider.selectedEmployeeType.isNotEmpty?
-                                            categoryProvider.selectedEmployeeType:staffJobRole,
-                                            items: employeeTypes.map((category) {
+                                            value: categoryProvider
+                                                    .selectedEmployeeType
+                                                    .isNotEmpty
+                                                ? categoryProvider
+                                                    .selectedEmployeeType
+                                                : staffJobRole,
+                                            items:
+                                                employeeTypes.map((category) {
                                               return DropdownMenuItem<String>(
                                                 value: category,
                                                 child: Text(
@@ -178,7 +177,8 @@ class StaffDetailsPage extends StatelessWidget {
                                                   .updateEmployeeType(value!);
                                             },
                                             icon: Icon(
-                                              Icons.keyboard_arrow_down_outlined,
+                                              Icons
+                                                  .keyboard_arrow_down_outlined,
                                               color: Colors.black,
                                             ),
                                           ),
@@ -216,18 +216,27 @@ class StaffDetailsPage extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: Consumer<AdminController>(
-                                      builder: (context, categoryProvider, child) {
+                                      builder:
+                                          (context, categoryProvider, child) {
                                         return DropdownButtonHideUnderline(
-                                          child:DropdownButton<String>(
-                                            value: categoryProvider.selectedRegion.isNotEmpty
-                                                ? categoryProvider.selectedRegion
+                                          child: DropdownButton<String>(
+                                            value: categoryProvider
+                                                    .selectedRegion.isNotEmpty
+                                                ? categoryProvider
+                                                    .selectedRegion
                                                 : null,
-                                            hint: Text("Select Region", style: TextStyle(color: Colors.black)),
-                                            items: categoryProvider.regionModelList.map((region) {
+                                            hint: Text("Select Region",
+                                                style: TextStyle(
+                                                    color: Colors.black)),
+                                            items: categoryProvider
+                                                .regionModelList
+                                                .map((region) {
                                               return DropdownMenuItem<String>(
                                                 value: region.regionName,
                                                 child: Text(region.regionName,
-                                                    style: TextStyle(fontSize: 16, color: Colors.black)),
+                                                    style: TextStyle(
+                                                        fontSize: 16,
+                                                        color: Colors.black)),
                                               );
                                             }).toList(),
                                             onChanged: null,
@@ -279,40 +288,45 @@ class StaffDetailsPage extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: Consumer<AdminController>(
-                                        builder: (context1,value1,child) {
-                                          return Consumer<DatabaseFunctionController>(
-                                            builder: (context, categoryProvider, child) {
-                                              return DropdownButtonHideUnderline(
-                                                child: DropdownButton<String>(
-                                                  value: value1
-                                                      .selectedRouteNo.isNotEmpty
-                                                      ? value1.selectedRouteNo
-                                                      : null,
-                                                  hint: Text("Select Route",
+                                        builder: (context1, value1, child) {
+                                      return Consumer<DatabaseFunctionProvider>(
+                                        builder:
+                                            (context, categoryProvider, child) {
+                                          return DropdownButtonHideUnderline(
+                                            child: DropdownButton<String>(
+                                              value: value1.selectedRouteNo
+                                                      .isNotEmpty
+                                                  ? value1.selectedRouteNo
+                                                  : null,
+                                              hint: Text("Select Route",
+                                                  style: TextStyle(
+                                                      color: Colors.black)),
+                                              items: categoryProvider
+                                                  .routeDetailsList
+                                                  .map((region) {
+                                                return DropdownMenuItem<String>(
+                                                  value: region.routeNo,
+                                                  child: Text(region.routeNo,
                                                       style: TextStyle(
+                                                          fontSize: 16,
                                                           color: Colors.black)),
-                                                  items: categoryProvider.routeDetailsList
-                                                      .map((region) {
-                                                    return DropdownMenuItem<String>(
-                                                      value: region.routeNo,
-                                                      child: Text(region.routeNo,
-                                                          style: TextStyle(
-                                                              fontSize: 16,
-                                                              color: Colors.black)),
-                                                    );
-                                                  }).toList(),
-                                                  onChanged: value1.isEditable
-                                                      ? (value) {
-                                                    value1.updateRoute(value!);
-                                                  }
-                                                      : null,
-                                                  icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
-                                                ),
-                                              );
-                                            },
+                                                );
+                                              }).toList(),
+                                              onChanged: value1.isEditable
+                                                  ? (value) {
+                                                      value1
+                                                          .updateRoute(value!);
+                                                    }
+                                                  : null,
+                                              icon: Icon(
+                                                  Icons
+                                                      .keyboard_arrow_down_outlined,
+                                                  color: Colors.black),
+                                            ),
                                           );
-                                        }
-                                    ),
+                                        },
+                                      );
+                                    }),
                                   ),
                                 ],
                               ),
@@ -356,17 +370,19 @@ class StaffDetailsPage extends StatelessWidget {
                             Expanded(child: SizedBox()),
                             InkWell(
                               onTap: () {
-
-                                callNext(StaffEditPage(
-                                  staffImage: staffImage,
-                                  staffRoute: staffRoute,
-                                  staffRegion: staffRegion,
-                                  staffJobRole: staffJobRole,
-                                  staffId: staffId,
-                                ), context);
+                                callNext(
+                                    StaffEditPage(
+                                      staffImage: staffImage,
+                                      staffRoute: staffRoute,
+                                      staffRegion: staffRegion,
+                                      staffJobRole: staffJobRole,
+                                      staffId: staffId,
+                                    ),
+                                    context);
                               },
                               child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 15, vertical: 7),
                                 decoration: BoxDecoration(
                                   color: Colors.white, // Fill color white
                                   borderRadius: BorderRadius.circular(20),
@@ -374,15 +390,18 @@ class StaffDetailsPage extends StatelessWidget {
                                 ),
                                 child: Row(
                                   children: [
-                                    Image.asset("assets/editIcons.png",scale: 4,),
+                                    Image.asset(
+                                      "assets/editIcons.png",
+                                      scale: 4,
+                                    ),
                                     SizedBox(width: 5),
                                     InkWell(
                                       child: Text(
                                         "Edit",
                                         style: GoogleFonts.poppins(
-                                            fontSize: 16, color: Color(0xFF2C3F9D),
-                                            fontWeight: wt500
-                                        ),
+                                            fontSize: 16,
+                                            color: Color(0xFF2C3F9D),
+                                            fontWeight: wt500),
                                       ),
                                     ),
                                   ],

@@ -9,7 +9,7 @@ import '../../../../../Branch Manager (web)/views/sales/Sales Executives/sales E
 import '../SalesMenViewActive_GM.dart';
 
 Widget salesMenBuildActiveGrid_GM(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForGM>(context);
+  final provider = Provider.of<DashboardScreenProviderForGM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(

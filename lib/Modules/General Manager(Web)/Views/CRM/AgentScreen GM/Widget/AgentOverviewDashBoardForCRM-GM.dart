@@ -21,7 +21,7 @@ class AgentOverviewDashboardSectionForCRM_GM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<GeneralController>(context);
+    final homeProvider = Provider.of<GeneralProvider>(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class DashboardScreenControllerForGM with ChangeNotifier {
+class DashboardScreenProviderForGM with ChangeNotifier {
   String _currentServiceTab = 'New';
   String get currentServiceTab => _currentServiceTab;
 
@@ -568,7 +568,7 @@ class DashboardScreenControllerForGM with ChangeNotifier {
   }
 }
 
-class SideBarControllerForGM with ChangeNotifier {
+class SideBarProviderForGM with ChangeNotifier {
   bool _isAccountsToggleExpanded = false;
 
   bool get isAccountsToggleExpanded => _isAccountsToggleExpanded;

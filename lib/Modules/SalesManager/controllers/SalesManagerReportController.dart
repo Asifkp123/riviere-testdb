@@ -1,10 +1,11 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:intl/intl.dart';
 
-class SalesManagerReportController extends ChangeNotifier{
+class SalesManagerReportProvider extends ChangeNotifier {
   // Sales by Card
 
-  final TextEditingController datePickerSalesByCardController = TextEditingController();
+  final TextEditingController datePickerSalesByCardController =
+      TextEditingController();
 
   DateTime _salesByCardDate = DateTime.now();
 
@@ -12,7 +13,8 @@ class SalesManagerReportController extends ChangeNotifier{
 
   void updateSalesByCardDate(DateTime newDate) {
     _salesByCardDate = newDate;
-    datePickerSalesByCardController.text = DateFormat('dd-MM-yyyy').format(_salesByCardDate);
+    datePickerSalesByCardController.text =
+        DateFormat('dd-MM-yyyy').format(_salesByCardDate);
 
     notifyListeners();
   }
@@ -28,7 +30,8 @@ class SalesManagerReportController extends ChangeNotifier{
 
 // Add these new functions for updating the current and last month
   void updateSalesByCardToCurrentMonth() {
-    datePickerSalesByCardController.text = DateFormat('MMMM').format(DateTime.now());
+    datePickerSalesByCardController.text =
+        DateFormat('MMMM').format(DateTime.now());
     notifyListeners();
   }
 
@@ -37,6 +40,7 @@ class SalesManagerReportController extends ChangeNotifier{
     datePickerSalesByCardController.text = DateFormat('MMMM').format(lastMonth);
     notifyListeners();
   }
+
 // -------------------------------------
   List<bool> _isExpandedList = List.filled(10, false); // Assuming 5 items
 
@@ -46,10 +50,11 @@ class SalesManagerReportController extends ChangeNotifier{
     _isExpandedList[index] = !_isExpandedList[index];
     notifyListeners();
   }
+
   ///for sales by offline coupon screen
 
-
-  final TextEditingController datePickerSalesByOfflineController = TextEditingController();
+  final TextEditingController datePickerSalesByOfflineController =
+      TextEditingController();
 
   DateTime _salesByOfflineDate = DateTime.now();
 
@@ -57,14 +62,16 @@ class SalesManagerReportController extends ChangeNotifier{
 
   void updateSalesByOfflineDate(DateTime newDate) {
     _salesByOfflineDate = newDate;
-    datePickerSalesByOfflineController.text = DateFormat('dd-MM-yyyy').format(_salesByOfflineDate);
+    datePickerSalesByOfflineController.text =
+        DateFormat('dd-MM-yyyy').format(_salesByOfflineDate);
 
     notifyListeners();
   }
 
   bool _isSalesByOfflineContainerVisible = false;
 
-  bool get isSalesByOfflineContainerVisible => _isSalesByOfflineContainerVisible;
+  bool get isSalesByOfflineContainerVisible =>
+      _isSalesByOfflineContainerVisible;
 
   void toggleSalesByOfflineContainerVisibility() {
     _isSalesByOfflineContainerVisible = !_isSalesByOfflineContainerVisible;
@@ -73,19 +80,22 @@ class SalesManagerReportController extends ChangeNotifier{
 
 // Add these new functions for updating the current and last month
   void updateSalesByOfflineToCurrentMonth() {
-    datePickerSalesByOfflineController.text = DateFormat('MMMM').format(DateTime.now());
+    datePickerSalesByOfflineController.text =
+        DateFormat('MMMM').format(DateTime.now());
     notifyListeners();
   }
 
   void updateSalesByOfflineToLastMonth() {
     final lastMonth = DateTime.now().subtract(const Duration(days: 30));
-    datePickerSalesByOfflineController.text = DateFormat('MMMM').format(lastMonth);
+    datePickerSalesByOfflineController.text =
+        DateFormat('MMMM').format(lastMonth);
     notifyListeners();
   }
 
   /// For Sales by Online Coupon Screen
 
-  final TextEditingController datePickerSalesByOnlineController = TextEditingController();
+  final TextEditingController datePickerSalesByOnlineController =
+      TextEditingController();
 
   DateTime _salesByOnlineDate = DateTime.now();
 
@@ -93,7 +103,8 @@ class SalesManagerReportController extends ChangeNotifier{
 
   void updateSalesByOnlineDate(DateTime newDate) {
     _salesByOnlineDate = newDate;
-    datePickerSalesByOnlineController.text = DateFormat('dd-MM-yyyy').format(_salesByOnlineDate);
+    datePickerSalesByOnlineController.text =
+        DateFormat('dd-MM-yyyy').format(_salesByOnlineDate);
 
     notifyListeners();
   }
@@ -109,19 +120,22 @@ class SalesManagerReportController extends ChangeNotifier{
 
 // Add these new functions for updating the current and last month
   void updateSalesByOnlineToCurrentMonth() {
-    datePickerSalesByOnlineController.text = DateFormat('MMMM').format(DateTime.now());
+    datePickerSalesByOnlineController.text =
+        DateFormat('MMMM').format(DateTime.now());
     notifyListeners();
   }
 
   void updateSalesByOnlineToLastMonth() {
     final lastMonth = DateTime.now().subtract(const Duration(days: 30));
-    datePickerSalesByOnlineController.text = DateFormat('MMMM').format(lastMonth);
+    datePickerSalesByOnlineController.text =
+        DateFormat('MMMM').format(lastMonth);
     notifyListeners();
   }
 
   /// For Corporate Customer Screen
 
-  final TextEditingController datePickerCorporateCustomerController = TextEditingController();
+  final TextEditingController datePickerCorporateCustomerController =
+      TextEditingController();
 
   DateTime _corporateCustomerDate = DateTime.now();
 
@@ -129,35 +143,41 @@ class SalesManagerReportController extends ChangeNotifier{
 
   void updateCorporateCustomerDate(DateTime newDate) {
     _corporateCustomerDate = newDate;
-    datePickerCorporateCustomerController.text = DateFormat('dd-MM-yyyy').format(_corporateCustomerDate);
+    datePickerCorporateCustomerController.text =
+        DateFormat('dd-MM-yyyy').format(_corporateCustomerDate);
 
     notifyListeners();
   }
 
   bool _isCorporateCustomerContainerVisible = false;
 
-  bool get isCorporateCustomerContainerVisible => _isCorporateCustomerContainerVisible;
+  bool get isCorporateCustomerContainerVisible =>
+      _isCorporateCustomerContainerVisible;
 
   void toggleCorporateCustomerContainerVisibility() {
-    _isCorporateCustomerContainerVisible = !_isCorporateCustomerContainerVisible;
+    _isCorporateCustomerContainerVisible =
+        !_isCorporateCustomerContainerVisible;
     notifyListeners();
   }
 
 // Add these new functions for updating the current and last month
   void updateCorporateCustomerToCurrentMonth() {
-    datePickerCorporateCustomerController.text = DateFormat('MMMM').format(DateTime.now());
+    datePickerCorporateCustomerController.text =
+        DateFormat('MMMM').format(DateTime.now());
     notifyListeners();
   }
 
   void updateCorporateCustomerToLastMonth() {
     final lastMonth = DateTime.now().subtract(const Duration(days: 30));
-    datePickerCorporateCustomerController.text = DateFormat('MMMM').format(lastMonth);
+    datePickerCorporateCustomerController.text =
+        DateFormat('MMMM').format(lastMonth);
     notifyListeners();
   }
 
   /// For Sales by Cash Screen
 
-  final TextEditingController datePickerSalesByCashController = TextEditingController();
+  final TextEditingController datePickerSalesByCashController =
+      TextEditingController();
 
   DateTime _salesByCashDate = DateTime.now();
 
@@ -165,7 +185,8 @@ class SalesManagerReportController extends ChangeNotifier{
 
   void updateSalesByCashDate(DateTime newDate) {
     _salesByCashDate = newDate;
-    datePickerSalesByCashController.text = DateFormat('dd-MM-yyyy').format(_salesByCashDate);
+    datePickerSalesByCashController.text =
+        DateFormat('dd-MM-yyyy').format(_salesByCashDate);
 
     notifyListeners();
   }
@@ -181,7 +202,8 @@ class SalesManagerReportController extends ChangeNotifier{
 
 // Add these new functions for updating the current and last month
   void updateSalesByCashToCurrentMonth() {
-    datePickerSalesByCashController.text = DateFormat('MMMM').format(DateTime.now());
+    datePickerSalesByCashController.text =
+        DateFormat('MMMM').format(DateTime.now());
     notifyListeners();
   }
 
@@ -193,7 +215,8 @@ class SalesManagerReportController extends ChangeNotifier{
 
   /// For Coupon Book for Executive Screen
 
-  final TextEditingController datePickerCouponBookForExecutiveController = TextEditingController();
+  final TextEditingController datePickerCouponBookForExecutiveController =
+      TextEditingController();
 
   DateTime _couponBookForExecutiveDate = DateTime.now();
 
@@ -201,30 +224,34 @@ class SalesManagerReportController extends ChangeNotifier{
 
   void updateCouponBookForExecutiveDate(DateTime newDate) {
     _couponBookForExecutiveDate = newDate;
-    datePickerCouponBookForExecutiveController.text = DateFormat('dd-MM-yyyy').format(_couponBookForExecutiveDate);
+    datePickerCouponBookForExecutiveController.text =
+        DateFormat('dd-MM-yyyy').format(_couponBookForExecutiveDate);
 
     notifyListeners();
   }
 
   bool _isCouponBookForExecutiveContainerVisible = false;
 
-  bool get isCouponBookForExecutiveContainerVisible => _isCouponBookForExecutiveContainerVisible;
+  bool get isCouponBookForExecutiveContainerVisible =>
+      _isCouponBookForExecutiveContainerVisible;
 
   void toggleCouponBookForExecutiveContainerVisibility() {
-    _isCouponBookForExecutiveContainerVisible = !_isCouponBookForExecutiveContainerVisible;
+    _isCouponBookForExecutiveContainerVisible =
+        !_isCouponBookForExecutiveContainerVisible;
     notifyListeners();
   }
 
 // Add these new functions for updating the current and last month
   void updateCouponBookForExecutiveToCurrentMonth() {
-    datePickerCouponBookForExecutiveController.text = DateFormat('MMMM').format(DateTime.now());
+    datePickerCouponBookForExecutiveController.text =
+        DateFormat('MMMM').format(DateTime.now());
     notifyListeners();
   }
 
   void updateCouponBookForExecutiveToLastMonth() {
     final lastMonth = DateTime.now().subtract(const Duration(days: 30));
-    datePickerCouponBookForExecutiveController.text = DateFormat('MMMM').format(lastMonth);
+    datePickerCouponBookForExecutiveController.text =
+        DateFormat('MMMM').format(lastMonth);
     notifyListeners();
   }
-
 }

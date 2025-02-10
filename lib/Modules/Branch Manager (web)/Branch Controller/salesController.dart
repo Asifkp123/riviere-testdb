@@ -76,7 +76,7 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
 
-class SalesController extends ChangeNotifier {
+class SalesProvider extends ChangeNotifier {
   DateTime? _selectedFromDate;
   DateTime? _selectedToDate;
 
@@ -89,10 +89,8 @@ class SalesController extends ChangeNotifier {
     notifyListeners();
   }
 
-
   DateTime? get selectedFromDate => _selectedFromDate;
   DateTime? get selectedToDate => _selectedToDate;
-
 
   String get formattedSelectedFromDate => _selectedFromDate != null
       ? "${_selectedFromDate!.day}/${_selectedFromDate!.month}/${_selectedFromDate!.year}"
@@ -147,7 +145,6 @@ class SalesController extends ChangeNotifier {
     ["60"]
   ];
 
-
   List<String> selectedBuildings = [];
 
   bool isDropdownVisible = false;
@@ -175,8 +172,6 @@ class SalesController extends ChangeNotifier {
     selectedBuildings.clear();
     notifyListeners();
   }
-
-
 
   // Continue with selected buildings (you can modify this to handle whatever logic is needed)
   // void continueWithSelectedBuildings() {

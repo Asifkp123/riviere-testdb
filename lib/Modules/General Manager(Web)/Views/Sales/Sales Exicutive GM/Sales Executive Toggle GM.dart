@@ -164,7 +164,7 @@ class SalesExecutiveToggleGm extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        Consumer<GeneralController>(
+                        Consumer<GeneralProvider>(
                           builder: (context, gmValue, _) {
                             final selectedIndex = gmValue.selectedSalesIndex;
                             if (selectedIndex == 0) {
@@ -192,7 +192,7 @@ class SalesExecutiveToggleGm extends StatelessWidget {
 
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
-    final geneController = Provider.of<GeneralController>(context);
+    final geneController = Provider.of<GeneralProvider>(context);
     final isSelected = geneController.selectedSalesIndex == index;
 
     return GestureDetector(

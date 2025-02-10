@@ -1,14 +1,17 @@
+import 'dart:collection';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../models/adminModels.dart';
 
-class DatabaseFunctionController with ChangeNotifier {
+class DatabaseFunctionProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final TextEditingController addNewRouteController = TextEditingController();
-  DatabaseFunctionController() {
+  DatabaseFunctionProvider() {
     getRouteDetails();
     getRegionsForAdmin();
+    getJobRollForAdmin();
   }
 
   /// **Add Route to Firestore**
@@ -40,6 +43,7 @@ class DatabaseFunctionController with ChangeNotifier {
   String get selectedRegion => _selectedRegion;
   void updateRegion(String newRegion) {
     _selectedRegion = newRegion;
+    notifyListeners();
     notifyListeners();
   }
 
@@ -92,6 +96,7 @@ class DatabaseFunctionController with ChangeNotifier {
     } catch (e) {
       print("Error fetching routes: $e");
     }
+    notifyListeners();
   }
 
   /// **Delete Route from Firestore**
@@ -108,5 +113,114 @@ class DatabaseFunctionController with ChangeNotifier {
     } catch (e) {
       print("Error deleting route: $e");
     }
+  }
+
+  TextEditingController jobRollNameController = TextEditingController();
+
+  String? editingJobRollId; //editing an existing region or adding a new one.
+  String? selectedJobRollId;
+  void editJobRollForAdmin(BuildContext context, String jobRollId) {
+    db.collection("JOBROLLS").doc(jobRollId).get().then(
+      (value) {
+        Map<dynamic, dynamic> region = value.data() as Map;
+        if (value.exists) {
+          jobRollNameController.text = region["JOBROLL_TITLE"].toString();
+          editingJobRollId = jobRollId;
+        }
+      },
+    );
+  }
+
+  List<JobRollModel> jobRollModelList = [];
+  void getJobRollForAdmin() {
+    db.collection("JOBROLLS").get().then(
+      (value) {
+        if (value.docs.isNotEmpty) {
+          jobRollModelList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> reg = element.data();
+            jobRollModelList.add(JobRollModel(
+                element.id, reg["JOBROLL_TITLE"].toString() ?? ""));
+          }
+        }
+        notifyListeners();
+      },
+    );
+  }
+
+  void toggleJobRollSelection(String jobRollId) {
+    if (selectedJobRollId == jobRollId) {
+      selectedJobRollId = null;
+    } else {
+      selectedJobRollId = jobRollId;
+    }
+    notifyListeners();
+  }
+
+  void deleteJobRollForAdmin(BuildContext context, String jobRollId) async {
+    DocumentSnapshot value =
+        await db.collection("JOBROLLS").doc(jobRollId).get();
+
+    if (value.exists) {
+      Map<String, dynamic> delJobRolls =
+          Map<String, dynamic>.from(value.data() as Map);
+      delJobRolls["DELETED_BY"] = "admin";
+      delJobRolls["DELETED_TIME"] = DateTime.now();
+      await db.collection("DELETED_JOBROLLS").doc(jobRollId).set(delJobRolls);
+      await db.collection("JOBROLLS").doc(jobRollId).delete();
+      print("deleted");
+      getJobRollForAdmin();
+      notifyListeners();
+    }
+    notifyListeners();
+  }
+
+  void addJobRollsForAdmin(BuildContext context, String from, String oldId) {
+    String id = oldId;
+    HashMap<String, Object> addJobRoll = HashMap();
+
+    if (from == "NEW") {
+      id = 'JOBROLL${DateTime.now().microsecondsSinceEpoch.toString()}';
+      addJobRoll["JOBROLL_ID"] = "R" + id;
+      addJobRoll["ADDED_DATE"] = DateTime.now();
+    }
+    addJobRoll["JOBROLL_TITLE"] = jobRollNameController.text;
+    addJobRoll["ADDED_BY"] = "";
+
+    db
+        .collection("JOBROLLS")
+        .doc(id)
+        .set(addJobRoll, SetOptions(merge: true))
+        .then(
+      (value) {
+        if (from == "NEW") {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text("Successfully Added New Job Roll"),
+            backgroundColor: Colors.grey,
+          ));
+        } else {
+          HashMap<String, Object> logmap = HashMap();
+          logmap["EDITED_BY"] = "";
+          logmap["EDITED_TIME"] = DateTime.now();
+          db
+              .collection("JOBROLLS")
+              .doc(oldId)
+              .collection("LOGS")
+              .doc(id)
+              .set(logmap, SetOptions(merge: true));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text("Job Roll Edited successfully"),
+            backgroundColor: Colors.grey,
+          ));
+        }
+      },
+    );
+
+    getJobRollForAdmin();
+    notifyListeners();
+  }
+
+  void clearJobRollForAdmin() {
+    jobRollNameController.clear();
   }
 }

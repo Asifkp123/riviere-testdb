@@ -15,7 +15,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final homeProvider =
-        Provider.of<Createphoneorderscreencontroller>(context, listen: false);
+        Provider.of<CreatephoneorderscreenProvider>(context, listen: false);
 
     List<String> productimage = [
       'assets/hot&Cool Dispenser.png',
@@ -49,7 +49,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Stack(
       children: [
-        Consumer<Createphoneorderscreencontroller>(
+        Consumer<CreatephoneorderscreenProvider>(
             builder: (context, saleValue, child) {
           return Container(
             width: double.infinity,
@@ -134,7 +134,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                             )),
                       );
                     }),
-                Consumer<Createphoneorderscreencontroller>(
+                Consumer<CreatephoneorderscreenProvider>(
                     builder: (context, saleValue, child) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(
@@ -274,7 +274,7 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final homeProvider =
-        Provider.of<Createphoneorderscreencontroller>(context, listen: false);
+        Provider.of<CreatephoneorderscreenProvider>(context, listen: false);
 
     List<String> productimage = [
       'assets/hot&Cool Dispenser.png',
@@ -308,7 +308,7 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Stack(
       children: [
-        Consumer<Createphoneorderscreencontroller>(
+        Consumer<CreatephoneorderscreenProvider>(
             builder: (context, saleValue, child) {
           return Container(
             width: double.infinity,
@@ -498,7 +498,7 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                             )),
                       );
                     }),
-                Consumer<Createphoneorderscreencontroller>(
+                Consumer<CreatephoneorderscreenProvider>(
                     builder: (context, saleValue, child) {
                   return Padding(
                     padding: const EdgeInsets.symmetric(

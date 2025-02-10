@@ -347,7 +347,7 @@ class CalenderBoxWithDate_Widget_CorporateCustomers extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     var datePickerController =
-        Provider.of<Createphoneorderscreencontroller>(context)
+        Provider.of<CreatephoneorderscreenProvider>(context)
             .datePickerControllerCorporateCustomer;
 
     // Set default date as today's date
@@ -362,7 +362,7 @@ class CalenderBoxWithDate_Widget_CorporateCustomers extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         color: whiteFFFF,
       ),
-      child: Consumer<Createphoneorderscreencontroller>(
+      child: Consumer<CreatephoneorderscreenProvider>(
           builder: (context1, value, child) {
         return Row(
           mainAxisSize: MainAxisSize.min,
@@ -404,7 +404,7 @@ class CalenderBoxWithDate_Widget_CorporateCustomers extends StatelessWidget {
     );
 
     if (pickedDate != null) {
-      Provider.of<Createphoneorderscreencontroller>(context, listen: false)
+      Provider.of<CreatephoneorderscreenProvider>(context, listen: false)
           .updateDateCorporateCustomer(
               DateFormat('dd-MM-yyyy').format(pickedDate));
     }

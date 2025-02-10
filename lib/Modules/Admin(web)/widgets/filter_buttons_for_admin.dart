@@ -266,3 +266,134 @@ class FilterButtonsForAdmin extends StatelessWidget {
     );
   }
 }
+
+class FilterButtonsForAdminWithCount extends StatelessWidget {
+  final List<FilterItem> items;
+  final Function(FilterItem) onItemSelected;
+  final double borderRadius;
+  final Color unSelectedColor;
+  final Color borderColor;
+  final Color unSelectedTextColor;
+  final bool isStatusFilter;
+
+  const FilterButtonsForAdminWithCount({
+    super.key,
+    required this.items,
+    required this.onItemSelected,
+    this.borderRadius = 30,
+    required this.unSelectedColor,
+    required this.borderColor,
+    required this.unSelectedTextColor,
+    this.isStatusFilter = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final adminController = Provider.of<AdminController>(context);
+    final selectedCity = adminController.selectedCity;
+    final selectedIndex = adminController.selectedIndex;
+    var width = MediaQuery.of(context).size.width;
+
+    return Column(
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: items.map((item) {
+              final bool isSelected = isStatusFilter
+                  ? selectedIndex == items.indexOf(item)
+                  : selectedCity == item.name;
+
+              return GestureDetector(
+                onTap: () {
+                  if (isStatusFilter) {
+                    Provider.of<AdminController>(context, listen: false)
+                        .setSelectedIndex(items.indexOf(item));
+                  } else {
+                    Provider.of<AdminController>(context, listen: false)
+                        .setSelectedCity(item.name);
+                  }
+                  onItemSelected(item);
+                },
+                child: Padding(
+                  padding: EdgeInsets.only(right: width / 80),
+                  child: Container(
+                    height: 41,
+                    padding: EdgeInsets.symmetric(horizontal: width / 80),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(borderRadius),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x1A000000),
+                          offset: Offset(0, 4),
+                          blurRadius: 10,
+                          spreadRadius: -2,
+                        ),
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          offset: Offset(0, 4),
+                          blurRadius: 10,
+                          spreadRadius: -2,
+                        ),
+                      ],
+                      border: Border.all(
+                        color: isSelected ? blue3F9D : borderColor,
+                        width: 1,
+                      ),
+                      color: isSelected ? blue3F9D : unSelectedColor,
+                    ),
+                    child: Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.name,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  fontSize: 15,
+                                  color: isSelected
+                                      ? whiteFFFF
+                                      : unSelectedTextColor,
+                                  fontWeight: wt400),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            width: width / 41.23,
+                            height: 22,
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(18),
+                              color: isSelected
+                                  ? const Color(0x26FFFFFF)
+                                  : greyEBEB ,
+                            ),
+                            child: Center(
+                              child: Text(
+                                '${item.count}',
+                                style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                    color: isSelected ? whiteFFFF : black0000,
+                                    fontSize: 15,
+                                    fontWeight: wt400,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+

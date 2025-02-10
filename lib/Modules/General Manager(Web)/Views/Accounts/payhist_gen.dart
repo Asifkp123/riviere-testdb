@@ -57,7 +57,7 @@ class PayhistGen extends StatelessWidget {
   }
 
   Widget _buildUserHeader(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenProviderForGM>(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(

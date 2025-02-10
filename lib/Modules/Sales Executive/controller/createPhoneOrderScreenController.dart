@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-class Createphoneorderscreencontroller with ChangeNotifier {
+class CreatephoneorderscreenProvider with ChangeNotifier {
   bool _isExpanded = false;
   bool _isFloorExpanded = false;
   bool _isRoomExpanded = false;
@@ -50,7 +50,8 @@ class Createphoneorderscreencontroller with ChangeNotifier {
     selectedBottles.remove(index);
     notifyListeners();
   }
-void addSelectedAccessory(int index) {
+
+  void addSelectedAccessory(int index) {
     if (!selectedAccessories.contains(index)) {
       selectedAccessories.add(index);
       notifyListeners();
@@ -234,10 +235,12 @@ void addSelectedAccessory(int index) {
     isTissueDoubleply = true;
     notifyListeners();
   }
+
   void showServiceAgreementUpdate() {
     showServiveAgreementUpdate = true;
     notifyListeners();
   }
+
   void select300ml() {
     is300mlselected = true;
     notifyListeners();

@@ -4,9 +4,12 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
+import 'package:riviere/Modules/Admin(web)/views/ComplaintsCategory/complaintsCategoryScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/FOC%20RequestScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addCustomerTypeScreen/addCustomerType.dart';
+import 'package:riviere/Modules/Admin(web)/views/addJobRollScreen/addjobRollScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/addCouponScreen.dart';
@@ -23,9 +26,11 @@ import 'package:riviere/Modules/Admin(web)/views/routes/missing_adjustments_for_
 import 'package:riviere/Modules/Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
+import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/subscriptionPrizeScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
 import '../addStaffScreen/StaffListScreen.dart';
+import '../addSupplierScreen/addSupplierScreen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import '../customersScreen/cusomerScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
@@ -46,12 +51,8 @@ class HomeScreenForAdmin extends StatelessWidget {
     OffersScreen(),
     ReportsScreen(),
     CustomerScreen(),
-    Center(
-      child: Text('Subscription Prize Screen'),
-    ),
-    Center(
-      child: Text('Complaintes Category Screen'),
-    ),
+    SubscriptionPrizeScreen(),
+    ComplaintCategoryScreen(),
     Center(
       child: Text('Refferals Screen'),
     ),
@@ -70,6 +71,20 @@ class HomeScreenForAdmin extends StatelessWidget {
       builder: (context,custValue,child) {
         custValue.getCustomerType();
         return AddCustomerTypeScreen();
+      }
+    ),
+    Consumer<DatabaseFunctionProvider>(builder: (context, regValue, child) {
+      regValue.getJobRollForAdmin();
+      return AddJobRollScreen(
+          // from: 'NEW',
+          // oldId: '',
+
+          );
+    }),
+    Consumer<AdminController>(
+      builder: (context,custValue,child) {
+        // custValue.getCustomerType();
+        return addSupplierScreen();
       }
     ),
   ];
