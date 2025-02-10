@@ -38,6 +38,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Admin(web)/views/addSupplierScreen/addSupplierScreen.dart';
 import 'Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
@@ -280,8 +281,9 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              // home: SalesManagerNavBarScreen()
-              home: HomeScreenForAdmin());
+              home: HomeScreenForAdmin()
+              // home: HomeScreenForAdmin()
+              );
         });
   }
 }

@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/FOC%20Reque
 import 'package:riviere/Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addCustomerTypeScreen/addCustomerType.dart';
 import 'package:riviere/Modules/Admin(web)/views/addJobRollScreen/addjobRollScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/addLocationScreen/addLocationScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/addCouponScreen.dart';
@@ -20,6 +21,7 @@ import 'package:riviere/Modules/Admin(web)/views/offersScreen/offersScreen.dart'
 import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_orders_home_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/productsScreen/addProductScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/productsScreen/productsScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/refferalScreen/refferalScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
@@ -30,6 +32,7 @@ import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/subscri
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
 import '../addStaffScreen/StaffListScreen.dart';
+import '../addSupplierScreen/addSupplierScreen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import '../customersScreen/cusomerScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
@@ -52,9 +55,7 @@ class HomeScreenForAdmin extends StatelessWidget {
     CustomerScreen(),
     SubscriptionPrizeScreen(),
     ComplaintCategoryScreen(),
-    Center(
-      child: Text('Refferals Screen'),
-    ),
+    RefferalScreen(),
     Center(
       child: Text('Dispenser QR Code Screen'),
     ),
@@ -63,6 +64,7 @@ class HomeScreenForAdmin extends StatelessWidget {
       regValue.getRegionsForAdmin();
       return AddRegionScreen();
     }),
+    AddLocationScreen(),
     AddBuildingScreen(),
     Consumer<AdminProvider>(builder: (context, custValue, child) {
       custValue.getCustomerType();
@@ -75,6 +77,10 @@ class HomeScreenForAdmin extends StatelessWidget {
           // oldId: '',
 
           );
+    }),
+    Consumer<AdminProvider>(builder: (context, custValue, child) {
+      // custValue.getCustomerType();
+      return addSupplierScreen();
     }),
   ];
 

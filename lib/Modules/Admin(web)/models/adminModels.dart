@@ -94,3 +94,8 @@ class CustomerTypeModel {
   CustomerTypeModel(this.custId,this.custName);
 }
 
+class SupplierModel {
+  String supplierId;
+  String SupplierName;
+  SupplierModel(this.supplierId,this.SupplierName);
+}
