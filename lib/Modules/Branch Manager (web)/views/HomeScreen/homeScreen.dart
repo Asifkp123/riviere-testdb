@@ -9,7 +9,6 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/PhoneOrderContainer.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/Total%20Raised%20Tickets%20Container.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/datePickerHeaderSection.dart';
@@ -111,8 +110,7 @@ class HomeScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Consumer<MainProvider>(
       builder: (context, mainPro, child) {
-        return Consumer<BranchController>(
-            builder: (context, branchValue, child) {
+        return Consumer<BranchProvider>(builder: (context, branchValue, child) {
           return LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) {
             return Scaffold(
@@ -1543,7 +1541,7 @@ Widget _buildProductImage(
 
 Widget _buildToggleButton(BuildContext context, int index, String text,
     {int? count}) {
-  final generalController = Provider.of<BranchController>(context);
+  final generalController = Provider.of<BranchProvider>(context);
   final isSelected = generalController.selectedToggleIndex == index;
 
   return GestureDetector(

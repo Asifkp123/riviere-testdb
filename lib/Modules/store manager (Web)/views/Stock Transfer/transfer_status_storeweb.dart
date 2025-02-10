@@ -55,7 +55,7 @@ class TransferStatusStoreweb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider =
-        Provider.of<DashboardScreenControllerForStoreManager>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -159,10 +159,8 @@ class TransferStatusStoreweb extends StatelessWidget {
                                 children: [
                                   Padding(
                                     padding: const EdgeInsets.all(8.0),
-                                    child: Icon(
-                                        Icons.calendar_month_outlined,
-                                        color: Colors.black,
-                                        size: width / 60),
+                                    child: Icon(Icons.calendar_month_outlined,
+                                        color: Colors.black, size: width / 60),
                                   ),
                                   Text_Widget(
                                     text: "From Date",
@@ -202,10 +200,8 @@ class TransferStatusStoreweb extends StatelessWidget {
                                 children: [
                                   Padding(
                                     padding: const EdgeInsets.all(8.0),
-                                    child: Icon(
-                                        Icons.calendar_month_outlined,
-                                        color: Colors.black,
-                                        size: width / 60),
+                                    child: Icon(Icons.calendar_month_outlined,
+                                        color: Colors.black, size: width / 60),
                                   ),
                                   Text_Widget(
                                     text: "To Date",

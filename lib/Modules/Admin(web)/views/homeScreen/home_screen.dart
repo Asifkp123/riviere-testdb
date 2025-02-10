@@ -59,19 +59,15 @@ class HomeScreenForAdmin extends StatelessWidget {
       child: Text('Dispenser QR Code Screen'),
     ),
     AddRoutesScreen(),
-    Consumer<AdminController>(
-      builder: (context,regValue,child) {
-        regValue.getRegionsForAdmin();
-        return AddRegionScreen();
-      }
-    ),
+    Consumer<AdminProvider>(builder: (context, regValue, child) {
+      regValue.getRegionsForAdmin();
+      return AddRegionScreen();
+    }),
     AddBuildingScreen(),
-    Consumer<AdminController>(
-      builder: (context,custValue,child) {
-        custValue.getCustomerType();
-        return AddCustomerTypeScreen();
-      }
-    ),
+    Consumer<AdminProvider>(builder: (context, custValue, child) {
+      custValue.getCustomerType();
+      return AddCustomerTypeScreen();
+    }),
     Consumer<DatabaseFunctionProvider>(builder: (context, regValue, child) {
       regValue.getJobRollForAdmin();
       return AddJobRollScreen(
@@ -85,7 +81,7 @@ class HomeScreenForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
         case 0:

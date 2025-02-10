@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/tableDataForSalesByCardHC.dart';
@@ -25,10 +24,10 @@ class SalesByCardDetailScreenForCashierForHeadCashier extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<HeadCashierDashboardScreenController>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child: Consumer<HeadCashierController>(builder: (context, value, child) {
+      child: Consumer<HeadCashierProvider>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Row(
           children: [

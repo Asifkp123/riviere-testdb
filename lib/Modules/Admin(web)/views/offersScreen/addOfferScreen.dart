@@ -6,7 +6,6 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
-
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AddOfferScreen extends StatelessWidget {
@@ -217,7 +216,7 @@ class CategoryDropDown extends StatelessWidget {
           SizedBox(
             height: 30,
             width: 250,
-            child: Consumer<AdminController>(
+            child: Consumer<AdminProvider>(
               builder: (context, categoryProvider, child) {
                 return DropdownButtonHideUnderline(
                   child: DropdownButton<String>(

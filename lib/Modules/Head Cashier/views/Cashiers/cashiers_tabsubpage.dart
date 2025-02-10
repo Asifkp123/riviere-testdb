@@ -11,7 +11,7 @@ class CashiersTabsubpage extends StatelessWidget {
   final int itemCount;
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<HeadCashierDashboardScreenController>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(

@@ -15,7 +15,7 @@ class AddCouponScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       appBar: Appbar_Widget(
@@ -216,7 +216,7 @@ class CategoryDropDown extends StatelessWidget {
           SizedBox(
             height: 30,
             width: 250,
-            child: Consumer<AdminController>(
+            child: Consumer<AdminProvider>(
               builder: (context, categoryProvider, child) {
                 return DropdownButtonHideUnderline(
                   child: DropdownButton<String>(

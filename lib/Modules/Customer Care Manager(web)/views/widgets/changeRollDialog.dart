@@ -185,7 +185,7 @@ class ChangeRollDialog extends StatelessWidget {
   }
 
   Widget _buildOption(BuildContext context, String role) {
-    final provider = Provider.of<HomeScreenController>(context);
+    final provider = Provider.of<HomeScreenProvider>(context);
     bool isSelected = provider.selectedRole == role;
 
     // Define the icons based on the role

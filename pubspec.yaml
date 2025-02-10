@@ -75,6 +75,7 @@ dependencies:
 
   date_picker_plus: ^2.1.0
   flutter_screenutil: ^5.9.3
+  dio: ^5.8.0+1
 #  flutter_inset_shadow: ^2.0.3
 
 flutter_icons:

@@ -10,8 +10,8 @@ import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsControlle
 
 import '../models/adminModels.dart';
 
-class AdminController with ChangeNotifier {
-  AdminController() {
+class AdminProvider with ChangeNotifier {
+  AdminProvider() {
     getBuildingDetails();
     getRegionsForAdmin();
     getCustomerType();
@@ -167,7 +167,7 @@ class AdminController with ChangeNotifier {
   DateTime? selectedToDateMA;
 
   Future<void> selectFromDateMA(BuildContext context) async {
-    final dateProvider = Provider.of<AdminController>(context, listen: false);
+    final dateProvider = Provider.of<AdminProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedFromDateMA,
@@ -180,7 +180,7 @@ class AdminController with ChangeNotifier {
   }
 
   Future<void> selectToDateMA(BuildContext context) async {
-    final dateProvider = Provider.of<AdminController>(context, listen: false);
+    final dateProvider = Provider.of<AdminProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedToDateMA,

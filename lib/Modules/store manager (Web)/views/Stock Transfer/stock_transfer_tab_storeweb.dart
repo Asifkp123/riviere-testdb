@@ -17,7 +17,7 @@ class StockTransferTabStoreweb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider =
-        Provider.of<DashboardScreenControllerForStoreManager>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
     // Extract dimensions once
     final size = MediaQuery.of(context).size;
 
@@ -25,7 +25,7 @@ class StockTransferTabStoreweb extends StatelessWidget {
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.all(15),
-        child: Consumer<StoreManagerWebController>(
+        child: Consumer<StoreManagerWebProvider>(
           builder: (context, controller, _) => Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -131,7 +131,7 @@ class CustomTabBarForSmWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    return Consumer<StoreManagerWebController>(
+    return Consumer<StoreManagerWebProvider>(
       builder: (context, provider, child) {
         String selectedCategory = provider.selectedTab;
         return Container(

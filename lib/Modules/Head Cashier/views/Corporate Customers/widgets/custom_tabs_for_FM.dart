@@ -7,7 +7,6 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
-
 class CustomTabBarForFM extends StatelessWidget {
   final List<String> tabs;
   final Function(String) onTabChanged;
@@ -20,10 +19,8 @@ class CustomTabBarForFM extends StatelessWidget {
     this.initialTab = 'All',
   });
 
-  BoxDecoration _buildContainerDecoration({
-    required BuildContext context,
-    required bool isSelected
-  }) {
+  BoxDecoration _buildContainerDecoration(
+      {required BuildContext context, required bool isSelected}) {
     return BoxDecoration(
       color: isSelected ? blue3F9D : whiteFFFF,
       border: Border.all(color: isSelected ? blue3F9D : grey9B9B),
@@ -41,8 +38,7 @@ class CustomTabBarForFM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    return Consumer<HeadCashierController>(
+    return Consumer<HeadCashierProvider>(
       builder: (context, tabProvider, child) {
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -52,18 +48,16 @@ class CustomTabBarForFM extends StatelessWidget {
               bool isSelected = tabProvider.selectedTab == tab;
               return GestureDetector(
                 onTap: () {
-
                   tabProvider.selectTab(tab);
 
                   onTabChanged(tab);
                 },
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 4),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   decoration: _buildContainerDecoration(
-                      context: context,
-                      isSelected: isSelected
-                  ),
+                      context: context, isSelected: isSelected),
                   child: Text_Widget(
                     text: tab,
                     fontSize: font14,

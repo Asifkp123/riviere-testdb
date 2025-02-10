@@ -60,7 +60,7 @@ class ProductScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(

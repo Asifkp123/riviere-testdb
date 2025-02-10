@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/tableDataForMaintenanceChargeCashierForHeadCashier.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/widgets/custom_tabs_for_FM.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/views/tableData.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/summerySection.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -27,10 +25,10 @@ class MaintenanceChargeDetailScreenCashierForHeadCashier
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<HeadCashierDashboardScreenController>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child: Consumer<HeadCashierController>(builder: (context, value, child) {
+      child: Consumer<HeadCashierProvider>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Row(
           children: [

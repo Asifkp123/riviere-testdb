@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -11,8 +9,6 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/tabScreens.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/tabbars.dart';
-import 'package:riviere/Providers/MainProvider.dart';
-import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -39,9 +35,8 @@ class StaffListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
-    final adminValue = Provider.of<AdminController>(context);
-
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final adminValue = Provider.of<AdminProvider>(context);
 
     int totalNotifications = adminValue.addStaffDetailsList.length;
     int staffsOfSalesExecutive = 90;
@@ -102,7 +97,7 @@ class StaffListPage extends StatelessWidget {
         break;
     }
 
-    return Consumer<AdminController>(builder: (
+    return Consumer<AdminProvider>(builder: (
       context1,
       staffValue,
       child,
@@ -697,7 +692,7 @@ class StaffListPage extends StatelessWidget {
   Widget getContentForEmployee(
     BuildContext context,
   ) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     switch (provider.selectedEmployee) {
       case 'All':
         return TabScreen();

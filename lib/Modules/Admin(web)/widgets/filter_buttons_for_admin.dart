@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+
 import '../controllers/admin_controllers.dart';
 
 // class   FilterItem {
@@ -158,7 +159,7 @@ class FilterButtonsForAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final adminController = Provider.of<AdminController>(context);
+    final adminController = Provider.of<AdminProvider>(context);
     final selectedCity = adminController.selectedCity;
     final selectedIndex = adminController.selectedIndex;
     var width = MediaQuery.of(context).size.width;
@@ -178,10 +179,10 @@ class FilterButtonsForAdmin extends StatelessWidget {
               return GestureDetector(
                 onTap: () {
                   if (isStatusFilter) {
-                    Provider.of<AdminController>(context, listen: false)
+                    Provider.of<AdminProvider>(context, listen: false)
                         .setSelectedIndex(items.indexOf(item));
                   } else {
-                    Provider.of<AdminController>(context, listen: false)
+                    Provider.of<AdminProvider>(context, listen: false)
                         .setSelectedCity(item.name);
                   }
                   onItemSelected(item);
@@ -289,7 +290,7 @@ class FilterButtonsForAdminWithCount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final adminController = Provider.of<AdminController>(context);
+    final adminController = Provider.of<AdminProvider>(context);
     final selectedCity = adminController.selectedCity;
     final selectedIndex = adminController.selectedIndex;
     var width = MediaQuery.of(context).size.width;
@@ -309,10 +310,10 @@ class FilterButtonsForAdminWithCount extends StatelessWidget {
               return GestureDetector(
                 onTap: () {
                   if (isStatusFilter) {
-                    Provider.of<AdminController>(context, listen: false)
+                    Provider.of<AdminProvider>(context, listen: false)
                         .setSelectedIndex(items.indexOf(item));
                   } else {
-                    Provider.of<AdminController>(context, listen: false)
+                    Provider.of<AdminProvider>(context, listen: false)
                         .setSelectedCity(item.name);
                   }
                   onItemSelected(item);
@@ -368,7 +369,7 @@ class FilterButtonsForAdminWithCount extends StatelessWidget {
                               borderRadius: BorderRadius.circular(18),
                               color: isSelected
                                   ? const Color(0x26FFFFFF)
-                                  : greyEBEB ,
+                                  : greyEBEB,
                             ),
                             child: Center(
                               child: Text(
@@ -396,4 +397,3 @@ class FilterButtonsForAdminWithCount extends StatelessWidget {
     );
   }
 }
-

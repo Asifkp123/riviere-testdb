@@ -16,7 +16,7 @@ class CallLoggTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final categoryModel = Provider.of<HomeScreenController>(context);
+    final categoryModel = Provider.of<HomeScreenProvider>(context);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,

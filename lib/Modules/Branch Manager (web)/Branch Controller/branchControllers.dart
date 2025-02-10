@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 
-
-class BranchController extends ChangeNotifier {
-
-
+class BranchProvider extends ChangeNotifier {
   // increment and decre... function for Missing Adjustment page
-  List<int> values = List.generate(
-      5, (index) => 0);
+  List<int> values = List.generate(5, (index) => 0);
 
-DateTime? selectedFromDateInSalesRout;
+  DateTime? selectedFromDateInSalesRout;
   DateTime? selectedToDateInSalesRout;
 
   Future<void> fromeDatepickerForSalesRoute(BuildContext context) async {
@@ -38,11 +34,11 @@ DateTime? selectedFromDateInSalesRout;
       notifyListeners();
     }
   }
+
   void increment(int index) {
     values[index]++;
     notifyListeners();
   }
-
 
   void decrement(int index) {
     if (values[index] > 0) {
@@ -58,9 +54,9 @@ DateTime? selectedFromDateInSalesRout;
     notifyListeners(); // Notify widgets to rebuild
   }
 
-
 // Date picker for Branch home page
-  TextEditingController fromDateControllerForBrachHome = TextEditingController();
+  TextEditingController fromDateControllerForBrachHome =
+      TextEditingController();
   TextEditingController toDateControllerForBrachHome = TextEditingController();
 
   DateTime? selectedFromDateBranchHome;
@@ -129,11 +125,12 @@ DateTime? selectedFromDateInSalesRout;
     }
   }
 
-
   // Date picker for Missing Adjustment Missing page
 
-  TextEditingController fromDateControllerForMissingpage = TextEditingController();
-  TextEditingController toDateControllerForMissingpage = TextEditingController();
+  TextEditingController fromDateControllerForMissingpage =
+      TextEditingController();
+  TextEditingController toDateControllerForMissingpage =
+      TextEditingController();
 
   DateTime? selectedFromDateMissingpage;
   DateTime? selectedToDateMissingpage;
@@ -166,11 +163,12 @@ DateTime? selectedFromDateInSalesRout;
     }
   }
 
-
   // Date picker for Service Agreements Excess page
 
-  TextEditingController fromDateControllerForExcessgpage = TextEditingController();
-  TextEditingController toDateControllerForExcessgpage = TextEditingController();
+  TextEditingController fromDateControllerForExcessgpage =
+      TextEditingController();
+  TextEditingController toDateControllerForExcessgpage =
+      TextEditingController();
 
   DateTime? selectedFromDateExcesspage;
   DateTime? selectedToDateExcesspage;
@@ -203,11 +201,12 @@ DateTime? selectedFromDateInSalesRout;
     }
   }
 
-
   // Date picker for Sales Executive Branch Manager
 
-  TextEditingController fromDateControllerForSalesExecutiveBM = TextEditingController();
-  TextEditingController toDateControllerForSalesExecutiveBM = TextEditingController();
+  TextEditingController fromDateControllerForSalesExecutiveBM =
+      TextEditingController();
+  TextEditingController toDateControllerForSalesExecutiveBM =
+      TextEditingController();
 
   DateTime? selectedFromDateSalesExecutiveBM;
   DateTime? selectedToDateSalesExecutiveBM;
@@ -242,7 +241,8 @@ DateTime? selectedFromDateInSalesRout;
 
   // Date picker for Sales Men Branch Manager
 
-  TextEditingController fromDateControllerForSalesMenBM = TextEditingController();
+  TextEditingController fromDateControllerForSalesMenBM =
+      TextEditingController();
   TextEditingController toDateControllerForSalesMenBM = TextEditingController();
 
   DateTime? selectedFromDateSalesMenBM;
@@ -311,11 +311,12 @@ DateTime? selectedFromDateInSalesRout;
     }
   }
 
-
   // Date picker for Sales Report Tab Page
 
-  TextEditingController fromDateControllerForSalesReportTab = TextEditingController();
-  TextEditingController toDateControllerForSalesReportTab = TextEditingController();
+  TextEditingController fromDateControllerForSalesReportTab =
+      TextEditingController();
+  TextEditingController toDateControllerForSalesReportTab =
+      TextEditingController();
 
   DateTime? selectedFromDateSalesReportTab;
   DateTime? selectedToDateSalesReportTab;
@@ -351,13 +352,16 @@ DateTime? selectedFromDateInSalesRout;
 
   // Date picker for Salesmen Business Management Sales Report Tab Page
 
-  TextEditingController fromDateControllerForSalesMenBMSalesReport = TextEditingController();
-  TextEditingController toDateControllerForSalesMenBMSalesReport = TextEditingController();
+  TextEditingController fromDateControllerForSalesMenBMSalesReport =
+      TextEditingController();
+  TextEditingController toDateControllerForSalesMenBMSalesReport =
+      TextEditingController();
 
   DateTime? selectedFromDateSalesMenBMSalesReport;
   DateTime? selectedToDateSalesMenBMSalesReport;
 
-  Future<void> fromDatePickerForSalesMenBMSalesReport(BuildContext context) async {
+  Future<void> fromDatePickerForSalesMenBMSalesReport(
+      BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: selectedFromDateSalesMenBMSalesReport ?? DateTime.now(),
@@ -371,7 +375,8 @@ DateTime? selectedFromDateInSalesRout;
     }
   }
 
-  Future<void> toDatePickerForSalesMenBMSalesReport(BuildContext context) async {
+  Future<void> toDatePickerForSalesMenBMSalesReport(
+      BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: selectedToDateSalesMenBMSalesReport ?? DateTime.now(),
@@ -387,8 +392,10 @@ DateTime? selectedFromDateInSalesRout;
 
   // Date picker for Driver Sales Report Tab Page
 
-  TextEditingController fromDateControllerForDriverSalesReport = TextEditingController();
-  TextEditingController toDateControllerForDriverSalesReport = TextEditingController();
+  TextEditingController fromDateControllerForDriverSalesReport =
+      TextEditingController();
+  TextEditingController toDateControllerForDriverSalesReport =
+      TextEditingController();
 
   DateTime? selectedFromDateDriverSalesReport;
   DateTime? selectedToDateDriverSalesReport;
@@ -420,9 +427,6 @@ DateTime? selectedFromDateInSalesRout;
       notifyListeners();
     }
   }
-
-
-
 
   ///route for Missing Excess
 
@@ -465,8 +469,6 @@ DateTime? selectedFromDateInSalesRout;
     notifyListeners();
   }
 
-
-
   // Tab Bar For creditors List For Sales Exicutive
   String _currentItem = 'Creditors';
   String get currentItem => _currentItem;
@@ -497,15 +499,12 @@ DateTime? selectedFromDateInSalesRout;
     notifyListeners();
   }
 
-
-
-
-
   // Tab bar for Missing And ExcessPage
   String _selectedCategoryForMissingExcess = "Missing";
   int _pageIndex = 0;
 
-  String get selectedCategoryForMissingExcessPage => _selectedCategoryForMissingExcess;
+  String get selectedCategoryForMissingExcessPage =>
+      _selectedCategoryForMissingExcess;
 
   void setSelectedCattegory(String category) {
     if (_selectedCategoryForMissingExcess != category) {
@@ -523,10 +522,9 @@ DateTime? selectedFromDateInSalesRout;
     }
   }
 
-
   // Tab Bar For Normal And Staics
 
-  String _selectedCategoryNormalExcess = "Normal View";  // Default value മാറ്റി
+  String _selectedCategoryNormalExcess = "Normal View"; // Default value മാറ്റി
   int _pageIndex1 = 0;
 
   String get selectedCategoryForNormalExcess => _selectedCategoryNormalExcess;
@@ -542,9 +540,6 @@ DateTime? selectedFromDateInSalesRout;
     _pageIndex1 = index;
     notifyListeners();
   }
-
-
-
 
   DateTime? _fromDate;
   DateTime? _toDate;
@@ -610,8 +605,6 @@ DateTime? selectedFromDateInSalesRout;
     }
   }
 
-
-
   DateTime? _fromDatesal;
   DateTime? _toDateasal;
 
@@ -631,8 +624,6 @@ DateTime? selectedFromDateInSalesRout;
     }
   }
 
-
-
   Future<void> selectToDateSal(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -645,7 +636,6 @@ DateTime? selectedFromDateInSalesRout;
       notifyListeners();
     }
   }
-
 
   DateTime? _fromDatephn;
   DateTime? _toDateaphn;
@@ -679,17 +669,12 @@ DateTime? selectedFromDateInSalesRout;
     }
   }
 
-
-
-
   bool isExpanded = false;
 
   void toggle() {
     isExpanded = !isExpanded;
     notifyListeners();
   }
-
-
 
   String selectedFilter = "ALL";
 
@@ -698,14 +683,12 @@ DateTime? selectedFromDateInSalesRout;
     notifyListeners();
   }
 
-
   String selectedsettlementdate = '';
 
   void selectSettlementDate(String date) {
     selectedsettlementdate = date;
     notifyListeners();
   }
-
 
   String selectedcreditsettlementdate = '';
 
@@ -771,7 +754,4 @@ DateTime? selectedFromDateInSalesRout;
     _isOrderListVisibleSalesBM = !_isOrderListVisibleSalesBM;
     notifyListeners();
   }
-
-
 }
-

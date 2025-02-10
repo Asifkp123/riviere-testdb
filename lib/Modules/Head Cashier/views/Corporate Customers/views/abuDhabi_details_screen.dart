@@ -8,7 +8,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Constants/fontWeights.dart';
 
 Widget buildAbuDhabi(BuildContext context) {
-  final provider = Provider.of<HeadCashierDashboardScreenController>(context);
+  final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
   List<String> name = [
     'Tech Innovations Inc.',
     'Future Solutions LLC',

@@ -2,15 +2,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
-import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Widgets/calendarBox_Widget.dart';
 import '../../../controllers/admin_controllers.dart';
 
 class NewServiceAgreementsForAdmin extends StatelessWidget {
@@ -18,7 +15,7 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AdminController mainPro = AdminController();
+    AdminProvider mainPro = AdminProvider();
 
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
@@ -33,8 +30,8 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
           height: height / 18,
           child: Row(
             children: [
-              Expanded(child:
-              SizedBox(
+              Expanded(
+                  child: SizedBox(
                 child: SearchBar_Widget(
                   length: width / 4,
                   borderRadius: width / 160,
@@ -42,10 +39,12 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
                   label: 'Search Customer',
                   iconSize: width / 80,
                   iconColor: grey8181,
-                  fontSize: width / 137,),
-              )
+                  fontSize: width / 137,
+                ),
+              )),
+              SizedBox(
+                width: width / 70,
               ),
-              SizedBox(width: width / 70,),
               Expanded(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -73,20 +72,20 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
                               Flexible(
                                 child: mainPro.selectedFromDateMA != null
                                     ? Text(
-                                  DateFormat('dd/MM/yyyy')
-                                      .format(mainPro.selectedFromDateMA!),
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: width / 137,
-                                  ),
-                                )
+                                        DateFormat('dd/MM/yyyy').format(
+                                            mainPro.selectedFromDateMA!),
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: width / 137,
+                                        ),
+                                      )
                                     : Text("From Date",
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.poppins(
-                                      color: grey5454,
-                                      fontWeight: wt400,
-                                      fontSize: width / 137,
-                                    )),
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.poppins(
+                                          color: grey5454,
+                                          fontWeight: wt400,
+                                          fontSize: width / 137,
+                                        )),
                               ),
                             ],
                           ),
@@ -94,7 +93,6 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT10,
-
                     Expanded(
                       child: InkWell(
                         onTap: () => mainPro.selectToDate(context),
@@ -118,20 +116,20 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
                               Flexible(
                                 child: mainPro.selectedToDateMA != null
                                     ? Text(
-                                  DateFormat('dd/MM/yyyy')
-                                      .format(mainPro.selectedToDateMA!),
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: width / 137,
-                                  ),
-                                )
+                                        DateFormat('dd/MM/yyyy')
+                                            .format(mainPro.selectedToDateMA!),
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: width / 137,
+                                        ),
+                                      )
                                     : Text("To Date",
-                                    overflow: TextOverflow.ellipsis,
-                                    style: GoogleFonts.poppins(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: width / 137,
-                                    )),
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.poppins(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w400,
+                                          fontSize: width / 137,
+                                        )),
                               ),
                             ],
                           ),
@@ -141,14 +139,12 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
                   ],
                 ),
               ),
-
             ],
           ),
         ),
         SizedBox(
           height: height / 29,
         ),
-
         Align(
           alignment: Alignment.centerLeft,
           child: Container(
@@ -177,12 +173,14 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text_Widget(text: '4',
+                            Text_Widget(
+                              text: '4',
                               fontSize: width / 80,
                               fontweight: wt600,
                               textOverflow: TextOverflow.ellipsis,
                             ),
-                            Text_Widget(text: "Customers",
+                            Text_Widget(
+                              text: "Customers",
                               textOverflow: TextOverflow.ellipsis,
                               fontSize: width / 142.22,
                               color: grey5454,
@@ -194,7 +192,6 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
                     ],
                   ),
                 ),
-
                 Container(
                   width: width / 4.5,
                   padding: EdgeInsets.all(width / 91.42),
@@ -216,12 +213,14 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text_Widget(text: '8',
+                            Text_Widget(
+                              text: '8',
                               fontSize: width / 80,
                               fontweight: wt600,
                               textOverflow: TextOverflow.ellipsis,
                             ),
-                            Text_Widget(text: "5 Gallon Bottles",
+                            Text_Widget(
+                              text: "5 Gallon Bottles",
                               textOverflow: TextOverflow.ellipsis,
                               fontSize: width / 142.22,
                               color: grey5454,
@@ -240,8 +239,6 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
         SizedBox(
           height: height / 29,
         ),
-
-
         ListView.builder(
             shrinkWrap: true,
             itemCount: 5,
@@ -255,46 +252,54 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(width / 106.66),
                       border: Border.all(color: whiteEBEB)),
-                  child:
-                  Row(
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         child: Container(
                           // color: yellowFFC1,
-                          child:
-                          Column(
+                          child: Column(
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment
-                                    .spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text_Widget(text: 'Five Gallon Bottle ',
+                                  Text_Widget(
+                                    text: 'Five Gallon Bottle ',
                                     fontSize: width / 120,
                                     color: blue3F9D,
-                                    fontweight: wt500,),
-                                  Text_Widget(text: '20 AED / Bottle',
+                                    fontweight: wt500,
+                                  ),
+                                  Text_Widget(
+                                    text: '20 AED / Bottle',
                                     fontSize: width / 120,
                                     color: blue3F9D,
-                                    fontweight: wt500,),
+                                    fontweight: wt500,
+                                  ),
                                 ],
                               ),
-                              SizedBox(height: height / 63,),
+                              SizedBox(
+                                height: height / 63,
+                              ),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment
-                                    .spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text_Widget(text: 'Deposit ',
+                                  Text_Widget(
+                                    text: 'Deposit ',
                                     fontSize: width / 120,
                                     color: black0000,
-                                    fontweight: wt600,),
+                                    fontweight: wt600,
+                                  ),
                                   SizedBox(
                                     child: Row(
                                       children: [
-                                        Text_Widget(text: '2',
+                                        Text_Widget(
+                                          text: '2',
                                           fontSize: width / 120,
                                           color: black0000,
-                                          fontweight: wt500,),
+                                          fontweight: wt500,
+                                        ),
                                         Padding(
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 16),
@@ -304,49 +309,62 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
                                             color: grey5454,
                                           ),
                                         ),
-                                        Text_Widget(text: '40 AED',
+                                        Text_Widget(
+                                          text: '40 AED',
                                           fontSize: width / 120,
                                           color: black0000,
-                                          fontweight: wt500,),
+                                          fontweight: wt500,
+                                        ),
                                       ],
                                     ),
                                   ),
                                 ],
                               ),
-                              SizedBox(height: height / 118,),
+                              SizedBox(
+                                height: height / 118,
+                              ),
                               Row(
                                 children: [
                                   SizedBox(
                                     child: Row(
                                       children: [
-                                        Icon(CupertinoIcons.person,
+                                        Icon(
+                                          CupertinoIcons.person,
                                           color: black0000,
                                           size: width / 96,
                                         ),
-                                        SizedBox(width: width / 240,),
-                                        Text_Widget(text: 'Rahman Ali',
+                                        SizedBox(
+                                          width: width / 240,
+                                        ),
+                                        Text_Widget(
+                                            text: 'Rahman Ali',
                                             fontSize: width / 137.14)
                                       ],
                                     ),
                                   )
                                 ],
                               ),
-                              SizedBox(height: height / 78,),
+                              SizedBox(
+                                height: height / 78,
+                              ),
                               Container(
                                 padding: EdgeInsets.all(width / 160),
                                 decoration: BoxDecoration(
                                     color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(
-                                        width / 106.66),
+                                    borderRadius:
+                                        BorderRadius.circular(width / 106.66),
                                     border: Border.all(color: whiteEBEB)),
-                                child:
-                                Row(
+                                child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Image(image: AssetImage(
-                                        'assets/images/pdf_Img.png'),
-                                      width: width / 137,),
-                                    SizedBox(width: width / 192,),
+                                    Image(
+                                      image: AssetImage(
+                                          'assets/images/pdf_Img.png'),
+                                      width: width / 137,
+                                    ),
+                                    SizedBox(
+                                      width: width / 192,
+                                    ),
                                     Text_Widget(
                                       text: 'Agreement PDF',
                                       fontSize: width / 137.14,
@@ -359,13 +377,17 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: width / 48,),
+                      SizedBox(
+                        width: width / 48,
+                      ),
                       Container(
                         height: height / 6,
                         width: width / 1920,
                         color: grey9B9B,
                       ),
-                      SizedBox(width: width / 48,),
+                      SizedBox(
+                        width: width / 48,
+                      ),
                       Expanded(
                         child: Container(
                           //  color: yellowFFC1,
@@ -373,134 +395,194 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
                             children: [
                               Row(
                                 children: [
-                                  Image(image: AssetImage(
-                                      'assets/icons/person2_Icon.png'),
-                                    width: width / 106.66,),
-                                  SizedBox(width: width / 192,),
-                                  Text_Widget(text: 'Muhammed Irfan',
+                                  Image(
+                                    image: AssetImage(
+                                        'assets/icons/person2_Icon.png'),
+                                    width: width / 106.66,
+                                  ),
+                                  SizedBox(
+                                    width: width / 192,
+                                  ),
+                                  Text_Widget(
+                                    text: 'Muhammed Irfan',
                                     fontSize: width / 137.14,
-                                    fontweight: wt500,)
+                                    fontweight: wt500,
+                                  )
                                 ],
                               ),
-                              SizedBox(height: height / 75,),
-
+                              SizedBox(
+                                height: height / 75,
+                              ),
                               Row(
                                 children: [
-                                  Icon(Icons.phone_outlined, color: black0000,
-                                    size: width / 106.66,),
-                                  SizedBox(width: width / 192,),
-                                  Text_Widget(text: '055 748 3347',
+                                  Icon(
+                                    Icons.phone_outlined,
+                                    color: black0000,
+                                    size: width / 106.66,
+                                  ),
+                                  SizedBox(
+                                    width: width / 192,
+                                  ),
+                                  Text_Widget(
+                                    text: '055 748 3347',
                                     fontSize: width / 137.14,
-                                    fontweight: wt500,),
+                                    fontweight: wt500,
+                                  ),
                                 ],
                               ),
-                              SizedBox(height: height / 75,),
-
+                              SizedBox(
+                                height: height / 75,
+                              ),
                               Row(
                                 children: [
-                                  Icon(CupertinoIcons.building_2_fill,
-                                    color: black0000, size: width / 106.66,),
-                                  SizedBox(width: width / 192,),
-                                  Text_Widget(text: 'Shadiya Buliding - 101 A',
+                                  Icon(
+                                    CupertinoIcons.building_2_fill,
+                                    color: black0000,
+                                    size: width / 106.66,
+                                  ),
+                                  SizedBox(
+                                    width: width / 192,
+                                  ),
+                                  Text_Widget(
+                                    text: 'Shadiya Buliding - 101 A',
                                     fontSize: width / 137.14,
-                                    fontweight: wt500,),
+                                    fontweight: wt500,
+                                  ),
                                 ],
                               ),
-                              SizedBox(height: height / 75,),
-
+                              SizedBox(
+                                height: height / 75,
+                              ),
                               Row(
                                 children: [
                                   SizedBox(
                                     child: Row(
                                       children: [
-                                        Image(image: AssetImage(
-                                            'assets/icons/bottleOutlined.png'),
-                                          width: width / 200,),
-                                        SizedBox(width: width / 192,),
-                                        Text_Widget(text: '2',
+                                        Image(
+                                          image: AssetImage(
+                                              'assets/icons/bottleOutlined.png'),
+                                          width: width / 200,
+                                        ),
+                                        SizedBox(
+                                          width: width / 192,
+                                        ),
+                                        Text_Widget(
+                                          text: '2',
                                           fontSize: width / 137.14,
-                                          fontweight: wt500,)
+                                          fontweight: wt500,
+                                        )
                                       ],
                                     ),
                                   ),
-                                  SizedBox(width: width / 80,),
                                   SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Icon(CupertinoIcons.square_stack_3d_up,
-                                          color: black0000,
-                                          size: width / 106.66,),
-                                        SizedBox(width: width / 192,),
-                                        Text_Widget(text: '5',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,)
-                                      ],
-                                    ),
+                                    width: width / 80,
                                   ),
-                                  SizedBox(width: width / 80,),
-
                                   SizedBox(
                                     child: Row(
                                       children: [
                                         Icon(
-                                          Icons.bed_outlined, color: black0000,
-                                          size: width / 106.66,),
-                                        SizedBox(width: width / 192,),
-                                        Text_Widget(text: '306',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,)
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(width: width / 80,),
-
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Image(image: AssetImage(
-                                            'assets/icons/location.png'),
-                                          width: width / 106.66,),
-                                        SizedBox(width: width / 192,),
-                                        Text_Widget(text: 'Ajman',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,)
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(width: width / 80,),
-
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Image(image: AssetImage(
-                                            'assets/icons/route-03New.png'),
+                                          CupertinoIcons.square_stack_3d_up,
                                           color: black0000,
-                                          width: width / 106.66,),
-                                        SizedBox(width: width / 192,),
-                                        Text_Widget(text: '2',
+                                          size: width / 106.66,
+                                        ),
+                                        SizedBox(
+                                          width: width / 192,
+                                        ),
+                                        Text_Widget(
+                                          text: '5',
                                           fontSize: width / 137.14,
-                                          fontweight: wt500,)
+                                          fontweight: wt500,
+                                        )
                                       ],
                                     ),
                                   ),
-                                  SizedBox(width: width / 80,),
+                                  SizedBox(
+                                    width: width / 80,
+                                  ),
+                                  SizedBox(
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.bed_outlined,
+                                          color: black0000,
+                                          size: width / 106.66,
+                                        ),
+                                        SizedBox(
+                                          width: width / 192,
+                                        ),
+                                        Text_Widget(
+                                          text: '306',
+                                          fontSize: width / 137.14,
+                                          fontweight: wt500,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: width / 80,
+                                  ),
+                                  SizedBox(
+                                    child: Row(
+                                      children: [
+                                        Image(
+                                          image: AssetImage(
+                                              'assets/icons/location.png'),
+                                          width: width / 106.66,
+                                        ),
+                                        SizedBox(
+                                          width: width / 192,
+                                        ),
+                                        Text_Widget(
+                                          text: 'Ajman',
+                                          fontSize: width / 137.14,
+                                          fontweight: wt500,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: width / 80,
+                                  ),
+                                  SizedBox(
+                                    child: Row(
+                                      children: [
+                                        Image(
+                                          image: AssetImage(
+                                              'assets/icons/route-03New.png'),
+                                          color: black0000,
+                                          width: width / 106.66,
+                                        ),
+                                        SizedBox(
+                                          width: width / 192,
+                                        ),
+                                        Text_Widget(
+                                          text: '2',
+                                          fontSize: width / 137.14,
+                                          fontweight: wt500,
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: width / 80,
+                                  ),
                                   Spacer(),
-                                  Text_Widget(text: '05-07-2024',
+                                  Text_Widget(
+                                    text: '05-07-2024',
                                     fontSize: width / 137.14,
-                                    fontweight: wt500,)
-
+                                    fontweight: wt500,
+                                  )
                                 ],
                               ),
                             ],
                           ),
-
                         ),
                       )
                     ],
-                  ),),
+                  ),
+                ),
               );
-            }
-        ),
+            }),
       ],
     );
   }
@@ -513,16 +595,14 @@ class NewServiceAgreementsForAdmin extends StatelessWidget {
           child: Icon(Icons.arrow_back_ios_new, size: width / 53.33),
         ),
         const SizedBox(width: 5),
-        Text(
-            'Service Agreements',
+        Text('Service Agreements',
             style: GoogleFonts.poppins(
               textStyle: TextStyle(
                 fontSize: width / 71.11,
                 fontWeight: FontWeight.w500,
                 color: Colors.black,
               ),
-            )
-        ),
+            )),
       ],
     );
   }

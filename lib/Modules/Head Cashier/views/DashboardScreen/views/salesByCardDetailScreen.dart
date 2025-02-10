@@ -1,5 +1,3 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -26,11 +24,10 @@ class SalesByCardDetailScreenForHeadCashier extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<HeadCashierDashboardScreenController>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child:
-          Consumer<HeadCashierController>(builder: (context, value, child) {
+      child: Consumer<HeadCashierProvider>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Row(
           children: [
@@ -50,7 +47,6 @@ class SalesByCardDetailScreenForHeadCashier extends StatelessWidget {
                           color: black1B1F,
                         ),
                         sizedBoxWT10,
-                        
                         Text_Widget(
                           text: 'Sales By Card',
                           fontSize: 16,

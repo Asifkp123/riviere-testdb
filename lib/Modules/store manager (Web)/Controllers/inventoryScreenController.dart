@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class InventoryScreenController extends ChangeNotifier {
+class InventoryScreenProvider extends ChangeNotifier {
   int _currentTab = 0;
   String? _selectedUnit;
   final Map<String, TextEditingController> _controllers = {};

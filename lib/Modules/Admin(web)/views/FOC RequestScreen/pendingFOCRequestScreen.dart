@@ -25,9 +25,9 @@ class Pendingfocrequestscreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
 
-    final dateProvider = Provider.of<AdminControllerTwo>(context);
+    final dateProvider = Provider.of<AdminProviderTwo>(context);
     return ListView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),

@@ -19,12 +19,12 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    AdminController mainPro = AdminController();
+    AdminProvider mainPro = AdminProvider();
     return Scaffold(
         backgroundColor: whiteFFFF,
         body: Padding(
           padding: const EdgeInsets.all(16.0),
-          child: Consumer<AdminController>(builder: (context, value, child) {
+          child: Consumer<AdminProvider>(builder: (context, value, child) {
             String selectedCategory =
                 value.selectedRouteCategoryForMissingOrExcessAdjust;
 
@@ -181,7 +181,7 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, double width) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: [
         InkWell(
@@ -310,7 +310,7 @@ Widget missingViewScreen(BuildContext context) {
         ),
       ),
       sizedBoxHT10,
-      Consumer<AdminController>(builder: (context, adPro, child) {
+      Consumer<AdminProvider>(builder: (context, adPro, child) {
         return ListView.builder(
           itemCount: 4,
           physics: const NeverScrollableScrollPhysics(),

@@ -1,17 +1,17 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
+
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 
-
 // top side page widget
-Widget MissingbuildListWidget(BuildContext context, BranchController branchValue) {
+Widget MissingbuildListWidget(
+    BuildContext context, BranchProvider branchValue) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
 
@@ -247,7 +247,9 @@ Widget MissingbuildListWidget(BuildContext context, BranchController branchValue
                                 endIndent: 5,
                               ),
                               sizedBoxHT5,
-                              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Flexible(
                                     child: Text(
@@ -260,10 +262,8 @@ Widget MissingbuildListWidget(BuildContext context, BranchController branchValue
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-
                                   Row(
-                                    mainAxisAlignment:
-                                    MainAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       SizedBox(
                                         width: 30,
@@ -273,12 +273,13 @@ Widget MissingbuildListWidget(BuildContext context, BranchController branchValue
                                           constraints: BoxConstraints(),
                                           onPressed: () =>
                                               branchValue.decrement(index),
-                                          icon: Center(child: Icon(Icons.remove)),
+                                          icon:
+                                              Center(child: Icon(Icons.remove)),
                                           color: Colors.black,
                                           style: ButtonStyle(
                                             backgroundColor:
-                                            MaterialStateProperty.all(
-                                                Color(0xffDBF3FF)),
+                                                MaterialStateProperty.all(
+                                                    Color(0xffDBF3FF)),
                                             shape: MaterialStateProperty.all(
                                               CircleBorder(),
                                             ),
@@ -289,7 +290,8 @@ Widget MissingbuildListWidget(BuildContext context, BranchController branchValue
                                       Text(
                                         branchValue.values[index].toString(),
                                         style: TextStyle(
-                                            fontSize: font16, fontWeight: wt400),
+                                            fontSize: font16,
+                                            fontWeight: wt400),
                                       ),
                                       SizedBox(width: 20),
                                       SizedBox(
@@ -304,8 +306,8 @@ Widget MissingbuildListWidget(BuildContext context, BranchController branchValue
                                           color: Colors.black,
                                           style: ButtonStyle(
                                             backgroundColor:
-                                            MaterialStateProperty.all(
-                                                Color(0xffDBF3FF)),
+                                                MaterialStateProperty.all(
+                                                    Color(0xffDBF3FF)),
                                             shape: MaterialStateProperty.all(
                                               CircleBorder(),
                                             ),

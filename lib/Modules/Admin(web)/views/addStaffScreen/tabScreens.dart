@@ -19,7 +19,7 @@ class TabScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Column(
       children: [
         Container(
@@ -107,7 +107,7 @@ class TabScreen extends StatelessWidget {
   Widget getContentForEmployee(
     BuildContext context,
   ) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     switch (provider.selectedEmployee) {
       case 'All':
         return getContentForSelectedCategory(
@@ -186,12 +186,11 @@ class EmployeeDetailScreen extends StatelessWidget {
   List<String> routeNumbers = ["111", "123", "345", "349"];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
       int crossAxisCount = constraints.maxWidth >= 950 ? 2 : 1;
-      return Consumer<AdminController>(
-          builder: (context1, staffDetails, child) {
+      return Consumer<AdminProvider>(builder: (context1, staffDetails, child) {
         return staffDetails.addStaffDetailsList.isNotEmpty
             ? GridView.builder(
                 itemCount: staffDetails.addStaffDetailsList.length,
@@ -365,7 +364,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                                     sizedBoxWT5,
                                     SizedBox(
                                       height: 30,
-                                      child: Consumer<AdminController>(builder:
+                                      child: Consumer<AdminProvider>(builder:
                                           (context2, adminProvider, child) {
                                         return Consumer<
                                                 DatabaseFunctionProvider>(

@@ -8,10 +8,8 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../Sales Executives/Widgets/Pending cards.dart';
 import '../Sales Executives/Widgets/cards.dart';
 import 'Widgets/BuildingContainerSalesMenBM.dart';
 
@@ -71,7 +69,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<BranchController>(builder: (context, branchValue, child) {
+    return Consumer<BranchProvider>(builder: (context, branchValue, child) {
       return Scaffold(
           backgroundColor: Colors.white,
           body: SingleChildScrollView(
@@ -629,7 +627,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
 
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
-    final generalController = Provider.of<BranchController>(context);
+    final generalController = Provider.of<BranchProvider>(context);
     final isSelected = generalController.selectedToggleIndex == index;
 
     return GestureDetector(

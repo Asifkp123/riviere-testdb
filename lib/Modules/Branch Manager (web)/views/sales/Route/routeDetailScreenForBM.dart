@@ -17,7 +17,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class RouteDetailScreenForBM extends StatelessWidget {
   RouteDetailScreenForBM({super.key});
-  BranchController mainPro = BranchController();
+  BranchProvider mainPro = BranchProvider();
 
   List<String> routeNumbers = ["111", "123", "345", "349"];
 
@@ -34,7 +34,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final provider = Provider.of<DashboardScreenProviderForBM>(context);
-        final generalValue = Provider.of<BranchController>(context);
+        final generalValue = Provider.of<BranchProvider>(context);
         var width = constraints.maxWidth;
         var height = constraints.maxHeight;
         return Container(
@@ -119,7 +119,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
       BuildContext context,
       BoxConstraints constraints,
       DashboardScreenProviderForBM provider,
-      BranchController generalValue,
+      BranchProvider generalValue,
       double width,
       double height) {
     return Container(
@@ -161,7 +161,7 @@ class RouteDetailScreenForBM extends StatelessWidget {
   }
 
   Widget _buildDatePickerSection(BuildContext context,
-      BoxConstraints constraints, BranchController generalValue) {
+      BoxConstraints constraints, BranchProvider generalValue) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8),
       child: constraints.minWidth > 900

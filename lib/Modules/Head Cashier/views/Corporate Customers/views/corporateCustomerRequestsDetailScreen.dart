@@ -5,7 +5,6 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
-
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -58,10 +57,10 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
   }
 
   Widget _buildCustomerDetailsCard(BuildContext context) {
-    final provider = Provider.of<HeadCashierDashboardScreenController>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     return Padding(
       padding: const EdgeInsets.all(8.0),
-      child: Consumer<HeadCashierController>(
+      child: Consumer<HeadCashierProvider>(
         builder: (context, controller, child) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,7 +136,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
   }
 
   Widget _buildCompanyInfo(BuildContext context) {
-    final provider = Provider.of<HeadCashierDashboardScreenController>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -205,7 +204,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
   }
 
   Widget _buildPaymentHistoryButton(BuildContext context) {
-    final provider = Provider.of<HeadCashierDashboardScreenController>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     return InkWell(
       onTap: () {
         provider.showPaymentHistory();
@@ -400,7 +399,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
   }
 
   Widget _buildViewLessButton() {
-    return Consumer<HeadCashierController>(
+    return Consumer<HeadCashierProvider>(
       builder: (context, controller, child) {
         return GestureDetector(
           onTap: controller.toggleExpansion,
@@ -549,7 +548,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
 
   Widget _buildPaymentMethodChip(
       String label, BuildContext context, int index) {
-    final selectionProvider = Provider.of<HeadCashierController>(context);
+    final selectionProvider = Provider.of<HeadCashierProvider>(context);
     final bool isSelected = selectionProvider.isSelected(index);
     return Container(
       padding: const EdgeInsets.only(top: 3, bottom: 3, left: 4, right: 14),

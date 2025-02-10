@@ -187,7 +187,7 @@ class TotalSalesAmountDetailScreenForHeadCashier extends StatelessWidget {
   }
 
   Widget _buildHeaderWithBackButton(BuildContext context) {
-    final provider = Provider.of<HeadCashierDashboardScreenController>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     return Row(
       children: [
         SizedBox(

@@ -15,7 +15,7 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider =
-        Provider.of<DashboardScreenControllerForStoreManager>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
     return Column(
       children: [
         sizedBoxHT20,

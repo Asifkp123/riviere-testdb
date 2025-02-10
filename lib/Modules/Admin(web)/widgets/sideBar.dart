@@ -12,7 +12,7 @@ class SidebarForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
 
     return Container(
       height: double.infinity,
@@ -180,7 +180,7 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 19,
               onTap: () => sidebarProvider.setSelectedIndex(19),
             ),
-             SidebarItemForAdmin(
+            SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/add.png",
               label: 'Add Job Roll',
               selected: sidebarProvider.selectedIndex == 20,

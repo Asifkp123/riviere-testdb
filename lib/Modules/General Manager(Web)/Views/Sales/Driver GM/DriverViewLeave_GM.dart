@@ -4,15 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../Branch Manager (web)/views/sales/Sales Executives/Widgets/Pending cards.dart';
 import '../../../../Branch Manager (web)/views/sales/Sales Executives/Widgets/cards.dart';
 import '../../../Controllers/generalcontroller.dart';
 import 'Widget/Damaged Container.dart';
@@ -133,7 +130,7 @@ class DriverLeaveView_GM extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<GeneralProvider>(builder: (context, generalValue, child) {
-      return Consumer<BranchController>(builder: (context, branchValue, child) {
+      return Consumer<BranchProvider>(builder: (context, branchValue, child) {
         return Scaffold(
             backgroundColor: Colors.white,
             body: SingleChildScrollView(

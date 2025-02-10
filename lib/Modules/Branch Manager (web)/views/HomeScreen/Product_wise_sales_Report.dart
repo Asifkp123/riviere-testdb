@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
@@ -94,7 +93,7 @@ class ProductWiseSalesReport extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<DashboardScreenProviderForBM>(context);
 
-    return Consumer<BranchController>(builder: (context, branchValue, child) {
+    return Consumer<BranchProvider>(builder: (context, branchValue, child) {
       return Scaffold(
           backgroundColor: Colors.white,
           body: SingleChildScrollView(

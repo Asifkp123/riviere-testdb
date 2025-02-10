@@ -8,7 +8,7 @@ class ComplaintCategoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final categoryProvider = Provider.of<AdminController>(context);
+    final categoryProvider = Provider.of<AdminProvider>(context);
 
     return Container(
       padding: EdgeInsets.all(16),
@@ -43,10 +43,9 @@ class ComplaintCategoryScreen extends StatelessWidget {
                       children: [
                         Text(
                           categoryProvider.complaintTitles[index],
-                          style:
-                              TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w500),
                         ),
-                        
                       ],
                     ),
                   ),

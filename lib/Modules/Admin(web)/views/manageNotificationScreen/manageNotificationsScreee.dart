@@ -43,7 +43,7 @@ class ManageNotificationsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
 
     int totalNotifications = titles.length;
     int notificationsOfSalesExecutive = titles.length;
@@ -329,7 +329,7 @@ class EmployeesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(

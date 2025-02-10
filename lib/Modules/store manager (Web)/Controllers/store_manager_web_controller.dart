@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../Constants/myColors.dart';
 
-class StoreManagerWebController with ChangeNotifier {
+class StoreManagerWebProvider with ChangeNotifier {
   String _selectedCategoryyy = "Inventory In";
 
   String get selectedCategoryy => _selectedCategoryyy;
@@ -183,7 +183,7 @@ class StoreManagerWebController with ChangeNotifier {
     ],
   };
 
-  StoreManagerWebController() {
+  StoreManagerWebProvider() {
     _initControllers();
   }
 
