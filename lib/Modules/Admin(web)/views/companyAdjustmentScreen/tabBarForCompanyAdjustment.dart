@@ -17,7 +17,7 @@ class Tabbarforcompanyadjustment extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: categories.map((category) {
         return Padding(
@@ -94,7 +94,7 @@ class TabbarforcompanyadjustmentOne extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: categories.map((category) {
         return Padding(
@@ -173,7 +173,7 @@ class TabbarforcompanyadjustmentTwo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: categories.map((category) {
         return Padding(

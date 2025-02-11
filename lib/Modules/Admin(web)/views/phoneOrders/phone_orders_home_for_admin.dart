@@ -2,16 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/views/new%20enquiry/all_new_enquiry_for_admin.dart';
 
 import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
-
 import '../../controllers/admin_controllers.dart';
-import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 import 'all_content_for_phone_orders.dart';
 
@@ -425,7 +421,7 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
   List<String> generateRoutes() {
     return List.generate(
       55,
-          (index) => 'Route-${101 + index}',
+      (index) => 'Route-${101 + index}',
     );
   }
 
@@ -453,8 +449,8 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final adminController = Provider.of<AdminController>(context);
-    final dateProvider = Provider.of<AdminController>(context);
+    final adminController = Provider.of<AdminProvider>(context);
+    final dateProvider = Provider.of<AdminProvider>(context);
 
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -546,10 +542,8 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-
                     Row(
                       children: [
-
                         Align(
                           alignment: Alignment.centerLeft,
                           child: FilterButtonsForAdmin(
@@ -618,14 +612,14 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
                                     ),
                                     child: Row(
                                       crossAxisAlignment:
-                                      CrossAxisAlignment.center,
+                                          CrossAxisAlignment.center,
                                       mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(
                                           text: dateProvider.fromDate != null
-                                              ? DateFormat('dd/MM/yyyy')
-                                              .format(dateProvider.fromDate!)
+                                              ? DateFormat('dd/MM/yyyy').format(
+                                                  dateProvider.fromDate!)
                                               : 'From Date',
                                           fontSize: width / 91.83,
                                           fontweight: wt400,
@@ -678,14 +672,14 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                          MainAxisAlignment.spaceBetween,
                                       crossAxisAlignment:
-                                      CrossAxisAlignment.center,
+                                          CrossAxisAlignment.center,
                                       children: [
                                         Text_Widget(
                                           text: dateProvider.toDate != null
                                               ? DateFormat('dd/MM/yyyy')
-                                              .format(dateProvider.toDate!)
+                                                  .format(dateProvider.toDate!)
                                               : 'To Date',
                                           fontSize: width / 91.83,
                                           fontweight: wt400,
@@ -797,11 +791,11 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
   }
 
   Widget getContentForSelectedCategory(
-      BuildContext context,
-      String city,
-      int index,
-      double width,
-      ) {
+    BuildContext context,
+    String city,
+    int index,
+    double width,
+  ) {
     if (city == "All" || (index == 0 && city == "Pending")) {
       return otherContentForPhoneOrders(context, index);
     } else {

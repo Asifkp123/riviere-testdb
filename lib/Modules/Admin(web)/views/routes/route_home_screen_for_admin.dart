@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -37,7 +36,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
     // Fetch route details when the screen is built
     adminProvider.getRouteDetails();
     final width = MediaQuery.of(context).size.width;
-    final selectedCategory = Provider.of<AdminController>(context);
+    final selectedCategory = Provider.of<AdminProvider>(context);
 
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -204,7 +203,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
 }
 
 Widget abuDhabiContent(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+  final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
   final adminProvider = Provider.of<DatabaseFunctionProvider>(context);
 
   var width = MediaQuery.of(context).size.width;

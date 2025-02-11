@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 
-class HomeScreenController with ChangeNotifier {
+class HomeScreenProvider with ChangeNotifier {
   String selectedStatus = 'Active'; // Initial selected value
 
   List<String> statusItems = ['Active', 'Inactive', 'Pending'];
@@ -14,7 +14,7 @@ class HomeScreenController with ChangeNotifier {
   List<String> options; // List of options for the dropdown
   String selectedValue;
 
-  HomeScreenController({
+  HomeScreenProvider({
     List<String>? options,
     String? initialValue,
   })  : options =

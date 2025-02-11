@@ -13,7 +13,7 @@ class Lostadjustmenttabscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Container(
       child: Column(
         children: [
@@ -43,7 +43,7 @@ class RejectedLostAdjustmentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     var width = MediaQuery.of(context).size.width;
     var amount = 40;
     var lostAmount = 40;
@@ -310,7 +310,7 @@ class PendingLostAdjustmentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     var width = MediaQuery.of(context).size.width;
     var amount = 40;
     var lostAmount = 40;
@@ -607,7 +607,7 @@ class ApprovedLostAdjustmentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     var width = MediaQuery.of(context).size.width;
     var amount = 40;
     var lostAmount = 40;

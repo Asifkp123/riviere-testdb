@@ -14,7 +14,7 @@ class DashboardScreenForHeadCashier extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dateProvider =
-        Provider.of<HeadCashierDashboardScreenController>(context);
+        Provider.of<HeadCashierDashboardScreenProvider>(context);
     return Container(
       height: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),

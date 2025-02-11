@@ -3,6 +3,118 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 
+import '../../../controllers/admin_controllers.dart';
+
+
+
+class RegionTabAllEmployees extends StatelessWidget {
+  RegionTabAllEmployees({
+    Key? key,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final staffDetails = Provider.of<AdminProvider>(context);
+
+    // Initialize with 'All' if no region is selected
+    if (staffDetails.selectedRegion.isEmpty) {
+      staffDetails.filterStaffList('All');
+    }
+
+    // Calculate region-wise counts
+    Map<String, int> regionCounts = {};
+    for (var staff in staffDetails.addStaffDetailsList) {
+      regionCounts[staff.staffRegion] = (regionCounts[staff.staffRegion] ?? 0) + 1;
+    }
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildRegionTab(
+          context: context,
+          regionName: 'All',
+          count: staffDetails.addStaffDetailsList.length,
+          isSelected: staffDetails.showAllStaff,
+          staffDetails: staffDetails,
+        ),
+
+        // Dynamic regions from Firebase
+        ...staffDetails.regionModelList.map((region) {
+          return _buildRegionTab(
+            context: context,
+            regionName: region.regionName,
+            count: staffDetails.addStaffDetailsList
+                .where((staff) => staff.staffRegion == region.regionName)
+                .length,
+            isSelected: staffDetails.selectedRegion == region.regionName,
+            staffDetails: staffDetails,
+          );
+        }).toList(),
+      ],
+    );
+  }
+
+  Widget _buildRegionTab({
+    required BuildContext context,
+    required String regionName,
+    required int count,
+    required bool isSelected,
+    required AdminProvider staffDetails,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: GestureDetector(
+        onTap: () {
+          staffDetails.filterStaffList(regionName);
+        },
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(
+              color: isSelected ? blue3F9D : Colors.grey,
+              width: 1,
+            ),
+            color: isSelected ? blue3F9D : Colors.white,
+          ),
+          child: Center(
+            child: Row(
+              children: [
+                Text(
+                  regionName,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : Colors.black,
+                  ),
+                ),
+                if (isSelected)
+                  Container(
+                    margin: EdgeInsets.only(left: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    padding: EdgeInsets.symmetric(vertical: 3, horizontal: 8),
+                    child: Center(
+                      child: Text(
+                        count.toString(),
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+
+
+
 class EmployeesTab extends StatelessWidget {
   EmployeesTab({
     Key? key,
@@ -28,7 +140,7 @@ class EmployeesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -92,83 +204,6 @@ class EmployeesTab extends StatelessWidget {
   }
 }
 
-class RegionTabAllEmployees extends StatelessWidget {
-  RegionTabAllEmployees({
-    Key? key,
-  }) : super(key: key);
-
-  final List<String> cities = [
-    'All',
-    'Abu Dhabi',
-    'Dubai',
-    'Sharjah',
-    'Ajman',
-    'Al Ain'
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
-    return Row(
-      children: cities.map((city) {
-        return Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: GestureDetector(
-            onTap: () {
-              filterProvider.setSelectedAllRegion(city);
-            },
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(
-                    color: filterProvider.selectedAllRegion == city
-                        ? blue3F9D
-                        : Colors.grey,
-                    width: 1),
-                color: filterProvider.selectedAllRegion == city
-                    ? blue3F9D
-                    : Colors.white,
-              ),
-              child: Center(
-                child: Row(
-                  children: [
-                    Text(
-                      city,
-                      style: TextStyle(
-                        color: filterProvider.selectedAllRegion == city
-                            ? Colors.white
-                            : Colors.black,
-                      ),
-                    ),
-                    filterProvider.selectedAllRegion == city
-                        ? Container(
-                            margin: EdgeInsets.only(left: 10),
-                            decoration: BoxDecoration(
-                                color: Colors.white24,
-                                borderRadius: BorderRadius.circular(15)),
-                            padding: EdgeInsets.symmetric(
-                                vertical: 3, horizontal: 8),
-                            child: Center(
-                              child: Text(
-                                filterProvider.employeeCount.toString(),
-                                style: TextStyle(color: Colors.white),
-                              ),
-                            ),
-                          )
-                        : SizedBox()
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
 class RegionTabAllSalesman extends StatelessWidget {
   RegionTabAllSalesman({
     Key? key,
@@ -186,7 +221,7 @@ class RegionTabAllSalesman extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(
@@ -263,7 +298,7 @@ class RegionTabAllSalesExecutive extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(
@@ -340,7 +375,7 @@ class RegionTabAllDriver extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(
@@ -417,7 +452,7 @@ class RegionTabAllStoreOperator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(
@@ -494,7 +529,7 @@ class RegionTabAllCCAgent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(
@@ -571,7 +606,7 @@ class RegionTabAllCashier extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(
@@ -648,7 +683,7 @@ class RegionTabAllHeadCashier extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(
@@ -725,7 +760,7 @@ class RegionTabAllFinanceManager extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(
@@ -802,7 +837,7 @@ class RegionTabAllServiceTechnician extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(
@@ -879,7 +914,7 @@ class RegionTabAllSalesManager extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(
@@ -956,7 +991,7 @@ class RegionTabAllCCManager extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(
@@ -1033,7 +1068,7 @@ class RegionTabAllStoreManager extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(
@@ -1110,7 +1145,7 @@ class RegionTabAllBranchManager extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(

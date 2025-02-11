@@ -5,7 +5,6 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Providers/storeManagerProvider.dart';
 import '../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -15,7 +14,8 @@ import '../../Controllers/store_manager_web_controller.dart';
 
 class InventoryInStoreMangerWeb extends StatelessWidget {
   const InventoryInStoreMangerWeb({super.key});
-  Widget _buildInventoryDropdown(BuildContext context, StoreManagerWebController provider) {
+  Widget _buildInventoryDropdown(
+      BuildContext context, StoreManagerWebProvider provider) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
@@ -39,7 +39,8 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
               return DropdownMenuItem<String>(
                 value: value,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: Text(
                     value,
                     style: TextStyle(
@@ -60,7 +61,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
   }
 
   Widget _buildInventoryItems(
-      BuildContext context, StoreManagerWebController provider) {
+      BuildContext context, StoreManagerWebProvider provider) {
     if (provider.selectedUnit == null) {
       return const SizedBox.shrink();
     }
@@ -98,10 +99,8 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 return null;
               },
               decoration: const InputDecoration(
-                border: OutlineInputBorder(
-                    borderSide: BorderSide.none
-                ),
-                hintText:  'Non Electronics',
+                border: OutlineInputBorder(borderSide: BorderSide.none),
+                hintText: 'Non Electronics',
                 hintStyle: TextStyle(
                   color: grey5454,
                   fontSize: 15,
@@ -112,7 +111,6 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 alignLabelWithHint: true,
               ),
             ),
-
           ],
           sizedBoxHT10,
           Row(
@@ -131,8 +129,19 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
               List<String> productNames = provider.selectedUnit == "Purchase"
-                  ? ['Hot & Cool Dispenser', 'Bottle Rak', 'Mini Water Dispenser','Manual Pump','Tissue 1*5 150 double ply']
-                  : ['220 ml x 1 Carton', '330 ml x 24 Pcs', '500 ml x 24 Pcs','1.5 Ltr x 12 Pcs'];
+                  ? [
+                      'Hot & Cool Dispenser',
+                      'Bottle Rak',
+                      'Mini Water Dispenser',
+                      'Manual Pump',
+                      'Tissue 1*5 150 double ply'
+                    ]
+                  : [
+                      '220 ml x 1 Carton',
+                      '330 ml x 24 Pcs',
+                      '500 ml x 24 Pcs',
+                      '1.5 Ltr x 12 Pcs'
+                    ];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: ProductsWidget(
@@ -191,10 +200,10 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<StoreManagerWebController>(
+    return Consumer<StoreManagerWebProvider>(
       builder: (context, provider, child) {
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: whiteFFFF,
@@ -205,27 +214,27 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                 spreadRadius: -0.25,
                 offset: const Offset(0, 4),
               ),
-            ],),
+            ],
+          ),
           child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(left: 15),
-                  child: Text(
-                    'Inventory From',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: grey5454,
-                      fontWeight: FontWeight.w400,
-                    ),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(left: 15),
+                child: Text(
+                  'Inventory From',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: grey5454,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
-                sizedBoxHT10,
-                _buildInventoryDropdown(context, provider),
-                sizedBoxHT10,
-                _buildInventoryItems(context, provider),
-              ],
-
+              ),
+              sizedBoxHT10,
+              _buildInventoryDropdown(context, provider),
+              sizedBoxHT10,
+              _buildInventoryItems(context, provider),
+            ],
           ),
         );
       },

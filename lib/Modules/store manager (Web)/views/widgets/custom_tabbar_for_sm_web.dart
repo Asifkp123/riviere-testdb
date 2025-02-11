@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import '../../../../Constants/myColors.dart';
 
+import '../../../../Constants/myColors.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 
 class CustomTabBarForSmWeb extends StatelessWidget {
@@ -13,7 +13,7 @@ class CustomTabBarForSmWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    return Consumer<StoreManagerWebController>(
+    return Consumer<StoreManagerWebProvider>(
       builder: (context, provider, child) {
         String selectedCategory = provider.selectedCategory;
         return Container(

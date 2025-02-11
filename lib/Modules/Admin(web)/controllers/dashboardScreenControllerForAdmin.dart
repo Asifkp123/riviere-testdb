@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class DashboardScreenControllerForAdmin with ChangeNotifier {
+class DashboardScreenProviderForAdmin with ChangeNotifier {
   int? notificationsCount;
   int? employeeCount;
   int? totalCount;
@@ -23,8 +23,6 @@ class DashboardScreenControllerForAdmin with ChangeNotifier {
     _currentServiceTab = item;
     notifyListeners();
   }
-
-
 
   String _currentCustomerTab = 'Active Customers';
   String get currentCustomerTab => _currentCustomerTab;

@@ -5,15 +5,13 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Driver%20GM/Widget/Damaged%20Container.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
-import '../../../../General Manager(Web)/Views/Sales/Driver GM/Widget/Damaged Container.dart';
-import '../Sales Executives/Widgets/Pending cards.dart';
 import '../Sales Executives/Widgets/cards.dart';
 
 final List<Product> petBottlesData = [
@@ -87,7 +85,7 @@ class DriverViewActive extends StatelessWidget {
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<BranchController>(builder: (context, branchValue, child) {
+    return Consumer<BranchProvider>(builder: (context, branchValue, child) {
       return Scaffold(
           backgroundColor: Colors.white,
           body: SingleChildScrollView(
@@ -775,7 +773,7 @@ class DriverViewActive extends StatelessWidget {
 
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
-    final generalController = Provider.of<BranchController>(context);
+    final generalController = Provider.of<BranchProvider>(context);
     final isSelected = generalController.selectedToggleIndex == index;
 
     return GestureDetector(

@@ -333,7 +333,7 @@ class NewCustomersGM extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForGM>(context);
 
-    final homeProvider = Provider.of<AdminControllerTwo>(context);
+    final homeProvider = Provider.of<AdminProviderTwo>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Column(
@@ -413,7 +413,7 @@ class NewCustomersGM extends StatelessWidget {
                       topRight: Radius.circular(12),
                     ),
                   ),
-                  child: Consumer<AdminWebController>(
+                  child: Consumer<AdminWebProvider>(
                     builder: (context, filterProvider, child) {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

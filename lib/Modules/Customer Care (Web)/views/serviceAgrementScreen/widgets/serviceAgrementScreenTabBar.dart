@@ -14,11 +14,12 @@ class ServiceAgreementScreenTabBar extends StatelessWidget {
 
   // ["New", "Extra", "Return", "Lost", "Cancel"];
 
-  ServiceAgreementScreenTabBar({super.key, required this.onCategorySelected, required this.tabNames});
+  ServiceAgreementScreenTabBar(
+      {super.key, required this.onCategorySelected, required this.tabNames});
 
   @override
   Widget build(BuildContext context) {
-    final categoryModel = Provider.of<HomeScreenController>(context);
+    final categoryModel = Provider.of<HomeScreenProvider>(context);
 
     return Row(
       children: tabNames.map((tabName) {

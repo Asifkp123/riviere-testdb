@@ -5,13 +5,16 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
+import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementControllers.dart';
+import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/otpScreen.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
@@ -37,9 +40,6 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Admin(web)/views/addSupplierScreen/addSupplierScreen.dart';
 import 'Modules/Admin(web)/views/homeScreen/home_screen.dart';
-import 'Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
-import 'Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
-import 'Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
@@ -55,7 +55,6 @@ import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
-import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Operator/Provider/StoreOperator_provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
@@ -143,40 +142,40 @@ void main() async {
       create: (context) => CashierProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => LoginScreenController(),
+      create: (context) => LoginScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => HeadCashierDashboardScreenController(),
+      create: (context) => HeadCashierDashboardScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => HeadCashierController(),
+      create: (context) => HeadCashierProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => StoreManagerWebController(),
+      create: (context) => StoreManagerWebProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => DashboardScreenControllerForStoreManager(),
+      create: (context) => DashboardScreenProviderForStoreManager(),
     ),
     ChangeNotifierProvider(
-      create: (context) => InventoryScreenController(),
+      create: (context) => InventoryScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => AdminController(),
+      create: (context) => AdminProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => DashboardScreenControllerForAdmin(),
+      create: (context) => DashboardScreenProviderForAdmin(),
     ),
     ChangeNotifierProvider(
-      create: (context) => AdminWebController(),
+      create: (context) => AdminWebProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => AdminControllerTwo(),
+      create: (context) => AdminProviderTwo(),
     ),
     ChangeNotifierProvider(
-      create: (context) => HomeScreenController(),
+      create: (context) => HomeScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => BranchController(),
+      create: (context) => BranchProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => InventoryProvider(),
@@ -249,6 +248,9 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => SalesManagerReportProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProvider(),
     ),
   ], child: MyApp()));
 }

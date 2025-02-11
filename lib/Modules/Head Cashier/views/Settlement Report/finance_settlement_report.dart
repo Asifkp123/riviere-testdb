@@ -6,7 +6,6 @@ import 'package:riviere/Constants/myColors.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../Controllers/head_cashier_controllers.dart';
-import '../Corporate Customers/widgets/custom_tabs_for_FM.dart';
 
 class HeadCashierSettlementTab extends StatelessWidget {
   HeadCashierSettlementTab({super.key});
@@ -24,7 +23,7 @@ class HeadCashierSettlementTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<HeadCashierController>(builder: (context, value, child) {
+    return Consumer<HeadCashierProvider>(builder: (context, value, child) {
       String selectedCategory = value.selectedTab;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

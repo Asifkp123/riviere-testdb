@@ -5,14 +5,12 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Widgets/Route DropDown.dart';
-import '../../Widgets/Tab Bar For Missing,Excess.dart';
 import 'Widgets/ExcessList.dart';
 import 'Widgets/MissingList.dart';
 
@@ -38,7 +36,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: Consumer<MainProvider>(builder: (context2, mainPro, child) {
-        return Consumer<BranchController>(
+        return Consumer<BranchProvider>(
             builder: (context3, branchValue, child) {
           return SingleChildScrollView(
             child: Column(

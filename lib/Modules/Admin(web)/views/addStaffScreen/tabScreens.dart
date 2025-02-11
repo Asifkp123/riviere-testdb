@@ -19,7 +19,7 @@ class TabScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Column(
       children: [
         Container(
@@ -72,33 +72,6 @@ class TabScreen extends StatelessWidget {
     switch (category) {
       case 'All':
         return RegionTabAllEmployees();
-      case "Salesman":
-        return RegionTabAllSalesman();
-      case "Sales Executive":
-        return RegionTabAllSalesExecutive();
-      case "Driver":
-        return RegionTabAllDriver();
-      case "Store Operator":
-        return RegionTabAllStoreOperator();
-      case "CC Agent":
-        return RegionTabAllCCAgent();
-      case "Cashier":
-        return RegionTabAllCashier();
-      case "Head Cashier":
-        return RegionTabAllHeadCashier();
-      case "Finance Manager":
-        return RegionTabAllFinanceManager();
-      case "Service Technician":
-        return RegionTabAllServiceTechnician();
-      case "Sales Manager":
-        return RegionTabAllSalesManager();
-      case "CC Manager":
-        return RegionTabAllCCManager();
-      case "Store Manager":
-        return RegionTabAllStoreManager();
-      case "Branch Manager":
-        return RegionTabAllBranchManager();
-
       default:
         return const Center(child: Text("No Orders Available"));
     }
@@ -107,7 +80,7 @@ class TabScreen extends StatelessWidget {
   Widget getContentForEmployee(
     BuildContext context,
   ) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     switch (provider.selectedEmployee) {
       case 'All':
         return getContentForSelectedCategory(
@@ -186,15 +159,14 @@ class EmployeeDetailScreen extends StatelessWidget {
   List<String> routeNumbers = ["111", "123", "345", "349"];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-      int crossAxisCount = constraints.maxWidth >= 950 ? 2 : 1;
-      return Consumer<AdminController>(
+      return Consumer<AdminProvider>(
           builder: (context1, staffDetails, child) {
-        return staffDetails.addStaffDetailsList.isNotEmpty
+        return staffDetails.filteredStaffList.isNotEmpty
             ? GridView.builder(
-                itemCount: staffDetails.addStaffDetailsList.length,
+            itemCount: staffDetails.filteredStaffList.length,
                 shrinkWrap: true,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
@@ -202,7 +174,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 16),
                 itemBuilder: (context, index) {
-                  var staff = staffDetails.addStaffDetailsList[index];
+                  var staff = staffDetails.filteredStaffList[index];
 
                   return InkWell(
                     onTap: () {
@@ -365,7 +337,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                                     sizedBoxWT5,
                                     SizedBox(
                                       height: 30,
-                                      child: Consumer<AdminController>(builder:
+                                      child: Consumer<AdminProvider>(builder:
                                           (context2, adminProvider, child) {
                                         return Consumer<
                                                 DatabaseFunctionProvider>(
@@ -467,7 +439,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                 })
             : Center(
                 child: Text(
-                  "No Data",
+                  "No Staff here...",
                   style: TextStyle(color: Colors.black, fontSize: 20),
                 ),
               );

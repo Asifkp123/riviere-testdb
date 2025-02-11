@@ -70,7 +70,7 @@ class StaffEditPage extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Consumer<AdminController>(
+                  Consumer<AdminProvider>(
                     builder: (context, staffValue, child) => Column(
                       children: [
                         Container(
@@ -150,7 +150,7 @@ class StaffEditPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminController>(
+                                    child: Consumer<AdminProvider>(
                                       builder:
                                           (context, categoryProvider, child) {
                                         return DropdownButtonHideUnderline(
@@ -214,7 +214,7 @@ class StaffEditPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminController>(
+                                    child: Consumer<AdminProvider>(
                                       builder:
                                           (context, categoryProvider, child) {
                                         return DropdownButtonHideUnderline(
@@ -292,7 +292,7 @@ class StaffEditPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminController>(
+                                    child: Consumer<AdminProvider>(
                                         builder: (context1, value1, child) {
                                       return Consumer<DatabaseFunctionProvider>(
                                         builder:
@@ -373,7 +373,7 @@ class StaffEditPage extends StatelessWidget {
 
                             // Radio Button with Label
                             Expanded(
-                              child: Consumer<AdminController>(
+                              child: Consumer<AdminProvider>(
                                 builder: (context, staffProvider, child) {
                                   return Row(
                                     children: [
@@ -422,7 +422,7 @@ class StaffEditPage extends StatelessWidget {
                           ],
                         ),
                         SizedBox(height: 14),
-                        Consumer<AdminController>(
+                        Consumer<AdminProvider>(
                           builder: (context, value, child) {
                             return Row(
                               children: [
@@ -516,7 +516,7 @@ class StaffEditPage extends StatelessWidget {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text('Staff details updated'),
-                                        backgroundColor: Colors.grey,
+                                        backgroundColor: Colors.green,
                                       ),
                                     );
                                     staffValue.editStaffDetails(
@@ -543,7 +543,7 @@ class StaffEditPage extends StatelessWidget {
 }
 
 void showDeactivationDialog(
-    BuildContext context, AdminController staffProvider, String staffId) {
+    BuildContext context, AdminProvider staffProvider, String staffId) {
   bool isCurrentlyDeactivated = staffProvider.isDeactivated;
 
   showDialog(

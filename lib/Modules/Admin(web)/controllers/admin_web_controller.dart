@@ -4,7 +4,7 @@ import 'package:month_picker_dialog/month_picker_dialog.dart';
 
 import '../../../Constants/myColors.dart';
 
-class AdminWebController with ChangeNotifier {
+class AdminWebProvider with ChangeNotifier {
   String _selectedCategoryyy = "Inventory In";
 
   String get selectedCategoryy => _selectedCategoryyy;
@@ -312,7 +312,8 @@ class AdminWebController with ChangeNotifier {
     }
   }
 }
-class AdminControllerTwo with ChangeNotifier {
+
+class AdminProviderTwo with ChangeNotifier {
   String selectedStatus = 'Active'; // Initial selected value
 
   List<String> statusItems = ['Active', 'Inactive', 'Pending'];
@@ -325,7 +326,7 @@ class AdminControllerTwo with ChangeNotifier {
   List<String> options; // List of options for the dropdown
   String selectedValue;
 
-  AdminControllerTwo({
+  AdminProviderTwo({
     List<String>? options,
     String? initialValue,
   })  : options =

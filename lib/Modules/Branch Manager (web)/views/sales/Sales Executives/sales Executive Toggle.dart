@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart'; // Ensure provider is imported
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/Widgets/salesExecutiveLeaveList.dart';
+
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -131,7 +132,7 @@ class SalesExecutiveToggle extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        Consumer<BranchController>(
+                        Consumer<BranchProvider>(
                           builder: (context, branchController, _) {
                             final selectedIndex =
                                 branchController.selectedSalesIndex;
@@ -159,7 +160,7 @@ class SalesExecutiveToggle extends StatelessWidget {
 
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
-    final branchController = Provider.of<BranchController>(context);
+    final branchController = Provider.of<BranchProvider>(context);
     final isSelected = branchController.selectedSalesIndex == index;
 
     return GestureDetector(

@@ -153,7 +153,7 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
   }
 
   Widget _buildDateButtons(BuildContext context, double width, double height) {
-    return Consumer<AdminController>(
+    return Consumer<AdminProvider>(
       builder: (context, provider, _) => Column(
         children: [
           _buildDateButton(
@@ -436,7 +436,7 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, double width) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: [
         InkWell(

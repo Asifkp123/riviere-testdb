@@ -17,8 +17,8 @@ class DropdownButtonExample extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (context) =>
-          HomeScreenController(options: options, initialValue: initialValue),
-      child: Consumer<HomeScreenController>(
+          HomeScreenProvider(options: options, initialValue: initialValue),
+      child: Consumer<HomeScreenProvider>(
         builder: (context, dropdownProvider, child) {
           return Container(
             decoration: BoxDecoration(

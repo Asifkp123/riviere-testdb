@@ -32,9 +32,9 @@ class FOCRequestScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
 
-    final dateProvider = Provider.of<AdminControllerTwo>(context);
+    final dateProvider = Provider.of<AdminProviderTwo>(context);
     int totalCustomers = customerNames.length;
     int customersInDubai = customerNames.length;
     int customersInAbuDhabi = 0;
@@ -301,7 +301,7 @@ class FilterButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: categories.map((category) {
         return Padding(

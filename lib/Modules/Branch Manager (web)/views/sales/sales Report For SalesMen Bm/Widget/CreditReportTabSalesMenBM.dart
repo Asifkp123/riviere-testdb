@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
+
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
@@ -13,7 +14,7 @@ Widget Credit_Reportt_Tab_SalesMen_BM(BuildContext context, int index) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
 
-  return Consumer<BranchController>(builder: (context, branchValue, child) {
+  return Consumer<BranchProvider>(builder: (context, branchValue, child) {
     return Container(
       height: height,
       // width: width,
@@ -30,7 +31,9 @@ Widget Credit_Reportt_Tab_SalesMen_BM(BuildContext context, int index) {
                         child: Text_Widget(
                           text: 'Creditors',
                           fontSize:
-                          branchValue.currentSalesMenBMTab == 'Creditors' ? font22 : font14,
+                              branchValue.currentSalesMenBMTab == 'Creditors'
+                                  ? font22
+                                  : font14,
                           fontweight: wt500,
                         ),
                         onTap: () {
@@ -56,7 +59,9 @@ Widget Credit_Reportt_Tab_SalesMen_BM(BuildContext context, int index) {
                           text: 'Settled',
                           fontweight: wt500,
                           fontSize:
-                          branchValue.currentSalesMenBMTab == 'Settled' ? font22 : font14,
+                              branchValue.currentSalesMenBMTab == 'Settled'
+                                  ? font22
+                                  : font14,
                         ),
                         onTap: () {
                           branchValue.updateSalesMenBMTab('Settled');
@@ -80,10 +85,9 @@ Widget Credit_Reportt_Tab_SalesMen_BM(BuildContext context, int index) {
             child: branchValue.currentSalesMenBMTab == 'Creditors'
                 ? Creditors_ListFor_SalesMen_BM(context)
                 : branchValue.currentSalesMenBMTab == 'Settled'
-                ? Settled_ListFor_SalesMen_BM(context)
-                : Center(child: Text("No data")),
+                    ? Settled_ListFor_SalesMen_BM(context)
+                    : Center(child: Text("No data")),
           ),
-
         ],
       ),
     );

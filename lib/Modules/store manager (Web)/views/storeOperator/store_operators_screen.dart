@@ -13,7 +13,7 @@ class StoreOperatorsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider =
-    Provider.of<DashboardScreenControllerForStoreManager>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -118,11 +118,11 @@ class StoreOperatorsScreen extends StatelessWidget {
                       itemCount: 20,
                       shrinkWrap: true,
                       gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 10,
-                          mainAxisExtent: 150),
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 10,
+                              mainAxisSpacing: 10,
+                              mainAxisExtent: 150),
                       itemBuilder: (context, index) {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
@@ -156,7 +156,7 @@ class StoreOperatorsScreen extends StatelessWidget {
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
                                         text: 'Ahsan Abdullah',
@@ -225,7 +225,7 @@ class StoreOperatorsScreen extends StatelessWidget {
                                               horizontal: 5, vertical: 5),
                                           decoration: BoxDecoration(
                                             borderRadius:
-                                            BorderRadius.circular(5),
+                                                BorderRadius.circular(5),
                                             color: blueF3FF,
                                           ),
                                           child: const Text_Widget(
@@ -239,7 +239,7 @@ class StoreOperatorsScreen extends StatelessWidget {
                                               horizontal: 6, vertical: 5),
                                           decoration: BoxDecoration(
                                             borderRadius:
-                                            BorderRadius.circular(5),
+                                                BorderRadius.circular(5),
                                             color: greenC759,
                                           ),
                                           child: const Text_Widget(
@@ -254,7 +254,7 @@ class StoreOperatorsScreen extends StatelessWidget {
                                               horizontal: 8, vertical: 5),
                                           decoration: BoxDecoration(
                                             borderRadius:
-                                            BorderRadius.circular(5),
+                                                BorderRadius.circular(5),
                                             color: orange9500,
                                           ),
                                           child: const Text_Widget(

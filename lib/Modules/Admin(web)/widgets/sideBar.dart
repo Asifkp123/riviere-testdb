@@ -12,7 +12,7 @@ class SidebarForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
 
     return Container(
       height: double.infinity,
@@ -170,27 +170,33 @@ class SidebarForAdmin extends StatelessWidget {
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/add.png",
-              label: 'Add Building',
+              label: 'Add Location',
               selected: sidebarProvider.selectedIndex == 18,
               onTap: () => sidebarProvider.setSelectedIndex(18),
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/add.png",
-              label: 'Add Customer Type',
+              label: 'Add Building',
               selected: sidebarProvider.selectedIndex == 19,
               onTap: () => sidebarProvider.setSelectedIndex(19),
             ),
-             SidebarItemForAdmin(
+            SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/add.png",
-              label: 'Add Job Roll',
+              label: 'Add Customer Type',
               selected: sidebarProvider.selectedIndex == 20,
               onTap: () => sidebarProvider.setSelectedIndex(20),
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/add.png",
-              label: 'Current Suppliers ',
+              label: 'Add Job Roll',
               selected: sidebarProvider.selectedIndex == 21,
               onTap: () => sidebarProvider.setSelectedIndex(21),
+            ),
+            SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/add.png",
+              label: 'Current Suppliers ',
+              selected: sidebarProvider.selectedIndex == 22,
+              onTap: () => sidebarProvider.setSelectedIndex(22),
             ),
           ],
         ),

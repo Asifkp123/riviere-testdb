@@ -380,7 +380,7 @@ class InventoryWarehouseStoremanagerWeb extends StatelessWidget {
   }
 
   Widget _buildDropdown(BuildContext context) {
-    final provider = Provider.of<InventoryScreenController>(context);
+    final provider = Provider.of<InventoryScreenProvider>(context);
     return Expanded(
       flex: 1,
       child: Container(
@@ -418,7 +418,7 @@ class InventoryWarehouseStoremanagerWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<InventoryScreenController>(context);
+    final provider = Provider.of<InventoryScreenProvider>(context);
 
     return Column(
       mainAxisSize: MainAxisSize.min,

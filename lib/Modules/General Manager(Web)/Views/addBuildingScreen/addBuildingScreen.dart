@@ -463,7 +463,7 @@ class CreateBuildingScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10)),
                           height: 50,
                           width: 400,
-                          child: Consumer<AdminController>(
+                          child: Consumer<AdminProvider>(
                             builder: (context, categoryProvider, child) {
                               return DropdownButtonHideUnderline(
                                 child: DropdownButton<String>(

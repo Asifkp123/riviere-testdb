@@ -4,8 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/views/new%20enquiry/all_new_enquiry_for_admin.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
-import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
@@ -14,7 +12,7 @@ import '../../controllers/admin_controllers.dart';
 import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 
- // ignore: must_be_immutable
+// ignore: must_be_immutable
 class NewEnquiresForAdmin extends StatelessWidget {
   NewEnquiresForAdmin({super.key});
 
@@ -39,8 +37,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final selectedCategory = Provider.of<AdminController>(context);
-    final dateProvider = Provider.of<AdminController>(context);
+    final selectedCategory = Provider.of<AdminProvider>(context);
+    final dateProvider = Provider.of<AdminProvider>(context);
 
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -273,9 +271,9 @@ class NewEnquiresForAdmin extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT10,
-
                     SizedBox(
-                      height: 60, // Set a definite height to avoid unbounded issues
+                      height:
+                          60, // Set a definite height to avoid unbounded issues
                       child: Row(
                         children: [
                           Padding(
@@ -325,7 +323,6 @@ class NewEnquiresForAdmin extends StatelessWidget {
                             ),
                           ),
 
-
                           // Search Executive Name TextField
                           Container(
                             width: 210,
@@ -354,7 +351,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
                               textAlign: TextAlign.start,
                               textAlignVertical: TextAlignVertical.center,
                               decoration: InputDecoration(
-                                contentPadding: EdgeInsets.symmetric(vertical: 10),
+                                contentPadding:
+                                    EdgeInsets.symmetric(vertical: 10),
                                 hintText: "Search Executive Name",
                                 hintStyle: TextStyle(color: grey5454),
                                 border: InputBorder.none,
@@ -409,7 +407,9 @@ class NewEnquiresForAdmin extends StatelessWidget {
                           Container(
                             height: 50,
                             width: 200,
-                            padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width / 106.6),
+                            padding: EdgeInsets.symmetric(
+                                horizontal:
+                                    MediaQuery.of(context).size.width / 106.6),
                             decoration: BoxDecoration(
                               color: blue3F9D,
                               borderRadius: BorderRadius.circular(30),
@@ -430,7 +430,9 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                   width: 35,
                                   height: 35,
                                 ),
-                                SizedBox(width: MediaQuery.of(context).size.width / 300),
+                                SizedBox(
+                                    width: MediaQuery.of(context).size.width /
+                                        300),
                                 Text_Widget(
                                   text: "Download",
                                   fontSize: 18,
@@ -469,10 +471,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
                             ],
                           ),
                         ),
-
                       ],
                     ),
-
                   ],
                 ),
               ),

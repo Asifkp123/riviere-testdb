@@ -56,9 +56,9 @@ class HomeScreenForHeadCashier extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dateProvider =
-        Provider.of<HeadCashierDashboardScreenController>(context);
+        Provider.of<HeadCashierDashboardScreenProvider>(context);
     final sidebarProvider =
-        Provider.of<HeadCashierDashboardScreenController>(context);
+        Provider.of<HeadCashierDashboardScreenProvider>(context);
 
     return Scaffold(
       backgroundColor: whiteFFFF,

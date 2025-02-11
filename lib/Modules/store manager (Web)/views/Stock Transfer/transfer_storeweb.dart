@@ -61,7 +61,7 @@ class TransferStoreWeb extends StatelessWidget {
   // Extract reusable widgets
   Widget _buildBackButton(BuildContext context) {
     final provider =
-        Provider.of<DashboardScreenControllerForStoreManager>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
     return InkWell(
       onTap: () => provider.backToPreviousScreen(),
       child: Container(
@@ -124,9 +124,8 @@ class TransferStoreWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider =
-        Provider.of<DashboardScreenControllerForStoreManager>(context);
-    final storeManagerProvider =
-        Provider.of<StoreManagerWebController>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
     final size = MediaQuery.of(context).size;
     final width = MediaQuery.of(context).size.width;
 

@@ -4,11 +4,8 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScr
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../Store Manager/views/Store Operators/views/Add Store Operator/add_storeOperators.dart';
 import 'Widget/AddStoreOperators.dart';
-
 
 class StoreOperatorsScreenBranch extends StatelessWidget {
   StoreOperatorsScreenBranch({super.key});
@@ -16,7 +13,7 @@ class StoreOperatorsScreenBranch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider =
-    Provider.of<DashboardScreenControllerForStoreManager>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -36,37 +33,41 @@ class StoreOperatorsScreenBranch extends StatelessWidget {
                   height: 10,
                 ),
                 Align(
-                    alignment: Alignment.topLeft,
-                    child:   Flexible(
-                      child: Row(
-                        children: [
-                          Container(
-                            width: width / 3.3,
-                            height: height / 17,
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Color(0xFF9B9B9B).withOpacity(0.34)),
-                            ),
-                            child: TextField(
-                              decoration: InputDecoration(
-                                prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
-                                hintText: "Search Name, EMP ID",
-                                hintStyle: TextStyle(color: grey9B9B, fontSize: 13),
-                                filled: true,
-                                fillColor: Colors.transparent,
-                                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                                alignLabelWithHint: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(30),
-                                  borderSide: BorderSide.none,
-                                ),
+                  alignment: Alignment.topLeft,
+                  child: Flexible(
+                    child: Row(
+                      children: [
+                        Container(
+                          width: width / 3.3,
+                          height: height / 17,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                                color: Color(0xFF9B9B9B).withOpacity(0.34)),
+                          ),
+                          child: TextField(
+                            decoration: InputDecoration(
+                              prefixIcon:
+                                  Icon(Icons.search, color: grey9B9B, size: 20),
+                              hintText: "Search Name, EMP ID",
+                              hintStyle:
+                                  TextStyle(color: grey9B9B, fontSize: 13),
+                              filled: true,
+                              fillColor: Colors.transparent,
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 0, horizontal: 16),
+                              alignLabelWithHint: true,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: BorderSide.none,
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
+                  ),
                 ),
                 const SizedBox(
                   height: 20,
@@ -203,11 +204,11 @@ class StoreOperatorsScreenBranch extends StatelessWidget {
                       itemCount: 20,
                       shrinkWrap: true,
                       gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 10,
-                          mainAxisSpacing: 10,
-                          mainAxisExtent: 150),
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 10,
+                              mainAxisSpacing: 10,
+                              mainAxisExtent: 150),
                       itemBuilder: (context, index) {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
@@ -241,7 +242,7 @@ class StoreOperatorsScreenBranch extends StatelessWidget {
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
                                         text: 'Ahsan Abdullah',
@@ -310,7 +311,7 @@ class StoreOperatorsScreenBranch extends StatelessWidget {
                                               horizontal: 5, vertical: 5),
                                           decoration: BoxDecoration(
                                             borderRadius:
-                                            BorderRadius.circular(5),
+                                                BorderRadius.circular(5),
                                             color: blueF3FF,
                                           ),
                                           child: const Text_Widget(
@@ -324,7 +325,7 @@ class StoreOperatorsScreenBranch extends StatelessWidget {
                                               horizontal: 6, vertical: 5),
                                           decoration: BoxDecoration(
                                             borderRadius:
-                                            BorderRadius.circular(5),
+                                                BorderRadius.circular(5),
                                             color: greenC759,
                                           ),
                                           child: const Text_Widget(
@@ -339,7 +340,7 @@ class StoreOperatorsScreenBranch extends StatelessWidget {
                                               horizontal: 8, vertical: 5),
                                           decoration: BoxDecoration(
                                             borderRadius:
-                                            BorderRadius.circular(5),
+                                                BorderRadius.circular(5),
                                             color: orange9500,
                                           ),
                                           child: const Text_Widget(

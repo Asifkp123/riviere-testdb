@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
+
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -133,7 +134,7 @@ class DriverToggle extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        Consumer<BranchController>(
+                        Consumer<BranchProvider>(
                           builder: (context, gmValue, _) {
                             final selectedIndex = gmValue.selectedDriverBmIndex;
                             if (selectedIndex == 0) {
@@ -160,7 +161,7 @@ class DriverToggle extends StatelessWidget {
 
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
-    final branchController = Provider.of<BranchController>(context);
+    final branchController = Provider.of<BranchProvider>(context);
     final isSelected = branchController.selectedDriverBmIndex == index;
 
     return GestureDetector(

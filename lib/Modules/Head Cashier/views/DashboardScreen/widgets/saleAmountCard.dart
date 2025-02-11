@@ -8,7 +8,8 @@ class SaleAmountCards extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filterProvider = Provider.of<HeadCashierDashboardScreenController>(context);
+    final filterProvider =
+        Provider.of<HeadCashierDashboardScreenProvider>(context);
     return filterProvider.selectedCity == 'All'
         ? GridView(
             shrinkWrap: true,

@@ -20,8 +20,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final storeManagerProvider =
-        Provider.of<StoreManagerWebController>(context);
+    final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
     final size = MediaQuery.of(context).size;
     final width = MediaQuery.of(context).size.width;
 
@@ -100,7 +99,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
 
   Widget _buildBackButton(BuildContext context) {
     final provider =
-        Provider.of<DashboardScreenControllerForStoreManager>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
     return InkWell(
       onTap: () => provider.backToPreviousScreen(),
       child: Container(
@@ -165,7 +164,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
   ];
 
   Widget _buildInventoryDropdown() {
-    return Consumer<StoreManagerWebController>(
+    return Consumer<StoreManagerWebProvider>(
       builder: (context, val1, child) {
         return Container(
           decoration: BoxDecoration(
@@ -207,8 +206,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
   }
 
   Widget _buildWarehouseContent(String? selectedUnit, BuildContext context) {
-    final storeManagerProvider =
-        Provider.of<StoreManagerWebController>(context);
+    final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
     switch (selectedUnit) {
       case 'Dubai':
         return Column(
@@ -466,7 +464,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider =
-        Provider.of<DashboardScreenControllerForStoreManager>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return AlertDialog(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
+
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
@@ -13,7 +14,7 @@ Widget Credit_Report_ListFor_Sales_Executive(BuildContext context, int index) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
 
-  return Consumer<BranchController>(builder: (context, branchValue, child) {
+  return Consumer<BranchProvider>(builder: (context, branchValue, child) {
     return Container(
       height: height,
       // width: width,
@@ -29,8 +30,9 @@ Widget Credit_Report_ListFor_Sales_Executive(BuildContext context, int index) {
                       InkWell(
                         child: Text_Widget(
                           text: 'Creditors',
-                          fontSize:
-                          branchValue.currentItem == 'Creditors' ? font22 : font14,
+                          fontSize: branchValue.currentItem == 'Creditors'
+                              ? font22
+                              : font14,
                           fontweight: wt500,
                         ),
                         onTap: () {
@@ -55,8 +57,9 @@ Widget Credit_Report_ListFor_Sales_Executive(BuildContext context, int index) {
                         child: Text_Widget(
                           text: 'Settled',
                           fontweight: wt500,
-                          fontSize:
-                          branchValue.currentItem == 'Settled' ? font22 : font14,
+                          fontSize: branchValue.currentItem == 'Settled'
+                              ? font22
+                              : font14,
                         ),
                         onTap: () {
                           branchValue.creditReportScreenTabString('Settled');
@@ -80,10 +83,9 @@ Widget Credit_Report_ListFor_Sales_Executive(BuildContext context, int index) {
             child: branchValue.currentItem == 'Creditors'
                 ? Creditors_ListFor_SalesExecutive(context)
                 : branchValue.currentItem == 'Settled'
-                ? Settled_ListFor_SalesExecutive(context)
-                : Center(child: Text("No data")),
+                    ? Settled_ListFor_SalesExecutive(context)
+                    : Center(child: Text("No data")),
           ),
-
         ],
       ),
     );

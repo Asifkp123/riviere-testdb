@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class HeadCashierDashboardScreenController with ChangeNotifier {
+class HeadCashierDashboardScreenProvider with ChangeNotifier {
   int _selectedIndex = 0;
 
   int get selectedIndex => _selectedIndex;

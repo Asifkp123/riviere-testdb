@@ -710,7 +710,7 @@ class ReportsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<AdminControllerTwo>(context);
+    final homeProvider = Provider.of<AdminProviderTwo>(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: Padding(
@@ -724,7 +724,7 @@ class ReportsScreen extends StatelessWidget {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: Consumer<AdminWebController>(
+            child: Consumer<AdminWebProvider>(
               builder: (context, filterProvider, child) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -762,8 +762,7 @@ class ReportsScreen extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         width: MediaQuery.of(context).size.width - 32,
-                        child:
-                        Row(
+                        child: Row(
                           children: [
                             'Sales',
                             'New Customer',
@@ -1080,7 +1079,7 @@ class ReportsScreen extends StatelessWidget {
 
         if (selectedDate != null) {
           final dateProvider =
-              Provider.of<AdminWebController>(context, listen: false);
+              Provider.of<AdminWebProvider>(context, listen: false);
           if (isFromDate) {
             dateProvider.setFromDate(selectedDate);
           } else {
@@ -1088,7 +1087,7 @@ class ReportsScreen extends StatelessWidget {
           }
         }
       },
-      child: Consumer<AdminWebController>(
+      child: Consumer<AdminWebProvider>(
         builder: (context, dateProvider, child) {
           String displayText = label;
           final dateFormatter = DateFormat('MM/dd/yyyy');

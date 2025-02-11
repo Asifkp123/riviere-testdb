@@ -53,7 +53,7 @@ class AddStaffPage extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Consumer<AdminController>(
+                  Consumer<AdminProvider>(
                     builder: (context, staffValue, child) => Column(
                       children: [
                         Container(
@@ -133,7 +133,7 @@ class AddStaffPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminController>(
+                                    child: Consumer<AdminProvider>(
                                       builder:
                                           (context, categoryProvider, child) {
                                         return DropdownButtonHideUnderline(
@@ -197,7 +197,7 @@ class AddStaffPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminController>(
+                                    child: Consumer<AdminProvider>(
                                       builder:
                                           (context, categoryProvider, child) {
                                         return DropdownButtonHideUnderline(
@@ -278,7 +278,7 @@ class AddStaffPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminController>(
+                                    child: Consumer<AdminProvider>(
                                         builder: (context1, value1, child) {
                                       return Consumer<DatabaseFunctionProvider>(
                                         builder:
@@ -356,7 +356,7 @@ class AddStaffPage extends StatelessWidget {
                           ],
                         ),
                         SizedBox(height: 14),
-                        Consumer<AdminController>(
+                        Consumer<AdminProvider>(
                           builder: (context, value, child) {
                             return Row(
                               children: [
@@ -454,7 +454,7 @@ class AddStaffPage extends StatelessWidget {
                                       SnackBar(
                                         content: Text(
                                             'Staff details added successfully!'),
-                                        backgroundColor: Colors.grey,
+                                        backgroundColor: Colors.green,
                                       ),
                                     );
                                     Navigator.pop(context);
