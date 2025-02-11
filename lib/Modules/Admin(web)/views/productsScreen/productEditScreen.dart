@@ -216,8 +216,7 @@ class ProductEditPage extends StatelessWidget {
                               );
                               callNextReplacement(HomeScreenForAdmin(), context);
                               value.editProductDetails(productId);
-                              value.getProductsPriceByCategory();
-                              value.getAllProducts();
+
                             }
                           },
                         ),

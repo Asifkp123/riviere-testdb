@@ -157,21 +157,9 @@ class DatabaseFunctionProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void deleteJobRollForAdmin(BuildContext context, String jobRollId) async {
-    DocumentSnapshot value =
-        await db.collection("JOBROLLS").doc(jobRollId).get();
-
-    if (value.exists) {
-      Map<String, dynamic> delJobRolls =
-          Map<String, dynamic>.from(value.data() as Map);
-      delJobRolls["DELETED_BY"] = "admin";
-      delJobRolls["DELETED_TIME"] = DateTime.now();
-      await db.collection("DELETED_JOBROLLS").doc(jobRollId).set(delJobRolls);
-      await db.collection("JOBROLLS").doc(jobRollId).delete();
-      print("deleted");
-      // getJobRollForAdmin();
-      notifyListeners();
-    }
+  void deleteJobRoll(String jobRollId) async {
+    await db.collection("JOBROLLS").doc(jobRollId).delete();
+    getJobRollForAdmin();
     notifyListeners();
   }
 

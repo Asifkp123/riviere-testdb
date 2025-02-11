@@ -1200,6 +1200,7 @@ class AdminProvider with ChangeNotifier {
 
       getProductCategories();
       getProductsPriceByCategory();
+      notifyListeners();
 
       clearAddProductField();
 
@@ -1354,7 +1355,7 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  // Edit Product ....................
+  // Edit Product ...................
 
   void editProductDetails(String productId){
 
@@ -1411,6 +1412,11 @@ class AdminProvider with ChangeNotifier {
       "EDITED_BY": '',
       "EDITED_TIME":DateTime.now(),
     });
+
+    getProductCategories();
+    getProductsPriceByCategory();
+    notifyListeners();
+
   }
 
   // delete products........
