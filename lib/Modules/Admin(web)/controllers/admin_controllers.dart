@@ -22,6 +22,7 @@ class AdminController with ChangeNotifier {
     getAllProducts();
     getProductsPriceByCategory();
 
+
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
   int _selectedIndex = 0;
@@ -548,21 +549,6 @@ class AdminController with ChangeNotifier {
   //   },);
   // }
 
-  // region selection Function...........
-  String _selectedRegion = '';
-  bool _regionEditable = true; // Default: Editable
-
-  String get selectedRegion => _selectedRegion;
-  bool get regionEditable => _regionEditable;
-
-  void updateRegion(String newRegion) {
-    if (_regionEditable) {
-      _selectedRegion = newRegion;
-      print("Updated Region: $_selectedRegion");
-      notifyListeners();
-    }
-  }
-
   // Set Initial Region
   void setSelectedRegion(String region) {
     _selectedRegion = region;
@@ -755,7 +741,7 @@ class AdminController with ChangeNotifier {
       }
     }
 
-    final routeValue = Provider.of<DatabaseFunctionController>(context, listen: false);
+    final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
     String routeId ='';
     for (RouteDetails route in routeValue.routeDetailsList) {
@@ -789,18 +775,39 @@ class AdminController with ChangeNotifier {
     notifyListeners();
   }
 
-  // Get Staff Details.............
 
+  // region selection Function...........
+  String _selectedRegion = '';
+  bool _regionEditable = true;
+  bool _showAllStaff = true;
+
+  String get selectedRegion => _selectedRegion;
+  bool get regionEditable => _regionEditable;
+  bool get showAllStaff => _showAllStaff;
+
+  void updateRegion(String newRegion) {
+    if (_regionEditable) {
+      _selectedRegion = newRegion;
+      _showAllStaff = false;
+      print("Updated Region: $_selectedRegion");
+      notifyListeners();
+    }
+  }
+
+  // Get Staff Details.............
   List<StaffDetailsClass> addStaffDetailsList = [];
+  List<StaffDetailsClass> _filteredStaffList = [];
 
   Future<void> getStaffDetails() async {
     var datas = await db.collection("STAFF_DETAILS").get();
 
     if (datas.docs.isNotEmpty) {
       addStaffDetailsList.clear();
+      _filteredStaffList.clear();
+
       for (var element in datas.docs) {
         Map<String, dynamic> map = element.data();
-        addStaffDetailsList.add(StaffDetailsClass(
+        StaffDetailsClass staff = StaffDetailsClass(
           map["STAFF_JOB_ROLE"] ?? '',
           map["STAFF_ID"] ?? '',
           map["STAFF_REGION"] ?? '',
@@ -815,15 +822,49 @@ class AdminController with ChangeNotifier {
           map["STAFF_ROUTE_ID"] ?? '',
           map["ACTIVE_CUSTOMER"] ?? '',
           isDeactivated: map["ACTIVE_CUSTOMER"] == "NO",
+        );
 
-
-        ));
+        addStaffDetailsList.add(staff);
       }
+
+      // Show all staff by default
+      _filteredStaffList = List.from(addStaffDetailsList);
+      _showAllStaff = true;
+
       notifyListeners();
-    } else {
-      print("No staff details found.");
     }
   }
+
+  // Staff delete...............
+  void deleteStaff(String staffId) async {
+    try {
+      await db.collection("STAFF_DETAILS").doc(staffId).delete();
+      print("Staff deleted successfully");
+    } catch (e) {
+      print("Error deleting product: $e");
+    }
+  }
+
+  // Staff List Filtter Based On Region Selection..............
+
+  List<StaffDetailsClass> get filteredStaffList => _filteredStaffList;
+
+  void filterStaffList(String? region) {
+    if (region == 'All') {
+      _showAllStaff = true;
+      _selectedRegion = '';  // Clear region selection
+      _filteredStaffList = List.from(addStaffDetailsList);
+    } else if (region != null) {
+      _showAllStaff = false;
+      _selectedRegion = region;
+      _filteredStaffList = addStaffDetailsList
+          .where((staff) => staff.staffRegion == region)
+          .toList();
+    }
+    notifyListeners();
+  }
+
+  // Get staff details
 
   // Edit StaffDetails...........
 
@@ -837,7 +878,7 @@ class AdminController with ChangeNotifier {
       }
     }
 
-    final routeValue = Provider.of<DatabaseFunctionController>(context, listen: false);
+    final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
     String routeId ='';
     for (RouteDetails route in routeValue.routeDetailsList) {
@@ -1030,12 +1071,10 @@ class AdminController with ChangeNotifier {
   // ProductsCategory DropDown value..........
   String _selectedCategoryForProducts = 'Select Category';
 
-  String get selectedCategoryForProducts =>
-      (_selectedCategoryForProducts != 'Select Category' && _selectedCategoryForProducts.isNotEmpty)
-          ? _selectedCategoryForProducts
-          : 'Select Category';
+  String get selectedCategoryForProducts => _selectedCategoryForProducts;
 
-  void updateCategory(String newCategory) {
+
+  void updateCategoryForProducts(String newCategory) {
     _selectedCategoryForProducts = newCategory;
     notifyListeners();
   }
@@ -1452,6 +1491,9 @@ class AdminController with ChangeNotifier {
 
   // Controllers................
 
+  //Staff Search Controller........
+  TextEditingController searchController = TextEditingController();
+
   // product controllers.......
   TextEditingController productNameController = TextEditingController();
   TextEditingController productDescriptionController = TextEditingController();
@@ -1500,4 +1542,7 @@ class AdminController with ChangeNotifier {
       notifyListeners(); // Notify UI to update
     }
   }
+
+  // fillter
+
 }

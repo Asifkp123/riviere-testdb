@@ -72,33 +72,6 @@ class TabScreen extends StatelessWidget {
     switch (category) {
       case 'All':
         return RegionTabAllEmployees();
-      case "Salesman":
-        return RegionTabAllSalesman();
-      case "Sales Executive":
-        return RegionTabAllSalesExecutive();
-      case "Driver":
-        return RegionTabAllDriver();
-      case "Store Operator":
-        return RegionTabAllStoreOperator();
-      case "CC Agent":
-        return RegionTabAllCCAgent();
-      case "Cashier":
-        return RegionTabAllCashier();
-      case "Head Cashier":
-        return RegionTabAllHeadCashier();
-      case "Finance Manager":
-        return RegionTabAllFinanceManager();
-      case "Service Technician":
-        return RegionTabAllServiceTechnician();
-      case "Sales Manager":
-        return RegionTabAllSalesManager();
-      case "CC Manager":
-        return RegionTabAllCCManager();
-      case "Store Manager":
-        return RegionTabAllStoreManager();
-      case "Branch Manager":
-        return RegionTabAllBranchManager();
-
       default:
         return const Center(child: Text("No Orders Available"));
     }
@@ -191,9 +164,9 @@ class EmployeeDetailScreen extends StatelessWidget {
         builder: (BuildContext context, BoxConstraints constraints) {
       return Consumer<AdminController>(
           builder: (context1, staffDetails, child) {
-        return staffDetails.addStaffDetailsList.isNotEmpty
+        return staffDetails.filteredStaffList.isNotEmpty
             ? GridView.builder(
-                itemCount: staffDetails.addStaffDetailsList.length,
+            itemCount: staffDetails.filteredStaffList.length,
                 shrinkWrap: true,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
@@ -201,7 +174,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 16),
                 itemBuilder: (context, index) {
-                  var staff = staffDetails.addStaffDetailsList[index];
+                  var staff = staffDetails.filteredStaffList[index];
 
                   return InkWell(
                     onTap: () {
@@ -417,6 +390,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
+
                               Expanded(
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
@@ -466,7 +440,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                 })
             : Center(
                 child: Text(
-                  "No Data",
+                  "No Staff here...",
                   style: TextStyle(color: Colors.black, fontSize: 20),
                 ),
               );

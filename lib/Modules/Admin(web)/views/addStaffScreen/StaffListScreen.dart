@@ -16,7 +16,9 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../models/adminModels.dart';
 import 'AddStaffScreen.dart';
+import 'StaffDetailsScreen.dart';
 
 class StaffListPage extends StatelessWidget {
   StaffListPage({super.key});
@@ -41,7 +43,6 @@ class StaffListPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
     final adminValue = Provider.of<AdminController>(context);
-
 
     int totalNotifications = adminValue.addStaffDetailsList.length;
     int staffsOfSalesExecutive = 90;
@@ -146,57 +147,130 @@ class StaffListPage extends StatelessWidget {
                       fontweight: wt500,
                     ),
                     Spacer(),
-                    Container(
-                      width: 180,
-                      decoration: BoxDecoration(
-                        borderRadius: const BorderRadius.all(
-                          Radius.circular(30.0),
-                        ),
-                        // color: whiteFFFF,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.5),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(
-                                0, 1), // changes position of shadow
-                          ),
-                        ],
-                      ),
-                      child: const TextField(
-                        decoration: InputDecoration(
-                          fillColor: whiteFFFF,
-                          filled: true,
-                          hintText: 'Search Here',
-                          prefixIcon: Padding(
-                            padding: EdgeInsets.only(left: 10.0),
-                            child: Icon(Icons.search),
-                          ),
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide(color: grey5454),
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(30.0),
+
+                    // AutoComplete Function...........
+
+                    Autocomplete<StaffDetailsClass>(
+                      optionsBuilder: (TextEditingValue textEditingValue) {
+                        if (textEditingValue.text.isEmpty) {
+                          return const Iterable<StaffDetailsClass>.empty();
+                        }
+                        return staffValue.addStaffDetailsList.where((StaffDetailsClass option) {
+                          return option.staffName.toLowerCase().contains(textEditingValue.text.toLowerCase()) ||
+                              option.staffPhoneNumber.toLowerCase().contains(textEditingValue.text.toLowerCase()) ||
+                              option.staffEmiratesId.toLowerCase().contains(textEditingValue.text.toLowerCase()) ||
+                              option.staffEmployeeId.toLowerCase().contains(textEditingValue.text.toLowerCase());
+                        });
+                      },
+                      fieldViewBuilder: (context, fieldController, focusNode,
+                          onFieldSubmitted) {
+                        return Padding(
+                          padding: const EdgeInsets.only(left: 10),
+                          child: Container(
+                            width: 180,
+                            decoration: BoxDecoration(
+                              borderRadius:
+                                  const BorderRadius.all(Radius.circular(30.0)),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: TextField(
+                              controller:
+                                  fieldController,
+                              focusNode: focusNode,
+                              decoration: InputDecoration(
+                                fillColor: whiteFFFF,
+                                filled: true,
+                                hintText: 'Search Here',
+                                prefixIcon: const Padding(
+                                  padding: EdgeInsets.only(left: 10.0),
+                                  child: Icon(Icons.search),
+                                ),
+                                border: OutlineInputBorder(
+                                  borderSide: BorderSide(color: grey5454),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(30.0)),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(color: grey5454),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(30.0)),
+                                ),
+                                disabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(color: grey5454),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(30.0)),
+                                ),
+                                focusedBorder: const OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(30.0)),
+                                ),
+                              ),
                             ),
                           ),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(color: grey5454),
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(30.0),
+                        );
+                      },
+                      onSelected: (StaffDetailsClass item) {
+                        staffValue.searchController.clear();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => StaffDetailsPage(
+                              staffId: item.staffId,
+                              staffJobRole: item.staffJobRole,
+                              staffRegion: item.staffRegion,
+                              staffRoute: item.staffRoute,
+                              staffImage: item.staffImage,
                             ),
                           ),
-                          disabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(color: grey5454),
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(30.0),
+                        );
+                      },
+                      optionsViewBuilder: (context, onSelected, options) {
+                        return Align(
+                          alignment: Alignment.topLeft,
+                          child: Material(
+                            child: Container(
+                              alignment: Alignment.topLeft,
+                              padding: EdgeInsets.zero,
+                              width: 300,
+                              height: 140,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(18),
+                                color: Colors.white,
+                              ),
+                              child: ListView.builder(
+                                padding: EdgeInsets.zero,
+                                itemCount: options.length,
+                                itemBuilder: (context, index) {
+                                  List<StaffDetailsClass> optionsList =
+                                      options.toList();
+                                  return SizedBox(
+                                    height: 30,
+                                    child: ListTile(
+                                      title: Text(
+                                        optionsList[index].staffName,
+                                        style: const TextStyle(
+                                            color: Colors.black),
+                                      ),
+                                      onTap: () {
+                                        onSelected(optionsList[index]);
+                                      },
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.all(Radius.circular(30.0)),
-                          ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
+
                     sizedBoxWT15,
                     PrimaryButton_Widget(
                       width: 240,

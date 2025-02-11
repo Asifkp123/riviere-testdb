@@ -61,56 +61,110 @@ class ProductScreen extends StatelessWidget {
                         fontweight: wt500,
                       ),
                       const Spacer(),
-                      Container(
-                        width: 200,
-                        decoration: BoxDecoration(
-                          borderRadius: const BorderRadius.all(
-                            Radius.circular(30.0),
-                          ),
-                          // color: whiteFFFF,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.5),
-                              spreadRadius: 1,
-                              blurRadius: 2,
-                              offset:
-                                  const Offset(0, 1), // changes position of shadow
-                            ),
-                          ],
-                        ),
-                        child: const TextField(
-                          decoration: InputDecoration(
-                            fillColor: whiteFFFF,
-                            filled: true,
-                            hintText: 'Search Here...',
-                            prefixIcon: Padding(
-                              padding: EdgeInsets.only(left: 10.0),
-                              child: Icon(Icons.search),
-                            ),
-                            border: OutlineInputBorder(
-                              borderSide: BorderSide(color: grey5454),
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(30.0),
+
+                      Autocomplete<ProductClass>(
+                        optionsBuilder: (TextEditingValue textEditingValue) {
+                          if (textEditingValue.text.isEmpty) {
+                            return const Iterable<ProductClass>.empty();
+                          }
+
+                          // Merge all three lists into a single list
+                          List<ProductClass> allProductsList = [
+                            ...proValue.accessoriesList,
+                            ...proValue.petBottlesList,
+                            ...proValue.fiveGallonList,
+                          ];
+
+                          return allProductsList.where((ProductClass option) {
+                            return option.productName.toLowerCase().contains(textEditingValue.text.toLowerCase());
+                          });
+                        },
+                        fieldViewBuilder: (context, fieldController, focusNode, onFieldSubmitted) {
+                          return Padding(
+                            padding: const EdgeInsets.only(left: 10),
+                            child: Container(
+                              width: 180,
+                              decoration: BoxDecoration(
+                                borderRadius: const BorderRadius.all(Radius.circular(30.0)),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.5),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: TextField(
+                                controller: fieldController,
+                                focusNode: focusNode,
+                                decoration: InputDecoration(
+                                  fillColor: Colors.white,
+                                  filled: true,
+                                  hintText: 'Search Product',
+                                  prefixIcon: const Padding(
+                                    padding: EdgeInsets.only(left: 10.0),
+                                    child: Icon(Icons.search),
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                                  ),
+                                ),
                               ),
                             ),
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: grey5454),
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(30.0),
+                          );
+                        },
+                        onSelected: (ProductClass item) {
+                          print("Selected Product: ${item.productName}");
+
+                          // Navigate to ProductDetailsScreen with selected product details
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ProductDetailsScreen(
+                                productName: item.productName,
+                               productPrice: {},
+                                productCategoryName: '',
+                                productId: '',
                               ),
                             ),
-                            disabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: grey5454),
-                              borderRadius: BorderRadius.all(
-                                Radius.circular(30.0),
+                          );
+                        },
+
+                        optionsViewBuilder: (context, onSelected, options) {
+                          return Align(
+                            alignment: Alignment.topLeft,
+                            child: Material(
+                              child: Container(
+                                width: 300,
+                                height: 140,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(18),
+                                  color: Colors.white,
+                                ),
+                                child: ListView.builder(
+                                  padding: EdgeInsets.zero,
+                                  itemCount: options.length,
+                                  itemBuilder: (context, index) {
+                                    List<ProductClass> optionsList = options.toList();
+                                    return ListTile(
+                                      title: Text(
+                                        optionsList[index].productName,
+                                        style: const TextStyle(color: Colors.black),
+                                      ),
+                                      onTap: () {
+                                        onSelected(optionsList[index]);
+                                      },
+                                    );
+                                  },
+                                ),
                               ),
                             ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                            ),
-                          ),
-                        ),
+                          );
+                        },
                       ),
+
+
                       sizedBoxWT15,
                       PrimaryButton_Widget(
                         text: 'Add Product',

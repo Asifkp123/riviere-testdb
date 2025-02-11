@@ -300,6 +300,13 @@ class AddBuildingScreen extends StatelessWidget {
                                                                     final building = value1.buldingDetailsList[index];
                                                                     value1.deletedBuildings(building.buildingId,context);
                                                                    back(context);
+                                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                                      SnackBar(
+                                                                        content: Text("Successfully deleted!"),
+                                                                        backgroundColor: Colors.red,
+                                                                        duration: Duration(seconds: 2),
+                                                                      ),
+                                                                    );
                                                                   },
                                                                   child: Text("OK"),
                                                                 ),

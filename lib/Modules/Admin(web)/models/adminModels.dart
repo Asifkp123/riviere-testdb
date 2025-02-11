@@ -152,4 +152,8 @@ class LocationPrices {
     required this.ajman,
   });
 }
-
+class JobRollModel {
+  String jobRollId;
+  String jobRollTitle;
+  JobRollModel(this.jobRollId, this.jobRollTitle);
+}

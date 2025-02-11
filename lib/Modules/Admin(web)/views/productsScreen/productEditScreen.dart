@@ -353,7 +353,7 @@ class CategoryDropDown extends StatelessWidget {
                     }).toList(),
                     onChanged: (value) {
                       if (value != null) {
-                        categoryProvider.updateCategory(value);
+                        categoryProvider.updateCategoryForProducts(value);
                       }
                     },
                     icon: Icon(Icons.keyboard_arrow_down_outlined,

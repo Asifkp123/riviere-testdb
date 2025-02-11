@@ -73,14 +73,15 @@ class HomeScreenForAdmin extends StatelessWidget {
         return AddCustomerTypeScreen();
       }
     ),
-    Consumer<DatabaseFunctionProvider>(builder: (context, regValue, child) {
-      regValue.getJobRollForAdmin();
-      return AddJobRollScreen(
-          // from: 'NEW',
-          // oldId: '',
-
-          );
-    }),
+    // Consumer<DatabaseFunctionProvider>(builder: (context, regValue, child) {
+    //   regValue.getJobRollForAdmin();
+    //   return AddJobRollScreen(
+    //       // from: 'NEW',
+    //       // oldId: '',
+    //
+    //       );
+    // }
+    // ),
     Consumer<AdminController>(
       builder: (context,custValue,child) {
         // custValue.getCustomerType();

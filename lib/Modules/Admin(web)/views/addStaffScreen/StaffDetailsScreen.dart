@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
 
@@ -9,6 +10,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/databaseFuctionsController.dart';
+import '../homeScreen/home_screen.dart';
 import 'EditStaff.dart';
 
 class StaffDetailsPage extends StatelessWidget {
@@ -368,48 +370,109 @@ class StaffDetailsPage extends StatelessWidget {
                             ),
                             SizedBox(width: 16),
                             Expanded(child: SizedBox()),
-                            InkWell(
-                              onTap: () {
-                                callNext(
-                                    StaffEditPage(
-                                      staffImage: staffImage,
-                                      staffRoute: staffRoute,
-                                      staffRegion: staffRegion,
-                                      staffJobRole: staffJobRole,
-                                      staffId: staffId,
+                            Column(
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    callNext(
+                                        StaffEditPage(
+                                          staffImage: staffImage,
+                                          staffRoute: staffRoute,
+                                          staffRegion: staffRegion,
+                                          staffJobRole: staffJobRole,
+                                          staffId: staffId,
+                                        ),
+                                        context);
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 15, vertical: 7),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white, // Fill color white
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: Color(0xFF2C3F9D)),
                                     ),
-                                    context);
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 15, vertical: 7),
-                                decoration: BoxDecoration(
-                                  color: Colors.white, // Fill color white
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Color(0xFF2C3F9D)),
+                                    child: Row(
+                                      children: [
+                                        Image.asset(
+                                          "assets/editIcons.png",
+                                          scale: 4,
+                                        ),
+                                        SizedBox(width: 5),
+                                        InkWell(
+                                          child: Text(
+                                            "Edit",
+                                            style: GoogleFonts.poppins(
+                                                fontSize: 16,
+                                                color: Color(0xFF2C3F9D),
+                                                fontWeight: wt500),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                                child: Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/editIcons.png",
-                                      scale: 4,
+                                sizedBoxHT10,
+                                InkWell(
+                                  onTap: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext context) {
+                                        return AlertDialog(
+                                          title: Text("Confirm Delete"),
+                                          content: Text("Are you sure you want to delete this building?"),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () {
+                                                Navigator.of(context).pop();
+                                              },
+                                              child: Text("Cancel"),
+                                            ),
+                                            TextButton(
+                                              onPressed: () {
+                                               staffValue.deleteStaff(staffId);
+                                               staffValue.getStaffDetails();
+                                                callNextReplacement(HomeScreenForAdmin(), context);
+                                              },
+                                              child: Text("OK"),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: Color(0xFF2C3F9D)),
                                     ),
-                                    SizedBox(width: 5),
-                                    InkWell(
-                                      child: Text(
-                                        "Edit",
-                                        style: GoogleFonts.poppins(
-                                            fontSize: 16,
-                                            color: Color(0xFF2C3F9D),
-                                            fontWeight: wt500),
-                                      ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.delete,
+                                          color: Colors.red,
+                                          size: 20,
+                                        ),
+                                        SizedBox(width: 5),
+                                        Text(
+                                          "Delete",
+                                          style: GoogleFonts.poppins(
+                                              fontSize: 14,
+                                              color: Color(0xFF2C3F9D),
+                                              fontWeight: wt500
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
-                              ),
+                              ],
                             ),
                           ],
                         ),
+
                         SizedBox(height: 14),
                         // Consumer<MainProvider>(
                         //   builder: (context, value, child) {

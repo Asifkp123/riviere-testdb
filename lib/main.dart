@@ -279,7 +279,7 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              home: addSupplierScreen()
+              home: HomeScreenForAdmin()
               // home: HomeScreenForAdmin()
           );
         });

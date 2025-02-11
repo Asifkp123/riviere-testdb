@@ -36,6 +36,9 @@ class ProductDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
 
     final adminProvider = Provider.of<AdminController>(context, listen: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      adminProvider.updateCategoryForProducts(productCategoryName);
+    });
 
      // pass the price the controller...........
 
@@ -79,9 +82,7 @@ class ProductDetailsScreen extends StatelessWidget {
     final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
     return Consumer<AdminController>(
       builder: (context1,value,child) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          value.updateCategory(productCategoryName);
-        });
+
         return Scaffold(
           backgroundColor: whiteFFFF,
           appBar: Appbar_Widget(
@@ -219,8 +220,15 @@ class ProductDetailsScreen extends StatelessWidget {
                                           ),
                                           TextButton(
                                             onPressed: () {
-                                              // value.deleteProduct(productId);
+                                              value.deleteProduct(productId);
                                               callNextReplacement(HomeScreenForAdmin(), context);
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                SnackBar(
+                                                  content: Text("Successfully deleted!"),
+                                                  backgroundColor: Colors.red,
+                                                  duration: Duration(seconds: 2),
+                                                ),
+                                              );
                                             },
                                             child: Text("OK"),
                                           ),
@@ -363,19 +371,21 @@ Widget buildTextField(
     ),
   );
 }
-
 class CategoryDropDown extends StatelessWidget {
   CategoryDropDown({super.key});
+
+  // Make sure these category names exactly match with what you're passing
   final List<String> categories = [
     'Select Category',
+    'Five Gallon Bottle',  // Exact match
     'Pet Bottles',
-    'Five Gallon Bottle',
     'Accessories',
   ];
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
         vertical: 6,
         horizontal: 11,
       ),
@@ -396,30 +406,46 @@ class CategoryDropDown extends StatelessWidget {
             width: 250,
             child: Consumer<AdminController>(
               builder: (context, categoryProvider, child) {
-                // Make sure value exists in items list
-                String currentValue = categories.contains(categoryProvider.selectedCategoryForProducts)
-                    ? categoryProvider.selectedCategoryForProducts
-                    : 'Select Category';
+                // Get the current selected value
+                String currentValue = categoryProvider.selectedCategoryForProducts;
+
+                // Debug prints to help identify issues
+                debugPrint('Available categories: $categories');
+                debugPrint('Current selected category: $currentValue');
+
+                // Validate if the current value exists in categories
+                if (!categories.contains(currentValue)) {
+                  debugPrint('Category not found in list, defaulting to Select Category');
+                  currentValue = 'Select Category';
+                }
 
                 return DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: currentValue,
+                    isExpanded: true,
                     items: categories.map((category) {
                       return DropdownMenuItem<String>(
                         value: category,
                         child: Text(
                           category,
-                          style: TextStyle(fontSize: 16, color: Colors.black),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.black,
+                          ),
                         ),
                       );
                     }).toList(),
                     onChanged: (value) {
                       if (value != null) {
-                        categoryProvider.updateCategory(value);
+                        debugPrint('Dropdown value changed to: $value');
+                        // Make sure this method name matches with your AdminController
+                        categoryProvider.updateCategoryForProducts(value);
                       }
                     },
-                    icon: Icon(Icons.keyboard_arrow_down_outlined,
-                        color: Colors.black),
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down_outlined,
+                      color: Colors.black,
+                    ),
                   ),
                 );
               },

@@ -169,7 +169,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
       await db.collection("DELETED_JOBROLLS").doc(jobRollId).set(delJobRolls);
       await db.collection("JOBROLLS").doc(jobRollId).delete();
       print("deleted");
-      getJobRollForAdmin();
+      // getJobRollForAdmin();
       notifyListeners();
     }
     notifyListeners();
@@ -216,7 +216,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
       },
     );
 
-    getJobRollForAdmin();
+    // getJobRollForAdmin();
     notifyListeners();
   }
 
