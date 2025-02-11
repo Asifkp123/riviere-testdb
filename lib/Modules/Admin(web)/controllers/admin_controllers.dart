@@ -460,19 +460,19 @@ class AdminController with ChangeNotifier {
   ///Supplier------------------------------------------------------------
 
   TextEditingController supplierNameController=TextEditingController();
-  void addSupplier(BuildContext context,String from,String oldId){
+  void addSuppliersForAdmin(BuildContext context,String from,String oldId){
 
     String id=oldId;
-    HashMap<String,Object> custType=HashMap();
+    HashMap<String,Object> supplier=HashMap();
     if(from=="NEW"){
       id=DateTime.now().microsecondsSinceEpoch.toString();
-      custType["SUPPLIER_ID"]="S"+id;
-      custType["ADDED_DATE"]=DateTime.now();
+      supplier["SUPPLIER_ID"]="S"+id;
+      supplier["ADDED_DATE"]=DateTime.now();
     }
 
-    custType["SUPPLIER_NAME"]=supplierNameController.text;
-    custType["ADDED_BY"]="";
-    db.collection("SUPPLIER").doc(id).set(custType,SetOptions(merge:  true));
+    supplier["SUPPLIER_NAME"]=supplierNameController.text;
+    supplier["ADDED_BY"]="";
+    db.collection("SUPPLIERS").doc(id).set(supplier,SetOptions(merge:  true));
 
     if(from=="NEW"){
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added"),backgroundColor: Colors.grey,));
@@ -481,24 +481,24 @@ class AdminController with ChangeNotifier {
       HashMap<String, Object> logmap = HashMap();
       logmap["EDITED_BY"] = "";
       logmap["EDITED_TIME"] =DateTime.now();
-      db.collection("SUPPLIER").doc(oldId).collection("LOGS").doc(id).set(logmap,SetOptions(merge: true));
+      db.collection("SUPPLIERS").doc(oldId).collection("LOGS").doc(id).set(logmap,SetOptions(merge: true));
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Edited successfully"),backgroundColor: Colors.grey,));
 
     }
-    getCustomerType();
+    getSupplierForAdmin();
     notifyListeners();
   }
 
   List<SupplierModel>supplierModelList=[];
-  void getSupplier(){
-    db.collection("CUSTOMERS").get().then((value) {
+  void getSupplierForAdmin(){
+    db.collection("SUPPLIERS").get().then((value) {
       if(value.docs.isNotEmpty){
-        customerTypeList.clear();
+        supplierModelList.clear();
         for(var element in value.docs){
-          Map<String,dynamic> custType=element.data();
-          customerTypeList.add(CustomerTypeModel(
+          Map<String,dynamic> supplier=element.data();
+          supplierModelList.add(SupplierModel(
               element.id,
-              custType["CUSTOMER_NAME"].toString()??""
+              supplier["SUPPLIER_NAME"].toString()??""
           )
 
           );
@@ -507,37 +507,37 @@ class AdminController with ChangeNotifier {
       }
     },);
   }
-  //
-  // void clearCustomerType(){
-  //   customerNameController.clear();
-  // }
-  //
-  // void deleteCustomerType(BuildContext context,String custId) {
-  //   db.collection("CUSTOMERS").doc(custId).delete();
-  //   getCustomerType();
-  //   notifyListeners();
-  // }
-  //
-  // String? selectedCustId;
-  // void toggleCustTypeSelection(String custId) {
-  //   if (selectedCustId == custId) {
-  //     selectedCustId = null;
-  //   } else {
-  //     selectedCustId = custId;
-  //   }
-  //   notifyListeners();
-  // }
-  // //edit customer
-  // String? editingCustomerId;//editing an existing region or adding a new one.
-  // void editCustomerType(BuildContext context,String custId){
-  //   db.collection("CUSTOMERS").doc(custId).get().then((value) {
-  //     Map<dynamic,dynamic> cust=value.data() as Map;
-  //     if(value.exists){
-  //       customerNameController.text=cust["CUSTOMER_NAME"].toString();
-  //       editingCustomerId=custId;
-  //     }
-  //   },);
-  // }
+
+  void clearSupplierForAdmin(){
+    supplierNameController.clear();
+  }
+
+  void deleteSupplierForAdmin(BuildContext context,String supplierId) {
+    db.collection("SUPPLIERS").doc(supplierId).delete();
+    getSupplierForAdmin();
+    notifyListeners();
+  }
+
+  String? selectedSupplierId;
+  void toggleSupplierSelection(String supplierId) {
+    if (selectedSupplierId == supplierId) {
+      selectedSupplierId = null;
+    } else {
+      selectedSupplierId = supplierId;
+    }
+    notifyListeners();
+  }
+  //edit customer
+  String? editingSupplierId;//editing an existing region or adding a new one.
+  void editSupplierForAdmin(BuildContext context,String supplierId){
+    db.collection("SUPPLIERS").doc(supplierId).get().then((value) {
+      Map<dynamic,dynamic> supplier=value.data() as Map;
+      if(value.exists){
+        supplierNameController.text=supplier["SUPPLIER_NAME"].toString();
+        editingSupplierId=supplierId;
+      }
+    },);
+  }
 
   // region selection Function...........
   String _selectedRegion = '';

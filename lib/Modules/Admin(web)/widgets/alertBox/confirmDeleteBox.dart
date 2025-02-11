@@ -30,6 +30,10 @@ void showDeleteConfirmationDialog(BuildContext context, String id,String  from) 
                     value.deleteCustomerType(context,id);
                     back(context);
                   }
+                  else if(from=="deleteSupplier"){
+                    value.deleteSupplierForAdmin(context,id);
+                    back(context);
+                  }
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Deleted successfully"),backgroundColor: Colors.red,));
                 },
                 );

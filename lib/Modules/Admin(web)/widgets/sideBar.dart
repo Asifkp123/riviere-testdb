@@ -187,9 +187,8 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () => sidebarProvider.setSelectedIndex(20),
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/storeManager/unselectedstoreoperator.png",
-              selectedicon: "assets/storeManager/selectedstoreoperator.png",
-              label: 'Add Supplier ',
+              unselectedicon: "assets/adminImages/add.png",
+              label: 'Current Suppliers ',
               selected: sidebarProvider.selectedIndex == 21,
               onTap: () => sidebarProvider.setSelectedIndex(21),
             ),
