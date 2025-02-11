@@ -7,7 +7,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 
 Widget buildTextFieldGroup_Dubai(String location) {
-  return Consumer<AdminController>(
+  return Consumer<AdminProvider>(
     builder: (context1,value,child) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,7 +81,7 @@ Widget buildTextFieldDubai(
 // for detail page
 
 Widget buildTextFieldGroup_DubaiDetailPage(String location) {
-  return Consumer<AdminController>(
+  return Consumer<AdminProvider>(
     builder: (context1,value,child) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

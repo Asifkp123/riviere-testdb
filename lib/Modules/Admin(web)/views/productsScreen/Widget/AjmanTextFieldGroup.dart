@@ -7,7 +7,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 
 Widget buildTextFieldGroup_Ajman(String location) {
-  return Consumer<AdminController>(
+  return Consumer<AdminProvider>(
     builder: (context,value,child) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,7 +79,7 @@ Widget buildTextFielAjman(
 }
 
 Widget buildTextFieldGroup_AjmanDetailPage(String location) {
-  return Consumer<AdminController>(
+  return Consumer<AdminProvider>(
       builder: (context,value,child) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

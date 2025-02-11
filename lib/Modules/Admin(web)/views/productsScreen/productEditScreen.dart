@@ -33,7 +33,7 @@ class ProductEditPage extends StatelessWidget {
   Widget build(BuildContext context) {
 
     // pass the price the controller...........
-    final adminProvider = Provider.of<AdminController>(context, listen: false);
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
 
@@ -72,8 +72,8 @@ class ProductEditPage extends StatelessWidget {
         adminProvider.productOffPriceAjmanController.text = (allPrices[4]['offPrice'] ?? '').toString();
       }
     });
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
-    return Consumer<AdminController>(
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    return Consumer<AdminProvider>(
       builder: (context1,value,child) {
         return Scaffold(
           backgroundColor: whiteFFFF,
@@ -332,7 +332,7 @@ class CategoryDropDown extends StatelessWidget {
           SizedBox(
             height: 30,
             width: 250,
-            child: Consumer<AdminController>(
+            child: Consumer<AdminProvider>(
               builder: (context, categoryProvider, child) {
                 // Make sure value exists in items list
                 String currentValue = categories.contains(categoryProvider.selectedCategoryForProducts)

@@ -14,7 +14,7 @@ class RegionTabAllEmployees extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final staffDetails = Provider.of<AdminController>(context);
+    final staffDetails = Provider.of<AdminProvider>(context);
 
     // Initialize with 'All' if no region is selected
     if (staffDetails.selectedRegion.isEmpty) {
@@ -60,7 +60,7 @@ class RegionTabAllEmployees extends StatelessWidget {
     required String regionName,
     required int count,
     required bool isSelected,
-    required AdminController staffDetails,
+    required AdminProvider staffDetails,
   }) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),

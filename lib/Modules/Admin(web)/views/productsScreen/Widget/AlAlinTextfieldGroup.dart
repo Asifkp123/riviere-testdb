@@ -7,7 +7,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 
 Widget buildTextFieldGroup_AlAin(String location) {
-  return Consumer<AdminController>(
+  return Consumer<AdminProvider>(
     builder: (context,value,child) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,7 +81,7 @@ Widget buildTextFielAlAin(
 
 
 Widget buildTextFieldGroup_AlAinDetailPage(String location) {
-  return Consumer<AdminController>(
+  return Consumer<AdminProvider>(
       builder: (context,value,child) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

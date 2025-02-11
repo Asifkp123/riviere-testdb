@@ -35,7 +35,7 @@ class ProductDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    final adminProvider = Provider.of<AdminController>(context, listen: false);
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       adminProvider.updateCategoryForProducts(productCategoryName);
     });
@@ -79,8 +79,8 @@ class ProductDetailsScreen extends StatelessWidget {
         adminProvider.productOffPriceAjmanController.text = (allPrices[4]['offPrice'] ?? '').toString();
       }
     });
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
-    return Consumer<AdminController>(
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    return Consumer<AdminProvider>(
       builder: (context1,value,child) {
 
         return Scaffold(
@@ -404,7 +404,7 @@ class CategoryDropDown extends StatelessWidget {
           SizedBox(
             height: 30,
             width: 250,
-            child: Consumer<AdminController>(
+            child: Consumer<AdminProvider>(
               builder: (context, categoryProvider, child) {
                 // Get the current selected value
                 String currentValue = categoryProvider.selectedCategoryForProducts;

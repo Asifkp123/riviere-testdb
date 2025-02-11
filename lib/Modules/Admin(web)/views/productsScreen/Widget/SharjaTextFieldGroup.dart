@@ -7,7 +7,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 
 Widget buildTextFieldGroup_Sharja(String location) {
-  return Consumer<AdminController>(
+  return Consumer<AdminProvider>(
     builder: (context,value,child) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,7 +80,7 @@ Widget buildTextFielSharja(
 
 
 Widget buildTextFieldGroup_SharjaDetailPage(String location) {
-  return Consumer<AdminController>(
+  return Consumer<AdminProvider>(
       builder: (context,value,child) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
