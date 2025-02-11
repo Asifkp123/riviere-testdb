@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+
 import '../../../../../Constants/SizedBox.dart';
 import 'Widgets/normalList Widgets.dart';
 
-Widget normalViewList(BuildContext context, BranchController branchValue) {
+Widget normalViewList(BuildContext context, BranchProvider branchValue) {
   final provider = Provider.of<DashboardScreenProviderForBM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;

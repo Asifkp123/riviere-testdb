@@ -37,7 +37,7 @@ class BuildingSettingsForAdmin extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, double width) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: [
         InkWell(

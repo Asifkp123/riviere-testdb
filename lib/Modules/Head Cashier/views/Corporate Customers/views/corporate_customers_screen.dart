@@ -8,7 +8,6 @@ import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../Controllers/head_cashier_controllers.dart';
-import '../widgets/custom_tabs_for_FM.dart';
 
 class CorporateCustomersScreen extends StatelessWidget {
   CorporateCustomersScreen({super.key});
@@ -26,10 +25,10 @@ class CorporateCustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<HeadCashierDashboardScreenController>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child: Consumer<HeadCashierController>(builder: (context, value, child) {
+      child: Consumer<HeadCashierProvider>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Container(
           height: double.infinity,

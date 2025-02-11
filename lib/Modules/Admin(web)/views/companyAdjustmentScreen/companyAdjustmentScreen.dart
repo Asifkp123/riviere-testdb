@@ -18,8 +18,8 @@ class CompanyAdjustmentsForAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider = Provider.of<AdminControllerTwo>(context);
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final dateProvider = Provider.of<AdminProviderTwo>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
 
     int pendingMissingAdjustment = 4;
     int approvedMissingAdjustment = 5;
@@ -78,7 +78,7 @@ class CompanyAdjustmentsForAdmin extends StatelessWidget {
     }
 
     var width = MediaQuery.of(context).size.width;
-    AdminController mainPro = AdminController();
+    AdminProvider mainPro = AdminProvider();
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(

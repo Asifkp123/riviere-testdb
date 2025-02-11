@@ -31,8 +31,8 @@ class ProductScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
-    return Consumer<AdminController>(
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    return Consumer<AdminProvider>(
       builder: (context1,proValue,child) {
         return Scaffold(
           backgroundColor: whiteFFFF,

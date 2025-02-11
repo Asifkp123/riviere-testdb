@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 
@@ -11,7 +10,6 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../Sales Executives/Widgets/Pending cards.dart';
 import '../Sales Executives/Widgets/cards.dart';
 import 'Widgets/BuildingContainerSalesMenBM.dart';
 
@@ -68,7 +66,7 @@ class SalesMenViewVacation extends StatelessWidget {
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<BranchController>(builder: (context, branchValue, child) {
+    return Consumer<BranchProvider>(builder: (context, branchValue, child) {
       return Scaffold(
           backgroundColor: Colors.white,
           body: SingleChildScrollView(
@@ -640,7 +638,7 @@ class SalesMenViewVacation extends StatelessWidget {
 
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
-    final generalController = Provider.of<BranchController>(context);
+    final generalController = Provider.of<BranchProvider>(context);
     final isSelected = generalController.selectedToggleIndex == index;
 
     return GestureDetector(

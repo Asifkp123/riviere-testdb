@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
-import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'activeCustomersScreen_BM.dart';
@@ -18,7 +17,7 @@ class CustomersScreenBm extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Scaffold(
       backgroundColor: Colors.white,
       body: Container(
@@ -61,7 +60,7 @@ class FilterButtons extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
 
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: [
         Expanded(

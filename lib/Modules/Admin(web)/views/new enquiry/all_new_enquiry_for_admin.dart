@@ -8,7 +8,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 Widget allContent(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+  final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
   var width = MediaQuery.of(context).size.width;
   List<String> customerNames = [
     'Muhammed Irfan',
@@ -112,15 +112,13 @@ Widget allContent(BuildContext context) {
                                         textStyle: TextStyle(
                                             fontSize: 16,
                                             color: grey5454,
-                                          fontWeight: FontWeight.w400
-                                        ))),
+                                            fontWeight: FontWeight.w400))),
                                 sizedBoxWT3,
                                 Text('Muhammed Irfan',
                                     style: GoogleFonts.poppins(
                                         textStyle: TextStyle(
                                             fontSize: 16,
-                                          fontWeight: FontWeight.w500
-                                        ))),
+                                            fontWeight: FontWeight.w500))),
                               ],
                             ),
                           ],
@@ -132,8 +130,7 @@ Widget allContent(BuildContext context) {
                           Text('20/06/2024 10:56 AM',
                               style: GoogleFonts.poppins(
                                   textStyle: TextStyle(
-                                      fontSize:16,
-                                      color: black1111))),
+                                      fontSize: 16, color: black1111))),
                           sizedBoxHT5,
                           Row(
                             children: [
@@ -198,8 +195,7 @@ List<Widget> _buildHeaderItems(double width) {
                     style: GoogleFonts.poppins(
                         textStyle: GoogleFonts.poppins(
                             textStyle: TextStyle(
-                                fontSize:14,
-                                fontWeight: FontWeight.w400)))),
+                                fontSize: 14, fontWeight: FontWeight.w400)))),
                 sizedBoxWT5,
               ],
             ),

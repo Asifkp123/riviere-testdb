@@ -17,13 +17,13 @@ class InventoryTransferHomeForSMWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider =
-        Provider.of<DashboardScreenControllerForStoreManager>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: whiteF4F4,
-      body: Consumer<StoreManagerWebController>(
+      body: Consumer<StoreManagerWebProvider>(
         builder: (context, val, child) {
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

@@ -12,7 +12,7 @@ class Sidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenControllerForStoreManager>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 20),

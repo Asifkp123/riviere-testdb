@@ -7,7 +7,7 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 Widget RequestsList(BuildContext context) {
-  final provider = Provider.of<HeadCashierDashboardScreenController>(context);
+  final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
   List<String> name = [
     'Tech Innovations Inc.',
     'Future Solutions LLC',

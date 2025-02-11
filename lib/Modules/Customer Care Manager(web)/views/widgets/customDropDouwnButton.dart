@@ -6,20 +6,19 @@ import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_
 class DropdownButtonExample extends StatelessWidget {
   final List<String> options; // List of options for the dropdown
   final String initialValue; // Initial selected value
- 
+
   const DropdownButtonExample({
     Key? key,
     required this.options,
     required this.initialValue,
-
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (context) =>
-          HomeScreenController(options: options, initialValue: initialValue),
-      child: Consumer<HomeScreenController>(
+          HomeScreenProvider(options: options, initialValue: initialValue),
+      child: Consumer<HomeScreenProvider>(
         builder: (context, dropdownProvider, child) {
           return Container(
             decoration: BoxDecoration(

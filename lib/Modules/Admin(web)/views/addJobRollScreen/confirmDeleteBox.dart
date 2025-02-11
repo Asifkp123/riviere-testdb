@@ -9,7 +9,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 void showDeleteConfirmationDialogforJobRoll(
     BuildContext context, String id, String from) {
-  final value2 = Provider.of<AdminController>(context);
+  final value2 = Provider.of<AdminProvider>(context);
   showDialog(
     context: context,
     builder: (context) {

@@ -15,7 +15,7 @@ class CallLoggs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final categoryModel = Provider.of<HomeScreenController>(context);
+    final categoryModel = Provider.of<HomeScreenProvider>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Padding(

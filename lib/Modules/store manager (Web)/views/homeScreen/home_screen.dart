@@ -34,7 +34,7 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenControllerForStoreManager>(context);
+        Provider.of<DashboardScreenProviderForStoreManager>(context);
 
     return Scaffold(
       backgroundColor: whiteFFFF,

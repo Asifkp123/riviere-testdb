@@ -574,7 +574,7 @@ class pensingTaskGM extends StatelessWidget {
                       // Horizontal Menu Section
                       Expanded(
                         flex: 2,
-                        child: Consumer<BranchController>(
+                        child: Consumer<BranchProvider>(
                           builder: (context, branchValue, child) {
                             return Container(
                               height: 43,

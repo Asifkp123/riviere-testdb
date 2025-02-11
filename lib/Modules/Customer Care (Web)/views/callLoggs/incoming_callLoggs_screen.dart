@@ -17,7 +17,7 @@ class IncomingCallLoggsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     //final paginationProvider = Provider.of<PaginationScreenController>(context);
-    final homeProvider = Provider.of<HomeScreenController>(context);
+    final homeProvider = Provider.of<HomeScreenProvider>(context);
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
     double baseFontSize = (screenWidth / 1920) * 15;

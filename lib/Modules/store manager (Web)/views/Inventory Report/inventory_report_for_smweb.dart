@@ -3,24 +3,19 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
+
 import '../../../../../Constants/SizedBox.dart';
-import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
-import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class InventoryReportForSMWeb extends StatelessWidget {
   InventoryReportForSMWeb({super.key});
 
-
   List<String> generateRoutes() {
     return List.generate(
       55,
-          (index) => 'Route-${101 + index}',
+      (index) => 'Route-${101 + index}',
     );
   }
 
@@ -121,7 +116,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
     ['30/09/2024', '10:30 AM', 'Al Ain', '100', '40', '1485'],
   ];
 
-  Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context) {
+  Widget _buildDataTable(
+      List<String> columns, List<List<String>> rows, BuildContext context) {
     final double tableWidth = MediaQuery.of(context).size.width - 32;
 
     return SizedBox(
@@ -147,7 +143,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
             ),
             child: DataTable(
               border: TableBorder.all(
-                color:  Colors.white,
+                color: Colors.white,
                 width: 1.5,
               ),
               decoration: const BoxDecoration(
@@ -157,31 +153,43 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 const DataColumn(
                   label: Text(
                     'SL',
-                    style: TextStyle(color: black1111,fontSize: 14,fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                        color: black1111,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),
                   ),
                 ),
                 ...columns.map((column) => DataColumn(
-                  label: Text(
-                    column,
-                    style: const TextStyle(color: black1111,fontSize: 14,fontWeight: FontWeight.w600),
-                  ),
-                )),
+                      label: Text(
+                        column,
+                        style: const TextStyle(
+                            color: black1111,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600),
+                      ),
+                    )),
               ],
               rows: List.generate(
                 rows.length,
-                    (index) => DataRow(
+                (index) => DataRow(
                   color: MaterialStateProperty.all(
                     index.isEven ? Colors.white : whiteF5F5,
                   ),
                   cells: [
                     DataCell(Text(
                       '${index + 1}',
-                      style: const TextStyle(color: Color(0xFF545454),fontSize: 14,fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                          color: Color(0xFF545454),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600),
                     )),
                     ...rows[index].map((cell) => DataCell(Text(
-                      cell,
-                      style: const TextStyle(color: Color(0xFF545454),fontSize: 14,fontWeight: FontWeight.w600),
-                    ))),
+                          cell,
+                          style: const TextStyle(
+                              color: Color(0xFF545454),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600),
+                        ))),
                   ],
                 ),
               ),
@@ -191,20 +199,21 @@ class InventoryReportForSMWeb extends StatelessWidget {
       ),
     );
   }
-  Widget _getTableForFilter(String filter,BuildContext context) {
+
+  Widget _getTableForFilter(String filter, BuildContext context) {
     switch (filter) {
       case 'All':
-        return _buildDataTable(allColumns, allRows,context);
+        return _buildDataTable(allColumns, allRows, context);
       case 'Inventory In':
-        return _buildDataTable(inventoryInColumns, inventoryInRows,context);
+        return _buildDataTable(inventoryInColumns, inventoryInRows, context);
       case 'Inventory Out':
-        return _buildDataTable(inventoryOutColumns, inventoryOutRows,context);
+        return _buildDataTable(inventoryOutColumns, inventoryOutRows, context);
       case 'Route':
-        return _buildDataTable(routeColumns, routeRows,context);
+        return _buildDataTable(routeColumns, routeRows, context);
       case 'Warehouse':
-        return _buildDataTable(wareHouseColumns, wareHouseRows,context);
+        return _buildDataTable(wareHouseColumns, wareHouseRows, context);
       default:
-        return _buildDataTable(allColumns, allRows,context);
+        return _buildDataTable(allColumns, allRows, context);
     }
   }
 
@@ -271,7 +280,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: Consumer<StoreManagerWebController>(
+            child: Consumer<StoreManagerWebProvider>(
               builder: (context, filterProvider, child) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -292,15 +301,18 @@ class InventoryReportForSMWeb extends StatelessWidget {
                           ].map((filter) {
                             return Expanded(
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4),
                                 child: InkWell(
                                   onTap: () {
                                     filterProvider.setSelectedFilter(filter);
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.only(top: 8,bottom: 8,left: 16,right: 16),
+                                    padding: const EdgeInsets.only(
+                                        top: 8, bottom: 8, left: 16, right: 16),
                                     decoration: BoxDecoration(
-                                      color: filterProvider.selectedFilter == filter
+                                      color: filterProvider.selectedFilter ==
+                                              filter
                                           ? const Color(0xFF3F9DE0)
                                           : Colors.white,
                                       boxShadow: [
@@ -313,21 +325,31 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                       ],
                                       borderRadius: BorderRadius.circular(16),
                                     ),
-                                    child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
                                       children: [
-                                        Image.asset("assets/petBottles/inventoryIcon.png",scale: 3.5,color:
-                                       filterProvider.selectedFilter == filter
-                                        ? Colors.white
-                                            :  Colors.black,),
+                                        Image.asset(
+                                          "assets/petBottles/inventoryIcon.png",
+                                          scale: 3.5,
+                                          color:
+                                              filterProvider.selectedFilter ==
+                                                      filter
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                        ),
                                         sizedBoxWT8,
                                         Text(
                                           filter,
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
-                                            color: filterProvider.selectedFilter == filter
-                                                ? Colors.white
-                                                :  Colors.black,
+                                            color:
+                                                filterProvider.selectedFilter ==
+                                                        filter
+                                                    ? Colors.white
+                                                    : Colors.black,
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -351,24 +373,37 @@ class InventoryReportForSMWeb extends StatelessWidget {
                             children: [
                               SizedBox(
                                   width: 164,
-                                  child: CustomAutocomplete(showTitle: false,
+                                  child: CustomAutocomplete(
+                                    showTitle: false,
                                     title: "",
                                     hintText: "Route-109",
-                                    options: const ['101', '102', '103', '104', '105', '106'],
+                                    options: const [
+                                      '101',
+                                      '102',
+                                      '103',
+                                      '104',
+                                      '105',
+                                      '106'
+                                    ],
                                     onSelected: (String selection) {},
-                                    borderRadius: 14,)),
+                                    borderRadius: 14,
+                                  )),
                               sizedBoxWT10,
                               SizedBox(
                                 width: 164,
-                                child: _buildDateField('From Date', true, context),
+                                child:
+                                    _buildDateField('From Date', true, context),
                               ),
                               sizedBoxWT10,
                               SizedBox(
                                 width: 164,
-                                child: _buildDateField('To Date', false, context),
+                                child:
+                                    _buildDateField('To Date', false, context),
                               ),
                               sizedBoxWT30,
-                              Expanded(child: _buildDropdown('Filled 5 Gallon Bottle')),
+                              Expanded(
+                                  child:
+                                      _buildDropdown('Filled 5 Gallon Bottle')),
                             ],
                           ),
                         ],
@@ -380,13 +415,15 @@ class InventoryReportForSMWeb extends StatelessWidget {
                       child: Row(
                         children: [
                           SizedBox(
-                            width:254,
-                            child: _buildBalanceCard('Opening Balance', '2,152'),
+                            width: 254,
+                            child:
+                                _buildBalanceCard('Opening Balance', '2,152'),
                           ),
                           sizedBoxWT10,
                           SizedBox(
                             width: 254,
-                            child: _buildBalanceCard('Closing Balance', '2,000'),
+                            child:
+                                _buildBalanceCard('Closing Balance', '2,000'),
                           ),
                         ],
                       ),
@@ -395,7 +432,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     // Data Table
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: _getTableForFilter(filterProvider.selectedFilter,context),
+                      child: _getTableForFilter(
+                          filterProvider.selectedFilter, context),
                     ),
                     // Pagination
                     Padding(
@@ -412,7 +450,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
     );
   }
 
-
   Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
     return GestureDetector(
       onTap: () async {
@@ -424,8 +461,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
         );
 
         if (selectedDate != null) {
-
-          final dateProvider = Provider.of<StoreManagerWebController>(context, listen: false);
+          final dateProvider =
+              Provider.of<StoreManagerWebProvider>(context, listen: false);
           if (isFromDate) {
             dateProvider.setFromDate(selectedDate);
           } else {
@@ -433,7 +470,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
           }
         }
       },
-      child: Consumer<StoreManagerWebController>(
+      child: Consumer<StoreManagerWebProvider>(
         builder: (context, dateProvider, child) {
           String displayText = label;
           final dateFormatter = DateFormat('MM/dd/yyyy');
@@ -463,11 +500,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 const Positioned(
                   left: 12,
                   top: 12,
-                  child: Icon(
-                    Icons.calendar_month_outlined,
-                    size: 20,
-                    color: Colors.black
-                  ),
+                  child: Icon(Icons.calendar_month_outlined,
+                      size: 20, color: Colors.black),
                 ),
               ],
             ),
@@ -476,7 +510,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _buildDropdown(String hint) {
     return Container(
@@ -518,27 +551,23 @@ class InventoryReportForSMWeb extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: GoogleFonts.poppins(
-              textStyle: TextStyle(
-                fontSize: 14,
-                fontWeight: wt600,
-                color: black1111,
-              ),
-            )
-          ),
+          Text(title,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: 14,
+                  fontWeight: wt600,
+                  color: black1111,
+                ),
+              )),
           sizedBoxHT3,
-          Text(
-            value,
-            style: GoogleFonts.poppins(
-              textStyle: TextStyle(
-                fontSize: 16,
-                fontWeight: wt600,
-                color: black2129,
-              ),
-            )
-          ),
+          Text(value,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: 16,
+                  fontWeight: wt600,
+                  color: black2129,
+                ),
+              )),
         ],
       ),
     );

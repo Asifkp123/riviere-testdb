@@ -19,7 +19,7 @@ class CustomerDetailsForAdmin extends StatelessWidget {
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.all(8),
-        child: Consumer<AdminController>(
+        child: Consumer<AdminProvider>(
           builder: (context, controller, child) {
             return Container(
               decoration: const BoxDecoration(
@@ -50,7 +50,7 @@ class CustomerDetailsForAdmin extends StatelessWidget {
   }
 
   Widget _buildHeader(double width, BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: [
         InkWell(
@@ -174,7 +174,7 @@ class CustomerDetailsForAdmin extends StatelessWidget {
   }
 
   Widget _buildViewToggleButton() {
-    return Consumer<AdminController>(
+    return Consumer<AdminProvider>(
       builder: (context, controller, child) {
         return GestureDetector(
           onTap: controller.toggleExpansion,

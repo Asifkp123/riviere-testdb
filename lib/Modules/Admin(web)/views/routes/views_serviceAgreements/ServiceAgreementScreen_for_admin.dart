@@ -7,9 +7,7 @@ import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/
 import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/extraServiceAgriment_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/returnServiceAgreement_for_admin.dart';
 
-import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'lostServiceAgreement_for_admin.dart';
 import 'newServiceAgreements_for_admin.dart';
@@ -22,7 +20,7 @@ class ServiceAgreementScreenForAdmin extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: transparent,
@@ -87,7 +85,7 @@ class FilterButtons extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
 
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: categories.map((category) {
@@ -160,5 +158,3 @@ class FilterButtons extends StatelessWidget {
     );
   }
 }
-
-

@@ -12,7 +12,7 @@ class Missingadjustmenttabscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Container(
       child: Column(
         children: [
@@ -42,7 +42,7 @@ class RejectedMissingAdjustmentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     var width = MediaQuery.of(context).size.width;
 
     return Column(
@@ -184,7 +184,7 @@ class PendingMissingAdjustmentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     var width = MediaQuery.of(context).size.width;
 
     return Column(
@@ -395,7 +395,7 @@ class ApprovedMissingAdjustmentScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     var width = MediaQuery.of(context).size.width;
 
     return Column(

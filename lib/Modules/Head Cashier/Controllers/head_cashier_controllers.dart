@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-class HeadCashierController with ChangeNotifier {
+class HeadCashierProvider with ChangeNotifier {
   /// tab for CorporateCustomers
 
   String _selectedTab = 'All';

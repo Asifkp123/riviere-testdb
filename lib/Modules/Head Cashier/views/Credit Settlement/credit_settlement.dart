@@ -6,7 +6,6 @@ import 'package:riviere/Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../Controllers/head_cashier_controllers.dart';
-import '../Corporate Customers/widgets/custom_tabs_for_FM.dart';
 
 class HeadCashierCreditSettlement extends StatelessWidget {
   HeadCashierCreditSettlement({super.key});
@@ -28,7 +27,7 @@ class HeadCashierCreditSettlement extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child: Consumer<HeadCashierController>(builder: (context, value, child) {
+      child: Consumer<HeadCashierProvider>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Column(
           children: [

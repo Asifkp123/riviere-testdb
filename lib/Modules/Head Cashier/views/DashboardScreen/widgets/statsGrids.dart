@@ -1,17 +1,14 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
-
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/statCard.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/totalAmountCard.dart';
 
 class StatsGridForHeadCashier extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<HeadCashierDashboardScreenController>(context);
+    final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     return GridView(
       shrinkWrap: true,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -25,7 +22,6 @@ class StatsGridForHeadCashier extends StatelessWidget {
             provider.showTotalSalesAmountScreen();
           },
           child: TotalAmountCardForHeadCashier(
-            
               title: "Total Sales Amount",
               amount: '13,360',
               amountColor: blue3F9D),
@@ -132,7 +128,6 @@ class StatsGridForHeadCashier extends StatelessWidget {
             provider.showCorporateCustomersScreen();
           },
           child: StatCardForHeadCashier(
-            
               color: Color(0xFFF0FCFF),
               icon: "assets/finantialManager/corporatecustomer.png",
               themeColor: blue8ED0,

@@ -52,7 +52,7 @@ class CustomerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
 
     int totalCustomers = customerNames.length;
     int customersInDubai = customerNames.length;
@@ -424,7 +424,7 @@ class CustomerScreen extends StatelessWidget {
                                               borderRadius:
                                                   BorderRadius.circular(14),
                                             ),
-                                            child: Consumer<AdminController>(
+                                            child: Consumer<AdminProvider>(
                                               builder: (context,
                                                   categoryProvider, child) {
                                                 return DropdownButtonHideUnderline(
@@ -1008,7 +1008,7 @@ class FilterButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider =
-        Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: cities.map((city) {
         return Padding(

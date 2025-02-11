@@ -22,7 +22,7 @@ import '../../controllers/admin_controllers.dart';
 
 class RouteDetailScreenForAdmin extends StatelessWidget {
   RouteDetailScreenForAdmin({super.key});
-  AdminController mainPro = AdminController();
+  AdminProvider mainPro = AdminProvider();
 
   List<String> routeNumbers = ["111", "123", "345", "349"];
 
@@ -36,7 +36,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
     return Container(

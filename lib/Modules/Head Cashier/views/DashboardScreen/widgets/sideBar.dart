@@ -7,7 +7,7 @@ class SidebarForHeadCashier extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<HeadCashierDashboardScreenController>(context);
+        Provider.of<HeadCashierDashboardScreenProvider>(context);
 
     return Container(
       decoration: BoxDecoration(

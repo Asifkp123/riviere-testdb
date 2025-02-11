@@ -23,8 +23,8 @@ class AddProductScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
-    return Consumer<AdminController>(
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    return Consumer<AdminProvider>(
       builder: (context1,addValue,child) {
         return Scaffold(
           backgroundColor: whiteFFFF,
@@ -243,6 +243,7 @@ Widget buildTextField(
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
             onChanged: (text) {
+              // Handle the text input
               print('Input: $text');
             },
           ),
@@ -251,7 +252,6 @@ Widget buildTextField(
     ),
   );
 }
-
 
 class CategoryDropDown extends StatelessWidget {
   CategoryDropDown({super.key});
@@ -282,7 +282,7 @@ class CategoryDropDown extends StatelessWidget {
           SizedBox(
             height: 30,
             width: 250,
-            child: Consumer<AdminController>(
+            child: Consumer<AdminProvider>(
               builder: (context, categoryProvider, child) {
                 return DropdownButtonHideUnderline(
                   child:  DropdownButton<String>(

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-class LoginScreenController with ChangeNotifier {
+class LoginScreenProvider with ChangeNotifier {
   int _remainingSeconds = 225; // 3 minutes and 45 seconds
   String _mobileNumber = "+971-8765432";
   Timer? _timer;

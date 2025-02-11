@@ -47,7 +47,7 @@ class StaffDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final staffProvider = Provider.of<AdminController>(context, listen: false);
+    final staffProvider = Provider.of<AdminProvider>(context, listen: false);
     staffProvider.fetchDeactivationStatus(staffId);
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -69,7 +69,7 @@ class StaffDetailsPage extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Consumer<AdminController>(
+                  Consumer<AdminProvider>(
                     builder: (context, staffValue, child) => Column(
                       children: [
                         Container(
@@ -149,7 +149,7 @@ class StaffDetailsPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminController>(
+                                    child: Consumer<AdminProvider>(
                                       builder:
                                           (context, categoryProvider, child) {
                                         return DropdownButtonHideUnderline(
@@ -217,7 +217,7 @@ class StaffDetailsPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminController>(
+                                    child: Consumer<AdminProvider>(
                                       builder:
                                           (context, categoryProvider, child) {
                                         return DropdownButtonHideUnderline(
@@ -289,7 +289,7 @@ class StaffDetailsPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminController>(
+                                    child: Consumer<AdminProvider>(
                                         builder: (context1, value1, child) {
                                       return Consumer<DatabaseFunctionProvider>(
                                         builder:

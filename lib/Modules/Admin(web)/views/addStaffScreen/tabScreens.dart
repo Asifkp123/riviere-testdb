@@ -19,7 +19,7 @@ class TabScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Column(
       children: [
         Container(
@@ -80,7 +80,7 @@ class TabScreen extends StatelessWidget {
   Widget getContentForEmployee(
     BuildContext context,
   ) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     switch (provider.selectedEmployee) {
       case 'All':
         return getContentForSelectedCategory(
@@ -159,10 +159,10 @@ class EmployeeDetailScreen extends StatelessWidget {
   List<String> routeNumbers = ["111", "123", "345", "349"];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-      return Consumer<AdminController>(
+      return Consumer<AdminProvider>(
           builder: (context1, staffDetails, child) {
         return staffDetails.filteredStaffList.isNotEmpty
             ? GridView.builder(
@@ -337,7 +337,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                                     sizedBoxWT5,
                                     SizedBox(
                                       height: 30,
-                                      child: Consumer<AdminController>(builder:
+                                      child: Consumer<AdminProvider>(builder:
                                           (context2, adminProvider, child) {
                                         return Consumer<
                                                 DatabaseFunctionProvider>(
@@ -390,7 +390,6 @@ class EmployeeDetailScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
-
                               Expanded(
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.end,

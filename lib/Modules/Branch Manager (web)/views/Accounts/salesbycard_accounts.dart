@@ -9,26 +9,19 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
 import '../../../Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
-import '../../../Finance Manager(Web)/views/Corporate Customers/widgets/custom_tabs_for_FM.dart';
-import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/summerySection.dart';
-import '../../../Finance Manager(Web)/views/DashboardScreen/widgets/tableDataForSalesByCard.dart';
 
 class SalesByCardDetailScreenBranch extends StatelessWidget {
   SalesByCardDetailScreenBranch({super.key});
-
-
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Scaffold(body:
-    Padding(
+    return Scaffold(
+        body: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child:
-      Consumer<FinanceManagerProvider>(builder: (context, value, child) {
+      child: Consumer<FinanceManagerProvider>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Column(
           children: [
@@ -58,12 +51,11 @@ class SalesByCardDetailScreenBranch extends StatelessWidget {
                           color: Colors.white,
                           boxShadow: [
                             BoxShadow(
-                              color: Color(
-                                  0x14000000), // #00000014 in ARGB format
+                              color:
+                                  Color(0x14000000), // #00000014 in ARGB format
                               blurRadius: 16.0, // Similar to the blur effect
                               spreadRadius: 0.0, // No spread
-                              offset:
-                              Offset(0, 0), // x and y offset (0px 0px)
+                              offset: Offset(0, 0), // x and y offset (0px 0px)
                             ),
                           ],
                           shape: BoxShape.circle),
@@ -101,93 +93,94 @@ class SalesByCardDetailScreenBranch extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-
                     Expanded(
                       flex: 3,
-                      child: Consumer<BranchController>(
-                          builder: (context,val,child) {
-                            return Column(
-                              children: [
-
-
-                                sizedBoxHT20,
-                                Padding(
-                                  padding: const EdgeInsets.only(left: 15),
-                                  child: Row(
+                      child: Consumer<BranchProvider>(
+                          builder: (context, val, child) {
+                        return Column(
+                          children: [
+                            sizedBoxHT20,
+                            Padding(
+                              padding: const EdgeInsets.only(left: 15),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    height: 32,
+                                    width: 32,
+                                    decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(7)),
+                                    child: Image.asset(
+                                      "assets/images/ariffkhanimage.png",
+                                      fit: BoxFit.fill,
+                                    ),
+                                  ),
+                                  sizedBoxWT8,
+                                  Column(
                                     children: [
-                                      Container(
-                                        height: 32,
-                                        width: 32,
-                                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(7)),
-                                        child: Image.asset(
-                                          "assets/images/ariffkhanimage.png",
-                                          fit: BoxFit.fill,
-                                        ),
+                                      Text_Widget(
+                                        text: "Arif Khan",
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w500,
+                                        color: black1111,
                                       ),
-                                      sizedBoxWT8,
-                                      Column(
-                                        children: [
-                                          Text_Widget(
-                                            text: "Arif Khan",
-                                            fontSize: 14,
-                                            fontweight: FontWeight.w500,
-                                            color: black1111,
-                                          ),
-                                          RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text: 'EMP ID ',
-                                                  style: TextStyle(
-                                                    fontSize: 10,
-                                                    fontWeight: wt400,
-                                                    color: grey5454,
-                                                  ),
-                                                ),
-                                                WidgetSpan(
-                                                  child: Text(
-                                                    '1030',
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      fontWeight: wt600,
-                                                      color: blue008E,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
+                                      RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: 'EMP ID ',
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: wt400,
+                                                color: grey5454,
+                                              ),
                                             ),
-                                          )
-                                        ],
-                                      ),
-                                      sizedBoxWT10,
-                                      FilterButtonCard(
-                                        label: "All",
-                                        isSelected: val.selectedFilter == "ALL",
-                                        onTap: () => val.updateFilter("ALL"),
-                                      ),
-                                      sizedBoxWT5,
-                                      FilterButtonCard(
-                                        label: "Ariff Muhammed",
-                                        isSelected: val.selectedFilter == "Ariff Muhammed",
-                                        onTap: () => val.updateFilter("Ariff Muhammed"),
-                                      ),
-                                      sizedBoxWT5,
-                                      FilterButtonCard(
-                                        label: "Zainul Abidin",
-                                        isSelected: val.selectedFilter == "Zainul Abidin",
-                                        onTap: () => val.updateFilter("Zainul Abidin"),
-                                      ),
+                                            WidgetSpan(
+                                              child: Text(
+                                                '1030',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: wt600,
+                                                  color: blue008E,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      )
                                     ],
                                   ),
-                                ),
-                                sizedBoxHT15,
-                                Expanded(
-                                    child: _getContentForSelectedCategory(
-                                        selectedCategory, context)),
-                              ],
-                            );
-                          }
-                      ),
+                                  sizedBoxWT10,
+                                  FilterButtonCard(
+                                    label: "All",
+                                    isSelected: val.selectedFilter == "ALL",
+                                    onTap: () => val.updateFilter("ALL"),
+                                  ),
+                                  sizedBoxWT5,
+                                  FilterButtonCard(
+                                    label: "Ariff Muhammed",
+                                    isSelected:
+                                        val.selectedFilter == "Ariff Muhammed",
+                                    onTap: () =>
+                                        val.updateFilter("Ariff Muhammed"),
+                                  ),
+                                  sizedBoxWT5,
+                                  FilterButtonCard(
+                                    label: "Zainul Abidin",
+                                    isSelected:
+                                        val.selectedFilter == "Zainul Abidin",
+                                    onTap: () =>
+                                        val.updateFilter("Zainul Abidin"),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            sizedBoxHT15,
+                            Expanded(
+                                child: _getContentForSelectedCategory(
+                                    selectedCategory, context)),
+                          ],
+                        );
+                      }),
                     ),
                     Flexible(
                       flex: 1,
@@ -227,52 +220,47 @@ Widget _buildSummaryColumn(String value, String label) {
     children: [
       isAED
           ? RichText(
-        text: TextSpan(
-          children: [
-            TextSpan(
-              text: value.split(' ')[0],
-              style:GoogleFonts.poppins(
-                  textStyle:  const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    color: green7100,
-                  )
-              ),
-            ),
-            TextSpan(
-                text: ' AED',
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: grey5454,
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: value.split(' ')[0],
+                    style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: green7100,
+                    )),
                   ),
-                )
-            ),
-          ],
-        ),
-      )
-          : Text(
-        value,
-        style:GoogleFonts.poppins(
-            textStyle:  const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w600,
-              color: green7100,
+                  TextSpan(
+                      text: ' AED',
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: grey5454,
+                        ),
+                      )),
+                ],
+              ),
             )
-        ),
-      ),
+          : Text(
+              value,
+              style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w600,
+                color: green7100,
+              )),
+            ),
       sizedBoxHT8,
-      Text(
-          label,
+      Text(label,
           style: GoogleFonts.poppins(
             textStyle: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w500,
               color: grey5454,
             ),
-          )
-      ),
+          )),
     ],
   );
 }
@@ -309,17 +297,14 @@ Widget _buildSalesByCardHeader() {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset('assets/finantialManager/salesbycard.png', scale: 4),
+                Image.asset('assets/finantialManager/salesbycard.png',
+                    scale: 4),
                 sizedBoxWT8,
                 Text(
                   'Sales By Card',
                   style: GoogleFonts.poppins(
                       textStyle: TextStyle(
-                          fontSize: 14,
-                          fontWeight: wt600,
-                          color: black1111
-                      )
-                  ),
+                          fontSize: 14, fontWeight: wt600, color: black1111)),
                 ),
               ],
             ),
@@ -344,128 +329,118 @@ Widget _buildSummarySection() {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: 65,),
+        SizedBox(
+          height: 65,
+        ),
         _buildSalesByCardHeader(),
         sizedBoxHT10,
         Container(
           width: double.infinity,
-          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 10),
+          padding: EdgeInsets.symmetric(vertical: 8, horizontal: 10),
           decoration: BoxDecoration(
               color: Colors.white, // Background color of the container
               boxShadow: [
                 BoxShadow(
                   color: Color(0x1A000000), // Shadow color with 10% opacity
-                  offset: Offset(0, 1),    // Horizontal and vertical offset
-                  blurRadius: 20,         // Blur radius
-                  spreadRadius: 0,        // Spread radius
+                  offset: Offset(0, 1), // Horizontal and vertical offset
+                  blurRadius: 20, // Blur radius
+                  spreadRadius: 0, // Spread radius
                 ),
               ],
-              borderRadius: BorderRadius.circular(13)
-          ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              borderRadius: BorderRadius.circular(13)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                  "Total Routes",
+              Text("Total Routes",
                   style: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       fontSize: 16,
                       fontWeight: wt600,
                       color: black1111,
                     ),
-                  )
-              ),
-              Text(
-                  "500",
+                  )),
+              Text("500",
                   style: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       fontSize: 16,
                       fontWeight: wt600,
                       color: black1111,
                     ),
-                  )
-              ),
+                  )),
             ],
           ),
         ),
         sizedBoxHT10,
         Container(
           width: double.infinity,
-          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 10),
+          padding: EdgeInsets.symmetric(vertical: 8, horizontal: 10),
           decoration: BoxDecoration(
               color: Colors.white, // Background color of the container
               boxShadow: [
                 BoxShadow(
                   color: Color(0x1A000000), // Shadow color with 10% opacity
-                  offset: Offset(0, 1),    // Horizontal and vertical offset
-                  blurRadius: 20,         // Blur radius
-                  spreadRadius: 0,        // Spread radius
+                  offset: Offset(0, 1), // Horizontal and vertical offset
+                  blurRadius: 20, // Blur radius
+                  spreadRadius: 0, // Spread radius
                 ),
               ],
-              borderRadius: BorderRadius.circular(13)
-          ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              borderRadius: BorderRadius.circular(13)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                  "Completed",
+              Text("Completed",
                   style: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       fontSize: 16,
                       fontWeight: wt600,
                       color: black1111,
                     ),
-                  )
-              ),
-              Text(
-                  "450",
+                  )),
+              Text("450",
                   style: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       fontSize: 16,
                       fontWeight: wt600,
                       color: black1111,
                     ),
-                  )
-              ),
+                  )),
             ],
           ),
         ),
         sizedBoxHT10,
         Container(
           width: double.infinity,
-          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 10),
+          padding: EdgeInsets.symmetric(vertical: 8, horizontal: 10),
           decoration: BoxDecoration(
               color: Colors.white, // Background color of the container
               boxShadow: [
                 BoxShadow(
                   color: Color(0x1A000000), // Shadow color with 10% opacity
-                  offset: Offset(0, 1),    // Horizontal and vertical offset
-                  blurRadius: 20,         // Blur radius
-                  spreadRadius: 0,        // Spread radius
+                  offset: Offset(0, 1), // Horizontal and vertical offset
+                  blurRadius: 20, // Blur radius
+                  spreadRadius: 0, // Spread radius
                 ),
               ],
-              borderRadius: BorderRadius.circular(13)
-          ),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              borderRadius: BorderRadius.circular(13)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                  "Pending Routes",
+              Text("Pending Routes",
                   style: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       fontSize: 16,
                       fontWeight: wt600,
                       color: redD90000,
                     ),
-                  )
-              ),
-              Text(
-                  "50",
+                  )),
+              Text("50",
                   style: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       fontSize: 16,
                       fontWeight: wt600,
                       color: redD90000,
                     ),
-                  )
-              ),
+                  )),
             ],
           ),
         )
@@ -497,41 +472,35 @@ Widget _buildSalesmanCard(String title, String value, Color valueColor) {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-            title,
+        Text(title,
             style: GoogleFonts.poppins(
               textStyle: TextStyle(
                 fontSize: 12,
                 fontWeight: wt500,
                 color: grey5454,
               ),
-            )
-        ),
+            )),
         sizedBoxHT3,
-        Text(
-            value,
+        Text(value,
             style: GoogleFonts.poppins(
               textStyle: TextStyle(
                 fontSize: 14,
                 fontWeight: wt500,
                 color: valueColor,
               ),
-            )
-        ),
+            )),
       ],
     ),
   );
 }
-
-
-
 
 class FilterButtonCard extends StatelessWidget {
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
-  FilterButtonCard({required this.label, required this.isSelected, required this.onTap});
+  FilterButtonCard(
+      {required this.label, required this.isSelected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -541,7 +510,7 @@ class FilterButtonCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? blue2C3F : whiteFFFF,
-          border: Border.all(color: isSelected?Colors.transparent:grey9B9B),
+          border: Border.all(color: isSelected ? Colors.transparent : grey9B9B),
           borderRadius: BorderRadius.circular(30),
         ),
         child: Text(
@@ -555,7 +524,6 @@ class FilterButtonCard extends StatelessWidget {
     );
   }
 }
-
 
 class TableDataForSalesByCard extends StatelessWidget {
   const TableDataForSalesByCard({
@@ -729,17 +697,17 @@ class TableDataForSalesByCard extends StatelessWidget {
       child: Row(
         children: headers
             .map((header) => Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(left: 10.0),
-            child: Text(
-              header,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ))
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 10.0),
+                    child: Text(
+                      header,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ))
             .toList(),
       ),
     );
@@ -754,18 +722,18 @@ class TableDataForSalesByCard extends StatelessWidget {
       child: Row(
         children: payment.entries
             .map((entry) => Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(left: 10.0),
-            child: Text(
-              entry.value,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
-              ),
-            ),
-          ),
-        ))
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 10.0),
+                    child: Text(
+                      entry.value,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ))
             .toList(),
       ),
     );
@@ -778,35 +746,35 @@ class TableDataForSalesByCard extends StatelessWidget {
       children: [
         isAED
             ? RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: value.split(' ')[0],
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: value.split(' ')[0],
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.green,
+                      ),
+                    ),
+                    TextSpan(
+                      text: ' AED',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : Text(
+                value,
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
                   color: Colors.green,
                 ),
               ),
-              TextSpan(
-                text: ' AED',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[600],
-                ),
-              ),
-            ],
-          ),
-        )
-            : Text(
-          value,
-          style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-            color: Colors.green,
-          ),
-        ),
         const SizedBox(height: 8),
         Text(
           label,

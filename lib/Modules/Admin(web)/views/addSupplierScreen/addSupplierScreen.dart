@@ -16,7 +16,7 @@ class addSupplierScreen extends StatelessWidget {
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.only(left: 10.0),
-        child: Consumer<AdminController>(
+        child: Consumer<AdminProvider>(
             builder: (context,value,child) {
               return Container(
                 child: Column(

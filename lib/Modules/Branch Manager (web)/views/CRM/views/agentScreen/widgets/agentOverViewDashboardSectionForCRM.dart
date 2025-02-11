@@ -18,7 +18,7 @@ class AgentOverviewDashboardSectionForCRM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<HomeScreenController>(context);
+    final homeProvider = Provider.of<HomeScreenProvider>(context);
     return SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
