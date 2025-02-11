@@ -78,9 +78,10 @@ class HomeScreenForAdmin extends StatelessWidget {
 
           );
     }),
-    Consumer<AdminProvider>(builder: (context, custValue, child) {
-      // custValue.getCustomerType();
-      return addSupplierScreen();
+    Consumer<AdminProvider>(
+        builder: (context,sValue,child) {
+          sValue.getSupplierForAdmin();
+          return addSupplierScreen();
     }),
   ];
 

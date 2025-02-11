@@ -39,7 +39,7 @@ class addSupplierScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Text_Widget(
-                            text: "Add Supplier",
+                            text: "Current Suppliers",
                             fontSize: 22,
                             fontweight: wt500,
                           ),
@@ -54,15 +54,15 @@ class addSupplierScreen extends StatelessWidget {
                           return Wrap(
                             spacing: 16, // Space between containers horizontally
                             runSpacing: 16, // Space between rows
-                            children: value.regionModelList.map((region) {
-                              bool isSelected=value.selectedRegionId==region.regionId;
+                            children: value.supplierModelList.map((suppiler) {
+                              bool isSelected=value.selectedSupplierId==suppiler.supplierId;
                               return GestureDetector(
                                 onTap: () {
-                                  value.toggleRegionSelection(region.regionId);
+                                  value.toggleSupplierSelection(suppiler.supplierId);
                                 },
                                 child: Container(
                                   // width: 250,
-                                  width: (region.regionName.length * 10).clamp(250, constraints.maxWidth * 0.8).toDouble(),
+                                  width: (suppiler.SupplierName.length * 10).clamp(250, constraints.maxWidth * 0.8).toDouble(),
                                   height: 60,
                                   decoration: BoxDecoration(
                                     color: blueF3FF,
@@ -75,7 +75,7 @@ class addSupplierScreen extends StatelessWidget {
                                     children: [
                                       Flexible(
                                         child: Text(
-                                          region.regionName,style: TextStyle(
+                                          suppiler.SupplierName,style: TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w500,
 
@@ -105,7 +105,7 @@ class addSupplierScreen extends StatelessWidget {
                                                     backgroundColor: whiteFFFF,
                                                   ),
                                                   onPressed: () {
-                                                    value.editRegionForAdmin(context,region.regionId);
+                                                    value.editSupplierForAdmin(context,suppiler.supplierId);
                                                   },
                                                   icon: Image.asset("assets/icons/editbutton.png", scale: 4),
                                                 ),
@@ -126,7 +126,7 @@ class addSupplierScreen extends StatelessWidget {
                                                     backgroundColor: whiteFFFF,
                                                   ),
                                                   onPressed: () {
-                                                    showDeleteConfirmationDialog( context, region.regionId,"deleteRegion");
+                                                    showDeleteConfirmationDialog( context, suppiler.supplierId,"deleteSupplier");
                                                     // value.deleteRegionForAdmin(region.id);
                                                   },
                                                   icon: Image.asset("assets/icons/deletebutton.png", scale: 4),
@@ -150,12 +150,12 @@ class addSupplierScreen extends StatelessWidget {
                           padding: EdgeInsets.symmetric(horizontal: 16),
                           width: 300,
                           child: TextField(
-                            controller: value.regionNameController,
+                            controller: value.supplierNameController,
                             decoration: InputDecoration(
                               filled: true,
                               fillColor: greyF4F5,
                               border: OutlineInputBorder(borderSide: BorderSide.none),
-                              hintText: 'Enter New Region',
+                              hintText: 'Enter New Suppiler',
                             ),
                           ),
                         ),
@@ -164,18 +164,18 @@ class addSupplierScreen extends StatelessWidget {
                           child: FloatingActionButton(
                             backgroundColor: whiteFFFF,
                             onPressed: () {
-                              if(value.editingRegionId?.isNotEmpty??false){
-                                value.addRegionsForAdmin(context,"EDIT", value.editingRegionId??"");
+                              if(value.editingSupplierId?.isNotEmpty??false){
+                                value.addSuppliersForAdmin(context,"EDIT", value.editingSupplierId??"");
                               }
                               else{
-                                value.addRegionsForAdmin(context,"NEW","" );
+                                value.addSuppliersForAdmin(context,"NEW","" );
                               }
 
-                              value.clearRegionForAdmin();
-                              value.editingRegionId="";
+                              value.clearSupplierForAdmin();
+                              value.editingSupplierId="";
                             },
                             shape: CircleBorder(side: BorderSide(color: blue3F9D)),
-                            child: (value.editingRegionId!=null&&value.editingRegionId!.isNotEmpty)?
+                            child: (value.editingSupplierId!=null&&value.editingSupplierId!.isNotEmpty)?
                             Text_Widget(text: "Save",fontSize: 14,fontweight: FontWeight.w500, color: violet3F9D,):
                             Icon(
                               Icons.add,
