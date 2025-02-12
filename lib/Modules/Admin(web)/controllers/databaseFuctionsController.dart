@@ -132,21 +132,35 @@ class DatabaseFunctionProvider with ChangeNotifier {
   }
 
   List<JobRollModel> jobRollModelList = [];
+
   void getJobRollForAdmin() {
     db.collection("JOBROLLS").get().then(
-      (value) {
+          (value) {
         if (value.docs.isNotEmpty) {
           jobRollModelList.clear();
-          for (var element in value.docs) {
+          print("Fetched Job Roles from Firebase");
+
+          value.docs.forEach((element) {
             Map<String, dynamic> reg = element.data();
+
+            // Add to list
             jobRollModelList.add(JobRollModel(
                 element.id, reg["JOBROLL_TITLE"].toString() ?? ""));
-          }
+
+            // Print Each Job Roll
+            print("JobRoll ID: ${element.id}, Title: ${reg["JOBROLL_TITLE"]}");
+          });
+
+          print("Total Job Roles: ${jobRollModelList.length}");
+        } else {
+          print("No Job Roles found in Firebase.");
         }
-        notifyListeners();
       },
-    );
+    ).catchError((error) {
+      print("Error fetching Job Roles: $error");
+    });
   }
+
 
   void toggleJobRollSelection(String jobRollId) {
     if (selectedJobRollId == jobRollId) {

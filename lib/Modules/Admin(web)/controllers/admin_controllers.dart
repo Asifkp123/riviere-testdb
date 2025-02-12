@@ -72,6 +72,10 @@ class AdminProvider with ChangeNotifier {
     _selectedEmployeeType = jobRole;
     notifyListeners();
   }
+  void initializeJobRole(String jobRole) {
+    _selectedJobRole = jobRole;
+    notifyListeners();
+  }
 
   String _selectedCategory = 'Pet Bottles';
 
@@ -752,7 +756,7 @@ class AdminProvider with ChangeNotifier {
     }
 
     Map<String, dynamic> staffDetails = {
-      "STAFF_JOB_ROLE": selectedEmployeeType,
+      "STAFF_JOB_ROLE": _selectedJobRole,
       "STAFF_ID": staffId,
       "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
       "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
@@ -772,11 +776,13 @@ class AdminProvider with ChangeNotifier {
         .collection("STAFF_DETAILS")
         .doc(staffId)
         .set(staffDetails, SetOptions(merge: true));
+    getStaffDetails();
     notifyListeners();
   }
 
 
   // region selection Function...........
+
   String _selectedRegion = '';
   bool _regionEditable = true;
   bool _showAllStaff = true;
@@ -793,6 +799,25 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // JobRole selection Function...........
+  String _selectedJobRole = '';
+  bool _jobRoleEditable = true;
+  bool _showAllStaffJobrole = true;
+
+  String get selectedJobRole => _selectedJobRole;
+  bool get jobRoleEditable => _jobRoleEditable;
+  bool get showAllStaffJobRole => _showAllStaffJobrole;
+
+  void updateJobRole(String newJobRole) {
+    if (_jobRoleEditable) {
+      _selectedJobRole = newJobRole;
+      _showAllStaffJobrole = false;
+      print("Updated Job Role: $_selectedJobRole");
+      notifyListeners();
+    }
+  }
+
 
   // Get Staff Details.............
   List<StaffDetailsClass> addStaffDetailsList = [];
@@ -835,15 +860,49 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  // Employee Tab...........
+  String? _selectedEmployee;
+
+  String? get selectedEmployee => _selectedEmployee;
+
+  void setSelectedEmployee(String employee) {
+    _selectedEmployee = employee;
+    notifyListeners();
+  }
+
+
   // Staff delete...............
   void deleteStaff(String staffId) async {
     try {
       await db.collection("STAFF_DETAILS").doc(staffId).delete();
+      await db.collection("LOGS").doc(staffId).delete();
       print("Staff deleted successfully");
     } catch (e) {
       print("Error deleting product: $e");
     }
   }
+
+  // Deleted Staffss...........
+
+  Future<void> deletedStaffs(String stafId, BuildContext context) async {
+    var staffData = await db.collection("STAFF_DETAILS").doc(stafId).get();
+
+    if (staffData.exists) {
+      Map<String, dynamic> staffs = staffData.data()!;
+
+      db.collection("DELETED_STAFFS").doc(stafId).set({
+        ...staffs, // ... 3 dot using copy Map into the new Map
+
+        "DELETED_BY": "",
+        "DELETED_TIME": DateTime.now(),
+      });
+      deleteStaff(stafId);
+      await getStaffDetails();
+      notifyListeners();
+    }
+  }
+
+
 
   // Staff List Filtter Based On Region Selection..............
 
@@ -889,7 +948,7 @@ class AdminProvider with ChangeNotifier {
     }
 
     Map<String,dynamic>  editStaff ={
-      "STAFF_JOB_ROLE": selectedEmployeeType,
+      "STAFF_JOB_ROLE": _selectedJobRole,
       "STAFF_ID": staffId,
       "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
       "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
@@ -1018,8 +1077,8 @@ class AdminProvider with ChangeNotifier {
     staffPhoneNumberController.clear();
     staffWhatsappController.clear();
     staffEmiratesIdController.clear();
-    _selectedEmployeeType = 'Select Job Role';
     _selectedRegion = '';
+    _selectedJobRole = '';
     _selectedRouteNo = '';
 
   }
@@ -1198,9 +1257,12 @@ class AdminProvider with ChangeNotifier {
 
     await db.collection("PRODUCTS").doc(productId).set(addProduct, SetOptions(merge: true));
 
-      getProductCategories();
-      getProductsPriceByCategory();
-      notifyListeners();
+    getAllProducts();
+    notifyListeners();
+    getProductCategories();
+    notifyListeners();
+    getProductsPriceByCategory();
+    notifyListeners();
 
       clearAddProductField();
 
@@ -1355,6 +1417,83 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  // Calculate Product OfferPrice Each Regionns.........
+
+  // Dhubai Calculate.......
+
+  void calculateDubaiOfferPrice() {
+    try {
+      double price = double.parse(productPriceDubaiController.text);
+      double offPercentage = double.parse(productOffPriceDubaiController.text);
+      double offerPrice = price - (price * offPercentage / 100);
+      productOfferPriceDubaiController.text = "${offerPrice.toStringAsFixed(2)} AED";
+      notifyListeners();
+    } catch (e) {
+      productOfferPriceDubaiController.text ="9 AED";
+    }
+  }
+
+  // AbhuDhabi Calculate......
+
+  void calculateAbuDhabiOfferPrice() {
+    try {
+      double price = double.parse(productPriceAbuDhabiController.text);
+      double offPercentage = double.parse(productOffPriceAbuDhabiController.text);
+      double offerPrice = price - (price * offPercentage / 100);
+      productOfferPriceAbuDhabiController.text = "${offerPrice.toStringAsFixed(2)} AED";
+      notifyListeners();
+    } catch (e) {
+      productOfferPriceAbuDhabiController.text = "9 AED";
+    }
+  }
+
+  // AlAin Calculate.............
+
+  void calculateAlAinOfferPrice() {
+    try {
+      double price = double.parse(productPriceAlAinController.text);
+      double offPercentage = double.parse(productOffPriceAlAinController.text);
+      double offerPrice = price - (price * offPercentage / 100);
+      productOfferPriceAlAinController.text = "${offerPrice.toStringAsFixed(2)} AED";
+      notifyListeners();
+    } catch (e) {
+      productOfferPriceAlAinController.text = "9 AED";
+    }
+  }
+
+  // Sharja Calculate.........
+
+  void calculateSharjahOfferPrice() {
+    try {
+      double price = double.parse(productPriceSharjaController.text);
+      double offPercentage = double.parse(productOffPriceSharjahController.text);
+      double offerPrice = price - (price * offPercentage / 100);
+      productOfferPriceSharjahController.text = "${offerPrice.toStringAsFixed(2)} AED";
+      notifyListeners();
+    } catch (e) {
+      productOfferPriceSharjahController.text = "9 AED";
+    }
+  }
+
+  // Ajman Calculate.......
+
+  void calculateAjmanOfferPrice() {
+    try {
+      double price = double.parse(productPriceAjmanController.text);
+      double offPercentage = double.parse(productOffPriceAjmanController.text);
+      double offerPrice = price - (price * offPercentage / 100);
+      productOfferPriceAjmanController.text = offerPrice.toStringAsFixed(2);
+      notifyListeners();
+    } catch (e) {
+      productOfferPriceAjmanController.text = "9 AED";
+    }
+  }
+
+
+
+
+
+
   // Edit Product ...................
 
   void editProductDetails(String productId){
@@ -1413,7 +1552,10 @@ class AdminProvider with ChangeNotifier {
       "EDITED_TIME":DateTime.now(),
     });
 
+    getAllProducts();
+    notifyListeners();
     getProductCategories();
+    notifyListeners();
     getProductsPriceByCategory();
     notifyListeners();
 
@@ -1428,6 +1570,28 @@ class AdminProvider with ChangeNotifier {
       print("Error deleting product: $e");
     }
   }
+
+  // Deleted Product ..........
+
+  Future<void> deletedProducts(String productId, BuildContext context) async {
+    var productData = await db.collection("PRODUCTS").doc(productId).get();
+
+    if (productData.exists) {
+      Map<String, dynamic> products = productData.data()!;
+
+      db.collection("DELETED_PRODUCTS").doc(productId).set({
+        ...products, // ... 3 dot using copy Map into the new Map
+
+        "DELETED_BY": "",
+        "DELETED_TIME": DateTime.now(),
+      });
+       deleteProduct(productId);
+      await getAllProducts();
+      notifyListeners();
+    }
+  }
+
+
 
 
   // product image pick Function..........
@@ -1499,6 +1663,7 @@ class AdminProvider with ChangeNotifier {
 
   //Staff Search Controller........
   TextEditingController searchController = TextEditingController();
+  TextEditingController searchControllerProduct = TextEditingController();
 
   // product controllers.......
   TextEditingController productNameController = TextEditingController();

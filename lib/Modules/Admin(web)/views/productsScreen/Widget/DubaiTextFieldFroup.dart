@@ -18,11 +18,18 @@ Widget buildTextFieldGroup_Dubai(String location) {
             fontweight: wt400,
           ),
           SizedBox(height: 10),
-          buildTextFieldDubai('Off %', '5', null, null, null,value.productOffPriceDubaiController),
+          buildTextFieldDubai(
+            'Price', '10 AED', null, null, null,
+            value.productPriceDubaiController,
+            onChanged: (text) => value.calculateDubaiOfferPrice(),
+          ),
           SizedBox(height: 10),
-          buildTextFieldDubai('Price', '10 AED', null, null, null,value.productPriceDubaiController),
+          buildTextFieldDubai('Off %', '5', null, null, null,
+              value.productOffPriceDubaiController,
+            onChanged: (text) => value.calculateDubaiOfferPrice(),
+          ),
           SizedBox(height: 10),
-          buildTextFieldDubai('Offer Price', '9 AED', null, null, null,value.productOfferPriceDubaiController),
+          buildTextFieldDubai('Offer Price', '9 AED', null, null, null,value.productOfferPriceDubaiController,readOnly: true),
         ],
       );
     }
@@ -36,7 +43,9 @@ Widget buildTextFieldDubai(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool readOnly = false}) {
+    {Function(String)? onChanged,
+      bool readOnly = false}
+    ) {
 
   return Container(
     width: width ?? double.infinity,
@@ -67,11 +76,10 @@ Widget buildTextFieldDubai(
               hintText: hint,
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
-            onChanged: (text) {
-              print('Input: $text');
-            },
+              onChanged:onChanged
           ),
-        )
+        ),
+
       ],
     ),
   );
@@ -92,9 +100,18 @@ Widget buildTextFieldGroup_DubaiDetailPage(String location) {
             fontweight: wt400,
           ),
           SizedBox(height: 10),
-          buildTextFieldDubaiDetaiPage('Off %', '5', null, null, null,value.productOffPriceDubaiController,readOnly: true),
+          buildTextFieldDubaiDetaiPage(
+            'Price', '10 AED', null, null, null,
+            value.productPriceDubaiController,
+            onChanged: (text) => value.calculateDubaiOfferPrice(),
+            readOnly: true
+          ),
           SizedBox(height: 10),
-          buildTextFieldDubaiDetaiPage('Price', '10 AED', null, null, null,value.productPriceDubaiController,readOnly: true),
+          buildTextFieldDubaiDetaiPage('Off %', '5', null, null, null,
+            value.productOffPriceDubaiController,
+            onChanged: (text) => value.calculateDubaiOfferPrice(),
+              readOnly: true
+          ),
           SizedBox(height: 10),
           buildTextFieldDubaiDetaiPage('Offer Price', '9 AED', null, null, null,value.productOfferPriceDubaiController,readOnly: true),
         ],
@@ -110,7 +127,8 @@ Widget buildTextFieldDubaiDetaiPage(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool readOnly = false}) {
+    {Function(String)? onChanged,
+      bool readOnly = false}) {
 
   return Container(
     width: width ?? double.infinity,
@@ -141,9 +159,7 @@ Widget buildTextFieldDubaiDetaiPage(
               hintText: hint,
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
-            onChanged: (text) {
-              print('Input: $text');
-            },
+           onChanged: onChanged,
           ),
         )
       ],

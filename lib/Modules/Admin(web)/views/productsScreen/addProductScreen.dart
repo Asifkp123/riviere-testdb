@@ -185,24 +185,6 @@ class AddProductScreen extends StatelessWidget {
   }
 }
 
-// Widget buildTextFieldGroup(String location) {
-//   return Column(
-//     crossAxisAlignment: CrossAxisAlignment.start,
-//     children: [
-//       Text_Widget(
-//         text: location,
-//         fontSize: 16,
-//         fontweight: wt400,
-//       ),
-//       SizedBox(height: 10),
-//       buildTextField('Off %', '5', null, null, null,),
-//       SizedBox(height: 10),
-//       buildTextField('Price', '10 AED', null, null, null),
-//       SizedBox(height: 10),
-//       buildTextField('Offer Price', '9 AED', null, null, null),
-//     ],
-//   );
-// }
 
 Widget buildTextField(
     String label,

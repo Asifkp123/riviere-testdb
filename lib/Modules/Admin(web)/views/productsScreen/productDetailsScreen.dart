@@ -220,7 +220,7 @@ class ProductDetailsScreen extends StatelessWidget {
                                           ),
                                           TextButton(
                                             onPressed: () {
-                                              value.deleteProduct(productId);
+                                              value.deletedProducts(productId,context);
                                               callNextReplacement(HomeScreenForAdmin(), context);
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 SnackBar(
@@ -376,7 +376,6 @@ class CategoryDropDown extends StatelessWidget {
 
   // Make sure these category names exactly match with what you're passing
   final List<String> categories = [
-    'Select Category',
     'Five Gallon Bottle',  // Exact match
     'Pet Bottles',
     'Accessories',

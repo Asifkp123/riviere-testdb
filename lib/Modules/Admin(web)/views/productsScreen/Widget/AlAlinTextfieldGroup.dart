@@ -18,11 +18,17 @@ Widget buildTextFieldGroup_AlAin(String location) {
             fontweight: wt400,
           ),
           SizedBox(height: 10),
-          buildTextFielAlAin('Off %', '5', null, null, null,value.productOffPriceAlAinController),
+          buildTextFielAlAin('Price', '10 AED', null, null, null,
+              value.productPriceAlAinController,
+            onChanged: (text) => value.calculateAlAinOfferPrice(),
+          ),
           SizedBox(height: 10),
-          buildTextFielAlAin('Price', '10 AED', null, null, null,value.productPriceAlAinController),
+          buildTextFielAlAin('Off %', '5', null, null, null,
+            value.productOffPriceAlAinController,
+            onChanged: (text) => value.calculateAlAinOfferPrice(),
+          ),
           SizedBox(height: 10),
-          buildTextFielAlAin('Offer Price', '9 AED', null, null, null,value.productOfferPriceAlAinController),
+          buildTextFielAlAin('Offer Price', '9 AED', null, null, null,value.productOfferPriceAlAinController,readOnly: true),
 
         ],
       );
@@ -37,7 +43,8 @@ Widget buildTextFielAlAin(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool readOnly = false}) {
+    {Function(String)? onChanged,
+      bool readOnly = false}) {
 
   return Container(
     width: width ?? double.infinity,
@@ -68,9 +75,7 @@ Widget buildTextFielAlAin(
               hintText: hint,
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
-            onChanged: (text) {
-              print('Input: $text');
-            },
+           onChanged: onChanged,
           ),
         )
       ],
@@ -92,9 +97,17 @@ Widget buildTextFieldGroup_AlAinDetailPage(String location) {
               fontweight: wt400,
             ),
             SizedBox(height: 10),
-            buildTextFielAlAinDetailPage('Off %', '5', null, null, null,value.productOffPriceAlAinController,readOnly: true),
+            buildTextFielAlAinDetailPage('Price', '10 AED', null, null, null,
+              value.productPriceAlAinController,
+              onChanged: (text) => value.calculateAlAinOfferPrice(),
+              readOnly: true
+            ),
             SizedBox(height: 10),
-            buildTextFielAlAinDetailPage('Price', '10 AED', null, null, null,value.productPriceAlAinController,readOnly: true),
+            buildTextFielAlAinDetailPage('Off %', '5', null, null, null,
+              value.productOffPriceAlAinController,
+              onChanged: (text) => value.calculateAlAinOfferPrice(),
+              readOnly: true
+            ),
             SizedBox(height: 10),
             buildTextFielAlAinDetailPage('Offer Price', '9 AED', null, null, null,value.productOfferPriceAlAinController,readOnly: true),
 
@@ -111,7 +124,8 @@ Widget buildTextFielAlAinDetailPage(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool readOnly = false}) {
+    {Function(String)? onChanged,
+      bool readOnly = false}) {
 
   return Container(
     width: width ?? double.infinity,
@@ -142,9 +156,7 @@ Widget buildTextFielAlAinDetailPage(
               hintText: hint,
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
-            onChanged: (text) {
-              print('Input: $text');
-            },
+            onChanged: onChanged,
           ),
         )
       ],

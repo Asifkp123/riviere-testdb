@@ -7,6 +7,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 // import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/tabScreens.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/tabbars.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -39,6 +40,7 @@ class StaffListPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     final adminValue = Provider.of<AdminProvider>(context);
+
 
     int totalNotifications = adminValue.addStaffDetailsList.length;
     int staffsOfSalesExecutive = 90;
@@ -144,128 +146,126 @@ class StaffListPage extends StatelessWidget {
                     ),
                     Spacer(),
 
-                    // AutoComplete Function...........
+                        // AutoComplete Function...........
 
-                    Autocomplete<StaffDetailsClass>(
-                      optionsBuilder: (TextEditingValue textEditingValue) {
-                        if (textEditingValue.text.isEmpty) {
-                          return const Iterable<StaffDetailsClass>.empty();
-                        }
-                        return staffValue.addStaffDetailsList.where((StaffDetailsClass option) {
-                          return option.staffName.toLowerCase().contains(textEditingValue.text.toLowerCase()) ||
-                              option.staffPhoneNumber.toLowerCase().contains(textEditingValue.text.toLowerCase()) ||
-                              option.staffEmiratesId.toLowerCase().contains(textEditingValue.text.toLowerCase()) ||
-                              option.staffEmployeeId.toLowerCase().contains(textEditingValue.text.toLowerCase());
-                        });
-                      },
-                      fieldViewBuilder: (context, fieldController, focusNode,
-                          onFieldSubmitted) {
-                        return Padding(
-                          padding: const EdgeInsets.only(left: 10),
-                          child: Container(
-                            width: 180,
-                            decoration: BoxDecoration(
-                              borderRadius:
-                                  const BorderRadius.all(Radius.circular(30.0)),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.5),
-                                  spreadRadius: 1,
-                                  blurRadius: 2,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ],
-                            ),
-                            child: TextField(
-                              controller:
-                                  fieldController,
-                              focusNode: focusNode,
-                              decoration: InputDecoration(
-                                fillColor: whiteFFFF,
-                                filled: true,
-                                hintText: 'Search Here',
-                                prefixIcon: const Padding(
-                                  padding: EdgeInsets.only(left: 10.0),
-                                  child: Icon(Icons.search),
-                                ),
-                                border: OutlineInputBorder(
-                                  borderSide: BorderSide(color: grey5454),
+                        Autocomplete<StaffDetailsClass>(
+                          optionsBuilder: (TextEditingValue textEditingValue) {
+                            if (textEditingValue.text.isEmpty) {
+                              return const Iterable<StaffDetailsClass>.empty();
+                            }
+                            return staffValue.addStaffDetailsList.where((StaffDetailsClass option) {
+                              return option.staffName.toLowerCase().contains(textEditingValue.text.toLowerCase());
+                            });
+                          },
+                          displayStringForOption: (StaffDetailsClass option) => option.staffName,
+                          fieldViewBuilder: (context, fieldController, focusNode,
+                              onFieldSubmitted) {
+                            return Padding(
+                              padding: const EdgeInsets.only(left: 10),
+                              child: Container(
+                                width: 180,
+                                decoration: BoxDecoration(
                                   borderRadius:
-                                      BorderRadius.all(Radius.circular(30.0)),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(color: grey5454),
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(30.0)),
-                                ),
-                                disabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(color: grey5454),
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(30.0)),
-                                ),
-                                focusedBorder: const OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(30.0)),
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                      onSelected: (StaffDetailsClass item) {
-                        staffValue.searchController.clear();
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => StaffDetailsPage(
-                              staffId: item.staffId,
-                              staffJobRole: item.staffJobRole,
-                              staffRegion: item.staffRegion,
-                              staffRoute: item.staffRoute,
-                              staffImage: item.staffImage,
-                            ),
-                          ),
-                        );
-                      },
-                      optionsViewBuilder: (context, onSelected, options) {
-                        return Align(
-                          alignment: Alignment.topLeft,
-                          child: Material(
-                            child: Container(
-                              alignment: Alignment.topLeft,
-                              padding: EdgeInsets.zero,
-                              width: 300,
-                              height: 140,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(18),
-                                color: Colors.white,
-                              ),
-                              child: ListView.builder(
-                                padding: EdgeInsets.zero,
-                                itemCount: options.length,
-                                itemBuilder: (context, index) {
-                                  List<StaffDetailsClass> optionsList =
-                                      options.toList();
-                                  return SizedBox(
-                                    height: 30,
-                                    child: ListTile(
-                                      title: Text(
-                                        optionsList[index].staffName,
-                                        style: const TextStyle(
-                                            color: Colors.black),
-                                      ),
-                                      onTap: () {
-                                        onSelected(optionsList[index]);
-                                      },
+                                      const BorderRadius.all(Radius.circular(30.0)),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.5),
+                                      spreadRadius: 1,
+                                      blurRadius: 2,
+                                      offset: const Offset(0, 1),
                                     ),
-                                  );
-                                },
+                                  ],
+                                ),
+                                child: TextField(
+                                  controller:
+                                      fieldController,
+                                  focusNode: focusNode,
+                                  decoration: InputDecoration(
+                                    fillColor: whiteFFFF,
+                                    filled: true,
+                                    hintText: 'Search Here',
+                                    prefixIcon: const Padding(
+                                      padding: EdgeInsets.only(left: 10.0),
+                                      child: Icon(Icons.search),
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderSide: BorderSide(color: grey5454),
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(30.0)),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderSide: BorderSide(color: grey5454),
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(30.0)),
+                                    ),
+                                    disabledBorder: OutlineInputBorder(
+                                      borderSide: BorderSide(color: grey5454),
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(30.0)),
+                                    ),
+                                    focusedBorder: const OutlineInputBorder(
+                                      borderRadius:
+                                          BorderRadius.all(Radius.circular(30.0)),
+                                    ),
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                            );
+                          },
+                          onSelected: (StaffDetailsClass item) {
+                            staffValue.searchController.text = item.staffName;
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => StaffDetailsPage(
+                                  staffId: item.staffId,
+                                  staffJobRole: item.staffJobRole,
+                                  staffRegion: item.staffRegion,
+                                  staffRoute: item.staffRoute,
+                                  staffImage: item.staffImage,
+                                ),
+                              ),
+                            );
+                          },
+                          optionsViewBuilder: (context, onSelected, options) {
+                            return Align(
+                              alignment: Alignment.topLeft,
+                              child: Material(
+                                child: Container(
+                                  alignment: Alignment.topLeft,
+                                  padding: EdgeInsets.zero,
+                                  width: 300,
+                                  height: 140,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(18),
+                                    color: Colors.white,
+                                  ),
+                                  child: ListView.builder(
+                                    padding: EdgeInsets.zero,
+                                    itemCount: options.length,
+                                    itemBuilder: (context, index) {
+                                      List<StaffDetailsClass> optionsList =
+                                          options.toList();
+                                      return SizedBox(
+                                        height: 30,
+                                        child: ListTile(
+                                          title: Text(
+                                            optionsList[index].staffName,
+                                            style: const TextStyle(
+                                                color: Colors.black),
+                                          ),
+                                          onTap: () {
+                                            onSelected(optionsList[index]);
+                                          },
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
 
                     sizedBoxWT15,
                     PrimaryButton_Widget(
@@ -282,13 +282,119 @@ class StaffListPage extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                ),
-                child: EmployeesTab(),
+
+              // JobRole Tab Bar
+
+              Consumer<AdminProvider>(
+                builder: (context2, value2, child) {
+                  return Consumer<DatabaseFunctionProvider>(
+                    builder: (context1, value1, child) {
+                      return Container(
+                        padding: EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                        ),
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              // "All" Button (Default Selected First Time)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: GestureDetector(
+                                  onTap: () {
+                                    provider.setSelectedEmployee("All");
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      border: Border.all(
+                                          color: provider.selectedEmployee == null || provider.selectedEmployee == "All"
+                                              ? blue3F9D
+                                              : Colors.grey,
+                                          width: 1),
+                                      color: provider.selectedEmployee == null || provider.selectedEmployee == "All"
+                                          ? blue3F9D
+                                          : Colors.white,
+                                    ),
+                                    child: Center(
+                                      child: Row(
+                                        children: [
+                                          Text(
+                                            "All",
+                                            style: TextStyle(
+                                              color: provider.selectedEmployee == null || provider.selectedEmployee == "All"
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                            ),
+                                          ),
+                                          Container(
+                                            margin: EdgeInsets.only(left: 10),
+                                            decoration: BoxDecoration(
+                                                color: Colors.white24,
+                                                borderRadius: BorderRadius.circular(15)),
+                                            padding: EdgeInsets.symmetric(vertical: 3, horizontal: 8),
+                                            child: Center(
+                                              child: Text(
+                                                value2.addStaffDetailsList.length.toString(), // Staff count
+                                                style: TextStyle(color: Colors.white, fontSize: 12),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              // Firebase Job Roles List
+                              ...value1.jobRollModelList.map((jobRole) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      provider.setSelectedEmployee(jobRole.jobRollTitle);
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(30),
+                                        border: Border.all(
+                                            color: provider.selectedEmployee == jobRole.jobRollTitle
+                                                ? blue3F9D
+                                                : Colors.grey,
+                                            width: 1),
+                                        color: provider.selectedEmployee == jobRole.jobRollTitle
+                                            ? blue3F9D
+                                            : Colors.white,
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          jobRole.jobRollTitle,
+                                          style: TextStyle(
+                                            color: provider.selectedEmployee == jobRole.jobRollTitle
+                                                ? Colors.white
+                                                : Colors.black,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
+
+
+
               SizedBox(height: 16),
               getContentForEmployee(context)
             ],
@@ -306,47 +412,8 @@ class StaffListPage extends StatelessWidget {
       case 'All':
         return TabScreen();
 
-      case 'Sales Executive':
-        return TabScreen();
-
-      case 'Salesman':
-        return TabScreen();
-
-      case 'Driver':
-        return TabScreen();
-
-      case 'Store Operator':
-        return TabScreen();
-
-      case 'CC Agent':
-        return TabScreen();
-
-      case 'Cashier':
-        return TabScreen();
-
-      case 'Head Cashier':
-        return TabScreen();
-
-      case 'Finance Manager':
-        return TabScreen();
-
-      case 'Service Technician':
-        return TabScreen();
-
-      case 'Sales Manager':
-        return TabScreen();
-
-      case 'CC Manager':
-        return TabScreen();
-
-      case 'Store Manager':
-        return TabScreen();
-
-      case 'Branch Manager':
-        return TabScreen();
-
       default:
-        return const SizedBox();
+        return TabScreen();
     }
   }
 }

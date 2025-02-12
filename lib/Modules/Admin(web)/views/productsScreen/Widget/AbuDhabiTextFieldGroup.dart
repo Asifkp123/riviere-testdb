@@ -18,11 +18,17 @@ Widget buildTextFieldGroup_AbuDhabi(String location) {
             fontweight: wt400,
           ),
           SizedBox(height: 10),
-          buildTextFielAbuDhabi('Off %', '5', null, null, null,value.productOffPriceAbuDhabiController),
+          buildTextFielAbuDhabi('Price', '10 AED', null, null, null,
+              value.productPriceAbuDhabiController,
+            onChanged: (text) => value.calculateAbuDhabiOfferPrice(),
+          ),
           SizedBox(height: 10),
-          buildTextFielAbuDhabi('Price', '10 AED', null, null, null,value.productPriceAbuDhabiController),
+          buildTextFielAbuDhabi('Off %', '5', null, null, null,
+              value.productOffPriceAbuDhabiController,
+            onChanged: (text) => value.calculateAbuDhabiOfferPrice(),
+          ),
           SizedBox(height: 10),
-          buildTextFielAbuDhabi('Offer Price', '9 AED', null, null, null,value.productOfferPriceAbuDhabiController),
+          buildTextFielAbuDhabi('Offer Price', '9 AED', null, null, null,value.productOfferPriceAbuDhabiController,readOnly: true),
 
         ],
       );
@@ -37,7 +43,8 @@ Widget buildTextFielAbuDhabi(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool readOnly = false}) {
+    {Function(String)? onChanged,
+      bool readOnly = false}) {
 
   return Container(
     width: width ?? double.infinity,
@@ -68,9 +75,7 @@ Widget buildTextFielAbuDhabi(
               hintText: hint,
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
-            onChanged: (text) {
-              print('Input: $text');
-            },
+           onChanged: onChanged,
           ),
         )
       ],
@@ -92,9 +97,17 @@ Widget buildTextFieldGroup_AbuDhabiDetailPage(String location) {
             fontweight: wt400,
           ),
           SizedBox(height: 10),
-          buildTextFielAbuDhabiDetalPage('Off %', '5', null, null, null,value.productOffPriceAbuDhabiController,readOnly: true),
+          buildTextFielAbuDhabiDetalPage('Price', '10 AED', null, null, null,
+            value.productPriceAbuDhabiController,
+            onChanged: (text) => value.calculateAbuDhabiOfferPrice(),
+            readOnly: true
+          ),
           SizedBox(height: 10),
-          buildTextFielAbuDhabiDetalPage('Price', '10 AED', null, null, null,value.productPriceAbuDhabiController,readOnly: true),
+          buildTextFielAbuDhabiDetalPage('Off %', '5', null, null, null,
+            value.productOffPriceAbuDhabiController,
+            onChanged: (text) => value.calculateAbuDhabiOfferPrice(),
+            readOnly: true
+          ),
           SizedBox(height: 10),
           buildTextFielAbuDhabiDetalPage('Offer Price', '9 AED', null, null, null,value.productOfferPriceAbuDhabiController,readOnly: true),
 
@@ -111,7 +124,8 @@ Widget buildTextFielAbuDhabiDetalPage(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool readOnly = false}) {
+    {Function(String)? onChanged,
+      bool readOnly = false}) {
 
   return Container(
     width: width ?? double.infinity,
@@ -142,9 +156,7 @@ Widget buildTextFielAbuDhabiDetalPage(
               hintText: hint,
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
-            onChanged: (text) {
-              print('Input: $text');
-            },
+           onChanged: onChanged,
           ),
         )
       ],

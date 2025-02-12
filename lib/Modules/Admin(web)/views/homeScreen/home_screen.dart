@@ -117,6 +117,7 @@ class HomeScreenForAdmin extends StatelessWidget {
         case 5:
           if (sidebarProvider.showAddProduct == true) return AddProductScreen();
 
+
           return sections[5];
         case 11:
           if (sidebarProvider.showCustomerDetails == true)

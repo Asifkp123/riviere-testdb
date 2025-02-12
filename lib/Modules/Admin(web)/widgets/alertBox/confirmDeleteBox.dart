@@ -19,7 +19,7 @@ void showDeleteConfirmationDialog(BuildContext context, String id,String  from) 
         Navigator.of(context).pop(); // Close the dialog
       }, ),
 
-          Consumer<AdminController>(
+          Consumer<AdminProvider>(
               builder: (context,value,child) {
                 return PrimaryButton_Widget(text: "Submit", onPressed: () {
                   if (from == "deleteRegion") {

@@ -18,11 +18,13 @@ Widget buildTextFieldGroup_Sharja(String location) {
             fontweight: wt400,
           ),
           SizedBox(height: 10),
-          buildTextFielSharja('Off %', '5', null, null, null,value.productOffPriceSharjahController),
+          buildTextFielSharja('Price', '10 AED', null, null, null,
+              value.productPriceSharjaController,onChanged: (text) => value.calculateSharjahOfferPrice(),),
           SizedBox(height: 10),
-          buildTextFielSharja('Price', '10 AED', null, null, null,value.productPriceSharjaController),
+          buildTextFielSharja('Off %', '5', null, null, null,
+              value.productOffPriceSharjahController,onChanged: (text) => value.calculateSharjahOfferPrice(),),
           SizedBox(height: 10),
-          buildTextFielSharja('Offer Price', '9 AED', null, null, null,value.productOfferPriceSharjahController),
+          buildTextFielSharja('Offer Price', '9 AED', null, null, null,value.productOfferPriceSharjahController,readOnly: true),
         ],
       );
     }
@@ -36,7 +38,8 @@ Widget buildTextFielSharja(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool readOnly = false}) {
+    {Function(String)? onChanged,
+      bool readOnly = false}) {
 
   return Container(
     width: width ?? double.infinity,
@@ -67,9 +70,7 @@ Widget buildTextFielSharja(
               hintText: hint,
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
-            onChanged: (text) {
-              print('Input: $text');
-            },
+           onChanged: onChanged,
           ),
         )
       ],
@@ -91,9 +92,11 @@ Widget buildTextFieldGroup_SharjaDetailPage(String location) {
               fontweight: wt400,
             ),
             SizedBox(height: 10),
-            buildTextFielSharjaDetailPage('Off %', '5', null, null, null,value.productOffPriceSharjahController,readOnly: true),
+            buildTextFielSharjaDetailPage('Price', '10 AED', null, null, null,
+              value.productPriceSharjaController,onChanged: (text) => value.calculateSharjahOfferPrice(),readOnly: true),
             SizedBox(height: 10),
-            buildTextFielSharjaDetailPage('Price', '10 AED', null, null, null,value.productPriceSharjaController,readOnly: true),
+            buildTextFielSharjaDetailPage('Off %', '5', null, null, null,
+              value.productOffPriceSharjahController,onChanged: (text) => value.calculateSharjahOfferPrice(),readOnly: true),
             SizedBox(height: 10),
             buildTextFielSharjaDetailPage('Offer Price', '9 AED', null, null, null,value.productOfferPriceSharjahController,readOnly: true),
           ],
@@ -109,7 +112,8 @@ Widget buildTextFielSharjaDetailPage(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool readOnly = false}) {
+    {Function(String)? onChanged,
+      bool readOnly = false}) {
 
   return Container(
     width: width ?? double.infinity,
@@ -140,9 +144,7 @@ Widget buildTextFielSharjaDetailPage(
               hintText: hint,
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
-            onChanged: (text) {
-              print('Input: $text');
-            },
+            onChanged: onChanged,
           ),
         )
       ],
