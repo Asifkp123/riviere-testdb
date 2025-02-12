@@ -18,11 +18,13 @@ Widget buildTextFieldGroup_Ajman(String location) {
             fontweight: wt400,
           ),
           SizedBox(height: 10),
-          buildTextFielAjman('Off %', '5', null, null, null,value.productOffPriceAjmanController),
+          buildTextFielAjman('Price', '10 AED', null, null, null,
+              value.productPriceAjmanController,onChanged: (text) => value.calculateAjmanOfferPrice(),),
           SizedBox(height: 10),
-          buildTextFielAjman('Price', '10 AED', null, null, null,value.productPriceAjmanController),
+          buildTextFielAjman('Off %', '5', null, null, null,
+              value.productOffPriceAjmanController,onChanged: (text) => value.calculateAjmanOfferPrice(),),
           SizedBox(height: 10),
-          buildTextFielAjman('Offer Price', '9 AED', null, null, null,value.productOfferPriceAjmanController),
+          buildTextFielAjman('Offer Price', '9 AED', null, null, null,value.productOfferPriceAjmanController,readOnly: true),
 
         ],
       );
@@ -37,7 +39,8 @@ Widget buildTextFielAjman(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool readOnly = false}) {
+    {Function(String)? onChanged,
+      bool readOnly = false}) {
 
   return Container(
     width: width ?? double.infinity,
@@ -68,15 +71,14 @@ Widget buildTextFielAjman(
               hintText: hint,
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
-            onChanged: (text) {
-              print('Input: $text');
-            },
+           onChanged: onChanged,
           ),
         )
       ],
     ),
   );
 }
+// details Page............
 
 Widget buildTextFieldGroup_AjmanDetailPage(String location) {
   return Consumer<AdminProvider>(
@@ -90,9 +92,12 @@ Widget buildTextFieldGroup_AjmanDetailPage(String location) {
               fontweight: wt400,
             ),
             SizedBox(height: 10),
-            buildTextFielAjmanDetailPage('Off %', '5', null, null, null,value.productOffPriceAjmanController,readOnly: true),
+            buildTextFielAjmanDetailPage('Price', '10 AED', null, null, null,
+              value.productPriceAjmanController,onChanged: (text) => value.calculateAjmanOfferPrice(),readOnly: true),
+
             SizedBox(height: 10),
-            buildTextFielAjmanDetailPage('Price', '10 AED', null, null, null,value.productPriceAjmanController,readOnly: true),
+            buildTextFielAjmanDetailPage('Off %', '5', null, null, null,
+              value.productOffPriceAjmanController,onChanged: (text) => value.calculateAjmanOfferPrice(),readOnly: true),
             SizedBox(height: 10),
             buildTextFielAjmanDetailPage('Offer Price', '9 AED', null, null, null,value.productOfferPriceAjmanController,readOnly: true),
 
@@ -109,7 +114,8 @@ Widget buildTextFielAjmanDetailPage(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool readOnly = false}) {
+    {Function(String)? onChanged,
+      bool readOnly = false}) {
 
   return Container(
     width: width ?? double.infinity,

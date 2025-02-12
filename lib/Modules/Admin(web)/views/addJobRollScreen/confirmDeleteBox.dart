@@ -28,7 +28,7 @@ void showDeleteConfirmationDialogforJobRoll(
               text: "Submit",
               onPressed: () {
                 if (from == "deleteRegion")
-                  value.deleteJobRollForAdmin(context, id);
+                  // value.deleteJobRollForAdmin(context, id);
                 back(context);
 
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(

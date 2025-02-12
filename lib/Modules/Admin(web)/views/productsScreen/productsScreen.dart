@@ -79,6 +79,7 @@ class ProductScreen extends StatelessWidget {
                             return option.productName.toLowerCase().contains(textEditingValue.text.toLowerCase());
                           });
                         },
+                        displayStringForOption: (ProductClass option) => option.productName,
                         fieldViewBuilder: (context, fieldController, focusNode, onFieldSubmitted) {
                           return Padding(
                             padding: const EdgeInsets.only(left: 10),
@@ -115,17 +116,14 @@ class ProductScreen extends StatelessWidget {
                           );
                         },
                         onSelected: (ProductClass item) {
-                          print("Selected Product: ${item.productName}");
-
-                          // Navigate to ProductDetailsScreen with selected product details
                           Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) => ProductDetailsScreen(
                                 productName: item.productName,
-                               productPrice: {},
-                                productCategoryName: '',
-                                productId: '',
+                                productPrice: {},
+                                productCategoryName: item.productCategoryName,
+                                productId: item.productId,
                               ),
                             ),
                           );

@@ -137,12 +137,39 @@ class AddJobRollScreen extends StatelessWidget {
                                                 backgroundColor: whiteFFFF,
                                               ),
                                               onPressed: () {
-                                                showDeleteConfirmationDialogforJobRoll(
-                                                    context,
-                                                    jobRoll.jobRollId,
-                                                    "deleteJobRoll");
-                                                // value.deleteRegionForAdmin(region.id);
+                                                showDialog(
+                                                  context: context,
+                                                  builder: (BuildContext context) {
+                                                    return AlertDialog(
+                                                      title: Text("Confirm Delete"),
+                                                      content: Text("Are you sure you want to delete this jobRoll?"),
+                                                      actions: [
+                                                        TextButton(
+                                                          onPressed: () {
+                                                            Navigator.of(context).pop();
+                                                          },
+                                                          child: Text("Cancel"),
+                                                        ),
+                                                        TextButton(
+                                                          onPressed: () {
+                                                            value.deleteJobRoll(jobRoll.jobRollId);
+                                                            back(context);
+                                                            ScaffoldMessenger.of(context).showSnackBar(
+                                                              SnackBar(
+                                                                content: Text("Successfully deleted!"),
+                                                                backgroundColor: Colors.red,
+                                                                duration: Duration(seconds: 2),
+                                                              ),
+                                                            );
+                                                          },
+                                                          child: Text("OK"),
+                                                        ),
+                                                      ],
+                                                    );
+                                                  },
+                                                );
                                               },
+
                                               icon: Image.asset(
                                                   "assets/icons/deletebutton.png",
                                                   scale: 4),

@@ -221,6 +221,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
 
   bool? showCustomerDetails;
   bool? showAddProduct;
+  bool? ProductDetalPage;
   bool? showAddCoupon;
   bool? showEnquiryDetail;
   bool? showRouteDetail;
@@ -273,9 +274,14 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     showAddProduct = true;
     notifyListeners();
   }
+  void showProductDetailPage() {
+    ProductDetalPage = true;
+    notifyListeners();
+  }
 
   void backToRoutScreen() {
     showServiceAgreement = false;
+    ProductDetalPage = false;
     showMissingAdjustment = false;
     showProductSalesReport = false;
     showBuildSettings = false;

@@ -133,39 +133,48 @@ class AddStaffPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminProvider>(
-                                      builder:
-                                          (context, categoryProvider, child) {
-                                        return DropdownButtonHideUnderline(
-                                          child: DropdownButton<String>(
-                                            dropdownColor: Colors.white,
-                                            value: categoryProvider
-                                                .selectedEmployeeType,
-                                            items:
-                                                employeeTypes.map((category) {
-                                              return DropdownMenuItem<String>(
-                                                value: category,
-                                                child: Text(
-                                                  category,
-                                                  style: TextStyle(
-                                                    fontSize: 16,
-                                                    color: Colors.black,
-                                                  ),
-                                                ),
-                                              );
-                                            }).toList(),
-                                            onChanged: (value) {
-                                              categoryProvider
-                                                  .updateEmployeeType(value!);
-                                            },
-                                            icon: Icon(
-                                              Icons
-                                                  .keyboard_arrow_down_outlined,
-                                              color: Colors.black,
-                                            ),
-                                          ),
+                                    child: Consumer<DatabaseFunctionProvider>(
+                                      builder: (context1,value,child) {
+                                        return Consumer<AdminProvider>(
+                                          builder:
+                                              (context, categoryProvider, child) {
+                                            return DropdownButtonHideUnderline(
+                                              child: DropdownButton<String>(
+                                                value: categoryProvider
+                                                    .selectedJobRole.isNotEmpty
+                                                    ? categoryProvider
+                                                    .selectedJobRole
+                                                    : null,
+                                                hint: Text("Select JobRole",
+                                                    style: TextStyle(
+                                                        color: Colors.black)),
+                                                items: value
+                                                    .jobRollModelList
+                                                    .map((region) {
+                                                  return DropdownMenuItem<String>(
+                                                    value: region.jobRollTitle,
+                                                    child: Text(region.jobRollTitle,
+                                                        style: TextStyle(
+                                                            fontSize: 16,
+                                                            color: Colors.black)),
+                                                  );
+                                                }).toList(),
+                                                onChanged: categoryProvider
+                                                    .jobRoleEditable
+                                                    ? (value) {
+                                                  categoryProvider
+                                                      .updateJobRole(value!);
+                                                }
+                                                    : null,
+                                                icon: Icon(
+                                                    Icons
+                                                        .keyboard_arrow_down_outlined,
+                                                    color: Colors.black),
+                                              ),
+                                            );
+                                          },
                                         );
-                                      },
+                                      }
                                     ),
                                   ),
                                 ],

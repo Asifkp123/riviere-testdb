@@ -14,27 +14,11 @@ import '../homeScreen/home_screen.dart';
 import 'EditStaff.dart';
 
 class StaffDetailsPage extends StatelessWidget {
-  List<String> employeeTypes = [
-    'Select Job Role',
-    'Sales Executive',
-    'Salesman',
-    'Driver',
-    'Store Operator',
-    'CC Agent',
-    'Cashier',
-    'Head Cashier',
-    'Finance Manager',
-    'Service Technician',
-    'Sales Manager',
-    'CC Manager',
-    'Store Manager',
-    'Branch Manager',
-  ];
-
   final String staffId;
   final String staffImage;
   final String staffRegion;
   final String staffJobRole;
+
   final String staffRoute;
   StaffDetailsPage({
     super.key,
@@ -47,8 +31,10 @@ class StaffDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     final staffProvider = Provider.of<AdminProvider>(context, listen: false);
     staffProvider.fetchDeactivationStatus(staffId);
+    staffProvider.initializeJobRole(staffJobRole);
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: AppBar(
@@ -149,43 +135,38 @@ class StaffDetailsPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminProvider>(
-                                      builder:
-                                          (context, categoryProvider, child) {
-                                        return DropdownButtonHideUnderline(
-                                          child: DropdownButton<String>(
-                                            dropdownColor: Colors.white,
-                                            value: categoryProvider
-                                                    .selectedEmployeeType
-                                                    .isNotEmpty
-                                                ? categoryProvider
-                                                    .selectedEmployeeType
-                                                : staffJobRole,
-                                            items:
-                                                employeeTypes.map((category) {
-                                              return DropdownMenuItem<String>(
-                                                value: category,
-                                                child: Text(
-                                                  category,
-                                                  style: TextStyle(
-                                                    fontSize: 16,
-                                                    color: Colors.black,
-                                                  ),
-                                                ),
-                                              );
-                                            }).toList(),
-                                            onChanged: (value) {
-                                              categoryProvider
-                                                  .updateEmployeeType(value!);
-                                            },
-                                            icon: Icon(
-                                              Icons
-                                                  .keyboard_arrow_down_outlined,
-                                              color: Colors.black,
-                                            ),
-                                          ),
+                                    child: Consumer<DatabaseFunctionProvider>(
+                                      builder: (context1,value,child) {
+                                        return Consumer<AdminProvider>(
+                                          builder:
+                                              (context, categoryProvider, child) {
+                                            return DropdownButtonHideUnderline(
+                                              child: DropdownButton<String>(
+                                                value: categoryProvider
+                                                    .selectedJobRole.isNotEmpty
+                                                    ? categoryProvider
+                                                    .selectedJobRole
+                                                    : staffJobRole,
+                                                hint: Text("Select JobRole",
+                                                    style: TextStyle(
+                                                        color: Colors.black)),
+                                                items: value
+                                                    .jobRollModelList
+                                                    .map((region) {
+                                                  return DropdownMenuItem<String>(
+                                                    value: region.jobRollTitle,
+                                                    child: Text(region.jobRollTitle,
+                                                        style: TextStyle(
+                                                            fontSize: 16,
+                                                            color: Colors.black)),
+                                                  );
+                                                }).toList(),
+                                                onChanged: null,
+                                              ),
+                                            );
+                                          },
                                         );
-                                      },
+                                      }
                                     ),
                                   ),
                                 ],
@@ -305,10 +286,10 @@ class StaffDetailsPage extends StatelessWidget {
                                                       color: Colors.black)),
                                               items: categoryProvider
                                                   .routeDetailsList
-                                                  .map((region) {
+                                                  .map((route) {
                                                 return DropdownMenuItem<String>(
-                                                  value: region.routeNo,
-                                                  child: Text(region.routeNo,
+                                                  value: route.routeNo,
+                                                  child: Text(route.routeNo,
                                                       style: TextStyle(
                                                           fontSize: 16,
                                                           color: Colors.black)),
@@ -420,7 +401,7 @@ class StaffDetailsPage extends StatelessWidget {
                                       builder: (BuildContext context) {
                                         return AlertDialog(
                                           title: Text("Confirm Delete"),
-                                          content: Text("Are you sure you want to delete this building?"),
+                                          content: Text("Are you sure you want to delete the Staff?"),
                                           actions: [
                                             TextButton(
                                               onPressed: () {
@@ -430,7 +411,7 @@ class StaffDetailsPage extends StatelessWidget {
                                             ),
                                             TextButton(
                                               onPressed: () {
-                                               staffValue.deleteStaff(staffId);
+                                               staffValue.deletedStaffs(staffId,context);
                                                staffValue.getStaffDetails();
                                                 callNextReplacement(HomeScreenForAdmin(), context);
                                               },

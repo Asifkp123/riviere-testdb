@@ -16,22 +16,7 @@ import '../../controllers/databaseFuctionsController.dart';
 import '../homeScreen/home_screen.dart';
 
 class StaffEditPage extends StatelessWidget {
-  List<String> employeeTypes = [
-    'Select Job Role',
-    'Sales Executive',
-    'Salesman',
-    'Driver',
-    'Store Operator',
-    'CC Agent',
-    'Cashier',
-    'Head Cashier',
-    'Finance Manager',
-    'Service Technician',
-    'Sales Manager',
-    'CC Manager',
-    'Store Manager',
-    'Branch Manager',
-  ];
+
   final String staffId;
   final String staffImage;
   final String staffRegion;
@@ -150,39 +135,45 @@ class StaffEditPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<AdminProvider>(
-                                      builder:
-                                          (context, categoryProvider, child) {
-                                        return DropdownButtonHideUnderline(
-                                          child: DropdownButton<String>(
-                                            dropdownColor: Colors.white,
-                                            value: categoryProvider
-                                                .selectedEmployeeType,
-                                            items:
-                                                employeeTypes.map((category) {
-                                              return DropdownMenuItem<String>(
-                                                value: category,
-                                                child: Text(
-                                                  category,
-                                                  style: TextStyle(
-                                                    fontSize: 16,
-                                                    color: Colors.black,
-                                                  ),
-                                                ),
-                                              );
-                                            }).toList(),
-                                            onChanged: (value) {
-                                              categoryProvider
-                                                  .updateEmployeeType(value!);
-                                            },
-                                            icon: Icon(
-                                              Icons
-                                                  .keyboard_arrow_down_outlined,
-                                              color: Colors.black,
-                                            ),
-                                          ),
+                                    child: Consumer<DatabaseFunctionProvider>(
+                                      builder: (context1,value,child) {
+                                        return Consumer<AdminProvider>(
+                                          builder:
+                                              (context, categoryProvider, child) {
+                                            return DropdownButtonHideUnderline(
+                                              child: DropdownButton<String>(
+                                                value: categoryProvider
+                                                    .selectedJobRole.isNotEmpty
+                                                    ? categoryProvider
+                                                    .selectedJobRole
+                                                    : null,
+                                                hint: Text("Select JobRole",
+                                                    style: TextStyle(
+                                                        color: Colors.black)),
+                                                items: value
+                                                    .jobRollModelList
+                                                    .map((region) {
+                                                  return DropdownMenuItem<String>(
+                                                    value: region.jobRollTitle,
+                                                    child: Text(region.jobRollTitle,
+                                                        style: TextStyle(
+                                                            fontSize: 16,
+                                                            color: Colors.black)),
+                                                  );
+                                                }).toList(),
+                                                onChanged: (value) {
+                                                  categoryProvider
+                                                      .updateJobRole(value!);
+                                                },
+                                                icon: Icon(
+                                                    Icons
+                                                        .keyboard_arrow_down_outlined,
+                                                    color: Colors.black),
+                                              ),
+                                            );
+                                          },
                                         );
-                                      },
+                                      }
                                     ),
                                   ),
                                 ],
@@ -299,32 +290,28 @@ class StaffEditPage extends StatelessWidget {
                                             (context, categoryProvider, child) {
                                           return DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
-                                              value: categoryProvider
-                                                      .selectedRegion.isNotEmpty
-                                                  ? categoryProvider
-                                                      .selectedRegion
+                                              value: value1
+                                                      .selectedRouteNo.isNotEmpty
+                                                  ? value1
+                                                      .selectedRouteNo
                                                   : null,
-                                              hint: Text("Select Region",
+                                              hint: Text("Select Route",
                                                   style: TextStyle(
                                                       color: Colors.black)),
                                               items: categoryProvider
-                                                  .regionModelList
-                                                  .map((region) {
+                                                  .routeDetailsList
+                                                  .map((route) {
                                                 return DropdownMenuItem<String>(
-                                                  value: region.regionName,
-                                                  child: Text(region.regionName,
+                                                  value: route.routeNo,
+                                                  child: Text(route.routeNo,
                                                       style: TextStyle(
                                                           fontSize: 16,
                                                           color: Colors.black)),
                                                 );
                                               }).toList(),
-                                              onChanged: value1.regionEditable
-                                                  ? (value) {
-                                                      categoryProvider
-                                                          .updateRegion(value!);
-                                                    }
-                                                  : null, // Readonly ആണെങ്കിൽ Disable ആകും
-                                              icon: Icon(
+                                              onChanged: (value) {
+                                                categoryProvider.updateRegion(value!);
+                                              }, icon: Icon(
                                                   Icons
                                                       .keyboard_arrow_down_outlined,
                                                   color: Colors.black),

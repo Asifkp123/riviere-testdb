@@ -166,7 +166,7 @@ class EmployeeDetailScreen extends StatelessWidget {
           builder: (context1, staffDetails, child) {
         return staffDetails.filteredStaffList.isNotEmpty
             ? GridView.builder(
-            itemCount: staffDetails.filteredStaffList.length,
+                itemCount: staffDetails.addStaffDetailsList.length,
                 shrinkWrap: true,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
@@ -174,7 +174,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 16),
                 itemBuilder: (context, index) {
-                  var staff = staffDetails.filteredStaffList[index];
+                  var staff = staffDetails.addStaffDetailsList[index];
 
                   return InkWell(
                     onTap: () {
@@ -241,14 +241,12 @@ class EmployeeDetailScreen extends StatelessWidget {
                                           fontweight: FontWeight.w500,
                                           color: black1111,
                                         ),
-                                        provider.selectedEmployee == 'All'
-                                            ? Text_Widget(
-                                                text: employeeType[index],
+                                        Text_Widget(
+                                                text: staff.staffJobRole,
                                                 fontSize: 14,
                                                 fontweight: wt400,
-                                              )
-                                            : getEmployeeType(context,
-                                                provider.selectedEmployee)
+                                        )
+
                                       ],
                                     ),
                                     Row(
@@ -439,7 +437,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                 })
             : Center(
                 child: Text(
-                  "No Staff here...",
+                  "No Data",
                   style: TextStyle(color: Colors.black, fontSize: 20),
                 ),
               );
