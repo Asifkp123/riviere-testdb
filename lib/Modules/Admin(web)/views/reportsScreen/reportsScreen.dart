@@ -748,7 +748,7 @@ class ReportsScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Text_Widget(
-                            text: "Coupon",
+                            text: "All Customers Report",
                             fontSize: 22,
                             fontweight: wt500,
                           ),
