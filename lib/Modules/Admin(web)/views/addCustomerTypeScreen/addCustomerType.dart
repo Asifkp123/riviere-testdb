@@ -178,6 +178,15 @@ class AddCustomerTypeScreen extends StatelessWidget {
                       child: FloatingActionButton(
                         backgroundColor: whiteFFFF,
                         onPressed: () {
+                          if (custValue.customerNameController.text.trim().isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text("Customer type cannot be empty!"),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
+                          }
                           if (custValue.editingCustomerId?.isNotEmpty ??
                               false) {
                             custValue.addCustomerType(context, "EDIT",

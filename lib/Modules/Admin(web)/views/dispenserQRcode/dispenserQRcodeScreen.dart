@@ -3,11 +3,15 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
+import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
+import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
 
 class DispenserQRCodeScreen extends StatelessWidget {
@@ -127,8 +131,11 @@ class DispenserQRCodeScreen extends StatelessWidget {
                            fontSize: 14,
                            fontWeight: FontWeight.bold),
                      )),
-                     const DataCell(Text("Ajman")), // Placeholder for Date column
-                   ],
+                     const DataCell(Text("Ajman",style: const TextStyle(
+                         color: Colors.black,
+                         fontSize: 14,
+                         fontWeight: FontWeight.bold)), // Placeholder for Date column
+                     )],
                  ),
                ],
              ),
@@ -230,28 +237,33 @@ class DispenserQRCodeScreen extends StatelessWidget {
                             fontSize: 22,
                             fontweight: wt500,
                           ),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                                vertical: 12, horizontal: 30),
-                            decoration: BoxDecoration(
-                                color: blue3F9D,
-                                borderRadius: BorderRadius.circular(27)),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/adminImages/qr_code.png',
-                                  scale: 4,
-                                  color: whiteFFFF,
-                                ),
-                                sizedBoxWT5,
-                                Text_Widget(
-                                  text: 'Generate QR',
-                                  fontSize: 15,
-                                  fontweight: FontWeight.w500,
-                                  color: whiteF4F4,
-                                )
-                              ],
+                          InkWell(
+                            onTap: () {
+                              callNext(generateQRcodeScreen(), context);
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                  vertical: 12, horizontal: 30),
+                              decoration: BoxDecoration(
+                                  color: blue3F9D,
+                                  borderRadius: BorderRadius.circular(27)),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset(
+                                    'assets/adminImages/qr_code.png',
+                                    scale: 4,
+                                    color: whiteFFFF,
+                                  ),
+                                  sizedBoxWT5,
+                                  Text_Widget(
+                                    text: 'Generate QR',
+                                    fontSize: 15,
+                                    fontweight: FontWeight.w500,
+                                    color: whiteF4F4,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         ],
@@ -510,4 +522,121 @@ class DispenserQRCodeScreen extends StatelessWidget {
     );
   }
 
+
+
+}
+
+class generateQRcodeScreen extends StatelessWidget {
+  generateQRcodeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(builder: (context2, addBuilding, child) {
+      return Scaffold(
+       appBar:  AppBar(
+           scrolledUnderElevation: 0,
+           backgroundColor:whiteFFFF, //Color(0xFFF9F9F9),
+           toolbarHeight: 66.0,
+           automaticallyImplyLeading: true,
+         title: Text(
+           'Dispenser QR Code',
+           style: GoogleFonts.poppins(
+             fontSize: 22,
+             fontWeight: FontWeight.w600,
+           ),
+         ),
+        leading: IconButton(
+          onPressed:
+                  () {
+                Navigator.of(context).pop();
+              },
+          icon: const Icon(
+            Icons.arrow_back_ios,
+            size: 18,
+            color: Colors.black,
+          ),
+        )
+       ),
+
+
+        backgroundColor: whiteFFFF,
+        body: Column(
+          // mainAxisAlignment: MainAxisAlignment.center,
+
+          children: [
+            Center(
+              child: Container(
+                width: 415,
+                height: 179,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: whiteFFFF,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1), // Shadow color
+                      spreadRadius: 2, // Spread radius
+                      blurRadius: 5, // Blur radius
+                      offset: Offset(0, 1), // Changes the position of the shadow
+                    ),
+                  ],
+                ),
+                padding: EdgeInsets.all(16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+
+                  children: [
+                    sizedBoxHT10,
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text_Widget(
+                              text: '   Number of QR Codes',
+                              fontSize: 12,
+                              fontweight: wt400,
+                              color: grey5454,
+                            ),
+                          ),
+                          sizedBoxHT5,
+                          Container(
+                            child: TextField(
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: greyEBEB,
+                                border: OutlineInputBorder(
+                                    borderSide: BorderSide.none,
+                                    borderRadius: BorderRadius.circular(8)),
+                                hintText: '1',
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    sizedBoxHT20,
+                    Row(
+                      children: [
+                        Expanded(
+                          child:
+                          PrimaryButton_Widget(
+                            text: 'Generate',
+                            onPressed: () {
+
+                            },
+                          ),
+
+                        )
+                      ],
+                    )
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    );
+  }
 }

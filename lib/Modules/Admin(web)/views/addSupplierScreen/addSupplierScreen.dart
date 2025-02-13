@@ -164,6 +164,15 @@ class addSupplierScreen extends StatelessWidget {
                           child: FloatingActionButton(
                             backgroundColor: whiteFFFF,
                             onPressed: () {
+                              if (value.supplierNameController.text.trim().isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text("Supplier name cannot be empty!"),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
                               if(value.editingSupplierId?.isNotEmpty??false){
                                 value.addSuppliersForAdmin(context,"EDIT", value.editingSupplierId??"");
                               }

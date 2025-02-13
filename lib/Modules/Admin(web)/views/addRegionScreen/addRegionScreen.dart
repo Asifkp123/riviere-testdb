@@ -179,6 +179,15 @@ class AddRegionScreen extends StatelessWidget {
                       child: FloatingActionButton(
                         backgroundColor: whiteFFFF,
                         onPressed: () {
+                          if (value.regionNameController.text.trim().isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text("Region name cannot be empty!"),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                            return;
+                          }
                           if (value.editingRegionId?.isNotEmpty ?? false) {
                             value.addRegionsForAdmin(
                                 context, "EDIT", value.editingRegionId ?? "");

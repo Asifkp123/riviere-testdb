@@ -1,16 +1,12 @@
 import 'dart:collection';
-import 'dart:typed_data';  // Add this correct import
+import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
-
-import '../../../Constants/my_functions.dart';
 import '../models/adminModels.dart';
-import '../views/homeScreen/home_screen.dart';
-import 'databaseFuctionsController.dart';
 
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
@@ -303,11 +299,11 @@ class AdminProvider with ChangeNotifier {
   }
 
 
-  //get region
+  ///get region
 
   List<RegionModel> regionModelList = [];
   void getRegionsForAdmin() {
-    db.collection("REGIONS").get().then((value) {
+    db.collection("REGIONS").orderBy("ADDED_DATE",descending: true).get().then((value) {
         if (value.docs.isNotEmpty) {
           regionModelList.clear();
           for (var element in value.docs) {
@@ -325,19 +321,11 @@ class AdminProvider with ChangeNotifier {
 
   }
 
-  //clear region
+  ///clear region
   void clearRegionForAdmin() {
     regionNameController.clear();
   }
 
-  //delete region
-  // void deleteRegionForAdmin(BuildContext context,String regionId) {
-  //   db.collection("REGIONS").doc(regionId).delete();
-  //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Region deleted successfully"),backgroundColor: Colors.grey,));
-  //
-  //   getRegionsForAdmin();
-  //   notifyListeners();
-  // }
 
  /// Delete region
   void deleteRegionForAdmin(BuildContext context, String regionId) async {
@@ -347,15 +335,13 @@ class AdminProvider with ChangeNotifier {
         Map<String, dynamic> delRegions = Map<String, dynamic>.from(value.data() as Map);
         delRegions["DELETED_BY"] = "";
         delRegions["DELETED_TIME"] = DateTime.now();
-        await db.collection("DELETED_REGIONS").doc(regionId).set(delRegions);
+        await db.collection("DELETED_REGIONS")..doc(regionId).set(delRegions);
         await db.collection("REGIONS").doc(regionId).delete();
         getRegionsForAdmin();
         notifyListeners();
       }
       notifyListeners();
   }
-  ///
-
 
 
   String? editingRegionId;//editing an existing region or adding a new one.
@@ -382,7 +368,7 @@ class AdminProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-  ///Add customer type-------------
+  ///Add customer type--------------------------------------------------------------------------
 
   TextEditingController customerNameController=TextEditingController();
   void addCustomerType(BuildContext context,String from,String oldId){
@@ -398,14 +384,7 @@ class AdminProvider with ChangeNotifier {
     custType["CUSTOMER_NAME"]=customerNameController.text;
     custType["ADDED_BY"]="";
     db.collection("CUSTOMERS").doc(id).set(custType,SetOptions(merge:  true));
-    // if(from=="NEW"){
-    //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("successfully added"),backgroundColor: Colors.grey,));
-    //
-    // }
-    // else{
-    //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Edited successfully"),backgroundColor: Colors.grey,));
-    //
-    // }
+    
     if(from=="NEW"){
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added"),backgroundColor: Colors.green,));
     }
@@ -421,9 +400,10 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  ///get customer types
   List<CustomerTypeModel>customerTypeList=[];
   void getCustomerType(){
-    db.collection("CUSTOMERS").get().then((value) {
+    db.collection("CUSTOMERS").orderBy("ADDED_DATE",descending: true).get().then((value) {
       if(value.docs.isNotEmpty){
         customerTypeList.clear();
         for(var element in value.docs){
@@ -440,15 +420,12 @@ class AdminProvider with ChangeNotifier {
     },);
   }
 
+    ///clear customer types
   void clearCustomerType(){
     customerNameController.clear();
   }
 
-  // void deleteCustomerType(BuildContext context,String custId) {
-  //   db.collection("CUSTOMERS").doc(custId).delete();
-  //   getCustomerType();
-  //   notifyListeners();
-  // }
+  ///delete customer type
   void deleteCustomerType(BuildContext context, String regionId) async {
     DocumentSnapshot value = await db.collection("CUSTOMERS").doc(regionId).get();
 
@@ -473,7 +450,9 @@ class AdminProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-  //edit customer
+
+
+  ///edit customer
   String? editingCustomerId;//editing an existing region or adding a new one.
   void editCustomerType(BuildContext context,String custId){
     db.collection("CUSTOMERS").doc(custId).get().then((value) {
@@ -517,9 +496,11 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  ///get suppliers
+
   List<SupplierModel>supplierModelList=[];
   void getSupplierForAdmin(){
-    db.collection("SUPPLIERS").get().then((value) {
+    db.collection("SUPPLIERS").orderBy("ADDED_DATE",descending: true).get().then((value) {
       if(value.docs.isNotEmpty){
         supplierModelList.clear();
         for(var element in value.docs){
@@ -536,15 +517,12 @@ class AdminProvider with ChangeNotifier {
     },);
   }
 
+  ///clear suppliers
   void clearSupplierForAdmin(){
     supplierNameController.clear();
   }
 
-  // void deleteSupplierForAdmin(BuildContext context,String supplierId) {
-  //   db.collection("SUPPLIERS").doc(supplierId).delete();
-  //   getSupplierForAdmin();
-  //   notifyListeners();
-  // }
+  ///deletesuppliers
   void deleteSupplierForAdmin(BuildContext context, String regionId) async {
     DocumentSnapshot value = await db.collection("SUPPLIERS").doc(regionId).get();
 
@@ -569,7 +547,7 @@ class AdminProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-  //edit customer
+  ///edit suppilers
   String? editingSupplierId;//editing an existing region or adding a new one.
   void editSupplierForAdmin(BuildContext context,String supplierId){
     db.collection("SUPPLIERS").doc(supplierId).get().then((value) {
@@ -586,7 +564,7 @@ class AdminProvider with ChangeNotifier {
     _selectedRegion = region;
     notifyListeners();
   }
-
+///---------------------------------------------------------------------------------------------------------------
   // Enable/Disable Region Editing
   void setRegionEditable(bool isEditable) {
     _regionEditable = isEditable;
