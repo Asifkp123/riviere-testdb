@@ -24,104 +24,123 @@ class MyorderSubscriber extends StatelessWidget {
     final selectedTab = sub.selectedTab;
     return Scaffold(
       backgroundColor: whiteFFFF,
-      appBar: AppBar(
-        title: Text_Widget(
-            text: "My Orders", fontSize: 18, fontweight: FontWeight.w500),
-        centerTitle: true,
-        backgroundColor: const Color(0xFFF9F9F9),
-        leading: InkWell(
-            onTap: () {
-              back(context);
-            },
-            child: const Icon(Icons.arrow_back_ios, color: Colors.black)),
-        elevation: 0,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+
+      body: SafeArea(
         child: Column(
           children: [
-            Container(
-              height: 50,
-              width: width,
-              padding: EdgeInsets.symmetric(horizontal: 15),
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                        color: whiteF3F3,
-                        blurRadius: 4,
-                        spreadRadius: 1,
-                        offset: Offset(0, 0))
-                  ]),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText: "Search here",
-                        border:
-                            UnderlineInputBorder(borderSide: BorderSide.none),
-                        disabledBorder:
-                            OutlineInputBorder(borderSide: BorderSide.none),
-                        hintStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                                fontSize: font14,
-                                fontWeight: wt400,
-                                color: grey9B9B)),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 25),
-                    child: Container(
-                      height: 30,
-                      width: 1,
+            AppBar(
+              scrolledUnderElevation: 0,
+              leading: IconButton(
+                onPressed: () {
+                  back(context);
+                },
+                icon: Icon(
+                  Icons.arrow_back_ios,
+                  size: 18,
+                ),
+              ),
+              centerTitle: true,
+              title: Text(
+                'My Orders',
+                style: GoogleFonts.poppins(
+                  color: Colors.black,
+                  fontWeight: wt500,
+                  fontSize: width / 22.83,
+                ),
+              ),
+              backgroundColor:Colors.grey.withOpacity(0.10),
+            ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                child: Column(
+                  children: [
+                    Container(
+                      height: 50,
+                      width: width,
+                      padding: EdgeInsets.symmetric(horizontal: 15),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                            colors: [
-                              whiteFFFF,
-                              grey9F9F.withOpacity(0.2),
-                              whiteFFFF,
-                            ],
-                            begin: Alignment.bottomCenter,
-                            end: Alignment.topCenter),
+                          borderRadius: BorderRadius.circular(20),
+                          color: whiteFFFF,
+                          boxShadow: [
+                            BoxShadow(
+                                color: whiteF3F3,
+                                blurRadius: 4,
+                                spreadRadius: 1,
+                                offset: Offset(0, 0))
+                          ]),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              decoration: InputDecoration(
+                                hintText: "Search here",
+                                border:
+                                    UnderlineInputBorder(borderSide: BorderSide.none),
+                                disabledBorder:
+                                    OutlineInputBorder(borderSide: BorderSide.none),
+                                hintStyle: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                        fontSize: font14,
+                                        fontWeight: wt400,
+                                        color: grey9B9B)),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 25),
+                            child: Container(
+                              height: 30,
+                              width: 1,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                    colors: [
+                                      whiteFFFF,
+                                      grey9F9F.withOpacity(0.2),
+                                      whiteFFFF,
+                                    ],
+                                    begin: Alignment.bottomCenter,
+                                    end: Alignment.topCenter),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Container(
+                                padding: EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: whiteFFFF,
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: whiteF3F3,
+                                          blurRadius: 4,
+                                          spreadRadius: 1,
+                                          offset: Offset(0, 0))
+                                    ]),
+                                child: Center(
+                                    child: Image.asset(
+                                  'assets/icons/search-02.png',
+                                  width: 16,
+                                ))),
+                          )
+                        ],
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Container(
-                        padding: EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: whiteFFFF,
-                            boxShadow: [
-                              BoxShadow(
-                                  color: whiteF3F3,
-                                  blurRadius: 4,
-                                  spreadRadius: 1,
-                                  offset: Offset(0, 0))
-                            ]),
-                        child: Center(
-                            child: Image.asset(
-                          'assets/icons/search-02.png',
-                          width: 16,
-                        ))),
-                  )
-                ],
+                    sizedBoxHT15,
+                    Consumer<SubscriberProvider>(builder: (context, val, child) {
+                      return HomeTab(
+                        onCategorySelected: (category) => val.setSelectedTab(category),
+                      );
+                    }),
+                    SizedBox(
+                      height: 5,
+                    ),
+                    _getContentForSelectedCategory(selectedTab, context),
+                  ],
+                ),
               ),
             ),
-            sizedBoxHT15,
-            Consumer<SubscriberProvider>(builder: (context, val, child) {
-              return HomeTab(
-                onCategorySelected: (category) => val.setSelectedTab(category),
-              );
-            }),
-            SizedBox(
-              height: 5,
-            ),
-            _getContentForSelectedCategory(selectedTab, context),
           ],
         ),
       ),

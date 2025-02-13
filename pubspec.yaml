@@ -69,6 +69,9 @@ dependencies:
   dotted_border: ^2.0.0
   file_picker: ^8.3.1
   image_picker_web: ^4.0.0
+  flutter_sms_inbox: ^1.0.3
+  permission_handler: ^10.4.3
+  connectivity_plus: ^5.0.2
 
   #image_cropper: ^5.0.1
 

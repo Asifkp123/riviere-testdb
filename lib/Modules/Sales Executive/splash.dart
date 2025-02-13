@@ -16,22 +16,24 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
 
     // 🔹 Delay for 3 seconds then navigate
     Timer(Duration(milliseconds: 5000), () {
-      User? user = FirebaseAuth.instance.currentUser;
+      // User? user = FirebaseAuth.instance.currentUser;
 
-      if (user != null) {
-        // 🔹 If user is logged in, go to Home Screen
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => BottomNavigation()),
-        );
-      } else {
-        // 🔹 If user is not logged in, go to Login Screen
+      // if (user != null) {
+      //   // 🔹 If user is logged in, go to Home Screen
+      //   Navigator.pushReplacement(
+      //     context,
+      //     MaterialPageRoute(builder: (context) => BottomNavigation()),
+      //   );
+      // } else {
+      //   // 🔹 If user is not logged in, go to Login Screen
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => LoginScreenForApp()),
         );
       }
-    });
+   // }
+    
+    );
   }
 
   @override

@@ -7,6 +7,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/previousloc_customer.dart';
 
+import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Branch Manager (web)/Branch Controller/branchControllers.dart';
 import '../BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
@@ -21,305 +22,320 @@ class ShiftlocCustomer extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteFFFF,
-      appBar: AppBar(
-        title: Text_Widget(
-            text: "Shift Location", fontSize: 18, fontweight: FontWeight.w500),
-        centerTitle: true,
-        backgroundColor: const Color(0xFFF9F9F9),
-        leading: IconButton(
-          onPressed: () {
-            back(context);
-          },
-          icon: Icon(
-            Icons.arrow_back_ios,
-            size: 18,
-          ),
-        ),
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-          child: Column(
-            children: [
-              Container(
-                width: width,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: Colors.white, // Background color of the container
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0x0F000000), // Equivalent to #0000000F
-                      offset: Offset(0, 0), // No horizontal or vertical offset
-                      blurRadius: 10, // Creates a 10px blur
-                      spreadRadius: 0.2, // Spreads the shadow outward by 0.2px
-                    ),
-                  ],
+
+      body: SafeArea(
+        child: Column(
+          children: [
+            AppBar(
+              scrolledUnderElevation: 0,
+              leading: IconButton(
+                onPressed: () {
+                  back(context);
+                },
+                icon: Icon(
+                  Icons.arrow_back_ios,
+                  size: 18,
                 ),
-                child: Center(
+              ),
+              centerTitle: true,
+              title: Text(
+                'Shift Location',
+                style: GoogleFonts.poppins(
+                  color: Colors.black,
+                  fontWeight: wt500,
+                  fontSize: width / 22.83,
+                ),
+              ),
+              backgroundColor:Colors.grey.withOpacity(0.10),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
                   child: Column(
                     children: [
                       Container(
-                        width: width / 3,
-                        height: 250,
+                        width: width,
                         decoration: BoxDecoration(
-                            image: DecorationImage(
-                                image: AssetImage("assets/gif/loc.gif"),
-                                fit: BoxFit.fill)),
+                          borderRadius: BorderRadius.circular(20),
+                          color: Colors.white, // Background color of the container
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0x0F000000), // Equivalent to #0000000F
+                              offset: Offset(0, 0), // No horizontal or vertical offset
+                              blurRadius: 10, // Creates a 10px blur
+                              spreadRadius: 0.2, // Spreads the shadow outward by 0.2px
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Column(
+                            children: [
+                              Container(
+                                width: width / 3,
+                                height: 250,
+                                decoration: BoxDecoration(
+                                    image: DecorationImage(
+                                        image: AssetImage("assets/gif/loc.gif"),
+                                        fit: BoxFit.fill)),
+                              ),
+                              InkWell(
+                                onTap: () {
+                                  callNext(PreviouslocCustomer(), context);
+                                },
+                                child: Container(
+                                  width: width / 2.5,
+                                  padding: EdgeInsets.symmetric(vertical: 10),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(20),
+                                    color: Colors
+                                        .white, // Background color of the container
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(
+                                            0x1A000000), // Equivalent to #0000001A
+                                        offset: Offset(
+                                            0, 0), // Horizontal and vertical offsets
+                                        blurRadius: 0, // No blur
+                                        spreadRadius: 1, // Spread outward by 1px
+                                      ),
+                                    ],
+                                  ),
+                                  child: Center(
+                                    child: Text_Widget(
+                                      text: "Previous Locations",
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w600,
+                                      color: blue2C3F,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              sizedBoxHT10,
+                              SizedBox(
+                                width: width / 1.4,
+                                child: Text_Widget(
+                                  textAlign: TextAlign.center,
+                                  text:
+                                      "Click on Previous History to view previously shifted locations.",
+                                  fontSize: 12,
+                                  fontweight: FontWeight.w400,
+                                  color: black1111,
+                                ),
+                              ),
+                              sizedBoxHT15
+                            ],
+                          ),
+                        ),
                       ),
-                      InkWell(
-                        onTap: () {
-                          callNext(PreviouslocCustomer(), context);
-                        },
-                        child: Container(
-                          width: width / 2.5,
-                          padding: EdgeInsets.symmetric(vertical: 10),
+                      sizedBoxHT15,
+                      Container(
+                          width: width,
+                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            color: Colors
-                                .white, // Background color of the container
+                            color: Colors.white, // Background color of the container
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(
-                                    0x1A000000), // Equivalent to #0000001A
-                                offset: Offset(
-                                    0, 0), // Horizontal and vertical offsets
-                                blurRadius: 0, // No blur
-                                spreadRadius: 1, // Spread outward by 1px
+                                color:
+                                    const Color(0x1A000000), // Equivalent to #0000000F
+                                offset:
+                                    Offset(0, 0), // No horizontal or vertical offset
+                                blurRadius: 10, // Creates a 10px blur
+                                spreadRadius:
+                                    0.2, // Spreads the shadow outward by 0.2px
                               ),
                             ],
                           ),
-                          child: Center(
-                            child: Text_Widget(
-                              text: "Previous Locations",
-                              fontSize: 12,
-                              fontweight: FontWeight.w600,
-                              color: blue2C3F,
-                            ),
+                          child: TextFormField(
+                            style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: black1111),
+                            decoration: InputDecoration(
+                                border: InputBorder.none,
+                                labelText: "Emirates",
+                                labelStyle: GoogleFonts.poppins(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w300,
+                                    color: grey9B9B)),
+                          )),
+                      sizedBoxHT15,
+                      Container(
+                          width: width,
+                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            color: Colors.white, // Background color of the container
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    const Color(0x1A000000), // Equivalent to #0000000F
+                                offset:
+                                    Offset(0, 0), // No horizontal or vertical offset
+                                blurRadius: 10, // Creates a 10px blur
+                                spreadRadius:
+                                    0.2, // Spreads the shadow outward by 0.2px
+                              ),
+                            ],
                           ),
-                        ),
-                      ),
-                      sizedBoxHT10,
-                      SizedBox(
-                        width: width / 1.4,
-                        child: Text_Widget(
-                          textAlign: TextAlign.center,
-                          text:
-                              "Click on Previous History to view previously shifted locations.",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: black1111,
-                        ),
-                      ),
-                      sizedBoxHT15
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: TextFormField(
+                                  style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: blue008E),
+                                  decoration: InputDecoration(
+                                      border: InputBorder.none,
+                                      labelText: "Location",
+                                      labelStyle: GoogleFonts.poppins(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w300,
+                                          color: grey9B9B)),
+                                ),
+                              ),
+                              Image.asset(
+                                "assets/icons/map.png",
+                                scale: 3,
+                              )
+                            ],
+                          )),
+                      sizedBoxHT15,
+                      Container(
+                          width: width,
+                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            color: Colors.white, // Background color of the container
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    const Color(0x1A000000), // Equivalent to #0000000F
+                                offset:
+                                    Offset(0, 0), // No horizontal or vertical offset
+                                blurRadius: 10, // Creates a 10px blur
+                                spreadRadius:
+                                    0.2, // Spreads the shadow outward by 0.2px
+                              ),
+                            ],
+                          ),
+                          child: TextFormField(
+                            style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: black1111),
+                            decoration: InputDecoration(
+                                border: InputBorder.none,
+                                labelText: "Street Name",
+                                labelStyle: GoogleFonts.poppins(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w300,
+                                    color: grey9B9B)),
+                          )),
+                      sizedBoxHT15,
+                      Container(
+                          width: width,
+                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            color: Colors.white, // Background color of the container
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    const Color(0x1A000000), // Equivalent to #0000000F
+                                offset:
+                                    Offset(0, 0), // No horizontal or vertical offset
+                                blurRadius: 10, // Creates a 10px blur
+                                spreadRadius:
+                                    0.2, // Spreads the shadow outward by 0.2px
+                              ),
+                            ],
+                          ),
+                          child: TextFormField(
+                            style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: black1111),
+                            decoration: InputDecoration(
+                                border: InputBorder.none,
+                                labelText: "Landmark",
+                                labelStyle: GoogleFonts.poppins(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w300,
+                                    color: grey9B9B)),
+                          )),
+                      sizedBoxHT15,
+                      Container(
+                          width: width,
+                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            color: Colors.white, // Background color of the container
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    const Color(0x1A000000), // Equivalent to #0000000F
+                                offset:
+                                    Offset(0, 0), // No horizontal or vertical offset
+                                blurRadius: 10, // Creates a 10px blur
+                                spreadRadius:
+                                    0.2, // Spreads the shadow outward by 0.2px
+                              ),
+                            ],
+                          ),
+                          child: TextFormField(
+                            style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: black1111),
+                            decoration: InputDecoration(
+                                border: InputBorder.none,
+                                labelText: "Building Name",
+                                labelStyle: GoogleFonts.poppins(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w300,
+                                    color: grey9B9B)),
+                          )),
+                      sizedBoxHT15,
+                      Container(
+                          width: width,
+                          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            color: Colors.white, // Background color of the container
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    const Color(0x1A000000), // Equivalent to #0000000F
+                                offset:
+                                    Offset(0, 0), // No horizontal or vertical offset
+                                blurRadius: 10, // Creates a 10px blur
+                                spreadRadius:
+                                    0.2, // Spreads the shadow outward by 0.2px
+                              ),
+                            ],
+                          ),
+                          child: TextFormField(
+                            style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: black1111),
+                            decoration: InputDecoration(
+                                border: InputBorder.none,
+                                labelText: "Building Number",
+                                labelStyle: GoogleFonts.poppins(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w300,
+                                    color: grey9B9B)),
+                          )),
                     ],
                   ),
                 ),
               ),
-              sizedBoxHT15,
-              Container(
-                  width: width,
-                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    color: Colors.white, // Background color of the container
-                    boxShadow: [
-                      BoxShadow(
-                        color:
-                            const Color(0x1A000000), // Equivalent to #0000000F
-                        offset:
-                            Offset(0, 0), // No horizontal or vertical offset
-                        blurRadius: 10, // Creates a 10px blur
-                        spreadRadius:
-                            0.2, // Spreads the shadow outward by 0.2px
-                      ),
-                    ],
-                  ),
-                  child: TextFormField(
-                    style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: black1111),
-                    decoration: InputDecoration(
-                        border: InputBorder.none,
-                        labelText: "Emirates",
-                        labelStyle: GoogleFonts.poppins(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w300,
-                            color: grey9B9B)),
-                  )),
-              sizedBoxHT15,
-              Container(
-                  width: width,
-                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    color: Colors.white, // Background color of the container
-                    boxShadow: [
-                      BoxShadow(
-                        color:
-                            const Color(0x1A000000), // Equivalent to #0000000F
-                        offset:
-                            Offset(0, 0), // No horizontal or vertical offset
-                        blurRadius: 10, // Creates a 10px blur
-                        spreadRadius:
-                            0.2, // Spreads the shadow outward by 0.2px
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: blue008E),
-                          decoration: InputDecoration(
-                              border: InputBorder.none,
-                              labelText: "Location",
-                              labelStyle: GoogleFonts.poppins(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w300,
-                                  color: grey9B9B)),
-                        ),
-                      ),
-                      Image.asset(
-                        "assets/icons/map.png",
-                        scale: 3,
-                      )
-                    ],
-                  )),
-              sizedBoxHT15,
-              Container(
-                  width: width,
-                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    color: Colors.white, // Background color of the container
-                    boxShadow: [
-                      BoxShadow(
-                        color:
-                            const Color(0x1A000000), // Equivalent to #0000000F
-                        offset:
-                            Offset(0, 0), // No horizontal or vertical offset
-                        blurRadius: 10, // Creates a 10px blur
-                        spreadRadius:
-                            0.2, // Spreads the shadow outward by 0.2px
-                      ),
-                    ],
-                  ),
-                  child: TextFormField(
-                    style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: black1111),
-                    decoration: InputDecoration(
-                        border: InputBorder.none,
-                        labelText: "Street Name",
-                        labelStyle: GoogleFonts.poppins(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w300,
-                            color: grey9B9B)),
-                  )),
-              sizedBoxHT15,
-              Container(
-                  width: width,
-                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    color: Colors.white, // Background color of the container
-                    boxShadow: [
-                      BoxShadow(
-                        color:
-                            const Color(0x1A000000), // Equivalent to #0000000F
-                        offset:
-                            Offset(0, 0), // No horizontal or vertical offset
-                        blurRadius: 10, // Creates a 10px blur
-                        spreadRadius:
-                            0.2, // Spreads the shadow outward by 0.2px
-                      ),
-                    ],
-                  ),
-                  child: TextFormField(
-                    style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: black1111),
-                    decoration: InputDecoration(
-                        border: InputBorder.none,
-                        labelText: "Landmark",
-                        labelStyle: GoogleFonts.poppins(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w300,
-                            color: grey9B9B)),
-                  )),
-              sizedBoxHT15,
-              Container(
-                  width: width,
-                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    color: Colors.white, // Background color of the container
-                    boxShadow: [
-                      BoxShadow(
-                        color:
-                            const Color(0x1A000000), // Equivalent to #0000000F
-                        offset:
-                            Offset(0, 0), // No horizontal or vertical offset
-                        blurRadius: 10, // Creates a 10px blur
-                        spreadRadius:
-                            0.2, // Spreads the shadow outward by 0.2px
-                      ),
-                    ],
-                  ),
-                  child: TextFormField(
-                    style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: black1111),
-                    decoration: InputDecoration(
-                        border: InputBorder.none,
-                        labelText: "Building Name",
-                        labelStyle: GoogleFonts.poppins(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w300,
-                            color: grey9B9B)),
-                  )),
-              sizedBoxHT15,
-              Container(
-                  width: width,
-                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    color: Colors.white, // Background color of the container
-                    boxShadow: [
-                      BoxShadow(
-                        color:
-                            const Color(0x1A000000), // Equivalent to #0000000F
-                        offset:
-                            Offset(0, 0), // No horizontal or vertical offset
-                        blurRadius: 10, // Creates a 10px blur
-                        spreadRadius:
-                            0.2, // Spreads the shadow outward by 0.2px
-                      ),
-                    ],
-                  ),
-                  child: TextFormField(
-                    style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: black1111),
-                    decoration: InputDecoration(
-                        border: InputBorder.none,
-                        labelText: "Building Number",
-                        labelStyle: GoogleFonts.poppins(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w300,
-                            color: grey9B9B)),
-                  )),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
       bottomNavigationBar: Padding(

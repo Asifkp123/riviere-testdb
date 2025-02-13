@@ -1,10 +1,14 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
 import 'package:riviere/Modules/Sales%20Executive/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
+import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 
 class AuthProviderForSE with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -16,19 +20,72 @@ class AuthProviderForSE with ChangeNotifier {
   String _otp = '';
   int _otpValidity = 60;
   Timer? _timer;
+  SmsQuery query = SmsQuery();
+  Timer? _smsTimer;
+  bool _canResendOtp = true;
+  bool _isLoading = false;
+  bool _isConnected = true;
+  bool get isConnected => _isConnected;
+  Timer? _connectivityTimer;
+  final Connectivity _connectivity = Connectivity();
+  StreamSubscription<ConnectivityResult>? _connectivitySubscription;
 
   AuthProviderForSE() {
     otpController = TextEditingController();
+    initConnectivity();
+  }
+
+  void initConnectivity() {
+    _connectivitySubscription =
+        _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
+      _checkConnectivity();
+    });
+
+    // Check connectivity every 30 seconds
+    _connectivityTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
+      _checkConnectivity();
+    });
+  }
+
+  Future<void> _checkConnectivity() async {
+    try {
+      final result = await InternetAddress.lookup('google.com');
+      final isConnected = result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+
+      if (isConnected != _isConnected) {
+        _isConnected = isConnected;
+        if (_isConnected) {
+          // Restart SMS listener and timer when connection is restored
+          startSmsListener();
+          if (_otp.isNotEmpty && !_canResendOtp) {
+            _startTimer();
+          }
+        }
+        notifyListeners();
+      }
+    } on SocketException catch (_) {
+      if (_isConnected) {
+        _isConnected = false;
+        notifyListeners();
+      }
+    }
   }
 
   @override
   void dispose() {
+    print("Disposing timers..."); // Debug print
+    _timer?.cancel();
+    _smsTimer?.cancel();
+    _connectivityTimer?.cancel();
+    _connectivitySubscription?.cancel();
     otpController.dispose();
     super.dispose();
   }
 
   String get mobileNumber => _mobileNumber;
   String get formattedTime => _otpValidity.toString();
+  bool get canResendOtp => _canResendOtp;
+  bool get isLoading => _isLoading;
 
   void updateMobileNumber(String number) {
     _mobileNumber = number;
@@ -41,15 +98,21 @@ class AuthProviderForSE with ChangeNotifier {
   }
 
   void _startTimer() {
+    print("Starting timer..."); // Debug print
     _otpValidity = 60;
+    _canResendOtp = false;
     notifyListeners();
-    _timer?.cancel();
-    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+
+    _timer?.cancel(); // Cancel any existing timer
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      // print("Timer tick: $_otpValidity"); // Debug print
       if (_otpValidity > 0) {
         _otpValidity--;
         notifyListeners();
       } else {
+        _canResendOtp = true;
         timer.cancel();
+        notifyListeners();
       }
     });
   }
@@ -60,6 +123,35 @@ class AuthProviderForSE with ChangeNotifier {
   }
 
   Future<void> sendOTP(BuildContext context) async {
+    if (_isLoading) return; // Prevent multiple taps
+
+    if (!_isConnected) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              "No internet connection. Please check your connection and try again."),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    _isLoading = true;
+    notifyListeners();
+
+    if (!_canResendOtp) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              "Please wait $_otpValidity seconds before requesting new OTP"),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
+
     if (_mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -67,6 +159,8 @@ class AuthProviderForSE with ChangeNotifier {
           backgroundColor: Colors.red,
         ),
       );
+      _isLoading = false;
+      notifyListeners();
       return;
     }
 
@@ -83,27 +177,46 @@ class AuthProviderForSE with ChangeNotifier {
           backgroundColor: Colors.red,
         ),
       );
+      _isLoading = false;
+      notifyListeners();
       return;
     }
 
-    String generatedOTP = _generateOTP();
-    _otp = generatedOTP;
-    print("Generated OTP: $_otp");
-
-    notifyListeners();
-    _startTimer();
-
     try {
-      String apiUrl =
-          'https://m1.sarv.com/api/v2.0/sms_campaign.php?token=140634824266559c35cb5aa4.81948085&user_id=76595417&route=TR&template_id=13908&sender_id=SPINEO&language=EN&template=OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes&contact_numbers=$_mobileNumber';
+      String generatedOTP = _generateOTP();
+      _otp = generatedOTP;
+      print("Generated OTP: $_otp"); // Debug print
 
-      final response = await http.get(Uri.parse(apiUrl));
+      String template =
+          "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
+
+      final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
+          '?token=140634824266559c35cb5aa4.81948085'
+          '&user_id=76595417'
+          '&route=TR'
+          '&template_id=13908'
+          '&sender_id=SPINEO'
+          '&language=EN'
+          '&template=$template'
+          '&contact_numbers=$_mobileNumber');
+
+      print("API URL: $uri"); // Debug print
+
+      final response = await http.get(uri);
+      print("API Response: ${response.body}"); // Debug print
+
       if (response.statusCode == 200) {
+        // Start timer immediately after successful OTP send
+        _startTimer();
+
         await db.collection("SalesExecutiveLogins").doc(adminId).set({
           'mobile': _mobileNumber,
           'otp': generatedOTP,
           'login_timestamp': FieldValue.serverTimestamp(),
         });
+
+        // Start SMS listener before navigation
+        startSmsListener();
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -117,26 +230,39 @@ class AuthProviderForSE with ChangeNotifier {
           MaterialPageRoute(builder: (context) => OtpVerificationScreen()),
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Failed to send OTP"),
-            backgroundColor: Colors.red,
-          ),
-        );
-        print("Failed to send OTP via API");
+        throw Exception('HTTP Error: ${response.statusCode}');
       }
     } catch (e) {
+      print("Error sending OTP: $e"); // Debug print
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error sending OTP: $e"),
           backgroundColor: Colors.red,
         ),
       );
-      print("Error sending OTP: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 
   Future<void> login(BuildContext context) async {
+    if (_isLoading) return; // Prevent multiple taps
+
+    if (!_isConnected) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              "No internet connection. Please check your connection and try again."),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    _isLoading = true;
+    notifyListeners();
+
     if (_mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -144,6 +270,8 @@ class AuthProviderForSE with ChangeNotifier {
           backgroundColor: Colors.red,
         ),
       );
+      _isLoading = false;
+      notifyListeners();
       return;
     }
 
@@ -156,6 +284,8 @@ class AuthProviderForSE with ChangeNotifier {
           backgroundColor: Colors.red,
         ),
       );
+      _isLoading = false;
+      notifyListeners();
       return;
     }
 
@@ -189,5 +319,47 @@ class AuthProviderForSE with ChangeNotifier {
         ),
       );
     }
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  void startSmsListener() async {
+    final permission = await Permission.sms.request();
+    if (permission.isGranted) {
+      try {
+        _smsTimer = Timer.periodic(const Duration(seconds: 1), (timer) async {
+          try {
+            final messages = await query.querySms(
+              kinds: [SmsQueryKind.inbox],
+              count: 1,
+            );
+
+            if (messages.isNotEmpty) {
+              final latestMessage = messages.first;
+              if (latestMessage.body != null) {
+                final otp = _extractOtpFromMessage(latestMessage.body!);
+                if (otp != null && otp == _otp) {
+                  updateOTP(otp);
+                  _smsTimer?.cancel();
+                }
+              }
+            }
+          } catch (e) {
+            print("SMS Query Error: $e");
+            // Don't cancel timer on error, let it retry
+          }
+        });
+      } catch (e) {
+        print("SMS Listener Error: $e");
+      }
+    } else {
+      print("SMS Permission denied");
+    }
+  }
+
+  String? _extractOtpFromMessage(String message) {
+    RegExp regExp = RegExp(r'\b\d{6}\b'); // Matches 6-digit OTP
+    final match = regExp.firstMatch(message);
+    return match?.group(0);
   }
 }
