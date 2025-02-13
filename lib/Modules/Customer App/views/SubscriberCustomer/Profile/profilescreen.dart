@@ -86,6 +86,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
           backgroundColor: const Color(0xFFF9F9F9),
           elevation: 0,
           automaticallyImplyLeading: false,
+          scrolledUnderElevation: 0,
         ),
         body: SingleChildScrollView(
           child: Padding(

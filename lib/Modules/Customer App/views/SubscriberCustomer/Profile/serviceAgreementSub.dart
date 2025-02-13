@@ -11,6 +11,7 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../Customer Controller/CustomerApp Controller.dart';
 
 class serviceAgreementSub extends StatelessWidget {
@@ -23,42 +24,63 @@ class serviceAgreementSub extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final categoryProvider = Provider.of<MainProvider>(context);
 
-    return SafeArea(
-      child: Scaffold(
-          backgroundColor: whiteF7F7,
-          appBar: Appbar_Widget(
-            title: "Service Agreements",
-            fontSize: 16,
-            fontWeight: wt500,
-            onBackPressed: () {
-              Navigator.pop(context);
-            },
-          ),
-          body: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: [
-                SalesManagerServiceAgreementScreenTabBar(
-                  onCategorySelected: (category) {
-                    categoryProvider.setSalesManagerCategory(category);
+    return Scaffold(
+        backgroundColor: whiteF7F7,
+
+        body: SafeArea(
+          child: Column(
+            children: [
+              AppBar(
+                scrolledUnderElevation: 0,
+                leading: IconButton(
+                  onPressed: () {
+                    back(context);
                   },
-                  ServiceNew: 1,
-                  SerivceExtra: 6,
-                  ServiceReturn: 5,
-                  ServiceLost: 2,
-                  ServiceCancel: 3,
+                  icon: Icon(
+                    Icons.arrow_back_ios,
+                    size: 18,
+                  ),
                 ),
-                SizedBox(
-                  height: 16,
+                centerTitle: true,
+                title: Text(
+                  'Service Agreements',
+                  style: GoogleFonts.poppins(
+                    color: Colors.black,
+                    fontWeight: wt500,
+                    fontSize: width / 22.83,
+                  ),
                 ),
-                Expanded(
-                  child: getContentForSelectedCategoryForSalesManager(
-                      categoryProvider.selectedSalesManagerCategory, context),
+                backgroundColor:Colors.grey.withOpacity(0.10),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    children: [
+                      SalesManagerServiceAgreementScreenTabBar(
+                        onCategorySelected: (category) {
+                          categoryProvider.setSalesManagerCategory(category);
+                        },
+                        ServiceNew: 1,
+                        SerivceExtra: 6,
+                        ServiceReturn: 5,
+                        ServiceLost: 2,
+                        ServiceCancel: 3,
+                      ),
+                      SizedBox(
+                        height: 16,
+                      ),
+                      Expanded(
+                        child: getContentForSelectedCategoryForSalesManager(
+                            categoryProvider.selectedSalesManagerCategory, context),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
-            ),
-          )),
-    );
+              ),
+            ],
+          ),
+        ));
   }
 
   Widget getContentForSelectedCategoryForSalesManager(
