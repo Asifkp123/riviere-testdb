@@ -76,6 +76,9 @@ dependencies:
   date_picker_plus: ^2.1.0
   flutter_screenutil: ^5.9.3
   dio: ^5.8.0+1
+  shared_preferences: ^2.5.2
+  sms_autofill: ^2.4.1
+  android_sms_retriever: ^1.3.3
 #  flutter_inset_shadow: ^2.0.3
 
 flutter_icons:

@@ -798,7 +798,7 @@ class AdminProvider with ChangeNotifier {
     final routeValue =
         Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
-    String routeId = '';
+    String routeId ='';
     for (RouteDetails route in routeValue.routeDetailsList) {
       if (route.routeNo == _selectedRouteNo) {
         routeId = route.routeId;
@@ -874,10 +874,7 @@ class AdminProvider with ChangeNotifier {
   List<StaffDetailsClass> _filteredStaffList = [];
 
   Future<void> getStaffDetails() async {
-    var datas = await db
-        .collection("STAFF_DETAILS")
-        .orderBy("STAFF_ID", descending: true)
-        .get();
+    var datas = await db.collection("STAFF_DETAILS").orderBy("STAFF_ID",descending: true).get();
 
     if (datas.docs.isNotEmpty) {
       addStaffDetailsList.clear();
@@ -957,25 +954,22 @@ class AdminProvider with ChangeNotifier {
   // Staff List Filtter Based On Region Selection..............
 
   List<StaffDetailsClass> get filteredStaffList => _filteredStaffList;
-
   void filterStaffList(String? region) {
     if (region == null) return;
 
     if (region == 'All') {
       _showAllStaff = true;
       _selectedRegion = '';
-      _filteredStaffList = List.from(addStaffDetailsList); // Show all
+      _filteredStaffList = List.from(addStaffDetailsList);
     } else {
       _showAllStaff = false;
-      _selectedRegion = region.trim();
+      _selectedRegion = region;
 
       debugPrint("Filtering for region: $_selectedRegion");
 
       _filteredStaffList = addStaffDetailsList
-          .where((staff) =>
-              staff.staffRegion.trim().toLowerCase() ==
-              _selectedRegion.toLowerCase())
-          .toList(); // Removed `.toSet()`
+          .where((staff) => staff.staffRegion == _selectedRegion)  // Direct comparison
+          .toList();
 
       debugPrint("Filtered List Count: ${_filteredStaffList.length}");
     }
@@ -985,8 +979,9 @@ class AdminProvider with ChangeNotifier {
 
   // Edit StaffDetails...........
 
-  void editStaffDetails(BuildContext context, staffId) {
-    String regionId = '';
+  void editStaffDetails(BuildContext context, staffId){
+
+    String regionId ='';
     for (RegionModel region in regionModelList) {
       if (region.regionName == _selectedRegion) {
         regionId = region.regionId;
@@ -994,10 +989,9 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    final routeValue =
-        Provider.of<DatabaseFunctionProvider>(context, listen: false);
+    final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
-    String routeId = '';
+    String routeId ='';
     for (RouteDetails route in routeValue.routeDetailsList) {
       if (route.routeNo == _selectedRouteNo) {
         routeId = route.routeId;
@@ -1005,7 +999,7 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    Map<String, dynamic> editStaff = {
+    Map<String,dynamic>  editStaff ={
       "STAFF_JOB_ROLE": _selectedJobRole,
       "STAFF_ID": staffId,
       "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
@@ -1022,21 +1016,13 @@ class AdminProvider with ChangeNotifier {
       "ADDED_BY": '',
       "ADDED_TIME": DateTime.now(),
     };
-    db
-        .collection("STAFF_DETAILS")
-        .doc(staffId)
-        .set(editStaff, SetOptions(merge: true));
+    db.collection("STAFF_DETAILS").doc(staffId).set(editStaff,SetOptions(merge: true));
 
     // Log Collection,
     String logId = DateTime.now().millisecondsSinceEpoch.toString();
-    db
-        .collection("STAFF_DETAILS")
-        .doc(staffId)
-        .collection("LOGS")
-        .doc(logId)
-        .set({
+    db.collection("STAFF_DETAILS").doc(staffId).collection("LOGS").doc(logId).set({
       "EDITED_BY": '',
-      "EDITED_TIME": DateTime.now(),
+      "EDITED_TIME":DateTime.now(),
     });
     getStaffDetails();
     notifyListeners();
@@ -1064,8 +1050,7 @@ class AdminProvider with ChangeNotifier {
   // get Deactivate Status for EditStaff Page...........
 
   Future<void> fetchDeactivationStatus(String staffId) async {
-    var datas = await FirebaseFirestore.instance
-        .collection("STAFF_DETAILS")
+    var datas = await FirebaseFirestore.instance.collection("STAFF_DETAILS")
         .doc(staffId)
         .get();
 
@@ -1077,22 +1062,25 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+
   Future<void> updateDeactivationStatus(String staffId) async {
     try {
-      var staffIndex =
-          addStaffDetailsList.indexWhere((staff) => staff.staffId == staffId);
+
+      var staffIndex = addStaffDetailsList.indexWhere((staff) => staff.staffId == staffId);
       if (staffIndex != -1) {
         addStaffDetailsList[staffIndex].isDeactivated = _tempDeactivationStatus;
-        addStaffDetailsList[staffIndex].activeCustomer =
-            _tempDeactivationStatus ? "NO" : "YES";
+        addStaffDetailsList[staffIndex].activeCustomer = _tempDeactivationStatus ? "NO" : "YES";
 
         // Update Firebase
-        await db.collection("STAFF_DETAILS").doc(staffId).update(
-            {"ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"});
+        await db.collection("STAFF_DETAILS").doc(staffId).update({
+          "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"
+        });
+
       }
 
       _isDeactivated = _tempDeactivationStatus;
       notifyListeners();
+
     } catch (erorrrrrr) {
       print("Error updating deactivation status: $erorrrrrr");
     }
@@ -1121,10 +1109,13 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+
   // same whatsapp number function
   bool isSameAsMobileTwo = false;
   String whatsappNumber = '';
   String mobileNumber = '';
+
 
   void toggleSameAsMobileTwo(bool value) {
     isSameAsMobileTwo = value;
@@ -1144,13 +1135,17 @@ class AdminProvider with ChangeNotifier {
     _selectedJobRole = '';
     _selectedRouteNo = '';
     isSameAsMobileTwo = false;
+
   }
+
+
 
 // Image picker to select an image
   Uint8List? selectedImage;
   String? staffImageUrl;
   Future<void> pickImage(BuildContext context) async {
     try {
+
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.image,
         allowMultiple: false,
@@ -1165,7 +1160,9 @@ class AdminProvider with ChangeNotifier {
       }
     } catch (e) {
       print("Error picking/uploading image: $e");
-    } finally {}
+    } finally {
+
+    }
   }
 
   // Upload image to Firebase Storage and get the URL
@@ -1174,9 +1171,7 @@ class AdminProvider with ChangeNotifier {
       throw Exception("No image selected");
     }
 
-    Reference ref = FirebaseStorage.instance
-        .ref()
-        .child("staff_images/${DateTime.now().millisecondsSinceEpoch}");
+    Reference ref = FirebaseStorage.instance.ref().child("staff_images/${DateTime.now().millisecondsSinceEpoch}");
     UploadTask uploadTask = ref.putData(selectedImage!);
 
     TaskSnapshot taskSnapshot = await uploadTask;
@@ -1185,10 +1180,13 @@ class AdminProvider with ChangeNotifier {
     return imageUrl;
   }
 
+
+
   // ProductsCategory DropDown value..........
   String _selectedCategoryForProducts = 'Select Category';
 
   String get selectedCategoryForProducts => _selectedCategoryForProducts;
+
 
   void updateCategoryForProducts(String newCategory) {
     _selectedCategoryForProducts = newCategory;
@@ -1197,7 +1195,7 @@ class AdminProvider with ChangeNotifier {
 
   //  Add Product Category Map............
 
-  void addProductCategory() {
+  void addProductCategory(){
     String categoryId = DateTime.now().millisecondsSinceEpoch.toString();
 
     //  category mapping.........
@@ -1208,8 +1206,7 @@ class AdminProvider with ChangeNotifier {
     };
 
     // Get the category key from the selected category name
-    String categoryKey = categoryKeys[_selectedCategoryForProducts] ??
-        _selectedCategoryForProducts.toUpperCase().replaceAll(" ", "");
+    String categoryKey = categoryKeys[_selectedCategoryForProducts] ?? _selectedCategoryForProducts.toUpperCase().replaceAll(" ", "");
 
     // categoryData mapping.....
     Map<String, dynamic> categoryData = {
@@ -1217,13 +1214,13 @@ class AdminProvider with ChangeNotifier {
       "CATEGORY_ID": categoryId,
     };
 
-    db.collection("DEFAULTS").doc("PRODUCTS").set({
-      categoryKey: categoryData,
-    }, SetOptions(merge: true));
+    db.collection("DEFAULTS").doc("PRODUCTS").set({categoryKey: categoryData,}, SetOptions(merge: true));
     notifyListeners();
   }
 
-  // get productCategories........
+
+
+ // get productCategories........
 
   List<ProductCategoriesClass> productCategoriesList = [];
 
@@ -1235,6 +1232,7 @@ class AdminProvider with ChangeNotifier {
 
       if (data != null) {
         productCategoriesList.clear();
+
 
         data.forEach((key, value) {
           print("Category Key: $key, Value: $value");
@@ -1256,6 +1254,7 @@ class AdminProvider with ChangeNotifier {
   bool isAddProductLoading = false;
 
   void addProduct(BuildContext context) async {
+
     isAddProductLoading = true;
     notifyListeners();
 
@@ -1309,10 +1308,7 @@ class AdminProvider with ChangeNotifier {
       },
     };
 
-    await db
-        .collection("PRODUCTS")
-        .doc(productId)
-        .set(addProduct, SetOptions(merge: true));
+    await db.collection("PRODUCTS").doc(productId).set(addProduct, SetOptions(merge: true));
 
     getAllProducts();
     notifyListeners();
@@ -1321,13 +1317,14 @@ class AdminProvider with ChangeNotifier {
     getProductsPriceByCategory();
     notifyListeners();
 
-    clearAddProductField();
+      clearAddProductField();
 
-    isAddProductLoading = false;
-    notifyListeners();
+      isAddProductLoading = false;
+      notifyListeners();
 
     notifyListeners();
   }
+
 
 // get Product Details................
 
@@ -1341,10 +1338,7 @@ class AdminProvider with ChangeNotifier {
       petBottlesList.clear();
       fiveGallonList.clear();
 
-      var productData = await db
-          .collection("PRODUCTS")
-          .orderBy('PRODUCT_ID', descending: true)
-          .get();
+      var productData = await db.collection("PRODUCTS").orderBy('PRODUCT_ID',descending: true).get();
 
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
@@ -1354,16 +1348,19 @@ class AdminProvider with ChangeNotifier {
           print("Pet Bottles List Length: ${petBottlesList.length}");
           print("Five Gallon List Length: ${fiveGallonList.length}");
 
+
           ProductClass product = ProductClass(
-            productData['PRODUCT_ID'] ?? '',
-            productData['PRODUCT_NAME'] ?? '',
-            productData['PRODUCT_CATEGORY_NAME'] ?? '',
-            productData['PRODUCT_CATEGORY_ID'] ?? '',
-            productData['PRODUCT_IMAGE'] ?? '',
-            productData['PRODUCT_DESCRIPTION'] ?? '',
-            productData['ADDED_BY'] ?? '',
-            productData['ADDED_BY_NAME'] ?? '',
-            productData['ADDED_TIME']?.toString() ?? '',
+              productData['PRODUCT_ID'] ?? '',
+              productData['PRODUCT_NAME'] ?? '',
+              productData['PRODUCT_CATEGORY_NAME'] ?? '',
+              productData['PRODUCT_CATEGORY_ID'] ?? '',
+              productData['PRODUCT_IMAGE'] ?? '',
+              productData['PRODUCT_DESCRIPTION'] ?? '',
+              productData['ADDED_BY'] ?? '',
+              productData['ADDED_BY_NAME'] ?? '',
+              productData['ADDED_TIME']?.toString() ?? '',
+
+
           );
 
           switch (productData['PRODUCT_CATEGORY_NAME']) {
@@ -1385,7 +1382,9 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+
   // get Location based Price List.................
+
   List<LocationPrices> accessoriesLocationPrices = [];
   List<LocationPrices> petBottlesLocationPrices = [];
   List<LocationPrices> fiveGallonLocationPrices = [];
@@ -1397,11 +1396,8 @@ class AdminProvider with ChangeNotifier {
       petBottlesLocationPrices.clear();
       fiveGallonLocationPrices.clear();
 
-      // Get all products
-      var productPriceData = await db
-          .collection("PRODUCTS")
-          .orderBy('PRODUCT_ID', descending: true)
-          .get();
+      // Get all products.............
+      var productPriceData = await db.collection("PRODUCTS").orderBy('PRODUCT_ID', descending: true).get();
 
       if (productPriceData.docs.isNotEmpty) {
         for (var doc in productPriceData.docs) {
@@ -1421,7 +1417,8 @@ class AdminProvider with ChangeNotifier {
             return LocationPrice(
                 locationData['OFF_PRICE']?.toString() ?? '0.0',
                 locationData['PRICE']?.toString() ?? '0.0',
-                locationData['OFFER_PRICE']?.toString() ?? '0.0');
+                locationData['OFFER_PRICE']?.toString() ?? '0.0'
+            );
           }
 
           LocationPrices prices = LocationPrices(
@@ -1429,7 +1426,8 @@ class AdminProvider with ChangeNotifier {
               abuDhabi: getPriceForLocation('ABU_DHABI'),
               alAin: getPriceForLocation('AL_AIN'),
               sharjah: getPriceForLocation('SHARJAH'),
-              ajman: getPriceForLocation('AJMAN'));
+              ajman: getPriceForLocation('AJMAN')
+          );
 
           // Add to the appropriate list in the same order as products
           switch (productData['PRODUCT_CATEGORY_NAME']) {
@@ -1445,7 +1443,7 @@ class AdminProvider with ChangeNotifier {
           }
         }
 
-        // Verify sync
+        // Verify sync....
         print("Verification:");
         print("Five Gallon Products: ${fiveGallonList.length}");
         print("Five Gallon Prices: ${fiveGallonLocationPrices.length}");
@@ -1468,20 +1466,17 @@ class AdminProvider with ChangeNotifier {
 
   void calculateDubaiOfferPrice() {
     try {
-      String priceText =
-          productPriceDubaiController.text.replaceAll('AED', '').trim();
-      String offText =
-          productOffPriceDubaiController.text.replaceAll('AED', '').trim();
+      String priceText = productPriceDubaiController.text.replaceAll('AED', '').trim();
+      String offText = productOffPriceDubaiController.text.replaceAll('AED', '').trim();
 
       double price = double.parse(priceText);
       double offPercentage = double.parse(offText);
 
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceDubaiController.text =
-          "${offerPrice.toStringAsFixed(2)} AED";
+      productOfferPriceDubaiController.text = "${offerPrice.toStringAsFixed(2)} AED";
       notifyListeners();
     } catch (e) {
-      productOfferPriceDubaiController.text = "0 AED";
+      productOfferPriceDubaiController.text ="0 AED";
     }
   }
 
@@ -1489,17 +1484,15 @@ class AdminProvider with ChangeNotifier {
 
   void calculateAbuDhabiOfferPrice() {
     try {
-      String priceText =
-          productPriceAbuDhabiController.text.replaceAll('AED', '').trim();
-      String offText =
-          productOffPriceAbuDhabiController.text.replaceAll('AED', '').trim();
+
+      String priceText = productPriceAbuDhabiController.text.replaceAll('AED', '').trim();
+      String offText = productOffPriceAbuDhabiController.text.replaceAll('AED', '').trim();
 
       double price = double.parse(priceText);
       double offPercentage = double.parse(offText);
 
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceAbuDhabiController.text =
-          "${offerPrice.toStringAsFixed(2)} AED";
+      productOfferPriceAbuDhabiController.text = "${offerPrice.toStringAsFixed(2)} AED";
       notifyListeners();
     } catch (e) {
       productOfferPriceAbuDhabiController.text = "9 AED";
@@ -1510,17 +1503,14 @@ class AdminProvider with ChangeNotifier {
 
   void calculateAlAinOfferPrice() {
     try {
-      String priceText =
-          productPriceAlAinController.text.replaceAll('AED', '').trim();
-      String offText =
-          productOffPriceAlAinController.text.replaceAll('AED', '').trim();
+      String priceText = productPriceAlAinController.text.replaceAll('AED', '').trim();
+      String offText = productOffPriceAlAinController.text.replaceAll('AED', '').trim();
 
       double price = double.parse(priceText);
       double offPercentage = double.parse(offText);
 
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceAlAinController.text =
-          "${offerPrice.toStringAsFixed(2)} AED";
+      productOfferPriceAlAinController.text = "${offerPrice.toStringAsFixed(2)} AED";
       notifyListeners();
     } catch (e) {
       productOfferPriceAlAinController.text = "9 AED";
@@ -1531,17 +1521,15 @@ class AdminProvider with ChangeNotifier {
 
   void calculateSharjahOfferPrice() {
     try {
-      String priceText =
-          productPriceSharjaController.text.replaceAll('AED', '').trim();
-      String offText =
-          productOffPriceSharjahController.text.replaceAll('AED', '').trim();
+
+      String priceText = productPriceSharjaController.text.replaceAll('AED', '').trim();
+      String offText = productOffPriceSharjahController.text.replaceAll('AED', '').trim();
 
       double price = double.parse(priceText);
       double offPercentage = double.parse(offText);
 
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceSharjahController.text =
-          "${offerPrice.toStringAsFixed(2)} AED";
+      productOfferPriceSharjahController.text = "${offerPrice.toStringAsFixed(2)} AED";
       notifyListeners();
     } catch (e) {
       productOfferPriceSharjahController.text = "9 AED";
@@ -1552,10 +1540,9 @@ class AdminProvider with ChangeNotifier {
 
   void calculateAjmanOfferPrice() {
     try {
-      String priceText =
-          productPriceAjmanController.text.replaceAll('AED', '').trim();
-      String offText =
-          productOffPriceAjmanController.text.replaceAll('AED', '').trim();
+
+      String priceText = productPriceAjmanController.text.replaceAll('AED', '').trim();
+      String offText = productOffPriceAjmanController.text.replaceAll('AED', '').trim();
 
       double price = double.parse(priceText);
       double offPercentage = double.parse(offText);
@@ -1568,9 +1555,15 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-// Edit Product ...................
 
-  void editProductDetails(String productId) {
+
+
+
+
+  // Edit Product ...................
+
+  void editProductDetails(String productId){
+
     String selectedCategoryId = '';
     for (ProductCategoriesClass category in productCategoriesList) {
       if (category.productCategoryName == _selectedCategoryForProducts) {
@@ -1579,7 +1572,7 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    Map<String, dynamic> editProduct = {
+    Map<String,dynamic> editProduct={
       "PRODUCT_ID": productId,
       "PRODUCT_NAME": productNameController.text,
       "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
@@ -1617,21 +1610,12 @@ class AdminProvider with ChangeNotifier {
         },
       },
     };
-    db
-        .collection("PRODUCTS")
-        .doc(productId)
-        .set(editProduct, SetOptions(merge: true));
+    db.collection("PRODUCTS").doc(productId).set(editProduct,SetOptions(merge: true));
 
-    String logIdForProductEdit =
-        DateTime.now().millisecondsSinceEpoch.toString();
-    db
-        .collection("PRODUCTS")
-        .doc(productId)
-        .collection("LOGS")
-        .doc(logIdForProductEdit)
-        .set({
+    String logIdForProductEdit =  DateTime.now().millisecondsSinceEpoch.toString();
+    db.collection("PRODUCTS").doc(productId).collection("LOGS").doc(logIdForProductEdit).set({
       "EDITED_BY": '',
-      "EDITED_TIME": DateTime.now(),
+      "EDITED_TIME":DateTime.now(),
     });
 
     getAllProducts();
@@ -1640,6 +1624,7 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
     getProductsPriceByCategory();
     notifyListeners();
+
   }
 
   // delete products.........
@@ -1667,11 +1652,14 @@ class AdminProvider with ChangeNotifier {
         "DELETED_BY": "",
         "DELETED_TIME": DateTime.now(),
       });
-      deleteProduct(productId);
+       deleteProduct(productId);
       await getAllProducts();
       notifyListeners();
     }
   }
+
+
+
 
   // product image pick Function..........
 
@@ -1704,9 +1692,7 @@ class AdminProvider with ChangeNotifier {
       throw Exception("No product image selected");
     }
 
-    Reference ref = FirebaseStorage.instance
-        .ref()
-        .child("product_images/${DateTime.now().millisecondsSinceEpoch}");
+    Reference ref = FirebaseStorage.instance.ref().child("product_images/${DateTime.now().millisecondsSinceEpoch}");
     UploadTask uploadTask = ref.putData(selectedProductImage!);
 
     TaskSnapshot taskSnapshot = await uploadTask;
@@ -1714,7 +1700,6 @@ class AdminProvider with ChangeNotifier {
 
     return imageUrl;
   }
-
   void clearAddProductField() {
     _selectedCategoryForProducts = 'Select Category';
     productNameController.clear();
@@ -1749,40 +1734,32 @@ class AdminProvider with ChangeNotifier {
   TextEditingController productDescriptionController = TextEditingController();
 
 // Dubai-specific Controllers
-  TextEditingController productOffPriceDubaiController =
-      TextEditingController();
+  TextEditingController productOffPriceDubaiController = TextEditingController();
   TextEditingController productPriceDubaiController = TextEditingController();
-  TextEditingController productOfferPriceDubaiController =
-      TextEditingController();
+  TextEditingController productOfferPriceDubaiController = TextEditingController();
 
 // Abu Dhabi-specific Controllers
-  TextEditingController productOffPriceAbuDhabiController =
-      TextEditingController();
-  TextEditingController productPriceAbuDhabiController =
-      TextEditingController();
-  TextEditingController productOfferPriceAbuDhabiController =
-      TextEditingController();
+  TextEditingController productOffPriceAbuDhabiController = TextEditingController();
+  TextEditingController productPriceAbuDhabiController = TextEditingController();
+  TextEditingController productOfferPriceAbuDhabiController = TextEditingController();
 
 // Al Ain-specific Controllers
-  TextEditingController productOffPriceAlAinController =
-      TextEditingController();
+  TextEditingController productOffPriceAlAinController = TextEditingController();
   TextEditingController productPriceAlAinController = TextEditingController();
-  TextEditingController productOfferPriceAlAinController =
-      TextEditingController();
+  TextEditingController productOfferPriceAlAinController = TextEditingController();
 
 // Sharjah-specific Controllers
-  TextEditingController productOffPriceSharjahController =
-      TextEditingController();
+  TextEditingController productOffPriceSharjahController = TextEditingController();
   TextEditingController productPriceSharjaController = TextEditingController();
-  TextEditingController productOfferPriceSharjahController =
-      TextEditingController();
+  TextEditingController productOfferPriceSharjahController = TextEditingController();
 
 // Ajman-specific Controllers
-  TextEditingController productOffPriceAjmanController =
-      TextEditingController();
+  TextEditingController productOffPriceAjmanController = TextEditingController();
   TextEditingController productPriceAjmanController = TextEditingController();
-  TextEditingController productOfferPriceAjmanController =
-      TextEditingController();
+  TextEditingController productOfferPriceAjmanController = TextEditingController();
+
+
+
 
   List<String> _complaintTitles = [
     'Quality',

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/authProviderForSE.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -37,7 +38,7 @@ class OtpVerificationScreen extends StatelessWidget {
         color: const Color.fromRGBO(234, 239, 243, 1),
       ),
     );
-
+    final authProvider = Provider.of<AuthProviderForSE>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -68,18 +69,17 @@ class OtpVerificationScreen extends StatelessWidget {
               child: Column(
                 children: [
                   Text_Widget(
-                    text: "Detecting OTP (29 s)",
+                    text: "Detecting OTP (${authProvider.formattedTime})",
                     fontSize: font14,
                     fontweight: wt500,
                   ),
                   sizedBoxHT25,
                   Text_Widget(
-                    text:
-                        "  We have sent 6-digit password on your mobile number",
+                    text: "We have sent 6-digit password on your mobile number",
                     fontSize: font12,
                   ),
                   Text_Widget(
-                    text: " +91 98765 43210",
+                    text: " ${authProvider.mobileNumber}",
                     fontSize: font12,
                   ),
                   sizedBoxHT25,
@@ -87,7 +87,11 @@ class OtpVerificationScreen extends StatelessWidget {
               ),
             ),
             Pinput(
-              controller: otpController,
+              controller:
+                  authProvider.otpController, // Ensure it's assigned properly
+              onChanged: (value) {
+                authProvider.updateOTP(authProvider.otpController.text);
+              },
               length: 6,
               defaultPinTheme: defaultPinTheme.copyWith(
                 height: 40,
@@ -98,18 +102,18 @@ class OtpVerificationScreen extends StatelessWidget {
                 ),
               ),
               focusedPinTheme: defaultPinTheme.copyWith(
-                  decoration: const BoxDecoration(
-                color: whiteFFFF,
-              )),
-              // validator: (s) {
-              //   return s == '111111' ? null : 'Pin is incorrect';
-              // },
+                decoration: const BoxDecoration(
+                  color: whiteFFFF,
+                ),
+              ),
               pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
               showCursor: true,
             ),
             sizedBoxHT25,
             TextButton(
-                onPressed: () {},
+                onPressed: () {
+                  authProvider.sendOTP(context);
+                },
                 child: Text('Resend OTP',
                     style: GoogleFonts.poppins(
                       textStyle: TextStyle(
@@ -127,28 +131,14 @@ class OtpVerificationScreen extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 43.0, left: 25, right: 25),
+        padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
         child: PrimaryButton_Widget(
             text: "Verify",
             fontSize: 16,
-            width: width / 1.15,
-            height: height / 17,
+            width: double.infinity,
+            height: 50,
             onPressed: () {
-              Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) =>
-                          // otpController.text == "111111"
-                          //     ? BottomNavigation()
-                          //     : otpController.text == "222222"
-                          //         ? const NavBarScreen_Driver()
-                          //         : otpController.text == "333333"
-                          //             ? const NavBar_storeOparator()
-                          //             : otpController.text == "444444"
-                          //                 ? NavBarStoreManager()
-                          //                 : otpController.text == "555555"
-                          //                     ? const NavBarScreen():
-                          SalesManagerNavBarScreen()));
+              authProvider.login(context);
             }),
       ),
     );

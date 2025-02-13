@@ -1,24 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/authProviderForSE.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/SizedBox.dart';
-import 'otpVerification_Screen.dart';
 
 class LoginScreenForApp extends StatelessWidget {
   const LoginScreenForApp({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = Provider.of<AuthProviderForSE>(context);
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
+      backgroundColor: whiteFFFF,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(50.0),
         child: AppBar(
@@ -79,6 +83,7 @@ class LoginScreenForApp extends StatelessWidget {
                 ],
               ),
               child: TextFormField(
+                controller: authProvider.mobileController,
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
                   hintText: "Mobile Number",
@@ -103,17 +108,17 @@ class LoginScreenForApp extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 43.0, left: 25, right: 25),
+        padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
         child: PrimaryButton_Widget(
             text: "Verify",
             fontSize: 16,
-            width: width / 1.15,
-            height: height / 17,
+            width: double.infinity,
+            height: 50,
             onPressed: () {
-              Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => OtpVerificationScreen()));
+              authProvider
+                  .updateMobileNumber(authProvider.mobileController.text);
+              print(authProvider.mobileController.text);
+              authProvider.sendOTP(context);
             }),
       ),
     );

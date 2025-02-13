@@ -24,7 +24,7 @@ class LoginScreen extends StatelessWidget {
 
 class _LoginForm extends StatelessWidget {
   final TextEditingController _mobileController = TextEditingController();
-
+  final TextEditingController _otpController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     _mobileController.text = '+91';
@@ -69,7 +69,7 @@ class _LoginForm extends StatelessWidget {
                     ),
                     _buildTextField(
                       onSubmitted: (value) {
-                        authProvider.sentOtp('7994811243');
+                        authProvider.sendOTP(context);
                       },
                       controller: _mobileController,
                       hintText: "+971-xxxxxxxx",
@@ -93,7 +93,7 @@ class _LoginForm extends StatelessWidget {
               _buildOtpFields(authProvider, context),
               const SizedBox(height: 20),
               GestureDetector(
-                onTap: () => authProvider.sentOtp('7994811243'),
+                onTap: () => authProvider.sendOTP(context),
                 child: const Text(
                   "Resend OTP",
                   style: TextStyle(
@@ -193,6 +193,15 @@ class _LoginForm extends StatelessWidget {
               if (value.length == 1 && index < 5) {
                 FocusScope.of(context).nextFocus();
               }
+              if (value.isEmpty && index > 0) {
+                FocusScope.of(context).previousFocus();
+              }
+
+              // 🔹 Update OTP dynamically
+              String enteredOTP = authProvider.otpControllers
+                  .map((controller) => controller.text)
+                  .join();
+              authProvider.updateOTP(enteredOTP);
             },
           ),
         ),
