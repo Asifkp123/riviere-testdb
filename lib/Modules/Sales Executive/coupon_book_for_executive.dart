@@ -15,7 +15,7 @@ import '../../Widgets/containerWidgets/container_Widget.dart';
 import '../../Widgets/filter_Widget.dart';
 import '../../Widgets/searchBar_Widget.dart';
 import '../Salesman/widgets/couponBookSaleDatePicker.dart';
-import 'controller/homeScreenController.dart';
+import 'controller/salesExecutiveHomeScreenProvider.dart';
 
 class CouponBookForExecutive extends StatelessWidget {
   const CouponBookForExecutive({super.key});

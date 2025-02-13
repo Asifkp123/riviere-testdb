@@ -3,13 +3,43 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 class SalesExecutiveHomeScreenProvider with ChangeNotifier {
+
+  /// add enquiry settings
+
+  TextEditingController enquiryCustomerNameCt = TextEditingController();
+  TextEditingController enquiryCustomerPhoneCt = TextEditingController();
+  TextEditingController enquiryCustomerWhatsappCt = TextEditingController();
+  TextEditingController enquiryCustomerEmailCt = TextEditingController();
+  TextEditingController enquiryCustomerLocationCt = TextEditingController();
+  TextEditingController enquiryCustomerAuthorityNameCt = TextEditingController();
+  TextEditingController enquiryCustomerDesignationCt = TextEditingController();
+  TextEditingController enquiryCustomerLandmarkCt = TextEditingController();
+  TextEditingController enquiryCustomerMainRoadCt = TextEditingController();
+  TextEditingController enquiryCustomerStreetCt = TextEditingController();
+  TextEditingController enquiryCustomerFloorCt = TextEditingController();
+  TextEditingController enquiryCustomerRoomNumberCt = TextEditingController();
+  TextEditingController enquiryCustomerRequiredBottleCt = TextEditingController();
+  TextEditingController enquiryCustomerCreditLimitCt = TextEditingController();
+  TextEditingController enquiryCustomerNoOfDispenserCt = TextEditingController();
+
+  /// add enquiry
+
+  addEnquiry(){
+
+    // db.collection("ENQUIRIES").doc().set
+  }
+
+
+
+
+
   int currentIndex = 0;
   void updateIndex(int index) {
     currentIndex = index;
     notifyListeners();
   }
 
-  String SelectedFromoDate = '';
+  String selectedFromoDate = '';
   void onTapFunction(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -19,7 +49,7 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
     );
 
     if (pickedDate != null) {
-      SelectedFromoDate = DateFormat('dd-MM-yyyy').format(pickedDate);
+      selectedFromoDate = DateFormat('dd-MM-yyyy').format(pickedDate);
     }
   }
 
@@ -854,4 +884,11 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
         DateFormat('MMMM').format(lastMonth);
     notifyListeners();
   }
+
+
+
+
+
+
+
 }

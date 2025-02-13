@@ -115,8 +115,7 @@ class LoginScreenForApp extends StatelessWidget {
             width: double.infinity,
             height: 50,
             onPressed: () {
-              authProvider
-                  .updateMobileNumber(authProvider.mobileController.text);
+              authProvider.updateMobileNumber(authProvider.mobileController.text);
               print(authProvider.mobileController.text);
               authProvider.sendOTP(context);
             }),

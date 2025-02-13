@@ -7,7 +7,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/CustomAutoComplete_GM.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -203,73 +203,19 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               },
             ),
             const SizedBox(
-              height: 10,
+              height: 5,
             ),
-            Padding(
-              padding: const EdgeInsets.only(left: 16.0),
-              child: Row(
-                children: [
-                  Text(
-                    "Location",
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: grey5454,
-                            fontSize: font13,
-                            fontWeight: wt400)),
-                  ),
-                  sizedBoxWT3,
-                  Text(
-                    ' *',
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: red04700,
-                            fontSize: font13,
-                            fontWeight: wt400)),
-                  )
-                ],
-              ),
-            ),
-            const SizedBox(
-              height: 2,
-            ),
-            Container(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                height: height / 18.7,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const LocationTextfield_Widget()),
-
             TextFormField_Widget(
-              showMandatoryIcon: true,
-              title: "Street Name ",
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your Street name';
-                }
-                return null;
+              onPressed: (){
+                showCustomBottomSheet(context);
               },
-            ),
-
-            TextFormField_Widget(
-              title: "Main Road",
+              readOnly: true,
               showMandatoryIcon: true,
+              title: "Location",
+              keyboardType: TextInputType.emailAddress,
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Please enter your Main Road name';
-                }
-                return null;
-              },
-            ),
-
-            TextFormField_Widget(
-              title: "Landmark",
-              showMandatoryIcon: true,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your Landmark';
+                  return 'Please enter your email';
                 }
                 return null;
               },
@@ -278,7 +224,6 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             const SizedBox(
               height: 10,
             ),
-
             Padding(
               padding: const EdgeInsets.only(left: 16.0),
               child: Row(
@@ -306,7 +251,6 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             const SizedBox(
               height: 2,
             ),
-
             CustomAutocomplete_GM(
               showTitle: false,
               borderRadius: 15,
@@ -326,17 +270,9 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               ],
               onSelected: (String value) {},
             ),
-
-            // TextFormField_Widget(
-            //   title: "Building Name",
-            //   validator: (value) {
-            //     if (value == null || value.isEmpty) {
-            //       return 'Please enter your Building name';
-            //     }
-            //     return null;
-            //   },
-            // ),
-
+            const SizedBox(
+              height: 10,
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -411,6 +347,81 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 ),
               ],
             ),
+
+            Padding(
+              padding: const EdgeInsets.only(left: 16.0),
+              child: Row(
+                children: [
+                  Text(
+                    "Building Location",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                  sizedBoxWT3,
+                  Text(
+                    ' *',
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: red04700,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  )
+                ],
+              ),
+            ),
+            const SizedBox(
+              height: 2,
+            ),
+            Container(
+                padding: const EdgeInsets.only(left: 12, top: 2),
+                height: height / 18.7,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: whiteFFFF,
+                ),
+                child: const LocationTextfield_Widget()),
+
+            TextFormField_Widget(
+              showMandatoryIcon: true,
+              title: "Street Name ",
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter your Street name';
+                }
+                return null;
+              },
+            ),
+
+            TextFormField_Widget(
+              title: "Main Road",
+              showMandatoryIcon: true,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter your Main Road name';
+                }
+                return null;
+              },
+            ),
+
+            TextFormField_Widget(
+              title: "Landmark",
+              showMandatoryIcon: true,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter your Landmark';
+                }
+                return null;
+              },
+            ),
+
+            const SizedBox(
+              height: 10,
+            ),
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -651,4 +662,153 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
       ],
     );
   }
+}
+
+
+void showCustomBottomSheet(BuildContext context) {
+  TextEditingController searchController = TextEditingController();
+  final List<String> locations = [
+    "Airport - 07",
+    "Airport - 09",
+    "Airport Terminal - 2",
+    "Abu Dhabi Airport",
+    "Airport Rd - 06",
+    "Airport Rd - 16",
+    "Airport - 16",
+    "Airport Rd",
+    "Airport Rd - 08"
+  ];
+  List<String> filteredLocations = [];
+  filteredLocations = List.from(locations);
+  int? selectedIndex;
+  showBottomSheet(
+    context: context,
+    backgroundColor: Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder: (context) {
+      return StatefulBuilder(builder: (context, setState) {
+        return FractionallySizedBox(
+          heightFactor: 0.8, // 80% of screen height
+          child: Padding(
+            padding: const EdgeInsets.only(
+              left: 16,
+              right: 16,
+              top: 16,
+              // bottom: MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: Column(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back_ios,size: 18,),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    const SizedBox(width: 3),
+                    const Text(
+                      "Select or Add Location",
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(width: 48), // To balance the back button
+                  ],
+                ),
+                SizedBox(height: 10),
+                TextFormField(
+                  controller: searchController,
+                  onChanged: (value) {
+                    setState(() {
+                      filteredLocations = locations.where((location) => location.toLowerCase().contains(value.toLowerCase())).toList();
+                    });
+                  },
+                  decoration: InputDecoration(
+                    hintText: "Search location",
+                    prefixIcon: Icon(Icons.search),
+                    suffixIcon: searchController.text.isNotEmpty
+                        ? IconButton(
+                      icon: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.grey)),
+                          child: const Icon(Icons.close,size: 17,)),
+                      onPressed: () {
+                        searchController.clear();
+                        setState(() {
+                          filteredLocations = List.from(locations);
+                        });
+                      },
+                    ) : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: ListView.separated(
+                    itemCount: filteredLocations.length,
+                    separatorBuilder: (context78, index) => const Divider(height: 1),
+                    itemBuilder: (context47, index) {
+                      bool isSelected = selectedIndex == index;
+                      return InkWell(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = index;
+                          });
+                          print("Selected: ${filteredLocations[index]}");
+                        },
+                        child: Container(
+                          color:isSelected?blueDBF3:Colors.transparent,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
+                            child: Text(
+                              filteredLocations[index],
+                              style: const TextStyle(fontSize: 16),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () => Navigator.pop(context),
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 40),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50),side: const BorderSide(color: violet3F9D)),
+                        ),
+                        child: const Text("Back",style: TextStyle(color: violet3F9D,fontSize: 14,fontWeight: FontWeight.w600),),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          print("Continue pressed");
+                        },
+                        style: ElevatedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 35),
+                          backgroundColor:violet3F9D,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
+                        ),
+                        child: const Text("Continue",style:  TextStyle(color: Colors.white,fontSize: 14,fontWeight: FontWeight.w600),),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
+        );
+      });
+    },
+  );
 }

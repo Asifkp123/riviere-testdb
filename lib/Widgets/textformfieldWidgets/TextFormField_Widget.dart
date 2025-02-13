@@ -18,6 +18,8 @@ class TextFormField_Widget extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
 final bool? showMandatoryIcon;
+final bool? readOnly;
+  final VoidCallback? onPressed;
 
   const TextFormField_Widget({
     super.key,
@@ -33,6 +35,8 @@ final bool? showMandatoryIcon;
     this.fontSize,
     this.hintText,
     this.showMandatoryIcon = false,
+    this.readOnly = false,
+    this.onPressed,
   });
 
   @override
@@ -82,11 +86,12 @@ final bool? showMandatoryIcon;
               color: whiteFFFF,
             ),
             child: TextFormField(
+              readOnly: readOnly!,
+              onTap: onPressed,
               controller: controller,
               keyboardType: keyboardType ?? TextInputType.name,
               decoration: InputDecoration(
-                contentPadding:
-                    EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                contentPadding: const EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                 hintText: hintText,
                 hintStyle: TextStyle(
                     fontSize: font12, fontWeight: wt400, color: grey9B9B),

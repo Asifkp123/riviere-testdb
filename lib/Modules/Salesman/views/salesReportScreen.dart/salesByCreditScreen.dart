@@ -13,7 +13,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Sales Executive/controller/homeScreenController.dart';
+import '../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import '../../widgets/salesByCreditDatePicker.dart';
 
 class salesByCreditScreen extends StatelessWidget {

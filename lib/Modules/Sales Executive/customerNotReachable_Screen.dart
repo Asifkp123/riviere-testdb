@@ -221,7 +221,7 @@ import '../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import '../../Widgets/containerWidgets/homeContainer_Widget.dart';
 import '../../Widgets/searchBar_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
-import 'controller/homeScreenController.dart';
+import 'controller/salesExecutiveHomeScreenProvider.dart';
 import 'customerDetails_Screen.dart';
 
 class CustomerNotReacheble_Screen extends StatelessWidget {

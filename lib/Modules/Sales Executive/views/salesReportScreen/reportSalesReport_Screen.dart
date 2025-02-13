@@ -10,7 +10,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/containerWidgets/salseReportDatePicker.dart';
-import '../../controller/homeScreenController.dart';
+import '../../controller/salesExecutiveHomeScreenProvider.dart';
 
 class ReportSalesReport_Screen extends StatelessWidget {
   const ReportSalesReport_Screen({super.key});

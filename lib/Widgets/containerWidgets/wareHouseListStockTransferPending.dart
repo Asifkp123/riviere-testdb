@@ -8,7 +8,7 @@ import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Modules/Sales Executive/controller/homeScreenController.dart';
+import '../../Modules/Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import '../AlertBoxes/alertBox_Approved.dart';
 import '../buttonWidgets/primaryButton_Widget.dart';
 import '../textWidget/texts_Widget.dart';
