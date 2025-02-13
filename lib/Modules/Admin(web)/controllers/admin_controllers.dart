@@ -627,7 +627,7 @@ class AdminProvider with ChangeNotifier {
   List<BuildingsDetails> buldingDetailsList = [];
 
   Future<void> getBuildingDetails() async {
-    var datas = await db.collection("BUILDINGS").get();
+    var datas = await db.collection("BUILDINGS").orderBy("BUILDING_ID",descending: true).get();
 
     if (datas.docs.isNotEmpty) {
       buldingDetailsList.clear();
@@ -826,11 +826,12 @@ class AdminProvider with ChangeNotifier {
 
 
   // Get Staff Details.............
+
   List<StaffDetailsClass> addStaffDetailsList = [];
   List<StaffDetailsClass> _filteredStaffList = [];
 
   Future<void> getStaffDetails() async {
-    var datas = await db.collection("STAFF_DETAILS").get();
+    var datas = await db.collection("STAFF_DETAILS").orderBy("STAFF_ID",descending: true).get();
 
     if (datas.docs.isNotEmpty) {
       addStaffDetailsList.clear();
@@ -915,21 +916,29 @@ class AdminProvider with ChangeNotifier {
   List<StaffDetailsClass> get filteredStaffList => _filteredStaffList;
 
   void filterStaffList(String? region) {
+    if (region == null) return;
+
     if (region == 'All') {
       _showAllStaff = true;
-      _selectedRegion = '';  // Clear region selection
-      _filteredStaffList = List.from(addStaffDetailsList);
-    } else if (region != null) {
+      _selectedRegion = '';
+      _filteredStaffList = List.from(addStaffDetailsList); // Show all
+    } else {
       _showAllStaff = false;
-      _selectedRegion = region;
+      _selectedRegion = region.trim();
+
+      debugPrint("Filtering for region: $_selectedRegion");
+
       _filteredStaffList = addStaffDetailsList
-          .where((staff) => staff.staffRegion == region)
-          .toList();
+          .where((staff) => staff.staffRegion.trim().toLowerCase() == _selectedRegion.toLowerCase())
+          .toList(); // Removed `.toSet()`
+
+      debugPrint("Filtered List Count: ${_filteredStaffList.length}");
     }
+
     notifyListeners();
   }
 
-  // Get staff details
+
 
   // Edit StaffDetails...........
 
@@ -983,6 +992,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   // Customer Deactive RadioButton........
+
   bool _isDeactivated = false;
   bool _tempDeactivationStatus = false;
 
@@ -993,7 +1003,8 @@ class AdminProvider with ChangeNotifier {
     _isDeactivated = value;
     notifyListeners();
   }
-// data save tem.... Then update click value store...............
+
+// data save temp.... Then update click value store...............
   void setTempDeactivation(bool value) {
     _tempDeactivationStatus = value;
     notifyListeners();
@@ -1086,6 +1097,7 @@ class AdminProvider with ChangeNotifier {
     _selectedRegion = '';
     _selectedJobRole = '';
     _selectedRouteNo = '';
+    isSameAsMobileTwo = false;
 
   }
 
@@ -1284,23 +1296,24 @@ class AdminProvider with ChangeNotifier {
   List<ProductClass> accessoriesList = [];
   List<ProductClass> petBottlesList = [];
   List<ProductClass> fiveGallonList = [];
+
   Future<void> getAllProducts() async {
     try {
       accessoriesList.clear();
       petBottlesList.clear();
       fiveGallonList.clear();
 
-      var productSnapshot = await db.collection("PRODUCTS").get();
+      var productData = await db.collection("PRODUCTS").orderBy('PRODUCT_ID',descending: true).get();
 
-      if (productSnapshot.docs.isNotEmpty) {
-        for (var doc in productSnapshot.docs) {
+      if (productData.docs.isNotEmpty) {
+        for (var doc in productData.docs) {
           Map<String, dynamic> productData = doc.data();
 
           print("Accessories List Length: ${accessoriesList.length}");
           print("Pet Bottles List Length: ${petBottlesList.length}");
           print("Five Gallon List Length: ${fiveGallonList.length}");
 
-          // pass the price data
+
           ProductClass product = ProductClass(
               productData['PRODUCT_ID'] ?? '',
               productData['PRODUCT_NAME'] ?? '',
@@ -1342,80 +1355,68 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> getProductsPriceByCategory() async {
     try {
+      // Clear existing price lists
+      accessoriesLocationPrices.clear();
+      petBottlesLocationPrices.clear();
+      fiveGallonLocationPrices.clear();
 
-      var productPriceData = await db.collection("PRODUCTS").get();
+      // Get all products
+      var productPriceData = await db.collection("PRODUCTS").orderBy('PRODUCT_ID', descending: true).get();
 
       if (productPriceData.docs.isNotEmpty) {
         for (var doc in productPriceData.docs) {
           Map<String, dynamic> productData = doc.data();
+
+          String productId = productData['PRODUCT_ID'] ?? '';
           Map<String, dynamic> priceData = productData['PRODUCT_PRICE'] ?? {};
 
+          print("Processing Product ID: $productId");
+          print("Product Category: ${productData['PRODUCT_CATEGORY_NAME']}");
           print("Price Data: $priceData");
 
-          LocationPrice dubaiPrice = LocationPrice(
-              priceData['DUBAI']?['OFF_PRICE'] ??' 0.0',
-              priceData['DUBAI']?['PRICE'] ?? '0.0',
-              priceData['DUBAI']?['OFFER_PRICE'] ?? '0.0'
+          // Create location price objects with proper null checking
+          LocationPrice getPriceForLocation(String location) {
+            var locationData = priceData[location] ?? {};
+
+            return LocationPrice(
+                locationData['OFF_PRICE']?.toString() ?? '0.0',
+                locationData['PRICE']?.toString() ?? '0.0',
+                locationData['OFFER_PRICE']?.toString() ?? '0.0'
+            );
+          }
+
+          LocationPrices prices = LocationPrices(
+              dubai: getPriceForLocation('DUBAI'),
+              abuDhabi: getPriceForLocation('ABU_DHABI'),
+              alAin: getPriceForLocation('AL_AIN'),
+              sharjah: getPriceForLocation('SHARJAH'),
+              ajman: getPriceForLocation('AJMAN')
           );
 
-
-          LocationPrice abuDhabiPrice = LocationPrice(
-              priceData['ABU_DHABI']?['OFF_PRICE']?.toString() ?? '0.0',
-              priceData['ABU_DHABI']?['PRICE']?.toString() ?? '0.0',
-              priceData['ABU_DHABI']?['OFFER_PRICE']?.toString() ?? '0.0'
-          );
-
-
-          LocationPrice alAinPrice = LocationPrice(
-              priceData['AL_AIN']?['OFF_PRICE']?.toString() ?? '0.0',
-              priceData['AL_AIN']?['PRICE']?.toString() ?? '0.0',
-              priceData['AL_AIN']?['OFFER_PRICE']?.toString() ?? '0.0'
-          );
-
-          LocationPrice sharjahPrice = LocationPrice(
-              priceData['SHARJAH']?['OFF_PRICE']?.toString() ?? '0.0',
-              priceData['SHARJAH']?['PRICE']?.toString() ?? '0.0',
-              priceData['SHARJAH']?['OFFER_PRICE']?.toString() ?? '0.0'
-          );
-
-          LocationPrice ajmanPrice = LocationPrice(
-              priceData['AJMAN']?['OFF_PRICE']?.toString() ?? '0.0',
-              priceData['AJMAN']?['PRICE']?.toString() ?? '0.0',
-              priceData['AJMAN']?['OFFER_PRICE']?.toString() ?? '0.0'
-          );
-
-
-
-          print("Accessories Price List Length: ${accessoriesLocationPrices.length}");
-          print("Pet Bottles Price List Length: ${petBottlesLocationPrices.length}");
-          print("Five Gallon Price List Length: ${fiveGallonLocationPrices.length}");
-
-          if (productData['PRODUCT_CATEGORY_NAME'] == 'Accessories') {
-            accessoriesLocationPrices.add(LocationPrices(
-                dubai: dubaiPrice,
-                abuDhabi: abuDhabiPrice,
-                alAin: alAinPrice,
-                sharjah: sharjahPrice,
-                ajman: ajmanPrice
-            ));
-          } else if (productData['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
-            petBottlesLocationPrices.add(LocationPrices(
-                dubai: dubaiPrice,
-                abuDhabi: abuDhabiPrice,
-                alAin: alAinPrice,
-                sharjah: sharjahPrice,
-                ajman: ajmanPrice
-            ));
-          } else if (productData['PRODUCT_CATEGORY_NAME'] == 'Five Gallon Bottle') {
-            fiveGallonLocationPrices.add(LocationPrices(
-                dubai: dubaiPrice,
-                abuDhabi: abuDhabiPrice,
-                alAin: alAinPrice,
-                sharjah: sharjahPrice,
-                ajman: ajmanPrice
-            ));
+          // Add to the appropriate list in the same order as products
+          switch (productData['PRODUCT_CATEGORY_NAME']) {
+            case 'Accessories':
+              accessoriesLocationPrices.add(prices);
+              break;
+            case 'Pet Bottles':
+              petBottlesLocationPrices.add(prices);
+              break;
+            case 'Five Gallon Bottle':
+              fiveGallonLocationPrices.add(prices);
+              break;
           }
         }
+
+        // Verify sync
+        print("Verification:");
+        print("Five Gallon Products: ${fiveGallonList.length}");
+        print("Five Gallon Prices: ${fiveGallonLocationPrices.length}");
+
+        // for (int i = 0; i < fiveGallonList.length; i++) {
+        //   print("Product $i - ID: ${fiveGallonList[i].productId}");
+        //   print("Price $i - Dubai Price: ${fiveGallonLocationPrices[i].dubai.price}");
+        // }
+
         notifyListeners();
       }
     } catch (error) {
@@ -1429,13 +1430,17 @@ class AdminProvider with ChangeNotifier {
 
   void calculateDubaiOfferPrice() {
     try {
-      double price = double.parse(productPriceDubaiController.text);
-      double offPercentage = double.parse(productOffPriceDubaiController.text);
+      String priceText = productPriceDubaiController.text.replaceAll('AED', '').trim();
+      String offText = productOffPriceDubaiController.text.replaceAll('AED', '').trim();
+
+      double price = double.parse(priceText);
+      double offPercentage = double.parse(offText);
+
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceDubaiController.text = "${offerPrice.toStringAsFixed(2)} AED";
       notifyListeners();
     } catch (e) {
-      productOfferPriceDubaiController.text ="9 AED";
+      productOfferPriceDubaiController.text ="0 AED";
     }
   }
 
@@ -1443,8 +1448,13 @@ class AdminProvider with ChangeNotifier {
 
   void calculateAbuDhabiOfferPrice() {
     try {
-      double price = double.parse(productPriceAbuDhabiController.text);
-      double offPercentage = double.parse(productOffPriceAbuDhabiController.text);
+
+      String priceText = productPriceAbuDhabiController.text.replaceAll('AED', '').trim();
+      String offText = productOffPriceAbuDhabiController.text.replaceAll('AED', '').trim();
+
+      double price = double.parse(priceText);
+      double offPercentage = double.parse(offText);
+
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceAbuDhabiController.text = "${offerPrice.toStringAsFixed(2)} AED";
       notifyListeners();
@@ -1457,8 +1467,12 @@ class AdminProvider with ChangeNotifier {
 
   void calculateAlAinOfferPrice() {
     try {
-      double price = double.parse(productPriceAlAinController.text);
-      double offPercentage = double.parse(productOffPriceAlAinController.text);
+      String priceText = productPriceAlAinController.text.replaceAll('AED', '').trim();
+      String offText = productOffPriceAlAinController.text.replaceAll('AED', '').trim();
+
+      double price = double.parse(priceText);
+      double offPercentage = double.parse(offText);
+
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceAlAinController.text = "${offerPrice.toStringAsFixed(2)} AED";
       notifyListeners();
@@ -1471,8 +1485,13 @@ class AdminProvider with ChangeNotifier {
 
   void calculateSharjahOfferPrice() {
     try {
-      double price = double.parse(productPriceSharjaController.text);
-      double offPercentage = double.parse(productOffPriceSharjahController.text);
+
+      String priceText = productPriceSharjaController.text.replaceAll('AED', '').trim();
+      String offText = productOffPriceSharjahController.text.replaceAll('AED', '').trim();
+
+      double price = double.parse(priceText);
+      double offPercentage = double.parse(offText);
+
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceSharjahController.text = "${offerPrice.toStringAsFixed(2)} AED";
       notifyListeners();
@@ -1485,8 +1504,13 @@ class AdminProvider with ChangeNotifier {
 
   void calculateAjmanOfferPrice() {
     try {
-      double price = double.parse(productPriceAjmanController.text);
-      double offPercentage = double.parse(productOffPriceAjmanController.text);
+
+      String priceText = productPriceAjmanController.text.replaceAll('AED', '').trim();
+      String offText = productOffPriceAjmanController.text.replaceAll('AED', '').trim();
+
+      double price = double.parse(priceText);
+      double offPercentage = double.parse(offText);
+
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceAjmanController.text = offerPrice.toStringAsFixed(2);
       notifyListeners();
@@ -1567,7 +1591,8 @@ class AdminProvider with ChangeNotifier {
 
   }
 
-  // delete products........
+  // delete products.........
+
   void deleteProduct(String productId) async {
     try {
       await db.collection("PRODUCTS").doc(productId).delete();

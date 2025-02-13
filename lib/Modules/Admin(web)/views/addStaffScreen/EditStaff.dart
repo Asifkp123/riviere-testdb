@@ -116,11 +116,24 @@ class StaffEditPage extends StatelessWidget {
                                 children: [
                                   Padding(
                                     padding: const EdgeInsets.only(left: 8.0),
-                                    child: Text(
-                                      'Job Role',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey[600],
+                                    child: RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: 'Job Role ',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey[600],
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: '*',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.red,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
@@ -142,10 +155,8 @@ class StaffEditPage extends StatelessWidget {
                                               (context, categoryProvider, child) {
                                             return DropdownButtonHideUnderline(
                                               child: DropdownButton<String>(
-                                                value: categoryProvider
-                                                    .selectedJobRole.isNotEmpty
-                                                    ? categoryProvider
-                                                    .selectedJobRole
+                                                value: value.jobRollModelList.map((e) => e.jobRollTitle).contains(categoryProvider.selectedJobRole)
+                                                    ? categoryProvider.selectedJobRole
                                                     : null,
                                                 hint: Text("Select JobRole",
                                                     style: TextStyle(
@@ -186,11 +197,24 @@ class StaffEditPage extends StatelessWidget {
                                 children: [
                                   Padding(
                                     padding: const EdgeInsets.only(left: 8.0),
-                                    child: Text(
-                                      'Region',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey[600],
+                                    child: RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: 'Region',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey[600],
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: '*',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.red,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
@@ -264,11 +288,24 @@ class StaffEditPage extends StatelessWidget {
                                 children: [
                                   Padding(
                                     padding: const EdgeInsets.only(left: 8.0),
-                                    child: Text(
-                                      'Route',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey[600],
+                                    child: RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: 'Route',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey[600],
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: '*',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.red,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ),
@@ -290,10 +327,9 @@ class StaffEditPage extends StatelessWidget {
                                             (context, categoryProvider, child) {
                                           return DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
-                                              value: value1
-                                                      .selectedRouteNo.isNotEmpty
-                                                  ? value1
-                                                      .selectedRouteNo
+                                              value: categoryProvider.routeDetailsList
+                                                  .any((route) => route.routeNo == value1.selectedRouteNo)
+                                                  ? value1.selectedRouteNo
                                                   : null,
                                               hint: Text("Select Route",
                                                   style: TextStyle(
@@ -310,7 +346,7 @@ class StaffEditPage extends StatelessWidget {
                                                 );
                                               }).toList(),
                                               onChanged: (value) {
-                                                categoryProvider.updateRegion(value!);
+                                                value1.setSelectedRoute(value!);
                                               }, icon: Icon(
                                                   Icons
                                                       .keyboard_arrow_down_outlined,
@@ -330,10 +366,11 @@ class StaffEditPage extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: buildTextFieldAddStaff(
+                              child: buildTextFieldAddStaffValidator(
                                 'Staff Name',
                                 'Enter staff name',
                                 staffValue.staffNameController,
+                                isInteger: false,
                               ),
                             ),
                             SizedBox(width: 16),
@@ -536,31 +573,42 @@ void showDeactivationDialog(
   showDialog(
     context: context,
     builder: (context) => AlertDialog(
+      backgroundColor: whiteFFFF,
       title: Text(isCurrentlyDeactivated
           ? "Activate Customer"
-          : "Confirm Deactivation"),
+          : "Confirm Deactivation",style: GoogleFonts.poppins(fontWeight: wt400),),
       content: Text(isCurrentlyDeactivated
           ? "Do you want to activate this customer?"
-          : "Are you sure you want to deactivate this customer?"),
+          : "Are you sure you want to deactivate this customer?",style: GoogleFonts.poppins(color: Colors.black),),
       actions: [
-        TextButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          child: const Text("Cancel"),
+        SecondaryButton_Widget(text: "Cancel", onPressed: () {
+          back(context);
+        },
         ),
-        TextButton(
-          onPressed: () async {
-            staffProvider.setTempDeactivation(!isCurrentlyDeactivated);
 
-            await staffProvider.updateDeactivationStatus(staffId);
+        PrimaryButton_Widget(text: "Ok", onPressed: () async {
+          staffProvider.setTempDeactivation(!isCurrentlyDeactivated);
 
-            staffProvider.notifyListeners();
+          await staffProvider.updateDeactivationStatus(staffId);
 
-            Navigator.pop(context);
-          },
-          child: const Text("OK"),
+          staffProvider.notifyListeners();
+
+          Navigator.pop(context);
+        },
         ),
+
+        // TextButton(
+        //   onPressed: () async {
+        //     staffProvider.setTempDeactivation(!isCurrentlyDeactivated);
+        //
+        //     await staffProvider.updateDeactivationStatus(staffId);
+        //
+        //     staffProvider.notifyListeners();
+        //
+        //     Navigator.pop(context);
+        //   },
+        //   child: const Text("OK"),
+        // ),
       ],
     ),
   );

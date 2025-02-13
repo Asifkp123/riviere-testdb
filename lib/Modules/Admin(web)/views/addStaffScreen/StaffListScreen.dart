@@ -212,22 +212,36 @@ class StaffListPage extends StatelessWidget {
                               ),
                             );
                           },
-                          onSelected: (StaffDetailsClass item) {
-                            staffValue.searchController.text = item.staffName;
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => StaffDetailsPage(
-                                  staffId: item.staffId,
-                                  staffJobRole: item.staffJobRole,
-                                  staffRegion: item.staffRegion,
-                                  staffRoute: item.staffRoute,
-                                  staffImage: item.staffImage,
+                            onSelected: (StaffDetailsClass item) {
+                              staffValue.searchController.text = item.staffName;
+
+                              staffValue.setSelectedRoute(item.staffRoute);
+                              staffValue.setSelectedJobRole(item.staffJobRole);
+                              staffValue.setSelectedRegion(item.staffRegion);
+
+                              staffValue.staffEmployeeIdController.text = item.staffEmployeeId;
+                              staffValue.staffRoteController.text = item.staffRoute;
+                              staffValue.staffNameController.text = item.staffName;
+                              staffValue.staffPhoneNumberController.text = item.staffPhoneNumber;
+                              staffValue.staffWhatsappController.text = item.staffWhatsappNumber;
+                              staffValue.staffEmiratesIdController.text = item.staffEmiratesId;
+
+                              // Navigate to details page with all fields
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => StaffDetailsPage(
+                                    staffId: item.staffId,
+                                    staffJobRole: item.staffJobRole,
+                                    staffRegion: item.staffRegion,
+                                    staffRoute: item.staffRoute,
+                                    staffImage: item.staffImage,
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
-                          optionsViewBuilder: (context, onSelected, options) {
+                              );
+                            },
+
+                            optionsViewBuilder: (context, onSelected, options) {
                             return Align(
                               alignment: Alignment.topLeft,
                               child: Material(

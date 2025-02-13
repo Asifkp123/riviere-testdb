@@ -62,108 +62,176 @@ class ProductScreen extends StatelessWidget {
                       ),
                       const Spacer(),
 
-                      Autocomplete<ProductClass>(
-                        optionsBuilder: (TextEditingValue textEditingValue) {
-                          if (textEditingValue.text.isEmpty) {
-                            return const Iterable<ProductClass>.empty();
-                          }
+            Autocomplete<ProductClass>(
+              optionsBuilder: (TextEditingValue textEditingValue) {
+                if (textEditingValue.text.isEmpty) {
+                  return const Iterable<ProductClass>.empty();
+                }
 
-                          // Merge all three lists into a single list
-                          List<ProductClass> allProductsList = [
-                            ...proValue.accessoriesList,
-                            ...proValue.petBottlesList,
-                            ...proValue.fiveGallonList,
-                          ];
+                List<ProductClass> allProductsList = [
+                  ...proValue.accessoriesList,
+                  ...proValue.petBottlesList,
+                  ...proValue.fiveGallonList,
+                ];
 
-                          return allProductsList.where((ProductClass option) {
-                            return option.productName.toLowerCase().contains(textEditingValue.text.toLowerCase());
-                          });
-                        },
-                        displayStringForOption: (ProductClass option) => option.productName,
-                        fieldViewBuilder: (context, fieldController, focusNode, onFieldSubmitted) {
-                          return Padding(
-                            padding: const EdgeInsets.only(left: 10),
-                            child: Container(
-                              width: 180,
-                              decoration: BoxDecoration(
-                                borderRadius: const BorderRadius.all(Radius.circular(30.0)),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: TextField(
-                                controller: fieldController,
-                                focusNode: focusNode,
-                                decoration: InputDecoration(
-                                  fillColor: Colors.white,
-                                  filled: true,
-                                  hintText: 'Search Product',
-                                  prefixIcon: const Padding(
-                                    padding: EdgeInsets.only(left: 10.0),
-                                    child: Icon(Icons.search),
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                        onSelected: (ProductClass item) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ProductDetailsScreen(
-                                productName: item.productName,
-                                productPrice: {},
-                                productCategoryName: item.productCategoryName,
-                                productId: item.productId,
-                              ),
-                            ),
-                          );
-                        },
+                return allProductsList.where((ProductClass option) {
+                  return option.productName
+                      .toLowerCase()
+                      .contains(textEditingValue.text.toLowerCase());
+                });
+              },
+              displayStringForOption: (ProductClass option) => option.productName,
+              fieldViewBuilder: (context, fieldController, focusNode, onFieldSubmitted) {
+                return Padding(
+                  padding: const EdgeInsets.only(left: 10),
+                  child: Container(
+                    width: 180,
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(Radius.circular(30.0)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.5),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: TextField(
+                      controller: fieldController,
+                      focusNode: focusNode,
+                      decoration: const InputDecoration(
+                        fillColor: Colors.white,
+                        filled: true,
+                        hintText: 'Search Product',
+                        prefixIcon: Padding(
+                          padding: EdgeInsets.only(left: 10.0),
+                          child: Icon(Icons.search),
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
 
-                        optionsViewBuilder: (context, onSelected, options) {
-                          return Align(
-                            alignment: Alignment.topLeft,
-                            child: Material(
-                              child: Container(
-                                width: 300,
-                                height: 140,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(18),
-                                  color: Colors.white,
-                                ),
-                                child: ListView.builder(
-                                  padding: EdgeInsets.zero,
-                                  itemCount: options.length,
-                                  itemBuilder: (context, index) {
-                                    List<ProductClass> optionsList = options.toList();
-                                    return ListTile(
-                                      title: Text(
-                                        optionsList[index].productName,
-                                        style: const TextStyle(color: Colors.black),
-                                      ),
-                                      onTap: () {
-                                        onSelected(optionsList[index]);
-                                      },
-                                    );
-                                  },
-                                ),
-                              ),
+                onSelected: (ProductClass selectedProduct) {
+                  // clear old selected item.......
+                  proValue.clearAddProductField();
+
+                  // Update the category based on selected product
+                  proValue.updateCategory(selectedProduct.productCategoryName);
+
+                  // Update the product name and description
+                  proValue.productNameController.text = selectedProduct.productName;
+                  proValue.productDescriptionController.text = selectedProduct.productDescription;
+
+                  // Get the correct prices based on product category
+                  LocationPrices prices;
+                  int productIndex;
+
+                  switch(selectedProduct.productCategoryName) {
+                    case 'Accessories':
+                      productIndex = proValue.accessoriesList.indexWhere((p) => p.productId == selectedProduct.productId);
+                      prices = proValue.accessoriesLocationPrices[productIndex];
+                      break;
+                    case 'Pet Bottles':
+                      productIndex = proValue.petBottlesList.indexWhere((p) => p.productId == selectedProduct.productId);
+                      prices = proValue.petBottlesLocationPrices[productIndex];
+                      break;
+                    default: // Five Gallon Bottle......
+                      productIndex = proValue.fiveGallonList.indexWhere((p) => p.productId == selectedProduct.productId);
+                      prices = proValue.fiveGallonLocationPrices[productIndex];
+                      break;
+                  }
+
+                  // Create price map for all regions..........
+                  Map<String, dynamic> allRegionPrices = {
+                    "currentRegionPrice": {
+                      "price": prices.dubai.price,
+                      "offerPrice": prices.dubai.offerPrice,
+                      "offPrice": prices.dubai.offPrice,
+                    },
+                    "allRegionsPrice": [
+                      {
+                        "price": prices.dubai.price,
+                        "offerPrice": prices.dubai.offerPrice,
+                        "offPrice": prices.dubai.offPrice,
+                      },
+                      {
+                        "price": prices.abuDhabi.price,
+                        "offerPrice": prices.abuDhabi.offerPrice,
+                        "offPrice": prices.abuDhabi.offPrice,
+                      },
+                      {
+                        "price": prices.alAin.price,
+                        "offerPrice": prices.alAin.offerPrice,
+                        "offPrice": prices.alAin.offPrice,
+                      },
+                      {
+                        "price": prices.sharjah.price,
+                        "offerPrice": prices.sharjah.offerPrice,
+                        "offPrice": prices.sharjah.offPrice,
+                      },
+                      {
+                        "price": prices.ajman.price,
+                        "offerPrice": prices.ajman.offerPrice,
+                        "offPrice": prices.ajman.offPrice,
+                      }
+                    ]
+                  };
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProductDetailsScreen(
+                        productName: selectedProduct.productName,
+                        productPrice: allRegionPrices,
+                        productCategoryName: selectedProduct.productCategoryName,
+                        productId: selectedProduct.productId,
+                      ),
+                    ),
+                  );
+                },
+
+              optionsViewBuilder: (context, onSelected, options) {
+                return Align(
+                  alignment: Alignment.topLeft,
+                  child: Material(
+                    child: Container(
+                      width: 300,
+                      height: 140,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        color: Colors.white,
+                      ),
+                      child: ListView.builder(
+                        padding: EdgeInsets.zero,
+                        itemCount: options.length,
+                        itemBuilder: (context, index) {
+                          List<ProductClass> optionsList = options.toList();
+                          return ListTile(
+                            title: Text(
+                              optionsList[index].productName,
+                              style: const TextStyle(color: Colors.black),
                             ),
+                            onTap: () {
+                              onSelected(optionsList[index]);
+                            },
                           );
                         },
                       ),
+                    ),
+                  ),
+                );
+              },
+            ),
 
 
-                      sizedBoxWT15,
+
+            sizedBoxWT15,
                       PrimaryButton_Widget(
                         text: 'Add Product',
                         fontSize: 19,
@@ -191,7 +259,7 @@ class ProductScreen extends StatelessWidget {
                   ListView.separated(
                     shrinkWrap: true,
                     scrollDirection: Axis.horizontal,
-                    itemCount: proValue.fiveGallonList.length, // Use correct length
+                    itemCount: proValue.fiveGallonList.length,
                     itemBuilder: (context, index) {
                       final product = proValue.fiveGallonList[index];
                       final prices = proValue.fiveGallonLocationPrices[index];
@@ -201,7 +269,7 @@ class ProductScreen extends StatelessWidget {
                           proValue.productNameController.text = product.productName;
                           proValue.productDescriptionController.text=product.productDescription;
 
-                          // price Details pass a map ......
+                          // price Details pass a map ........
                           Map<String, dynamic> allRegionPricesAccessories = {
                             "currentRegionPrice": {
                               "price": prices.dubai.price,

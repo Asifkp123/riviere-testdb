@@ -175,7 +175,9 @@ class ProductEditPage extends StatelessWidget {
                     children: [
                       Expanded(
                           child: SecondaryButton_Widget(
-                              text: 'Cancel', onPressed: () {})),
+                              text: 'Cancel', onPressed: () {
+                                back(context);
+                          })),
                       sizedBoxWT15,
                       Expanded(
                         child: value.isAddProductLoading
