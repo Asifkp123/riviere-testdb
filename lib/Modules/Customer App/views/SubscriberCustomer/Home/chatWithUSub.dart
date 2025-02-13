@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
@@ -16,63 +17,86 @@ class chatWithUSub extends StatelessWidget {
     TextEditingController messageController = TextEditingController();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return SafeArea(
-      child: GestureDetector(
-        onTap: () => FocusScope.of(context).unfocus(),
-        child: Scaffold(
-          backgroundColor: whiteFFFF,
-          appBar:  Appbar_Widget(
-            title: 'Chat with Us',
-            onBackPressed: () {
-              back(context);
-            },
-          ),
-          body: SingleChildScrollView(
-            child: Column(
-              children: [
-                Image.asset('assets/gif/chatWithUS.gif',scale: 3,),
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        backgroundColor: whiteFFFF,
 
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 35),
+        body: SafeArea(
+          child: Column(
+            children: [
+              AppBar(
+                scrolledUnderElevation: 0,
+                leading: IconButton(
+                  onPressed: () {
+                    back(context);
+                  },
+                  icon: Icon(
+                    Icons.arrow_back_ios,
+                    size: 18,
+                  ),
+                ),
+                centerTitle: true,
+                title: Text(
+                  'Chat with Us',
+                  style: GoogleFonts.poppins(
+                    color: Colors.black,
+                    fontWeight: wt500,
+                    fontSize: width / 22.83,
+                  ),
+                ),
+                backgroundColor:Colors.grey.withOpacity(0.10),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text_Widget(text: 'What problem are you experiencing?', fontSize: font14,fontweight: wt500,color: black1111,),
-                      sizedBoxHT10,
-                      _buildSupportOption(
-                        'I want manage my order',
-                        'View, cancel or return an order',
+                      Image.asset('assets/gif/chatWithUS.gif',scale: 3,),
+
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 35),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(text: 'What problem are you experiencing?', fontSize: font14,fontweight: wt500,color: black1111,),
+                            sizedBoxHT10,
+                            _buildSupportOption(
+                              'I want manage my order',
+                              'View, cancel or return an order',
+                            ),
+                            _buildSupportOption(
+                              'I want help with returns & refunds',
+                              'View, cancel or return an order',
+                            ),
+                            _buildSupportOption(
+                              'I Want help with other issues',
+                              'View, cancel or return an order',
+                            ),
+                            _buildSupportOption(
+                              'I want to contact the seller',
+                              'View, cancel or return an order',
+                            ),
+                          ],
+                        ),
                       ),
-                      _buildSupportOption(
-                        'I want help with returns & refunds',
-                        'View, cancel or return an order',
-                      ),
-                      _buildSupportOption(
-                        'I Want help with other issues',
-                        'View, cancel or return an order',
-                      ),
-                      _buildSupportOption(
-                        'I want to contact the seller',
-                        'View, cancel or return an order',
-                      ),
+
+                      // ChatInputBar(controller: , onSend: () {  },),
                     ],
                   ),
                 ),
-
-                // ChatInputBar(controller: , onSend: () {  },),
-              ],
-            ),
+              ),
+            ],
           ),
-          bottomNavigationBar: ChatInputBar(
-            controller: messageController,
-            onSend: () {
-              if (messageController.text.isNotEmpty) {
-                // Handle your send message logic here
-                print('Sending: ${messageController.text}');
-                messageController.clear();
-              }
-            },
-          ),
+        ),
+        bottomNavigationBar: ChatInputBar(
+          controller: messageController,
+          onSend: () {
+            if (messageController.text.isNotEmpty) {
+              // Handle your send message logic here
+              print('Sending: ${messageController.text}');
+              messageController.clear();
+            }
+          },
         ),
       ),
     );
