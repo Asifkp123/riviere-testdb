@@ -166,7 +166,7 @@ class EmployeeDetailScreen extends StatelessWidget {
           builder: (context1, staffDetails, child) {
         return staffDetails.filteredStaffList.isNotEmpty
             ? GridView.builder(
-                itemCount: staffDetails.addStaffDetailsList.length,
+                itemCount: staffDetails.filteredStaffList.length,
                 shrinkWrap: true,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
@@ -174,7 +174,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 16),
                 itemBuilder: (context, index) {
-                  var staff = staffDetails.addStaffDetailsList[index];
+                  var staff = staffDetails.filteredStaffList[index];
 
                   return InkWell(
                     onTap: () {
