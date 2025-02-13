@@ -936,23 +936,22 @@ class AdminProvider with ChangeNotifier {
   // Staff List Filtter Based On Region Selection..............
 
   List<StaffDetailsClass> get filteredStaffList => _filteredStaffList;
-
   void filterStaffList(String? region) {
     if (region == null) return;
 
     if (region == 'All') {
       _showAllStaff = true;
       _selectedRegion = '';
-      _filteredStaffList = List.from(addStaffDetailsList); // Show all
+      _filteredStaffList = List.from(addStaffDetailsList);
     } else {
       _showAllStaff = false;
-      _selectedRegion = region.trim();
+      _selectedRegion = region;
 
       debugPrint("Filtering for region: $_selectedRegion");
 
       _filteredStaffList = addStaffDetailsList
-          .where((staff) => staff.staffRegion.trim().toLowerCase() == _selectedRegion.toLowerCase())
-          .toList(); // Removed `.toSet()`
+          .where((staff) => staff.staffRegion == _selectedRegion)  // Direct comparison
+          .toList();
 
       debugPrint("Filtered List Count: ${_filteredStaffList.length}");
     }
@@ -1371,6 +1370,7 @@ class AdminProvider with ChangeNotifier {
 
 
   // get Location based Price List.................
+
   List<LocationPrices> accessoriesLocationPrices = [];
   List<LocationPrices> petBottlesLocationPrices = [];
   List<LocationPrices> fiveGallonLocationPrices = [];
@@ -1382,7 +1382,7 @@ class AdminProvider with ChangeNotifier {
       petBottlesLocationPrices.clear();
       fiveGallonLocationPrices.clear();
 
-      // Get all products
+      // Get all products.............
       var productPriceData = await db.collection("PRODUCTS").orderBy('PRODUCT_ID', descending: true).get();
 
       if (productPriceData.docs.isNotEmpty) {
@@ -1429,7 +1429,7 @@ class AdminProvider with ChangeNotifier {
           }
         }
 
-        // Verify sync
+        // Verify sync....
         print("Verification:");
         print("Five Gallon Products: ${fiveGallonList.length}");
         print("Five Gallon Prices: ${fiveGallonLocationPrices.length}");
