@@ -13,6 +13,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
+import '../../widgets/alertBox/confirmDeleteBox.dart';
 import '../homeScreen/home_screen.dart';
 import 'Widget/AbuDhabiTextFieldGroup.dart';
 import 'Widget/AjmanTextFieldGroup.dart';
@@ -205,37 +206,17 @@ class ProductDetailsScreen extends StatelessWidget {
                               sizedBoxWT10,
                               InkWell(
                                 onTap: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (BuildContext context) {
-                                      return AlertDialog(
-                                        title: Text("Confirm Delete"),
-                                        content: Text("Are you sure you want to delete this building?"),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () {
-                                              Navigator.of(context).pop();
-                                            },
-                                            child: Text("Cancel"),
-                                          ),
-                                          TextButton(
-                                            onPressed: () {
-                                              value.deletedProducts(productId,context);
-                                              callNextReplacement(HomeScreenForAdmin(), context);
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                SnackBar(
-                                                  content: Text("Successfully deleted!"),
-                                                  backgroundColor: Colors.red,
-                                                  duration: Duration(seconds: 2),
-                                                ),
-                                              );
-                                            },
-                                            child: Text("OK"),
-                                          ),
-                                        ],
-                                      );
+                                  showDeleteConfirmationDialoggg(
+                                    context,
+                                    sub: "Are you sure you want to delete the product?",
+                                    cancelText: "Cancel",
+                                    okText: "Delete",
+                                    onOkPressed: () {
+                                      value.deletedProducts(productId,context);
+                                      callNextReplacement(HomeScreenForAdmin(), context);
                                     },
                                   );
+
                                 },
                                 child: Container(
                                   padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),

@@ -402,7 +402,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                                               BorderRadius.circular(20),
                                         ),
                                         child: Text(
-                                          'DeactivatedCustomer',
+                                          'Deactivated Customer',
                                           style: TextStyle(
                                             color: Colors.white, // White Text
                                             fontWeight: FontWeight.bold,

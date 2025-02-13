@@ -10,6 +10,8 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../widgets/alertBox/confirmDeleteBox.dart';
+
 
 class AddBuildingScreen extends StatelessWidget {
   AddBuildingScreen({super.key});
@@ -271,44 +273,24 @@ class AddBuildingScreen extends StatelessWidget {
                                                     Text_Widget(
                                                       text:value1.buldingDetailsList[index].buildingLongitude,
                                                       fontSize: 16,
+
                                                       fontweight: wt500,
                                                     ),
                                                     Spacer(),
                                                     InkWell(
                                                       onTap: () {
-                                                        showDialog(
-                                                          context: context,
-                                                          builder: (BuildContext context) {
-                                                            return AlertDialog(
-                                                              title: Text("Confirm Delete"),
-                                                              content: Text("Are you sure you want to delete this building?"),
-                                                              actions: [
-                                                                TextButton(
-                                                                  onPressed: () {
-                                                                    // Close the dialog and do not delete
-                                                                    Navigator.of(context).pop();
-                                                                  },
-                                                                  child: Text("Cancel"),
-                                                                ),
-                                                                TextButton(
-                                                                  onPressed: () {
-                                                                    final building = value1.buldingDetailsList[index];
-                                                                    value1.deletedBuildings(building.buildingId,context);
-                                                                   back(context);
-                                                                    ScaffoldMessenger.of(context).showSnackBar(
-                                                                      SnackBar(
-                                                                        content: Text("Successfully deleted!"),
-                                                                        backgroundColor: Colors.red,
-                                                                        duration: Duration(seconds: 2),
-                                                                      ),
-                                                                    );
-                                                                  },
-                                                                  child: Text("OK"),
-                                                                ),
-                                                              ],
-                                                            );
+                                                        showDeleteConfirmationDialoggg(
+                                                          context,
+                                                          sub: "Are you sure you want to delete the building?",
+                                                          cancelText: "Cancel",
+                                                          okText: "Delete",
+                                                          onOkPressed: () {
+                                                            final building = value1.buldingDetailsList[index];
+                                                            value1.deletedBuildings(building.buildingId,context);
+                                                            back(context);
                                                           },
                                                         );
+
                                                       },
                                                       child: Container(
                                                         padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
@@ -387,10 +369,18 @@ class AddBuildingScreen extends StatelessWidget {
                                                         'assets/adminImages/address.png',
                                                         scale: 4),
                                                     sizedBoxWT10,
-                                                    Text_Widget(
-                                                      text: 'Address',
-                                                      fontSize: 16,
-                                                      fontweight: wt400,
+                                                    Row(
+                                                      children: [
+                                                        Text_Widget(
+                                                          text: 'Address',
+                                                          fontSize: 16,
+                                                          fontweight: wt400,
+                                                        ),
+                                                        // Text(
+                                                        //   ' *',
+                                                        //   style: TextStyle(color: Colors.red),
+                                                        // )
+                                                      ],
                                                     ),
                                                   ],
                                                 ),
@@ -527,10 +517,18 @@ class CreateBuildingScreen extends StatelessWidget {
                           children: [
                             Align(
                               alignment: Alignment.centerLeft,
-                              child: Text_Widget(
-                                text: '   Latitude',
-                                fontSize: 12,
-                                fontweight: wt400,
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: '   Latitude',
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                  ),
+                                  Text(
+                                    ' *',
+                                    style: TextStyle(color: Colors.red),
+                                  )
+                                ],
                               ),
                             ),
                             sizedBoxHT5,
@@ -597,10 +595,18 @@ class CreateBuildingScreen extends StatelessWidget {
                           children: [
                             Align(
                               alignment: Alignment.centerLeft,
-                              child: Text_Widget(
-                                text: '   Longitude',
-                                fontSize: 12,
-                                fontweight: wt400,
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: '   Longitude',
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                  ),
+                                  Text(
+                                    ' *',
+                                    style: TextStyle(color: Colors.red),
+                                  )
+                                ],
                               ),
                             ),
                             sizedBoxHT5,
@@ -667,10 +673,18 @@ class CreateBuildingScreen extends StatelessWidget {
                           children: [
                             Align(
                               alignment: Alignment.centerLeft,
-                              child: Text_Widget(
-                                text: '   Address',
-                                fontSize: 12,
-                                fontweight: wt400,
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: '   Address',
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                  ),
+                                  Text(
+                                    ' *',
+                                    style: TextStyle(color: Colors.red),
+                                  )
+                                ],
                               ),
                             ),
                             sizedBoxHT5,
@@ -698,7 +712,7 @@ class CreateBuildingScreen extends StatelessWidget {
                       Expanded(
                           child:
                           PrimaryButton_Widget(
-                            text: 'Save',
+                            text: 'Add',
                             onPressed: () {
                               if (addBuilding.buildingNameController.text.isEmpty ||
                                   addBuilding.buildingNumberController.text.isEmpty ||
@@ -775,7 +789,7 @@ class UpdateBuildings extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Appbar_Widget(
-                  title: 'Add Building',
+                  title: 'Edit Building',
                   fontSize: 22,
                   fontWeight: wt600,
                 ),
@@ -813,10 +827,10 @@ class UpdateBuildings extends StatelessWidget {
                               builder: (context, categoryProvider, child) {
                                 return DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
-                                    value: categoryProvider
-                                            .selectedRegion.isNotEmpty
+                                    value: categoryProvider.regionModelList.any((region) =>
+                                    region.regionName == categoryProvider.selectedRegion)
                                         ? categoryProvider.selectedRegion
-                                        : buildingRegion, // default selected region see..
+                                        : null,
                                     hint: Text("Select Region"),
                                     items: categoryProvider.regionModelList
                                         .map((region) {
@@ -848,10 +862,18 @@ class UpdateBuildings extends StatelessWidget {
                         children: [
                           Align(
                             alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: '   Latitude',
-                              fontSize: 12,
-                              fontweight: wt400,
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: '   Latitude',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                ),
+                                Text(
+                                  ' *',
+                                  style: TextStyle(color: Colors.red),
+                                )
+                              ],
                             ),
                           ),
                           sizedBoxHT5,
@@ -918,10 +940,18 @@ class UpdateBuildings extends StatelessWidget {
                         children: [
                           Align(
                             alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: '   Longitude',
-                              fontSize: 12,
-                              fontweight: wt400,
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: '   Longitude',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                ),
+                                Text(
+                                  ' *',
+                                  style: TextStyle(color: Colors.red),
+                                )
+                              ],
                             ),
                           ),
                           sizedBoxHT5,
@@ -988,10 +1018,18 @@ class UpdateBuildings extends StatelessWidget {
                         children: [
                           Align(
                             alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: '   Address',
-                              fontSize: 12,
-                              fontweight: wt400,
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: '   Address',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                ),
+                                Text(
+                                  ' *',
+                                  style: TextStyle(color: Colors.red),
+                                )
+                              ],
                             ),
                           ),
                           sizedBoxHT5,
@@ -1041,7 +1079,7 @@ class UpdateBuildings extends StatelessWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text('Building successfully updated'),
-                                backgroundColor: Colors.grey,
+                                backgroundColor: Colors.green,
                               ),
                             );
                           }

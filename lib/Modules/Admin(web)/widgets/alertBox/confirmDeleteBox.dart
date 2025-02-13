@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
@@ -44,6 +45,57 @@ void showDeleteConfirmationDialog(BuildContext context, String id,String  from) 
     },
   );
 }
+
+
+
+
+/// delete with out Functions..........
+void showDeleteConfirmationDialoggg(
+    BuildContext context, {
+      required String sub,
+      required String cancelText,
+      required String okText,
+      required VoidCallback onOkPressed,
+    }) {
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        backgroundColor: whiteFFFF,
+        title: Text(sub), // Custom Message
+        actions: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SecondaryButton_Widget(
+                text: cancelText,
+                onPressed: () {
+                  back(context);
+                },
+              ),
+              sizedBoxWT10,
+              // OK Button with Custom Action
+              PrimaryButton_Widget(
+                text: okText,
+                onPressed: () {
+                  onOkPressed();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Deleted successfully"),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+
+                },
+              ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+}
+
 
 
 

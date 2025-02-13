@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-
 import '../../../controllers/admin_controllers.dart';
-
 
 
 class RegionTabAllEmployees extends StatelessWidget {
@@ -17,9 +14,12 @@ class RegionTabAllEmployees extends StatelessWidget {
     final staffDetails = Provider.of<AdminProvider>(context);
 
     // Initialize with 'All' if no region is selected
-    if (staffDetails.selectedRegion.isEmpty) {
-      staffDetails.filterStaffList('All');
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (staffDetails.selectedRegion.isEmpty) {
+        staffDetails.filterStaffList('All');
+      }
+    });
+
 
     // Calculate region-wise counts
     Map<String, int> regionCounts = {};
