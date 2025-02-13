@@ -49,7 +49,7 @@ class AddLocationScreen extends StatelessWidget {
                       text: 'Add Location',
                       fontSize: 19,
                       fontweight: wt500,
-                      onPressed: () {},
+                      onPressed: (){},
                       height: 50,
                     );
                   })

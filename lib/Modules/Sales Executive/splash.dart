@@ -1,28 +1,49 @@
-import 'package:animated_splash_screen/animated_splash_screen.dart';
+import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/loginScreen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
 
-class SplashScreenForApp extends StatefulWidget {
-  const SplashScreenForApp({super.key});
-
+class SplashScreenForSE extends StatefulWidget {
   @override
-  State<SplashScreenForApp> createState() => SplashScreenForAppState();
+  _SplashScreenForSEState createState() => _SplashScreenForSEState();
 }
 
-class SplashScreenForAppState extends State<SplashScreenForApp> {
+class _SplashScreenForSEState extends State<SplashScreenForSE> {
+  @override
+  void initState() {
+    super.initState();
+
+    // 🔹 Delay for 3 seconds then navigate
+    Timer(Duration(milliseconds: 5000), () {
+      User? user = FirebaseAuth.instance.currentUser;
+
+      if (user != null) {
+        // 🔹 If user is logged in, go to Home Screen
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => BottomNavigation()),
+        );
+      } else {
+        // 🔹 If user is not logged in, go to Login Screen
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => LoginScreenForApp()),
+        );
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-
-    return AnimatedSplashScreen(
-      duration: 3000,
-      splash: "assets/riviere.png",
-      nextScreen: LoginScreenForApp(),
-      splashTransition: SplashTransition.fadeTransition,
-      // pageTransitionType: PageTransitionType.scale,
-      backgroundColor: whiteFFFF,
-    );
+    return Scaffold(
+        backgroundColor: Colors.white, // Background color
+        body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: BoxDecoration(
+              image: DecorationImage(
+                  image: AssetImage('assets/splash.gif'), fit: BoxFit.cover)),
+        ));
   }
 }
