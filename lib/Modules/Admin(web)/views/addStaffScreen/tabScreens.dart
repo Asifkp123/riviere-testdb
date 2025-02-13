@@ -72,33 +72,6 @@ class TabScreen extends StatelessWidget {
     switch (category) {
       case 'All':
         return RegionTabAllEmployees();
-      case "Salesman":
-        return RegionTabAllSalesman();
-      case "Sales Executive":
-        return RegionTabAllSalesExecutive();
-      case "Driver":
-        return RegionTabAllDriver();
-      case "Store Operator":
-        return RegionTabAllStoreOperator();
-      case "CC Agent":
-        return RegionTabAllCCAgent();
-      case "Cashier":
-        return RegionTabAllCashier();
-      case "Head Cashier":
-        return RegionTabAllHeadCashier();
-      case "Finance Manager":
-        return RegionTabAllFinanceManager();
-      case "Service Technician":
-        return RegionTabAllServiceTechnician();
-      case "Sales Manager":
-        return RegionTabAllSalesManager();
-      case "CC Manager":
-        return RegionTabAllCCManager();
-      case "Store Manager":
-        return RegionTabAllStoreManager();
-      case "Branch Manager":
-        return RegionTabAllBranchManager();
-
       default:
         return const Center(child: Text("No Orders Available"));
     }
@@ -189,9 +162,9 @@ class EmployeeDetailScreen extends StatelessWidget {
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-      int crossAxisCount = constraints.maxWidth >= 950 ? 2 : 1;
-      return Consumer<AdminProvider>(builder: (context1, staffDetails, child) {
-        return staffDetails.addStaffDetailsList.isNotEmpty
+      return Consumer<AdminProvider>(
+          builder: (context1, staffDetails, child) {
+        return staffDetails.filteredStaffList.isNotEmpty
             ? GridView.builder(
                 itemCount: staffDetails.addStaffDetailsList.length,
                 shrinkWrap: true,
@@ -268,14 +241,12 @@ class EmployeeDetailScreen extends StatelessWidget {
                                           fontweight: FontWeight.w500,
                                           color: black1111,
                                         ),
-                                        provider.selectedEmployee == 'All'
-                                            ? Text_Widget(
-                                                text: employeeType[index],
+                                        Text_Widget(
+                                                text: staff.staffJobRole,
                                                 fontSize: 14,
                                                 fontweight: wt400,
-                                              )
-                                            : getEmployeeType(context,
-                                                provider.selectedEmployee)
+                                        )
+
                                       ],
                                     ),
                                     Row(
@@ -431,7 +402,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                                               BorderRadius.circular(20),
                                         ),
                                         child: Text(
-                                          'DeactivatedCustomer',
+                                          'Deactivated Customer',
                                           style: TextStyle(
                                             color: Colors.white, // White Text
                                             fontWeight: FontWeight.bold,

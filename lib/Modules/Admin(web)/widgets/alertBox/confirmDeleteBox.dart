@@ -1,46 +1,101 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
-void showDeleteConfirmationDialog(
-    BuildContext context, String id, String from) {
+void showDeleteConfirmationDialog(BuildContext context, String id,String  from) {
   showDialog(
     context: context,
     builder: (context) {
       return AlertDialog(
         backgroundColor: whiteFFFF,
         title: Text("Are you sure you want to delete?"),
+
         actions: [
-          SecondaryButton_Widget(
-            text: "Cancel",
-            onPressed: () {
-              Navigator.of(context).pop(); // Close the dialog
-            },
-          ),
-          Consumer<AdminProvider>(builder: (context, value, child) {
-            return PrimaryButton_Widget(
-              text: "Submit",
-              onPressed: () {
-                if (from == "deleteRegion") {
-                  value.deleteRegionForAdmin(context, id);
-                  back(context);
-                } else if (from == "deleteCustomer") {
-                  value.deleteCustomerType(context, id);
-                  back(context);
-                }
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text("Deleted successfully"),
-                  backgroundColor: Colors.red,
-                ));
-              },
-            );
-          })
+          SecondaryButton_Widget(text: "Cancel", onPressed: () {
+        Navigator.of(context).pop(); // Close the dialog
+      }, ),
+
+          Consumer<AdminProvider>(
+              builder: (context,value,child) {
+                return PrimaryButton_Widget(text: "Submit", onPressed: () {
+                  if (from == "deleteRegion") {
+                    value.deleteRegionForAdmin(context,id);
+                    back(context);
+                  }
+                  else if(from=="deleteCustomer"){
+                    value.deleteCustomerType(context,id);
+                    back(context);
+                  }
+                  else if(from=="deleteSupplier"){
+                    value.deleteSupplierForAdmin(context,id);
+                    back(context);
+                  }
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Deleted successfully"),backgroundColor: Colors.red,));
+                },
+                );
+
+              } )
         ],
       );
     },
   );
 }
+
+
+
+
+/// delete with out Functions..........
+void showDeleteConfirmationDialoggg(
+    BuildContext context, {
+      required String sub,
+      required String cancelText,
+      required String okText,
+      required VoidCallback onOkPressed,
+    }) {
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        backgroundColor: whiteFFFF,
+        title: Text(sub), // Custom Message
+        actions: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SecondaryButton_Widget(
+                text: cancelText,
+                onPressed: () {
+                  back(context);
+                },
+              ),
+              sizedBoxWT10,
+              // OK Button with Custom Action
+              PrimaryButton_Widget(
+                text: okText,
+                onPressed: () {
+                  onOkPressed();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Deleted successfully"),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+
+                },
+              ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+}
+
+
+
+

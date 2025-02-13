@@ -35,6 +35,7 @@ import '../addStaffScreen/StaffListScreen.dart';
 import '../addSupplierScreen/addSupplierScreen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import '../customersScreen/cusomerScreen.dart';
+import '../dispenserQRcode/dispenserQRcodeScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
 import '../new enquiry/new_enquires_for_admin.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
@@ -56,9 +57,10 @@ class HomeScreenForAdmin extends StatelessWidget {
     SubscriptionPrizeScreen(),
     ComplaintCategoryScreen(),
     RefferalScreen(),
-    Center(
-      child: Text('Dispenser QR Code Screen'),
-    ),
+    DispenserQRCodeScreen(),
+    // Center(
+    //   child: Text('Dispenser QR Code Screen'),
+    // ),
     AddRoutesScreen(),
     Consumer<AdminProvider>(builder: (context, regValue, child) {
       regValue.getRegionsForAdmin();
@@ -78,9 +80,10 @@ class HomeScreenForAdmin extends StatelessWidget {
 
           );
     }),
-    Consumer<AdminProvider>(builder: (context, custValue, child) {
-      // custValue.getCustomerType();
-      return addSupplierScreen();
+    Consumer<AdminProvider>(
+        builder: (context,sValue,child) {
+          sValue.getSupplierForAdmin();
+          return addSupplierScreen();
     }),
   ];
 
@@ -115,6 +118,7 @@ class HomeScreenForAdmin extends StatelessWidget {
           return sections[4];
         case 5:
           if (sidebarProvider.showAddProduct == true) return AddProductScreen();
+
 
           return sections[5];
         case 11:

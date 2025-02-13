@@ -10,6 +10,9 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../widgets/alertBox/confirmDeleteBox.dart';
+
+
 class AddBuildingScreen extends StatelessWidget {
   AddBuildingScreen({super.key});
 
@@ -130,9 +133,7 @@ class AddBuildingScreen extends StatelessWidget {
                                               ),
                                               Expanded(
                                                 child: Text_Widget(
-                                                  text: value1
-                                                      .buldingDetailsList[index]
-                                                      .buldingRegion,
+                                                  text:value1.buldingDetailsList[index].buldingRegion,
                                                   fontSize: 16,
                                                   fontweight: wt500,
                                                 ),
@@ -162,87 +163,46 @@ class AddBuildingScreen extends StatelessWidget {
                                                 child: Row(
                                                   children: [
                                                     Text_Widget(
-                                                      text: value1
-                                                          .buldingDetailsList[
-                                                              index]
-                                                          .buildingLatitude,
+                                                      text: value1.buldingDetailsList[index].buildingLatitude,
                                                       fontSize: 16,
                                                       fontweight: wt500,
                                                     ),
                                                     Spacer(),
                                                     InkWell(
                                                       onTap: () {
-                                                        final building = value1
-                                                                .buldingDetailsList[
-                                                            index];
-                                                        value1.setSelectedRegion(
-                                                            building
-                                                                .buldingRegion);
-                                                        // asign values to controller
-                                                        value1.buildingNameController
-                                                                .text =
-                                                            building
-                                                                .buildingName;
-                                                        value1.buildingNumberController
-                                                                .text =
-                                                            building
-                                                                .buildingNumber;
-                                                        value1.buildingLatitudeController
-                                                                .text =
-                                                            building
-                                                                .buildingLatitude;
-                                                        value1.buildingLongitudeController
-                                                                .text =
-                                                            building
-                                                                .buildingLongitude;
-                                                        value1.buildingAddressController
-                                                                .text =
-                                                            building
-                                                                .buildingAddress;
+                                                        final building = value1.buldingDetailsList[index];
+                                                        value1.setSelectedRegion(building.buldingRegion);
+                                                       // asign values to controller
+                                                        value1.buildingNameController.text = building.buildingName;
+                                                        value1.buildingNumberController.text = building.buildingNumber;
+                                                        value1.buildingLatitudeController.text = building.buildingLatitude;
+                                                        value1.buildingLongitudeController.text = building.buildingLongitude;
+                                                        value1.buildingAddressController.text = building.buildingAddress;
 
-                                                        callNext(
-                                                            UpdateBuildings(
-                                                              buildingId: building
-                                                                  .buildingId,
-                                                              buildingRegion:
-                                                                  building
-                                                                      .buldingRegion,
-                                                            ),
-                                                            context);
+                                                        callNext(UpdateBuildings(
+                                                          buildingId: building.buildingId,
+                                                          buildingRegion: building.buldingRegion,
+
+                                                        ), context);
                                                       },
                                                       child: Container(
-                                                        padding: EdgeInsets
-                                                            .symmetric(
-                                                                horizontal: 12,
-                                                                vertical: 5),
-                                                        decoration:
-                                                            BoxDecoration(
-                                                          color: Colors
-                                                              .white, // Fill color white
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(20),
-                                                          border: Border.all(
-                                                              color: Color(
-                                                                  0xFF2C3F9D)),
+                                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.white, // Fill color white
+                                                          borderRadius: BorderRadius.circular(20),
+                                                          border: Border.all(color: Color(0xFF2C3F9D)),
                                                         ),
                                                         child: Row(
                                                           children: [
-                                                            Image.asset(
-                                                              "assets/editIcons.png",
-                                                              scale: 5,
-                                                            ),
+                                                            Image.asset("assets/editIcons.png",scale: 5,),
                                                             SizedBox(width: 5),
                                                             InkWell(
                                                               child: Text(
                                                                 "Edit",
                                                                 style: GoogleFonts.poppins(
-                                                                    fontSize:
-                                                                        14,
-                                                                    color: Color(
-                                                                        0xFF2C3F9D),
-                                                                    fontWeight:
-                                                                        wt500),
+                                                                    fontSize: 14, color: Color(0xFF2C3F9D),
+                                                                  fontWeight: wt500
+                                                                ),
                                                               ),
                                                             ),
                                                           ],
@@ -252,6 +212,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                   ],
                                                 ),
                                               ),
+
                                             ],
                                           ),
                                         )
@@ -280,9 +241,7 @@ class AddBuildingScreen extends StatelessWidget {
                                               ),
                                               Expanded(
                                                 child: Text_Widget(
-                                                  text: value1
-                                                      .buldingDetailsList[index]
-                                                      .buildingName,
+                                                 text:  value1.buldingDetailsList[index].buildingName,
                                                   fontSize: 16,
                                                   fontweight: wt500,
                                                 ),
@@ -312,72 +271,33 @@ class AddBuildingScreen extends StatelessWidget {
                                                 child: Row(
                                                   children: [
                                                     Text_Widget(
-                                                      text: value1
-                                                          .buldingDetailsList[
-                                                              index]
-                                                          .buildingLongitude,
+                                                      text:value1.buldingDetailsList[index].buildingLongitude,
                                                       fontSize: 16,
+
                                                       fontweight: wt500,
                                                     ),
                                                     Spacer(),
                                                     InkWell(
                                                       onTap: () {
-                                                        showDialog(
-                                                          context: context,
-                                                          builder: (BuildContext
-                                                              context) {
-                                                            return AlertDialog(
-                                                              title: Text(
-                                                                  "Confirm Delete"),
-                                                              content: Text(
-                                                                  "Are you sure you want to delete this building?"),
-                                                              actions: [
-                                                                TextButton(
-                                                                  onPressed:
-                                                                      () {
-                                                                    // Close the dialog and do not delete
-                                                                    Navigator.of(
-                                                                            context)
-                                                                        .pop();
-                                                                  },
-                                                                  child: Text(
-                                                                      "Cancel"),
-                                                                ),
-                                                                TextButton(
-                                                                  onPressed:
-                                                                      () {
-                                                                    final building =
-                                                                        value1.buldingDetailsList[
-                                                                            index];
-                                                                    value1.deletedBuildings(
-                                                                        building
-                                                                            .buildingId,
-                                                                        context);
-                                                                    back(
-                                                                        context);
-                                                                  },
-                                                                  child: Text(
-                                                                      "OK"),
-                                                                ),
-                                                              ],
-                                                            );
+                                                        showDeleteConfirmationDialoggg(
+                                                          context,
+                                                          sub: "Are you sure you want to delete the building?",
+                                                          cancelText: "Cancel",
+                                                          okText: "Delete",
+                                                          onOkPressed: () {
+                                                            final building = value1.buldingDetailsList[index];
+                                                            value1.deletedBuildings(building.buildingId,context);
+                                                            back(context);
                                                           },
                                                         );
+
                                                       },
                                                       child: Container(
-                                                        padding: EdgeInsets
-                                                            .symmetric(
-                                                                horizontal: 12,
-                                                                vertical: 5),
-                                                        decoration:
-                                                            BoxDecoration(
+                                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                                        decoration: BoxDecoration(
                                                           color: Colors.white,
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(20),
-                                                          border: Border.all(
-                                                              color: Color(
-                                                                  0xFF2C3F9D)),
+                                                          borderRadius: BorderRadius.circular(20),
+                                                          border: Border.all(color: Color(0xFF2C3F9D)),
                                                         ),
                                                         child: Row(
                                                           children: [
@@ -391,15 +311,15 @@ class AddBuildingScreen extends StatelessWidget {
                                                               "Delete",
                                                               style: GoogleFonts.poppins(
                                                                   fontSize: 14,
-                                                                  color: Color(
-                                                                      0xFF2C3F9D),
-                                                                  fontWeight:
-                                                                      wt500),
+                                                                  color: Color(0xFF2C3F9D),
+                                                                  fontWeight: wt500
+                                                              ),
                                                             ),
                                                           ],
                                                         ),
                                                       ),
                                                     ),
+
                                                   ],
                                                 ),
                                               ),
@@ -431,9 +351,7 @@ class AddBuildingScreen extends StatelessWidget {
                                               ),
                                               Expanded(
                                                 child: Text_Widget(
-                                                  text: value1
-                                                      .buldingDetailsList[index]
-                                                      .buildingNumber,
+                                                  text: value1.buldingDetailsList[index].buildingNumber,
                                                   fontSize: 16,
                                                   fontweight: wt500,
                                                 ),
@@ -451,19 +369,25 @@ class AddBuildingScreen extends StatelessWidget {
                                                         'assets/adminImages/address.png',
                                                         scale: 4),
                                                     sizedBoxWT10,
-                                                    Text_Widget(
-                                                      text: 'Address',
-                                                      fontSize: 16,
-                                                      fontweight: wt400,
+                                                    Row(
+                                                      children: [
+                                                        Text_Widget(
+                                                          text: 'Address',
+                                                          fontSize: 16,
+                                                          fontweight: wt400,
+                                                        ),
+                                                        // Text(
+                                                        //   ' *',
+                                                        //   style: TextStyle(color: Colors.red),
+                                                        // )
+                                                      ],
                                                     ),
                                                   ],
                                                 ),
                                               ),
                                               Expanded(
                                                 child: Text_Widget(
-                                                  text: value1
-                                                      .buldingDetailsList[index]
-                                                      .buildingAddress,
+                                                  text:value1.buldingDetailsList[index].buildingAddress,
                                                   fontSize: 16,
                                                   fontweight: wt500,
                                                 ),
@@ -477,23 +401,21 @@ class AddBuildingScreen extends StatelessWidget {
                                 ),
                               ),
                           separatorBuilder: (context, index) => sizedBoxHT10,
-                          itemCount: value1.buldingDetailsList.length)
-                      : Center(
-                          child: Text(
-                            "List is Empty",
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 23,
-                            ),
-                          ),
-                        );
-                }),
+                          itemCount: value1.buldingDetailsList.length):
+                            Center(
+                              child: Text("List is Empty",style: TextStyle(
+                                color: Colors.black,fontSize: 23,
+                              ),),
+                            );
+                    }
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
-      ));
-    });
+            ],
+          ),
+        ));
+      }
+    );
   }
 }
 
@@ -569,257 +491,275 @@ class CreateBuildingScreen extends StatelessWidget {
                                           ? categoryProvider.selectedRegion
                                           : null,
                                       hint: Text("Select Region"),
-                                      items: categoryProvider.regionModelList
-                                          .map((region) {
+                                      items: categoryProvider.regionModelList.map((region) {
                                         return DropdownMenuItem<String>(
                                           value: region.regionName,
                                           child: Text(region.regionName,
-                                              style: TextStyle(
-                                                  fontSize: 16,
-                                                  color: Colors.black)),
+                                              style: TextStyle(fontSize: 16, color: Colors.black)),
                                         );
                                       }).toList(),
                                       onChanged: (value) {
                                         categoryProvider.updateRegion(value!);
                                       },
-                                      icon: Icon(
-                                          Icons.keyboard_arrow_down_outlined,
-                                          color: Colors.black),
+                                      icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
                                     ),
                                   );
                                 },
-                              )),
-                        ],
-                      ),
-                    ),
-                    sizedBoxWT15,
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: '   Latitude',
-                              fontSize: 12,
-                              fontweight: wt400,
+                              )
+
                             ),
-                          ),
-                          sizedBoxHT5,
-                          Container(
-                            child: TextField(
-                              controller:
-                                  addBuilding.buildingLatitudeController,
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: greyEBEB,
-                                border: OutlineInputBorder(
-                                    borderSide: BorderSide.none,
-                                    borderRadius: BorderRadius.circular(8)),
-                                hintText: 'Enter Latitude',
+                          ],
+                        ),
+                      ),
+                      sizedBoxWT15,
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: '   Latitude',
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                  ),
+                                  Text(
+                                    ' *',
+                                    style: TextStyle(color: Colors.red),
+                                  )
+                                ],
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                sizedBoxHT10,
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Row(
-                              children: [
-                                Text_Widget(
-                                  text: '   Building Name',
-                                  fontSize: 12,
-                                  fontweight: wt400,
+                            sizedBoxHT5,
+                            Container(
+                              child: TextField(
+                                controller: addBuilding.buildingLatitudeController,
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: greyEBEB,
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide.none,
+                                      borderRadius: BorderRadius.circular(8)),
+                                  hintText: 'Enter Latitude',
                                 ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
-                              ],
-                            ),
-                          ),
-                          sizedBoxHT5,
-                          Container(
-                            child: TextField(
-                              controller: addBuilding.buildingNameController,
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: greyEBEB,
-                                border: OutlineInputBorder(
-                                    borderSide: BorderSide.none,
-                                    borderRadius: BorderRadius.circular(8)),
-                                hintText: 'Enter Building Name',
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    sizedBoxWT15,
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: '   Longitude',
-                              fontSize: 12,
-                              fontweight: wt400,
-                            ),
-                          ),
-                          sizedBoxHT5,
-                          Container(
-                            child: TextField(
-                              controller:
-                                  addBuilding.buildingLongitudeController,
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: greyEBEB,
-                                border: OutlineInputBorder(
-                                    borderSide: BorderSide.none,
-                                    borderRadius: BorderRadius.circular(8)),
-                                hintText: 'Enter Longitude',
+                    ],
+                  ),
+                  sizedBoxHT10,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: '   Building Name',
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                  ),
+                                  Text(
+                                    ' *',
+                                    style: TextStyle(color: Colors.red),
+                                  )
+                                ],
                               ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                sizedBoxHT10,
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Row(
-                              children: [
-                                Text_Widget(
-                                  text: '   Building Number',
-                                  fontSize: 12,
-                                  fontweight: wt400,
+                            sizedBoxHT5,
+                            Container(
+                              child: TextField(
+                                controller: addBuilding.buildingNameController,
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: greyEBEB,
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide.none,
+                                      borderRadius: BorderRadius.circular(8)),
+                                  hintText: 'Enter Building Name',
                                 ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
-                              ],
-                            ),
-                          ),
-                          sizedBoxHT5,
-                          Container(
-                            child: TextField(
-                              controller: addBuilding.buildingNumberController,
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: greyEBEB,
-                                border: OutlineInputBorder(
-                                    borderSide: BorderSide.none,
-                                    borderRadius: BorderRadius.circular(8)),
-                                hintText: 'Enter Building Number',
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    sizedBoxWT15,
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: '   Address',
-                              fontSize: 12,
-                              fontweight: wt400,
-                            ),
-                          ),
-                          sizedBoxHT5,
-                          Container(
-                            child: TextField(
-                              controller: addBuilding.buildingAddressController,
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: greyEBEB,
-                                border: OutlineInputBorder(
-                                    borderSide: BorderSide.none,
-                                    borderRadius: BorderRadius.circular(8)),
-                                hintText: 'Enter Address',
+                      sizedBoxWT15,
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: '   Longitude',
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                  ),
+                                  Text(
+                                    ' *',
+                                    style: TextStyle(color: Colors.red),
+                                  )
+                                ],
                               ),
                             ),
+                            sizedBoxHT5,
+                            Container(
+                              child: TextField(
+                                controller: addBuilding.buildingLongitudeController,
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: greyEBEB,
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide.none,
+                                      borderRadius: BorderRadius.circular(8)),
+                                  hintText: 'Enter Longitude',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  sizedBoxHT10,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: '   Building Number',
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                  ),
+                                  Text(
+                                    ' *',
+                                    style: TextStyle(color: Colors.red),
+                                  )
+                                ],
+                              ),
+                            ),
+                            sizedBoxHT5,
+                            Container(
+                              child: TextField(
+                                controller: addBuilding.buildingNumberController,
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: greyEBEB,
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide.none,
+                                      borderRadius: BorderRadius.circular(8)),
+                                  hintText: 'Enter Building Number',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      sizedBoxWT15,
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: '   Address',
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                  ),
+                                  Text(
+                                    ' *',
+                                    style: TextStyle(color: Colors.red),
+                                  )
+                                ],
+                              ),
+                            ),
+                            sizedBoxHT5,
+                            Container(
+                              child: TextField(
+                                controller: addBuilding.buildingAddressController,
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: greyEBEB,
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide.none,
+                                      borderRadius: BorderRadius.circular(8)),
+                                  hintText: 'Enter Address',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  sizedBoxHT20,
+                  Row(
+                    children: [
+                      Expanded(
+                          child:
+                          PrimaryButton_Widget(
+                            text: 'Add',
+                            onPressed: () {
+                              if (addBuilding.buildingNameController.text.isEmpty ||
+                                  addBuilding.buildingNumberController.text.isEmpty ||
+                                  addBuilding.selectedRegion.isEmpty ||
+                                  addBuilding.buildingLatitudeController.text.isEmpty ||
+                                  addBuilding.buildingLongitudeController.text.isEmpty ||
+                                  addBuilding.buildingAddressController.text.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Please fill all fields'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              } else {
+                                addBuilding.addBuildings();
+                                addBuilding.getBuildingDetails();
+                                addBuilding.clearBuildingValues();
+                                back(context);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Building successfully added'),
+                                    backgroundColor: Colors.green,
+                                  ),
+                                );
+                              }
+                            },
                           ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                sizedBoxHT20,
-                Row(
-                  children: [
-                    Expanded(
-                      child: PrimaryButton_Widget(
-                        text: 'Save',
-                        onPressed: () {
-                          if (addBuilding.buildingNameController.text.isEmpty ||
-                              addBuilding
-                                  .buildingNumberController.text.isEmpty ||
-                              addBuilding.selectedRegion.isEmpty ||
-                              addBuilding
-                                  .buildingLatitudeController.text.isEmpty ||
-                              addBuilding
-                                  .buildingLongitudeController.text.isEmpty ||
-                              addBuilding
-                                  .buildingAddressController.text.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Please fill all fields'),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                          } else {
-                            addBuilding.addBuildings();
-                            addBuilding.getBuildingDetails();
-                            addBuilding.clearBuildingValues();
-                            back(context);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Building successfully added'),
-                                backgroundColor: Colors.grey,
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    )
-                  ],
-                )
-              ],
+
+                      )
+                    ],
+                  )
+                ],
+              ),
             ),
           ),
-        ),
-      );
-    });
+        );
+      }
+    );
   }
 }
+
 
 // Update Buildings
 class UpdateBuildings extends StatelessWidget {
   final String buildingId;
   final String buildingRegion;
-  UpdateBuildings({
-    super.key,
+  UpdateBuildings({super.key,
     required this.buildingId,
     required this.buildingRegion,
   });
@@ -849,7 +789,7 @@ class UpdateBuildings extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Appbar_Widget(
-                  title: 'Add Building',
+                  title: 'Edit Building',
                   fontSize: 22,
                   fontWeight: wt600,
                 ),
@@ -887,10 +827,10 @@ class UpdateBuildings extends StatelessWidget {
                               builder: (context, categoryProvider, child) {
                                 return DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
-                                    value: categoryProvider
-                                            .selectedRegion.isNotEmpty
+                                    value: categoryProvider.regionModelList.any((region) =>
+                                    region.regionName == categoryProvider.selectedRegion)
                                         ? categoryProvider.selectedRegion
-                                        : buildingRegion, // default selected region see..
+                                        : null,
                                     hint: Text("Select Region"),
                                     items: categoryProvider.regionModelList
                                         .map((region) {
@@ -922,10 +862,18 @@ class UpdateBuildings extends StatelessWidget {
                         children: [
                           Align(
                             alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: '   Latitude',
-                              fontSize: 12,
-                              fontweight: wt400,
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: '   Latitude',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                ),
+                                Text(
+                                  ' *',
+                                  style: TextStyle(color: Colors.red),
+                                )
+                              ],
                             ),
                           ),
                           sizedBoxHT5,
@@ -992,10 +940,18 @@ class UpdateBuildings extends StatelessWidget {
                         children: [
                           Align(
                             alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: '   Longitude',
-                              fontSize: 12,
-                              fontweight: wt400,
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: '   Longitude',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                ),
+                                Text(
+                                  ' *',
+                                  style: TextStyle(color: Colors.red),
+                                )
+                              ],
                             ),
                           ),
                           sizedBoxHT5,
@@ -1062,10 +1018,18 @@ class UpdateBuildings extends StatelessWidget {
                         children: [
                           Align(
                             alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: '   Address',
-                              fontSize: 12,
-                              fontweight: wt400,
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: '   Address',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                ),
+                                Text(
+                                  ' *',
+                                  style: TextStyle(color: Colors.red),
+                                )
+                              ],
                             ),
                           ),
                           sizedBoxHT5,
@@ -1115,7 +1079,7 @@ class UpdateBuildings extends StatelessWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text('Building successfully updated'),
-                                backgroundColor: Colors.grey,
+                                backgroundColor: Colors.green,
                               ),
                             );
                           }

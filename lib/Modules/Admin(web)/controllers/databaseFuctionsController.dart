@@ -132,21 +132,35 @@ class DatabaseFunctionProvider with ChangeNotifier {
   }
 
   List<JobRollModel> jobRollModelList = [];
+
   void getJobRollForAdmin() {
     db.collection("JOBROLLS").get().then(
-      (value) {
+          (value) {
         if (value.docs.isNotEmpty) {
           jobRollModelList.clear();
-          for (var element in value.docs) {
+          print("Fetched Job Roles from Firebase");
+
+          value.docs.forEach((element) {
             Map<String, dynamic> reg = element.data();
+
+            // Add to list
             jobRollModelList.add(JobRollModel(
                 element.id, reg["JOBROLL_TITLE"].toString() ?? ""));
-          }
+
+            // Print Each Job Roll
+            print("JobRoll ID: ${element.id}, Title: ${reg["JOBROLL_TITLE"]}");
+          });
+
+          print("Total Job Roles: ${jobRollModelList.length}");
+        } else {
+          print("No Job Roles found in Firebase.");
         }
-        notifyListeners();
       },
-    );
+    ).catchError((error) {
+      print("Error fetching Job Roles: $error");
+    });
   }
+
 
   void toggleJobRollSelection(String jobRollId) {
     if (selectedJobRollId == jobRollId) {
@@ -157,21 +171,9 @@ class DatabaseFunctionProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void deleteJobRollForAdmin(BuildContext context, String jobRollId) async {
-    DocumentSnapshot value =
-        await db.collection("JOBROLLS").doc(jobRollId).get();
-
-    if (value.exists) {
-      Map<String, dynamic> delJobRolls =
-          Map<String, dynamic>.from(value.data() as Map);
-      delJobRolls["DELETED_BY"] = "admin";
-      delJobRolls["DELETED_TIME"] = DateTime.now();
-      await db.collection("DELETED_JOBROLLS").doc(jobRollId).set(delJobRolls);
-      await db.collection("JOBROLLS").doc(jobRollId).delete();
-      print("deleted");
-      getJobRollForAdmin();
-      notifyListeners();
-    }
+  void deleteJobRoll(String jobRollId) async {
+    await db.collection("JOBROLLS").doc(jobRollId).delete();
+    getJobRollForAdmin();
     notifyListeners();
   }
 
@@ -216,7 +218,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
       },
     );
 
-    getJobRollForAdmin();
+    // getJobRollForAdmin();
     notifyListeners();
   }
 
