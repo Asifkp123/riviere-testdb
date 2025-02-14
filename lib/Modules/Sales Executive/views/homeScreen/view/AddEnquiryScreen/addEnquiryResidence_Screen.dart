@@ -342,6 +342,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                           // Called when a menu item is selected
                           onSelected: (String newValue) {
                       homeProvider.pickWeek(newValue);
+
                           },
                           // Build the menu items
                           itemBuilder: (BuildContext context) {
