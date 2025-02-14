@@ -50,7 +50,7 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
-import 'Modules/Sales Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
+import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
@@ -86,7 +86,7 @@ void main() async {
       create: (context) => MainProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SalesExecutiveAddEnquiryScreenProvider(),
+      create: (context) => SalesExecutiveProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => SalesmenHomescreenProvider(),

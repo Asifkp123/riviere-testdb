@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -25,14 +25,13 @@ class EnquiryButtonTabScreen extends StatelessWidget {
 
     mainProvider.setLoading(false); // Reset loading state to false
   }
-
+  final formKey = GlobalKey<FormState>();
   final List<String> buttonName = [
     " Residence Customer",
     " Watchman",
     " Corporate Customer",
     " Shop",
   ];
-
   final List<String> demoImage = [
     'assets/icons/person.png',
     'assets/icons/watchman.png',
@@ -135,7 +134,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
               SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.only(),
-                child: Consumer<SalesExecutiveAddEnquiryScreenProvider>(
+                child: Consumer<SalesExecutiveProvider>(
                   builder: (context52, value, child) {
                     return Column(
                       children: [
@@ -244,12 +243,12 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                   },
                 ),
               ),
-              Consumer<SalesExecutiveAddEnquiryScreenProvider>(
+              Consumer<SalesExecutiveProvider>(
                 builder: (context, value, child) {
                   return value.currentIndex == 0
-                      ? AddEnquiryResidence_Screen()
+                      ? AddEnquiryResidence_Screen(formKey: formKey,)
                       : value.currentIndex == 1
-                          ? const AddEnquiryWatchman_Screen()
+                          ? AddEnquiryWatchman_Screen(formKey: formKey,)
                           : value.currentIndex == 2
                               ? const AddEnquiryCorporate_Screen()
                               : const AddEnquiryShop_Screen();

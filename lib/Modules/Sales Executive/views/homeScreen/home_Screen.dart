@@ -13,6 +13,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/calendarWidgets/calendarBox_Widget.dart';
+import '../../controller/salesExecutiveProvider.dart';
 import 'enquiryHomeScreen.dart';
 import 'followUpHomeScreen.dart';
 
@@ -345,19 +346,24 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
       floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 10.0, right: 10),
-        child: FloatingActionButton(
-          shape: CircleBorder(),
-          backgroundColor: blue3F9D,
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => EnquiryButtonTabScreen()),
+        child: Consumer<SalesExecutiveProvider>(
+          builder: (context2,provider,child) {
+            return FloatingActionButton(
+              shape: CircleBorder(),
+              backgroundColor: blue3F9D,
+              onPressed: () {
+                provider.fetchLocation();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => EnquiryButtonTabScreen()),
+                );
+              },
+              child: Icon(
+                Icons.add,
+                color: whiteFFFF,
+              ),
             );
-          },
-          child: Icon(
-            Icons.add,
-            color: whiteFFFF,
-          ),
+          }
         ),
       ),
     );

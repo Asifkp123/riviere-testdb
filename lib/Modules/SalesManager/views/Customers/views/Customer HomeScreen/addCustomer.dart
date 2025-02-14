@@ -23,7 +23,7 @@ class AddCustomer extends StatelessWidget {
     " Corporate Customer",
     " Shop",
   ];
-
+  final formKey = GlobalKey<FormState>();
   final List<String> demoImage = [
     'assets/icons/person.png',
     'assets/icons/watchman.png',
@@ -114,9 +114,9 @@ class AddCustomer extends StatelessWidget {
 
               Consumer<MainProvider>(builder: (context, value, child) {
                 return value.currentIndex == 0
-                    ? AddEnquiryResidence_Screen()
+                    ? AddEnquiryResidence_Screen(formKey: formKey,)
                     : value.currentIndex == 1
-                        ? const AddEnquiryWatchman_Screen()
+                        ?  AddEnquiryWatchman_Screen(formKey: formKey)
                         : value.currentIndex == 2
                             ? const AddEnquiryCorporate_Screen()
                             : const AddEnquiryShop_Screen();

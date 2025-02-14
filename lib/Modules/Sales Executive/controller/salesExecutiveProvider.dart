@@ -3,8 +3,11 @@ import 'dart:collection';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
-class SalesExecutiveAddEnquiryScreenProvider with ChangeNotifier {
+import '../models/locationModel.dart';
+
+class SalesExecutiveProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
@@ -362,7 +365,7 @@ class SalesExecutiveAddEnquiryScreenProvider with ChangeNotifier {
   bool isSameAsMobile = false;
   void toggleSameAsMobile(bool value) {
     isSameAsMobile = value;
-    whatsappNumber = isSameAsMobile ? mobileNumber : '';
+    enquiryCustomerWhatsappCt.text = isSameAsMobile ? enquiryCustomerPhoneCt.text : '';
     notifyListeners();
   }
 
@@ -385,11 +388,20 @@ class SalesExecutiveAddEnquiryScreenProvider with ChangeNotifier {
   TextEditingController enquiryCustomerNoOfDispenserCt = TextEditingController();
   TextEditingController enquiryCustomerRemarkCt = TextEditingController();
   TextEditingController enquiryCustomerBuildingLocationCt = TextEditingController();
+  TextEditingController enquiryCustomerCurrentPrizeCt = TextEditingController();
+  TextEditingController enquiryCustomerCurrentWeeklyConsumptionCt = TextEditingController();
 
+  String enquiryCustomerCurrentSupplier="";
+DateTime enquiryFollowUpDate=DateTime.now();
   double enquiryBuildingLocationLat=0;
   double enquiryBuildingLocationLong=0;
   String selectedDay="Monday";
   bool enquiryDndStatus=false;
+
+  setCurrentSupplier(String value){
+    enquiryCustomerCurrentSupplier=value;
+    notifyListeners();
+  }
   setDndStatus(bool value){
     enquiryDndStatus=value;
     notifyListeners();
@@ -404,7 +416,8 @@ class SalesExecutiveAddEnquiryScreenProvider with ChangeNotifier {
   ];
 
   /// add enquiry
-  addEnquiry(){
+  addEnquiry(BuildContext context){
+    print("entere to add enquiry");
     HashMap<String, Object> enquiryMap = HashMap();
     DateTime now = DateTime.now();
     String key = DateTime.now().millisecondsSinceEpoch.toString();
@@ -432,25 +445,26 @@ class SalesExecutiveAddEnquiryScreenProvider with ChangeNotifier {
     enquiryMap["NUMBER_OF_DISPENSER"]=enquiryCustomerNoOfDispenserCt.text.isNotEmpty?int.parse(enquiryCustomerNoOfDispenserCt.text):0;
     enquiryMap["DND_STATUS"]=enquiryDndStatus?"YES":"NO";
     enquiryMap["REMARKS"]=enquiryCustomerRemarkCt.text;
-    enquiryMap["DELIVERY_DAY"]=selectedDay!;
-    enquiryMap["ROUTE"]=
-    enquiryMap["LOCATION"]=
-    // enquiryMap["BOTTLE_PRIZE"]=;
-    // enquiryMap["CURRENT_WEEKLY_CONSUMPTION"]=;
-    // enquiryMap["CURRENT_PRIZE"]=;
+    enquiryMap["DELIVERY_DAY"]=selectedDay;
+    enquiryMap["LOCATION"]=enquiryCustomerLocationCt.text;
+    enquiryMap["BOTTLE_PRIZE"]=6.5;
+    enquiryMap["CURRENT_WEEKLY_CONSUMPTION"]=double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text);
+    enquiryMap["CURRENT_PRIZE"]=double.parse(enquiryCustomerCurrentPrizeCt.text);
     enquiryMap["LATITUDE"]=enquiryBuildingLocationLat;
     enquiryMap["LONGITUDE"]=enquiryBuildingLocationLong;
     enquiryMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
-    // enquiryMap["CURRENT_SUPPLIER"]=;
-    // enquiryMap["FOLLOW_UP_DATE"]=;
-    // enquiryMap["FOLLOW_UP_DATE_MILLIS"]=;
-    // enquiryMap["ADDED_BY_ID"]=;
-    // enquiryMap["ADDED_BY_NAME"]=;
-    // enquiryMap["ADDED_BY_PHONE"]=;
-    // enquiryMap["ADDED_BY_DATE"]=;
-    // enquiryMap["ADDED_BY_DATE_MILLIS"]=;
-    // enquiryMap["ENQUIRY_STATUS"]=;
+    enquiryMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplier;
+    enquiryMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
+    enquiryMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
+    enquiryMap["ADDED_BY_ID"]='';
+    enquiryMap["ADDED_BY_NAME"]='';
+    enquiryMap["ADDED_BY_PHONE"]='';
+    enquiryMap["ADDED_BY_DATE"]=now;
+    enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
+    enquiryMap["ENQUIRY_STATUS"]="SAVE";
     db.collection("ENQUIRIES").doc("EN$key").set(enquiryMap);
+    notifyListeners();
+    finish(context);
   }
   /// select week
   pickWeek(String week){
@@ -466,7 +480,63 @@ class SalesExecutiveAddEnquiryScreenProvider with ChangeNotifier {
     notifyListeners();
 
   }
+  
+  /// fetch location
+  List<LocationModel>locationList=[];
+  List<LocationModel>filteredLocationList=[];
+  fetchLocation() async {
+    try {
+      filteredLocationList.clear();
+      locationList.clear();
+      final QuerySnapshot querySnapshot = await db.collection("LOCATIONS").get();
+      if (querySnapshot.docs.isNotEmpty) {
+        locationList = querySnapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return LocationModel(
+            data["LOCATION_ID"] ?? "",
+            data["LOCATION_NAME"] ?? "",
+            data["LOCATION_REGION"] ?? "",
+            data["LOCATION_ROUTE"] ?? "",
+          );
+        }).toList();
+        filteredLocationList=locationList;
+        notifyListeners();
+      }
+    } catch (error) {
+      print("Error fetching locations: $error");
+    }
+  }
 
+  /// add new location
+
+addNewLocation(BuildContext context,String route,String region,String locationName){
+  HashMap<String, Object> addMap = HashMap();
+  enquiryCustomerLocationCt.text=locationName;
+  String key = DateTime.now().millisecondsSinceEpoch.toString();
+  locationList.add(LocationModel(key, locationName, region, route));
+  filteredLocationList = List.from(locationList);
+
+  addMap["LOCATION_ID"] =
+  addMap["ADDED_BY"] ="";
+  addMap["ADDED_BY_NAME"] ="";
+  addMap["ADDED_BY_PHONE"] ="";
+  addMap["ADDED_BY_ID"] ="";
+  addMap["ADDED_BY_TYPE"] ="SALES_EXECUTIVE";
+  addMap["ADDED_DATE"] =DateTime.now();
+  addMap["ADDED_DATE_MILLI"] =DateTime.now().millisecondsSinceEpoch;
+  addMap["LOCATION_NAME"] =locationName;
+  addMap["LOCATION_REGION"] =region;
+  addMap["LOCATION_ROUTE"] =route;
+  db.collection("LOCATIONS").doc(key).set(addMap);
+  notifyListeners();
+  finish(context);
+
+}
+
+setLocation(String location){
+  enquiryCustomerLocationCt.text=location;
+  notifyListeners();
+}
 
 
 }

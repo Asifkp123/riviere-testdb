@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/CustomAutoComplete_GM.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
@@ -22,161 +23,87 @@ import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Constants/my_functions.dart';
+import '../../../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../../../../Providers/MainProvider.dart';
+import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
+import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryWatchman_Screen extends StatelessWidget {
-  const AddEnquiryWatchman_Screen({super.key});
+  final GlobalKey<FormState> formKey;
+  const AddEnquiryWatchman_Screen({super.key,required this.formKey});
 
   @override
   Widget build(BuildContext context) {
-    bool? isSelected;
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Column(
-      children: [
-        Column(
-          children: [
-            const SizedBox(
-              height: 22,
-            ),
-            TextFormField_Widget(
-              showMandatoryIcon: true,
-              title: "Watchman Name",
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your name';
-                }
-                return null;
-              },
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                // Consumer<MainProvider>(
-                //   builder: (context, value, child) {
-                //     return Row(
-                //       children: [
-                //         Transform.scale(
-                //           scale: 0.9,
-                //           child: Checkbox(
-                //             value: value.isBachelor,
-                //             onChanged: (bool? value1) {
-                //               value.toggleBachelor(value1!);
-                //             },
-                //             shape: RoundedRectangleBorder(
-                //               borderRadius: BorderRadius.circular(
-                //                   4.0), // Optional, for rounded edges
-                //             ),
-                //             activeColor: blue3F9D, // Color when selected
-                //             checkColor:
-                //             Colors.white, // Color of the checkmark
-                //             side: BorderSide(
-                //                 color:
-                //                 grey9F9F), // Border color when unselected
-                //           ),
-                //         ),
-                //         Text('Bachelor',
-                //             style: GoogleFonts.poppins(
-                //                 textStyle: TextStyle(
-                //                   color: black0000,
-                //                   fontWeight: wt500,
-                //                   fontSize: font12,
-                //                 ))),
-                //       ],
-                //     );
-                //   },
-                // ),
-                Consumer<SalesExecutiveHomeScreenProvider>(
-                  builder: (context, value, child) {
-                    return Row(
-                      children: [
-                        Transform.scale(
-                          scale: 0.9,
-                          child: Checkbox(
-                            value: value.iswatchmanExistingCustomer,
-                            onChanged: (bool? value1) {
-                              value.watchmanExistingCustomer(value1!);
-                            },
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  4.0), // Optional, for rounded edges
-                            ),
-                            activeColor: blue3F9D, // Color when selected
-                            checkColor: Colors.white, // Color of the checkmark
-                            side: BorderSide(
-                                color:
-                                    grey9F9F), // Border color when unselected
-                          ),
-                        ),
-                        Text('Existing Customer',
-                            style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                              color: black0000,
-                              fontWeight: wt500,
-                              fontSize: font12,
-                            ))),
-                      ],
-                    );
-                  },
-                ),
-              ],
-            ),
-            TextFormField_Widget(
-              showMandatoryIcon: true,
-              title: "Mobile Number",
-              keyboardType: TextInputType.phone,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(10),
-              ],
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your phone number';
-                } else if (value.length != 10) {
-                  return 'Phone number must be 10 digits long';
-                }
-                return null;
-              },
-            ),
-
-            Consumer<SalesExecutiveHomeScreenProvider>(
-              builder: (context, value, child) {
-                return Row(
-                  children: [
-                    Transform.scale(
-                      scale: 0.9,
-                      child: Checkbox(
-                        value: value.isSameAsWatchmanMobile,
-                        onChanged: (bool? value1) {
-                          value.togglewatchmanSameAsMobile(value1!);
-                        },
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(4.0),
-                        ),
-                        activeColor: blue3F9D, // Color when selected
-                        checkColor: Colors.white, // Color of the checkmark
-                        side: BorderSide(
-                            color: grey9F9F), // Border color when unselected
-                      ),
-                    ),
-                    Text('WhatsApp number same as above',
-                        style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                          color: black0000,
-                          fontWeight: wt500,
-                          fontSize: font12,
-                        ))),
-                  ],
-                );
-              },
-            ),
-            Consumer<MainProvider>(builder: (context, value, child) {
+    return Form(
+      key: formKey,
+      child: Column(
+        children: [
+          const SizedBox(
+            height: 22,
+          ),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12,provider,child) {
               return TextFormField_Widget(
+                controller:provider.enquiryCustomerNameCt,
                 showMandatoryIcon: true,
-                title: "WhatsApp Number",
+                title: "Watchman Name",
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your name';
+                  }
+                  return null;
+                },
+              );
+            }
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Consumer<SalesExecutiveProvider>(
+                builder: (context4, value, child) {
+                  return Row(
+                    children: [
+                      Transform.scale(
+                        scale: 0.9,
+                        child: Checkbox(
+                          value: value.isExistingCustomer,
+                          onChanged: (bool? value1) {
+                            value.existingCustomer(value1!);
+                          },
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                                4.0), // Optional, for rounded edges
+                          ),
+                          activeColor: blue3F9D, // Color when selected
+                          checkColor: Colors.white, // Color of the checkmark
+                          side: const BorderSide(
+                              color: grey9F9F), // Border color when unselected
+                        ),
+                      ),
+                      Text('Existing Customer',
+                          style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                            color: black0000,
+                            fontWeight: wt500,
+                            fontSize: font12,
+                          ))),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12,provider,child) {
+              return TextFormField_Widget(
+                controller: provider.enquiryCustomerPhoneCt,
+                showMandatoryIcon: true,
+                title: "Mobile Number",
                 keyboardType: TextInputType.phone,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
@@ -191,507 +118,680 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                   return null;
                 },
               );
-            }),
-
-            TextFormField_Widget(
-              title: "Email",
-              showMandatoryIcon: true,
-              keyboardType: TextInputType.emailAddress,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your email';
-                } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                  return 'Please enter a valid email';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(
-              height: 10,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 16.0),
-              child: Row(
+            }
+          ),
+          Consumer<SalesExecutiveProvider>(
+            builder: (context12, value, child) {
+              return Row(
                 children: [
-                  Text(
-                    "Location",
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: grey5454,
-                            fontSize: font13,
-                            fontWeight: wt400)),
-                  ),
-                  sizedBoxWT3,
-                  Text(
-                    ' *',
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: red04700,
-                            fontSize: font13,
-                            fontWeight: wt400)),
-                  )
-                ],
-              ),
-            ),
-            const SizedBox(
-              height: 2,
-            ),
-            Container(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                height: height / 18.7,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child:  LocationTextfield_Widget()),
-
-            TextFormField_Widget(
-              showMandatoryIcon: true,
-              title: "Street Name ",
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your Street name';
-                }
-                return null;
-              },
-            ),
-
-            TextFormField_Widget(
-              title: "Main Road",
-              showMandatoryIcon: true,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your Main Road name';
-                }
-                return null;
-              },
-            ),
-
-            TextFormField_Widget(
-              title: "Landmark",
-              showMandatoryIcon: true,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your Landmark';
-                }
-                return null;
-              },
-            ),
-
-            const SizedBox(
-              height: 10,
-            ),
-
-            Padding(
-              padding: const EdgeInsets.only(left: 16.0),
-              child: Row(
-                children: [
-                  Text(
-                    "Building Name",
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: grey5454,
-                            fontSize: font13,
-                            fontWeight: wt400)),
-                  ),
-                  sizedBoxWT3,
-                  Text(
-                    ' *',
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: red04700,
-                            fontSize: font13,
-                            fontWeight: wt400)),
-                  )
-                ],
-              ),
-            ),
-            const SizedBox(
-              height: 2,
-            ),
-
-            CustomAutocomplete_GM(
-              showTitle: false,
-              borderRadius: 15,
-              title: '',
-              hintTextSize: 14,
-              hintText: 'Select a Building',
-              options: [
-                'Burj Khalifa',
-                'Burj Al Arab',
-                'Sheikh Zayed Grand Mosque',
-                'Emirates Palace',
-                'Museum of the Future',
-                'Dubai Mall',
-                'Jumeirah Emirates Towers',
-                'Cayan Tower',
-                'Dubai Opera'
-              ],
-              onSelected: (String value) {},
-            ),
-
-            // TextFormField_Widget(
-            //   title: "Building Name",
-            //   validator: (value) {
-            //     if (value == null || value.isEmpty) {
-            //       return 'Please enter your Building name';
-            //     }
-            //     return null;
-            //   },
-            // ),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // Expanded(
-                //     child: Column(
-                //   children: [
-                //     TextFormField2_Widget(
-                //       title: "Region",
-                //       controller: TextEditingController(
-                //           text: "Dubai"), // set a predefined value
-                //       enabled: false, // makes the TextFormField non-editable
-                //       validator: (value) {
-                //         // Optionally, if you still want a validator, but it will not be used since it's read-only
-                //         if (value == null || value.isEmpty) {
-                //           return 'Please enter your Region';
-                //         }
-                //         return null;
-                //       },
-                //     ),
-                //   ],
-                // )),
-                // sizedBoxWT10,
-                // TextFormField2_Widget(
-                //   title: "Route",
-                //   controller: TextEditingController(
-                //       text: "44"), // set a predefined value
-                //   enabled: false, // makes the TextFormField non-editable
-                //   validator: (value) {
-                //     // Optionally, if you still want a validator, but it will not be used since it's read-only
-                //     if (value == null || value.isEmpty) {
-                //       return 'Please enter your Region';
-                //     }
-                //     return null;
-                //   },
-                // ),
-                // TextFormField2_Widget(
-                //   title: "Route",
-                //   validator: (value) {
-                //     if (value == null || value.isEmpty) {
-                //       return 'Please enter your Route';
-                //     }
-                //     return null;
-                //   },
-                // ),
-              ],
-            ),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: TextFormField2_Widget(
-                    showMandatoryIcon: true,
-                    title: "Building Number",
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Route';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 20.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Delivery Day",
-                          style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                                  color: grey5454,
-                                  fontSize: font13,
-                                  fontWeight: wt400)),
-                        ),
-                        sizedBoxHT10,
-                        Text(
-                          'Monday',
-                          style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                                  color: black0000,
-                                  fontSize: font13,
-                                  fontWeight: wt400)),
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                TextFormField2_Widget(
-                  showMandatoryIcon: true,
-                  title: "Floor",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Region';
-                    }
-                    return null;
-                  },
-                ),
-                TextFormField2_Widget(
-                  showMandatoryIcon: true,
-                  title: "Room Number",
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Route';
-                    }
-                    return null;
-                  },
-                ),
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: TextFormField2_Widget(
-                    showMandatoryIcon: true,
-                    title: "Required Bottles",
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter Bottle Count';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 20.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Bottle Prize",
-                          style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                                  color: grey5454,
-                                  fontSize: font13,
-                                  fontWeight: wt400)),
-                        ),
-                        sizedBoxHT10,
-                        Text(
-                          '6.5 AED',
-                          style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                                  color: black0000,
-                                  fontSize: font13,
-                                  fontWeight: wt400)),
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            TextFormField_Widget(
-              showMandatoryIcon: true,
-              title: "Number of Dispenser ",
-              keyboardType: TextInputType.phone,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(20),
-              ],
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your Route';
-                }
-                return null;
-              },
-            ),
-
-            const SizedBox(height: 10),
-
-            Container(
-              padding: const EdgeInsets.only(
-                left: 16.0,
-              ),
-              height: height / 18.7,
-              width: width / 1,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: whiteFFFF,
-              ),
-              child: Row(
-                //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.do_not_disturb_on,
-                        color: Colors.red,
-                        size: width / 24,
+                  Transform.scale(
+                    scale: 0.9,
+                    child: Checkbox(
+                      value: value.isSameAsMobile,
+                      onChanged: (bool? value1) {
+                        value.toggleSameAsMobile(value1!);
+                      },
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                            4.0), // Optional, for rounded edges
                       ),
-                      const SizedBox(width: 5),
-                      Text_Widget(text: 'Do Not Disturb', fontSize: font12)
-                    ],
+                      activeColor: blue3F9D, // Color when selected
+                      checkColor: Colors.white, // Color of the checkmark
+                      side: const BorderSide(
+                          color: grey9F9F), // Border color when unselected
+                    ),
                   ),
-                  const Spacer(),
-                  EnableSwitch_Widget(),
+                  Text('WhatsApp number same as above',
+                      style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: black0000,
+                            fontWeight: wt500,
+                            fontSize: font12,
+                          ))),
                 ],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsets.only(left: 16.0),
-              child: Row(
-                children: [
-                  Text(
-                    "Follow Up Date",
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: grey5454,
-                            fontSize: font13,
-                            fontWeight: wt400)),
-                  ),
-                  sizedBoxWT3,
-                  Text(
-                    ' *',
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: red04700,
-                            fontSize: font13,
-                            fontWeight: wt400)),
-                  )
-                ],
-              ),
-            ),
-            const SizedBox(
-              height: 2,
-            ),
-            Container(
-                padding: const EdgeInsets.only(
-                  left: 12,
-                ),
-                height: height / 18.7,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const CalendarTextfield_Widget()),
+              );
+            },
+          ),
 
-            TextFormField_Widget(
-              title: "Remarks",
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your Route';
-                }
-                return null;
-              },
-            ),
-          ],
-        ),
-        const SizedBox(
-          height: 10,
-        ),
-        Container(
-          padding: EdgeInsets.all(14),
-          color: Color.fromARGB(255, 230, 247, 255),
-          child: Column(
-            children: [
-              Align(
-                alignment: const Alignment(-0.88, 0),
-                child: Text(
-                  "Current Supplier",
+          Consumer<SalesExecutiveProvider>(
+              builder: (context58, value, child) {
+                return !value.isSameAsMobile?
+                TextFormField_Widget(
+                  controller:value.enquiryCustomerWhatsappCt,
+                  title: "WhatsApp Number",
+                  showMandatoryIcon: true,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your phone number';
+                    } else if (value.length != 10) {
+                      return 'Phone number must be 10 digits long';
+                    }
+                    return null;
+                  },
+                ):const SizedBox();
+              }),
+
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12,provider,child) {
+                return TextFormField_Widget(
+                  controller: provider.enquiryCustomerEmailCt,
+                  showMandatoryIcon: true,
+                  title: "Email",
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your email';
+                    } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                      return 'Please enter a valid email';
+                    }
+                    return null;
+                  },
+                );
+              }
+          ),
+          const SizedBox(
+            height: 5,
+          ),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12,provider,child) {
+              return TextFormField_Widget(
+                onPressed: (){
+                  showCustomBottomSheet(context,"106","1");
+                },
+                readOnly: true,
+                controller:provider.enquiryCustomerLocationCt,
+                showMandatoryIcon: true,
+                title: "Location",
+                keyboardType: TextInputType.emailAddress,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select your location';
+                  }
+                  return null;
+                },
+              );
+            }
+          ),
+
+          const SizedBox(
+            height: 10,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 16.0),
+            child: Row(
+              children: [
+                Text(
+                  "Building Name",
                   style: GoogleFonts.poppins(
                       textStyle: TextStyle(
                           color: grey5454,
                           fontSize: font13,
                           fontWeight: wt400)),
                 ),
+                sizedBoxWT3,
+                Text(
+                  ' *',
+                  style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                          color: red04700,
+                          fontSize: font13,
+                          fontWeight: wt400)),
+                )
+              ],
+            ),
+          ),
+          const SizedBox(
+            height: 2,
+          ),
+          CustomAutocomplete_GM(
+            showTitle: false,
+            borderRadius: 15,
+            title: '',
+            hintTextSize: 14,
+            hintText: 'Select a Building',
+            options: [
+              'Burj Khalifa',
+              'Burj Al Arab',
+              'Sheikh Zayed Grand Mosque',
+              'Emirates Palace',
+              'Museum of the Future',
+              'Dubai Mall',
+              'Jumeirah Emirates Towers',
+              'Cayan Tower',
+              'Dubai Opera'
+            ],
+            onSelected: (String value) {},
+          ),
+          const SizedBox(
+            height: 10,
+          ),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context15,provider,child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: TextFormField2_Widget(
+                        showMandatoryIcon: true,
+                        title: "Building Number",
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your Route';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 20.0,),
+                        child: PopupMenuButton<String>(
+                          position: PopupMenuPosition.under,
+                          color: Colors.white,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              border: Border.all(color: Colors.white),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  provider.selectedDay,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontFamily: "Poppins",
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                              ],
+                            ),
+                          ),
+                          // Called when a menu item is selected
+                          onSelected: (String newValue) {
+                            provider.pickWeek(newValue);
+
+                          },
+                          // Build the menu items
+                          itemBuilder: (BuildContext context) {
+                            return provider.daysOfWeek.map<PopupMenuEntry<String>>((String value) {
+                              return PopupMenuItem<String>(
+                                value: value,
+                                child: Text(
+                                  value,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontFamily: "Poppins",
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              );
+                            }).toList();
+                          },
+                        ),
+                        // child: Column(
+                        //   crossAxisAlignment: CrossAxisAlignment.start,
+                        //   children: [
+                        //     Text(
+                        //       "Delivery Day",
+                        //       style: GoogleFonts.poppins(
+                        //           textStyle: TextStyle(
+                        //               color: grey5454,
+                        //               fontSize: font13,
+                        //               fontWeight: wt400)),
+                        //     ),
+                        //     sizedBoxHT10,
+                        //     Text(
+                        //       'Monday',
+                        //       style: GoogleFonts.poppins(
+                        //           textStyle: TextStyle(
+                        //               color: black0000,
+                        //               fontSize: font13,
+                        //               fontWeight: wt400)),
+                        //     ),
+                        //   ],
+                        // ),
+                      ),
+                    ),
+                  ],
+                );
+              }
+          ),
+
+          Consumer<SalesExecutiveProvider>(
+              builder: (context14,value3,child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: TextFormField2_Widget(
+                        controller:value3.enquiryCustomerFloorCt,
+                        showMandatoryIcon: true,
+                        title: "Floor",
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your Region';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    Expanded(
+                      child: TextFormField2_Widget(
+                        controller: value3.enquiryCustomerRoomNumberCt,
+                        showMandatoryIcon: true,
+                        title: "Room Number",
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your Route';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              }
+          ),
+
+          Padding(
+            padding: const EdgeInsets.only(left: 16.0),
+            child: Row(
+              children: [
+                Text(
+                  "Building Location",
+                  style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                          color: grey5454,
+                          fontSize: font13,
+                          fontWeight: wt400)),
+                ),
+                sizedBoxWT3,
+                Text(
+                  ' *',
+                  style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                          color: red04700,
+                          fontSize: font13,
+                          fontWeight: wt400)),
+                )
+              ],
+            ),
+          ),
+          const SizedBox(
+            height: 2,
+          ),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12,provider,child) {
+                return Container(
+                    padding: const EdgeInsets.only(left: 12, top: 2),
+                    height: height / 18.7,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child:  LocationTextfield_Widget(
+                      controller: provider.enquiryCustomerBuildingLocationCt,
+                      readOnly: true,
+                      onPressed:() {
+                        print("ddddddddddddd");
+                        callNext(   DetailedMapScreen (
+                          onLocationPicked: (LatLng location, String address) {
+                            provider.pickLocationLatAndLong(location,address);
+                            print('Picked Location: $address');
+                            print('Coordinates: ${location.latitude}, ${location.longitude}');
+                            Navigator.pop(context);
+                          },
+                        ), context);
+
+                      } ,
+                    ));
+              }
+          ),
+
+          Consumer<SalesExecutiveProvider>(
+              builder: (context586,provider,child) {
+                return TextFormField_Widget(
+                  controller: provider.enquiryCustomerStreetCt,
+                  showMandatoryIcon: true,
+                  title: "Street Name ",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your Street name';
+                    }
+                    return null;
+                  },
+                );
+              }
+          ),
+
+          Consumer<SalesExecutiveProvider>(
+              builder: (context586,provider,child) {
+                return TextFormField_Widget(
+                  controller: provider.enquiryCustomerMainRoadCt,
+                  title: "Main Road",
+                  showMandatoryIcon: true,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your Main Road name';
+                    }
+                    return null;
+                  },
+                );
+              }
+          ),
+
+          Consumer<SalesExecutiveProvider>(
+              builder: (context56,provider,child) {
+                return TextFormField_Widget(
+                  controller:provider.enquiryCustomerLandmarkCt,
+                  title: "Landmark",
+                  showMandatoryIcon: true,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your Landmark';
+                    }
+                    return null;
+                  },
+                );
+              }
+          ),
+
+          const SizedBox(
+            height: 10,
+          ),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Consumer<SalesExecutiveProvider>(
+                    builder: (context34,value4,child) {
+                      return TextFormField2_Widget(
+                        controller:value4. enquiryCustomerRequiredBottleCt,
+                        showMandatoryIcon: true,
+                        title: "Required Bottles",
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter Bottle Count';
+                          }
+                          return null;
+                        },
+                      );
+                    }
+                ),
               ),
-              const SizedBox(
-                height: 2,
-              ),
-              CustomAutocomplete_GM(
-                showTitle: false,
-                borderRadius: 15,
-                title: '',
-                hintTextSize: 14,
-                hintText: 'Current Supplier',
-                options: [
-                  "Ahlan Pure Drinking Water Company LLC",
-                  "Al Ain Mineral Water Bottling Factory",
-                  "Al Amtar Fresh Water LLC",
-                  "Al Fajer Pure Drinking Water",
-                  "Al Fajer Pure Drinking Water",
-                  "Dubai Water Filling Station",
-                  "Emirates Natural Drinking Water",
-                ],
-                onSelected: (String value) {},
-              ),
-              TextFormField_Widget(
-                title: "Current Prize",
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(20),
-                ],
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter Prize';
-                  }
-                  return null;
-                },
-              ),
-              TextFormField_Widget(
-                title: "Current Weekly Consumption",
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(20),
-                ],
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your Route';
-                  }
-                  return null;
-                },
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 20.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "Bottle Prize",
+                        style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                color: grey5454,
+                                fontSize: font13,
+                                fontWeight: wt400)),
+                      ),
+                      sizedBoxHT10,
+                      Text(
+                        '6.5 AED',
+                        style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                color: black0000,
+                                fontSize: font13,
+                                fontWeight: wt400)),
+                      )
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-                child: SecondaryButton_Widget(
-                    text: 'Save as Enquiry',
-                    onPressed: () {
-                      Navigator.pop(context);
-                    })),
-            sizedBoxWT10,
-            Expanded(
-              child: PrimaryButton_Widget(
-                text: 'Continue',
-                onPressed: () {
-                  callNext(SalesDetailsScreen_AddEnquirySE(), context);
-                },
-              ),
+
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12,provider,child) {
+                return TextFormField_Widget(
+                  controller:provider.enquiryCustomerNoOfDispenserCt ,
+                  showMandatoryIcon: true,
+                  title: "Number of Dispenser ",
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(20),
+                  ],
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your Route';
+                    }
+                    return null;
+                  },
+                );
+              }
+          ),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.only(left: 16.0),
+            child: Row(
+              children: [
+                Text(
+                  "Follow Up Date",
+                  style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                          color: grey5454,
+                          fontSize: font13,
+                          fontWeight: wt400)),
+                ),
+                sizedBoxWT3,
+                Text(
+                  ' *',
+                  style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                          color: red04700,
+                          fontSize: font13,
+                          fontWeight: wt400)),
+                )
+              ],
             ),
-          ],
-        ),
-      ],
+          ),
+          const SizedBox(
+            height: 2,
+          ),
+          Container(
+              padding: const EdgeInsets.only(
+                left: 12,
+              ),
+              height: height / 18.7,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: whiteFFFF,
+              ),
+              child: const CalendarTextfield_Widget()),
+          const SizedBox(height: 10),
+
+          Container(
+            padding: const EdgeInsets.only(
+              left: 16.0,
+            ),
+            height: height / 18.7,
+            width: width / 1,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              color: whiteFFFF,
+            ),
+            child:   Consumer<SalesExecutiveProvider>(
+                builder: (context12,provider,child) {
+                  return Row(
+                    //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.do_not_disturb_on,
+                            color: Colors.red,
+                            size: width / 24,
+                          ),
+                          const SizedBox(width: 5),
+                          Text_Widget(text: 'Do Not Disturb', fontSize: font12)
+                        ],
+                      ),
+                      const Spacer(),
+                      EnableSwitch_Widget(onSwitchChanged: (value){
+                        provider.setDndStatus(value);
+
+                      },),
+                    ],
+                  );
+                }
+            ),
+          ),
+
+          const SizedBox(
+            height: 10,
+          ),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12,provider,child) {
+                return TextFormField_Widget(
+                  controller: provider.enquiryCustomerRemarkCt,
+                  title: "Remarks",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your Route';
+                    }
+                    return null;
+                  },
+                );
+              }
+          ),
+          const SizedBox(
+            height: 10,
+          ),
+          Container(
+            padding: const EdgeInsets.all(14),
+            color: const Color.fromARGB(255, 230, 247, 255),
+            child: Column(
+              children: [
+                Align(
+                  alignment: const Alignment(-0.88, 0),
+                  child: Text(
+                    "Current Supplier",
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                ),
+                const SizedBox(
+                  height: 2,
+                ),
+                Consumer<SalesExecutiveProvider>(
+                    builder: (context12,provider,child) {
+                      return CustomAutocomplete_GM(
+                        showTitle: false,
+                        borderRadius: 15,
+                        title: '',
+                        hintTextSize: 14,
+                        hintText: 'Current Supplier',
+                        options: [
+                          "Ahlan Pure Drinking Water Company LLC",
+                          "Al Ain Mineral Water Bottling Factory",
+                          "Al Amtar Fresh Water LLC",
+                          "Al Fajer Pure Drinking Water",
+                          "Al Fajer Pure Drinking Water",
+                          "Dubai Water Filling Station",
+                          "Emirates Natural Drinking Water",
+                        ],
+                        onSelected: (String value) {
+                          provider.setCurrentSupplier(value);
+                        },
+                      );
+                    }
+                ),
+                Consumer<SalesExecutiveProvider>(
+                    builder: (context152,provider,child) {
+                      return TextFormField_Widget(
+                        controller:provider.enquiryCustomerCurrentPrizeCt,
+                        title: "Current Prize",
+                        keyboardType: TextInputType.phone,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(20),
+                        ],
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter Prize';
+                          }
+                          return null;
+                        },
+                      );
+                    }
+                ),
+                Consumer<SalesExecutiveProvider>(
+                    builder: (context125,provider,child) {
+                      return TextFormField_Widget(
+                        controller: provider.enquiryCustomerCurrentWeeklyConsumptionCt,
+                        title: "Current Weekly Consumption",
+                        keyboardType: TextInputType.phone,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(10),
+                        ],
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your Route';
+                          }
+                          return null;
+                        },
+                      );
+                    }
+                ),
+              ],
+            ),
+          ),
+          sizedBoxHT10,
+          Consumer<SalesExecutiveProvider>(
+              builder: (context523,value3,child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                        child: SecondaryButton_Widget(
+                            text: 'Save as Enquiry',
+                            onPressed: () {
+                              if (formKey.currentState!.validate()) {
+                                value3.addEnquiry(context);
+                              }
+                            })),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: 'Continue',
+                        onPressed: () {
+                          callNext(SalesDetailsScreen_AddEnquirySE(), context);
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              }
+          ),
+        ],
+      ),
     );
   }
 }
