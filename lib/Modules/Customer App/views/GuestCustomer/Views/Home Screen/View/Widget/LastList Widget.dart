@@ -89,7 +89,7 @@ Widget LastList() {
                         ),
                         Positioned(
                           left: width/89.56,
-                          bottom: height / 4.80,
+                          bottom: height / 3.80,
                           child: Image.asset(
                             "assets/gif/offer.gif",
                             width: 80,

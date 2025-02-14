@@ -11,7 +11,7 @@ import '../../Constants/myColors.dart';
 import '../../Widgets/containerWidgets/homeContainer_Widget.dart';
 import '../../Widgets/searchBar_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
-import 'controller/homeScreenController.dart';
+import 'controller/salesExecutiveHomeScreenProvider.dart';
 import 'customerDetails_Screen.dart';
 
 class CustomerRefused_Screen extends StatelessWidget {
@@ -168,7 +168,7 @@ class CustomerRefused_Screen extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
-                                  text: sePro.SelectedFromoDate, fontSize: 12),
+                                  text: sePro.selectedFromoDate, fontSize: 12),
                               Icon(Icons.calendar_month_outlined)
                             ],
                           ),

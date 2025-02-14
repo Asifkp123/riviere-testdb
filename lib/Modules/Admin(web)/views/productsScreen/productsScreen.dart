@@ -11,6 +11,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
+import 'addProductScreen.dart';
 
 class ProductScreen extends StatelessWidget {
   ProductScreen({super.key});
@@ -237,8 +238,10 @@ class ProductScreen extends StatelessWidget {
                         fontSize: 19,
                         fontweight: wt500,
                         onPressed: () {
-                          provider.showAddProductScreen();
                           proValue.clearAddProductField();
+                          proValue.showAddProductScreen();
+                          // callNext(AddProductScreen(), context);
+
                         },
                         height: 50,
                       )
