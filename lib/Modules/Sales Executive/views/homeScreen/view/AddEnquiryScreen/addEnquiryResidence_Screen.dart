@@ -37,21 +37,26 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             const SizedBox(
               height: 22,
             ),
-            TextFormField_Widget(
-              showMandatoryIcon: true,
-              title: "Residence Customer Name",
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your name';
-                }
-                return null;
-              },
+            Consumer<SalesExecutiveHomeScreenProvider>(
+              builder: (context12,homeProvider,child) {
+                return TextFormField_Widget(
+                  controller:homeProvider.enquiryCustomerNameCt,
+                  showMandatoryIcon: true,
+                  title: "Residence Customer Name",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your name';
+                    }
+                    return null;
+                  },
+                );
+              }
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Consumer<SalesExecutiveHomeScreenProvider>(
-                  builder: (context, value, child) {
+                  builder: (context45, value, child) {
                     return Row(
                       children: [
                         Transform.scale(
@@ -67,7 +72,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                             ),
                             activeColor: blue3F9D, // Color when selected
                             checkColor: Colors.white, // Color of the checkmark
-                            side: BorderSide(
+                            side: const BorderSide(
                                 color:
                                     grey9F9F), // Border color when unselected
                           ),
@@ -84,7 +89,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   },
                 ),
                 Consumer<SalesExecutiveHomeScreenProvider>(
-                  builder: (context, value, child) {
+                  builder: (context7, value, child) {
                     return Row(
                       children: [
                         Transform.scale(
@@ -118,26 +123,31 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 ),
               ],
             ),
-            TextFormField_Widget(
-              showMandatoryIcon: true,
-              title: "Mobile Number",
-              keyboardType: TextInputType.phone,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(10),
-              ],
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your phone number';
-                } else if (value.length != 10) {
-                  return 'Phone number must be 10 digits long';
-                }
-                return null;
-              },
+            Consumer<SalesExecutiveHomeScreenProvider>(
+                builder: (context12,homeProvider,child) {
+                return TextFormField_Widget(
+                  controller:homeProvider.enquiryCustomerPhoneCt,
+                  showMandatoryIcon: true,
+                  title: "Mobile Number",
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(10),
+                  ],
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your phone number';
+                    } else if (value.length != 10) {
+                      return 'Phone number must be 10 digits long';
+                    }
+                    return null;
+                  },
+                );
+              }
             ),
 
             Consumer<SalesExecutiveHomeScreenProvider>(
-              builder: (context, value, child) {
+              builder: (context12, value, child) {
                 return Row(
                   children: [
                     Transform.scale(
@@ -169,8 +179,9 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               },
             ),
             Consumer<SalesExecutiveHomeScreenProvider>(
-                builder: (context, value, child) {
+                builder: (context58, value, child) {
               return TextFormField_Widget(
+                controller:value.enquiryCustomerWhatsappCt,
                 title: "WhatsApp Number",
                 showMandatoryIcon: true,
                 keyboardType: TextInputType.phone,
@@ -189,18 +200,23 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               );
             }),
 
-            TextFormField_Widget(
-              showMandatoryIcon: true,
-              title: "Email",
-              keyboardType: TextInputType.emailAddress,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your email';
-                } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                  return 'Please enter a valid email';
-                }
-                return null;
-              },
+            Consumer<SalesExecutiveHomeScreenProvider>(
+                builder: (context12,homeProvider,child) {
+                return TextFormField_Widget(
+                  controller: homeProvider.enquiryCustomerEmailCt,
+                  showMandatoryIcon: true,
+                  title: "Email",
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your email';
+                    } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                      return 'Please enter a valid email';
+                    }
+                    return null;
+                  },
+                );
+              }
             ),
             const SizedBox(
               height: 5,

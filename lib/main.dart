@@ -266,7 +266,6 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenUtilInit(
         designSize: const Size(360, 690),
-
         // Use builder only if you need to use library outside ScreenUtilInit context
         builder: (context, child) {
           return MaterialApp(
@@ -285,7 +284,8 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              home: BottomNavigationBarForLoginCustomer()
+              home: SplashScreenForSE()
+              // home: BottomNavigationBarForLoginCustomer()
               // home: HomeScreenForAdmin()
           );
         });
