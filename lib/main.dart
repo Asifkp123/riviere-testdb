@@ -68,7 +68,7 @@ void main() async {
   if (kIsWeb) {
     {
       await Firebase.initializeApp(
-          options:  FirebaseOptions(
+          options: FirebaseOptions(
               apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
               authDomain: "riviere-a1ff4.firebaseapp.com",
               projectId: "riviere-a1ff4",
@@ -285,9 +285,9 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              home: BottomNavigationBarForLoginCustomer()
+              home: SplashScreenForSE()
               // home: HomeScreenForAdmin()
-          );
+              );
         });
   }
 }
