@@ -506,7 +506,7 @@ class AddStaffPage extends StatelessWidget {
                                       );
                                     } else {
                                       staffValue.addStaffDetails(context);
-                                      staffValue.getStaffDetails();
+                                      // staffValue.getStaffDetails();
                                       staffValue.clearStaffField();
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(

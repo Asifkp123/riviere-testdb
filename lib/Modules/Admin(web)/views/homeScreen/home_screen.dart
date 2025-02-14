@@ -89,8 +89,8 @@ class HomeScreenForAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final admin = Provider.of<AdminProvider>(context);
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
         case 0:
@@ -117,7 +117,7 @@ class HomeScreenForAdmin extends StatelessWidget {
 
           return sections[4];
         case 5:
-          if (sidebarProvider.showAddProduct == true) return AddProductScreen();
+          if (admin.showAddProduct == true) return AddProductScreen();
 
 
           return sections[5];

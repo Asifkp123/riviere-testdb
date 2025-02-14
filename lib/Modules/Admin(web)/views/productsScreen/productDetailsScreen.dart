@@ -357,7 +357,8 @@ class CategoryDropDown extends StatelessWidget {
 
   // Make sure these category names exactly match with what you're passing
   final List<String> categories = [
-    'Five Gallon Bottle',  // Exact match
+    'Select Category',
+    'Five Gallon Bottle',
     'Pet Bottles',
     'Accessories',
   ];

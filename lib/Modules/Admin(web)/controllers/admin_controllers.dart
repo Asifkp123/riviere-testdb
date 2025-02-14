@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import '../models/adminModels.dart';
+import 'dashboardScreenControllerForAdmin.dart';
 
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
@@ -603,11 +604,22 @@ class AdminProvider with ChangeNotifier {
       "ADDED_BY": "",
       "ADDED_DATE": DateTime.now(),
     };
-    db
-        .collection("BUILDINGS")
-        .doc(buildingId)
-        .set(addBuildings, SetOptions(merge: true));
-    notifyListeners();
+
+  buldingDetailsList.insert(
+    0,
+    BuildingsDetails(
+      buildingId,
+      _selectedRegion,
+      regionId,
+      buildingNameController.text,
+      buildingNumberController.text,
+      buildingLatitudeController.text,
+      buildingLongitudeController.text,
+      buildingAddressController.text,
+    ),
+  );
+  notifyListeners();
+  db.collection("BUILDINGS").doc(buildingId).set(addBuildings, SetOptions(merge: true));
   }
 
   // clear AddBuilding values.......
@@ -637,13 +649,6 @@ class AdminProvider with ChangeNotifier {
 
         buildingId = map["BUILDING_ID"];
 
-        // print("------ Building Details ------");
-        //
-        // map.forEach((key,value){
-        //  print("$key: $value");
-        // });
-
-        print("BuildingId:  $buildingId");
         buldingDetailsList.add(BuildingsDetails(
           map["BUILDING_ID"] ?? '',
           map["REGION"] ?? '',
@@ -659,9 +664,9 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-// Update Buildign Details..................
+// Edit Buildign Details..................
 
-  Future<void> editedBuildingDetails(String buildingId) async {
+  Future<void> editBuilding(String buildingId) async {
     try {
       String regionId = '';
       for (RegionModel region in regionModelList) {
@@ -670,9 +675,22 @@ class AdminProvider with ChangeNotifier {
           break;
         }
       }
-      print("Building ID: $buildingId");
-      print("Selected Region: $_selectedRegion");
-      print("Building Name: ${buildingNameController.text}");
+
+      // check the building id inside the list........
+      int index = buldingDetailsList.indexWhere((b)=> b.buildingId == buildingId);
+      if (index != -1) { // check that id in the list...............
+        buldingDetailsList[index] = BuildingsDetails(
+          buildingId,
+          _selectedRegion,
+          regionId,
+          buildingNameController.text,
+          buildingNumberController.text,
+          buildingLatitudeController.text,
+          buildingLongitudeController.text,
+          buildingAddressController.text,
+        );
+        notifyListeners();
+      }
 
       Map<String, dynamic> updateData = {
         "BUILDING_ID": buildingId,
@@ -685,8 +703,12 @@ class AdminProvider with ChangeNotifier {
         "ADDRESS": buildingAddressController.text,
       };
 
-      await db.collection("BUILDINGS").doc(buildingId).set(
-          updateData, SetOptions(merge: true));
+      Future.microtask(() async {
+        await db.collection("BUILDINGS").doc(buildingId).set(
+            updateData, SetOptions(merge: true));
+      });
+
+
 
       // sub collection LOGS
       String logId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -695,7 +717,6 @@ class AdminProvider with ChangeNotifier {
         "EDITED_TIME": DateTime.now(),
       });
 
-      await getBuildingDetails();
       notifyListeners();
     } catch (erorrrrrrrrrrrrr) {
       print("Error updating building: $erorrrrrrrrrrrrr");
@@ -705,9 +726,14 @@ class AdminProvider with ChangeNotifier {
 // Delete Buildings.................
 
   Future<void> deleteBuilding(String buildingId) async {
+
+    int index = buldingDetailsList.indexWhere((b)=>b.buildingId == buildingId);
+    if(index != 1){
+      buldingDetailsList.removeAt(index);
+      notifyListeners();
+    }
+    
     await db.collection("BUILDINGS").doc(buildingId).delete();
-    await getBuildingDetails();
-    notifyListeners();
   }
 
 // DeletedBuildings Collection.........
@@ -725,7 +751,6 @@ class AdminProvider with ChangeNotifier {
         "DELETED_TIME": DateTime.now(),
       });
       await deleteBuilding(buildingId,);
-      await getBuildingDetails();
       notifyListeners();
     }
   }
@@ -778,12 +803,7 @@ class AdminProvider with ChangeNotifier {
       "ADDED_BY": '',
       "ADDED_TIME": DateTime.now(),
     };
-    db
-        .collection("STAFF_DETAILS")
-        .doc(staffId)
-        .set(staffDetails, SetOptions(merge: true));
-    getStaffDetails();
-    notifyListeners();
+    db.collection("STAFF_DETAILS").doc(staffId).set(staffDetails, SetOptions(merge: true));
   }
 
 
@@ -880,13 +900,13 @@ class AdminProvider with ChangeNotifier {
 
   // Staff delete...............
   void deleteStaff(String staffId) async {
-    try {
+
+      int index= filteredStaffList.indexWhere((b)=> b.staffId == staffId);
+      if(index != 1){
+        filteredStaffList.removeAt(index);
+        notifyListeners();
+      }
       await db.collection("STAFF_DETAILS").doc(staffId).delete();
-      await db.collection("LOGS").doc(staffId).delete();
-      print("Staff deleted successfully");
-    } catch (e) {
-      print("Error deleting product: $e");
-    }
   }
 
   // Deleted Staffss...........
@@ -904,7 +924,6 @@ class AdminProvider with ChangeNotifier {
         "DELETED_TIME": DateTime.now(),
       });
       deleteStaff(stafId);
-      await getStaffDetails();
       notifyListeners();
     }
   }
@@ -978,7 +997,11 @@ class AdminProvider with ChangeNotifier {
       "ADDED_BY": '',
       "ADDED_TIME": DateTime.now(),
     };
-    db.collection("STAFF_DETAILS").doc(staffId).set(editStaff,SetOptions(merge: true));
+
+    Future.microtask((){
+      db.collection("STAFF_DETAILS").doc(staffId).set(editStaff,SetOptions(merge: true));
+    });
+
 
     // Log Collection,
     String logId = DateTime.now().millisecondsSinceEpoch.toString();
@@ -1004,7 +1027,8 @@ class AdminProvider with ChangeNotifier {
   }
 
 // data save temp.... Then update click value store...............
-  void setTempDeactivation(bool value) {
+
+  void setTemporaryDeactivation(bool value) {
     _tempDeactivationStatus = value;
     notifyListeners();
   }
@@ -1197,9 +1221,7 @@ class AdminProvider with ChangeNotifier {
 
 
         data.forEach((key, value) {
-          print("Category Key: $key, Value: $value");
           if (value is Map<String, dynamic>) {
-            print("Category ID: ${value["CATEGORY_ID"]}");
             productCategoriesList.add(ProductCategoriesClass(
               value["CATEGORY_ID"] ?? 'No ID Found',
               value["CATEGORY_NAME"] ?? 'No Name Found',
@@ -1272,7 +1294,34 @@ class AdminProvider with ChangeNotifier {
       },
     };
 
-    await db.collection("PRODUCTS").doc(productId).set(addProduct, SetOptions(merge: true));
+
+    Future.microtask((){
+      db.collection("PRODUCTS").doc(productId).set(addProduct, SetOptions(merge: true));
+    });
+    //
+    // ProductClass newProduct = ProductClass(
+    //   productId,
+    //   productNameController.text,
+    //   _selectedCategoryForProducts,
+    //   selectedCategoryId,
+    //   "",
+    //   productDescriptionController.text,
+    //   "",
+    //   "",
+    //   DateTime.now().toString(),
+    // );
+    //
+    // switch (_selectedCategoryForProducts) {
+    //   case 'Accessories':
+    //     accessoriesList.insert(0, newProduct); // List-ൽ തുടങ്ങിൽ add ചെയ്യുന്നു
+    //     break;
+    //   case 'Pet Bottles':
+    //     petBottlesList.insert(0, newProduct);
+    //     break;
+    //   case 'Five Gallon Bottle':
+    //     fiveGallonList.insert(0, newProduct);
+    //     break;
+    // }
 
     getAllProducts();
     notifyListeners();
@@ -1281,7 +1330,6 @@ class AdminProvider with ChangeNotifier {
     getProductsPriceByCategory();
     notifyListeners();
 
-      clearAddProductField();
 
       isAddProductLoading = false;
       notifyListeners();
@@ -1307,11 +1355,6 @@ class AdminProvider with ChangeNotifier {
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
           Map<String, dynamic> productData = doc.data();
-
-          print("Accessories List Length: ${accessoriesList.length}");
-          print("Pet Bottles List Length: ${petBottlesList.length}");
-          print("Five Gallon List Length: ${fiveGallonList.length}");
-
 
           ProductClass product = ProductClass(
               productData['PRODUCT_ID'] ?? '',
@@ -1355,7 +1398,6 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> getProductsPriceByCategory() async {
     try {
-      // Clear existing price lists
       accessoriesLocationPrices.clear();
       petBottlesLocationPrices.clear();
       fiveGallonLocationPrices.clear();
@@ -1368,11 +1410,9 @@ class AdminProvider with ChangeNotifier {
           Map<String, dynamic> productData = doc.data();
 
           String productId = productData['PRODUCT_ID'] ?? '';
+
           Map<String, dynamic> priceData = productData['PRODUCT_PRICE'] ?? {};
 
-          print("Processing Product ID: $productId");
-          print("Product Category: ${productData['PRODUCT_CATEGORY_NAME']}");
-          print("Price Data: $priceData");
 
           // Create location price objects with proper null checking
           LocationPrice getPriceForLocation(String location) {
@@ -1407,15 +1447,6 @@ class AdminProvider with ChangeNotifier {
           }
         }
 
-        // Verify sync....
-        print("Verification:");
-        print("Five Gallon Products: ${fiveGallonList.length}");
-        print("Five Gallon Prices: ${fiveGallonLocationPrices.length}");
-
-        // for (int i = 0; i < fiveGallonList.length; i++) {
-        //   print("Product $i - ID: ${fiveGallonList[i].productId}");
-        //   print("Price $i - Dubai Price: ${fiveGallonLocationPrices[i].dubai.price}");
-        // }
 
         notifyListeners();
       }
@@ -1574,7 +1605,11 @@ class AdminProvider with ChangeNotifier {
         },
       },
     };
-    db.collection("PRODUCTS").doc(productId).set(editProduct,SetOptions(merge: true));
+
+    Future.microtask((){
+      db.collection("PRODUCTS").doc(productId).set(editProduct,SetOptions(merge: true));
+    });
+
 
     String logIdForProductEdit =  DateTime.now().millisecondsSinceEpoch.toString();
     db.collection("PRODUCTS").doc(productId).collection("LOGS").doc(logIdForProductEdit).set({
@@ -1594,12 +1629,8 @@ class AdminProvider with ChangeNotifier {
   // delete products.........
 
   void deleteProduct(String productId) async {
-    try {
       await db.collection("PRODUCTS").doc(productId).delete();
-      print("Product deleted successfully");
-    } catch (e) {
-      print("Error deleting product: $e");
-    }
+      notifyListeners();
   }
 
   // Deleted Product ..........
@@ -1665,8 +1696,12 @@ class AdminProvider with ChangeNotifier {
 
     return imageUrl;
   }
+
+  // clear product clear
+  bool showAddProduct = false;
+
   void clearAddProductField() {
-    _selectedCategoryForProducts = 'Select Category';
+
     productNameController.clear();
     productDescriptionController.clear();
     productOffPriceDubaiController.clear();
@@ -1684,10 +1719,20 @@ class AdminProvider with ChangeNotifier {
     productOffPriceAjmanController.clear();
     productPriceAjmanController.clear();
     productOfferPriceAjmanController.clear();
-
+    _selectedCategoryForProducts = 'Select Category';
+    showAddProduct = true;
     notifyListeners();
+
   }
 
+  void showAddProductScreen() {
+    showAddProduct = true;
+    notifyListeners();
+  }
+  void backToPreviousPage(){
+    showAddProduct = false;
+    notifyListeners();
+  }
 
 
   // Controllers................
