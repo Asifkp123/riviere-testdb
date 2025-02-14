@@ -31,7 +31,9 @@ class AddProductScreen extends StatelessWidget {
           appBar: Appbar_Widget(
             title: 'Add Product',
             onBackPressed: () {
-              provider.backToPreviousScreen();
+              // provider.backToPreviousScreen();
+              addValue.backToPreviousPage();
+              // back(context);
             },
             fontSize: 16,
             fontWeight: wt600,
@@ -167,7 +169,8 @@ class AddProductScreen extends StatelessWidget {
                                   backgroundColor: Colors.green,
                                 ),
                               );
-                              provider.backToPreviousScreen();
+                              // provider.backToPreviousScreen();
+                              addValue.backToPreviousPage();
                               addValue.addProduct(context);
 
                             }
@@ -240,6 +243,7 @@ Widget buildTextField(
 class CategoryDropDown extends StatelessWidget {
   CategoryDropDown({super.key});
   final List<String> categories = [
+    'Select Category',
     'Pet Bottles',
     'Five Gallon Bottle',
     'Accessories',

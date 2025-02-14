@@ -12,7 +12,7 @@ Widget PhoneOrderContainer (){
   return LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth;
-      final imageSize = width * 0.25; // Responsive image size - 25% of container width
+      final imageSize = width * 0.18;
 
       return Stack(
         clipBehavior: Clip.none,
@@ -20,11 +20,11 @@ Widget PhoneOrderContainer (){
           // Main Container
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(width * 0.03), // Responsive padding
-            margin: EdgeInsets.only(top: imageSize * 0.4), // Responsive top margin for image overlap
+            padding: EdgeInsets.all(width * 0.03),
+            margin: EdgeInsets.only(top: imageSize * 0.4),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(width * 0.02), // Responsive border radius
+              borderRadius: BorderRadius.circular(width * 0.02),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withOpacity(0.1),
@@ -66,11 +66,11 @@ Widget PhoneOrderContainer (){
                   children: [
                     ElevatedButton(
                       onPressed: () {
-                        showDialog(
-                          context: context,
-                          builder: (BuildContext context) {
-                            return OrderNowDialogLoginApp();
-                          },
+                         AlertDialog(
+                          content: Container(
+                            width: MediaQuery.of(context).size.width,
+                               child: OrderNowDialogLoginApp(),
+                          ),
                         );
                       },
                       style: ElevatedButton.styleFrom(
@@ -126,14 +126,7 @@ Widget PhoneOrderContainer (){
               scale: 3.98,
             ),
           ),
-          // Positioned(
-          //   right: width * 0.002,
-          //   top: -(imageSize * 0.02),
-          //   child: Image.asset(
-          //     'assets/MaskForCustomerapp.png',
-          //     scale: 3.98,
-          //   ),
-          // ),
+
         ],
       );
     },

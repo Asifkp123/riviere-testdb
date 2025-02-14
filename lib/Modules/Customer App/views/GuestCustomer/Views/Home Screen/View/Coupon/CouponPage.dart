@@ -5,6 +5,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import '../../../../../../../../Constants/my_functions.dart' as CupertinoIcons;
 import '../../../../../../../../constants/my_functions.dart';
+import '../../../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../bestOfferScreen.dart';
 import 'Widget/CouponList Widget.dart';
 
@@ -30,7 +31,7 @@ class CouponPage extends StatelessWidget {
               scrolledUnderElevation: 0,
               leading: IconButton(
                 onPressed: () {
-                  back(context);
+                  callNextReplacement(BottomNavigationBarForGuestCustomerApp(), context);
                 },
                 icon: Icon(
                   Icons.arrow_back_ios,

@@ -22,7 +22,7 @@ class SubScriptionLC extends StatelessWidget {
           title: Text_Widget(text: "Subscription", fontSize: 18, fontweight: FontWeight.w500,color: whiteFFFF,),
           centerTitle: true,
           backgroundColor: transparent,
-          leading: const Icon(Icons.arrow_back_ios, color: whiteFFFF,size: 18,),
+          leading:  Icon(Icons.arrow_back_ios, color: whiteFFFF,size: 18,),
           elevation: 0,
         ),
         body: Container(

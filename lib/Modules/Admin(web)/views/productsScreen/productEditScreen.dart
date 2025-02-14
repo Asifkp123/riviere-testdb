@@ -219,6 +219,7 @@ class ProductEditPage extends StatelessWidget {
                               callNextReplacement(HomeScreenForAdmin(), context);
                               value.editProductDetails(productId);
 
+
                             }
                           },
                         ),
@@ -306,6 +307,7 @@ Widget buildTextField(
 class CategoryDropDown extends StatelessWidget {
   CategoryDropDown({super.key});
   final List<String> categories = [
+    'Select Category',
     'Pet Bottles',
     'Five Gallon Bottle',
     'Accessories',

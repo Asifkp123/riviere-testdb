@@ -28,7 +28,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
   @override
   void initState() {
     super.initState();
-    // _listenOtp();
+    _listenOtp();
   }
 
   void _listenOtp() async {
@@ -42,7 +42,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
 
   @override
   void dispose() {
-    // SmsAutoFill().unregisterListener();
+    SmsAutoFill().unregisterListener();
     super.dispose();
   }
 
@@ -154,14 +154,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                     focusedPinTheme: focusedPinTheme,
                     submittedPinTheme: submittedPinTheme,
                     controller: authProvider.otpController,
-                    // pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+                    pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                     showCursor: true,
                     onCompleted: (pin) {
-                      // authProvider.updateOTP(pin);
+                      authProvider.updateOTP(pin);
+                      //authProvider.login(context);
                     },
                     onChanged: (pin) {
                       if (pin.length == 6) {
-                        // authProvider.updateOTP(pin);
+                        authProvider.updateOTP(pin);
+                        authProvider.login(context);
                       }
                     },
                   ),
