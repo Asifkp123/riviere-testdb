@@ -7,7 +7,7 @@ import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/EditCustom
 import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/EditCustomerProfileScreen/editEnquiryResidence_Screen.dart';
 import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/EditCustomerProfileScreen/editEnquiryShop_Screen.dart';
 import 'package:riviere/Modules/Sales Executive/views/homeScreen/view/EditCustomerProfileScreen/editEnquiryWatchman_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';

@@ -25,7 +25,7 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/authProviderForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
@@ -266,7 +266,6 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenUtilInit(
         designSize: const Size(360, 690),
-
         // Use builder only if you need to use library outside ScreenUtilInit context
         builder: (context, child) {
           return MaterialApp(

@@ -35,7 +35,7 @@
 
         </activity>
         <receiver
-            android:name=".MySMSBroadcastReceiver"
+            android:name="com.spine.salesexecutive.MySMSBroadcastReceiver"
             android:exported="true"
             android:permission="com.google.android.gms.auth.api.phone.permission.SEND">
             <intent-filter>

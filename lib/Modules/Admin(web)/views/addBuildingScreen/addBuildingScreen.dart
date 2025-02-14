@@ -728,7 +728,6 @@ class CreateBuildingScreen extends StatelessWidget {
                                 );
                               } else {
                                 addBuilding.addBuildings();
-                                addBuilding.getBuildingDetails();
                                 addBuilding.clearBuildingValues();
                                 back(context);
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -1074,7 +1073,7 @@ class UpdateBuildings extends StatelessWidget {
                               ),
                             );
                           } else {
-                            await building.editedBuildingDetails(buildingId);
+                            await building.editBuilding(buildingId);
                             back(context);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(

@@ -393,7 +393,7 @@ class StaffEditPage extends StatelessWidget {
                                 staffValue.staffPhoneNumberController,
                               ),
                             ),
-                            const SizedBox(width: 25),
+                            const SizedBox(width: 35),
 
                             // Radio Button with Label
                             Expanded(
@@ -401,8 +401,8 @@ class StaffEditPage extends StatelessWidget {
                                 builder: (context, staffProvider, child) {
                                   return Row(
                                     children: [
-                                      const Text(
-                                        "Deactivate Customer",
+                                       Text( staffProvider.isDeactivated?
+                                        "Deactivated Customer":"Deactivate Customer",
                                         style: TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w500,
@@ -587,7 +587,7 @@ void showDeactivationDialog(
         ),
 
         PrimaryButton_Widget(text: "Ok", onPressed: () async {
-          staffProvider.setTempDeactivation(!isCurrentlyDeactivated);
+          staffProvider.setTemporaryDeactivation(!isCurrentlyDeactivated);
 
           await staffProvider.updateDeactivationStatus(staffId);
 

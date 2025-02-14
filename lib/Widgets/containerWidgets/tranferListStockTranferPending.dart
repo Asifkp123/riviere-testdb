@@ -13,7 +13,7 @@ import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart'
 import '../../../../Widgets/containerWidgets/wareHouseListStockTransferPending.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Modules/Sales Executive/controller/homeScreenController.dart';
+import '../../Modules/Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 
 Widget tranferListStockTranfer(BuildContext context) {
   var width = MediaQuery.of(context).size.width;

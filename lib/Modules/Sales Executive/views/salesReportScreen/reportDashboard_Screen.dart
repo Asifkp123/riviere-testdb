@@ -17,7 +17,7 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/containerWidgets/dashBoardDatePicker.dart';
-import '../../controller/homeScreenController.dart';
+import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../coupon_book_for_executive.dart';
 
 class ReportDashboard_Screen extends StatelessWidget {

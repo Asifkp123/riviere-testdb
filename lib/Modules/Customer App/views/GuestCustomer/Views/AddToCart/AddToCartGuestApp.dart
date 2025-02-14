@@ -22,7 +22,7 @@ class addToCartGuestApp extends StatelessWidget {
           centerTitle: true,
           leading: IconButton(
             onPressed: () {
-              back(context);
+              callNextReplacement(BottomNavigationBarForGuestCustomerApp(), context);
             },
             icon: Icon(
               Icons.arrow_back_ios,

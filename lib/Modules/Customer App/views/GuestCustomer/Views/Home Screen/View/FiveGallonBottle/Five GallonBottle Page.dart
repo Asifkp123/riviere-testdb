@@ -34,7 +34,7 @@ class FiveGallonBottlePageGuestApp extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   color: Colors.black,
                   fontWeight: wt500,
-                  fontSize: 18,
+                  fontSize: 17,
                 ),
               ),
               backgroundColor:Colors.grey.withOpacity(0.10),

@@ -158,10 +158,12 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                     showCursor: true,
                     onCompleted: (pin) {
                       authProvider.updateOTP(pin);
+                      //authProvider.login(context);
                     },
                     onChanged: (pin) {
                       if (pin.length == 6) {
                         authProvider.updateOTP(pin);
+                        authProvider.login(context);
                       }
                     },
                   ),

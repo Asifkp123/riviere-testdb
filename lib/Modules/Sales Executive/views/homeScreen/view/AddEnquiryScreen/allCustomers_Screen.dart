@@ -13,7 +13,7 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/containerWidgets/homeContainer_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../controller/homeScreenController.dart';
+import '../../../../controller/salesExecutiveHomeScreenProvider.dart';
 
 class AllCustomersScreen extends StatelessWidget {
   AllCustomersScreen({super.key});

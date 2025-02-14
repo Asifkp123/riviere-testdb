@@ -34,8 +34,10 @@ class StaffDetailsPage extends StatelessWidget {
   Widget build(BuildContext context) {
 
     final staffProvider = Provider.of<AdminProvider>(context, listen: false);
-    staffProvider.fetchDeactivationStatus(staffId);
-    staffProvider.initializeJobRole(staffJobRole);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      staffProvider.fetchDeactivationStatus(staffId);
+      staffProvider.initializeJobRole(staffJobRole);
+    });
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: AppBar(

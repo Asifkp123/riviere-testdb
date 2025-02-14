@@ -13,7 +13,7 @@ import '../../../../Widgets/containerWidgets/tranferListStockTranferPending.dart
 import '../../../../Widgets/containerWidgets/wareHouseListStockTransferPending.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Sales Executive/controller/homeScreenController.dart';
+import '../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import '../controllers/salesExecutiveScreenController.dart';
 
 class StockTransferPending_Screen_SalesManager extends StatelessWidget {
