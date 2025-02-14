@@ -1,6 +1,13 @@
+import 'dart:collection';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class SalesExecutiveAddEnquiryScreenProvider with ChangeNotifier {
+
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
   bool is220mlselected = false;
   bool is300mlselected = false;
   bool is500mlselected = false;
@@ -333,10 +340,136 @@ class SalesExecutiveAddEnquiryScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String _selectedPTCategory = "Call Back";
-  String get selectedPTCategory => _selectedPTCategory;
+  String selectedCustomerCategory = "Residence Customer";
+
   void setSelectedCategory(String category) {
-    _selectedPTCategory = category;
+    selectedCustomerCategory = category;
     notifyListeners();
   }
+
+  bool isBachelor = false;
+  void toggleBachelor(bool value) {
+    isBachelor = value;
+    notifyListeners();
+  }
+  bool isExistingCustomer = false;
+  void existingCustomer(bool value) {
+    isExistingCustomer = value;
+    notifyListeners();
+  }
+  String mobileNumber = '';
+  String whatsappNumber = '';
+  bool isSameAsMobile = false;
+  void toggleSameAsMobile(bool value) {
+    isSameAsMobile = value;
+    whatsappNumber = isSameAsMobile ? mobileNumber : '';
+    notifyListeners();
+  }
+
+
+  /// add enquiry settings
+  TextEditingController enquiryCustomerNameCt = TextEditingController();
+  TextEditingController enquiryCustomerPhoneCt = TextEditingController();
+  TextEditingController enquiryCustomerWhatsappCt = TextEditingController();
+  TextEditingController enquiryCustomerEmailCt = TextEditingController();
+  TextEditingController enquiryCustomerLocationCt = TextEditingController();
+  TextEditingController enquiryCustomerAuthorityNameCt = TextEditingController();
+  TextEditingController enquiryCustomerDesignationCt = TextEditingController();
+  TextEditingController enquiryCustomerLandmarkCt = TextEditingController();
+  TextEditingController enquiryCustomerMainRoadCt = TextEditingController();
+  TextEditingController enquiryCustomerStreetCt = TextEditingController();
+  TextEditingController enquiryCustomerFloorCt = TextEditingController();
+  TextEditingController enquiryCustomerRoomNumberCt = TextEditingController();
+  TextEditingController enquiryCustomerRequiredBottleCt = TextEditingController();
+  TextEditingController enquiryCustomerCreditLimitCt = TextEditingController();
+  TextEditingController enquiryCustomerNoOfDispenserCt = TextEditingController();
+  TextEditingController enquiryCustomerRemarkCt = TextEditingController();
+  TextEditingController enquiryCustomerBuildingLocationCt = TextEditingController();
+
+  double enquiryBuildingLocationLat=0;
+  double enquiryBuildingLocationLong=0;
+  String selectedDay="Monday";
+  bool enquiryDndStatus=false;
+  setDndStatus(bool value){
+    enquiryDndStatus=value;
+    notifyListeners();
+  }
+  final List<String> daysOfWeek = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  /// add enquiry
+  addEnquiry(){
+    HashMap<String, Object> enquiryMap = HashMap();
+    DateTime now = DateTime.now();
+    String key = DateTime.now().millisecondsSinceEpoch.toString();
+    enquiryMap["ADDED_DATE"]=DateTime.now();
+    enquiryMap["NAME"]=enquiryCustomerNameCt.text;
+    enquiryMap["PHONE"]=enquiryCustomerPhoneCt.text;
+    enquiryMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
+    enquiryMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
+    enquiryMap["BACHELOR"]=isBachelor;
+    enquiryMap["EXISTING_CUSTOMER"]=isExistingCustomer;
+    enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
+    if(isSameAsMobile){
+      enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerPhoneCt.text;
+    }else{
+      enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
+    }
+    enquiryMap["ROUTE"]="109";/// its dummy
+    enquiryMap["STREET_NAME"]=enquiryCustomerStreetCt.text;
+    enquiryMap["MAIN_ROAD"]=enquiryCustomerMainRoadCt.text;
+    enquiryMap["LAND_MARK"]=enquiryCustomerLandmarkCt.text;
+    enquiryMap["BUILDING_NAME"]=enquiryCustomerMainRoadCt.text;
+    enquiryMap["REQUIRED_BOTTLES"]=enquiryCustomerRequiredBottleCt.text;
+    enquiryMap["FLOOR"]=enquiryCustomerFloorCt.text;
+    enquiryMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text;
+    enquiryMap["NUMBER_OF_DISPENSER"]=enquiryCustomerNoOfDispenserCt.text.isNotEmpty?int.parse(enquiryCustomerNoOfDispenserCt.text):0;
+    enquiryMap["DND_STATUS"]=enquiryDndStatus?"YES":"NO";
+    enquiryMap["REMARKS"]=enquiryCustomerRemarkCt.text;
+    enquiryMap["DELIVERY_DAY"]=selectedDay!;
+    enquiryMap["ROUTE"]=
+    enquiryMap["LOCATION"]=
+    // enquiryMap["BOTTLE_PRIZE"]=;
+    // enquiryMap["CURRENT_WEEKLY_CONSUMPTION"]=;
+    // enquiryMap["CURRENT_PRIZE"]=;
+    enquiryMap["LATITUDE"]=enquiryBuildingLocationLat;
+    enquiryMap["LONGITUDE"]=enquiryBuildingLocationLong;
+    enquiryMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
+    // enquiryMap["CURRENT_SUPPLIER"]=;
+    // enquiryMap["FOLLOW_UP_DATE"]=;
+    // enquiryMap["FOLLOW_UP_DATE_MILLIS"]=;
+    // enquiryMap["ADDED_BY_ID"]=;
+    // enquiryMap["ADDED_BY_NAME"]=;
+    // enquiryMap["ADDED_BY_PHONE"]=;
+    // enquiryMap["ADDED_BY_DATE"]=;
+    // enquiryMap["ADDED_BY_DATE_MILLIS"]=;
+    // enquiryMap["ENQUIRY_STATUS"]=;
+    db.collection("ENQUIRIES").doc("EN$key").set(enquiryMap);
+  }
+  /// select week
+  pickWeek(String week){
+    selectedDay= week;
+    notifyListeners();
+  }
+
+  /// pick Location lat long
+  pickLocationLatAndLong(LatLng location,String address){
+    enquiryBuildingLocationLat=location.latitude;
+    enquiryBuildingLocationLong=location.longitude;
+    enquiryCustomerBuildingLocationCt.text=address;
+    notifyListeners();
+
+  }
+
+
+
 }
+
+
+

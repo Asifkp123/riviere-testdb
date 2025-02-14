@@ -17,8 +17,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
   EnquiryButtonTabScreen({super.key});
 
   Future<void> _refreshData(BuildContext context) async {
-    MainProvider mainProvider =
-        Provider.of<MainProvider>(context, listen: false);
+    MainProvider mainProvider = Provider.of<MainProvider>(context, listen: false);
     mainProvider.setLoading(true); // Set loading state to true
 
     // Simulate a network call or data refresh
@@ -73,27 +72,27 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                 height: 32,
                 color: whiteF7F7,
                 child: Consumer<SalesExecutiveHomeScreenProvider>(
-                    builder: (context, value, child) {
+                    builder: (context56, value, child) {
                   return ListView.builder(
                     padding: EdgeInsets.zero,
                     itemCount: 5,
                     shrinkWrap: true,
                     scrollDirection: Axis.horizontal,
-                    itemBuilder: (BuildContext context, int index) {
+                    itemBuilder: (BuildContext context12, int index) {
                       // Check if the current index is the selected index
                       bool isSelected = value.selectedIndexOfExNav == index;
                       return GestureDetector(
                         onTap: () {
                           // Update the selected index when tapped
                           value.selectIndex(index);
-                          _refreshData(context);
+                          // _refreshData(context);
                         },
                         child: Container(
                           margin: const EdgeInsets.symmetric(horizontal: 6),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 15, vertical: 5),
                           decoration: BoxDecoration(
-                            boxShadow: [
+                            boxShadow: const [
                               BoxShadow(
                                 offset: Offset(0, 0),
                                 color: grey0D0D,
@@ -137,7 +136,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.only(),
                 child: Consumer<SalesExecutiveAddEnquiryScreenProvider>(
-                  builder: (context, value, child) {
+                  builder: (context52, value, child) {
                     return Column(
                       children: [
                         Row(

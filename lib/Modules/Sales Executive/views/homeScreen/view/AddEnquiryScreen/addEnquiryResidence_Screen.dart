@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -20,6 +21,8 @@ import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
+import '../../../../../../GoogleMapLocation/locationPicker.dart';
+import '../../../../controller/salesExecutiveAddEnquiryScreencontroller.dart';
 
 class AddEnquiryResidence_Screen extends StatelessWidget {
   AddEnquiryResidence_Screen({super.key});
@@ -37,7 +40,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             const SizedBox(
               height: 22,
             ),
-            Consumer<SalesExecutiveHomeScreenProvider>(
+            Consumer<SalesExecutiveAddEnquiryScreenProvider>(
               builder: (context12,homeProvider,child) {
                 return TextFormField_Widget(
                   controller:homeProvider.enquiryCustomerNameCt,
@@ -55,7 +58,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Consumer<SalesExecutiveHomeScreenProvider>(
+                Consumer<SalesExecutiveAddEnquiryScreenProvider>(
                   builder: (context45, value, child) {
                     return Row(
                       children: [
@@ -88,7 +91,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     );
                   },
                 ),
-                Consumer<SalesExecutiveHomeScreenProvider>(
+                Consumer<SalesExecutiveAddEnquiryScreenProvider>(
                   builder: (context7, value, child) {
                     return Row(
                       children: [
@@ -123,7 +126,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 ),
               ],
             ),
-            Consumer<SalesExecutiveHomeScreenProvider>(
+            Consumer<SalesExecutiveAddEnquiryScreenProvider>(
                 builder: (context12,homeProvider,child) {
                 return TextFormField_Widget(
                   controller:homeProvider.enquiryCustomerPhoneCt,
@@ -146,7 +149,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               }
             ),
 
-            Consumer<SalesExecutiveHomeScreenProvider>(
+            Consumer<SalesExecutiveAddEnquiryScreenProvider>(
               builder: (context12, value, child) {
                 return Row(
                   children: [
@@ -178,7 +181,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 );
               },
             ),
-            Consumer<SalesExecutiveHomeScreenProvider>(
+            Consumer<SalesExecutiveAddEnquiryScreenProvider>(
                 builder: (context58, value, child) {
               return TextFormField_Widget(
                 controller:value.enquiryCustomerWhatsappCt,
@@ -200,7 +203,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               );
             }),
 
-            Consumer<SalesExecutiveHomeScreenProvider>(
+            Consumer<SalesExecutiveAddEnquiryScreenProvider>(
                 builder: (context12,homeProvider,child) {
                 return TextFormField_Widget(
                   controller: homeProvider.enquiryCustomerEmailCt,
@@ -289,79 +292,137 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             const SizedBox(
               height: 10,
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: TextFormField2_Widget(
-                    showMandatoryIcon: true,
-                    title: "Building Number",
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Route';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 20.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Delivery Day",
-                          style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                                  color: grey5454,
-                                  fontSize: font13,
-                                  fontWeight: wt400)),
-                        ),
-                        sizedBoxHT10,
-                        Text(
-                          'Monday',
-                          style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                                  color: black0000,
-                                  fontSize: font13,
-                                  fontWeight: wt400)),
-                        )
-                      ],
+            Consumer<SalesExecutiveAddEnquiryScreenProvider>(
+                builder: (context15,homeProvider,child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: TextFormField2_Widget(
+                        showMandatoryIcon: true,
+                        title: "Building Number",
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your Route';
+                          }
+                          return null;
+                        },
+                      ),
                     ),
-                  ),
-                ),
-              ],
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 20.0,),
+                        child: PopupMenuButton<String>(
+                          position: PopupMenuPosition.under,
+                          color: Colors.white,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              border: Border.all(color: Colors.white),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  homeProvider.selectedDay,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontFamily: "Poppins",
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                              ],
+                            ),
+                          ),
+                          // Called when a menu item is selected
+                          onSelected: (String newValue) {
+                      homeProvider.pickWeek(newValue);
+                          },
+                          // Build the menu items
+                          itemBuilder: (BuildContext context) {
+                            return homeProvider.daysOfWeek.map<PopupMenuEntry<String>>((String value) {
+                              return PopupMenuItem<String>(
+                                value: value,
+                                child: Text(
+                                  value,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontFamily: "Poppins",
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              );
+                            }).toList();
+                          },
+                        ),
+                        // child: Column(
+                        //   crossAxisAlignment: CrossAxisAlignment.start,
+                        //   children: [
+                        //     Text(
+                        //       "Delivery Day",
+                        //       style: GoogleFonts.poppins(
+                        //           textStyle: TextStyle(
+                        //               color: grey5454,
+                        //               fontSize: font13,
+                        //               fontWeight: wt400)),
+                        //     ),
+                        //     sizedBoxHT10,
+                        //     Text(
+                        //       'Monday',
+                        //       style: GoogleFonts.poppins(
+                        //           textStyle: TextStyle(
+                        //               color: black0000,
+                        //               fontSize: font13,
+                        //               fontWeight: wt400)),
+                        //     ),
+                        //   ],
+                        // ),
+                      ),
+                    ),
+                  ],
+                );
+              }
             ),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: TextFormField2_Widget(
-                    showMandatoryIcon: true,
-                    title: "Floor",
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Region';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: TextFormField2_Widget(
-                    showMandatoryIcon: true,
-                    title: "Room Number",
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Route';
-                      }
-                      return null;
-                    },
-                  ),
-                ),
-              ],
+            Consumer<SalesExecutiveAddEnquiryScreenProvider>(
+                builder: (context14,value3,child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: TextFormField2_Widget(
+                        controller:value3.enquiryCustomerFloorCt,
+                        showMandatoryIcon: true,
+                        title: "Floor",
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your Region';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    Expanded(
+                      child: TextFormField2_Widget(
+                        controller: value3.enquiryCustomerRoomNumberCt,
+                        showMandatoryIcon: true,
+                        title: "Room Number",
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your Route';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              }
             ),
 
             Padding(
@@ -391,15 +452,34 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             const SizedBox(
               height: 2,
             ),
-            Container(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                height: height / 18.7,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const LocationTextfield_Widget()),
+            Consumer<SalesExecutiveAddEnquiryScreenProvider>(
+                builder: (context12,homeProvider,child) {
+                return Container(
+                    padding: const EdgeInsets.only(left: 12, top: 2),
+                    height: height / 18.7,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child:  LocationTextfield_Widget(
+                      controller: homeProvider.enquiryCustomerBuildingLocationCt,
+                      readOnly: true,
+                      onPressed:() {
+                        print("ddddddddddddd");
+                        callNext(   DetailedMapScreen (
+                          onLocationPicked: (LatLng location, String address) {
+                            homeProvider.pickLocationLatAndLong(location,address);
+                            print('Picked Location: $address');
+                            print('Coordinates: ${location.latitude}, ${location.longitude}');
+                            Navigator.pop(context);
+                          },
+                        ), context);
+
+                      } ,
+                    ));
+              }
+            ),
 
             TextFormField_Widget(
               showMandatoryIcon: true,
@@ -549,23 +629,30 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 color: whiteFFFF,
               ),
-              child: Row(
-                //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Row(
+              child:   Consumer<SalesExecutiveAddEnquiryScreenProvider>(
+                  builder: (context12,homeProvider,child) {
+                  return Row(
+                    //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      Icon(
-                        Icons.do_not_disturb_on,
-                        color: Colors.red,
-                        size: width / 24,
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.do_not_disturb_on,
+                            color: Colors.red,
+                            size: width / 24,
+                          ),
+                          const SizedBox(width: 5),
+                          Text_Widget(text: 'Do Not Disturb', fontSize: font12)
+                        ],
                       ),
-                      const SizedBox(width: 5),
-                      Text_Widget(text: 'Do Not Disturb', fontSize: font12)
+                      const Spacer(),
+                      EnableSwitch_Widget(onSwitchChanged: (value){
+                        homeProvider.setDndStatus(value);
+
+                      },),
                     ],
-                  ),
-                  const Spacer(),
-                  EnableSwitch_Widget(),
-                ],
+                  );
+                }
               ),
             ),
 

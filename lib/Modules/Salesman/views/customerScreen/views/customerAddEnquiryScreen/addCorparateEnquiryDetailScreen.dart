@@ -256,7 +256,7 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child: const LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget()),
 
             TextFormField_Widget(
               title: "Street Name ",
