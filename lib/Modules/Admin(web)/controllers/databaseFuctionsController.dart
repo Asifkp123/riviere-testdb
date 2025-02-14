@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../models/adminModels.dart';
 
@@ -77,7 +78,6 @@ class DatabaseFunctionProvider with ChangeNotifier {
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
-          print("Fetched Route Data: $map"); // ✅ Debugging Print
 
           routeDetailsList.add(RouteDetails(
             map["ROUTE_ID"] ?? '',
@@ -96,7 +96,12 @@ class DatabaseFunctionProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching routes: $e");
     }
+    }
     notifyListeners();
+    List<String> getRouteNumbers() {
+      return routeDetailsList.map((route) => route.routeNo).toList();
+
+
   }
 
   /// **Delete Route from Firestore**
@@ -147,8 +152,8 @@ class DatabaseFunctionProvider with ChangeNotifier {
             jobRollModelList.add(JobRollModel(
                 element.id, reg["JOBROLL_TITLE"].toString() ?? ""));
 
-            // Print Each Job Roll
-            print("JobRoll ID: ${element.id}, Title: ${reg["JOBROLL_TITLE"]}");
+            // // Print Each Job Roll
+            // print("JobRoll ID: ${element.id}, Title: ${reg["JOBROLL_TITLE"]}");
           });
 
           print("Total Job Roles: ${jobRollModelList.length}");
@@ -224,5 +229,135 @@ class DatabaseFunctionProvider with ChangeNotifier {
 
   void clearJobRollForAdmin() {
     jobRollNameController.clear();
+  }
+
+
+  ///---------------------------------ADD LOCATIONS--------------------------------------------
+
+  String _selectedLocRegion = '';
+  String get selectedLocRegion => _selectedLocRegion;
+  void updateLocRegion(String newRegion) {
+    _selectedLocRegion = newRegion;
+
+
+    notifyListeners();
+    notifyListeners();
+  }
+
+  String _selectedLocRoute = '';
+  String get selectedLocRoute => _selectedLocRoute;
+  void updateLocRoute(String newRoute) {
+    _selectedLocRoute = newRoute;
+
+    notifyListeners();
+    notifyListeners();
+  }
+
+  TextEditingController locationNameController=TextEditingController();
+  void addLocationsForAdmin( BuildContext context,String from,String oldId){
+
+  String id=oldId;
+  HashMap<String,Object> addLoc=HashMap();
+  if(from=="NEW"){
+    id=DateTime.now().microsecondsSinceEpoch.toString();
+    addLoc["LOCATION_ID"]="L"+id;
+    addLoc["ADDED_DATE"] = DateTime.now();
+  }
+  addLoc["LOCATION_NAME"]=locationNameController.text;
+  addLoc["LOCATION_REGION"]=selectedLocRegion;
+  addLoc["LOCATION_ROUTE"]=selectedLocRoute;
+  addLoc["ADDED_BY"] = "";
+
+  db.collection("LOCATIONS").doc(id).set(addLoc,SetOptions(merge:  true));
+  if (from == "NEW") {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text("Successfully Added"),
+      backgroundColor: Colors.green,
+    ));
+    back(context);
+  } else {
+    HashMap<String, Object> logmap = HashMap();
+    logmap["EDITED_BY"] = "";
+    logmap["EDITED_TIME"] = DateTime.now();
+    db
+        .collection("LOCATIONS")
+        .doc(oldId)
+        .collection("LOGS")
+        .doc(id)
+        .set(logmap, SetOptions(merge: true));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text("Edited successfully"),
+      backgroundColor: Colors.green,
+    ));
+    back(context);
+  }
+  getLocationsForAdmin();
+  notifyListeners();
+  }
+
+
+  ///get Locations
+
+  List<LocationsModel> locationsModelList = [];
+  void getLocationsForAdmin() {
+    db
+        .collection("LOCATIONS")
+        .orderBy("ADDED_DATE", descending: true)
+        .get()
+        .then(
+          (value) {
+        if (value.docs.isNotEmpty) {
+          locationsModelList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> loc = element.data();
+
+            locationsModelList.add(LocationsModel(
+                element.id,
+                loc["LOCATION_NAME"].toString(),
+                loc["LOCATION_REGION"].toString(),
+                loc["LOCATION_ROUTE"].toString(),
+            ));
+          }
+          notifyListeners();
+        }
+      },
+    );
+  }
+
+  ///clear Locations
+  void clearLocationsForAdmin() {
+    locationNameController.clear();
+    _selectedLocRoute="";
+    _selectedLocRegion="";
+  }
+
+  ///delete Locations
+  void deleteLocationsForAdmin(BuildContext context, String locId) async {
+    DocumentSnapshot value =
+    await db.collection("LOCATIONS").doc(locId).get();
+
+    if (value.exists) {
+      Map<String, dynamic> delLoc = Map<String, dynamic>.from(value.data() as Map);
+      delLoc["DELETED_BY"] = "";
+      delLoc["DELETED_TIME"] = DateTime.now();
+      await db.collection("DELETED_LOCATIONS").doc(locId).set(delLoc);
+      await db.collection("LOCATIONS").doc(locId).delete();
+      getLocationsForAdmin();
+      notifyListeners();
+    }
+    notifyListeners();
+  }
+
+  void editLocationForAdmin(String locId){
+    db.collection("LOCATIONS").doc(locId).get().then(
+          (value) {
+        Map<dynamic, dynamic> loc = value.data() as Map;
+        if (value.exists) {
+          locationNameController.text = loc["LOCATION_NAME"].toString();
+          _selectedLocRegion=loc["LOCATION_REGION"].toString();
+          _selectedLocRoute=loc["LOCATION_ROUTE"].toString();
+        }
+      },
+    );
   }
 }

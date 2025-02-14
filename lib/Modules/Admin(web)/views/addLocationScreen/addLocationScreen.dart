@@ -6,11 +6,14 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/alertBox/confirmDeleteBox.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/filter_buttons_for_admin.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../controllers/databaseFuctionsController.dart';
 
 class AddLocationScreen extends StatelessWidget {
   AddLocationScreen({super.key});
@@ -50,7 +53,7 @@ class AddLocationScreen extends StatelessWidget {
                       fontSize: 19,
                       fontweight: wt500,
                       onPressed: () {
-                        callNext(CreateLocationScreen(), context);
+                        callNext(CreateLocationScreen(from: 'NEW', oldId: '',), context);
                       },
                       height: 50,
                     );
@@ -96,16 +99,23 @@ class AddLocationScreen extends StatelessWidget {
                   sizedBoxWT5,
                   SizedBox(
                     width: 200,
-                    child: CustomAutocomplete(
-                      height: 44,
-                      title: "",
-                      hintText: "Select Routes",
-                      options: ['101', '102', '103', '104', '105'],
-                      onSelected: (String selection) {},
-                      borderRadius: 30,
-                      borderColor: grey9B9B,
-                      showShadow: true,
-                      showTitle: false,
+                    child:
+                    Consumer<DatabaseFunctionProvider>(
+                      builder: (context1,rValue,child) {
+                        return CustomAutocomplete(
+                          height: 44,
+                          title: "",
+                          hintText: "Select Routes",
+                          options: rValue.getRouteNumbers(),
+                          onSelected: (String selection) {
+                            print("Selected Route:$selection");
+                          },
+                          borderRadius: 30,
+                          borderColor: grey9B9B,
+                          showShadow: true,
+                          showTitle: false,
+                        );
+                      }
                     ),
                   ),
                   Spacer(),
@@ -125,7 +135,7 @@ class AddLocationScreen extends StatelessWidget {
                         ),
                         sizedBoxWT10,
                         Text_Widget(
-                          text: 'Download',
+                          text: 'Search',
                           fontSize: 14,
                           fontweight: wt500,
                           color: whiteFFFF,
@@ -155,107 +165,113 @@ class AddLocationScreen extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
-                child:
-                    Consumer<AdminProvider>(builder: (context1, value1, child) {
+                child: Consumer<DatabaseFunctionProvider>(
+                    builder: (context1, value1, child) {
                   return ListView.separated(
-                      shrinkWrap: true,
-                      itemBuilder: (context, index) => Container(
-                            padding: EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(15),
-                              color: whiteFFFF,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.1),
-                                  spreadRadius: 2,
-                                  blurRadius: 2,
-                                  offset: const Offset(
-                                      0, 1), // changes position of shadow
-                                ),
-                              ],
+                    itemCount: value1.locationsModelList.length,
+                    shrinkWrap: true,
+                    itemBuilder: (context, index) {
+                      var loc = value1.locationsModelList[index];
+                      return Container(
+                        padding: EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(15),
+                          color: whiteFFFF,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.1),
+                              spreadRadius: 2,
+                              blurRadius: 2,
+                              offset: const Offset(
+                                  0, 1), // changes position of shadow
                             ),
-                            child: Column(
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
                               children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Row(
-                                              children: [
-                                                Image.asset(
-                                                    'assets/adminImages/building.png',
-                                                    scale: 4),
-                                                sizedBoxWT10,
-                                                Text_Widget(
-                                                  text: ' Location',
-                                                  fontSize: 16,
-                                                  fontweight: wt400,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: Text_Widget(
-                                              text: 'Mariana - Dubai',
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Row(
+                                          children: [
+                                            Image.asset(
+                                                'assets/adminImages/building.png',
+                                                scale: 4),
+                                            sizedBoxWT10,
+                                            Text_Widget(
+                                              text: ' Location',
                                               fontSize: 16,
-                                              fontweight: wt500,
+                                              fontweight: wt400,
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    Expanded(
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: Row(
-                                                    children: [
-                                                      Image.asset(
-                                                        'assets/adminImages/region.png',
-                                                        scale: 4,
-                                                      ),
-                                                      sizedBoxWT10,
-                                                      Text_Widget(
-                                                        text: 'Region',
-                                                        fontSize: 16,
-                                                        fontweight: wt400,
-                                                      ),
-                                                    ],
+                                      Expanded(
+                                        child: Text_Widget(
+                                          text: loc.locationName,
+                                          fontSize: 16,
+                                          fontweight: wt500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Row(
+                                                children: [
+                                                  Image.asset(
+                                                    'assets/adminImages/region.png',
+                                                    scale: 4,
                                                   ),
-                                                ),
-                                              ],
+                                                  sizedBoxWT10,
+                                                  Text_Widget(
+                                                    text: 'Region',
+                                                    fontSize: 16,
+                                                    fontweight: wt400,
+                                                  ),
+                                                ],
+                                              ),
                                             ),
-                                          ),
-                                          Expanded(
+                                          ],
+                                        ),
+                                      ),
+                                      Consumer<DatabaseFunctionProvider>(
+                                        builder: (context1,eValue,child,) {
+                                          return Expanded(
                                             child: Row(
                                               children: [
                                                 Text_Widget(
-                                                  text: 'Dubai',
+                                                  text: loc.regionName,
                                                   fontSize: 16,
                                                   fontweight: wt500,
                                                 ),
                                                 Spacer(),
                                                 InkWell(
-                                                  onTap: () {},
+                                                  onTap: () {
+
+                                                    eValue.editLocationForAdmin(loc.locationId);
+                                                    callNext(CreateLocationScreen(from: "EDIT", oldId: loc.locationId), context);
+
+                                                  },
                                                   child: Container(
-                                                    padding:
-                                                        EdgeInsets.symmetric(
-                                                            horizontal: 5,
-                                                            vertical: 5),
+                                                    padding: EdgeInsets.symmetric(
+                                                        horizontal: 5, vertical: 5),
                                                     decoration: BoxDecoration(
                                                       color: Colors
                                                           .white, // Fill color white
                                                       borderRadius:
-                                                          BorderRadius.circular(
-                                                              30),
+                                                          BorderRadius.circular(30),
                                                       border: Border.all(
-                                                          color: Color(
-                                                              0xFF2C3F9D)),
+                                                          color: Color(0xFF2C3F9D)),
                                                     ),
                                                     child: Row(
                                                       children: [
@@ -272,47 +288,16 @@ class AddLocationScreen extends StatelessWidget {
                                                 ),
                                                 InkWell(
                                                   onTap: () {
-                                                    showDialog(
-                                                      context: context,
-                                                      builder: (BuildContext
-                                                          context) {
-                                                        return AlertDialog(
-                                                          title: Text(
-                                                              "Confirm Delete"),
-                                                          content: Text(
-                                                              "Are you sure you want to delete this building?"),
-                                                          actions: [
-                                                            TextButton(
-                                                              onPressed: () {
-                                                                // Close the dialog and do not delete
-                                                                Navigator.of(
-                                                                        context)
-                                                                    .pop();
-                                                              },
-                                                              child: Text(
-                                                                  "Cancel"),
-                                                            ),
-                                                            TextButton(
-                                                              onPressed: () {
-                                                                back(context);
-                                                              },
-                                                              child: Text("OK"),
-                                                            ),
-                                                          ],
-                                                        );
-                                                      },
-                                                    );
+                                                    showDeleteConfirmationDialog(context, loc.locationId, "deleteLocation");
+
                                                   },
                                                   child: Container(
-                                                    padding:
-                                                        EdgeInsets.symmetric(
-                                                            horizontal: 5,
-                                                            vertical: 5),
+                                                    padding: EdgeInsets.symmetric(
+                                                        horizontal: 5, vertical: 5),
                                                     decoration: BoxDecoration(
                                                       color: Colors.white,
                                                       borderRadius:
-                                                          BorderRadius.circular(
-                                                              20),
+                                                          BorderRadius.circular(20),
                                                       border: Border.all(
                                                           color: red04700),
                                                     ),
@@ -330,52 +315,55 @@ class AddLocationScreen extends StatelessWidget {
                                                 ),
                                               ],
                                             ),
-                                          ),
-                                        ],
+                                          );
+                                        }
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxHT10,
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Row(
-                                              children: [
-                                                Image.asset(
-                                                    'assets/adminImages/building.png',
-                                                    scale: 4),
-                                                sizedBoxWT10,
-                                                Text_Widget(
-                                                  text: ' Route',
-                                                  fontSize: 16,
-                                                  fontweight: wt400,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: Text_Widget(
-                                              text: '100 - Route 100',
-                                              fontSize: 16,
-                                              fontweight: wt500,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Expanded(child: Container())
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                      separatorBuilder: (context, index) => sizedBoxHT10,
-                      itemCount: 5);
+                            sizedBoxHT10,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Row(
+                                          children: [
+                                            Image.asset(
+                                                'assets/adminImages/building.png',
+                                                scale: 4),
+                                            sizedBoxWT10,
+                                            Text_Widget(
+                                              text: ' Route',
+                                              fontSize: 16,
+                                              fontweight: wt400,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: Text_Widget(
+                                          text: loc.routeNo,
+                                          fontSize: 16,
+                                          fontweight: wt500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Expanded(child: Container())
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                    separatorBuilder: (context, index) => sizedBoxHT10,
+                  );
                 }),
               ),
             ),
@@ -388,7 +376,8 @@ class AddLocationScreen extends StatelessWidget {
 
 // Add buildings
 class CreateLocationScreen extends StatelessWidget {
-  CreateLocationScreen({super.key});
+  String  from,oldId;
+  CreateLocationScreen({super.key,required this.from,required this.oldId});
 
   @override
   Widget build(BuildContext context) {
@@ -450,13 +439,13 @@ class CreateLocationScreen extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(10)),
                               height: 50,
                               width: 420,
-                              child: Consumer<AdminProvider>(
+                              child: Consumer<DatabaseFunctionProvider>(
                                 builder: (context, categoryProvider, child) {
                                   return DropdownButtonHideUnderline(
                                     child: DropdownButton<String>(
                                       value: categoryProvider
-                                              .selectedRegion.isNotEmpty
-                                          ? categoryProvider.selectedRegion
+                                              .selectedLocRegion.isNotEmpty
+                                          ? categoryProvider.selectedLocRegion
                                           : null,
                                       hint: Text("Select Region"),
                                       items: categoryProvider.regionModelList
@@ -470,7 +459,8 @@ class CreateLocationScreen extends StatelessWidget {
                                         );
                                       }).toList(),
                                       onChanged: (value) {
-                                        categoryProvider.updateRegion(value!);
+                                        categoryProvider
+                                            .updateLocRegion(value!);
                                       },
                                       icon: Icon(
                                           Icons.keyboard_arrow_down_outlined,
@@ -482,7 +472,6 @@ class CreateLocationScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-
                   ],
                 ),
                 sizedBoxHT10,
@@ -496,7 +485,7 @@ class CreateLocationScreen extends StatelessWidget {
                             child: Row(
                               children: [
                                 Text_Widget(
-                                  text: '   Select Route',
+                                  text: '   Route',
                                   fontSize: 12,
                                   fontweight: wt400,
                                 ),
@@ -509,77 +498,123 @@ class CreateLocationScreen extends StatelessWidget {
                           ),
                           sizedBoxHT5,
                           Container(
-                            child: TextField(
-                              controller: addBuilding.buildingNameController,
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: greyEBEB,
-                                border: OutlineInputBorder(
-                                    borderSide: BorderSide.none,
-                                    borderRadius: BorderRadius.circular(8)),
-                                hintText: 'Shadiya Building',
-                              ),
-                            ),
-                          ),
+                              padding: EdgeInsets.symmetric(horizontal: 10),
+                              decoration: BoxDecoration(
+                                  color: greyEBEB,
+                                  borderRadius: BorderRadius.circular(10)),
+                              height: 50,
+                              width: 420,
+                              child: Consumer<DatabaseFunctionProvider>(
+                                builder: (context, categoryProvider, child) {
+                                  return DropdownButtonHideUnderline(
+                                    child: DropdownButton<String>(
+                                      value: categoryProvider
+                                              .selectedLocRoute.isNotEmpty
+                                          ? categoryProvider.selectedLocRoute
+                                          : null,
+                                      hint: Text("Select Route"),
+                                      items: categoryProvider.routeDetailsList
+                                          .map((route) {
+                                        return DropdownMenuItem<String>(
+                                          value: route.routeNo,
+                                          child: Text(route.routeNo,
+                                              style: TextStyle(
+                                                  fontSize: 16,
+                                                  color: Colors.black)),
+                                        );
+                                      }).toList(),
+                                      onChanged: (value) {
+                                        categoryProvider.updateLocRoute(value!);
+                                      },
+                                      icon: Icon(
+                                          Icons.keyboard_arrow_down_outlined,
+                                          color: Colors.black),
+                                    ),
+                                  );
+                                },
+                              )),
                         ],
                       ),
                     ),
-
                   ],
                 ),
                 sizedBoxHT10,
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Row(
-                              children: [
-                                Text_Widget(
-                                  text: '   Location',
-                                  fontSize: 12,
-                                  fontweight: wt400,
-                                ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
-                              ],
-                            ),
-                          ),
-                          sizedBoxHT5,
-                          Container(
-                            child: TextField(
-                              controller: addBuilding.buildingNumberController,
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: greyEBEB,
-                                border: OutlineInputBorder(
-                                    borderSide: BorderSide.none,
-                                    borderRadius: BorderRadius.circular(8)),
-                                hintText: '80',
+                Consumer<DatabaseFunctionProvider>(
+                    builder: (context, lValue, child) {
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                children: [
+                                  Text_Widget(
+                                    text: '   Location',
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                  ),
+                                  Text(
+                                    ' *',
+                                    style: TextStyle(color: Colors.red),
+                                  )
+                                ],
                               ),
                             ),
-                          ),
-                        ],
+                            sizedBoxHT5,
+                            Container(
+                              child: TextField(
+                                controller: lValue.locationNameController,
+                                decoration: InputDecoration(
+                                  filled: true,
+                                  fillColor: greyEBEB,
+                                  border: OutlineInputBorder(
+                                      borderSide: BorderSide.none,
+                                      borderRadius: BorderRadius.circular(8)),
+                                  hintText: 'Location Name',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-
-                  ],
-                ),
+                    ],
+                  );
+                }),
                 sizedBoxHT20,
-                Row(
-                  children: [
-                    Expanded(
-                      child: PrimaryButton_Widget(
-                        text: 'Save',
-                        onPressed: () {},
-                      ),
-                    )
-                  ],
-                )
+                Consumer<DatabaseFunctionProvider>(
+                    builder: (context, aValue, child) {
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: PrimaryButton_Widget(
+                          text: 'Save',
+                          onPressed: () {
+                            if (aValue.locationNameController.text.trim().isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text("Fields are required to be filled!"),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                              return;
+                            }
+                            if(from=="NEW"){
+                              aValue.addLocationsForAdmin(context, from, "");
+                            }
+                            else{
+                              aValue.addLocationsForAdmin(context,from,oldId);
+                            }
+
+                            aValue.clearLocationsForAdmin();
+                          },
+
+                        ),
+                      )
+                    ],
+                  );
+                })
               ],
             ),
           ),
@@ -588,4 +623,3 @@ class CreateLocationScreen extends StatelessWidget {
     });
   }
 }
-

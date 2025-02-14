@@ -4,6 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
@@ -20,26 +21,34 @@ void showDeleteConfirmationDialog(BuildContext context, String id,String  from) 
         Navigator.of(context).pop(); // Close the dialog
       }, ),
 
-          Consumer<AdminProvider>(
-              builder: (context,value,child) {
-                return PrimaryButton_Widget(text: "Submit", onPressed: () {
-                  if (from == "deleteRegion") {
-                    value.deleteRegionForAdmin(context,id);
-                    back(context);
-                  }
-                  else if(from=="deleteCustomer"){
-                    value.deleteCustomerType(context,id);
-                    back(context);
-                  }
-                  else if(from=="deleteSupplier"){
-                    value.deleteSupplierForAdmin(context,id);
-                    back(context);
-                  }
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Deleted successfully"),backgroundColor: Colors.red,));
-                },
-                );
+          Consumer<DatabaseFunctionProvider>(
+            builder: (context1,value1,child) {
+              return Consumer<AdminProvider>(
+                  builder: (context,value,child) {
+                    return PrimaryButton_Widget(text: "Submit", onPressed: () {
+                      if (from == "deleteRegion") {
+                        value.deleteRegionForAdmin(context,id);
+                        back(context);
+                      }
+                      else if(from=="deleteCustomer"){
+                        value.deleteCustomerType(context,id);
+                        back(context);
+                      }
+                      else if(from=="deleteSupplier"){
+                        value.deleteSupplierForAdmin(context,id);
+                        back(context);
+                      }
+                      else if(from=="deleteLocation"){
+                        value1.deleteLocationsForAdmin(context1,id);
+                        back(context);
+                      }
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Deleted successfully"),backgroundColor: Colors.red,));
+                    },
+                    );
 
-              } )
+                  } );
+            }
+          )
         ],
       );
     },
