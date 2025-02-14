@@ -7,7 +7,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/CustomAutoComplete_GM.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';

@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import '../../../../Sales Executive/controller/homeScreenController.dart';
+import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 
 class DigitalCouponSale_DatePicker extends StatelessWidget {
   @override

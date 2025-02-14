@@ -15,7 +15,7 @@ import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 
-import '../../../../Sales Executive/controller/homeScreenController.dart';
+import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'DigitalCouponDatePicker.dart';
 
 class DigitalCouponSaleDetailsScreen extends StatelessWidget {

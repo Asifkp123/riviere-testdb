@@ -14,97 +14,114 @@ class addToCartSubApp extends StatelessWidget {
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          centerTitle: true,
-          automaticallyImplyLeading: false,
-          title: Text(
-            'Cart',
-            style: GoogleFonts.poppins(
-              color: Colors.black,
-              fontWeight: wt500,
-              fontSize: width / 22.83,
+    return Scaffold(
+      backgroundColor: Colors.white,
+
+      body: SafeArea(
+        child: Column(
+          children: [
+            AppBar(
+              scrolledUnderElevation: 0,
+              // leading: IconButton(
+              //   onPressed: () {
+              //     back(context);
+              //   },
+              //   icon: Icon(
+              //     Icons.arrow_back_ios,
+              //     size: 18,
+              //   ),
+              // ),
+              automaticallyImplyLeading: false,
+              centerTitle: true,
+              title: Text(
+                'Cart',
+                style: GoogleFonts.poppins(
+                  color: Colors.black,
+                  fontWeight: wt500,
+                  fontSize: width / 22.83,
+                ),
+              ),
+              backgroundColor:Colors.grey.withOpacity(0.10),
             ),
-          ),
-          backgroundColor: Colors.grey.withOpacity(0.10),
-        ),
-        body: SingleChildScrollView(
-          child: Column(
-            // crossAxisAlignment: CrossAxisAlignment.center,
-            // mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox(height: height * 0.15),
-              // Circle with cart icon
-              Center(
-                child: Container(
-                  width: width/2.56,
-                  height: height/5.6,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.grey.withOpacity(0.1),
-                  ),
-                  child: Center(
-                    child: Icon(
-                      Icons.shopping_cart,
-                      size: width/5.56,
-                      color: Colors.blue[900],
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  // crossAxisAlignment: CrossAxisAlignment.center,
+                  // mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(height: height * 0.15),
+                    // Circle with cart icon
+                    Center(
+                      child: Container(
+                        width: width/2.56,
+                        height: height/5.6,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.grey.withOpacity(0.1),
+                        ),
+                        child: Center(
+                          child: Icon(
+                            Icons.shopping_cart,
+                            size: width/5.56,
+                            color: Colors.blue[900],
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ),
-              SizedBox(height: 20),
-              // Your Cart is Empty text
-              Text(
-                'Your Cart Is Empty',
-                style: GoogleFonts.poppins(
-                  fontSize: width / 22,
-                  fontWeight: wt600,
-                  color: Colors.black,
-                ),
-              ),
-              SizedBox(height: 12),
-              // Description text
-              Text(
-                'Looks like you haven t added any\n products to your cart yet.',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.poppins(
-                  fontSize: width / 28,
-                  fontWeight: wt400,
-                  color: Colors.black,
-                  height: 1.5,
-                ),
-              ),
-              SizedBox(height: 30),
-              // Add Products button
-              Container(
-                width: width * 0.5,
-                height: 45,
-                child: ElevatedButton(
-                  onPressed: () {
-                    callNext(AccessoriesPageSubApp(), context);
-                    // Add your navigation logic here
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue[900],
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(22),
+                    SizedBox(height: 20),
+                    // Your Cart is Empty text
+                    Text(
+                      'Your Cart Is Empty',
+                      style: GoogleFonts.poppins(
+                        fontSize: width / 22,
+                        fontWeight: wt600,
+                        color: Colors.black,
+                      ),
                     ),
-                    elevation: 0,
-                  ),
-                  child: Text(
-                    'Add Products',
-                    style: GoogleFonts.poppins(
-                      fontSize: width / 26,
-                      fontWeight: wt500,
-                      color: Colors.white,
+                    SizedBox(height: 12),
+                    // Description text
+                    Text(
+                      'Looks like you haven t added any\n products to your cart yet.',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(
+                        fontSize: width / 28,
+                        fontWeight: wt400,
+                        color: Colors.black,
+                        height: 1.5,
+                      ),
                     ),
-                  ),
+                    SizedBox(height: 30),
+                    // Add Products button
+                    Container(
+                      width: width * 0.5,
+                      height: 45,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          callNext(AccessoriesPageSubApp(), context);
+                          // Add your navigation logic here
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blue[900],
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: Text(
+                          'Add Products',
+                          style: GoogleFonts.poppins(
+                            fontSize: width / 26,
+                            fontWeight: wt500,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

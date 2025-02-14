@@ -18,7 +18,7 @@ import '../../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../../Widgets/enableSwitch_Widget.dart';
 import '../../../../../Widgets/locationTextfield_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../../Sales Executive/controller/homeScreenController.dart';
+import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 
 class ActiveCustomersScreenBm extends StatelessWidget {
   const ActiveCustomersScreenBm({super.key});

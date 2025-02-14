@@ -21,178 +21,190 @@ class ComplaintRegistrationScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return SafeArea(
-      child: GestureDetector(
-        onTap: () => FocusScope.of(context).unfocus(),
-        child: Scaffold(
-          backgroundColor: whiteFFFF,
-          appBar: AppBar(
-            title: Text_Widget(
-              text: "Complaint Registration",
-              fontSize: 18,
-              fontweight: FontWeight.w500,
-              color: black1111,
-            ),
-            centerTitle: true,
-            backgroundColor: Color(0xFFF9F9F9),
-            leading: InkWell(
-                onTap: () {
-                  back(context);
-                },
-                child: const Icon(Icons.arrow_back_ios,
-                    color: black1111, size: 18)),
-            elevation: 0,
-          ),
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Column(
-                children: [
-                  sizedBoxHT20,
-                  Center(
-                    child: Image.asset(
-                      "assets/gif/complaintReg.gif",
-                      scale: 7,
-                    ),
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        backgroundColor: whiteFFFF,
+
+        body: SafeArea(
+          child: Column(
+            children: [
+              AppBar(
+                scrolledUnderElevation: 0,
+                leading: IconButton(
+                  onPressed: () {
+                    back(context);
+                  },
+                  icon: Icon(
+                    Icons.arrow_back_ios,
+                    size: 18,
                   ),
-                  sizedBoxHT10,
-                  InkWell(
-                    onTap: () {
-                      callNext(PreviousComplaintPage(), context);
-                    },
-                    child: Container(
-                      height: height / 16,
-                      width: width / 2.2,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: whiteFFFF),
-                        boxShadow: [
-                          BoxShadow(
-                            color: whiteEBEB,
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 1),
+                ),
+                centerTitle: true,
+                title: Text(
+                  'Complaint Registration',
+                  style: GoogleFonts.poppins(
+                    color: Colors.black,
+                    fontWeight: wt500,
+                    fontSize: width / 22.83,
+                  ),
+                ),
+                backgroundColor:Colors.grey.withOpacity(0.10),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Column(
+                      children: [
+                        sizedBoxHT20,
+                        Center(
+                          child: Image.asset(
+                            "assets/gif/complaintReg.gif",
+                            scale: 7,
                           ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Text_Widget(
-                          text: "Previous Complaints",
-                          fontSize: 12,
-                          fontweight: FontWeight.w600,
-                          color: blue3F9D,
-                          textAlign: TextAlign.center,
                         ),
-                      ),
-                    ),
-                  ),
-                  sizedBoxHT10,
-                  Container(
-                    height: height / 15,
-                    width: width,
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: whiteFFFF),
-                      boxShadow: [
-                        BoxShadow(
-                          color: whiteEBEB,
-                          blurRadius: 6,
-                          spreadRadius: -0.25,
-                          offset: const Offset(0, 1),
+                        sizedBoxHT10,
+                        InkWell(
+                          onTap: () {
+                            callNext(PreviousComplaintPage(), context);
+                          },
+                          child: Container(
+                            height: height / 16,
+                            width: width / 2.2,
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: whiteFFFF),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: whiteEBEB,
+                                  blurRadius: 6,
+                                  spreadRadius: -0.25,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Text_Widget(
+                                text: "Previous Complaints",
+                                fontSize: 12,
+                                fontweight: FontWeight.w600,
+                                color: blue3F9D,
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                        ),
+                        sizedBoxHT10,
+                        Container(
+                          height: height / 15,
+                          width: width,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: whiteFFFF),
+                            boxShadow: [
+                              BoxShadow(
+                                color: whiteEBEB,
+                                blurRadius: 6,
+                                spreadRadius: -0.25,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text_Widget(
+                              text:
+                                  "Click on Previous History to view previously \nregistered complaints.",
+                              fontSize: 12,
+                              fontweight: FontWeight.w400,
+                              color: black1111,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                        sizedBoxHT16,
+                        InkWell(
+                          onTap: () {},
+                          child: Container(
+                            height: height / 7,
+                            width: 120,
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: whiteFFFF),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: whiteEBEB,
+                                  blurRadius: 6,
+                                  spreadRadius: -0.25,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  "assets/images/add_photo_alternate.png",
+                                  scale: 4,
+                                ),
+                                Text_Widget(
+                                  text: "Upload Photo",
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w400,
+                                  color: black1111,
+                                )
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxHT35,
+                        RadioButton(),
+                        sizedBoxHT20,
+                        CustomTextFormField_Widget(
+                          title: 'Brief the Complaint',
+                          keyboardType: TextInputType.name,
                         ),
                       ],
                     ),
-                    child: Center(
-                      child: Text_Widget(
-                        text:
-                            "Click on Previous History to view previously \nregistered complaints.",
-                        fontSize: 12,
-                        fontweight: FontWeight.w400,
-                        color: black1111,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
                   ),
-                  sizedBoxHT16,
-                  InkWell(
-                    onTap: () {},
-                    child: Container(
-                      height: height / 7,
-                      width: 120,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: whiteFFFF),
-                        boxShadow: [
-                          BoxShadow(
-                            color: whiteEBEB,
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            "assets/images/add_photo_alternate.png",
-                            scale: 4,
-                          ),
-                          Text_Widget(
-                            text: "Upload Photo",
-                            fontSize: 14,
-                            fontweight: FontWeight.w400,
-                            color: black1111,
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                  sizedBoxHT35,
-                  RadioButton(),
-                  sizedBoxHT20,
-                  CustomTextFormField_Widget(
-                    title: 'Brief the Complaint',
-                    keyboardType: TextInputType.name,
-                  ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-          bottomNavigationBar: BottomAppBar(
-            color: whiteFFFF,
-            elevation: 8,
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  // Cancel Button
-                  Expanded(
-                    child: RoundedWhiteButton(
-                      width: MediaQuery.of(context).size.width / 2.4,
-                      text: "Cancel",
-                      onPressed: () {
-                        back(context);
-                      },
-                    ),
+        ),
+        bottomNavigationBar: BottomAppBar(
+          color: whiteFFFF,
+          elevation: 8,
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                // Cancel Button
+                Expanded(
+                  child: RoundedWhiteButton(
+                    width: MediaQuery.of(context).size.width / 2.4,
+                    text: "Cancel",
+                    onPressed: () {
+                      back(context);
+                    },
                   ),
-                  SizedBox(width: 10), // Add space between buttons
-                  // Submit Button
-                  Expanded(
-                    child: RoundedBlueButton(
-                      width: MediaQuery.of(context).size.width / 2.1,
-                      text: "Submit",
-                      onPressed: () {
-                        callNext(PreviousComplaintPage(), context);
-                      },
-                    ),
+                ),
+                SizedBox(width: 10), // Add space between buttons
+                // Submit Button
+                Expanded(
+                  child: RoundedBlueButton(
+                    width: MediaQuery.of(context).size.width / 2.1,
+                    text: "Submit",
+                    onPressed: () {
+                      callNext(PreviousComplaintPage(), context);
+                    },
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

@@ -16,7 +16,7 @@ import '../../../../../../Widgets/locationTextfield_Widget.dart';
 import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Widgets/textformfieldWidgets/customizedFormField2.dart';
-import '../../../../../Sales Executive/controller/homeScreenController.dart';
+import '../../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 
 void showAddNewCustomerDialog(BuildContext context) {
   final countProvider = Provider.of<SalesExecutiveHomeScreenProvider>(context);

@@ -3,10 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/web_loginscreen.dart';
-
-import '../Modules/Sales Executive/loginScreen.dart';
-import '../constants/my_functions.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

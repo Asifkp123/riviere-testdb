@@ -18,8 +18,6 @@ class AdminProvider with ChangeNotifier {
     getProductCategories();
     getAllProducts();
     getProductsPriceByCategory();
-
-
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
   int _selectedIndex = 0;
@@ -69,6 +67,7 @@ class AdminProvider with ChangeNotifier {
     _selectedEmployeeType = jobRole;
     notifyListeners();
   }
+
   void initializeJobRole(String jobRole) {
     _selectedJobRole = jobRole;
     notifyListeners();
@@ -265,35 +264,46 @@ class AdminProvider with ChangeNotifier {
 
   TextEditingController regionNameController = TextEditingController();
 
-
-  void addRegionsForAdmin(BuildContext context,String from, String oldId) {
+  void addRegionsForAdmin(BuildContext context, String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> addRegion = HashMap();
 
     if (from == "NEW") {
       id = DateTime.now().microsecondsSinceEpoch.toString();
-      addRegion["REGION_ID"] = "R"+id;
+      addRegion["REGION_ID"] = "R" + id;
       addRegion["ADDED_DATE"] = DateTime.now();
-
     }
     addRegion["REGION_NAME"] = regionNameController.text;
     addRegion["ADDED_BY"] = "";
 
-
-    db.collection("REGIONS").doc(id).set(addRegion, SetOptions(merge: true)).then((value) {
-
-      if(from=="NEW"){
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added New Region"),backgroundColor: Colors.green,));
-      }
-      else{
-        HashMap<String, Object> logmap = HashMap();
-        logmap["EDITED_BY"] = "";
-        logmap["EDITED_TIME"] =DateTime.now();
-        db.collection("REGIONS").doc(oldId).collection("LOGS").doc(id).set(logmap,SetOptions(merge: true));
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Region Edited successfully"),backgroundColor: Colors.green,));
-
-      }
-    },);
+    db
+        .collection("REGIONS")
+        .doc(id)
+        .set(addRegion, SetOptions(merge: true))
+        .then(
+      (value) {
+        if (from == "NEW") {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text("Successfully Added New Region"),
+            backgroundColor: Colors.green,
+          ));
+        } else {
+          HashMap<String, Object> logmap = HashMap();
+          logmap["EDITED_BY"] = "";
+          logmap["EDITED_TIME"] = DateTime.now();
+          db
+              .collection("REGIONS")
+              .doc(oldId)
+              .collection("LOGS")
+              .doc(id)
+              .set(logmap, SetOptions(merge: true));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text("Region Edited successfully"),
+            backgroundColor: Colors.green,
+          ));
+        }
+      },
+    );
 
     getRegionsForAdmin();
     notifyListeners();
@@ -304,16 +314,14 @@ class AdminProvider with ChangeNotifier {
 
   List<RegionModel> regionModelList = [];
   void getRegionsForAdmin() {
-    db.collection("REGIONS").orderBy("ADDED_DATE",descending: true).get().then((value) {
+    db.collection("REGIONS").orderBy("ADDED_DATE", descending: true).get().then(
+      (value) {
         if (value.docs.isNotEmpty) {
           regionModelList.clear();
           for (var element in value.docs) {
             Map<String, dynamic> reg = element.data();
-            regionModelList.add(RegionModel(
-                element.id,
-                reg["REGION_NAME"].toString() ?? ""
-            )
-            );
+            regionModelList.add(
+                RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
           }
         }
         notifyListeners();
@@ -327,27 +335,27 @@ class AdminProvider with ChangeNotifier {
     regionNameController.clear();
   }
 
-
- /// Delete region
+  /// Delete region
   void deleteRegionForAdmin(BuildContext context, String regionId) async {
-      DocumentSnapshot value = await db.collection("REGIONS").doc(regionId).get();
+    DocumentSnapshot value = await db.collection("REGIONS").doc(regionId).get();
 
-      if (value.exists) {
-        Map<String, dynamic> delRegions = Map<String, dynamic>.from(value.data() as Map);
-        delRegions["DELETED_BY"] = "";
-        delRegions["DELETED_TIME"] = DateTime.now();
-        await db.collection("DELETED_REGIONS")..doc(regionId).set(delRegions);
-        await db.collection("REGIONS").doc(regionId).delete();
-        getRegionsForAdmin();
-        notifyListeners();
-      }
+    if (value.exists) {
+      Map<String, dynamic> delRegions =
+          Map<String, dynamic>.from(value.data() as Map);
+      delRegions["DELETED_BY"] = "";
+      delRegions["DELETED_TIME"] = DateTime.now();
+      await db.collection("DELETED_REGIONS")
+        ..doc(regionId).set(delRegions);
+      await db.collection("REGIONS").doc(regionId).delete();
+      getRegionsForAdmin();
       notifyListeners();
+    }
+    notifyListeners();
   }
 
-
-  String? editingRegionId;//editing an existing region or adding a new one.
+  String? editingRegionId; //editing an existing region or adding a new one.
   String? selectedRegionId;
-  void editRegionForAdmin(BuildContext context,String regionId) {
+  void editRegionForAdmin(BuildContext context, String regionId) {
     db.collection("REGIONS").doc(regionId).get().then(
       (value) {
         Map<dynamic, dynamic> region = value.data() as Map;
@@ -371,67 +379,79 @@ class AdminProvider with ChangeNotifier {
   }
   ///Add customer type--------------------------------------------------------------------------
 
-  TextEditingController customerNameController=TextEditingController();
-  void addCustomerType(BuildContext context,String from,String oldId){
-
-    String id=oldId;
-    HashMap<String,Object> custType=HashMap();
-    if(from=="NEW"){
-      id=DateTime.now().microsecondsSinceEpoch.toString();
-      custType["CUSTOMER_ID"]="C"+id;
-      custType["ADDED_DATE"]=DateTime.now();
+  TextEditingController customerNameController = TextEditingController();
+  void addCustomerType(BuildContext context, String from, String oldId) {
+    String id = oldId;
+    HashMap<String, Object> custType = HashMap();
+    if (from == "NEW") {
+      id = DateTime.now().microsecondsSinceEpoch.toString();
+      custType["CUSTOMER_ID"] = "C" + id;
+      custType["ADDED_DATE"] = DateTime.now();
     }
 
-    custType["CUSTOMER_NAME"]=customerNameController.text;
-    custType["ADDED_BY"]="";
-    db.collection("CUSTOMERS").doc(id).set(custType,SetOptions(merge:  true));
-    
-    if(from=="NEW"){
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added"),backgroundColor: Colors.green,));
-    }
-    else{
+    custType["CUSTOMER_NAME"] = customerNameController.text;
+    custType["ADDED_BY"] = "";
+    db.collection("CUSTOMERS").doc(id).set(custType, SetOptions(merge: true));
+
+    if (from == "NEW") {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("Successfully Added"),
+        backgroundColor: Colors.green,
+      ));
+    } else {
       HashMap<String, Object> logmap = HashMap();
       logmap["EDITED_BY"] = "";
-      logmap["EDITED_TIME"] =DateTime.now();
-      db.collection("CUSTOMERS").doc(oldId).collection("LOGS").doc(id).set(logmap,SetOptions(merge: true));
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Edited successfully"),backgroundColor: Colors.green,));
-
+      logmap["EDITED_TIME"] = DateTime.now();
+      db
+          .collection("CUSTOMERS")
+          .doc(oldId)
+          .collection("LOGS")
+          .doc(id)
+          .set(logmap, SetOptions(merge: true));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("Edited successfully"),
+        backgroundColor: Colors.green,
+      ));
     }
     getCustomerType();
     notifyListeners();
   }
 
   ///get customer types
-  List<CustomerTypeModel>customerTypeList=[];
-  void getCustomerType(){
-    db.collection("CUSTOMERS").orderBy("ADDED_DATE",descending: true).get().then((value) {
-      if(value.docs.isNotEmpty){
-        customerTypeList.clear();
-        for(var element in value.docs){
-          Map<String,dynamic> custType=element.data();
-          customerTypeList.add(CustomerTypeModel(
-              element.id,
-              custType["CUSTOMER_NAME"].toString()??""
-          )
-
-          );
+  List<CustomerTypeModel> customerTypeList = [];
+  void getCustomerType() {
+    db
+        .collection("CUSTOMERS")
+        .orderBy("ADDED_DATE", descending: true)
+        .get()
+        .then(
+      (value) {
+        if (value.docs.isNotEmpty) {
+          customerTypeList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> custType = element.data();
+            customerTypeList.add(CustomerTypeModel(
+                element.id, custType["CUSTOMER_NAME"].toString() ?? ""));
+          }
+          notifyListeners();
         }
-        notifyListeners();
-      }
-    },);
+      },
+    );
   }
 
-    ///clear customer types
-  void clearCustomerType(){
+  ///clear customer types
+  void clearCustomerType() {
     customerNameController.clear();
   }
 
   ///delete customer type
   void deleteCustomerType(BuildContext context, String regionId) async {
-    DocumentSnapshot value = await db.collection("CUSTOMERS").doc(regionId).get();
+    DocumentSnapshot value =
+        await db.collection("CUSTOMERS").doc(regionId).get();
 
     if (value.exists) {
-      Map<String, dynamic> delRegions = Map<String, dynamic>.from(value.data() as Map);
+      Map<String, dynamic> delRegions =
+          Map<String, dynamic>.from(value.data() as Map);
       delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
       await db.collection("DELETED_CUSTOMERS").doc(regionId).set(delRegions);
@@ -452,46 +472,55 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   ///edit customer
-  String? editingCustomerId;//editing an existing region or adding a new one.
-  void editCustomerType(BuildContext context,String custId){
-    db.collection("CUSTOMERS").doc(custId).get().then((value) {
-      Map<dynamic,dynamic> cust=value.data() as Map;
-      if(value.exists){
-        customerNameController.text=cust["CUSTOMER_NAME"].toString();
-        editingCustomerId=custId;
-      }
-    },);
+  String? editingCustomerId; //editing an existing region or adding a new one.
+  void editCustomerType(BuildContext context, String custId) {
+    db.collection("CUSTOMERS").doc(custId).get().then(
+      (value) {
+        Map<dynamic, dynamic> cust = value.data() as Map;
+        if (value.exists) {
+          customerNameController.text = cust["CUSTOMER_NAME"].toString();
+          editingCustomerId = custId;
+        }
+      },
+    );
   }
 
   ///Supplier------------------------------------------------------------
 
-  TextEditingController supplierNameController=TextEditingController();
-  void addSuppliersForAdmin(BuildContext context,String from,String oldId){
-
-    String id=oldId;
-    HashMap<String,Object> supplier=HashMap();
-    if(from=="NEW"){
-      id=DateTime.now().microsecondsSinceEpoch.toString();
-      supplier["SUPPLIER_ID"]="S"+id;
-      supplier["ADDED_DATE"]=DateTime.now();
+  TextEditingController supplierNameController = TextEditingController();
+  void addSuppliersForAdmin(BuildContext context, String from, String oldId) {
+    String id = oldId;
+    HashMap<String, Object> supplier = HashMap();
+    if (from == "NEW") {
+      id = DateTime.now().microsecondsSinceEpoch.toString();
+      supplier["SUPPLIER_ID"] = "S" + id;
+      supplier["ADDED_DATE"] = DateTime.now();
     }
 
-    supplier["SUPPLIER_NAME"]=supplierNameController.text;
-    supplier["ADDED_BY"]="";
-    db.collection("SUPPLIERS").doc(id).set(supplier,SetOptions(merge:  true));
+    supplier["SUPPLIER_NAME"] = supplierNameController.text;
+    supplier["ADDED_BY"] = "";
+    db.collection("SUPPLIERS").doc(id).set(supplier, SetOptions(merge: true));
 
-    if(from=="NEW"){
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Successfully Added"),backgroundColor: Colors.green,));
-    }
-    else{
+    if (from == "NEW") {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("Successfully Added"),
+        backgroundColor: Colors.green,
+      ));
+    } else {
       HashMap<String, Object> logmap = HashMap();
       logmap["EDITED_BY"] = "";
-      logmap["EDITED_TIME"] =DateTime.now();
-      db.collection("SUPPLIERS").doc(oldId).collection("LOGS").doc(id).set(logmap,SetOptions(merge: true));
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Edited successfully"),backgroundColor: Colors.green,));
-
+      logmap["EDITED_TIME"] = DateTime.now();
+      db
+          .collection("SUPPLIERS")
+          .doc(oldId)
+          .collection("LOGS")
+          .doc(id)
+          .set(logmap, SetOptions(merge: true));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("Edited successfully"),
+        backgroundColor: Colors.green,
+      ));
     }
     getSupplierForAdmin();
     notifyListeners();
@@ -499,36 +528,40 @@ class AdminProvider with ChangeNotifier {
 
   ///get suppliers
 
-  List<SupplierModel>supplierModelList=[];
-  void getSupplierForAdmin(){
-    db.collection("SUPPLIERS").orderBy("ADDED_DATE",descending: true).get().then((value) {
-      if(value.docs.isNotEmpty){
-        supplierModelList.clear();
-        for(var element in value.docs){
-          Map<String,dynamic> supplier=element.data();
-          supplierModelList.add(SupplierModel(
-              element.id,
-              supplier["SUPPLIER_NAME"].toString()??""
-          )
-
-          );
+  List<SupplierModel> supplierModelList = [];
+  void getSupplierForAdmin() {
+    db
+        .collection("SUPPLIERS")
+        .orderBy("ADDED_DATE", descending: true)
+        .get()
+        .then(
+      (value) {
+        if (value.docs.isNotEmpty) {
+          supplierModelList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> supplier = element.data();
+            supplierModelList.add(SupplierModel(
+                element.id, supplier["SUPPLIER_NAME"].toString() ?? ""));
+          }
+          notifyListeners();
         }
-        notifyListeners();
-      }
-    },);
+      },
+    );
   }
 
   ///clear suppliers
-  void clearSupplierForAdmin(){
+  void clearSupplierForAdmin() {
     supplierNameController.clear();
   }
 
   ///deletesuppliers
   void deleteSupplierForAdmin(BuildContext context, String regionId) async {
-    DocumentSnapshot value = await db.collection("SUPPLIERS").doc(regionId).get();
+    DocumentSnapshot value =
+        await db.collection("SUPPLIERS").doc(regionId).get();
 
     if (value.exists) {
-      Map<String, dynamic> delRegions = Map<String, dynamic>.from(value.data() as Map);
+      Map<String, dynamic> delRegions =
+          Map<String, dynamic>.from(value.data() as Map);
       delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
       await db.collection("DELETED_SUPPLIERS").doc(regionId).set(delRegions);
@@ -548,16 +581,19 @@ class AdminProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
   ///edit suppilers
-  String? editingSupplierId;//editing an existing region or adding a new one.
-  void editSupplierForAdmin(BuildContext context,String supplierId){
-    db.collection("SUPPLIERS").doc(supplierId).get().then((value) {
-      Map<dynamic,dynamic> supplier=value.data() as Map;
-      if(value.exists){
-        supplierNameController.text=supplier["SUPPLIER_NAME"].toString();
-        editingSupplierId=supplierId;
-      }
-    },);
+  String? editingSupplierId; //editing an existing region or adding a new one.
+  void editSupplierForAdmin(BuildContext context, String supplierId) {
+    db.collection("SUPPLIERS").doc(supplierId).get().then(
+      (value) {
+        Map<dynamic, dynamic> supplier = value.data() as Map;
+        if (value.exists) {
+          supplierNameController.text = supplier["SUPPLIER_NAME"].toString();
+          editingSupplierId = supplierId;
+        }
+      },
+    );
   }
 
   // Set Initial Region
@@ -565,13 +601,13 @@ class AdminProvider with ChangeNotifier {
     _selectedRegion = region;
     notifyListeners();
   }
-///---------------------------------------------------------------------------------------------------------------
+
+  ///---------------------------------------------------------------------------------------------------------------
   // Enable/Disable Region Editing
   void setRegionEditable(bool isEditable) {
     _regionEditable = isEditable;
     notifyListeners();
   }
-
 
   // Add Buildings---------------------------------
 
@@ -582,15 +618,15 @@ class AdminProvider with ChangeNotifier {
   TextEditingController buildingAddressController = TextEditingController();
 
   void addBuildings() {
-      // get RegionId............
-  String regionId = '';
-  for (RegionModel region in regionModelList) {
-    // region id matches the selected region name
-    if (region.regionName == _selectedRegion) {
-      regionId = region.regionId;
-      break;
+    // get RegionId............
+    String regionId = '';
+    for (RegionModel region in regionModelList) {
+      // region id matches the selected region name
+      if (region.regionName == _selectedRegion) {
+        regionId = region.regionId;
+        break;
+      }
     }
-  }
     String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
     Map<String, dynamic> addBuildings = {
       "BUILDING_ID": buildingId,
@@ -639,7 +675,10 @@ class AdminProvider with ChangeNotifier {
   List<BuildingsDetails> buldingDetailsList = [];
 
   Future<void> getBuildingDetails() async {
-    var datas = await db.collection("BUILDINGS").orderBy("BUILDING_ID",descending: true).get();
+    var datas = await db
+        .collection("BUILDINGS")
+        .orderBy("BUILDING_ID", descending: true)
+        .get();
 
     if (datas.docs.isNotEmpty) {
       buldingDetailsList.clear();
@@ -732,7 +771,7 @@ class AdminProvider with ChangeNotifier {
       buldingDetailsList.removeAt(index);
       notifyListeners();
     }
-    
+
     await db.collection("BUILDINGS").doc(buildingId).delete();
   }
 
@@ -754,7 +793,6 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
 
 // Add Staf Details ..................
 
@@ -927,8 +965,6 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
-
 
   // Staff List Filtter Based On Region Selection..............
 
@@ -1789,7 +1825,4 @@ class AdminProvider with ChangeNotifier {
       notifyListeners(); // Notify UI to update
     }
   }
-
-  // fillter
-
 }

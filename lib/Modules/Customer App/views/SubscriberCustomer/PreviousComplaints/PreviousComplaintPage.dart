@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
+import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../Profile/complaintRegistrationScreen.dart';
 
@@ -56,28 +57,34 @@ class PreviousComplaintPage extends StatelessWidget {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
 
-    return SafeArea(
-      child: Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          centerTitle: true,
-          title: Text(
-            'Previous Complaints',
-            style: GoogleFonts.poppins(
-              color: Colors.black,
-              fontWeight: FontWeight.w500,
-              fontSize: width / 22.83,
-            ),
-          ),
-          leading: InkWell(
-              onTap: () {
-                back(context);
-              },
-              child: const Icon(Icons.arrow_back_ios, color: black1111, size: 18)),
-          backgroundColor: Colors.grey.withOpacity(0.10),
-        ),
-        body: Column(
+    return Scaffold(
+      backgroundColor: Colors.white,
+
+      body: SafeArea(
+        child: Column(
           children: [
+            AppBar(
+              scrolledUnderElevation: 0,
+              leading: IconButton(
+                onPressed: () {
+                  back(context);
+                },
+                icon: Icon(
+                  Icons.arrow_back_ios,
+                  size: 18,
+                ),
+              ),
+              centerTitle: true,
+              title: Text(
+                'Previous Complaints',
+                style: GoogleFonts.poppins(
+                  color: Colors.black,
+                  fontWeight: wt500,
+                  fontSize: width / 22.83,
+                ),
+              ),
+              backgroundColor:Colors.grey.withOpacity(0.10),
+            ),
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
