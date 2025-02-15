@@ -6,12 +6,17 @@ import '../Constants/fontSize.dart';
 import '../Constants/myColors.dart';
 
 class LocationTextfield_Widget extends StatelessWidget {
-  const LocationTextfield_Widget({super.key});
+  final TextEditingController? controller;
+  final VoidCallback? onPressed;
+  final bool? readOnly;
+   LocationTextfield_Widget({super.key,this.controller,this.onPressed,  this.readOnly = false,});
 
   @override
   Widget build(BuildContext context) {
     return TextField(
-
+      onTap:onPressed,
+      readOnly: readOnly!,
+      controller: controller,
       keyboardType: const TextInputType.numberWithOptions(),
       style: GoogleFonts.poppins(textStyle:  TextStyle(
         fontSize: font14,
@@ -26,9 +31,7 @@ class LocationTextfield_Widget extends StatelessWidget {
         disabledBorder: InputBorder.none,
         suffixIcon: IconButton(
           icon: Image.asset('assets/mapButton.png'),
-          onPressed: () {
-
-          },
+          onPressed: onPressed,
         ),
       ),
 

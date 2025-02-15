@@ -29,6 +29,7 @@ class NavBarScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         scrolledUnderElevation: 0,
         backgroundColor: whiteFFFF,
         title: Row(

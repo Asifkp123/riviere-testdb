@@ -18,6 +18,7 @@ import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCu
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
+import 'package:riviere/Modules/Driver/Provider/authProviderForDriver.dart';
 import 'package:riviere/Modules/Driver/Provider/saleReportScreenController_Driver.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
@@ -29,13 +30,21 @@ import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeS
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
+import 'package:riviere/Modules/SalesManager/controllers/authProviderForSalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import 'package:riviere/Modules/SalesManager/views/splashScreen/splashScreenForSalesManager.dart';
+import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
+import 'package:riviere/Modules/Salesman/views/splashScreen/splashScreenForDriver.dart';
+import 'package:riviere/Modules/Service%20Technician/controllers/authProviderForServiceTechnician.dart';
+import 'package:riviere/Modules/Service%20Technician/views/splashScreen/splashScreenForServiceTechnician.dart';
+import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
+import 'package:riviere/Modules/Store%20Operator/views/splashScreen/splashScreenForStoreOperator.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
@@ -51,7 +60,7 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
-import 'Modules/Sales Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
+import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
@@ -87,7 +96,7 @@ void main() async {
       create: (context) => MainProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SalesExecutiveAddEnquiryScreenProvider(),
+      create: (context) => SalesExecutiveProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => SalesmenHomescreenProvider(),
@@ -256,6 +265,21 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForSE(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForSalesMan(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForDriver(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForServiceTechnician(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForStoreOperator(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForSalesManager(),
     ),
   ], child: MyApp()));
 }

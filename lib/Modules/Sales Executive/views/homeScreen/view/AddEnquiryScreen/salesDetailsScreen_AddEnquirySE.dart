@@ -11,7 +11,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/AgreementRecieptScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
-import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
+import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/invoiceScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
@@ -26,7 +26,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
-        Provider.of<SalesExecutiveAddEnquiryScreenProvider>(context);
+        Provider.of<SalesExecutiveProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -415,7 +415,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value.decrement220mlSale,
@@ -431,7 +431,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return Text_Widget(
                                               text: value.sales220mlCount
@@ -441,7 +441,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value.increment220mlSale,
@@ -596,7 +596,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Consumer<
-                                                      SalesExecutiveAddEnquiryScreenProvider>(
+                                                      SalesExecutiveProvider>(
                                                   builder:
                                                       (context, value, child) {
                                                 return InkWell(
@@ -614,7 +614,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                 );
                                               }),
                                               Consumer<
-                                                      SalesExecutiveAddEnquiryScreenProvider>(
+                                                      SalesExecutiveProvider>(
                                                   builder:
                                                       (context, value, child) {
                                                 return Text_Widget(
@@ -625,7 +625,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                 );
                                               }),
                                               Consumer<
-                                                      SalesExecutiveAddEnquiryScreenProvider>(
+                                                      SalesExecutiveProvider>(
                                                   builder:
                                                       (context, value, child) {
                                                 return InkWell(
@@ -784,7 +784,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Consumer<
-                                                      SalesExecutiveAddEnquiryScreenProvider>(
+                                                      SalesExecutiveProvider>(
                                                   builder:
                                                       (context, value, child) {
                                                 return InkWell(
@@ -802,7 +802,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                 );
                                               }),
                                               Consumer<
-                                                      SalesExecutiveAddEnquiryScreenProvider>(
+                                                      SalesExecutiveProvider>(
                                                   builder:
                                                       (context, value, child) {
                                                 return Text_Widget(
@@ -813,7 +813,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                 );
                                               }),
                                               Consumer<
-                                                      SalesExecutiveAddEnquiryScreenProvider>(
+                                                      SalesExecutiveProvider>(
                                                   builder:
                                                       (context, value, child) {
                                                 return InkWell(
@@ -969,7 +969,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value.decrement1LSale,
@@ -985,7 +985,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return Text_Widget(
                                               text:
@@ -995,7 +995,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value.increment1LSale,
@@ -1148,7 +1148,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value
@@ -1165,7 +1165,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return Text_Widget(
                                               text: value.salesHotCoolDispenser
@@ -1175,7 +1175,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value
@@ -1314,7 +1314,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap:
@@ -1331,7 +1331,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return Text_Widget(
                                               text: value.salesBottleRak
@@ -1341,7 +1341,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap:
@@ -1480,7 +1480,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value
@@ -1497,7 +1497,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return Text_Widget(
                                               text: value
@@ -1508,7 +1508,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value
@@ -1647,7 +1647,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap:
@@ -1664,7 +1664,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return Text_Widget(
                                               text: value.salesManualPamp
@@ -1674,7 +1674,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap:
@@ -1813,7 +1813,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value
@@ -1830,7 +1830,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return Text_Widget(
                                               text: value.salesTissueDoublePly
@@ -1840,7 +1840,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                             );
                                           }),
                                           Consumer<
-                                                  SalesExecutiveAddEnquiryScreenProvider>(
+                                                  SalesExecutiveProvider>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value
@@ -1933,7 +1933,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
               child: CoupenRedeemedContainerWidget(),
             ),
 
-            Consumer<SalesExecutiveAddEnquiryScreenProvider>(
+            Consumer<SalesExecutiveProvider>(
                 builder: (context, value, child) {
               return GestureDetector(
                 onTap: () {

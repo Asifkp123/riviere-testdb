@@ -157,3 +157,11 @@ class JobRollModel {
   String jobRollTitle;
   JobRollModel(this.jobRollId, this.jobRollTitle);
 }
+
+class LocationsModel{
+  String locationId;
+  String locationName;
+  String regionName;
+  String routeNo;
+  LocationsModel(this.locationId,this.locationName,this.regionName,this.routeNo);
+}

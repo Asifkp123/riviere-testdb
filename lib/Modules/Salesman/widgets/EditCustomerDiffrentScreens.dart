@@ -253,7 +253,7 @@ class EditCustomerResidence_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child: const LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget()),
             TextFormField_Widget(
               star: true,
               title: "Street Name ",
@@ -867,7 +867,7 @@ class EditCustomerWatchman_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child: const LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget()),
             TextFormField_Widget(
               star: true,
               title: "Street Name ",
@@ -1529,7 +1529,7 @@ class EditCustomerCorporate_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child: const LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget()),
             TextFormField_Widget(
               star: true,
               title: "Street Name ",
@@ -2252,7 +2252,7 @@ class EditCustomerShop_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child: const LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget()),
             TextFormField_Widget(
               star: true,
               title: "Street Name ",

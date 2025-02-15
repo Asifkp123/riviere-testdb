@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -13,7 +13,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesExecutiveAddEnquiryScreenProvider>(
+    final homeProvider = Provider.of<SalesExecutiveProvider>(
         context,
         listen: false);
 
@@ -59,7 +59,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
         },
         //height: 50,
       ),
-      bottomNavigationBar: Consumer<SalesExecutiveAddEnquiryScreenProvider>(
+      bottomNavigationBar: Consumer<SalesExecutiveProvider>(
           builder: (context, saleValue, child) {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
@@ -76,7 +76,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
           ),
         );
       }),
-      body: Consumer<SalesExecutiveAddEnquiryScreenProvider>(
+      body: Consumer<SalesExecutiveProvider>(
           builder: (context, saleValue, child) {
         return Container(
           width: double.infinity,

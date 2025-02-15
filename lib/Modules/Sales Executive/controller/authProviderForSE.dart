@@ -336,30 +336,48 @@ class AuthProviderForSE with ChangeNotifier {
 
             if (messages.isNotEmpty) {
               final latestMessage = messages.first;
-              if (latestMessage.body != null) {
+              if (latestMessage?.body != null) {
                 final otp = _extractOtpFromMessage(latestMessage.body!);
                 if (otp != null && otp == _otp) {
+                  print(
+                      "SMS OTP matched: $otp"); // Safe logging with null check
                   updateOTP(otp);
                   _smsTimer?.cancel();
                 }
               }
             }
-          } catch (e) {
-            print("SMS Query Error: $e");
-            // Don't cancel timer on error, let it retry
+          } catch (e, stackTrace) {
+            print("SMS Query Error: ${e.toString()}");
+            print("Stack trace: $stackTrace");
           }
         });
-      } catch (e) {
-        print("SMS Listener Error: $e");
+      } catch (e, stackTrace) {
+        print("SMS Listener Error: ${e.toString()}");
+        print("Stack trace: $stackTrace");
       }
     } else {
-      print("SMS Permission denied");
+      print("SMS Permission status: ${permission.toString()}");
     }
   }
 
-  String? _extractOtpFromMessage(String message) {
-    RegExp regExp = RegExp(r'\b\d{6}\b'); // Matches 6-digit OTP
-    final match = regExp.firstMatch(message);
-    return match?.group(0);
+  String? _extractOtpFromMessage(String? message) {
+    if (message == null) {
+      print("Received null message for OTP extraction");
+      return null;
+    }
+
+    try {
+      RegExp regExp = RegExp(r'\b\d{6}\b');
+      final match = regExp.firstMatch(message);
+      final otp = match?.group(0);
+      if (otp != null) {
+        print("Successfully extracted OTP from message");
+      }
+      return otp;
+    } catch (e, stackTrace) {
+      print("Error extracting OTP: ${e.toString()}");
+      print("Stack trace: $stackTrace");
+      return null;
+    }
   }
 }
