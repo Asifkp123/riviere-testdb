@@ -470,7 +470,7 @@ class CreateLocationScreen extends StatelessWidget {
                                         );
                                       }).toList(),
                                       onChanged: (value) {
-                                        categoryProvider.updateRegion(value!);
+                                        categoryProvider.updateRegion(value!,context);
                                       },
                                       icon: Icon(
                                           Icons.keyboard_arrow_down_outlined,

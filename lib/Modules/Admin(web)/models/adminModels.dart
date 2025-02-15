@@ -10,9 +10,9 @@ class BuildingsDetails{
   String buldingRegionId;
   String buildingName;
   String buildingNumber;
-  String buildingLatitude;
-  String buildingLongitude;
-  String buildingAddress;
+  double buildingLatitude;
+  double buildingLongitude;
+  String buildingStreetName;
   BuildingsDetails(
       this.buildingId,
       this.buldingRegion,
@@ -21,7 +21,7 @@ class BuildingsDetails{
       this.buildingNumber,
       this.buildingLatitude,
       this.buildingLongitude,
-      this.buildingAddress,
+      this.buildingStreetName,
       );
 }
 
@@ -36,8 +36,8 @@ class StaffDetailsClass {
    String staffImage;
    String staffPhoneNumber;
    String staffWhatsappNumber;
-   String staffRoute;
-   String staffRouteId;
+   List<String> staffRoute;
+   List<String> staffRouteId;
    String activeCustomer;
    bool isDeactivated = false;
 

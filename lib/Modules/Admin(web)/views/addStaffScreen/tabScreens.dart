@@ -178,30 +178,35 @@ class EmployeeDetailScreen extends StatelessWidget {
 
                   return InkWell(
                     onTap: () {
-                      staffDetails.setSelectedRoute(staff.staffRoute);
-                      staffDetails.setSelectedJobRole(staff.staffJobRole);
-                      staffDetails.setSelectedRegion(staff.staffRegion);
+                      Future.microtask((){
+                        staffDetails.updateRoutes(staff.staffRoute);
+                        staffDetails.setSelectedJobRole(staff.staffJobRole);
+                        staffDetails.setSelectedRegion(staff.staffRegion);
 
-                      staffDetails.staffEmployeeIdController.text =
-                          staff.staffEmployeeId;
-                      staffDetails.staffRoteController.text = staff.staffRoute;
-                      staffDetails.staffNameController.text = staff.staffName;
-                      staffDetails.staffPhoneNumberController.text =
-                          staff.staffPhoneNumber;
-                      staffDetails.staffWhatsappController.text =
-                          staff.staffWhatsappNumber;
-                      staffDetails.staffEmiratesIdController.text =
-                          staff.staffEmiratesId;
+                        staffDetails.staffEmployeeIdController.text =
+                            staff.staffEmployeeId;
+                        staffDetails.staffRoteController.text = staff.staffRoute.join(", ");
+                        staffDetails.staffNameController.text = staff.staffName;
+                        staffDetails.staffPhoneNumberController.text =
+                            staff.staffPhoneNumber;
+                        staffDetails.staffWhatsappController.text =
+                            staff.staffWhatsappNumber;
+                        staffDetails.staffEmiratesIdController.text =
+                            staff.staffEmiratesId;
 
-                      callNext(
-                          StaffDetailsPage(
-                            staffId: staff.staffId,
-                            staffJobRole: staff.staffJobRole,
-                            staffRegion: staff.staffRegion,
-                            staffRoute: staff.staffRoute,
-                            staffImage: staff.staffImage,
-                          ),
-                          context);
+                      });
+
+                      Future.delayed(Duration(milliseconds: 100), () {
+                        callNext(
+                            StaffDetailsPage(
+                              staffId: staff.staffId,
+                              staffJobRole: staff.staffJobRole,
+                              staffRegion: staff.staffRegion,
+                              staffRoute: staff.staffRoute.join(", "),
+                              staffImage: staff.staffImage,
+                            ),
+                            context);
+                      });
                     },
                     child: Container(
                       padding: const EdgeInsets.all(8),
@@ -339,15 +344,10 @@ class EmployeeDetailScreen extends StatelessWidget {
                                           (context2, adminProvider, child) {
                                         return Consumer<
                                                 DatabaseFunctionProvider>(
-                                            builder: (context1, routeProvider,
-                                                child) {
-                                          List<RouteDetails> filteredRoutes =
-                                              routeProvider.routeDetailsList
-                                                  .where((route) =>
-                                                      route.routeId ==
-                                                      staff.staffRouteId)
+                                            builder: (context1, routeProvider, child) {
+                                              List<RouteDetails> filteredRoutes = routeProvider.routeDetailsList
+                                                  .where((route) => staff.staffRouteId.contains(route.routeId))
                                                   .toList();
-
                                           return ListView.builder(
                                             scrollDirection: Axis.horizontal,
                                             itemCount: filteredRoutes.length,

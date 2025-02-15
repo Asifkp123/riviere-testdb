@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:multi_select_flutter/chip_display/multi_select_chip_display.dart';
+import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
+import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextField.dart';
 
@@ -224,7 +227,6 @@ class AddStaffPage extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                
                                     SizedBox(height: 1),
                                     Container(
                                       height: 59,
@@ -264,7 +266,7 @@ class AddStaffPage extends StatelessWidget {
                                                       .regionEditable
                                                   ? (value) {
                                                       categoryProvider
-                                                          .updateRegion(value!);
+                                                          .updateRegion(value!,context);
                                                     }
                                                   : null,
                                               icon: Icon(
@@ -326,50 +328,81 @@ class AddStaffPage extends StatelessWidget {
                                       height: 59,
                                       width: 500,
                                       margin: EdgeInsets.symmetric(horizontal: 4),
-                                      padding: EdgeInsets.symmetric(
-                                          vertical: 3, horizontal: 8),
+                                      padding: EdgeInsets.symmetric(vertical: 3, horizontal: 3),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(14),
                                       ),
-                                      child: Consumer<AdminProvider>(
-                                          builder: (context1, value1, child) {
-                                        return Consumer<DatabaseFunctionProvider>(
-                                          builder:
-                                              (context, categoryProvider, child) {
-                                            return DropdownButtonHideUnderline(
-                                              child: DropdownButton<String>(
-                                                value: value1.selectedRouteNo
-                                                        .isNotEmpty
-                                                    ? value1.selectedRouteNo
-                                                    : null,
-                                                hint: Text("Select Route",
+                                      child: Consumer<DatabaseFunctionProvider>(
+                                        builder: (context, categoryProvider, child) {
+                                          return Consumer<AdminProvider>(
+                                            builder: (context1, value1, child) {
+
+                                              if (categoryProvider.selectedRegion.isEmpty) {
+                                                return Container(
+                                                  alignment: Alignment.centerLeft,
+                                                  child: Text(
+                                                    "Please select a region",
                                                     style: TextStyle(
-                                                        color: Colors.black)),
-                                                items: categoryProvider
-                                                    .routeDetailsList
-                                                    .map((region) {
-                                                  return DropdownMenuItem<String>(
-                                                    value: region.routeNo,
-                                                    child: Text(region.routeNo,
-                                                        style: TextStyle(
-                                                            fontSize: 16,
-                                                            color: Colors.black)),
-                                                  );
-                                                }).toList(),
-                                                onChanged: (value) {
-                                                  value1.updateRoute(value!);
-                                                },
-                                                icon: Icon(
-                                                    Icons
-                                                        .keyboard_arrow_down_outlined,
-                                                    color: Colors.black),
-                                              ),
-                                            );
-                                          },
-                                        );
-                                      }),
+                                                      color: Colors.grey[600],
+                                                      fontSize: 14,
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+
+                                              List<String> filteredRoutes = categoryProvider.routeDetailsList
+                                                  .where((route) => route.region == categoryProvider.selectedRegion)
+                                                  .map((route) => route.routeNo)
+                                                  .toList();
+
+                                              if (filteredRoutes.isEmpty) {
+                                                return Padding(
+                                                  padding: const EdgeInsets.all(8.0),
+                                                  child: Container(
+                                                    alignment: Alignment.centerLeft,
+                                                    child: Text(
+                                                      "No routes available for ${categoryProvider.selectedRegion}",
+                                                      style: TextStyle(
+                                                        color: Colors.grey[600],
+                                                        fontSize: 14,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+                                              return Padding(
+                                                padding:  EdgeInsets.symmetric(vertical: 3),
+                                                child: MultiSelectDialogField(
+                                                  items: filteredRoutes
+                                                      .map((routeNo) => MultiSelectItem<String>(routeNo, routeNo))
+                                                      .toList(),
+                                                  initialValue: value1.selectedRoutes,
+                                                  title: Text("Select Routes"),
+                                                  buttonText: Text(
+                                                    value1.selectedRoutes.isNotEmpty
+                                                        ? value1.selectedRoutes.join(", ")
+                                                        : "Select Routes",
+                                                    style: TextStyle(color: Colors.black),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                  onConfirm: (values) {
+                                                    value1.updateRoutes(values.cast<String>());
+                                                  },
+                                                  chipDisplay: MultiSelectChipDisplay.none(),
+                                                  decoration: BoxDecoration(),
+                                                  buttonIcon: Icon(Icons.keyboard_arrow_down_sharp, color: Colors.black),
+                                                  dialogWidth: MediaQuery.of(context).size.width * 0.3,
+                                                  dialogHeight: MediaQuery.of(context).size.height * 0.3,
+                                                ),
+                                              );
+                                            },
+                                          );
+                                        },
+                                      ),
                                     ),
+
+
                                   ],
                                 ),
                               ),
@@ -484,10 +517,12 @@ class AddStaffPage extends StatelessWidget {
                               Expanded(
                                 child: PrimaryButton_Widget(
                                   text: 'Submit',
-                                  onPressed: () {
+                                  onPressed: () async{
                                     if (staffValue.staffEmployeeIdController.text.isEmpty ||
                                         staffValue.staffEmiratesIdController.text
                                             .isEmpty ||
+                                        staffValue.selectedJobRole == "Select JobRole"||
+                                        staffValue.selectedRoutes.isEmpty ||
                                         staffValue
                                             .staffNameController.text.isEmpty ||
                                         staffValue.staffPhoneNumberController.text
@@ -495,7 +530,6 @@ class AddStaffPage extends StatelessWidget {
                                         staffValue.staffWhatsappController.text
                                             .isEmpty ||
                                         staffValue.selectedRegion.isEmpty ||
-                                        staffValue.selectedRouteNo.isEmpty ||
                                         staffValue.selectedEmployeeType.isEmpty) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(
@@ -505,8 +539,7 @@ class AddStaffPage extends StatelessWidget {
                                         ),
                                       );
                                     } else {
-                                      staffValue.addStaffDetails(context);
-                                      // staffValue.getStaffDetails();
+                                       staffValue.addStaffDetails(context);
                                       staffValue.clearStaffField();
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(
