@@ -11,8 +11,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/SizedBox.dart';
 
-class LoginScreenForApp extends StatelessWidget {
-  const LoginScreenForApp({super.key});
+class LoginScreenForSEApp extends StatelessWidget {
+  const LoginScreenForSEApp({super.key});
 
   @override
   Widget build(BuildContext context) {

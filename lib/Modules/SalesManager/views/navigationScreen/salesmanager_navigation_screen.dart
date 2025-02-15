@@ -28,6 +28,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
         builder: (context1, value1, child) {
       return Scaffold(
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           scrolledUnderElevation: 0,
           backgroundColor: whiteFFFF,
           title: Row(
