@@ -21,9 +21,9 @@ void showDeleteConfirmationDialog(BuildContext context, String id,String  from) 
         Navigator.of(context).pop(); // Close the dialog
       }, ),
 
-          Consumer<DatabaseFunctionProvider>(
-            builder: (context1,value1,child) {
-              return Consumer<AdminProvider>(
+
+
+                Consumer<AdminProvider>(
                   builder: (context,value,child) {
                     return PrimaryButton_Widget(text: "Submit", onPressed: () {
                       if (from == "deleteRegion") {
@@ -39,16 +39,15 @@ void showDeleteConfirmationDialog(BuildContext context, String id,String  from) 
                         back(context);
                       }
                       else if(from=="deleteLocation"){
-                        value1.deleteLocationsForAdmin(context1,id);
+                        value.deleteLocationsForAdmin(context,id);
                         back(context);
                       }
                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Deleted successfully"),backgroundColor: Colors.red,));
                     },
                     );
 
-                  } );
-            }
-          )
+                  } )
+
         ],
       );
     },
