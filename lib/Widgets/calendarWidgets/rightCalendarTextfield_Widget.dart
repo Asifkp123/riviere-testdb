@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Constants/fontSize.dart';
+import '../../Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 
 class CalendarTextfield_Widget extends StatelessWidget {
   final String? label;
@@ -77,6 +79,7 @@ TextEditingController datePickerController =
 // }
 
 void onTapFunction(BuildContext context) async {
+  SalesExecutiveProvider salesExecutiveAddEnquiryScreenProvider =Provider.of<SalesExecutiveProvider>(context, listen: false);
   DateTime? pickedDate = await showDatePicker(
     context: context,
     lastDate: DateTime(2200),
@@ -85,6 +88,7 @@ void onTapFunction(BuildContext context) async {
   );
 
   if (pickedDate != null) {
+    salesExecutiveAddEnquiryScreenProvider.enquiryFollowUpDate=pickedDate;
     datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
   }
 }

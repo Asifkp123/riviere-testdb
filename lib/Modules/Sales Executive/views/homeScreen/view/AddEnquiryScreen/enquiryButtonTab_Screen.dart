@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -17,8 +17,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
   EnquiryButtonTabScreen({super.key});
 
   Future<void> _refreshData(BuildContext context) async {
-    MainProvider mainProvider =
-        Provider.of<MainProvider>(context, listen: false);
+    MainProvider mainProvider = Provider.of<MainProvider>(context, listen: false);
     mainProvider.setLoading(true); // Set loading state to true
 
     // Simulate a network call or data refresh
@@ -26,14 +25,13 @@ class EnquiryButtonTabScreen extends StatelessWidget {
 
     mainProvider.setLoading(false); // Reset loading state to false
   }
-
+  final formKey = GlobalKey<FormState>();
   final List<String> buttonName = [
     " Residence Customer",
     " Watchman",
     " Corporate Customer",
     " Shop",
   ];
-
   final List<String> demoImage = [
     'assets/icons/person.png',
     'assets/icons/watchman.png',
@@ -73,27 +71,27 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                 height: 32,
                 color: whiteF7F7,
                 child: Consumer<SalesExecutiveHomeScreenProvider>(
-                    builder: (context, value, child) {
+                    builder: (context56, value, child) {
                   return ListView.builder(
                     padding: EdgeInsets.zero,
                     itemCount: 5,
                     shrinkWrap: true,
                     scrollDirection: Axis.horizontal,
-                    itemBuilder: (BuildContext context, int index) {
+                    itemBuilder: (BuildContext context12, int index) {
                       // Check if the current index is the selected index
                       bool isSelected = value.selectedIndexOfExNav == index;
                       return GestureDetector(
                         onTap: () {
                           // Update the selected index when tapped
                           value.selectIndex(index);
-                          _refreshData(context);
+                          // _refreshData(context);
                         },
                         child: Container(
                           margin: const EdgeInsets.symmetric(horizontal: 6),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 15, vertical: 5),
                           decoration: BoxDecoration(
-                            boxShadow: [
+                            boxShadow: const [
                               BoxShadow(
                                 offset: Offset(0, 0),
                                 color: grey0D0D,
@@ -136,8 +134,8 @@ class EnquiryButtonTabScreen extends StatelessWidget {
               SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.only(),
-                child: Consumer<SalesExecutiveAddEnquiryScreenProvider>(
-                  builder: (context, value, child) {
+                child: Consumer<SalesExecutiveProvider>(
+                  builder: (context52, value, child) {
                     return Column(
                       children: [
                         Row(
@@ -245,14 +243,14 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                   },
                 ),
               ),
-              Consumer<SalesExecutiveAddEnquiryScreenProvider>(
+              Consumer<SalesExecutiveProvider>(
                 builder: (context, value, child) {
                   return value.currentIndex == 0
-                      ? AddEnquiryResidence_Screen()
+                      ? AddEnquiryResidence_Screen(formKey: formKey,)
                       : value.currentIndex == 1
-                          ? const AddEnquiryWatchman_Screen()
+                          ? AddEnquiryWatchman_Screen(formKey: formKey,)
                           : value.currentIndex == 2
-                              ? const AddEnquiryCorporate_Screen()
+                              ?  AddEnquiryCorporate_Screen(formKey: formKey,)
                               : const AddEnquiryShop_Screen();
                 },
               ),
