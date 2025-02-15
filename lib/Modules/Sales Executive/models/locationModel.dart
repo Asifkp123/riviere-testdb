@@ -10,3 +10,14 @@ class LocationModel {
       this.locationRoute,);
 
 }
+
+class SupplierModel {
+  String  supplierId;
+  String supplierName;
+
+  SupplierModel(
+      this.supplierId,
+      this.supplierName,
+    );
+
+}

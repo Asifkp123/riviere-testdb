@@ -264,7 +264,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
                   onPressed: (){
-                    showCustomBottomSheet(context,"106","1");
+                    provider.setSelectedLocation();
+                    showLocationBottomSheet(context,"106","1",provider.enquiryCustomerLocationCt.text);
                   },
                   readOnly: true,
                   controller:provider.enquiryCustomerLocationCt,
@@ -281,57 +282,28 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               }
           ),
 
-          const SizedBox(
-            height: 10,
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 16.0),
-            child: Row(
-              children: [
-                Text(
-                  "Building Name",
-                  style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                          color: grey5454,
-                          fontSize: font13,
-                          fontWeight: wt400)),
-                ),
-                sizedBoxWT3,
-                Text(
-                  ' *',
-                  style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                          color: red04700,
-                          fontSize: font13,
-                          fontWeight: wt400)),
-                )
-              ],
-            ),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context12,provider,child) {
+                return TextFormField_Widget(
+                  onPressed: (){
+                    provider.setSelectedBuildingName();
+                    showBuildingNameBottomSheet(context,"106","1",provider.enquiryCustomerBuildingNameCt.text);
+                  },
+                  readOnly: true,
+                  controller:provider.enquiryCustomerBuildingNameCt,
+                  showMandatoryIcon: true,
+                  title: "Building Name",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please select your Building Name';
+                    }
+                    return null;
+                  },
+                );
+              }
           ),
           const SizedBox(
-            height: 2,
-          ),
-          CustomAutocomplete_GM(
-            showTitle: false,
-            borderRadius: 15,
-            title: '',
-            hintTextSize: 14,
-            hintText: 'Select a Building',
-            options: [
-              'Burj Khalifa',
-              'Burj Al Arab',
-              'Sheikh Zayed Grand Mosque',
-              'Emirates Palace',
-              'Museum of the Future',
-              'Dubai Mall',
-              'Jumeirah Emirates Towers',
-              'Cayan Tower',
-              'Dubai Opera'
-            ],
-            onSelected: (String value) {},
-          ),
-          const SizedBox(
-            height: 10,
+            height: 5,
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context15,provider,child) {
@@ -341,6 +313,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: TextFormField2_Widget(
+                        controller: provider.enquiryCustomerBuildingNumberCt,
                         showMandatoryIcon: true,
                         title: "Building Number",
                         validator: (value) {
@@ -747,39 +720,19 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             color: const Color.fromARGB(255, 230, 247, 255),
             child: Column(
               children: [
-                Align(
-                  alignment: const Alignment(-0.88, 0),
-                  child: Text(
-                    "Current Supplier",
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            color: grey5454,
-                            fontSize: font13,
-                            fontWeight: wt400)),
-                  ),
-                ),
-                const SizedBox(
-                  height: 2,
-                ),
                 Consumer<SalesExecutiveProvider>(
                     builder: (context12,provider,child) {
-                      return CustomAutocomplete_GM(
-                        showTitle: false,
-                        borderRadius: 15,
-                        title: '',
-                        hintTextSize: 14,
-                        hintText: 'Current Supplier',
-                        options: [
-                          "Ahlan Pure Drinking Water Company LLC",
-                          "Al Ain Mineral Water Bottling Factory",
-                          "Al Amtar Fresh Water LLC",
-                          "Al Fajer Pure Drinking Water",
-                          "Al Fajer Pure Drinking Water",
-                          "Dubai Water Filling Station",
-                          "Emirates Natural Drinking Water",
-                        ],
-                        onSelected: (String value) {
-                          provider.setCurrentSupplier(value);
+                      return TextFormField_Widget(
+                        onPressed: (){
+                          provider.setSelectedCurrentSupplier();
+                          showCurrentSupplierBottomSheet(context,"106","1",provider.enquiryCustomerCurrentSupplierCt.text);
+                        },
+                        readOnly: true,
+                        controller:provider.enquiryCustomerCurrentSupplierCt,
+                        showMandatoryIcon: false,
+                        title: "Current Supplier",
+                        validator: (value) {
+                          return null;
                         },
                       );
                     }
