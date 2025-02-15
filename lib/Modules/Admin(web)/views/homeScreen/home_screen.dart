@@ -58,15 +58,18 @@ class HomeScreenForAdmin extends StatelessWidget {
     ComplaintCategoryScreen(),
     RefferalScreen(),
     DispenserQRCodeScreen(),
-    // Center(
-    //   child: Text('Dispenser QR Code Screen'),
-    // ),
+
     AddRoutesScreen(),
     Consumer<AdminProvider>(builder: (context, regValue, child) {
       regValue.getRegionsForAdmin();
       return AddRegionScreen();
     }),
-    AddLocationScreen(),
+    Consumer<AdminProvider>(
+      builder: (context,locValue,child) {
+        locValue.getLocationsForAdmin();
+        return AddLocationScreen();
+      }
+    ),
     AddBuildingScreen(),
     Consumer<AdminProvider>(builder: (context, custValue, child) {
       custValue.getCustomerType();

@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../models/adminModels.dart';
 
@@ -77,7 +78,6 @@ class DatabaseFunctionProvider with ChangeNotifier {
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
-          print("Fetched Route Data: $map"); // ✅ Debugging Print
 
           routeDetailsList.add(RouteDetails(
             map["ROUTE_ID"] ?? '',
@@ -96,7 +96,12 @@ class DatabaseFunctionProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching routes: $e");
     }
+    }
     notifyListeners();
+    List<String> getRouteNumbers() {
+      return routeDetailsList.map((route) => route.routeNo).toList();
+
+
   }
 
   /// **Delete Route from Firestore**
@@ -147,8 +152,8 @@ class DatabaseFunctionProvider with ChangeNotifier {
             jobRollModelList.add(JobRollModel(
                 element.id, reg["JOBROLL_TITLE"].toString() ?? ""));
 
-            // Print Each Job Roll
-            print("JobRoll ID: ${element.id}, Title: ${reg["JOBROLL_TITLE"]}");
+            // // Print Each Job Roll
+            // print("JobRoll ID: ${element.id}, Title: ${reg["JOBROLL_TITLE"]}");
           });
 
           print("Total Job Roles: ${jobRollModelList.length}");

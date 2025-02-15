@@ -48,6 +48,7 @@ import 'package:riviere/Modules/Store%20Operator/views/splashScreen/splashScreen
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
@@ -59,7 +60,7 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
-import 'Modules/Sales Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
+import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
@@ -77,7 +78,7 @@ void main() async {
   if (kIsWeb) {
     {
       await Firebase.initializeApp(
-          options: FirebaseOptions(
+          options:  FirebaseOptions(
               apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
               authDomain: "riviere-a1ff4.firebaseapp.com",
               projectId: "riviere-a1ff4",
@@ -95,7 +96,7 @@ void main() async {
       create: (context) => MainProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SalesExecutiveAddEnquiryScreenProvider(),
+      create: (context) => SalesExecutiveProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => SalesmenHomescreenProvider(),
@@ -310,7 +311,7 @@ class MyApp extends StatelessWidget {
               // home: BottomNavigationBarForSubscriberCustomer(),
               home: SplashScreenForDriver()
               // home: HomeScreenForAdmin()
-              );
+          );
         });
   }
 }

@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/myColors.dart';
 
 class EnableSwitch_Widget extends StatefulWidget {
-  const EnableSwitch_Widget({super.key});
+  final ValueChanged<bool>? onSwitchChanged; // Callback to return the switch state
+
+  const EnableSwitch_Widget({
+    super.key,
+     this.onSwitchChanged, // Require the callback
+  });
 
   @override
   _EnableSwitch_WidgetState createState() => _EnableSwitch_WidgetState();
@@ -15,6 +20,8 @@ class _EnableSwitch_WidgetState extends State<EnableSwitch_Widget> {
     setState(() {
       isSwitched = value;
     });
+    // Notify the parent widget about the switch state change
+    widget.onSwitchChanged!(value);
   }
 
   @override
@@ -24,15 +31,15 @@ class _EnableSwitch_WidgetState extends State<EnableSwitch_Widget> {
       child: Switch(
         value: isSwitched,
         onChanged: toggleSwitch,
-        activeColor: whiteFFFF, // Color when the switch is on
-        inactiveThumbColor: whiteFFFF, // Color of the thumb when off
-        inactiveTrackColor: grey9F9F, // Color of the track when off
-        trackColor: WidgetStateProperty.resolveWith<Color?>(
-          (Set<WidgetState> states) {
-            if (states.contains(WidgetState.selected)) {
-              return redB0004; // Color of the track when on
+        activeColor: Colors.white, // Color when the switch is on
+        inactiveThumbColor: Colors.white, // Color of the thumb when off
+        inactiveTrackColor: Colors.grey, // Color of the track when off
+        trackColor: MaterialStateProperty.resolveWith<Color?>(
+              (Set<MaterialState> states) {
+            if (states.contains(MaterialState.selected)) {
+              return Colors.red; // Color of the track when on
             }
-            return grey9F9F; // Color of the track when off
+            return Colors.grey; // Color of the track when off
           },
         ),
       ),
