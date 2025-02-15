@@ -64,7 +64,7 @@ class HomeScreenForAdmin extends StatelessWidget {
       regValue.getRegionsForAdmin();
       return AddRegionScreen();
     }),
-    Consumer<DatabaseFunctionProvider>(
+    Consumer<AdminProvider>(
       builder: (context,locValue,child) {
         locValue.getLocationsForAdmin();
         return AddLocationScreen();
