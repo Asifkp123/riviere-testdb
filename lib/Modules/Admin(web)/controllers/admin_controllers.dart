@@ -773,8 +773,8 @@ class AdminProvider with ChangeNotifier {
       "REGION_ID": regionId,
       "BUILDING_NAME": buildingNameController.text,
       "BUILDING_NUMBER": buildingNumberController.text,
-      "LATITUDE": buildingLatitudeController.text,
-      "LONGITUDE": buildingLongitudeController.text,
+      "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
+      "LONGITUDE": double.tryParse(buildingLongitudeController.text) ?? 0.0,
       "BUILDING_STREET_NAME": buildingStreetNameController.text,
       "ADDED_BY": "",
       "ADDED_DATE": DateTime.now(),
@@ -956,9 +956,9 @@ class AdminProvider with ChangeNotifier {
           break;
         }
       }
-      final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
-      // Get route ID
+      final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
+      // Get route ID.... and store database to list .........
       List<String> selectedRouteIds = [];
       for (String routeNo in _selectedRoutes) {
         for (RouteDetails route in routeValue.routeDetailsList) {
@@ -987,8 +987,6 @@ class AdminProvider with ChangeNotifier {
         "ADDED_TIME": DateTime.now(),
       };
 
-
-
       await db.collection("STAFF_DETAILS")
           .doc(staffId)
           .set(staffDetails, SetOptions(merge: true));
@@ -1011,9 +1009,8 @@ class AdminProvider with ChangeNotifier {
   String get selectedRouteNo => _selectedRouteNo;
   bool get isEditable => _isEditable;
 
+  // store firebase to list.............
   List<String> _selectedRoutes = [];
-
-
   List<String> get selectedRoutes => _selectedRoutes;
   void updateRoutes(List<String> newRoutes) {
     _selectedRoutes = newRoutes;
@@ -1183,8 +1180,6 @@ class AdminProvider with ChangeNotifier {
         "DELETED_TIME": DateTime.now(),
       });
 
-      print("filterList...............");
-      print(filteredStaffList.length.toString());
       int index = filteredStaffList.indexWhere((b) => b.staffId == stafId);
       if (index != -1) {
         filteredStaffList.removeAt(index);
@@ -1215,13 +1210,11 @@ class AdminProvider with ChangeNotifier {
       _showAllStaff = false;
       _selectedRegion = region;
 
-      debugPrint("Filtering for region: $_selectedRegion");
 
       _filteredStaffList = addStaffDetailsList
           .where((staff) => staff.staffRegion == _selectedRegion)  // Direct comparison
           .toList();
 
-      debugPrint("Filtered List Count: ${_filteredStaffList.length}");
     }
 
     notifyListeners();

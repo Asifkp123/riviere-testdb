@@ -182,17 +182,12 @@ class EmployeeDetailScreen extends StatelessWidget {
                         staffDetails.updateRoutes(staff.staffRoute);
                         staffDetails.setSelectedJobRole(staff.staffJobRole);
                         staffDetails.setSelectedRegion(staff.staffRegion);
-
-                        staffDetails.staffEmployeeIdController.text =
-                            staff.staffEmployeeId;
+                        staffDetails.staffEmployeeIdController.text = staff.staffEmployeeId;
                         staffDetails.staffRoteController.text = staff.staffRoute.join(", ");
                         staffDetails.staffNameController.text = staff.staffName;
-                        staffDetails.staffPhoneNumberController.text =
-                            staff.staffPhoneNumber;
-                        staffDetails.staffWhatsappController.text =
-                            staff.staffWhatsappNumber;
-                        staffDetails.staffEmiratesIdController.text =
-                            staff.staffEmiratesId;
+                        staffDetails.staffPhoneNumberController.text = staff.staffPhoneNumber;
+                        staffDetails.staffWhatsappController.text = staff.staffWhatsappNumber;
+                        staffDetails.staffEmiratesIdController.text = staff.staffEmiratesId;
 
                       });
 

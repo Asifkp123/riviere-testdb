@@ -371,7 +371,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                     Row(
                                                       children: [
                                                         Text_Widget(
-                                                          text: 'Address',
+                                                          text: 'Street Name',
                                                           fontSize: 16,
                                                           fontweight: wt400,
                                                         ),
@@ -675,7 +675,7 @@ class CreateBuildingScreen extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Text_Widget(
-                                    text: '   Address',
+                                    text: '   Street Name',
                                     fontSize: 12,
                                     fontweight: wt400,
                                   ),
@@ -696,7 +696,7 @@ class CreateBuildingScreen extends StatelessWidget {
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide.none,
                                       borderRadius: BorderRadius.circular(8)),
-                                  hintText: 'Enter Address',
+                                  hintText: 'Enter Street Name',
                                 ),
                               ),
                             ),
@@ -1019,7 +1019,7 @@ class UpdateBuildings extends StatelessWidget {
                             child: Row(
                               children: [
                                 Text_Widget(
-                                  text: '   StreetName',
+                                  text: '   Street Name',
                                   fontSize: 12,
                                   fontweight: wt400,
                                 ),
@@ -1040,7 +1040,7 @@ class UpdateBuildings extends StatelessWidget {
                                 border: OutlineInputBorder(
                                     borderSide: BorderSide.none,
                                     borderRadius: BorderRadius.circular(8)),
-                                hintText: 'Enter StreetName',
+                                hintText: 'Enter Street Name',
                               ),
                             ),
 
