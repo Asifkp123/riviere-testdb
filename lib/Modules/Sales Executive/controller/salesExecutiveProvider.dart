@@ -378,6 +378,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController enquiryCustomerLocationCt = TextEditingController();
   TextEditingController enquiryCustomerAuthorityNameCt = TextEditingController();
   TextEditingController enquiryCustomerDesignationCt = TextEditingController();
+  TextEditingController enquiryCustomerStaffPhoneCt = TextEditingController();
   TextEditingController enquiryCustomerLandmarkCt = TextEditingController();
   TextEditingController enquiryCustomerMainRoadCt = TextEditingController();
   TextEditingController enquiryCustomerStreetCt = TextEditingController();
@@ -396,6 +397,8 @@ DateTime enquiryFollowUpDate=DateTime.now();
   double enquiryBuildingLocationLat=0;
   double enquiryBuildingLocationLong=0;
   String selectedDay="Monday";
+  String paymentMode="Cash";
+  String paymentTerm="6 month";
   bool enquiryDndStatus=false;
 
   setCurrentSupplier(String value){
@@ -413,6 +416,16 @@ DateTime enquiryFollowUpDate=DateTime.now();
     'Thursday',
     'Saturday',
     'Sunday',
+  ];
+  List<String> paymentModesList = [
+    'Cash',
+    'Upi',
+    'Cheque',
+  ];
+  List<String> paymentTermsList = [
+    '6 month',
+    '7 month',
+    '8 month',
   ];
 
   /// add enquiry
@@ -462,6 +475,14 @@ DateTime enquiryFollowUpDate=DateTime.now();
     enquiryMap["ADDED_BY_DATE"]=now;
     enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
     enquiryMap["ENQUIRY_STATUS"]="SAVE";
+    /// corporate customer
+    enquiryMap["AUTHORITY_NAME"]=enquiryCustomerAuthorityNameCt.text;
+    enquiryMap["DESIGNATION"]=enquiryCustomerDesignationCt.text;
+    enquiryMap["STAFF_PHONE"]=enquiryCustomerStaffPhoneCt.text;
+    enquiryMap["CREDIT_LIMIT"]=enquiryCustomerCreditLimitCt.text;
+    enquiryMap["PAYMENT_MODE"]=paymentMode;
+    enquiryMap["PAYMENT_TERM"]=paymentTerm;
+
     db.collection("ENQUIRIES").doc("EN$key").set(enquiryMap);
     notifyListeners();
     finish(context);
@@ -471,7 +492,17 @@ DateTime enquiryFollowUpDate=DateTime.now();
     selectedDay= week;
     notifyListeners();
   }
-
+  /// select payment mode
+  selectPaymentMode(String value){
+    paymentMode= value;
+    notifyListeners();
+  }
+  /// select payment terms
+  selectPaymentTerms(String value){
+    paymentTerm= value;
+    notifyListeners();
+  }
+  ///
   /// pick Location lat long
   pickLocationLatAndLong(LatLng location,String address){
     enquiryBuildingLocationLat=location.latitude;

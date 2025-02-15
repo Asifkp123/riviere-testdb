@@ -250,7 +250,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                       : value.currentIndex == 1
                           ? AddEnquiryWatchman_Screen(formKey: formKey,)
                           : value.currentIndex == 2
-                              ? const AddEnquiryCorporate_Screen()
+                              ?  AddEnquiryCorporate_Screen(formKey: formKey,)
                               : const AddEnquiryShop_Screen();
                 },
               ),
