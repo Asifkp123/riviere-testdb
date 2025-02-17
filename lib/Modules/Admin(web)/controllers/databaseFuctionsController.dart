@@ -96,13 +96,11 @@ class DatabaseFunctionProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching routes: $e");
     }
-    }
     notifyListeners();
-    List<String> getRouteNumbers() {
-      return routeDetailsList.map((route) => route.routeNo).toList();
+    }
 
 
-  }
+
 
   /// **Delete Route from Firestore**
   Future<void> deleteRoute(String routeId) async {
@@ -143,7 +141,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
           (value) {
         if (value.docs.isNotEmpty) {
           jobRollModelList.clear();
-          print("Fetched Job Roles from Firebase");
+          // print("Fetched Job Roles from Firebase");
 
           value.docs.forEach((element) {
             Map<String, dynamic> reg = element.data();
@@ -156,7 +154,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
             // print("JobRoll ID: ${element.id}, Title: ${reg["JOBROLL_TITLE"]}");
           });
 
-          print("Total Job Roles: ${jobRollModelList.length}");
+          // print("Total Job Roles: ${jobRollModelList.length}");
         } else {
           print("No Job Roles found in Firebase.");
         }
