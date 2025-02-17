@@ -90,7 +90,7 @@ class CalenderBoxWithDate_Widget extends StatelessWidget {
                 child: Text(
                   datePickerController.text,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 12,
                     fontFamily: 'Poppins',
                     package: 'google_fonts',
                   ),
@@ -99,7 +99,7 @@ class CalenderBoxWithDate_Widget extends StatelessWidget {
             ),
             InkWell(
                 //onTap: () => onTapFunction(context),
-                child: Icon(Icons.calendar_month_outlined, color: iconColor)),
+                child: Icon(Icons.calendar_month_outlined, color: iconColor,size: 18,)),
             sizedBoxWT3
           ],
         ),

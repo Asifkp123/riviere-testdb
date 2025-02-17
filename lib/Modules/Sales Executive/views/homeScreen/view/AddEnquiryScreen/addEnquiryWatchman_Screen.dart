@@ -727,7 +727,8 @@ const SizedBox(height: 10,),
                             text: 'Save as Enquiry',
                             onPressed: () {
                               if (formKey.currentState!.validate()) {
-                                value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone);
+                                String key = DateTime.now().millisecondsSinceEpoch.toString();
+                                value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
                               }
                             })),
                     sizedBoxWT10,
@@ -735,7 +736,15 @@ const SizedBox(height: 10,),
                       child: PrimaryButton_Widget(
                         text: 'Continue',
                         onPressed: () {
-                          callNext(SalesDetailsScreen_AddEnquirySE(), context);
+                          String key = DateTime.now().millisecondsSinceEpoch.toString();
+                          callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
+
+                          // if (formKey.currentState!.validate()) {
+                          //   String key = DateTime.now().millisecondsSinceEpoch.toString();
+                          //   value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
+                          //   callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
+                          //
+                          // }
                         },
                       ),
                     ),

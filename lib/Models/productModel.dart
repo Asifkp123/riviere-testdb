@@ -2,7 +2,7 @@ class ProductModel {
   String productImage;
   String productName;
   String price;
-  int sales;
+  int salesCount;
   bool isSelected;
   String plans;
 
@@ -10,7 +10,7 @@ class ProductModel {
       this.productImage,
       this.productName,
       this.price,
-      this.sales,
+      this.salesCount,
       this.isSelected,
       this.plans,
       );

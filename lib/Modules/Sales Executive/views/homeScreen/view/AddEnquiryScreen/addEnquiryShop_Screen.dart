@@ -789,7 +789,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           text: 'Save as Enquiry',
                           onPressed: () {
                             if (formKey.currentState!.validate()) {
-                              value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone);
+                              String key = DateTime.now().millisecondsSinceEpoch.toString();
+                              value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
                             }
                           })),
                   sizedBoxWT10,
@@ -797,7 +798,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     child: PrimaryButton_Widget(
                       text: 'Continue',
                       onPressed: () {
-                        callNext(SalesDetailsScreen_AddEnquirySE(), context);
+                        if (formKey.currentState!.validate()) {
+                          String key = DateTime.now().millisecondsSinceEpoch.toString();
+                          value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
+                          callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
+                        }
                       },
                     ),
                   ),

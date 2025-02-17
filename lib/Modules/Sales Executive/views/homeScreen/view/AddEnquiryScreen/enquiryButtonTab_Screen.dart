@@ -67,7 +67,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                 fontSize: font13,
                 color: grey5454,
               ),
-              SizedBox(height: 7),
+              const SizedBox(height: 7),
               Container(
                 height: 32,
                 color: whiteF7F7,

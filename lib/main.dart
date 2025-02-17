@@ -308,7 +308,8 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              home: HomeScreenForAdmin()
+              // home: HomeScreenForAdmin()
+              home: SplashScreenForSE()
               // home: BottomNavigationBarForLoginCustomer()
               // home: HomeScreenForAdmin()
           );

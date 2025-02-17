@@ -191,16 +191,52 @@ class SalesExecutiveProvider with ChangeNotifier {
     isTissueDoubleply = false;
     notifyListeners();
   }
+
+  selectPetBottles(String product){
+    int index = petBottleList.indexWhere((element) => element.productName == product);
+    petBottleList[petBottleList.indexWhere((element)=>element.productName==product)].isSelected=true;
+    petBottleList[index].salesCount=1;
+    notifyListeners();
+  }
+  unselectPetBottles(String product){
+    int index = petBottleList.indexWhere((element) => element.productName == product);
+    petBottleList[petBottleList.indexWhere((element)=>element.productName==product)].isSelected=false;
+    petBottleList[index].salesCount=0;
+    notifyListeners();
+  }
+  setPetBottlesPaymentPlans(String productName,String value){
+    int index = petBottleList.indexWhere((element) => element.productName == productName);
+    petBottleList[index].plans=value;
+    notifyListeners();
+  }
+  setAccessoriesPaymentPlans(String productName,String value){
+    int index = accessoriesList.indexWhere((element) => element.productName == productName);
+    accessoriesList[index].plans=value;
+    notifyListeners();
+  }
+  selectAccessories(String product){
+    int index = accessoriesList.indexWhere((element) => element.productName == product);
+    accessoriesList[accessoriesList.indexWhere((element)=>element.productName==product)].isSelected=true;
+    accessoriesList[index].salesCount=1;
+    notifyListeners();
+  }
+  unselectAccessories(String product){
+    int index = accessoriesList.indexWhere((element) => element.productName == product);
+    accessoriesList[index].isSelected=false;
+    accessoriesList[index].salesCount=0;
+    notifyListeners();
+  }
+
 double fiveGallonTotalPrize=0;
   void increaseDepositQuantity() {
     depositQuantity++;
-    fiveGallonTotalPrize=depositQuantity*26.5+facilityQuantity*6.5;
+    fiveGallonTotalPrize = depositQuantity * 26.5 + facilityQuantity * 6.5;
     notifyListeners();
   }
   void decreaseDepositQuantity() {
     if (depositQuantity > 0) {
       depositQuantity--;
-      fiveGallonTotalPrize=depositQuantity*26.5+facilityQuantity*6.5;
+      fiveGallonTotalPrize = depositQuantity * 26.5 + facilityQuantity * 6.5;
       notifyListeners();
     }
   }
@@ -217,112 +253,32 @@ double fiveGallonTotalPrize=0;
     }
   }
 
-  void increment220mlSale() {
-    sales220mlCount++;
+  void incrementPetBottleSale(String product) {
+    int index = petBottleList.indexWhere((element) => element.productName == product);
+    petBottleList[index].salesCount++;
     notifyListeners();
   }
 
-  void decrement220mlSale() {
-    if (sales220mlCount > 0) {
-      sales220mlCount--;
-      notifyListeners();
+  void decrementPetBottleSale(String product) {
+    int index = petBottleList.indexWhere((element) => element.productName == product);
+    if (petBottleList[index].salesCount > 1) {
+      petBottleList[index].salesCount--;
     }
-  }
-
-  void increment300mlSale() {
-    sales300mlCount++;
     notifyListeners();
   }
 
-  void decrement300mlSale() {
-    if (sales300mlCount > 0) {
-      sales300mlCount--;
-      notifyListeners();
-    }
-  }
-
-  void increment500mlSale() {
-    sales500mlCount++;
+  void incrementAccessoriesSale(String product) {
+    int index = accessoriesList.indexWhere((element) => element.productName == product);
+    accessoriesList[index].salesCount++;
     notifyListeners();
   }
 
-  void decrement500mlSale() {
-    if (sales500mlCount > 0) {
-      sales500mlCount--;
-      notifyListeners();
+  void decrementAccessoriesSale(String product) {
+    int index = accessoriesList.indexWhere((element) => element.productName == product);
+    if (accessoriesList[index].salesCount > 1) {
+      accessoriesList[index].salesCount--;
     }
-  }
-
-  void increment1LSale() {
-    sales1LCount++;
     notifyListeners();
-  }
-
-  void decrement1LSale() {
-    if (sales1LCount > 0) {
-      sales1LCount--;
-      notifyListeners();
-    }
-  }
-
-  void incrementHotCoolDispenserSale() {
-    salesHotCoolDispenser++;
-    notifyListeners();
-  }
-
-  void decrementHotCoolDispenserSale() {
-    if (salesHotCoolDispenser > 0) {
-      salesHotCoolDispenser--;
-      notifyListeners();
-    }
-  }
-
-  void incrementBottleRakSale() {
-    salesBottleRak++;
-    notifyListeners();
-  }
-
-  void decrementBottleRakSale() {
-    if (salesBottleRak > 0) {
-      salesBottleRak--;
-      notifyListeners();
-    }
-  }
-
-  void incrementMiniWaterDispenserSale() {
-    salesMiniWaterDispenser++;
-    notifyListeners();
-  }
-
-  void decrementMiniWaterDispenserSale() {
-    if (salesMiniWaterDispenser > 0) {
-      salesMiniWaterDispenser--;
-      notifyListeners();
-    }
-  }
-
-  void incrementManualPampSale() {
-    salesManualPamp++;
-    notifyListeners();
-  }
-
-  void decrementManualPampSale() {
-    if (salesManualPamp > 0) {
-      salesManualPamp--;
-      notifyListeners();
-    }
-  }
-
-  void incrementTissueDoublePlySale() {
-    salesTissueDoublePly++;
-    notifyListeners();
-  }
-
-  void decrementTissueDoublePlySale() {
-    if (salesTissueDoublePly > 0) {
-      salesTissueDoublePly--;
-      notifyListeners();
-    }
   }
 
   List<ProductModel>petBottleList=[
@@ -421,6 +377,11 @@ double fiveGallonTotalPrize=0;
   bool enquiryDndStatus=false;
 
 
+  String salesPaymentType = '';
+  void setSelectedPaymentType(String? value) {
+    salesPaymentType = value ?? '';
+    notifyListeners();
+  }
   setDndStatus(bool value){
     enquiryDndStatus=value;
     notifyListeners();
@@ -445,11 +406,10 @@ double fiveGallonTotalPrize=0;
   ];
 
   /// add enquiry
-  addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,String userPhone){
+  addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,String userPhone,String docId){
     print("entere to add enquiry");
     HashMap<String, Object> enquiryMap = HashMap();
     DateTime now = DateTime.now();
-    String key = DateTime.now().millisecondsSinceEpoch.toString();
     /// add new location
     bool containsLocation = filteredLocationList.any((location) => location.locationName ==  enquiryCustomerLocationCt.text);
     if(!containsLocation){
@@ -524,9 +484,51 @@ double fiveGallonTotalPrize=0;
     }
 
 
-    db.collection("ENQUIRIES").doc("EN$key").set(enquiryMap);
+    db.collection("ENQUIRIES").doc("EN$docId").set(enquiryMap);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Enquiry saved successfully')),
+    );
+    // Enquiry saved successfully
     notifyListeners();
     finish(context);
+  }
+
+  addEnquiryFromContinue(String key){
+    HashMap<String, Object> enquiryMap = HashMap();
+     Map<String, dynamic> productsMap = {};
+      enquiryMap["ENQUIRY_STATUS"]="SALE";
+      enquiryMap["PAYMENT_TYPE"]=salesPaymentType;
+      enquiryMap["FIVE_GALLON_BOTTLE"]={
+        "DEPOSIT":depositQuantity,
+        "FACILITY":facilityQuantity,
+        "TOTAL_PRICE":fiveGallonTotalPrize,};
+
+      enquiryMap["PRODUCTS"]={
+        "DEPOSIT":depositQuantity,
+        "FACILITY":facilityQuantity,
+        "TOTAL_PRICE":fiveGallonTotalPrize,};
+
+      for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
+        productsMap[petBottle.productName] = {
+          'name': petBottle.productName,
+          'price': petBottle.price,
+          'quantity': petBottle.salesCount,
+          'plan': petBottle.plans,
+        };
+      }
+      for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
+        productsMap[accessories.productName] = {
+          'name': accessories.productName,
+          'price': accessories.price,
+          'quantity': accessories.salesCount,
+          'plan': accessories.plans,
+        };
+      }
+
+      enquiryMap["PRODUCTS"]=productsMap;
+    db.collection("ENQUIRIES").doc("EN$key").set(enquiryMap);
+
+
   }
   /// select week
   pickWeek(String week){
@@ -717,7 +719,22 @@ setSelectedCurrentSupplier(){
       .toList();
   notifyListeners();
 }
+  double calculateOrderTotal() {
+    // 1. Five Gallon Bottle total
+    double fiveGallonTotal = fiveGallonTotalPrize;
+    // 2. PET Bottle items total
+    double petBottleTotal = petBottleList
+        .where((product) => product.isSelected)
+        .map((item) => double.parse(item.price) * item.salesCount)
+        .fold(0.0, (total, price) => total + price);
+    // 3. Accessories total
+    double accessoriesTotal = accessoriesList
+        .where((product) => product.isSelected)
+        .map((item) => double.parse(item.price) * item.salesCount)
+        .fold(0.0, (total, price) => total + price);
 
+    return fiveGallonTotal + petBottleTotal + accessoriesTotal;
+  }
 /// fetch sales executive routes
   int selectedRouteIndex = -1;
   String selectedRoute ='';

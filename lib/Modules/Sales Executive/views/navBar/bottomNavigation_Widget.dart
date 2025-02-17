@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reports_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
@@ -55,13 +56,13 @@ class BottomNavigation extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text_Widget(
-                    text: 'Muhammed Naushad Para...',
+                    text: userName,
                     fontSize: font14,
                     color: blue3F9D,
                     fontweight: wt600,
                   ),
                   Text_Widget(
-                    text: '+971 2-8765432',
+                    text: userPhone,
                     fontSize: font14,
                     color: grey5454,
                     fontweight: wt600,
@@ -91,16 +92,16 @@ class BottomNavigation extends StatelessWidget {
                         top: -4,
                         child: Container(
                           padding: const EdgeInsets.all(2),
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: Colors.red,
                             shape: BoxShape.circle,
                           ),
-                          constraints: BoxConstraints(
+                          constraints: const BoxConstraints(
                             minWidth: 17,
                             minHeight: 17,
                           ),
-                          child: Center(
-                            child: const Text(
+                          child: const Center(
+                            child: Text(
                               '3',
                               style: TextStyle(
                                 color: Colors.white,
@@ -138,20 +139,19 @@ class BottomNavigation extends StatelessWidget {
                     color: Colors.white,
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
-                      child: Consumer<MainProvider>(
-                          builder: (context, value, child) {
+                      child: Consumer<SalesExecutiveProvider>(
+                          builder: (context15, value, child) {
                         return ListView.builder(
-                          itemCount: 4,
+                          itemCount: value.salesExecutiveRouteList.length,
                           shrinkWrap: true,
                           scrollDirection: Axis.horizontal,
-                          itemBuilder: (BuildContext context, int index) {
-                            bool isSelected =
-                                value.selectedIndices.contains(index);
-
+                          itemBuilder: (BuildContext context58, int index) {
+                            bool isSelected = value.selectedRouteIndex == index;
                             return GestureDetector(
                               onTap: () {
-                                value.toggleSelection(index);
-                                value.refreshData();
+                                value.selectRoute(index);
+                                // value.toggleSelection(index);
+                                // value.refreshData();
                               },
                               child: Container(
                                 margin:

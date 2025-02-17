@@ -33,24 +33,22 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
         //height: 50,
       ),
       bottomNavigationBar: Consumer<SalesExecutiveProvider>(
-          builder: (context, saleValue, child) {
-        return Padding(
+          builder: (context12, saleValue, child) {
+        return saleValue.petBottleList.any((product) => product.isSelected)||saleValue.accessoriesList.any((product) => product.isSelected)?
+          Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
           child: PrimaryButton_Widget(
             width: double.maxFinite,
             text: "Continue",
-            onPressed: (saleValue.selectedBottles.isNotEmpty ||
-                    saleValue.selectedAccessories.isNotEmpty)
-                ? () {
-                    saleValue.clearSelections();
+            onPressed: () {
+                    // saleValue.clearSelections();
                     Navigator.pop(context);
-                  }
-                : () {}, // Disable button if nothing is selected
+                  }, // Disable button if nothing is selected
           ),
-        );
+        ):const SizedBox.shrink();
       }),
       body: Consumer<SalesExecutiveProvider>(
-          builder: (context, saleValue, child) {
+          builder: (context15, saleValue, child) {
         return Container(
           width: double.infinity,
           decoration: BoxDecoration(
@@ -81,26 +79,14 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                         itemCount: provider.petBottleList.length,
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context59, int index) {
-                          // bool isSelected = saleValue.selectedBottles.contains(index);
+                          var item =provider.petBottleList[index];
                           return InkWell(
                             onTap: () {
-                              // if (isSelected) {
-                              //   saleValue.removeSelectedBottle(index);
-                              // } else {
-                              //   if (bottleName[index] == "220 ml x 1 Carton") {
-                              //     homeProvider.select200ml();
-                              //     print("220 ml x 1 Carton");
-                              //   } else if (bottleName[index] == "330 ml x 24 Pcs") {
-                              //     homeProvider.select300ml();
-                              //     print("330 ml x 24 Pcs");
-                              //   } else if (bottleName[index] == "500 ml x 24 Pcs") {
-                              //     homeProvider.select500ml();
-                              //   } else if (bottleName[index] ==
-                              //       "1.5 Ltr x 12 Pcs") {
-                              //     homeProvider.select1L();
-                              //   }
-                              //   saleValue.addSelectedBottle(index);
-                              // }
+                              if(item.isSelected){
+                                provider.unselectPetBottles(item.productName);
+                              }else{
+                                provider.selectPetBottles(item.productName);
+                              }
                             },
                             child: Container(
                                 padding: const EdgeInsets.symmetric(
@@ -120,7 +106,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                                     Container(
                                         height: height / 19,
                                         width: width / 8,
-                                        margin: EdgeInsets.only(right: 10),
+                                        margin: const EdgeInsets.only(right: 10),
                                         padding: EdgeInsets.all(6),
                                         decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(10),
@@ -140,7 +126,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                     Spacer(),
                                     Text_Widget(
-                                      text: '${ provider.petBottleList[index].price} AED',
+                                      text: '${provider.petBottleList[index].price} AED',
                                       fontSize: font12,
                                     )
                                   ],
@@ -170,30 +156,14 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                         itemCount: provider.accessoriesList.length,
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context12, int index) {
-                          // bool isSelected = saleValue.selectedAccessories.contains(index);
+                          var item =provider.accessoriesList[index];
                           return InkWell(
                             onTap: () {
-                              // if (isSelected) {
-                              //   saleValue.removeSelectedAccessory(index);
-                              // }
-                              // else {
-                              //   if (productename[index] == "Hot & Cool Dispenser") {
-                              //     homeProvider.selectHotCoolDispenser();
-                              //     print("Clicked Hot & Cool Dispenser");
-                              //   } else if (productename[index] == "Bottle Rak") {
-                              //     homeProvider.selectBottleRak();
-                              //     print("ClickedBottle Rak");
-                              //   } else if (productename[index] ==
-                              //       "Mini Water Dispenser") {
-                              //     homeProvider.selectMiniWaterDispenser();
-                              //   } else if (productename[index] == "Manual Pump") {
-                              //     homeProvider.selectManualPamp();
-                              //   } else if (productename[index] ==
-                              //       "Tissue 1*5 150 double ply") {
-                              //     homeProvider.selectTissueDoublePly();
-                              //   }
-                              //   saleValue.addSelectedAccessory(index);
-                              // }
+                              if(item.isSelected){
+                                provider.unselectAccessories(item.productName);
+                              }else{
+                                provider.selectAccessories(item.productName);
+                              }
                             },
                             child: Container(
                                 padding: const EdgeInsets.symmetric(

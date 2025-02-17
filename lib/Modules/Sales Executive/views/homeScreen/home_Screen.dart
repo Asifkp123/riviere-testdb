@@ -52,6 +52,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               height: 35,
                               text: 'Enquiries',
                               text1: '11',
+                              fontSize: 12,
                               radius: 13,
                               backgroundColor:
                                   value.currentTabHome == 'Enquiries'
@@ -68,6 +69,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         : Expanded(
                             child: CustomButton(
                               height: 35,
+                              fontSize: 12,
                               text: 'Enquiries',
                               text1: '11',
                               radius: 13,
@@ -88,6 +90,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         ? FittedBox(
                             child: CustomButton(
                               text: 'Sales',
+                              fontSize: 12,
                               height: 35,
                               text1: '12',
                               radius: 13,
@@ -105,6 +108,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         : Expanded(
                             child: CustomButton(
                               text: 'Sales',
+                              fontSize: 12,
                               height: 35,
                               text1: '12',
                               radius: 13,
@@ -125,6 +129,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                             child: CustomButton(
                               text: 'Follow-Up',
                               text1: '13',
+                              fontSize: 12,
                               radius: 13,
                               height: 35,
                               backgroundColor:
@@ -144,6 +149,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               text: 'Follow-Up',
                               text1: '13',
                               radius: 13,
+                              fontSize: 12,
                               height: 35,
                               backgroundColor:
                                   value.currentTabHome == 'Follow-Up'
@@ -171,36 +177,43 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          width: mainProvider.isTextFieldNotEmpty
-                              ? width * 0.75
-                              : width * 0.56,
-                          child: SearchBar_Widget(
-                            controller: mainProvider.textController,
-                            label: "Search Building Name & Customer Name",
-                            length: width / 1.3,
-                            onChanged: (text) {
-                              mainProvider.updateTextField(text);
-                            },
-                            suffixIcon: mainProvider.isTextFieldNotEmpty
-                                ? IconButton(
-                                    icon: const Icon(Icons.close),
-                                    onPressed: () {
-                                      mainProvider.clearTextField();
-                                    },
-                                  )
-                                : null,
+                        Expanded(
+                          flex: 2,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            width: mainProvider.isTextFieldNotEmpty
+                                ? width * 0.75
+                                : width * 0.56,
+                            child: SearchBar_Widget(
+                              controller: mainProvider.textController,
+                              fontSize: 11,
+                              label: "Search Building Name & Customer Name",
+                              length: width / 1.3,
+                              onChanged: (text) {
+                                mainProvider.updateTextField(text);
+                              },
+                              suffixIcon: mainProvider.isTextFieldNotEmpty
+                                  ? IconButton(
+                                      icon: const Icon(Icons.close),
+                                      onPressed: () {
+                                        mainProvider.clearTextField();
+                                      },
+                                    )
+                                  : null,
+                            ),
                           ),
                         ),
                         sizedBoxWT5,
-                        AnimatedContainer(
-                            duration: Duration(milliseconds: 300),
-                            width: mainProvider.isTextFieldNotEmpty ? 50 : 130,
-                            child: const CalenderBoxWithDate_Widget(
-                                iconColor: blue3F9D)
-                            // Hide when text field is empty
-                            ),
+                        Expanded(
+                          flex: 1,
+                          child: AnimatedContainer(
+                              duration: Duration(milliseconds: 300),
+                              // width: mainProvider.isTextFieldNotEmpty ? 40 : 120,
+                              child: const CalenderBoxWithDate_Widget(
+                                  iconColor: blue3F9D)
+                              // Hide when text field is empty
+                              ),
+                        ),
 
                       ],
                     ),

@@ -991,7 +991,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                         text: 'Save as Enquiry',
                         onPressed: () {
                           if (formKey.currentState!.validate()) {
-                            value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone);
+                            String key = DateTime.now().millisecondsSinceEpoch.toString();
+                            value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
                           }
 
                           },

@@ -22,7 +22,8 @@ import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
-  const SalesDetailsScreen_AddEnquirySE({super.key});
+  String docId;
+   SalesDetailsScreen_AddEnquirySE({super.key,required this.docId});
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider =
@@ -87,39 +88,43 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       ),
                       SizedBox(
                         width: width / 3.4,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            InkWell(
-                              onTap: salesExecutiveProvider.decreaseDepositQuantity,
-                              child: const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.minus,
-                                  color: blue3F9D,
-                                  size: 18,
+                        child: Consumer<SalesExecutiveProvider>(
+                          builder: (context23,provider,child) {
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                InkWell(
+                                  onTap: provider.decreaseDepositQuantity,
+                                  child: const CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: blueF3FF,
+                                    child: Icon(
+                                      CupertinoIcons.minus,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                            Text_Widget(
-                              text: '${salesExecutiveProvider.depositQuantity}',
-                              fontSize: font22,
-                              fontweight: wt500,
-                            ),
-                            InkWell(
-                              onTap: salesExecutiveProvider.increaseDepositQuantity,
-                              child: const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.plus,
-                                  color: blue3F9D,
-                                  size: 18,
+                                Text_Widget(
+                                  text: '${provider.depositQuantity}',
+                                  fontSize: font22,
+                                  fontweight: wt500,
                                 ),
-                              ),
-                            ),
-                          ],
+                                InkWell(
+                                  onTap: provider.increaseDepositQuantity,
+                                  child: const CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: blueF3FF,
+                                    child: Icon(
+                                      CupertinoIcons.plus,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          }
                         ),
                       ),
                     ],
@@ -166,7 +171,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   ),
                                 ),
                                 Text_Widget(
-                                  text: '${salesExecutiveProvider.facilityQuantity}',
+                                  text: '${provider.facilityQuantity}',
                                   fontSize: font22,
                                   fontweight: wt500,
                                 ),
@@ -205,7 +210,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       Consumer<SalesExecutiveProvider>(
                         builder: (context12,provider,child) {
                           return Text_Widget(
-                            text: provider.fiveGallonTotalPrize!=0.0?'${provider.fiveGallonTotalPrize.toStringAsFixed(2)}AED':"",
+                            text: provider.fiveGallonTotalPrize!=0.0?'${provider.fiveGallonTotalPrize.toStringAsFixed(2)}AED':"0 AED",
                             fontSize: font16,
                             fontweight: wt600,
                             color: blue3F9D,
@@ -347,1582 +352,385 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Column(
                 children: [
-                  !salesExecutiveProvider.is220mlselected
-                      ? Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 13),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: Column(
-                              children: [
-                                sizedBoxHT10,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: '220 ml x 1 Carton',
-                                      // text: '220 ml x 1 Carton',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    Spacer(),
-                                    Text_Widget(
-                                      text: '3 AED',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    IconButton(
-                                        onPressed: () {
-                                          salesExecutiveProvider.unSelect200ml();
-                                        },
-                                        icon: Icon(Icons.close))
-                                  ],
-                                ),
-                                sizedBoxHT15,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    SizedBox(
-                                      width: width / 3.7,
-                                      child: Consumer<MainProvider>(
-                                          builder: (context, value, child) {
-                                        return Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceAround,
-                                          children: [
-                                            const Icon(
-                                              CupertinoIcons.tag,
-                                              size: 24,
-                                              color: black0000,
+                  Consumer<SalesExecutiveProvider>(
+                      builder: (context3,provider,child) {
+                        return ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: provider.petBottleList.where((product) => product.isSelected).length,
+                            shrinkWrap: true,
+                            itemBuilder: (BuildContext context59, int index) {
+                              var item =provider.petBottleList.where((product) => product.isSelected).toSet().toList()[index];
+
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 16.0),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 13),
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      sizedBoxHT10,
+                                      Row(
+                                        mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: item.productName,
+                                            fontSize: font16,
+                                            fontweight: wt500,
+                                            color: blue3F9D,
+                                          ),
+                                          const Spacer(),
+                                          Text_Widget(
+                                            text: "${double.parse(item.price)*item.salesCount} AED",
+                                            fontSize: font16,
+                                            fontweight: wt500,
+                                            color: blue3F9D,
+                                          ),
+                                          IconButton(
+                                              onPressed: () {
+                                                provider.unselectPetBottles(item.productName);
+                                              },
+                                              icon: const Icon(Icons.close,))
+                                        ],
+                                      ),
+                                      sizedBoxHT15,
+                                      Row(
+                                        mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          SizedBox(
+                                            width: width / 3.7,
+                                            child: Consumer<MainProvider>(
+                                                builder: (context, value, child) {
+                                                  return Row(
+                                                    mainAxisAlignment:
+                                                    MainAxisAlignment.spaceAround,
+                                                    children: [
+                                                      const Icon(
+                                                        CupertinoIcons.tag,
+                                                        size: 24,
+                                                        color: black0000,
+                                                      ),
+                                                      Text_Widget(
+                                                        text: "Sales",
+                                                        fontSize: font16,
+                                                        fontweight: wt600,
+                                                      ),
+                                                    ],
+                                                  );
+                                                }),
+                                          ),
+                                          SizedBox(
+                                            width: width / 3.4,
+                                            child: Row(
+                                              mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Consumer<SalesExecutiveProvider>(
+                                                    builder: (context56, value, child) {
+                                                      return InkWell(
+                                                        onTap: (){
+                                                          value.decrementPetBottleSale(item.productName);
+                                                        },
+                                                        child: const CircleAvatar(
+                                                          radius: 15,
+                                                          backgroundColor: blueF3FF,
+                                                          child: Icon(
+                                                            CupertinoIcons.minus,
+                                                            color: blue3F9D,
+                                                            size: 18,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    }),
+                                                Text_Widget(
+                                                  text: item.salesCount.toString(),
+                                                  fontSize: font22,
+                                                  fontweight: wt500,
+                                                ),
+                                                Consumer<SalesExecutiveProvider>(
+                                                    builder: (context12, value, child) {
+                                                      return InkWell(
+                                                        onTap: (){
+                                                          value.incrementPetBottleSale(item.productName);
+                                                        },
+                                                        child: const CircleAvatar(
+                                                          radius: 15,
+                                                          backgroundColor: blueF3FF,
+                                                          child: Icon(
+                                                            CupertinoIcons.plus,
+                                                            color: blue3F9D,
+                                                            size: 18,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    }),
+                                              ],
                                             ),
-                                            Text_Widget(
-                                              text: "Sales",
-                                              fontSize: font16,
-                                              fontweight: wt600,
+                                          ),
+                                        ],
+                                      ),
+                                      sizedBoxHT15,
+                                      const Divider(
+                                        color: grey9B9B,
+                                        thickness: 1,
+                                      ),
+                                      Consumer<SalesExecutiveProvider>(
+                                        builder: (context25, value1, child) => Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                          children: [
+                                            Expanded(
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Radio<String>(
+                                                    value: 'One Time',
+                                                    activeColor: blue3F9D,
+                                                    groupValue: item.plans,
+                                                    onChanged:(String? value){
+                                                      value1.setPetBottlesPaymentPlans(item.productName,value!);
+                                                    },
+                                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: 'One Time',
+                                                    fontSize: 12.5,
+                                                    fontweight: wt600,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            Expanded(
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Radio<String>(
+                                                    value: 'Weakly',
+                                                    activeColor: blue3F9D,
+                                                    groupValue:item.plans,
+                                                    onChanged:(String? value){
+                                                      value1.setPetBottlesPaymentPlans(item.productName,value!);
+                                                    },
+                                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: 'Weakly',
+                                                    fontSize: 12.5,
+                                                    fontweight: wt600,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            Expanded(
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Radio<String>(
+                                                    value: 'Monthly',
+                                                    activeColor: blue3F9D,
+                                                    groupValue: item.plans,
+                                                    onChanged:(String? value){
+                                                      value1.setPetBottlesPaymentPlans(item.productName,value!);
+                                                    },
+                                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: 'Monthly',
+                                                    fontSize: 12.5,
+                                                    fontweight: wt600,
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ],
-                                        );
-                                      }),
-                                    ),
-                                    SizedBox(
-                                      width: width / 3.4,
-                                      child: Row(
+                                        ),)
+                                    ],
+                                  ),
+                                ),
+                              );
+                            });
+                      }
+                  ),
+                  Consumer<SalesExecutiveProvider>(
+                      builder: (context3,provider,child) {
+                        return ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: provider.accessoriesList.where((product) => product.isSelected).length,
+                            shrinkWrap: true,
+                            itemBuilder: (BuildContext context59, int index) {
+                              var item =provider.accessoriesList.where((product) => product.isSelected).toSet().toList()[index];
+
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 16.0),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 13),
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      sizedBoxHT10,
+                                      Row(
                                         mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                        MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap: value.decrement220mlSale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.minus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return Text_Widget(
-                                              text: value.sales220mlCount
-                                                  .toString(),
-                                              fontSize: font22,
-                                              fontweight: wt500,
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap: value.increment220mlSale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.plus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxHT15,
-                                const Divider(
-                                  color: grey9B9B,
-                                  thickness: 1,
-                                ),
-                              Consumer<MainProvider>(
-                                builder: (context, value, _) => Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Radio<String>(
-                                            value: 'One Time',
-                                            activeColor: blue3F9D,
-                                            groupValue: value.selectedValue,
-                                            onChanged: value.setSelectedValue,
-                                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                          ),
                                           Text_Widget(
-                                            text: 'One Time',
-                                            fontSize: 12.5,
-                                            fontweight: wt600,
+                                            text: item.productName,
+                                            fontSize: font16,
+                                            fontweight: wt500,
+                                            color: blue3F9D,
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Radio<String>(
-                                            value: 'Weakly',
-                                            activeColor: blue3F9D,
-                                            groupValue: value.selectedValue,
-                                            onChanged: value.setSelectedValue,
-                                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                          ),
+                                          const Spacer(),
                                           Text_Widget(
-                                            text: 'Weakly',
-                                            fontSize: 12.5,
-                                            fontweight: wt600,
+                                            text: '${double.parse(item.price)*item.salesCount} AED',
+                                            fontSize: font16,
+                                            fontweight: wt500,
+                                            color: blue3F9D,
                                           ),
+                                          IconButton(
+                                              onPressed: () {
+                                                provider.unselectAccessories(item.productName);
+                                              },
+                                              icon: Icon(Icons.close))
                                         ],
                                       ),
-                                    ),
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                      sizedBoxHT20,
+                                      Row(
+                                        mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Radio<String>(
-                                            value: 'Monthly',
-                                            activeColor: blue3F9D,
-                                            groupValue: value.selectedValue,
-                                            onChanged: value.setSelectedValue,
-                                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          SizedBox(
+                                            width: width / 3.7,
+                                            child: Consumer<MainProvider>(
+                                                builder: (context59, value, child) {
+                                                  return Row(
+                                                    mainAxisAlignment:
+                                                    MainAxisAlignment.spaceAround,
+                                                    children: [
+                                                      const Icon(
+                                                        CupertinoIcons.tag,
+                                                        size: 24,
+                                                        color: black0000,
+                                                      ),
+                                                      Text_Widget(
+                                                        text: "Sales",
+                                                        fontSize: font16,
+                                                        fontweight: wt600,
+                                                      ),
+                                                    ],
+                                                  );
+                                                }),
                                           ),
-                                          Text_Widget(
-                                            text: 'Monthly',
-                                            fontSize: 12.5,
-                                            fontweight: wt600,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),)
-                              ],
-                            ),
-                          ),
-                        )
-                      : SizedBox(),
-                  salesExecutiveProvider.is300mlselected
-                      ? Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: Stack(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 13),
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(24),
-                                ),
-                                child: Column(
-                                  children: [
-                                    sizedBoxHT10,
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text_Widget(
-                                          text: '330 ml x 24 Pcs',
-                                          fontSize: font16,
-                                          fontweight: wt500,
-                                          color: blue3F9D,
-                                        ),
-                                        Spacer(),
-                                        Text_Widget(
-                                          text: '3 AED',
-                                          fontSize: font16,
-                                          fontweight: wt500,
-                                          color: blue3F9D,
-                                        ),
-                                        IconButton(
-                                            onPressed: () {
-                                              salesExecutiveProvider
-                                                  .unSelect300ml();
-                                            },
-                                            icon: Icon(Icons.close))
-                                      ],
-                                    ),
-                                    sizedBoxHT20,
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        SizedBox(
-                                          width: width / 3.7,
-                                          child: Consumer<MainProvider>(
-                                              builder: (context, value, child) {
-                                            return Row(
+                                          SizedBox(
+                                            width: width / 3.4,
+                                            child: Row(
                                               mainAxisAlignment:
-                                                  MainAxisAlignment.spaceAround,
+                                              MainAxisAlignment.spaceBetween,
                                               children: [
-                                                const Icon(
-                                                  CupertinoIcons.tag,
-                                                  size: 24,
-                                                  color: black0000,
+                                                Consumer<SalesExecutiveProvider>(
+                                                    builder: (context56, value, child) {
+                                                      return InkWell(
+                                                        onTap: (){
+                                                          value.decrementAccessoriesSale(item.productName);
+                                                        },
+                                                        child: const CircleAvatar(
+                                                          radius: 15,
+                                                          backgroundColor: blueF3FF,
+                                                          child: Icon(
+                                                            CupertinoIcons.minus,
+                                                            color: blue3F9D,
+                                                            size: 18,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    }),
+                                                Text_Widget(
+                                                  text: item.salesCount
+                                                      .toString(),
+                                                  fontSize: font22,
+                                                  fontweight: wt500,
+                                                ),
+                                                Consumer<
+                                                    SalesExecutiveProvider>(
+                                                    builder: (context5, value, child) {
+                                                      return InkWell(
+                                                        onTap: (){
+                                                          value.incrementAccessoriesSale(item.productName);
+                                                        },
+                                                        child: const CircleAvatar(
+                                                          radius: 15,
+                                                          backgroundColor: blueF3FF,
+                                                          child: Icon(
+                                                            CupertinoIcons.plus,
+                                                            color: blue3F9D,
+                                                            size: 18,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    }),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      sizedBoxHT20,
+                                      const Divider(
+                                        color: grey9B9B,
+                                        thickness: 1,
+                                      ),
+                                      Consumer<SalesExecutiveProvider>(
+                                          builder: (context58, value1, child) {
+                                            return Row(
+                                              mainAxisAlignment: MainAxisAlignment.end,
+                                              children: <Widget>[
+                                                Transform.scale(
+                                                  scale: 1.3,
+                                                  child: Radio<String>(
+                                                    value: 'Sale',
+                                                    activeColor: blue3F9D,
+                                                    groupValue: item.plans,
+                                                    onChanged:(String? value){
+                                                      value1.setAccessoriesPaymentPlans(item.productName,value!);
+                                                    },
+                                                  ),
                                                 ),
                                                 Text_Widget(
-                                                  text: "Sales",
-                                                  fontSize: font16,
+                                                  text: 'Sale',
+                                                  fontSize: font14,
+                                                  fontweight: wt600,
+                                                ),
+                                                Transform.scale(
+                                                  scale: 1.3,
+                                                  child: Radio<String>(
+                                                    value: 'Facility',
+                                                    activeColor: blue3F9D,
+                                                    groupValue: item.plans,
+                                                    onChanged:(String? value){
+                                                      value1.setAccessoriesPaymentPlans(item.productName,value!);
+                                                    },
+                                                  ),
+                                                ),
+                                                Text_Widget(
+                                                  text: 'Facility',
+                                                  fontSize: font14,
                                                   fontweight: wt600,
                                                 ),
                                               ],
                                             );
                                           }),
-                                        ),
-                                        SizedBox(
-                                          width: width / 3.4,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Consumer<
-                                                      SalesExecutiveProvider>(
-                                                  builder:
-                                                      (context, value, child) {
-                                                return InkWell(
-                                                  onTap:
-                                                      value.decrement300mlSale,
-                                                  child: const CircleAvatar(
-                                                    radius: 15,
-                                                    backgroundColor: blueF3FF,
-                                                    child: Icon(
-                                                      CupertinoIcons.minus,
-                                                      color: blue3F9D,
-                                                      size: 18,
-                                                    ),
-                                                  ),
-                                                );
-                                              }),
-                                              Consumer<
-                                                      SalesExecutiveProvider>(
-                                                  builder:
-                                                      (context, value, child) {
-                                                return Text_Widget(
-                                                  text: value.sales300mlCount
-                                                      .toString(),
-                                                  fontSize: font22,
-                                                  fontweight: wt500,
-                                                );
-                                              }),
-                                              Consumer<
-                                                      SalesExecutiveProvider>(
-                                                  builder:
-                                                      (context, value, child) {
-                                                return InkWell(
-                                                  onTap:
-                                                      value.increment300mlSale,
-                                                  child: const CircleAvatar(
-                                                    radius: 15,
-                                                    backgroundColor: blueF3FF,
-                                                    child: Icon(
-                                                      CupertinoIcons.plus,
-                                                      color: blue3F9D,
-                                                      size: 18,
-                                                    ),
-                                                  ),
-                                                );
-                                              }),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    sizedBoxHT20,
-                                    const Divider(
-                                      color: grey9B9B,
-                                      thickness: 1,
-                                    ),
-                                    Consumer<MainProvider>(
-                                        builder: (context, value, child) {
-                                      return Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceAround,
-                                        children: <Widget>[
-                                          Transform.scale(
-                                            scale: 1.3,
-                                            child: Radio<String>(
-                                              value: 'One Time',
-                                              activeColor: blue3F9D,
-                                              groupValue: value.selectedValue,
-                                              onChanged: value.setSelectedValue,
-                                            ),
-                                          ),
-                                          Text_Widget(
-                                            text: 'One Time',
-                                            fontSize: font14,
-                                            fontweight: wt600,
-                                          ),
-                                          Transform.scale(
-                                            scale: 1.3,
-                                            child: Radio<String>(
-                                              value: 'Weakly',
-                                              activeColor: blue3F9D,
-                                              groupValue: value.selectedValue,
-                                              onChanged: value.setSelectedValue,
-                                            ),
-                                          ),
-                                          Text_Widget(
-                                            text: 'Weakly',
-                                            fontSize: font14,
-                                            fontweight: wt600,
-                                          ),
-                                          Transform.scale(
-                                            scale: 1.3,
-                                            child: Radio<String>(
-                                              value: 'Monthly',
-                                              activeColor: blue3F9D,
-                                              groupValue: value.selectedValue,
-                                              onChanged: value.setSelectedValue,
-                                            ),
-                                          ),
-                                          Text_Widget(
-                                            text: 'Monthly',
-                                            fontSize: font14,
-                                            fontweight: wt600,
-                                          ),
-                                        ],
-                                      );
-                                    }),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : SizedBox(),
-                  salesExecutiveProvider.is500mlselected == true
-                      ? Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: Stack(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 13),
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(24),
-                                ),
-                                child: Column(
-                                  children: [
-                                    sizedBoxHT10,
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text_Widget(
-                                          text: '500 ml x 24 Pcs',
-                                          fontSize: font16,
-                                          fontweight: wt500,
-                                          color: blue3F9D,
-                                        ),
-                                        Spacer(),
-                                        Text_Widget(
-                                          text: '3 AED',
-                                          fontSize: font16,
-                                          fontweight: wt500,
-                                          color: blue3F9D,
-                                        ),
-                                        IconButton(
-                                            onPressed: () {
-                                              salesExecutiveProvider
-                                                  .unSelect500ml();
-                                            },
-                                            icon: Icon(Icons.close))
-                                      ],
-                                    ),
-                                    sizedBoxHT20,
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        SizedBox(
-                                          width: width / 3.7,
-                                          child: Consumer<MainProvider>(
-                                              builder: (context, value, child) {
-                                            return Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.spaceAround,
-                                              children: [
-                                                const Icon(
-                                                  CupertinoIcons.tag,
-                                                  size: 24,
-                                                  color: black0000,
-                                                ),
-                                                Text_Widget(
-                                                  text: "Sales",
-                                                  fontSize: font16,
-                                                  fontweight: wt600,
-                                                ),
-                                              ],
-                                            );
-                                          }),
-                                        ),
-                                        SizedBox(
-                                          width: width / 3.4,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Consumer<
-                                                      SalesExecutiveProvider>(
-                                                  builder:
-                                                      (context, value, child) {
-                                                return InkWell(
-                                                  onTap:
-                                                      value.decrement500mlSale,
-                                                  child: const CircleAvatar(
-                                                    radius: 15,
-                                                    backgroundColor: blueF3FF,
-                                                    child: Icon(
-                                                      CupertinoIcons.minus,
-                                                      color: blue3F9D,
-                                                      size: 18,
-                                                    ),
-                                                  ),
-                                                );
-                                              }),
-                                              Consumer<
-                                                      SalesExecutiveProvider>(
-                                                  builder:
-                                                      (context, value, child) {
-                                                return Text_Widget(
-                                                  text: value.sales500mlCount
-                                                      .toString(),
-                                                  fontSize: font22,
-                                                  fontweight: wt500,
-                                                );
-                                              }),
-                                              Consumer<
-                                                      SalesExecutiveProvider>(
-                                                  builder:
-                                                      (context, value, child) {
-                                                return InkWell(
-                                                  onTap:
-                                                      value.increment500mlSale,
-                                                  child: const CircleAvatar(
-                                                    radius: 15,
-                                                    backgroundColor: blueF3FF,
-                                                    child: Icon(
-                                                      CupertinoIcons.plus,
-                                                      color: blue3F9D,
-                                                      size: 18,
-                                                    ),
-                                                  ),
-                                                );
-                                              }),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    sizedBoxHT20,
-                                    const Divider(
-                                      color: grey9B9B,
-                                      thickness: 1,
-                                    ),
-                                    Consumer<MainProvider>(
-                                        builder: (context, value, child) {
-                                      return Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceAround,
-                                        children: <Widget>[
-                                          Transform.scale(
-                                            scale: 1.3,
-                                            child: Radio<String>(
-                                              value: 'One Time',
-                                              activeColor: blue3F9D,
-                                              groupValue: value.selectedValue,
-                                              onChanged: value.setSelectedValue,
-                                            ),
-                                          ),
-                                          Text_Widget(
-                                            text: 'One Time',
-                                            fontSize: font14,
-                                            fontweight: wt600,
-                                          ),
-                                          Transform.scale(
-                                            scale: 1.3,
-                                            child: Radio<String>(
-                                              value: 'Weakly',
-                                              activeColor: blue3F9D,
-                                              groupValue: value.selectedValue,
-                                              onChanged: value.setSelectedValue,
-                                            ),
-                                          ),
-                                          Text_Widget(
-                                            text: 'Weakly',
-                                            fontSize: font14,
-                                            fontweight: wt600,
-                                          ),
-                                          Transform.scale(
-                                            scale: 1.3,
-                                            child: Radio<String>(
-                                              value: 'Monthly',
-                                              activeColor: blue3F9D,
-                                              groupValue: value.selectedValue,
-                                              onChanged: value.setSelectedValue,
-                                            ),
-                                          ),
-                                          Text_Widget(
-                                            text: 'Monthly',
-                                            fontSize: font14,
-                                            fontweight: wt600,
-                                          ),
-                                        ],
-                                      );
-                                    }),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : SizedBox(),
-                  salesExecutiveProvider.is1Lselected == true
-                      ? Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 13),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: Column(
-                              children: [
-                                sizedBoxHT10,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: '1.5 Ltr x 12 Pcs',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    Spacer(),
-                                    Text_Widget(
-                                      text: '3 AED',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    IconButton(
-                                        onPressed: () {
-                                          salesExecutiveProvider.unSelect1L();
-                                        },
-                                        icon: Icon(Icons.close))
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    SizedBox(
-                                      width: width / 3.7,
-                                      child: Consumer<MainProvider>(
-                                          builder: (context, value, child) {
-                                        return Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceAround,
-                                          children: [
-                                            const Icon(
-                                              CupertinoIcons.tag,
-                                              size: 24,
-                                              color: black0000,
-                                            ),
-                                            Text_Widget(
-                                              text: "Sales",
-                                              fontSize: font16,
-                                              fontweight: wt600,
-                                            ),
-                                          ],
-                                        );
-                                      }),
-                                    ),
-                                    SizedBox(
-                                      width: width / 3.4,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap: value.decrement1LSale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.minus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return Text_Widget(
-                                              text:
-                                                  value.sales1LCount.toString(),
-                                              fontSize: font22,
-                                              fontweight: wt500,
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap: value.increment1LSale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.plus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                                const Divider(
-                                  color: grey9B9B,
-                                  thickness: 1,
-                                ),
-                                Consumer<MainProvider>(
-                                    builder: (context, value, child) {
-                                  return Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceAround,
-                                    children: <Widget>[
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'One Time',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'One Time',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Weakly',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Weakly',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Monthly',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Monthly',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
                                     ],
-                                  );
-                                }),
-                              ],
-                            ),
-                          ),
-                        )
-                      : SizedBox(),
-                  salesExecutiveProvider.isHotCoolDispenser == true
-                      ? Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 13),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: Column(
-                              children: [
-                                sizedBoxHT10,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Hot & Cool Dispenser',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    Spacer(),
-                                    Text_Widget(
-                                      text: '3 AED',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    IconButton(
-                                        onPressed: () {
-                                          salesExecutiveProvider
-                                              .unSelectHotCoolDispenser();
-                                        },
-                                        icon: Icon(Icons.close))
-                                  ],
+                                  ),
                                 ),
-                                sizedBoxHT20,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    SizedBox(
-                                      width: width / 3.7,
-                                      child: Consumer<MainProvider>(
-                                          builder: (context, value, child) {
-                                        return Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceAround,
-                                          children: [
-                                            const Icon(
-                                              CupertinoIcons.tag,
-                                              size: 24,
-                                              color: black0000,
-                                            ),
-                                            Text_Widget(
-                                              text: "Sales",
-                                              fontSize: font16,
-                                              fontweight: wt600,
-                                            ),
-                                          ],
-                                        );
-                                      }),
-                                    ),
-                                    SizedBox(
-                                      width: width / 3.4,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap: value
-                                                  .decrementHotCoolDispenserSale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.minus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return Text_Widget(
-                                              text: value.salesHotCoolDispenser
-                                                  .toString(),
-                                              fontSize: font22,
-                                              fontweight: wt500,
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap: value
-                                                  .incrementHotCoolDispenserSale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.plus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                                const Divider(
-                                  color: grey9B9B,
-                                  thickness: 1,
-                                ),
-                                Consumer<MainProvider>(
-                                    builder: (context, value, child) {
-                                  return Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: <Widget>[
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Sale',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Sale',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Facility',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Facility',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  );
-                                }),
-                              ],
-                            ),
-                          ),
-                        )
-                      : SizedBox(),
-                  !salesExecutiveProvider.isBottleRak == true
-                      ? Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 13),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: Column(
-                              children: [
-                                sizedBoxHT10,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Bottle Rak',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    Spacer(),
-                                    Text_Widget(
-                                      text: '3 AED',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    IconButton(
-                                        onPressed: () {
-                                          salesExecutiveProvider
-                                              .unSelectBottleRak();
-                                        },
-                                        icon: Icon(Icons.close))
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    SizedBox(
-                                      width: width / 3.7,
-                                      child: Consumer<MainProvider>(
-                                          builder: (context, value, child) {
-                                        return Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceAround,
-                                          children: [
-                                            const Icon(
-                                              CupertinoIcons.tag,
-                                              size: 24,
-                                              color: black0000,
-                                            ),
-                                            Text_Widget(
-                                              text: "Sales",
-                                              fontSize: font16,
-                                              fontweight: wt600,
-                                            ),
-                                          ],
-                                        );
-                                      }),
-                                    ),
-                                    SizedBox(
-                                      width: width / 3.4,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap:
-                                                  value.decrementBottleRakSale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.minus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return Text_Widget(
-                                              text: value.salesBottleRak
-                                                  .toString(),
-                                              fontSize: font22,
-                                              fontweight: wt500,
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap:
-                                                  value.incrementBottleRakSale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.plus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                                const Divider(
-                                  color: grey9B9B,
-                                  thickness: 1,
-                                ),
-                                Consumer<MainProvider>(
-                                    builder: (context, value, child) {
-                                  return Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: <Widget>[
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Sale',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Sale',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Facility',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Facility',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  );
-                                }),
-                              ],
-                            ),
-                          ),
-                        )
-                      : SizedBox(),
-                  salesExecutiveProvider.isMiniWaterDispenser == true
-                      ? Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 13),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: Column(
-                              children: [
-                                sizedBoxHT10,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Mini Water Dispenser',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    Spacer(),
-                                    Text_Widget(
-                                      text: '3 AED',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    IconButton(
-                                        onPressed: () {
-                                          salesExecutiveProvider
-                                              .unselectMiniWaterDispenser();
-                                        },
-                                        icon: Icon(Icons.close))
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    SizedBox(
-                                      width: width / 3.7,
-                                      child: Consumer<MainProvider>(
-                                          builder: (context, value, child) {
-                                        return Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceAround,
-                                          children: [
-                                            const Icon(
-                                              CupertinoIcons.tag,
-                                              size: 24,
-                                              color: black0000,
-                                            ),
-                                            Text_Widget(
-                                              text: "Sales",
-                                              fontSize: font16,
-                                              fontweight: wt600,
-                                            ),
-                                          ],
-                                        );
-                                      }),
-                                    ),
-                                    SizedBox(
-                                      width: width / 3.4,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap: value
-                                                  .decrementMiniWaterDispenserSale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.minus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return Text_Widget(
-                                              text: value
-                                                  .salesMiniWaterDispenser
-                                                  .toString(),
-                                              fontSize: font22,
-                                              fontweight: wt500,
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap: value
-                                                  .incrementMiniWaterDispenserSale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.plus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                                const Divider(
-                                  color: grey9B9B,
-                                  thickness: 1,
-                                ),
-                                Consumer<MainProvider>(
-                                    builder: (context, value, child) {
-                                  return Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: <Widget>[
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Sale',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Sale',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Facility',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Facility',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  );
-                                }),
-                              ],
-                            ),
-                          ),
-                        )
-                      : SizedBox(),
-                  salesExecutiveProvider.isManualPump == true
-                      ? Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 13),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: Column(
-                              children: [
-                                sizedBoxHT10,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Manual Pump',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    Spacer(),
-                                    Text_Widget(
-                                      text: '3 AED',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    IconButton(
-                                        onPressed: () {
-                                          salesExecutiveProvider
-                                              .unselectManualPamp();
-                                        },
-                                        icon: Icon(Icons.close))
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    SizedBox(
-                                      width: width / 3.7,
-                                      child: Consumer<MainProvider>(
-                                          builder: (context, value, child) {
-                                        return Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceAround,
-                                          children: [
-                                            const Icon(
-                                              CupertinoIcons.tag,
-                                              size: 24,
-                                              color: black0000,
-                                            ),
-                                            Text_Widget(
-                                              text: "Sales",
-                                              fontSize: font16,
-                                              fontweight: wt600,
-                                            ),
-                                          ],
-                                        );
-                                      }),
-                                    ),
-                                    SizedBox(
-                                      width: width / 3.4,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap:
-                                                  value.decrementManualPampSale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.minus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return Text_Widget(
-                                              text: value.salesManualPamp
-                                                  .toString(),
-                                              fontSize: font22,
-                                              fontweight: wt500,
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap:
-                                                  value.incrementManualPampSale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.plus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                                const Divider(
-                                  color: grey9B9B,
-                                  thickness: 1,
-                                ),
-                                Consumer<MainProvider>(
-                                    builder: (context, value, child) {
-                                  return Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: <Widget>[
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Sale',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Sale',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Facility',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Facility',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  );
-                                }),
-                              ],
-                            ),
-                          ),
-                        )
-                      : SizedBox(),
-                  salesExecutiveProvider.isTissueDoubleply == true
-                      ? Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 13),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: Column(
-                              children: [
-                                sizedBoxHT10,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                      text: 'Tissue 1*5 150 double ply',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    Spacer(),
-                                    Text_Widget(
-                                      text: '3 AED',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                      color: blue3F9D,
-                                    ),
-                                    IconButton(
-                                        onPressed: () {
-                                          salesExecutiveProvider
-                                              .unselectTissueDoublePly();
-                                        },
-                                        icon: Icon(Icons.close))
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    SizedBox(
-                                      width: width / 3.7,
-                                      child: Consumer<MainProvider>(
-                                          builder: (context, value, child) {
-                                        return Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceAround,
-                                          children: [
-                                            const Icon(
-                                              CupertinoIcons.tag,
-                                              size: 24,
-                                              color: black0000,
-                                            ),
-                                            Text_Widget(
-                                              text: "Sales",
-                                              fontSize: font16,
-                                              fontweight: wt600,
-                                            ),
-                                          ],
-                                        );
-                                      }),
-                                    ),
-                                    SizedBox(
-                                      width: width / 3.4,
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap: value
-                                                  .decrementTissueDoublePlySale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.minus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return Text_Widget(
-                                              text: value.salesTissueDoublePly
-                                                  .toString(),
-                                              fontSize: font22,
-                                              fontweight: wt500,
-                                            );
-                                          }),
-                                          Consumer<
-                                                  SalesExecutiveProvider>(
-                                              builder: (context, value, child) {
-                                            return InkWell(
-                                              onTap: value
-                                                  .incrementTissueDoublePlySale,
-                                              child: const CircleAvatar(
-                                                radius: 15,
-                                                backgroundColor: blueF3FF,
-                                                child: Icon(
-                                                  CupertinoIcons.plus,
-                                                  color: blue3F9D,
-                                                  size: 18,
-                                                ),
-                                              ),
-                                            );
-                                          }),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                                const Divider(
-                                  color: grey9B9B,
-                                  thickness: 1,
-                                ),
-                                Consumer<MainProvider>(
-                                    builder: (context, value, child) {
-                                  return Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: <Widget>[
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Sale',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Sale',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Facility',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Facility',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  );
-                                }),
-                              ],
-                            ),
-                          ),
-                        )
-                      : SizedBox(),
+                              );
+                            });
+                      }
+                  ),
                 ],
               ),
             ),
@@ -2269,7 +1077,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT20,
-                  Consumer<MainProvider>(builder: (context, value, child) {
+                  Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: <Widget>[
@@ -2278,8 +1086,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           child: Radio<String>(
                             value: 'Cash',
                             activeColor: blue8ED0,
-                            groupValue: value.selectedValue,
-                            onChanged: value.setSelectedValue,
+                            groupValue: value1.salesPaymentType,
+                            onChanged:(String? value){
+                              value1.setSelectedPaymentType(value);
+                            },
                           ),
                         ),
                         Text_Widget(
@@ -2293,8 +1103,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           child: Radio<String>(
                             value: 'Card',
                             activeColor: blue8ED0,
-                            groupValue: value.selectedValue,
-                            onChanged: value.setSelectedValue,
+                            groupValue: value1.salesPaymentType,
+                            onChanged:(String? value){
+                              value1.setSelectedPaymentType(value);
+                            },
                           ),
                         ),
                         Text_Widget(
@@ -2328,33 +1140,24 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT5,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text_Widget(
-                        text: 'Five Gallon Bottle (4)',
-                        fontSize: font14,
-                      ),
-                      Text_Widget(
-                        text: '112.5 AED',
-                        fontSize: font14,
-                      ),
-                    ],
+                  Consumer<SalesExecutiveProvider>(
+                    builder: (context32,provider,child) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: 'Five Gallon Bottle (${provider.depositQuantity+provider.facilityQuantity})',
+                            fontSize: font14,
+                          ),
+                          Text_Widget(
+                            text: provider.fiveGallonTotalPrize!=0.0?'${provider.fiveGallonTotalPrize.toStringAsFixed(2)}AED':"0 AED",
+                            fontSize: font14,
+                          ),
+                        ],
+                      );
+                    }
                   ),
-                  sizedBoxHT5,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text_Widget(
-                        text: 'Free of Cost (1)',
-                        fontSize: font14,
-                      ),
-                      Text_Widget(
-                        text: '0 AED',
-                        fontSize: font14,
-                      ),
-                    ],
-                  ),
+
                   sizedBoxHT5,
                   Row(
                     children: [
@@ -2371,32 +1174,61 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT5,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text_Widget(
-                        text: 'water Dispenser',
-                        fontSize: font14,
-                      ),
-                      Text_Widget(
-                        text: '50 AED',
-                        fontSize: font14,
-                      ),
-                    ],
+                  Consumer<SalesExecutiveProvider>(
+                      builder: (context3,provider,child) {
+                      return ListView.builder(
+                        shrinkWrap: true,
+                        itemCount:provider.petBottleList.where((product) => product.isSelected).length,
+                        itemBuilder: (BuildContext context55,int index) {
+                          var item=provider.petBottleList.where((product) => product.isSelected).toSet().toList()[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: "${item.productName}(${item.salesCount})",
+                                  fontSize: font14,
+                                ),
+                                Text_Widget(
+                                  text: "${double.parse(item.price)*item.salesCount} AED",
+                                  fontSize: font14,
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                      );
+                    }
                   ),
-                  sizedBoxHT5,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text_Widget(
-                        text: '60 bottle + Cooler Coupon',
-                        fontSize: font14,
-                      ),
-                      Text_Widget(
-                        text: '420 AED',
-                        fontSize: font14,
-                      ),
-                    ],
+
+                  Consumer<SalesExecutiveProvider>(
+                      builder: (context3,provider,child) {
+                        return ListView.builder(
+                            shrinkWrap: true,
+                            itemCount:provider.accessoriesList.where((product) => product.isSelected).length,
+                            itemBuilder: (BuildContext context55,int index) {
+                              var item=provider.accessoriesList.where((product) => product.isSelected).toSet().toList()[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: "${item.productName}(${item.salesCount})",
+                                  // text: '60 bottle + Cooler Coupon',
+                                  fontSize: font14,
+                                ),
+                                Text_Widget(
+                                  text: "${double.parse(item.price)*item.salesCount} AED",
+                                  fontSize: font14,
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                      );
+                    }
                   ),
                   sizedBoxHT5,
                   const Divider(
@@ -2412,10 +1244,14 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         fontSize: font14,
                         fontweight: wt600,
                       ),
-                      Text_Widget(
-                        text: '496 AED',
-                        fontSize: font14,
-                        fontweight: wt600,
+                      Consumer<SalesExecutiveProvider>(
+                          builder: (context56, provider, child) {
+                            return Text_Widget(
+                              text: '${provider.calculateOrderTotal().toStringAsFixed(2)} AED',
+                              fontSize: font14,
+                              fontweight: wt600,
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -2423,18 +1259,24 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
               ),
             ),
             sizedBoxHT20,
-            Padding(
-              padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
-              child: PrimaryButton_Widget(
-                  text: 'Submit',
-                  width: width / 1.1,
-                  onPressed: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AgreementReciepScreenSE(),
-                        ));
-                  }),
+            Consumer<SalesExecutiveProvider>(
+              builder: (context23,provider,child) {
+                return provider.petBottleList.where((product) => product.isSelected).isNotEmpty||
+                    provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| provider.fiveGallonTotalPrize!=0?
+                  Padding(
+                  padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
+                  child: PrimaryButton_Widget(
+                      text: 'Submit',
+                      width: width / 1.1,
+                      onPressed: () {
+                        provider.addEnquiryFromContinue(docId);
+                        Navigator.push(context,
+                            MaterialPageRoute(
+                              builder: (context) => AgreementReciepScreenSE(),
+                            ));
+                      }),
+                ):const SizedBox.shrink();
+              }
             ),
             sizedBoxHT20,
           ],
