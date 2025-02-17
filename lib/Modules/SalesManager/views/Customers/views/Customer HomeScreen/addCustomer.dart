@@ -119,7 +119,7 @@ class AddCustomer extends StatelessWidget {
                         ?  AddEnquiryWatchman_Screen(formKey: formKey)
                         : value.currentIndex == 2
                             ?  AddEnquiryCorporate_Screen(formKey: formKey)
-                            : const AddEnquiryShop_Screen();
+                            : AddEnquiryShop_Screen(formKey: formKey);
               }),
 
               SizedBox(

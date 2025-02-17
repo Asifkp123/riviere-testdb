@@ -163,7 +163,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                 child: Row(
                                                   children: [
                                                     Text_Widget(
-                                                      text: value1.buldingDetailsList[index].buildingLatitude,
+                                                      text: value1.buldingDetailsList[index].buildingLatitude.toString(),
                                                       fontSize: 16,
                                                       fontweight: wt500,
                                                     ),
@@ -175,9 +175,9 @@ class AddBuildingScreen extends StatelessWidget {
                                                        // asign values to controller
                                                         value1.buildingNameController.text = building.buildingName;
                                                         value1.buildingNumberController.text = building.buildingNumber;
-                                                        value1.buildingLatitudeController.text = building.buildingLatitude;
-                                                        value1.buildingLongitudeController.text = building.buildingLongitude;
-                                                        value1.buildingAddressController.text = building.buildingAddress;
+                                                        value1.buildingLatitudeController.text = building.buildingLatitude.toString();
+                                                        value1.buildingLongitudeController.text = building.buildingLongitude.toString();
+                                                        value1.buildingStreetNameController.text = building.buildingStreetName;
 
                                                         callNext(UpdateBuildings(
                                                           buildingId: building.buildingId,
@@ -186,24 +186,25 @@ class AddBuildingScreen extends StatelessWidget {
                                                         ), context);
                                                       },
                                                       child: Container(
-                                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                                        padding:
+                                                        EdgeInsets.symmetric(
+                                                            horizontal: 5,
+                                                            vertical: 5),
                                                         decoration: BoxDecoration(
-                                                          color: Colors.white, // Fill color white
-                                                          borderRadius: BorderRadius.circular(20),
-                                                          border: Border.all(color: Color(0xFF2C3F9D)),
+                                                          color: Colors
+                                                              .white, // Fill color white
+                                                          borderRadius:
+                                                          BorderRadius.circular(
+                                                              30),
+                                                          border: Border.all(
+                                                              color: Color(
+                                                                  0xFF2C3F9D)),
                                                         ),
                                                         child: Row(
                                                           children: [
-                                                            Image.asset("assets/editIcons.png",scale: 5,),
-                                                            SizedBox(width: 5),
-                                                            InkWell(
-                                                              child: Text(
-                                                                "Edit",
-                                                                style: GoogleFonts.poppins(
-                                                                    fontSize: 14, color: Color(0xFF2C3F9D),
-                                                                  fontWeight: wt500
-                                                                ),
-                                                              ),
+                                                            Image.asset(
+                                                              "assets/editIcons.png",
+                                                              scale: 5,
                                                             ),
                                                           ],
                                                         ),
@@ -271,7 +272,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                 child: Row(
                                                   children: [
                                                     Text_Widget(
-                                                      text:value1.buldingDetailsList[index].buildingLongitude,
+                                                      text:value1.buldingDetailsList[index].buildingLongitude.toString(),
                                                       fontSize: 16,
 
                                                       fontweight: wt500,
@@ -293,27 +294,25 @@ class AddBuildingScreen extends StatelessWidget {
 
                                                       },
                                                       child: Container(
-                                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                                        padding:
+                                                        EdgeInsets.symmetric(
+                                                            horizontal: 5,
+                                                            vertical: 5),
                                                         decoration: BoxDecoration(
                                                           color: Colors.white,
-                                                          borderRadius: BorderRadius.circular(20),
-                                                          border: Border.all(color: Color(0xFF2C3F9D)),
+                                                          borderRadius:
+                                                          BorderRadius.circular(
+                                                              20),
+                                                          border: Border.all(
+                                                              color: red04700),
                                                         ),
                                                         child: Row(
                                                           children: [
                                                             Icon(
-                                                              Icons.delete,
+                                                              Icons
+                                                                  .delete_outline_outlined,
                                                               color: Colors.red,
                                                               size: 20,
-                                                            ),
-                                                            SizedBox(width: 5),
-                                                            Text(
-                                                              "Delete",
-                                                              style: GoogleFonts.poppins(
-                                                                  fontSize: 14,
-                                                                  color: Color(0xFF2C3F9D),
-                                                                  fontWeight: wt500
-                                                              ),
                                                             ),
                                                           ],
                                                         ),
@@ -372,7 +371,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                     Row(
                                                       children: [
                                                         Text_Widget(
-                                                          text: 'Address',
+                                                          text: 'Street Name',
                                                           fontSize: 16,
                                                           fontweight: wt400,
                                                         ),
@@ -387,7 +386,7 @@ class AddBuildingScreen extends StatelessWidget {
                                               ),
                                               Expanded(
                                                 child: Text_Widget(
-                                                  text:value1.buldingDetailsList[index].buildingAddress,
+                                                  text:value1.buldingDetailsList[index].buildingStreetName,
                                                   fontSize: 16,
                                                   fontweight: wt500,
                                                 ),
@@ -499,7 +498,7 @@ class CreateBuildingScreen extends StatelessWidget {
                                         );
                                       }).toList(),
                                       onChanged: (value) {
-                                        categoryProvider.updateRegion(value!);
+                                        categoryProvider.updateRegion(value!,context);
                                       },
                                       icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
                                     ),
@@ -676,7 +675,7 @@ class CreateBuildingScreen extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Text_Widget(
-                                    text: '   Address',
+                                    text: '   Street Name',
                                     fontSize: 12,
                                     fontweight: wt400,
                                   ),
@@ -690,14 +689,14 @@ class CreateBuildingScreen extends StatelessWidget {
                             sizedBoxHT5,
                             Container(
                               child: TextField(
-                                controller: addBuilding.buildingAddressController,
+                                controller: addBuilding.buildingStreetNameController,
                                 decoration: InputDecoration(
                                   filled: true,
                                   fillColor: greyEBEB,
                                   border: OutlineInputBorder(
                                       borderSide: BorderSide.none,
                                       borderRadius: BorderRadius.circular(8)),
-                                  hintText: 'Enter Address',
+                                  hintText: 'Enter Street Name',
                                 ),
                               ),
                             ),
@@ -719,7 +718,7 @@ class CreateBuildingScreen extends StatelessWidget {
                                   addBuilding.selectedRegion.isEmpty ||
                                   addBuilding.buildingLatitudeController.text.isEmpty ||
                                   addBuilding.buildingLongitudeController.text.isEmpty ||
-                                  addBuilding.buildingAddressController.text.isEmpty) {
+                                  addBuilding.buildingStreetNameController.text.isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text('Please fill all fields'),
@@ -842,7 +841,7 @@ class UpdateBuildings extends StatelessWidget {
                                       );
                                     }).toList(),
                                     onChanged: (value) {
-                                      categoryProvider.updateRegion(value!);
+                                      categoryProvider.updateRegion(value!,context);
                                     },
                                     icon: Icon(
                                         Icons.keyboard_arrow_down_outlined,
@@ -1020,7 +1019,7 @@ class UpdateBuildings extends StatelessWidget {
                             child: Row(
                               children: [
                                 Text_Widget(
-                                  text: '   Address',
+                                  text: '   Street Name',
                                   fontSize: 12,
                                   fontweight: wt400,
                                 ),
@@ -1034,16 +1033,17 @@ class UpdateBuildings extends StatelessWidget {
                           sizedBoxHT5,
                           Container(
                             child: TextField(
-                              controller: building.buildingAddressController,
+                              controller: building.buildingStreetNameController,
                               decoration: InputDecoration(
                                 filled: true,
                                 fillColor: greyEBEB,
                                 border: OutlineInputBorder(
                                     borderSide: BorderSide.none,
                                     borderRadius: BorderRadius.circular(8)),
-                                hintText: 'Enter Address',
+                                hintText: 'Enter Street Name',
                               ),
                             ),
+
                           ),
                         ],
                       ),
@@ -1063,7 +1063,7 @@ class UpdateBuildings extends StatelessWidget {
                                   .buildingLatitudeController.text.isEmpty ||
                               building
                                   .buildingLongitudeController.text.isEmpty ||
-                              building.buildingAddressController.text.isEmpty ||
+                              building.buildingStreetNameController.text.isEmpty ||
                               building.selectedRegion.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(

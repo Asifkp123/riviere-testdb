@@ -215,12 +215,12 @@ class StaffListPage extends StatelessWidget {
                             onSelected: (StaffDetailsClass item) {
                               staffValue.searchController.text = item.staffName;
 
-                              staffValue.setSelectedRoute(item.staffRoute);
+                              staffValue.updateRoutes(item.staffRoute);
                               staffValue.setSelectedJobRole(item.staffJobRole);
                               staffValue.setSelectedRegion(item.staffRegion);
 
                               staffValue.staffEmployeeIdController.text = item.staffEmployeeId;
-                              staffValue.staffRoteController.text = item.staffRoute;
+                              staffValue.staffRoteController.text = item.staffRoute.join(", ");
                               staffValue.staffNameController.text = item.staffName;
                               staffValue.staffPhoneNumberController.text = item.staffPhoneNumber;
                               staffValue.staffWhatsappController.text = item.staffWhatsappNumber;
@@ -234,7 +234,7 @@ class StaffListPage extends StatelessWidget {
                                     staffId: item.staffId,
                                     staffJobRole: item.staffJobRole,
                                     staffRegion: item.staffRegion,
-                                    staffRoute: item.staffRoute,
+                                    staffRoute: item.staffRoute.join(", "),
                                     staffImage: item.staffImage,
                                   ),
                                 ),

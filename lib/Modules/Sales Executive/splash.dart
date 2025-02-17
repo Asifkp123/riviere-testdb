@@ -28,7 +28,7 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
       //   // 🔹 If user is not logged in, go to Login Screen
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => LoginScreenForApp()),
+          MaterialPageRoute(builder: (context) => LoginScreenForSEApp()),
         );
       }
    // }

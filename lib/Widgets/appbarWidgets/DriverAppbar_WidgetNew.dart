@@ -42,27 +42,29 @@ class DriverAppbar_WidgetNew extends StatelessWidget
           backgroundImage: AssetImage('assets/person.png'),
         ),
       ),
-      title: Row(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text_Widget(
-                text: title,
-                fontSize: font14,
-                color: blue3F9D,
-                fontweight: wt600,
-              ),
-              Text_Widget(
-                text: subtitle,
-                fontSize: font14,
-                color: grey5454,
-                fontweight: wt600,
-              ),
-            ],
-          ),
-        ],
+      title: FittedBox(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text_Widget(
+                  text: title,
+                  fontSize: font14,
+                  color: blue3F9D,
+                  fontweight: wt600,
+                ),
+                Text_Widget(
+                  text: subtitle,
+                  fontSize: font14,
+                  color: grey5454,
+                  fontweight: wt600,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
       actions: [
         // Stack(

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
+import '../models/buildingModel.dart';
 import '../models/locationModel.dart';
 
 class SalesExecutiveProvider with ChangeNotifier {
@@ -391,20 +392,19 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController enquiryCustomerBuildingLocationCt = TextEditingController();
   TextEditingController enquiryCustomerCurrentPrizeCt = TextEditingController();
   TextEditingController enquiryCustomerCurrentWeeklyConsumptionCt = TextEditingController();
+  TextEditingController enquiryCustomerBuildingNameCt = TextEditingController();
+  TextEditingController enquiryCustomerBuildingNumberCt = TextEditingController();
+  TextEditingController enquiryCustomerCurrentSupplierCt = TextEditingController();
 
-  String enquiryCustomerCurrentSupplier="";
-DateTime enquiryFollowUpDate=DateTime.now();
-  double enquiryBuildingLocationLat=0;
-  double enquiryBuildingLocationLong=0;
+  DateTime enquiryFollowUpDate=DateTime.now();
+  double enquiryBuildingLocationLatitude=0;
+  double enquiryBuildingLocationLongitude=0;
   String selectedDay="Monday";
   String paymentMode="Cash";
   String paymentTerm="6 month";
   bool enquiryDndStatus=false;
 
-  setCurrentSupplier(String value){
-    enquiryCustomerCurrentSupplier=value;
-    notifyListeners();
-  }
+
   setDndStatus(bool value){
     enquiryDndStatus=value;
     notifyListeners();
@@ -434,6 +434,18 @@ DateTime enquiryFollowUpDate=DateTime.now();
     HashMap<String, Object> enquiryMap = HashMap();
     DateTime now = DateTime.now();
     String key = DateTime.now().millisecondsSinceEpoch.toString();
+
+    /// add new location
+    bool containsLocation = filteredLocationList.any((location) => location.locationName ==  enquiryCustomerLocationCt.text);
+    if(!containsLocation){
+      addNewLocation('','');
+    }
+
+    bool containsBuildingName = filteredBuildingsList.any((location) => location.buildingName ==  enquiryCustomerBuildingNameCt.text,);
+    if(!containsBuildingName){
+      addNewBuildingName('','','');
+    }
+
     enquiryMap["ADDED_DATE"]=DateTime.now();
     enquiryMap["NAME"]=enquiryCustomerNameCt.text;
     enquiryMap["PHONE"]=enquiryCustomerPhoneCt.text;
@@ -463,10 +475,10 @@ DateTime enquiryFollowUpDate=DateTime.now();
     enquiryMap["BOTTLE_PRIZE"]=6.5;
     enquiryMap["CURRENT_WEEKLY_CONSUMPTION"]=double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text);
     enquiryMap["CURRENT_PRIZE"]=double.parse(enquiryCustomerCurrentPrizeCt.text);
-    enquiryMap["LATITUDE"]=enquiryBuildingLocationLat;
-    enquiryMap["LONGITUDE"]=enquiryBuildingLocationLong;
+    enquiryMap["LATITUDE"]=enquiryBuildingLocationLatitude;
+    enquiryMap["LONGITUDE"]=enquiryBuildingLocationLongitude;
     enquiryMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
-    enquiryMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplier;
+    enquiryMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplierCt.text;
     enquiryMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
     enquiryMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
     enquiryMap["ADDED_BY_ID"]='';
@@ -476,12 +488,24 @@ DateTime enquiryFollowUpDate=DateTime.now();
     enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
     enquiryMap["ENQUIRY_STATUS"]="SAVE";
     /// corporate customer
-    enquiryMap["AUTHORITY_NAME"]=enquiryCustomerAuthorityNameCt.text;
-    enquiryMap["DESIGNATION"]=enquiryCustomerDesignationCt.text;
-    enquiryMap["STAFF_PHONE"]=enquiryCustomerStaffPhoneCt.text;
-    enquiryMap["CREDIT_LIMIT"]=enquiryCustomerCreditLimitCt.text;
-    enquiryMap["PAYMENT_MODE"]=paymentMode;
-    enquiryMap["PAYMENT_TERM"]=paymentTerm;
+    switch(selectedCustomerCategory){
+      case "Corporate Customer":
+        enquiryMap["AUTHORITY_NAME"]=enquiryCustomerAuthorityNameCt.text;
+        enquiryMap["DESIGNATION"]=enquiryCustomerDesignationCt.text;
+        enquiryMap["STAFF_PHONE"]=enquiryCustomerStaffPhoneCt.text;
+        enquiryMap["CREDIT_LIMIT"]=enquiryCustomerCreditLimitCt.text;
+        enquiryMap["PAYMENT_MODE"]=paymentMode;
+        enquiryMap["PAYMENT_TERM"]=paymentTerm;
+        break;
+      case "Shop":
+        enquiryMap["AUTHORITY_NAME"]=enquiryCustomerAuthorityNameCt.text;
+        enquiryMap["DESIGNATION"]=enquiryCustomerDesignationCt.text;
+        enquiryMap["STAFF_PHONE"]=enquiryCustomerStaffPhoneCt.text;
+        break;
+      default:
+        break;
+    }
+
 
     db.collection("ENQUIRIES").doc("EN$key").set(enquiryMap);
     notifyListeners();
@@ -505,8 +529,8 @@ DateTime enquiryFollowUpDate=DateTime.now();
   ///
   /// pick Location lat long
   pickLocationLatAndLong(LatLng location,String address){
-    enquiryBuildingLocationLat=location.latitude;
-    enquiryBuildingLocationLong=location.longitude;
+    enquiryBuildingLocationLatitude=location.latitude;
+    enquiryBuildingLocationLongitude=location.longitude;
     enquiryCustomerBuildingLocationCt.text=address;
     notifyListeners();
 
@@ -538,34 +562,142 @@ DateTime enquiryFollowUpDate=DateTime.now();
     }
   }
 
-  /// add new location
+  List<BuildingModel>buildingsList=[];
+  List<BuildingModel>filteredBuildingsList=[];
+  fetchBuildings() async {
+    try {
+      filteredBuildingsList.clear();
+      buildingsList.clear();
+      final QuerySnapshot querySnapshot = await db.collection("BUILDINGS").get();
+      if (querySnapshot.docs.isNotEmpty) {
+        buildingsList = querySnapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return BuildingModel(
+            data["BUILDING_ID"] ?? "",
+            data["BUILDING_NAME"] ?? "",
+            data["BUILDING_NUMBER"] ?? "",
+            data["ROUTE"] ?? "",
+            data["REGION"] ?? "",
+            data["REGION_ID"] ?? "",
+            data["LATITUDE"] ?? "",
+            data["LONGITUDE"] ?? "",
+          );
+        }).toList();
+        filteredBuildingsList=buildingsList;
+        notifyListeners();
+      }
+    } catch (error) {
+      print("Error fetching locations: $error");
+    }
+  }
 
-addNewLocation(BuildContext context,String route,String region,String locationName){
+  List<SupplierModel>currentSupplierList=[];
+  List<SupplierModel>filteredCurrentSupplierList=[];
+  fetchSuppliers() async {
+    try {
+      filteredCurrentSupplierList.clear();
+      currentSupplierList.clear();
+      final QuerySnapshot querySnapshot = await db.collection("SUPPLIERS").get();
+      if (querySnapshot.docs.isNotEmpty) {
+        currentSupplierList = querySnapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return SupplierModel(
+              data["SUPPLIER_ID"] ?? "",
+              data["SUPPLIER_NAME"] ?? "",
+          );
+        }).toList();
+
+        filteredCurrentSupplierList = List.from(currentSupplierList);
+        notifyListeners();
+      }
+    } catch (error) {
+      print("Error fetching locations: $error");
+    }
+  }
+
+addNewLocation(String route,String region,){
   HashMap<String, Object> addMap = HashMap();
-  enquiryCustomerLocationCt.text=locationName;
-  String key = DateTime.now().millisecondsSinceEpoch.toString();
-  locationList.add(LocationModel(key, locationName, region, route));
+  String key = DateTime.now().microsecondsSinceEpoch.toString();
+  locationList.add(LocationModel(key, enquiryCustomerLocationCt.text, region, route));
   filteredLocationList = List.from(locationList);
-
-  addMap["LOCATION_ID"] =
+  addMap["LOCATION_ID"] ="L$key";
   addMap["ADDED_BY"] ="";
   addMap["ADDED_BY_NAME"] ="";
   addMap["ADDED_BY_PHONE"] ="";
   addMap["ADDED_BY_ID"] ="";
   addMap["ADDED_BY_TYPE"] ="SALES_EXECUTIVE";
   addMap["ADDED_DATE"] =DateTime.now();
-  addMap["ADDED_DATE_MILLI"] =DateTime.now().millisecondsSinceEpoch;
-  addMap["LOCATION_NAME"] =locationName;
+  addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
+  addMap["LOCATION_NAME"] =enquiryCustomerLocationCt.text;
   addMap["LOCATION_REGION"] =region;
   addMap["LOCATION_ROUTE"] =route;
   db.collection("LOCATIONS").doc(key).set(addMap);
-  notifyListeners();
-  finish(context);
-
 }
 
+addNewBuildingName(String route,String region,String regionId,){
+  HashMap<String, Object> addMap = HashMap();
+  String key = DateTime.now().millisecondsSinceEpoch.toString();
+  buildingsList.add(BuildingModel(key, enquiryCustomerBuildingNameCt.text,enquiryCustomerBuildingNumberCt.text,
+      route,region, regionId,enquiryBuildingLocationLatitude,enquiryBuildingLocationLongitude));
+  filteredBuildingsList = List.from(buildingsList);
+  addMap["BUILDING_ID"] ="B$key";
+  addMap["ADDED_BY"] ="";
+  addMap["ADDED_BY_NAME"] ="";
+  addMap["ADDED_BY_PHONE"] ="";
+  addMap["ADDED_BY_ID"] ="";
+  addMap["ADDED_BY_TYPE"] ="SALES_EXECUTIVE";
+  addMap["ADDED_DATE"] =DateTime.now();
+  addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
+  addMap["BUILDING_NAME"] =enquiryCustomerBuildingNameCt.text;
+  addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
+  addMap["REGION"] =region;
+  addMap["REGION_ID"] =regionId;
+  addMap["ROUTE"] =route;
+  addMap["STREET_NAME"] =enquiryCustomerStreetCt.text;
+  addMap["LATITUDE"] =enquiryBuildingLocationLatitude;
+  addMap["LONGITUDE"] =enquiryBuildingLocationLongitude;
+  db.collection("BUILDINGS").doc(key).set(addMap);
+}
+
+/// set location
 setLocation(String location){
   enquiryCustomerLocationCt.text=location;
+  notifyListeners();
+}
+/// set building name
+  setBuildingName(String buildingName){
+    enquiryCustomerBuildingNameCt.text=buildingName;
+    notifyListeners();
+  }
+  /// set supplier name
+  setCurrentSupplier(String value){
+    enquiryCustomerCurrentSupplierCt.text=value;
+    notifyListeners();
+  }
+
+setSelectedLocation(){
+    print("dddddddddddddd "+enquiryCustomerLocationCt.text);
+  filteredLocationList =locationList
+      .where((location) => location.locationName.toLowerCase()
+      .contains(enquiryCustomerLocationCt.text.toLowerCase()))
+      .toList();
+  notifyListeners();
+}
+setSelectedBuildingName(){
+    print("dddddddddddddd ${enquiryCustomerBuildingNameCt.text}");
+    filteredBuildingsList =buildingsList
+      .where((location) => location.buildingName.toLowerCase()
+      .contains(enquiryCustomerBuildingNameCt.text.toLowerCase()))
+      .toList();
+  notifyListeners();
+}
+
+setSelectedCurrentSupplier(){
+    print("dddddddddddddd ${enquiryCustomerCurrentSupplierCt.text}");
+    filteredCurrentSupplierList =currentSupplierList
+      .where((location) => location.supplierName.toLowerCase()
+      .contains(enquiryCustomerCurrentSupplierCt.text.toLowerCase()))
+      .toList();
   notifyListeners();
 }
 

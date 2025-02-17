@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/DriverAppbar_WidgetNew.dart';
 
@@ -8,46 +10,28 @@ import '../inventory/inventoryScreen_ForDriver.dart';
 import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
 import '../stockTransferScreen/StockTransferScreen_ForDriver.dart';
 
-// import '../inventory/inventoryScreen_ForDriver.dart';
-// import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
-// import '../stockTransferScreen/StockTransferScreen_ForDriver.dart';
-
-class NavBarScreen_Driver extends StatefulWidget {
+class NavBarScreen_Driver extends StatelessWidget {
   const NavBarScreen_Driver({super.key});
 
   @override
-  _NavBarScreen_DriverState createState() => _NavBarScreen_DriverState();
-}
-
-class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
-  int _selectedIndex = 0;
-
-  final List<Widget> _pages = [
-
-    HomeScreen_Driver(),
-    stockTransferScreenForDriver(),
-    SalesmanAssignedHomeScreen(),
-    InventoryReport_driver(),
-  ];
-
-  // Function to update selected index
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final driverProvider = Provider.of<DriverProvider>(context);
+
+    final List<Widget> _pages = [
+      HomeScreen_Driver(),
+      stockTransferScreenForDriver(),
+      SalesmanAssignedHomeScreen(),
+      InventoryReport_driver(),
+    ];
+
     return Scaffold(
       appBar: DriverAppbar_WidgetNew(
         title: 'Muhammed Naushad Para...',
         subtitle: '+971 2-8765432',
         height: 66,
       ),
-      body: _pages[_selectedIndex], // Display the selected page
+      body: _pages[driverProvider.selectedIndex],
       bottomNavigationBar: Container(
-        //width: 410,
         height: 87,
         decoration: BoxDecoration(
           color: whiteFFFF,
@@ -61,8 +45,8 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
           ],
         ),
         child: BottomNavigationBar(
-          currentIndex: _selectedIndex, // Current selected index
-          onTap: _onItemTapped,
+          currentIndex: driverProvider.selectedIndex,
+          onTap: driverProvider.setSelectedIndex,
           backgroundColor: whiteFFFF,
           selectedLabelStyle: TextStyle(
               color: whiteFFFF, fontSize: font10, fontWeight: FontWeight.w400),
@@ -70,20 +54,20 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
           unselectedItemColor: black0000,
           unselectedFontSize: 10,
           selectedItemColor: black0000,
-
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
-
           items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(
               icon: Container(
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 0 ? blue3F9D : null,
+                    color: driverProvider.selectedIndex == 0 ? blue3F9D : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(
-                    color: _selectedIndex == 0 ? whiteFFFF : black0000,
+                    color: driverProvider.selectedIndex == 0
+                        ? whiteFFFF
+                        : black0000,
                     scale: 2.5,
                     'assets/icons/vehicleStatus_icon.png'),
               ),
@@ -94,10 +78,12 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 1 ? blue3F9D : null,
+                    color: driverProvider.selectedIndex == 1 ? blue3F9D : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(
-                    color: _selectedIndex == 1 ? whiteFFFF : black0000,
+                    color: driverProvider.selectedIndex == 1
+                        ? whiteFFFF
+                        : black0000,
                     scale: 2.5,
                     'assets/icons/stockTransfer_Icon.png'),
               ),
@@ -108,10 +94,12 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 2 ? blue3F9D : null,
+                    color: driverProvider.selectedIndex == 2 ? blue3F9D : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(
-                    color: _selectedIndex == 2 ? whiteFFFF : black0000,
+                    color: driverProvider.selectedIndex == 2
+                        ? whiteFFFF
+                        : black0000,
                     scale: 4,
                     'assets/icons/salesAssigedNew.png'),
               ),
@@ -122,10 +110,12 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 3 ? blue3F9D : null,
+                    color: driverProvider.selectedIndex == 3 ? blue3F9D : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(
-                    color: _selectedIndex == 3 ? whiteFFFF : black0000,
+                    color: driverProvider.selectedIndex == 3
+                        ? whiteFFFF
+                        : black0000,
                     scale: 2.2,
                     'assets/icons/inventory_Icon.png'),
               ),

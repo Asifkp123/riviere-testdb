@@ -180,26 +180,28 @@ class ProductDetailsScreen extends StatelessWidget {
 
                                   ), context);
                                 },
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                                child:Container(
+                                  padding:
+                                  EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 10),
                                   decoration: BoxDecoration(
-                                    color: Colors.white, // Fill color white
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: Color(0xFF2C3F9D)),
+                                    color: Colors
+                                        .white, // Fill color white
+                                    borderRadius:
+                                    BorderRadius.circular(
+                                        30),
+                                    border: Border.all(
+                                        color: Color(
+                                            0xFF2C3F9D)),
                                   ),
                                   child: Row(
                                     children: [
-                                      Image.asset("assets/editIcons.png",scale: 5,),
-                                      SizedBox(width: 5),
-                                      Text(
-                                        "Edit",
-                                        style: GoogleFonts.poppins(
-                                            fontSize: 14, color: Color(0xFF2C3F9D),
-                                            fontWeight: wt500
-                                        ),
+                                      Image.asset(
+                                        "assets/editIcons.png",
+                                        scale: 5,
                                       ),
                                     ],
-
                                   ),
                                 ),
                               ),
@@ -219,27 +221,25 @@ class ProductDetailsScreen extends StatelessWidget {
 
                                 },
                                 child: Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                  padding:
+                                  EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 10),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
-                                    borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: Color(0xFF2C3F9D)),
+                                    borderRadius:
+                                    BorderRadius.circular(
+                                        20),
+                                    border: Border.all(
+                                        color: red04700),
                                   ),
                                   child: Row(
                                     children: [
                                       Icon(
-                                        Icons.delete,
+                                        Icons
+                                            .delete_outline_outlined,
                                         color: Colors.red,
                                         size: 20,
-                                      ),
-                                      SizedBox(width: 5),
-                                      Text(
-                                        "Delete",
-                                        style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            color: Color(0xFF2C3F9D),
-                                            fontWeight: wt500
-                                        ),
                                       ),
                                     ],
                                   ),

@@ -928,7 +928,7 @@ class AdminProvider with ChangeNotifier {
   TextEditingController buildingNumberController = TextEditingController();
   TextEditingController buildingLatitudeController = TextEditingController();
   TextEditingController buildingLongitudeController = TextEditingController();
-  TextEditingController buildingAddressController = TextEditingController();
+  TextEditingController buildingStreetNameController = TextEditingController();
 
   void addBuildings() {
     // get RegionId............
@@ -947,9 +947,9 @@ class AdminProvider with ChangeNotifier {
       "REGION_ID": regionId,
       "BUILDING_NAME": buildingNameController.text,
       "BUILDING_NUMBER": buildingNumberController.text,
-      "LATITUDE": buildingLatitudeController.text,
-      "LONGITUDE": buildingLongitudeController.text,
-      "ADDRESS": buildingAddressController.text,
+      "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
+      "LONGITUDE": double.tryParse(buildingLongitudeController.text) ?? 0.0,
+      "BUILDING_STREET_NAME": buildingStreetNameController.text,
       "ADDED_BY": "",
       "ADDED_DATE": DateTime.now(),
     };
@@ -962,9 +962,9 @@ class AdminProvider with ChangeNotifier {
       regionId,
       buildingNameController.text,
       buildingNumberController.text,
-      buildingLatitudeController.text,
-      buildingLongitudeController.text,
-      buildingAddressController.text,
+      double.tryParse(buildingLatitudeController.text) ?? 0.0,
+      double.tryParse(buildingLongitudeController.text) ?? 0.0,
+      buildingStreetNameController.text,
     ),
   );
   notifyListeners();
@@ -978,7 +978,7 @@ class AdminProvider with ChangeNotifier {
     buildingNumberController.clear();
     buildingLatitudeController.clear();
     buildingLongitudeController.clear();
-    buildingAddressController.clear();
+    buildingStreetNameController.clear();
     notifyListeners();
   }
 
@@ -1007,9 +1007,9 @@ class AdminProvider with ChangeNotifier {
           map["REGION_ID"] ?? '',
           map["BUILDING_NAME"] ?? '',
           map["BUILDING_NUMBER"] ?? '',
-          map["LATITUDE"] ?? '',
-          map["LONGITUDE"] ?? '',
-          map["ADDRESS"] ?? '',
+          double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+          double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+          map["BUILDING_STREET_NAME"] ?? '',
         ));
       }
       notifyListeners();
@@ -1037,9 +1037,9 @@ class AdminProvider with ChangeNotifier {
           regionId,
           buildingNameController.text,
           buildingNumberController.text,
-          buildingLatitudeController.text,
-          buildingLongitudeController.text,
-          buildingAddressController.text,
+          double.tryParse(buildingLatitudeController.text) ?? 0.0,
+          double.tryParse(buildingLongitudeController.text) ?? 0.0,
+          buildingStreetNameController.text,
         );
         notifyListeners();
       }
@@ -1052,7 +1052,7 @@ class AdminProvider with ChangeNotifier {
         "BUILDING_NUMBER": buildingNumberController.text,
         "LATITUDE": buildingLatitudeController.text,
         "LONGITUDE": buildingLongitudeController.text,
-        "ADDRESS": buildingAddressController.text,
+        "BUILDING_STREET_NAME": buildingStreetNameController.text,
       };
 
       Future.microtask(() async {
@@ -1075,18 +1075,7 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-// Delete Buildings.................
 
-  Future<void> deleteBuilding(String buildingId) async {
-
-    int index = buldingDetailsList.indexWhere((b)=>b.buildingId == buildingId);
-    if(index != 1){
-      buldingDetailsList.removeAt(index);
-      notifyListeners();
-    }
-
-    await db.collection("BUILDINGS").doc(buildingId).delete();
-  }
 
 // DeletedBuildings Collection.........
 
@@ -1095,15 +1084,26 @@ class AdminProvider with ChangeNotifier {
 
     if (buildingDoc.exists) {
       Map<String, dynamic> buildingData = buildingDoc.data()!;
+      Future.microtask((){
+         db.collection("DELETED_BUILDINGS").doc(buildingId).set({
+          ...buildingData, // ... 3 dot using copy Map into the new Map
 
-      db.collection("DELETED_BUILDINGS").doc(buildingId).set({
-        ...buildingData, // ... 3 dot using copy Map into the new Map
-
-        "DELETED_BY": "",
-        "DELETED_TIME": DateTime.now(),
+          "DELETED_BY": "",
+          "DELETED_TIME": DateTime.now(),
+        });
       });
-      await deleteBuilding(buildingId,);
-      notifyListeners();
+
+
+     // delete function
+     int index = buldingDetailsList.indexWhere((b)=>b.buildingId==buildingId);
+     if(index != -1){
+       buldingDetailsList.removeAt(index);
+       notifyListeners();
+     }
+      Future.microtask((){
+         db.collection("BUILDINGS").doc(buildingId).delete();
+      });
+
     }
   }
 
@@ -1116,45 +1116,94 @@ class AdminProvider with ChangeNotifier {
   TextEditingController staffWhatsappController = TextEditingController();
   TextEditingController staffEmiratesIdController = TextEditingController();
 
-  void addStaffDetails(BuildContext context){
-    String staffId = DateTime.now().millisecondsSinceEpoch.toString();
 
-     String regionId ='';
-    for (RegionModel region in regionModelList) {
-      if (region.regionName == _selectedRegion) {
-        regionId = region.regionId;
-        break;
+
+  Future<void> addStaffDetails(BuildContext context) async {
+    try {
+      String staffId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      // Get region ID
+      String regionId = '';
+      for (RegionModel region in regionModelList) {
+        if (region.regionName == _selectedRegion) {
+          regionId = region.regionId;
+          break;
+        }
       }
-    }
 
-    final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
-
-    String routeId ='';
-    for (RouteDetails route in routeValue.routeDetailsList) {
-      if (route.routeNo == _selectedRouteNo) {
-        routeId = route.routeId;
-        break;
+      final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
+      // Get route ID.... and store database to list .........
+      List<String> selectedRouteIds = [];
+      for (String routeNo in _selectedRoutes) {
+        for (RouteDetails route in routeValue.routeDetailsList) {
+          if (route.routeNo == routeNo) {
+            selectedRouteIds.add(route.routeId);
+            break;
+          }
+        }
       }
-    }
 
-    Map<String, dynamic> staffDetails = {
-      "STAFF_JOB_ROLE": _selectedJobRole,
-      "STAFF_ID": staffId,
-      "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
-      "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
-      "STAFF_REGION_ID": regionId,
-      "STAFF_REGION": _selectedRegion,
-      "STAFF_NAME": staffNameController.text,
-      "STAFF_IMAGE": "",
-      "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
-      "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
-      "STAFF_ROUTE": selectedRouteNo,
-      "STAFF_ROUTE_ID": routeId,
-      "ACTIVE_CUSTOMER": "YES",
-      "ADDED_BY": '',
-      "ADDED_TIME": DateTime.now(),
-    };
-    db.collection("STAFF_DETAILS").doc(staffId).set(staffDetails, SetOptions(merge: true));
+      Map<String, dynamic> staffDetails = {
+        "STAFF_JOB_ROLE": _selectedJobRole,
+        "STAFF_ID": staffId,
+        "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
+        "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
+        "STAFF_REGION_ID": regionId,
+        "STAFF_REGION": _selectedRegion,
+        "STAFF_NAME": staffNameController.text,
+        "STAFF_IMAGE": "",
+        "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
+        "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
+        "STAFF_ROUTE": _selectedRoutes,
+        "STAFF_ROUTE_ID": selectedRouteIds,
+        "ACTIVE_CUSTOMER": "YES",
+        "ADDED_BY": '',
+        "ADDED_TIME": DateTime.now(),
+      };
+
+      await db.collection("STAFF_DETAILS")
+          .doc(staffId)
+          .set(staffDetails, SetOptions(merge: true));
+
+      print("Staff details added successfully");
+
+      // Refresh the staff list
+      await getStaffDetails();
+
+    } catch (e) {
+      print("Error adding staff details: $e");
+    }
+  }
+
+  // select Route .............
+
+  String _selectedRouteNo = '';
+  bool _isEditable = false;
+
+  String get selectedRouteNo => _selectedRouteNo;
+  bool get isEditable => _isEditable;
+
+  // store firebase to list.............
+  List<String> _selectedRoutes = [];
+  List<String> get selectedRoutes => _selectedRoutes;
+  void updateRoutes(List<String> newRoutes) {
+    _selectedRoutes = newRoutes;
+    notifyListeners();
+  }
+
+  void updateRoute(String newRoute) {
+    _selectedRouteNo = newRoute;
+    notifyListeners();
+  }
+
+  void setSelectedRoute(String route) {
+    _selectedRouteNo = route;
+    notifyListeners();
+  }
+
+  void toggleEditMode(bool value) {
+    _isEditable = value;
+    notifyListeners();
   }
 
 
@@ -1164,20 +1213,26 @@ class AdminProvider with ChangeNotifier {
   bool _regionEditable = true;
   bool _showAllStaff = true;
 
+
   String get selectedRegion => _selectedRegion;
   bool get regionEditable => _regionEditable;
   bool get showAllStaff => _showAllStaff;
 
-  void updateRegion(String newRegion) {
-    if (_regionEditable) {
-      _selectedRegion = newRegion;
-      _showAllStaff = false;
-      print("Updated Region: $_selectedRegion");
-      notifyListeners();
-    }
+  void updateRegion(String newRegion, BuildContext context) {
+    _selectedRegion = newRegion;
+    _showAllStaff = false;
+
+    // Clear routes
+    _selectedRoutes = [];
+
+    final databaseProvider = Provider.of<DatabaseFunctionProvider>(context, listen: false);
+    databaseProvider.updateRegion(newRegion);
+
+    notifyListeners();
   }
 
   // JobRole selection Function...........
+
   String _selectedJobRole = '';
   bool _jobRoleEditable = true;
   bool _showAllStaffJobrole = true;
@@ -1200,40 +1255,75 @@ class AdminProvider with ChangeNotifier {
 
   List<StaffDetailsClass> addStaffDetailsList = [];
   List<StaffDetailsClass> _filteredStaffList = [];
+  bool _isLoading = false;
+
+  bool get isLoading => _isLoading;
 
   Future<void> getStaffDetails() async {
-    var datas = await db.collection("STAFF_DETAILS").orderBy("STAFF_ID",descending: true).get();
+    try {
+      _isLoading = true;
+      notifyListeners();
 
-    if (datas.docs.isNotEmpty) {
+
       addStaffDetailsList.clear();
       _filteredStaffList.clear();
 
-      for (var element in datas.docs) {
-        Map<String, dynamic> map = element.data();
-        StaffDetailsClass staff = StaffDetailsClass(
-          map["STAFF_JOB_ROLE"] ?? '',
-          map["STAFF_ID"] ?? '',
-          map["STAFF_REGION"] ?? '',
-          map["STAFF_REGION_ID"] ?? '',
-          map["STAFF_EMPLOYEE_ID"] ?? '',
-          map["STAFF_EMIRATES_ID"] ?? '',
-          map["STAFF_NAME"] ?? '',
-          map["STAFF_IMAGE"] ?? '',
-          map["STAFF_PHONE_NUMBER"] ?? '',
-          map["STAFF_WHATSAPP_NUMBER"] ?? '',
-          map["STAFF_ROUTE"] ?? '',
-          map["STAFF_ROUTE_ID"] ?? '',
-          map["ACTIVE_CUSTOMER"] ?? '',
-          isDeactivated: map["ACTIVE_CUSTOMER"] == "NO",
-        );
+      var datas = await db
+          .collection("STAFF_DETAILS")
+          .orderBy("STAFF_ID", descending: true)
+          .get();
 
-        addStaffDetailsList.add(staff);
+      if (datas.docs.isNotEmpty) {
+
+        for (var element in datas.docs) {
+          Map<String, dynamic> map = element.data();
+
+          List<String> routes = [];
+          List<String> routeIds = [];
+
+          if (map["STAFF_ROUTE"] is List) {
+            routes = List<String>.from(map["STAFF_ROUTE"]);
+          } else if (map["STAFF_ROUTE"] != null) {
+            routes = [map["STAFF_ROUTE"].toString()];
+          }
+
+          if (map["STAFF_ROUTE_ID"] is List) {
+            routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+          } else if (map["STAFF_ROUTE_ID"] != null) {
+            routeIds = [map["STAFF_ROUTE_ID"].toString()];
+          }
+
+
+          StaffDetailsClass staff = StaffDetailsClass(
+            map["STAFF_JOB_ROLE"]?.toString() ?? '',
+            map["STAFF_ID"]?.toString() ?? '',
+            map["STAFF_REGION"]?.toString() ?? '',
+            map["STAFF_REGION_ID"]?.toString() ?? '',
+            map["STAFF_EMPLOYEE_ID"]?.toString() ?? '',
+            map["STAFF_EMIRATES_ID"]?.toString() ?? '',
+            map["STAFF_NAME"]?.toString() ?? '',
+            map["STAFF_IMAGE"]?.toString() ?? '',
+            map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
+            map["STAFF_WHATSAPP_NUMBER"]?.toString() ?? '',
+            routes,
+            routeIds,
+            map["ACTIVE_CUSTOMER"]?.toString() ?? '',
+            isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+          );
+
+          addStaffDetailsList.add(staff);
+        }
+
+        // Initialize filtered list with all staff
+        _filteredStaffList = List.from(addStaffDetailsList);
+
+      } else {
+        print("No staff records found in Firebase");
       }
-
-      // Show all staff by default
-      _filteredStaffList = List.from(addStaffDetailsList);
-      _showAllStaff = true;
-
+    } catch (e) {
+      print("Error fetching staff details: $e");
+    } finally {
+      _isLoading = false;
       notifyListeners();
     }
   }
@@ -1249,16 +1339,6 @@ class AdminProvider with ChangeNotifier {
   }
 
 
-  // Staff delete...............
-  void deleteStaff(String staffId) async {
-
-      int index= filteredStaffList.indexWhere((b)=> b.staffId == staffId);
-      if(index != 1){
-        filteredStaffList.removeAt(index);
-        notifyListeners();
-      }
-      await db.collection("STAFF_DETAILS").doc(staffId).delete();
-  }
 
   // Deleted Staffss...........
 
@@ -1268,16 +1348,27 @@ class AdminProvider with ChangeNotifier {
     if (staffData.exists) {
       Map<String, dynamic> staffs = staffData.data()!;
 
-      db.collection("DELETED_STAFFS").doc(stafId).set({
-        ...staffs, // ... 3 dot using copy Map into the new Map
-
+      await db.collection("DELETED_STAFFS").doc(stafId).set({
+        ...staffs,
         "DELETED_BY": "",
         "DELETED_TIME": DateTime.now(),
       });
-      deleteStaff(stafId);
+
+      int index = filteredStaffList.indexWhere((b) => b.staffId == stafId);
+      if (index != -1) {
+        filteredStaffList.removeAt(index);
+        notifyListeners();
+      }
+
+
+      await db.collection("STAFF_DETAILS").doc(stafId).delete();
+
+
+      await getStaffDetails();
       notifyListeners();
     }
   }
+
 
   // Staff List Filtter Based On Region Selection..............
 
@@ -1293,13 +1384,11 @@ class AdminProvider with ChangeNotifier {
       _showAllStaff = false;
       _selectedRegion = region;
 
-      debugPrint("Filtering for region: $_selectedRegion");
 
       _filteredStaffList = addStaffDetailsList
           .where((staff) => staff.staffRegion == _selectedRegion)  // Direct comparison
           .toList();
 
-      debugPrint("Filtered List Count: ${_filteredStaffList.length}");
     }
 
     notifyListeners();
@@ -1321,11 +1410,14 @@ class AdminProvider with ChangeNotifier {
 
     final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
-    String routeId ='';
-    for (RouteDetails route in routeValue.routeDetailsList) {
-      if (route.routeNo == _selectedRouteNo) {
-        routeId = route.routeId;
-        break;
+    // Get route ID
+    List<String> selectedRouteIds = [];
+    for (String routeNo in _selectedRoutes) {
+      for (RouteDetails route in routeValue.routeDetailsList) {
+        if (route.routeNo == routeNo) {
+          selectedRouteIds.add(route.routeId);
+          break;
+        }
       }
     }
 
@@ -1340,8 +1432,8 @@ class AdminProvider with ChangeNotifier {
       "STAFF_IMAGE": "",
       "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
       "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
-      "STAFF_ROUTE": selectedRouteNo,
-      "STAFF_ROUTE_ID": routeId,
+      "STAFF_ROUTE": _selectedRoutes,
+      "STAFF_ROUTE_ID": selectedRouteIds,
       "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES",
       "ADDED_BY": '',
       "ADDED_TIME": DateTime.now(),
@@ -1468,9 +1560,9 @@ class AdminProvider with ChangeNotifier {
     staffEmiratesIdController.clear();
     _selectedRegion = '';
     _selectedJobRole = '';
-    _selectedRouteNo = '';
+    _selectedRoutes.clear();
     isSameAsMobileTwo = false;
-
+    notifyListeners();
   }
 
 
@@ -1647,30 +1739,6 @@ class AdminProvider with ChangeNotifier {
     Future.microtask((){
       db.collection("PRODUCTS").doc(productId).set(addProduct, SetOptions(merge: true));
     });
-    //
-    // ProductClass newProduct = ProductClass(
-    //   productId,
-    //   productNameController.text,
-    //   _selectedCategoryForProducts,
-    //   selectedCategoryId,
-    //   "",
-    //   productDescriptionController.text,
-    //   "",
-    //   "",
-    //   DateTime.now().toString(),
-    // );
-    //
-    // switch (_selectedCategoryForProducts) {
-    //   case 'Accessories':
-    //     accessoriesList.insert(0, newProduct); // List-ൽ തുടങ്ങിൽ add ചെയ്യുന്നു
-    //     break;
-    //   case 'Pet Bottles':
-    //     petBottlesList.insert(0, newProduct);
-    //     break;
-    //   case 'Five Gallon Bottle':
-    //     fiveGallonList.insert(0, newProduct);
-    //     break;
-    // }
 
     getAllProducts();
     notifyListeners();
@@ -1976,11 +2044,11 @@ class AdminProvider with ChangeNotifier {
   }
 
   // delete products.........
-
-  void deleteProduct(String productId) async {
-      await db.collection("PRODUCTS").doc(productId).delete();
-      notifyListeners();
-  }
+  //
+  // void deleteProduct(String productId) async {
+  //     await db.collection("PRODUCTS").doc(productId).delete();
+  //     notifyListeners();
+  // }
 
   // Deleted Product ..........
 
@@ -1990,17 +2058,28 @@ class AdminProvider with ChangeNotifier {
     if (productData.exists) {
       Map<String, dynamic> products = productData.data()!;
 
+   Future.microtask((){
       db.collection("DELETED_PRODUCTS").doc(productId).set({
-        ...products, // ... 3 dot using copy Map into the new Map
+       ...products,
+       "DELETED_BY": "",
+       "DELETED_TIME": DateTime.now(),
+     });
+   });
 
-        "DELETED_BY": "",
-        "DELETED_TIME": DateTime.now(),
+      accessoriesList.removeWhere((product) => product.productId == productId);
+      petBottlesList.removeWhere((product) => product.productId == productId);
+      fiveGallonList.removeWhere((product) => product.productId == productId);
+      notifyListeners();
+
+      Future.microtask((){
+        db.collection("PRODUCTS").doc(productId).delete();
       });
-       deleteProduct(productId);
-      await getAllProducts();
+
+
       notifyListeners();
     }
   }
+
 
 
 

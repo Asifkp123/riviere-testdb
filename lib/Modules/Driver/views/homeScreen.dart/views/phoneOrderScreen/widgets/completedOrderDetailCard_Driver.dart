@@ -31,55 +31,63 @@ class CompletedOrderDetailCard_Driver extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(
-                  color: blueF3FF,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 3),
-                      child: Icon(
-                        CupertinoIcons.person,
-                        color: blue3F9D,
-                        size: 13,
-                      ),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: FittedBox(
+                    child: Row(
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 3),
+                          child: Icon(
+                            CupertinoIcons.person,
+                            color: blue3F9D,
+                            size: 13,
+                          ),
+                        ),
+                        Padding(
+                          padding:
+                              const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                          child: Text_Widget(
+                            text: 'Residency Customer',
+                            fontSize: font11,
+                            color: blue3F9D,
+                          ),
+                        ),
+                      ],
                     ),
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                      child: Text_Widget(
-                        text: 'Residency Customer',
-                        fontSize: font11,
-                        color: blue3F9D,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 7),
-                height: 30,
-                decoration: BoxDecoration(
-                    color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-                child: Row(
-                  children: [
-                    Image.asset(
-                      "assets/icons/updatedeliveryIcon.png",
-                      scale: 4,
+              sizedBoxWT10,
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 7),
+                  height: 30,
+                  decoration: BoxDecoration(
+                      color: blueF3FF, borderRadius: BorderRadius.circular(13)),
+                  child: FittedBox(
+                    child: Row(
+                      children: [
+                        Image.asset(
+                          "assets/icons/updatedeliveryIcon.png",
+                          scale: 4,
+                        ),
+                        sizedBoxWT5,
+                        Center(
+                          child: Text_Widget(
+                            text: "Delivered Time $DeliveredTime",
+                            fontSize: 10,
+                            fontweight: FontWeight.w400,
+                          ),
+                        )
+                      ],
                     ),
-                    sizedBoxWT5,
-                    Center(
-                      child: Text_Widget(
-                        text: "Delivered Time $DeliveredTime",
-                        fontSize: 10,
-                        fontweight: FontWeight.w400,
-                      ),
-                    )
-                  ],
+                  ),
                 ),
               ) // height: height/100,)
             ],

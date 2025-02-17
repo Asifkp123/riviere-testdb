@@ -171,7 +171,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         AnimatedContainer(
-                          duration: Duration(milliseconds: 300),
+                          duration: const Duration(milliseconds: 300),
                           width: mainProvider.isTextFieldNotEmpty
                               ? width * 0.75
                               : width * 0.56,
@@ -184,7 +184,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                             },
                             suffixIcon: mainProvider.isTextFieldNotEmpty
                                 ? IconButton(
-                                    icon: Icon(Icons.close),
+                                    icon: const Icon(Icons.close),
                                     onPressed: () {
                                       mainProvider.clearTextField();
                                     },
@@ -200,6 +200,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 iconColor: blue3F9D)
                             // Hide when text field is empty
                             ),
+
                       ],
                     ),
                   ),
@@ -353,6 +354,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               backgroundColor: blue3F9D,
               onPressed: () {
                 provider.fetchLocation();
+                provider.fetchBuildings();
+                provider.fetchSuppliers();
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => EnquiryButtonTabScreen()),
