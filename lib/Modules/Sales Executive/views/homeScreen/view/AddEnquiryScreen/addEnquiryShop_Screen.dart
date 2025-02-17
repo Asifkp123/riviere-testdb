@@ -31,9 +31,9 @@ import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryShop_Screen extends StatelessWidget {
-
+  String userId,userName,userPhone,region,regionId;
   final GlobalKey<FormState> formKey;
-  const AddEnquiryShop_Screen({super.key,required this.formKey});
+   AddEnquiryShop_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -789,7 +789,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           text: 'Save as Enquiry',
                           onPressed: () {
                             if (formKey.currentState!.validate()) {
-                              value3.addEnquiry(context);
+                              value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone);
                             }
                           })),
                   sizedBoxWT10,

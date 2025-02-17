@@ -11,7 +11,7 @@ class OrderNowDialogLoginApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    return Consumer<LogInProvider>(builder: (context1, value, child) {
+    return Consumer<LoginProvider>(builder: (context1, value, child) {
       return Dialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -177,7 +177,7 @@ class OrderNowDialogLoginApp extends StatelessWidget {
   }
 
   Widget _buildDayButton(String day, bool isSelected) {
-    return Consumer<LogInProvider>(builder: (context1, value2, child) {
+    return Consumer<LoginProvider>(builder: (context1, value2, child) {
       bool isSelected = value2.selectedDay == day;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),

@@ -1,8 +1,13 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/loginScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
+import 'controller/authProviderForSE.dart';
 
 class SplashScreenForSE extends StatefulWidget {
   @override
@@ -10,26 +15,28 @@ class SplashScreenForSE extends StatefulWidget {
 }
 
 class _SplashScreenForSEState extends State<SplashScreenForSE> {
+  late SharedPreferences prefs;
+  Future<void> localDB() async {
+    prefs = await SharedPreferences.getInstance();
+  }
   @override
   void initState() {
     super.initState();
+    localDB();
 
-    // 🔹 Delay for 3 seconds then navigate
-    Timer(Duration(milliseconds: 5000), () {
-      // User? user = FirebaseAuth.instance.currentUser;
-
-      // if (user != null) {
-      //   // 🔹 If user is logged in, go to Home Screen
-      //   Navigator.pushReplacement(
-      //     context,
-      //     MaterialPageRoute(builder: (context) => BottomNavigation()),
-      //   );
-      // } else {
-      //   // 🔹 If user is not logged in, go to Login Screen
+    AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
+    Timer(const Duration(seconds: 4), ()  {
+      // authProviderForSE.fixedOtpChecking();
+      var user = prefs.getString("phoneNumber");
+      if (user == null) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => LoginScreenForApp()),
+          MaterialPageRoute(builder: (context) => const LoginScreenForApp()),
         );
+      }else{
+
+authProviderForSE.userAuthorized(user, context);
+      }
       }
    // }
     

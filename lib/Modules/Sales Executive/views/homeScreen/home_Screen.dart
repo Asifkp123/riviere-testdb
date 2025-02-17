@@ -18,7 +18,8 @@ import 'enquiryHomeScreen.dart';
 import 'followUpHomeScreen.dart';
 
 class HomeScreenForSalesExecutive extends StatelessWidget {
-  HomeScreenForSalesExecutive({super.key});
+  String userId,userName,userPhone,region,regionId;
+  HomeScreenForSalesExecutive({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -358,7 +359,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 provider.fetchSuppliers();
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => EnquiryButtonTabScreen()),
+                  MaterialPageRoute(builder: (context) => EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,)),
                 );
               },
               child: Icon(

@@ -10,6 +10,8 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/SizedBox.dart';
+import '../../Constants/my_functions.dart';
+import 'otpVerification_Screen.dart';
 
 class LoginScreenForApp extends StatelessWidget {
   const LoginScreenForApp({super.key});
@@ -67,71 +69,83 @@ class LoginScreenForApp extends StatelessWidget {
               ),
             ),
             sizedBoxHT26,
-            Container(
-              width: width / 1.15,
-              // height: 60,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: grey.withOpacity(0.1),
-                    spreadRadius: 1,
-                    blurRadius: 1,
-                    offset: const Offset(0, 1),
+            Consumer<AuthProviderForSE>(
+              builder: (context34,authProvider,child) {
+                return Container(
+                  width: width / 1.15,
+                  // height: 60,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: grey.withOpacity(0.1),
+                        spreadRadius: 1,
+                        blurRadius: 1,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: TextFormField(
-                controller: authProvider.mobileController,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(
-                  hintText: "Mobile Number",
-                  hintStyle: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      color: grey5A5A,
-                      fontSize: font14,
-                      fontWeight: wt400,
+                  child: TextFormField(
+                    controller: authProvider.mobileController,
+                    keyboardType: TextInputType.phone,
+                    decoration: InputDecoration(
+                      hintText: "Mobile Number",
+                      hintStyle: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          color: grey5A5A,
+                          fontSize: font14,
+                          fontWeight: wt400,
+                        ),
+                      ),
+                      border: const OutlineInputBorder(
+                        borderSide: BorderSide.none,
+                      ),
                     ),
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(10),
+                    ],
                   ),
-                  border: const OutlineInputBorder(
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-                inputFormatters: [
-                  LengthLimitingTextInputFormatter(10),
-                ],
-              ),
+                );
+              }
             ),
             const Spacer(),
           ],
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
-        child: PrimaryButton_Widget_AddProduct(
-          text: "Verify",
-          fontSize: 16,
-          width: double.infinity,
-          height: 50,
-          onPressed: authProvider.isLoading
-              ? null
-              : () {
-                  authProvider
-                      .updateMobileNumber(authProvider.mobileController.text);
-                  authProvider.sendOTP(context);
-                },
-          child: authProvider.isLoading
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                )
-              : null,
-        ),
+      bottomNavigationBar:  Consumer<AuthProviderForSE>(
+          builder: (context35,authProvider,child) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
+            child: PrimaryButton_Widget_AddProduct(
+              text: "Login",
+              fontSize: 16,
+              width: double.infinity,
+              height: 50,
+              onPressed: authProvider.isLoading
+                  ? null
+                  : () {
+                if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)){
+                  callNextReplacement(OtpVerificationScreen(phone: authProvider.mobileController.text,), context);
+                }
+                else{
+                  authProvider.sendOTP(context,authProvider.mobileController.text);
+                }
+                      // authProvider.updateMobileNumber(authProvider.mobileController.text);
+                    },
+              child: authProvider.isLoading
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : null,
+            ),
+          );
+        }
       ),
     );
   }

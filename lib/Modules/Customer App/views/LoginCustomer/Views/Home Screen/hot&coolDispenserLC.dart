@@ -143,7 +143,7 @@ class HotCoolDispenserLC extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  Consumer<LogInProvider>(builder:
+                                  Consumer<LoginProvider>(builder:
                                       (context, custController, child) {
                                     return Row(
                                       children: [

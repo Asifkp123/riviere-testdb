@@ -27,7 +27,7 @@ import 'package:riviere/Modules/Sales%20Executive/controller/authProviderForSE.d
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
-import 'package:riviere/Modules/Sales%20Executive/splash.dart';
+import 'package:riviere/Modules/Sales%20Executive/splashScreenForSE.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
@@ -67,9 +67,8 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if (kIsWeb) {
-    {
       await Firebase.initializeApp(
-          options:  FirebaseOptions(
+          options:  const FirebaseOptions(
               apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
               authDomain: "riviere-a1ff4.firebaseapp.com",
               projectId: "riviere-a1ff4",
@@ -77,9 +76,9 @@ void main() async {
               messagingSenderId: "286707382981",
               appId: "1:286707382981:web:7298337c5f310494ffceac",
               measurementId: "G-1QNGDN12YY"));
-    }
+
   } else {
-    Firebase.initializeApp();
+    await Firebase.initializeApp();
   }
 
   runApp(MultiProvider(providers: [
@@ -219,7 +218,7 @@ void main() async {
       create: (context) => DashboardScreenProviderForGM(),
     ),
     ChangeNotifierProvider(
-      create: (context) => LogInProvider(),
+      create: (context) => LoginProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => SalesProviderGM(),

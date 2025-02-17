@@ -25,7 +25,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
   const SalesDetailsScreen_AddEnquirySE({super.key});
   @override
   Widget build(BuildContext context) {
-    final salesDetailsProvider =
+    final salesExecutiveProvider =
         Provider.of<SalesExecutiveProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -91,8 +91,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             InkWell(
-                              onTap:
-                                  salesDetailsProvider.decreaseDepositQuantity,
+                              onTap: salesExecutiveProvider.decreaseDepositQuantity,
                               child: const CircleAvatar(
                                 radius: 15,
                                 backgroundColor: blueF3FF,
@@ -104,13 +103,12 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                               ),
                             ),
                             Text_Widget(
-                              text: '${salesDetailsProvider.depositQuantity}',
+                              text: '${salesExecutiveProvider.depositQuantity}',
                               fontSize: font22,
                               fontweight: wt500,
                             ),
                             InkWell(
-                              onTap:
-                                  salesDetailsProvider.increaseDepositQuantity,
+                              onTap: salesExecutiveProvider.increaseDepositQuantity,
                               child: const CircleAvatar(
                                 radius: 15,
                                 backgroundColor: blueF3FF,
@@ -150,41 +148,43 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       ),
                       SizedBox(
                         width: width / 3.4,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            InkWell(
-                              onTap:
-                                  salesDetailsProvider.decreaseFacilityQuantity,
-                              child: const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.minus,
-                                  color: blue3F9D,
-                                  size: 18,
+                        child: Consumer<SalesExecutiveProvider>(
+                          builder: (context12,provider,child) {
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                InkWell(
+                                  onTap: provider.decreaseFacilityQuantity,
+                                  child: const CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: blueF3FF,
+                                    child: Icon(
+                                      CupertinoIcons.minus,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                            Text_Widget(
-                              text: '${salesDetailsProvider.facilityQuantity}',
-                              fontSize: font22,
-                              fontweight: wt500,
-                            ),
-                            InkWell(
-                              onTap:
-                                  salesDetailsProvider.increaseFacilityQuantity,
-                              child: const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.plus,
-                                  color: blue3F9D,
-                                  size: 18,
+                                Text_Widget(
+                                  text: '${salesExecutiveProvider.facilityQuantity}',
+                                  fontSize: font22,
+                                  fontweight: wt500,
                                 ),
-                              ),
-                            ),
-                          ],
+                                InkWell(
+                                  onTap: provider.increaseFacilityQuantity,
+                                  child: const CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: blueF3FF,
+                                    child: Icon(
+                                      CupertinoIcons.plus,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          }
                         ),
                       ),
                     ],
@@ -202,17 +202,21 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         fontSize: font14,
                         fontweight: wt600,
                       ),
-                      Text_Widget(
-                        text: '112.5 AED',
-                        fontSize: font16,
-                        fontweight: wt600,
-                        color: blue3F9D,
+                      Consumer<SalesExecutiveProvider>(
+                        builder: (context12,provider,child) {
+                          return Text_Widget(
+                            text: provider.fiveGallonTotalPrize!=0.0?'${provider.fiveGallonTotalPrize.toStringAsFixed(2)}AED':"",
+                            fontSize: font16,
+                            fontweight: wt600,
+                            color: blue3F9D,
+                          );
+                        }
                       ),
                     ],
                   ),
                   sizedBoxHT10,
-                  if (salesDetailsProvider.currentIndex == 1)
-                    if (salesDetailsProvider.isExpanded ==
+                  if (salesExecutiveProvider.currentIndex == 1)
+                    if (salesExecutiveProvider.isExpanded ==
                         false) // Only show this button if not expanded
                       Padding(
                         padding: const EdgeInsets.only(
@@ -226,13 +230,13 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             width: width / 1.1,
                             fontweight: wt400,
                             onPressed: () {
-                              salesDetailsProvider.showAddFOC();
+                              salesExecutiveProvider.showAddFOC();
                             }),
                       )
                     else
                       SizedBox(),
-                  if (salesDetailsProvider.currentIndex == 1)
-                    if (salesDetailsProvider
+                  if (salesExecutiveProvider.currentIndex == 1)
+                    if (salesExecutiveProvider
                         .isExpanded) // Only show this if expanded
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,7 +254,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
-                                text: '${salesDetailsProvider.paidBottlesFOC}',
+                                text: '${salesExecutiveProvider.paidBottlesFOC}',
                                 fontSize: font22,
                                 fontweight: wt500,
                               ),
@@ -259,7 +263,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     InkWell(
-                                      onTap: () => salesDetailsProvider
+                                      onTap: () => salesExecutiveProvider
                                           .decrementPaidBottlesFOC(),
                                       child: const CircleAvatar(
                                         radius: 15,
@@ -273,7 +277,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                     sizedBoxWT20,
                                     InkWell(
-                                      onTap: () => salesDetailsProvider
+                                      onTap: () => salesExecutiveProvider
                                           .incrementPaidBottlesFOC(),
                                       child: const CircleAvatar(
                                         radius: 15,
@@ -343,12 +347,12 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Column(
                 children: [
-                  salesDetailsProvider.is220mlselected == true
+                  !salesExecutiveProvider.is220mlselected
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 13),
+                                horizontal: 10, vertical: 13),
                             decoration: BoxDecoration(
                               color: whiteFFFF,
                               borderRadius: BorderRadius.circular(24),
@@ -376,12 +380,12 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                     IconButton(
                                         onPressed: () {
-                                          salesDetailsProvider.unSelect200ml();
+                                          salesExecutiveProvider.unSelect200ml();
                                         },
                                         icon: Icon(Icons.close))
                                   ],
                                 ),
-                                sizedBoxHT20,
+                                sizedBoxHT15,
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -461,68 +465,80 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                sizedBoxHT20,
+                                sizedBoxHT15,
                                 const Divider(
                                   color: grey9B9B,
                                   thickness: 1,
                                 ),
-                                Consumer<MainProvider>(
-                                    builder: (context, value, child) {
-                                  return Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceAround,
-                                    children: <Widget>[
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'One Time',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
+                              Consumer<MainProvider>(
+                                builder: (context, value, _) => Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    Expanded(
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Radio<String>(
+                                            value: 'One Time',
+                                            activeColor: blue3F9D,
+                                            groupValue: value.selectedValue,
+                                            onChanged: value.setSelectedValue,
+                                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          ),
+                                          Text_Widget(
+                                            text: 'One Time',
+                                            fontSize: 12.5,
+                                            fontweight: wt600,
+                                          ),
+                                        ],
                                       ),
-                                      Text_Widget(
-                                        text: 'One Time',
-                                        fontSize: font14,
-                                        fontweight: wt600,
+                                    ),
+                                    Expanded(
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Radio<String>(
+                                            value: 'Weakly',
+                                            activeColor: blue3F9D,
+                                            groupValue: value.selectedValue,
+                                            onChanged: value.setSelectedValue,
+                                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          ),
+                                          Text_Widget(
+                                            text: 'Weakly',
+                                            fontSize: 12.5,
+                                            fontweight: wt600,
+                                          ),
+                                        ],
                                       ),
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Weakly',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
+                                    ),
+                                    Expanded(
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Radio<String>(
+                                            value: 'Monthly',
+                                            activeColor: blue3F9D,
+                                            groupValue: value.selectedValue,
+                                            onChanged: value.setSelectedValue,
+                                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                          ),
+                                          Text_Widget(
+                                            text: 'Monthly',
+                                            fontSize: 12.5,
+                                            fontweight: wt600,
+                                          ),
+                                        ],
                                       ),
-                                      Text_Widget(
-                                        text: 'Weakly',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                      Transform.scale(
-                                        scale: 1.3,
-                                        child: Radio<String>(
-                                          value: 'Monthly',
-                                          activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Monthly',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                      ),
-                                    ],
-                                  );
-                                }),
+                                    ),
+                                  ],
+                                ),)
                               ],
                             ),
                           ),
                         )
                       : SizedBox(),
-                  salesDetailsProvider.is300mlselected == true
+                  salesExecutiveProvider.is300mlselected
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: Stack(
@@ -556,7 +572,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         ),
                                         IconButton(
                                             onPressed: () {
-                                              salesDetailsProvider
+                                              salesExecutiveProvider
                                                   .unSelect300ml();
                                             },
                                             icon: Icon(Icons.close))
@@ -710,7 +726,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           ),
                         )
                       : SizedBox(),
-                  salesDetailsProvider.is500mlselected == true
+                  salesExecutiveProvider.is500mlselected == true
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: Stack(
@@ -744,7 +760,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         ),
                                         IconButton(
                                             onPressed: () {
-                                              salesDetailsProvider
+                                              salesExecutiveProvider
                                                   .unSelect500ml();
                                             },
                                             icon: Icon(Icons.close))
@@ -898,7 +914,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           ),
                         )
                       : SizedBox(),
-                  salesDetailsProvider.is1Lselected == true
+                  salesExecutiveProvider.is1Lselected == true
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: Container(
@@ -930,7 +946,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                     IconButton(
                                         onPressed: () {
-                                          salesDetailsProvider.unSelect1L();
+                                          salesExecutiveProvider.unSelect1L();
                                         },
                                         icon: Icon(Icons.close))
                                   ],
@@ -1076,7 +1092,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           ),
                         )
                       : SizedBox(),
-                  salesDetailsProvider.isHotCoolDispenser == true
+                  salesExecutiveProvider.isHotCoolDispenser == true
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: Container(
@@ -1108,7 +1124,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                     IconButton(
                                         onPressed: () {
-                                          salesDetailsProvider
+                                          salesExecutiveProvider
                                               .unSelectHotCoolDispenser();
                                         },
                                         icon: Icon(Icons.close))
@@ -1242,7 +1258,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           ),
                         )
                       : SizedBox(),
-                  salesDetailsProvider.isBottleRak == true
+                  !salesExecutiveProvider.isBottleRak == true
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: Container(
@@ -1274,7 +1290,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                     IconButton(
                                         onPressed: () {
-                                          salesDetailsProvider
+                                          salesExecutiveProvider
                                               .unSelectBottleRak();
                                         },
                                         icon: Icon(Icons.close))
@@ -1408,7 +1424,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           ),
                         )
                       : SizedBox(),
-                  salesDetailsProvider.isMiniWaterDispenser == true
+                  salesExecutiveProvider.isMiniWaterDispenser == true
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: Container(
@@ -1440,7 +1456,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                     IconButton(
                                         onPressed: () {
-                                          salesDetailsProvider
+                                          salesExecutiveProvider
                                               .unselectMiniWaterDispenser();
                                         },
                                         icon: Icon(Icons.close))
@@ -1575,7 +1591,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           ),
                         )
                       : SizedBox(),
-                  salesDetailsProvider.isManualPump == true
+                  salesExecutiveProvider.isManualPump == true
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: Container(
@@ -1607,7 +1623,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                     IconButton(
                                         onPressed: () {
-                                          salesDetailsProvider
+                                          salesExecutiveProvider
                                               .unselectManualPamp();
                                         },
                                         icon: Icon(Icons.close))
@@ -1741,7 +1757,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           ),
                         )
                       : SizedBox(),
-                  salesDetailsProvider.isTissueDoubleply == true
+                  salesExecutiveProvider.isTissueDoubleply == true
                       ? Padding(
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: Container(
@@ -1773,7 +1789,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                     IconButton(
                                         onPressed: () {
-                                          salesDetailsProvider
+                                          salesExecutiveProvider
                                               .unselectTissueDoublePly();
                                         },
                                         icon: Icon(Icons.close))
@@ -1977,7 +1993,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
             }),
 
             ///coupons
-            if (salesDetailsProvider.isDropdown!) ...[
+            if (salesExecutiveProvider.isDropdown!) ...[
               Container(
                 margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
                 padding:
@@ -2009,12 +2025,12 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         crossAxisSpacing: 0,
                       ),
                       itemBuilder: (context, index) {
-                        final isSelected = salesDetailsProvider
+                        final isSelected = salesExecutiveProvider
                             .selectedManualCoupons
                             .contains(index); //check if selected
                         return GestureDetector(
                           onTap: () {
-                            salesDetailsProvider.toggleManualCoupon(index);
+                            salesExecutiveProvider.toggleManualCoupon(index);
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(
@@ -2125,12 +2141,12 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         crossAxisSpacing: 0,
                       ),
                       itemBuilder: (context, index) {
-                        final isSelected = salesDetailsProvider
+                        final isSelected = salesExecutiveProvider
                             .selectedDigitalCoupons
                             .contains(index);
                         return GestureDetector(
                           onTap: () {
-                            salesDetailsProvider.toggleDigitalCoupon(index);
+                            salesExecutiveProvider.toggleDigitalCoupon(index);
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(
@@ -2207,15 +2223,15 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         );
                       },
                     ),
-                    if (!salesDetailsProvider.isCouponGenerated)
+                    if (!salesExecutiveProvider.isCouponGenerated)
                       PrimaryButton_Widget(
                         text: "Generate Coupon",
                         width: width,
                         onPressed: () {
-                          salesDetailsProvider.generateCoupon();
+                          salesExecutiveProvider.generateCoupon();
                         },
                       ),
-                    if (salesDetailsProvider.isCouponGenerated) ...[
+                    if (salesExecutiveProvider.isCouponGenerated) ...[
                       Divider(
                         color: greyEBEB,
                       ),
@@ -2316,7 +2332,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text_Widget(
-                        text: 'Five Gallon Bottle ( 4 Item)',
+                        text: 'Five Gallon Bottle (4)',
                         fontSize: font14,
                       ),
                       Text_Widget(
@@ -2330,7 +2346,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text_Widget(
-                        text: 'Free of Cost ( 1 Item )',
+                        text: 'Free of Cost (1)',
                         fontSize: font14,
                       ),
                       Text_Widget(

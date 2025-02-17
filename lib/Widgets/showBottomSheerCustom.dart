@@ -120,7 +120,8 @@ void showLocationBottomSheet(BuildContext context,String route,String region,Str
                                 ),
                                 child: Text(
                                   provider.filteredLocationList[index].locationName,
-                                  style: const TextStyle(fontSize: 16),
+                                  style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
+
                                 ),
                               ),
                             ),
@@ -351,7 +352,7 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                                 ),
                                 child: Text(
                                   "${provider.filteredBuildingsList[index].buildingName} - No:${provider.filteredBuildingsList[index].buildingNumber}",
-                                  style: const TextStyle(fontSize: 16),
+                                  style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
                                 ),
                               ),
                             ),
@@ -585,7 +586,7 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                                 ),
                                 child: Text(
                                   provider.filteredCurrentSupplierList[index].supplierName,
-                                  style: const TextStyle(fontSize: 16),
+                                  style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
                                 ),
                               ),
                             ),

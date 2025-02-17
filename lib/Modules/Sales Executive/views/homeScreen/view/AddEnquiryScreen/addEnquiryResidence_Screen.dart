@@ -26,7 +26,8 @@ import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryResidence_Screen extends StatelessWidget {
-  AddEnquiryResidence_Screen({super.key,required this.formKey});
+  String userId,userName,userPhone,region,regionId;
+  AddEnquiryResidence_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
   bool isSameAsMobile = false;
   final GlobalKey<FormState> formKey;
   @override
@@ -757,7 +758,7 @@ const SizedBox(height: 10,),
                           text: 'Save as Enquiry',
                           onPressed: () {
                        if (formKey.currentState!.validate()) {
-                             value3.addEnquiry(context);
+                             value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone);
 
                             }
                           })),

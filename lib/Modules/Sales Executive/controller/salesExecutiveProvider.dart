@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
+import '../../../Models/productModel.dart';
 import '../models/buildingModel.dart';
 import '../models/locationModel.dart';
+import '../models/routessModel.dart';
 
 class SalesExecutiveProvider with ChangeNotifier {
 
@@ -189,27 +191,28 @@ class SalesExecutiveProvider with ChangeNotifier {
     isTissueDoubleply = false;
     notifyListeners();
   }
-
+double fiveGallonTotalPrize=0;
   void increaseDepositQuantity() {
     depositQuantity++;
+    fiveGallonTotalPrize=depositQuantity*26.5+facilityQuantity*6.5;
     notifyListeners();
   }
-
   void decreaseDepositQuantity() {
     if (depositQuantity > 0) {
       depositQuantity--;
+      fiveGallonTotalPrize=depositQuantity*26.5+facilityQuantity*6.5;
       notifyListeners();
     }
   }
-
   void increaseFacilityQuantity() {
     facilityQuantity++;
+    fiveGallonTotalPrize=depositQuantity*26.5+facilityQuantity*6.5;
     notifyListeners();
   }
-
   void decreaseFacilityQuantity() {
     if (facilityQuantity > 0) {
       facilityQuantity--;
+      fiveGallonTotalPrize=depositQuantity*26.5+facilityQuantity*6.5;
       notifyListeners();
     }
   }
@@ -322,6 +325,19 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
   }
 
+  List<ProductModel>petBottleList=[
+    ProductModel('assets/petBottles/220ml.png',"220 ml x 1 Carton", "10", 0,false,''),
+    ProductModel('assets/petBottles/220ml.png', "330 ml x 24 Pcs", "10", 0,false,''),
+    ProductModel('assets/petBottles/220ml.png',"500 ml x 24 Pcs", "10", 0,false,''),
+    ProductModel('assets/petBottles/220ml.png',"1.5 Ltr x 12 Pcs", "10",0,false,''),
+  ];
+  List<ProductModel>accessoriesList=[
+    ProductModel('assets/hot&Cool Dispenser.png',"Hot & Cool Dispenser", "350",0, false,''),
+    ProductModel('assets/images/bottle rak.png', "Bottle Rak", "20", 0,false,''),
+    ProductModel('assets/miniwaterdispenser.png',"Mini Water Dispenser", "30",0, false,''),
+    ProductModel('assets/manual pump.png',"Manual Pump", "15",0,false,''),
+    ProductModel('assets/Tissue.png',"Tissue 1*5 150 double ply", "9",0,false,''),
+  ];
   List<int> selectedBottles = [];
   List<int> selectedAccessories = [];
   // Add new methods for multiple selection
@@ -429,21 +445,20 @@ class SalesExecutiveProvider with ChangeNotifier {
   ];
 
   /// add enquiry
-  addEnquiry(BuildContext context){
+  addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,String userPhone){
     print("entere to add enquiry");
     HashMap<String, Object> enquiryMap = HashMap();
     DateTime now = DateTime.now();
     String key = DateTime.now().millisecondsSinceEpoch.toString();
-
     /// add new location
     bool containsLocation = filteredLocationList.any((location) => location.locationName ==  enquiryCustomerLocationCt.text);
     if(!containsLocation){
-      addNewLocation('','');
+      print("entere to add enquiry");
+      addNewLocation(route,region,userId,userName,userPhone);
     }
-
     bool containsBuildingName = filteredBuildingsList.any((location) => location.buildingName ==  enquiryCustomerBuildingNameCt.text,);
     if(!containsBuildingName){
-      addNewBuildingName('','','');
+      addNewBuildingName(route,region,regionId,userId,userName,userPhone);
     }
 
     enquiryMap["ADDED_DATE"]=DateTime.now();
@@ -459,11 +474,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     }else{
       enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
     }
-    enquiryMap["ROUTE"]="109";/// its dummy
+    enquiryMap["ROUTE"]=route;
     enquiryMap["STREET_NAME"]=enquiryCustomerStreetCt.text;
     enquiryMap["MAIN_ROAD"]=enquiryCustomerMainRoadCt.text;
     enquiryMap["LAND_MARK"]=enquiryCustomerLandmarkCt.text;
     enquiryMap["BUILDING_NAME"]=enquiryCustomerMainRoadCt.text;
+    enquiryMap["BUILDING_NUMBER"]=enquiryCustomerBuildingNumberCt.text;
     enquiryMap["REQUIRED_BOTTLES"]=enquiryCustomerRequiredBottleCt.text;
     enquiryMap["FLOOR"]=enquiryCustomerFloorCt.text;
     enquiryMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text;
@@ -481,9 +497,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplierCt.text;
     enquiryMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
     enquiryMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
-    enquiryMap["ADDED_BY_ID"]='';
-    enquiryMap["ADDED_BY_NAME"]='';
-    enquiryMap["ADDED_BY_PHONE"]='';
+    enquiryMap["ADDED_BY_ID"]=userId;
+    enquiryMap["ADDED_BY_NAME"]=userName;
+    enquiryMap["ADDED_BY_PHONE"]=userPhone;
+    enquiryMap["ADDED_ADMIN_TYPE"]="SALES EXECUTIVE";
     enquiryMap["ADDED_BY_DATE"]=now;
     enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
     enquiryMap["ENQUIRY_STATUS"]="SAVE";
@@ -579,15 +596,15 @@ class SalesExecutiveProvider with ChangeNotifier {
             data["ROUTE"] ?? "",
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
-            data["LATITUDE"] ?? "",
-            data["LONGITUDE"] ?? "",
+            data["LATITUDE"].toDouble()??0,
+            data["LONGITUDE"].toDouble()??0,
           );
         }).toList();
         filteredBuildingsList=buildingsList;
         notifyListeners();
       }
     } catch (error) {
-      print("Error fetching locations: $error");
+      print("Error fetching buildings: $error");
     }
   }
 
@@ -611,20 +628,20 @@ class SalesExecutiveProvider with ChangeNotifier {
         notifyListeners();
       }
     } catch (error) {
-      print("Error fetching locations: $error");
+      print("Error fetching : $error");
     }
   }
 
-addNewLocation(String route,String region,){
+addNewLocation(String route,String region,String userId,String userName,String userPhone){
   HashMap<String, Object> addMap = HashMap();
   String key = DateTime.now().microsecondsSinceEpoch.toString();
   locationList.add(LocationModel(key, enquiryCustomerLocationCt.text, region, route));
   filteredLocationList = List.from(locationList);
   addMap["LOCATION_ID"] ="L$key";
-  addMap["ADDED_BY"] ="";
-  addMap["ADDED_BY_NAME"] ="";
-  addMap["ADDED_BY_PHONE"] ="";
-  addMap["ADDED_BY_ID"] ="";
+  addMap["ADDED_BY"] =userName;
+  addMap["ADDED_BY_NAME"] =userName;
+  addMap["ADDED_BY_PHONE"] =userPhone;
+  addMap["ADDED_BY_ID"] =userId;
   addMap["ADDED_BY_TYPE"] ="SALES_EXECUTIVE";
   addMap["ADDED_DATE"] =DateTime.now();
   addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
@@ -634,17 +651,17 @@ addNewLocation(String route,String region,){
   db.collection("LOCATIONS").doc(key).set(addMap);
 }
 
-addNewBuildingName(String route,String region,String regionId,){
+addNewBuildingName(String route,String region,String regionId,String userId,String userName,String userPhone){
   HashMap<String, Object> addMap = HashMap();
   String key = DateTime.now().millisecondsSinceEpoch.toString();
   buildingsList.add(BuildingModel(key, enquiryCustomerBuildingNameCt.text,enquiryCustomerBuildingNumberCt.text,
       route,region, regionId,enquiryBuildingLocationLatitude,enquiryBuildingLocationLongitude));
   filteredBuildingsList = List.from(buildingsList);
   addMap["BUILDING_ID"] ="B$key";
-  addMap["ADDED_BY"] ="";
-  addMap["ADDED_BY_NAME"] ="";
-  addMap["ADDED_BY_PHONE"] ="";
-  addMap["ADDED_BY_ID"] ="";
+  addMap["ADDED_BY"] =userName;
+  addMap["ADDED_BY_NAME"] =userName;
+  addMap["ADDED_BY_PHONE"] =userPhone;
+  addMap["ADDED_BY_ID"] =userId;
   addMap["ADDED_BY_TYPE"] ="SALES_EXECUTIVE";
   addMap["ADDED_DATE"] =DateTime.now();
   addMap["ADDED_DATE_MILLI"] =DateTime.now().microsecondsSinceEpoch;
@@ -700,6 +717,34 @@ setSelectedCurrentSupplier(){
       .toList();
   notifyListeners();
 }
+
+/// fetch sales executive routes
+  int selectedRouteIndex = -1;
+  String selectedRoute ='';
+
+  void selectRoute(int index) {
+    selectedRouteIndex = index;
+    selectedRoute=salesExecutiveRouteList[index];
+    notifyListeners();
+  }
+  List<dynamic> salesExecutiveRouteList=[];
+  fetchSalesExecutiveRoutes(String staffId) async {
+    salesExecutiveRouteList.clear();
+    print("ddjsnfnunfun "+staffId);
+    try {
+      final docSnapshot = await db.collection("STAFF_DETAILS").doc(staffId).get();
+      if (docSnapshot.exists) {
+        Map<String, dynamic> map = docSnapshot.data() as Map<String, dynamic>;
+        salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
+            ? List<dynamic>.from(map['STAFF_ROUTE'])
+            : [];
+        notifyListeners();
+      }
+    } catch (error) {
+      print("Error fetching sales executive routes: $error");
+    }
+  }
+
 
 
 }
