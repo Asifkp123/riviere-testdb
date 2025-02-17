@@ -31,7 +31,7 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
       if (user == null) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => const LoginScreenForApp()),
+          MaterialPageRoute(builder: (context) =>  const LoginScreenForSEApp()),
         );
       }else{
 
