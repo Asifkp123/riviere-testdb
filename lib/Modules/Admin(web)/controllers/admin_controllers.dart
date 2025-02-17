@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import '../../../Constants/my_functions.dart';
 import '../models/adminModels.dart';
+import '../views/addStaffScreen/AddStaffScreen.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 
 class AdminProvider with ChangeNotifier {
@@ -602,43 +603,120 @@ class AdminProvider with ChangeNotifier {
     _selectedRegion = region;
     notifyListeners();
   }
-  // ---------------------------------------------ADD LOCATIONS--------------
-
+  /// ---------------------------------------------ADD LOCATIONS----------------------------------
+  //
+  // String _selectedLocRegion = '';
+  // String get selectedLocRegion => _selectedLocRegion;
+  // void updateLocRegion(String newRegion) {
+  //   _selectedLocRegion = newRegion;
+  //
+  //
+  //   notifyListeners();
+  //   notifyListeners();
+  // }
+  //
+  // String _selectedLocRoute = '';
+  // String get selectedLocRoute => _selectedLocRoute;
+  // void updateLocRoute(String newRoute) {
+  //   _selectedLocRoute = newRoute;
+  //
+  //   notifyListeners();
+  //   notifyListeners();
+  // }
+  //
+  // TextEditingController locationNameController=TextEditingController();
+  // void addLocationsForAdmin( BuildContext context,String from,String oldId){
+  //
+  //   String id=oldId;
+  //   HashMap<String,Object> addLoc=HashMap();
+  //   if(from=="NEW"){
+  //     id=DateTime.now().microsecondsSinceEpoch.toString();
+  //     addLoc["LOCATION_ID"]="L"+id;
+  //     addLoc["ADDED_DATE"] = DateTime.now();
+  //   }
+  //   addLoc["LOCATION_NAME"]=locationNameController.text;
+  //   addLoc["LOCATION_REGION"]=selectedLocRegion;
+  //   addLoc["LOCATION_ROUTE"]=selectedLocRoute;
+  //   addLoc["ADDED_BY"] = "";
+  //
+  //   db.collection("LOCATIONS").doc(id).set(addLoc,SetOptions(merge:  true));
+  //   if (from == "NEW") {
+  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+  //       content: Text("Successfully Added"),
+  //       backgroundColor: Colors.green,
+  //     ));
+  //     back(context);
+  //   } else {
+  //     HashMap<String, Object> logmap = HashMap();
+  //     logmap["EDITED_BY"] = "";
+  //     logmap["EDITED_TIME"] = DateTime.now();
+  //     db
+  //         .collection("LOCATIONS")
+  //         .doc(oldId)
+  //         .collection("LOGS")
+  //         .doc(id)
+  //         .set(logmap, SetOptions(merge: true));
+  //     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+  //       content: Text("Edited successfully"),
+  //       backgroundColor: Colors.green,
+  //     ));
+  //     back(context);
+  //   }
+  //   getLocationsForAdmin();
+  //   notifyListeners();
+  // }
   String _selectedLocRegion = '';
   String get selectedLocRegion => _selectedLocRegion;
+
   void updateLocRegion(String newRegion) {
     _selectedLocRegion = newRegion;
-
-
-    notifyListeners();
+    _selectedLocRoute = ''; // Clear the selected route when region changes
     notifyListeners();
   }
 
   String _selectedLocRoute = '';
   String get selectedLocRoute => _selectedLocRoute;
+
   void updateLocRoute(String newRoute) {
     _selectedLocRoute = newRoute;
-
-    notifyListeners();
     notifyListeners();
   }
 
-  TextEditingController locationNameController=TextEditingController();
-  void addLocationsForAdmin( BuildContext context,String from,String oldId){
+// Add function to get routes for a specific region
+  List<String> getRoutesByRegion(BuildContext context, String region) {
+    DatabaseFunctionProvider dbPro = Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
-    String id=oldId;
-    HashMap<String,Object> addLoc=HashMap();
-    if(from=="NEW"){
-      id=DateTime.now().microsecondsSinceEpoch.toString();
-      addLoc["LOCATION_ID"]="L"+id;
+    if (region.isEmpty) {
+      // If no region is selected, return an empty list
+      return [];
+    } else {
+      // Filter routes by the selected region
+      return dbPro.routeDetailsList
+          .where((route) => route.region == region)
+          .map((route) => route.routeNo)
+          .toList();
+    }
+  }
+
+  TextEditingController locationNameController = TextEditingController();
+
+  void addLocationsForAdmin(BuildContext context, String from, String oldId) {
+    String id = oldId;
+    HashMap<String, Object> addLoc = HashMap();
+
+    if (from == "NEW") {
+      id = DateTime.now().microsecondsSinceEpoch.toString();
+      addLoc["LOCATION_ID"] = "L" + id;
       addLoc["ADDED_DATE"] = DateTime.now();
     }
-    addLoc["LOCATION_NAME"]=locationNameController.text;
-    addLoc["LOCATION_REGION"]=selectedLocRegion;
-    addLoc["LOCATION_ROUTE"]=selectedLocRoute;
+
+    addLoc["LOCATION_NAME"] = locationNameController.text;
+    addLoc["LOCATION_REGION"] = _selectedLocRegion;
+    addLoc["LOCATION_ROUTE"] = _selectedLocRoute;
     addLoc["ADDED_BY"] = "";
 
-    db.collection("LOCATIONS").doc(id).set(addLoc,SetOptions(merge:  true));
+    db.collection("LOCATIONS").doc(id).set(addLoc, SetOptions(merge: true));
+
     if (from == "NEW") {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text("Successfully Added"),
@@ -661,16 +739,15 @@ class AdminProvider with ChangeNotifier {
       ));
       back(context);
     }
+
     getLocationsForAdmin();
     notifyListeners();
   }
 
-
-
   ///get Locations
 
   List<LocationsModel> locationsModelList = [];
-  List<LocationsModel> filteredLocationList=[];
+
   void getLocationsForAdmin() {
     db
         .collection("LOCATIONS")
@@ -690,20 +767,113 @@ class AdminProvider with ChangeNotifier {
               loc["LOCATION_ROUTE"].toString(),
             ));
           }
-          filterLocations();
+
           notifyListeners();
         }
       },
     );
   }
 
-  void filterLocations({String region = "All"}) {
-    if (region == "All") {
-      filteredLocationList = List.from(locationsModelList);
-    } else {
-      filteredLocationList = locationsModelList.where((loc) => loc.regionName == region).toList();
-    }
+  // Fix the selected regions variable - use underscore instead of asterisk
+  String _selectedRegions = 'All';
+  String get selectedRegions => _selectedRegions;
+
+  String selectedRoute = "";
+  List<String> filteredRoutes = [];
+// This will store the temporary list while not searching
+  List<LocationsModel> _filteredLocationsModelList = [];
+
+  void setSelectedLocRegions(String region, BuildContext context) {
+    _selectedRegions = region;
+    filteredRoutes = getRouteNumbers(context, region);
+    selectedRoute = ""; // Reset selected route when region changes
     notifyListeners();
+  }
+
+  void setSelectedLocRoute(String route) {
+    selectedRoute = route;
+    notifyListeners();
+    print("Selected Route Updated: $selectedRoute");
+  }
+
+// Fix the method name to match what's called in the UI
+  void setSelectedLocRoutes(String route) {
+    setSelectedLocRoute(route);
+  }
+
+
+  void resetSelection() {
+    print("Before reset: $_selectedRegions, $selectedRoute, ${filteredRoutes.length}");
+
+    selectedRoute = "";
+    filteredRoutes = [];
+
+    // Filter locations based on the selected region
+    _filteredLocationsModelList = locationsModelList
+        .where((location) => location.regionName == _selectedRegions)
+        .toList();
+
+    notifyListeners();
+    print("After reset: $_selectedRegions, $selectedRoute, ${filteredRoutes.length}");
+  }
+
+// Initialize the filtered list with all locations
+  void initializeFilteredList() {
+    if (_filteredLocationsModelList.isEmpty) {
+      _filteredLocationsModelList = List.from(locationsModelList);
+    }
+  }
+
+// Getter for the filtered list
+  List<LocationsModel> get filteredLocationsModelList {
+    // Initialize if empty
+    if (_filteredLocationsModelList.isEmpty) {
+      initializeFilteredList();
+    }
+    return _filteredLocationsModelList;
+  }
+
+  int get filteredLocationCount {
+    return _filteredLocationsModelList.length;
+  }
+
+  ///-----Get Count for Each Region
+  Map<String, int> get regionCounts {
+    Map<String, int> countMap = {};
+    for (var location in locationsModelList) {
+      countMap[location.regionName] = (countMap[location.regionName] ?? 0) + 1;
+    }
+    return countMap;
+  }
+
+  List<String> getRouteNumbers(BuildContext context, String selectedRegion) {
+    DatabaseFunctionProvider dbPro = Provider.of<DatabaseFunctionProvider>(context, listen: false);
+
+    // Fix: Use the parameter selectedRegion instead of the class property
+    if (selectedRegion == "All") {
+      // If "All" is selected, return all routes
+      return dbPro.routeDetailsList.map((route) => route.routeNo).toList();
+    } else {
+      // Otherwise filter by the selected region
+      return dbPro.routeDetailsList
+          .where((route) => route.region == selectedRegion)
+          .map((route) => route.routeNo)
+          .toList();
+    }
+  }
+
+// This method is called only when the search button is pressed
+  void searchLocations() {
+    print("Search Pressed: Region: $_selectedRegions, Route: $selectedRoute");
+
+    // Now update the filtered list based on current selections
+    _filteredLocationsModelList = locationsModelList.where((loc) {
+      bool matchesRegion = _selectedRegions == "All" || loc.regionName == _selectedRegions;
+      bool matchesRoute = selectedRoute.isEmpty || loc.routeNo == selectedRoute;
+      return matchesRegion && matchesRoute;
+    }).toList();
+
+    notifyListeners(); // Notify listeners after updating the filtered list
   }
   ///clear Locations
   void clearLocationsForAdmin() {
@@ -711,6 +881,8 @@ class AdminProvider with ChangeNotifier {
     _selectedLocRoute="";
     _selectedLocRegion="";
   }
+
+
 
   ///delete Locations
   void deleteLocationsForAdmin(BuildContext context, String locId) async {
@@ -741,6 +913,9 @@ class AdminProvider with ChangeNotifier {
       },
     );
   }
+
+
+
   ///---------------------------------------------------------------------------------------------------------------
   // Enable/Disable Region Editing
   void setRegionEditable(bool isEditable) {
@@ -1339,6 +1514,28 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  // select Route .............
+
+  // String _selectedRouteNo = '';
+  // bool _isEditable = false;
+  //
+  // String get selectedRouteNo => _selectedRouteNo;
+  // bool get isEditable => _isEditable;
+
+  // void updateRoute(String newRoute) {
+  //   _selectedRouteNo = newRoute;
+  //   notifyListeners();
+  // }
+
+  // void setSelectedRoutes(String route) {
+  //   _selectedRouteNo = route;
+  //   notifyListeners();
+  // }
+
+  // void toggleEditMode(bool value) {
+  //   _isEditable = value;
+  //   notifyListeners();
+  // }
 
 
 
@@ -1368,6 +1565,16 @@ class AdminProvider with ChangeNotifier {
     isSameAsMobileTwo = false;
     notifyListeners();
   }
+  // for AddStaff Botton Clck then open list item route missing...
+  void handleAddNewStaff(BuildContext context) {
+    Future.microtask(() {
+      List<String> savedRoutes = List.from(_selectedRoutes);
+      clearStaffField();
+      _selectedRoutes = savedRoutes;
+      notifyListeners();
+    });
+  }
+
 
 
 

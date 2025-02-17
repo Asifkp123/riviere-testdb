@@ -290,6 +290,7 @@ class StaffListPage extends StatelessWidget {
                       onPressed: () {
                         staffValue.clearStaffField();
                         callNext(AddStaffPage(), context);
+                        staffValue. handleAddNewStaff( context);
                       },
                       height: 50,
                     )
