@@ -37,6 +37,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
       //"Region_Name": _selectedRegion,
     };
     db.collection("ROUTES").doc(routeId).set(RouteData);
+    getRouteDetails();
     notifyListeners();
   }
 
