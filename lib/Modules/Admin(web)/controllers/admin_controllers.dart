@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import '../../../Constants/my_functions.dart';
 import '../models/adminModels.dart';
+import '../views/addStaffScreen/AddStaffScreen.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 
 class AdminProvider with ChangeNotifier {
@@ -1580,6 +1581,16 @@ class AdminProvider with ChangeNotifier {
     isSameAsMobileTwo = false;
     notifyListeners();
   }
+  // for AddStaff Botton Clck then open list item route missing...
+  void handleAddNewStaff(BuildContext context) {
+    Future.microtask(() {
+      List<String> savedRoutes = List.from(_selectedRoutes);
+      clearStaffField();
+      _selectedRoutes = savedRoutes;
+      notifyListeners();
+    });
+  }
+
 
 
 
