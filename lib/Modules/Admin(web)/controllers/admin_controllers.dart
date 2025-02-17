@@ -782,22 +782,22 @@ class AdminProvider with ChangeNotifier {
 // This will store the temporary list while not searching
   List<LocationsModel> _filteredLocationsModelList = [];
 
-  void setSelectedRegions(String region, BuildContext context) {
+  void setSelectedLocRegions(String region, BuildContext context) {
     _selectedRegions = region;
     filteredRoutes = getRouteNumbers(context, region);
     selectedRoute = ""; // Reset selected route when region changes
     notifyListeners();
   }
 
-  void setSelectedRoute(String route) {
+  void setSelectedLocRoute(String route) {
     selectedRoute = route;
     notifyListeners();
     print("Selected Route Updated: $selectedRoute");
   }
 
 // Fix the method name to match what's called in the UI
-  void setSelectedRoutes(String route) {
-    setSelectedRoute(route);
+  void setSelectedLocRoutes(String route) {
+    setSelectedLocRoute(route);
   }
 
 
@@ -1515,26 +1515,26 @@ class AdminProvider with ChangeNotifier {
 
   // select Route .............
 
-  String _selectedRouteNo = '';
-  bool _isEditable = false;
+  // String _selectedRouteNo = '';
+  // bool _isEditable = false;
+  //
+  // String get selectedRouteNo => _selectedRouteNo;
+  // bool get isEditable => _isEditable;
 
-  String get selectedRouteNo => _selectedRouteNo;
-  bool get isEditable => _isEditable;
-
-  void updateRoute(String newRoute) {
-    _selectedRouteNo = newRoute;
-    notifyListeners();
-  }
+  // void updateRoute(String newRoute) {
+  //   _selectedRouteNo = newRoute;
+  //   notifyListeners();
+  // }
 
   // void setSelectedRoutes(String route) {
   //   _selectedRouteNo = route;
   //   notifyListeners();
   // }
 
-  void toggleEditMode(bool value) {
-    _isEditable = value;
-    notifyListeners();
-  }
+  // void toggleEditMode(bool value) {
+  //   _isEditable = value;
+  //   notifyListeners();
+  // }
 
 
 

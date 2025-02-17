@@ -99,7 +99,7 @@ class AddLocationScreen extends StatelessWidget {
 
 
                           onItemSelected: (item) {
-                            values.setSelectedRegions(item.name,context);
+                            values.setSelectedLocRegions(item.name,context);
                             values.searchLocations();// Re-filter after updating selected regions
                           },
                         );
@@ -127,7 +127,7 @@ class AddLocationScreen extends StatelessWidget {
                                   onSelected: (String? selection) {
                                     if (selection != null) {
                                       print("Selected Route: $selection");
-                                      rValue.setSelectedRoutes(selection);
+                                      rValue.setSelectedLocRoutes(selection);
                                     }
                                   },
                                   borderRadius: 30,
