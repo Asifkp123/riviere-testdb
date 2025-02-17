@@ -204,94 +204,91 @@ class CustomerCardWidget extends StatelessWidget {
                   SizedBox(
                     height: 13,
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 5, horizontal: 8),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              color: const Color.fromARGB(125, 244, 244, 245),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.corporate_fare_outlined,
-                                  color: black0000,
-                                  size: 14,
-                                ),
-                                const SizedBox(
-                                  width: 2,
-                                ),
-                                Text_Widget(
-                                  text: '1025',
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                ),
-                              ],
-                            ),
+                  FittedBox(
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 5, horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: const Color.fromARGB(125, 244, 244, 245),
                           ),
-                          SizedBox(
-                            width: 10,
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.corporate_fare_outlined,
+                                color: black0000,
+                                size: 14,
+                              ),
+                              const SizedBox(
+                                width: 2,
+                              ),
+                              Text_Widget(
+                                text: '1025',
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 5, horizontal: 8),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              color: const Color.fromARGB(125, 244, 244, 245),
-                            ),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  "assets/icons/stacks.png",
-                                  scale: 4,
-                                ),
-                                const SizedBox(
-                                  width: 2,
-                                ),
-                                Text_Widget(
-                                  text: '5',
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                ),
-                              ],
-                            ),
+                        ),
+                        SizedBox(
+                          width: 10,
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 5, horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: const Color.fromARGB(125, 244, 244, 245),
                           ),
-                          SizedBox(
-                            width: 10,
+                          child: Row(
+                            children: [
+                              Image.asset(
+                                "assets/icons/stacks.png",
+                                scale: 4,
+                              ),
+                              const SizedBox(
+                                width: 2,
+                              ),
+                              Text_Widget(
+                                text: '5',
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
                           ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 4, horizontal: 8),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              color: const Color.fromARGB(125, 244, 244, 245),
-                            ),
-                            child: Row(
-                              children: [
-                                Text_Widget(
-                                  text: 'Route',
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                ),
-                                const SizedBox(
-                                  width: 2,
-                                ),
-                                Text_Widget(
-                                  text: '108',
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                ),
-                              ],
-                            ),
+                        ),
+                        SizedBox(
+                          width: 10,
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 4, horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: const Color.fromARGB(125, 244, 244, 245),
                           ),
-                        ],
-                      ),
-                    ],
+                          child: Row(
+                            children: [
+                              Text_Widget(
+                                text: 'Route',
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                              const SizedBox(
+                                width: 2,
+                              ),
+                              Text_Widget(
+                                text: '108',
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   )
                 ],
               ),

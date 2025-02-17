@@ -13,8 +13,8 @@ import '../../Constants/SizedBox.dart';
 import '../../Constants/my_functions.dart';
 import 'otpVerification_Screen.dart';
 
-class LoginScreenForApp extends StatelessWidget {
-  const LoginScreenForApp({super.key});
+class LoginScreenForSEApp extends StatelessWidget {
+  const LoginScreenForSEApp({super.key});
 
   @override
   Widget build(BuildContext context) {

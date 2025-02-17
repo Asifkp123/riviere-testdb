@@ -1,16 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/ClosedPage.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
-import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
-import 'Widget/ClosedListWidget_HomeScren.dart';
-import 'Widget/PendingForApproveList_HomeScreen.dart';
 
 class routeHomeScreen_storeOperator extends StatelessWidget {
   const routeHomeScreen_storeOperator({super.key});
@@ -59,11 +54,13 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    Text_Widget(
-                      text: "Store Status",
-                      fontSize: 20,
-                      fontweight: wt500,
-                      color: whiteFFFF,
+                    FittedBox(
+                      child: Text_Widget(
+                        text: "Store Status",
+                        fontSize: 20,
+                        fontweight: wt500,
+                        color: whiteFFFF,
+                      ),
                     ),
                     Container(
                       width: width,
@@ -115,10 +112,12 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                                   ).createShader(Rect.fromLTWH(
                                       0.0, 0.0, bounds.width, bounds.height)),
                                   blendMode: BlendMode.srcIn,
-                                  child: Text_Widget(
-                                    text: "62",
-                                    fontSize: font24,
-                                    fontweight: FontWeight.w800,
+                                  child: FittedBox(
+                                    child: Text_Widget(
+                                      text: "62",
+                                      fontSize: font24,
+                                      fontweight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
                                 Container(
@@ -157,10 +156,12 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                                   ).createShader(Rect.fromLTWH(
                                       0.0, 0.0, bounds.width, bounds.height)),
                                   blendMode: BlendMode.srcIn,
-                                  child: Text_Widget(
-                                    text: "Total Routes",
-                                    fontSize: font10,
-                                    fontweight: FontWeight.w500,
+                                  child: FittedBox(
+                                    child: Text_Widget(
+                                      text: "Total Routes",
+                                      fontSize: font10,
+                                      fontweight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -234,10 +235,12 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                                   ).createShader(Rect.fromLTWH(
                                       0.0, 0.0, bounds.width, bounds.height)),
                                   blendMode: BlendMode.srcIn,
-                                  child: Text_Widget(
-                                    text: "Closed",
-                                    fontSize: font10,
-                                    fontweight: FontWeight.w500,
+                                  child: FittedBox(
+                                    child: Text_Widget(
+                                      text: "Closed",
+                                      fontSize: font10,
+                                      fontweight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -269,10 +272,12 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                                   ).createShader(Rect.fromLTWH(
                                       0.0, 0.0, bounds.width, bounds.height)),
                                   blendMode: BlendMode.srcIn,
-                                  child: Text_Widget(
-                                    text: "20",
-                                    fontSize: font24,
-                                    fontweight: FontWeight.w800,
+                                  child: FittedBox(
+                                    child: Text_Widget(
+                                      text: "20",
+                                      fontSize: font24,
+                                      fontweight: FontWeight.w800,
+                                    ),
                                   ),
                                 ),
                                 Container(
@@ -313,10 +318,12 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                                   ).createShader(Rect.fromLTWH(
                                       0.0, 0.0, bounds.width, bounds.height)),
                                   blendMode: BlendMode.srcIn,
-                                  child: Text_Widget(
-                                    text: "Approval Pending",
-                                    fontSize: font10,
-                                    fontweight: FontWeight.w500,
+                                  child: FittedBox(
+                                    child: Text_Widget(
+                                      text: "Approval Pending",
+                                      fontSize: font10,
+                                      fontweight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -480,8 +487,8 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                           );
                         }
                       },
-
                       child: Container(
+                        width: double.infinity,
                         height: 48,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -490,36 +497,49 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(12)),
                         child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            CircleAvatar(
-                              radius: 14,
-                              backgroundColor: const Color(0x26008ED0),
-                              child: Image.asset(
-                                "assets/icons/route-03New.png",
-                                scale: 4,
-                                color: black0000,
-                              ),
+                            Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 14,
+                                  backgroundColor: const Color(0x26008ED0),
+                                  child: Image.asset(
+                                    "assets/icons/route-03New.png",
+                                    scale: 4,
+                                    color: black0000,
+                                  ),
+                                ),
+                                SizedBox(width: 8),
+                                FittedBox(
+                                  child: Text_Widget(
+                                    text: routeName,
+                                    fontSize: font14,
+                                    fontweight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
                             ),
-                            SizedBox(width: 8),
-                            Text_Widget(
-                              text: routeName,
-                              fontSize: font14,
-                              fontweight: FontWeight.w500,
+                            sizedBoxWT10,
+                            Flexible(
+                              child: index % 2 == 0
+                                  ? FittedBox(
+                                      child: Text_Widget(
+                                        text: "Closed",
+                                        fontSize: font14,
+                                        fontweight: FontWeight.w600,
+                                        color: greenB315,
+                                      ),
+                                    )
+                                  : FittedBox(
+                                      child: Text_Widget(
+                                        text: "Pending For Approval",
+                                        fontSize: font14,
+                                        fontweight: FontWeight.w600,
+                                        color: orange9500,
+                                      ),
+                                    ),
                             ),
-                            Spacer(),
-                            Text_Widget(
-                              text: index % 2 == 0 ? "Closed" : "",
-                              fontSize: font14,
-                              fontweight: FontWeight.w600,
-                              color: greenB315,
-                            ),
-                            Text_Widget(
-                              text:
-                                  index % 2 != 0 ? "Pending For Approval" : "",
-                              fontSize: font14,
-                              fontweight: FontWeight.w600,
-                              color: orange9500,
-                            )
                           ],
                         ),
                       ),
