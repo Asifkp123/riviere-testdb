@@ -201,3 +201,126 @@ class CustomAutocomplete extends StatelessWidget {
     );
   }
 }
+
+
+class CustomDropdown extends StatelessWidget {
+  final String title;
+  final String hintText;
+  final double? hintTextSize;
+  final Color? hintTextColor;
+  final FontWeight? hintTextWeight;
+  final List<String> options;
+  final void Function(String?) onSelected;
+  final TextStyle? titleStyle;
+  final TextStyle? optionStyle;
+  final double borderRadius;
+  final double? width;
+  final double? height;
+  final Color? borderColor;
+  final bool showTitle;
+  final bool showShadow;
+  final Color? backgroundColor;
+
+  const CustomDropdown({
+    super.key,
+    required this.title,
+    required this.hintText,
+    required this.options,
+    required this.onSelected,
+    this.titleStyle,
+    this.optionStyle,
+    this.borderRadius = 8.0,
+    this.height,
+    this.borderColor,
+    this.showTitle = true,
+    this.width,
+    this.showShadow = false,
+    this.backgroundColor,
+    this.hintTextSize,
+    this.hintTextColor,
+    this.hintTextWeight,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (showTitle) const SizedBox(height: 10),
+        if (showTitle)
+          Align(
+            alignment: const Alignment(-0.88, 0),
+            child: Text(
+              title,
+              style: titleStyle ??
+                  GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+            ),
+          ),
+        if (showTitle) const SizedBox(height: 5),
+        Container(
+          height: height,
+          width: width,
+          decoration: BoxDecoration(
+            color: backgroundColor ?? Colors.white,
+            borderRadius: BorderRadius.circular(borderRadius),
+            border: Border.all(color: borderColor ?? const Color(0xFFEBEBEB)),
+            boxShadow: showShadow
+                ? [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                offset: const Offset(0, 4),
+                blurRadius: 8,
+                spreadRadius: -1,
+              ),
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                offset: const Offset(0, 4),
+                blurRadius: 10,
+                spreadRadius: -1,
+              ),
+            ]
+                : [],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: DropdownButtonFormField<String>(
+
+            decoration: const InputDecoration(
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+            ),
+            hint: Text(
+              hintText,
+              style: TextStyle(
+                color: hintTextColor ?? const Color(0xFF545454),
+                fontSize: hintTextSize ?? 14,
+                fontWeight: hintTextWeight ?? FontWeight.w400,
+              ),
+            ),
+            items: options.map((String option) {
+              return DropdownMenuItem<String>(
+                value: option,
+                child: Text(
+                  option,
+                  style: optionStyle ??
+                      const TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF545454),
+                      ),
+                ),
+              );
+            }).toList(),
+            onChanged: onSelected,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+

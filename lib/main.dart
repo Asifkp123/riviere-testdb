@@ -285,9 +285,9 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              home: SplashScreenForSE()
+              // home: SplashScreenForSE()
               // home: BottomNavigationBarForLoginCustomer()
-              // home: HomeScreenForAdmin()
+              home: HomeScreenForAdmin()
           );
         });
   }
