@@ -20,7 +20,7 @@ class ProfileScreen extends StatelessWidget {
         appBar: AppBar(
           title: Text_Widget(text: "Profile", fontSize: 18, fontweight: FontWeight.w500),
           centerTitle: true,
-          backgroundColor: greyF9F9,
+          backgroundColor:Colors.grey.withOpacity(0.10),
           leading: const Icon(Icons.arrow_back_ios, color: Colors.black,size: 18,),
           elevation: 0,
         ),

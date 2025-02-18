@@ -283,8 +283,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesProvider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Widgets/bnButtonGM.dart';
 
 import '../../../../../Constants/SizedBox.dart';

@@ -19,7 +19,7 @@ class AuthProviderForDriver with ChangeNotifier {
   String _mobileNumber = '';
   String adminId = 'Dlogin${DateTime.now().microsecondsSinceEpoch.toString()}';
   String _otp = '';
-  int _otpValidity = 60;
+  int _otpValidity = 30;
   Timer? _timer;
   SmsQuery query = SmsQuery();
   Timer? _smsTimer;
@@ -100,7 +100,7 @@ class AuthProviderForDriver with ChangeNotifier {
 
   void _startTimer() {
     print("Starting timer..."); // Debug print
-    _otpValidity = 60;
+    _otpValidity = 30;
     _canResendOtp = false;
     notifyListeners();
 
@@ -210,10 +210,11 @@ class AuthProviderForDriver with ChangeNotifier {
         // Start timer immediately after successful OTP send
         _startTimer();
 
-        await db.collection("DriverLogins").doc(adminId).set({
-          'mobile': _mobileNumber,
-          'otp': generatedOTP,
-          'login_timestamp': FieldValue.serverTimestamp(),
+        await db.collection("LOGINS").doc(adminId).set({
+          'MOBILE': _mobileNumber,
+          'OTP': generatedOTP,
+          'DESIGNATION': 'Driver',
+          'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         });
 
         // Start SMS listener before navigation
@@ -293,10 +294,11 @@ class AuthProviderForDriver with ChangeNotifier {
 
     if (enteredOTP == _otp) {
       try {
-        await db.collection("DriverLogins").doc(adminId).set({
-          'mobile': _mobileNumber,
-          'otp': _otp,
-          'login_timestamp': FieldValue.serverTimestamp(),
+        await db.collection("LOGINS").doc(adminId).set({
+          'MOBILE': _mobileNumber,
+          'OTP': _otp,
+          'DESIGNATION': 'Driver',
+          'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
         Navigator.pushReplacement(

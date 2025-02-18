@@ -72,6 +72,45 @@ class TabScreen extends StatelessWidget {
     switch (category) {
       case 'All':
         return RegionTabAllEmployees();
+      case 'Salesman':
+        return RegionTabAllEmployees();
+      case 'Driver':
+        return RegionTabAllEmployees();
+
+      case 'Store Operator':
+        return RegionTabAllEmployees();
+
+      case 'Cashier':
+        return RegionTabAllEmployees();
+
+      case 'Head Cashier':
+        return RegionTabAllEmployees();
+
+      case 'Finance Manager':
+        return RegionTabAllEmployees();
+
+      case 'Sales Manager':
+        return RegionTabAllEmployees();
+
+      case 'Customer Care Manager':
+        return RegionTabAllEmployees();
+
+      case 'Store Manager':
+        return RegionTabAllEmployees();
+
+      case 'Customer Care Agent':
+        return RegionTabAllEmployees();
+
+      case 'Branch Manager':
+        return RegionTabAllEmployees();
+
+      case 'Sales Executive':
+        return RegionTabAllEmployees();
+
+      case 'General Manager':
+        return RegionTabAllEmployees();
+      case 'Service Technician':
+        return RegionTabAllEmployees();
       default:
         return const Center(child: Text("No Orders Available"));
     }
@@ -101,7 +140,7 @@ class TabScreen extends StatelessWidget {
         return getContentForSelectedCategory(
             context, provider.selectedStoreOperator);
 
-      case 'CC Agent':
+      case 'Customer Care Agent':
         return getContentForSelectedCategory(context, provider.selectedCCAgent);
 
       case 'Cashier':
@@ -123,7 +162,7 @@ class TabScreen extends StatelessWidget {
         return getContentForSelectedCategory(
             context, provider.selectedSalesManager);
 
-      case 'CC Manager':
+      case 'Customer Care Manager':
         return getContentForSelectedCategory(
             context, provider.selectedCCManager);
 
@@ -132,6 +171,9 @@ class TabScreen extends StatelessWidget {
             context, provider.selectedStoreManager);
 
       case 'Branch Manager':
+        return getContentForSelectedCategory(
+            context, provider.selectedBranchManager);
+      case 'General Manager':
         return getContentForSelectedCategory(
             context, provider.selectedBranchManager);
 
@@ -176,7 +218,8 @@ class EmployeeDetailScreen extends StatelessWidget {
                         Future.microtask((){
                           staffDetails.updateRoutes(staff.staffRoute);
                           staffDetails.setSelectedJobRole(staff.staffJobRole);
-                          staffDetails.setSelectedRegion(staff.staffRegion);
+                          // staffDetails.setSelectedRegion(staff.staffRegion);
+                          staffDetails.setDetailsPageRegion(staff.staffRegion);
                           staffDetails.staffEmployeeIdController.text = staff.staffEmployeeId;
                           staffDetails.staffRoteController.text = staff.staffRoute.join(", ");
                           staffDetails.staffNameController.text = staff.staffName;
@@ -191,7 +234,8 @@ class EmployeeDetailScreen extends StatelessWidget {
                               StaffDetailsPage(
                                 staffId: staff.staffId,
                                 staffJobRole: staff.staffJobRole,
-                                staffRegion: staff.staffRegion,
+                                // staffRegion: staff.staffRegion,
+                                staffRegion: staffDetails.detailsPageRegion,
                                 staffRoute: staff.staffRoute.join(", "),
                                 staffImage: staff.staffImage,
                               ),

@@ -8,7 +8,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import '../../../Constants/my_functions.dart';
 import '../models/adminModels.dart';
-import '../views/addStaffScreen/AddStaffScreen.dart';
+import
+'../views/addStaffScreen/AddStaffScreen.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 
 class AdminProvider with ChangeNotifier {
@@ -1244,7 +1245,12 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
   }
-
+  //for pass the region to detail page......
+  String detailsPageRegion = '';
+  void setDetailsPageRegion(String region) {
+    detailsPageRegion = region;
+    notifyListeners();
+  }
   // JobRole selection Function...........
 
   String _selectedJobRole = '';
@@ -1386,24 +1392,99 @@ class AdminProvider with ChangeNotifier {
     _selectedRegion = '';
     notifyListeners();
   }
-  List<StaffDetailsClass> get filteredStaffList => _filteredStaffList;
 
-  void filterStaffList(String? region) {
+
+  // void filterStaffList(String? region) {
+  //   if (region == null) return;
+  //
+  //   if (region == 'All') {
+  //     _showAllStaff = true;
+  //     clearRegionSelection();  // Clear region selection when 'All' press......
+  //     _filteredStaffList = List.from(addStaffDetailsList);
+  //   } else {
+  //     _showAllStaff = false;
+  //     _selectedRegion = region;
+  //     _filteredStaffList = addStaffDetailsList
+  //         .where((staff) => staff.staffRegion == region)
+  //         .toList();
+  //   }
+  //
+  //   notifyListeners();
+  // }
+
+  // filtter Region and JobRole....................
+
+  List<StaffDetailsClass> get filteredStaffList => _filteredStaffList;
+  void filterStaffList(String? region, BuildContext context) {
     if (region == null) return;
+
+    final dashProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+    final selectedRole = dashProvider.selectedEmployee;
 
     if (region == 'All') {
       _showAllStaff = true;
       clearRegionSelection();  // Clear region selection when 'All' press......
-      _filteredStaffList = List.from(addStaffDetailsList);
+      // Filter by selected job role  any
+      if (selectedRole != null && selectedRole != 'All') {
+        _filteredStaffList = addStaffDetailsList
+            .where((staff) => staff.staffJobRole == selectedRole)
+            .toList();
+      } else {
+        _filteredStaffList = List.from(addStaffDetailsList);
+      }
     } else {
       _showAllStaff = false;
       _selectedRegion = region;
-      _filteredStaffList = addStaffDetailsList
-          .where((staff) => staff.staffRegion == region)
-          .toList();
+
+      // Filter by both region and selected job role  any
+      if (selectedRole != null && selectedRole != 'All') {
+        _filteredStaffList = addStaffDetailsList
+            .where((staff) => staff.staffRegion == region && staff.staffJobRole == selectedRole)
+            .toList();
+      } else {
+        _filteredStaffList = addStaffDetailsList
+            .where((staff) => staff.staffRegion == region)
+            .toList();
+      }
     }
 
     notifyListeners();
+  }
+
+
+
+  void updateFilteredStaffListByRole(String role, String? region) {
+    if (region != null && region.isNotEmpty && region != 'All') {
+      _filteredStaffList = addStaffDetailsList
+          .where((staff) => staff.staffJobRole == role && staff.staffRegion == region)
+          .toList();
+    } else {
+      _filteredStaffList = addStaffDetailsList
+          .where((staff) => staff.staffJobRole == role)
+          .toList();
+    }
+    notifyListeners();
+  }
+// get counts ..............
+  int getCountForRegion(String region, String? jobRole) {
+    if (region == 'All') {
+      if (jobRole == null || jobRole == 'All') {
+        return addStaffDetailsList.length;
+      } else {
+        return addStaffDetailsList
+            .where((staff) => staff.staffJobRole == jobRole)
+            .length;
+      }
+    } else {
+      if (jobRole == null || jobRole == 'All') {
+        return addStaffDetailsList
+            .where((staff) => staff.staffRegion == region)
+            .length;
+      } else {
+        return addStaffDetailsList.where((staff) =>
+        staff.staffRegion == region && staff.staffJobRole == jobRole).length;
+      }
+    }
   }
 
 
@@ -2050,13 +2131,6 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
 
   }
-
-  // delete products.........
-  //
-  // void deleteProduct(String productId) async {
-  //     await db.collection("PRODUCTS").doc(productId).delete();
-  //     notifyListeners();
-  // }
 
   // Deleted Product ..........
 
