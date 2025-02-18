@@ -9,18 +9,16 @@ import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../Modules/Sales Executive/models/EnquiryModel.dart';
+
 class CustomerCardWidget extends StatelessWidget {
   CustomerCardWidget({
     super.key,
-    this.roomType,
-    this.roomNumber,
-    this.customereName,
+    this.items,
     this.showContactButtons,
     this.showCustomerId = true,
   });
-  final String? roomType;
-  final String? roomNumber;
-  final String? customereName;
+  EnquiryModel? items;
   final bool? showContactButtons;
   final bool showCustomerId;
 
@@ -53,13 +51,14 @@ class CustomerCardWidget extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text: roomType ?? 'Room',
+                            text:items!.customerCategory=="Residence Customer"?
+                            'Room':'Floor',
                             fontSize: font14,
                             color: whiteFFFF,
                             fontweight: wt500,
                           ),
                           Text_Widget(
-                            text: roomNumber ?? '306',
+                            text: items!.customerCategory=="Residence Customer"?items!.roomNumber.toString():items!.floor.toString(),
                             fontSize: 20,
                             fontweight: wt700,
                             color: whiteFFFF,
@@ -72,13 +71,13 @@ class CustomerCardWidget extends StatelessWidget {
                       left: 20,
                       right: 20,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.only(
+                        borderRadius: const BorderRadius.only(
                             bottomLeft: Radius.circular(2),
                             bottomRight: Radius.circular(2)),
                         child: Container(
                           height: 4,
                           width: 15,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: whiteFFFF,
                           ),
                         ),
@@ -86,7 +85,7 @@ class CustomerCardWidget extends StatelessWidget {
                     )
                   ],
                 ),
-                SizedBox(
+                const SizedBox(
                   height: 10,
                 ),
                 Stack(
@@ -110,7 +109,7 @@ class CustomerCardWidget extends StatelessWidget {
                           ),
                           sizedBoxWT5,
                           Text_Widget(
-                            text: ' 5',
+                            text: items!.requiredBottles.toString(),
                             fontSize: font16,
                             color: whiteFFFF,
                             fontweight: wt600,
@@ -123,13 +122,13 @@ class CustomerCardWidget extends StatelessWidget {
                       left: 15,
                       right: 15,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.only(
+                        borderRadius: const BorderRadius.only(
                             topLeft: Radius.circular(2),
                             topRight: Radius.circular(2)),
                         child: Container(
                           height: 4,
                           width: 20,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: whiteFFFF,
                           ),
                         ),
@@ -139,7 +138,7 @@ class CustomerCardWidget extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(
+            const SizedBox(
               width: 14,
             ),
             Expanded(
@@ -157,7 +156,7 @@ class CustomerCardWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text_Widget(
-                            text: customereName ?? 'Customer Name',
+                            text: items!.customerName,
                             color: black0000,
                             fontweight: wt500,
                             fontSize: font13),
@@ -170,17 +169,18 @@ class CustomerCardWidget extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text_Widget(
-                                  text: '055 7483347 ',
+                                  text: items!.customerPhone,
                                   fontSize: font13,
                                   color: grey5A5A,
                                 ),
-                                showCustomerId == true
+                                items!.enquiryStatus=="SALE"
                                     ? Text_Widget(
-                                        text: 'J14602',
+                                        // text: 'dummy',
+                                        text: 'customer id..',
                                         fontSize: font13,
                                         color: grey5A5A,
                                       )
-                                    : SizedBox(),
+                                    : const SizedBox(),
                               ],
                             ),
                             Column(
@@ -191,7 +191,7 @@ class CustomerCardWidget extends StatelessWidget {
                               ],
                             ),
                             Text_Widget(
-                              text: '6.5 AED',
+                              text:"${items!.bottlePrize.toStringAsFixed(1)} AED" ,
                               fontSize: 13.5,
                               fontweight: wt600,
                               color: blue3F9D,
@@ -201,11 +201,12 @@ class CustomerCardWidget extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 13,
                   ),
                   FittedBox(
                     child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -215,6 +216,7 @@ class CustomerCardWidget extends StatelessWidget {
                             color: const Color.fromARGB(125, 244, 244, 245),
                           ),
                           child: Row(
+
                             children: [
                               const Icon(
                                 Icons.corporate_fare_outlined,
@@ -225,17 +227,17 @@ class CustomerCardWidget extends StatelessWidget {
                                 width: 2,
                               ),
                               Text_Widget(
-                                text: '1025',
+                                text: items!.buildingNumber,
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
                             ],
                           ),
                         ),
-                        SizedBox(
-                          width: 10,
-                        ),
+
+                        items!.customerCategory=="Residence Customer"?
                         Container(
+                          margin: const EdgeInsets.only(left: 10),
                           padding: const EdgeInsets.symmetric(
                               vertical: 5, horizontal: 8),
                           decoration: BoxDecoration(
@@ -252,16 +254,14 @@ class CustomerCardWidget extends StatelessWidget {
                                 width: 2,
                               ),
                               Text_Widget(
-                                text: '5',
+                                text: items!.floor.toString(),
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
                             ],
                           ),
-                        ),
-                        SizedBox(
-                          width: 10,
-                        ),
+                        ):const SizedBox.shrink(),
+const SizedBox(width: 10,),
                         Container(
                           padding: const EdgeInsets.symmetric(
                               vertical: 4, horizontal: 8),
@@ -280,7 +280,7 @@ class CustomerCardWidget extends StatelessWidget {
                                 width: 2,
                               ),
                               Text_Widget(
-                                text: '108',
+                                text: items!.route,
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),

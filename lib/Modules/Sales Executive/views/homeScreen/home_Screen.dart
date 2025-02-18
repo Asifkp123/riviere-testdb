@@ -35,14 +35,15 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
             Container(
               height: 50,
               width: width / 1.03,
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
               margin: const EdgeInsets.symmetric(vertical: 13, horizontal: 13),
               decoration: BoxDecoration(
                 border: Border.all(color: whiteE6E6, width: 0.5),
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Consumer<MainProvider>(builder: (context, value, child) {
+              child: Consumer2<MainProvider,SalesExecutiveProvider>(
+                  builder: (context56, value,saleExecutiveProvider, child) {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -63,6 +64,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 value.updateTabHome('Enquiries');
+                                saleExecutiveProvider.fetchEnquiry(userId,"SAVED");
+
                               },
                             ),
                           )
@@ -82,6 +85,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 value.updateTabHome('Enquiries');
+                                saleExecutiveProvider.fetchEnquiry(userId,"SAVED");
+
                               },
                             ),
                           ),
@@ -102,6 +107,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 value.updateTabHome('Sales');
+                                saleExecutiveProvider.fetchEnquiry(userId,"SALE");
+
                               },
                             ),
                           )
@@ -120,6 +127,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 value.updateTabHome('Sales');
+                                saleExecutiveProvider.fetchEnquiry(userId,"SALE");
+
                               },
                             ),
                           ),
@@ -141,6 +150,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 value.updateTabHome('Follow-Up');
+                                saleExecutiveProvider.fetchEnquiry(userId,"FOLLOWUP");
+
                               },
                             ),
                           )
@@ -160,9 +171,12 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 value.updateTabHome('Follow-Up');
+                                saleExecutiveProvider.fetchEnquiry(userId,"FOLLOWUP");
                               },
                             ),
                           ),
+
+
                   ],
                 );
               }),
@@ -347,12 +361,15 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 ],
               ),
             ),
-            Consumer<MainProvider>(builder: (context, value, child) {
-              return value.currentTabHome == 'Enquiries'
-                  ? EnquiryHomeScreen_salesExecutive()
-                  : value.currentTabHome == 'Sales'
-                      ? SalesHomeScreen_salesExecutive()
-                      : FollowUpHomeScreen_salesExecutive();
+            Consumer<MainProvider>(builder: (context56, value, child) {
+              return  value.currentTabHome == 'Follow-Up'?
+              const FollowUpHomeScreen_salesExecutive():
+                EnquiryHomeScreen_salesExecutive();
+                // value.currentTabHome == 'Enquiries'
+                //   ? EnquiryHomeScreen_salesExecutive()
+                //   : value.currentTabHome == 'Sales'
+                //       ? SalesHomeScreen_salesExecutive()
+                //       : FollowUpHomeScreen_salesExecutive();
             }),
             sizedBoxHT10
           ],

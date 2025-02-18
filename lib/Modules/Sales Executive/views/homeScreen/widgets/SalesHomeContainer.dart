@@ -6,11 +6,13 @@ import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../models/EnquiryModel.dart';
 
 class SalesHomeContainer_Widget extends StatelessWidget {
+  EnquiryModel? items;
   final VoidCallback? onPressed;
   SalesHomeContainer_Widget(
-      {super.key, this.onPressed, required this.customerType});
+      {super.key, this.onPressed, required this.customerType,this.items});
   final String customerType;
 
   @override
@@ -43,25 +45,25 @@ class SalesHomeContainer_Widget extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: customerType == 'Residence Customer'
-                            ? ImageIcon(
+                        child: items!.customerCategory == 'Residence Customer'
+                            ? const ImageIcon(
                                 AssetImage('assets/icons/person.png'),
                                 color: blue3F9D,
                                 size: 13,
                               )
-                            : customerType == 'Corporate Customer'
-                                ? ImageIcon(
+                            : items!.customerCategory == 'Corporate Customer'
+                                ? const ImageIcon(
                                     AssetImage('assets/icons/corporate.png'),
                                     color: blue3F9D,
                                     size: 13,
                                   )
-                                : customerType == 'Shop'
-                                    ? ImageIcon(
+                                : items!.customerCategory == 'Shop'
+                                    ? const ImageIcon(
                                         AssetImage('assets/icons/shop.png'),
                                         color: blue3F9D,
                                         size: 13,
                                       )
-                                    : ImageIcon(
+                                    : const ImageIcon(
                                         AssetImage('assets/icons/watchman.png'),
                                         color: blue3F9D,
                                         size: 13,
@@ -71,7 +73,7 @@ class SalesHomeContainer_Widget extends StatelessWidget {
                         padding:
                             const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
-                          text: customerType,
+                          text: items!.customerCategory,
                           fontSize: font11,
                           color: blue3F9D,
                         ),
@@ -79,30 +81,11 @@ class SalesHomeContainer_Widget extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(
-                  child: Row(
-                    children: [
-                      // Icon(
-                      //   Icons.circle,
-                      //   size: 14,
-                      //   color: greenCF08,
-                      // ),
-                      Icon(
-                        Icons.remove_circle,
-                        size: 14,
-                        color: red30000,
-                      ),
-                      // CircleAvatar(
-                      //   backgroundColor: yellowD200,
-                      //   radius: 6,
-                      //   child: ImageIcon(
-                      //       AssetImage('assets/icons/markVacation_Img.png'),
-                      //       color: whiteFFFF,
-                      //       size: 4),
-                      // ),
-                    ],
-                  ),
-                ),
+                items!.dndStatus=="YES"?const Icon(
+                  Icons.remove_circle,
+                  size: 14,
+                  color: red30000,
+                ):const SizedBox.shrink(),
               ],
             ),
             sizedBoxHT8,
@@ -116,7 +99,7 @@ class SalesHomeContainer_Widget extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 8),
                   child: Text_Widget(
-                    text: 'Demo Building Name',
+                    text: items!.buildingName,
                     fontSize: font14,
                     fontweight: wt500,
                   ),
@@ -124,7 +107,7 @@ class SalesHomeContainer_Widget extends StatelessWidget {
               ],
             ),
             CustomerCardWidget(
-              roomNumber: (501).toString(),
+              // roomNumber: (501).toString(),
               showCustomerId: true,
             )
           ],

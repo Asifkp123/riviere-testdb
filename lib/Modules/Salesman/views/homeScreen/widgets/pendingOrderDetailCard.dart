@@ -154,7 +154,7 @@ class PendingOrderDetailCard extends StatelessWidget {
               ],
             ),
             CustomerCardWidget(
-              customereName: customerName,
+              // customereName: customerName,
             )
           ],
         ),
@@ -310,7 +310,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                 ],
               ),
               CustomerCardWidget(
-                customereName: customerName,
+                // customereName: customerName,
               )
             ],
           ),
@@ -464,7 +464,7 @@ class CompleteOrderDetailCard extends StatelessWidget {
               ],
             ),
             CustomerCardWidget(
-              customereName: customerName,
+              // customereName: customerName,
             )
           ],
         ),
@@ -621,7 +621,7 @@ class CancelOrderDetailCard extends StatelessWidget {
               ],
             ),
             CustomerCardWidget(
-              customereName: customerName,
+              // customereName: customerName,
             )
           ],
         ),

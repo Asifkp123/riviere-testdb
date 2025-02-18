@@ -17,13 +17,14 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/buttonWidgets/containerButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../roomClipper.dart';
+import '../../../models/EnquiryModel.dart';
 
 class FollowUpHomeContainer_Widget extends StatelessWidget {
   final VoidCallback? onPressed;
-  final String customerType;
+  EnquiryModel? data;
 
-  const FollowUpHomeContainer_Widget(
-      {super.key, this.onPressed, required this.customerType});
+   FollowUpHomeContainer_Widget(
+      {super.key, this.onPressed, this.data});
 
   @override
   Widget build(BuildContext context) {
@@ -57,25 +58,25 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: customerType == 'Residence Customer'
-                            ? ImageIcon(
+                        child: data!.customerCategory == 'Residence Customer'
+                            ? const ImageIcon(
                                 AssetImage('assets/icons/person.png'),
                                 color: blue3F9D,
                                 size: 13,
                               )
-                            : customerType == 'Corporate Customer'
-                                ? ImageIcon(
+                            : data!.customerCategory == 'Corporate Customer'
+                                ? const ImageIcon(
                                     AssetImage('assets/icons/corporate.png'),
                                     color: blue3F9D,
                                     size: 13,
                                   )
-                                : customerType == 'Shop'
-                                    ? ImageIcon(
+                                : data!.customerCategory == 'Shop'
+                                    ? const ImageIcon(
                                         AssetImage('assets/icons/shop.png'),
                                         color: blue3F9D,
                                         size: 13,
                                       )
-                                    : ImageIcon(
+                                    : const ImageIcon(
                                         AssetImage('assets/icons/watchman.png'),
                                         color: blue3F9D,
                                         size: 13,
@@ -85,7 +86,7 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
                         padding:
                             const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
-                          text: customerType,
+                          text: data!.customerCategory,
                           fontSize: font11,
                           color: blue3F9D,
                         ),
@@ -94,7 +95,7 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
                   ),
                 ),
                 dateProvider.showEditButton == false &&
-                        customerType == 'Residence Customer'
+                    data!.customerCategory == 'Residence Customer'
                     ? InkWell(
                         onTap: () {
                           showDialog(
@@ -114,43 +115,41 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
                             child: Text_Widget(
                               text: 'Update Next Follow Up',
                               color: whiteFFFF,
-                              fontSize: 13,
+                              fontSize: 11,
                               fontweight: wt400,
                             ),
                           ),
                         ),
                       )
-                    : Container(
-                        child: Row(
-                          children: [
-                            Icon(Icons.calendar_month_outlined),
-                            sizedBoxWT3,
-                            Text(dateProvider.formattedDate),
-                            sizedBoxWT3,
-                            SizedBox(
-                              height: 24,
-                              width: 43,
-                              child: ContainerButton_Widget(
-                                label: 'Edit',
-                                backgroundColor: blue3F9D,
-                                fontSize: font10,
+                    : Row(
+                      children: [
+                        const Icon(Icons.calendar_month_outlined),
+                        sizedBoxWT3,
+                        Text(dateProvider.formattedDate),
+                        sizedBoxWT3,
+                        SizedBox(
+                          height: 24,
+                          width: 43,
+                          child: ContainerButton_Widget(
+                            label: 'Edit',
+                            backgroundColor: blue3F9D,
+                            fontSize: font10,
 
-                                onPressed: onPressed ??
-                                    () {
-                                      showDialog(
-                                        context: context,
-                                        builder: (BuildContext context) {
-                                          return UpdateFollowUpDate();
-                                        },
-                                      );
+                            onPressed: onPressed ??
+                                () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return UpdateFollowUpDate();
                                     },
-                                // width: width/5.5,
-                              ),
-                            )
-                            // height: height/100,)
-                          ],
-                        ),
-                      )
+                                  );
+                                },
+                            // width: width/5.5,
+                          ),
+                        )
+                        // height: height/100,)
+                      ],
+                    )
               ],
             ),
             sizedBoxHT8,
@@ -207,7 +206,10 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
               ],
             ),
             sizedBoxHT15,
-            CustomerCardWidget(showCustomerId: false, roomNumber: '501')
+            CustomerCardWidget(
+              items: data,
+                // showCustomerId: false, roomNumber: '501'
+            )
           ],
         ),
       ]),

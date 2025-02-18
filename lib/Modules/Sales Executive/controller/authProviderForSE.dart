@@ -470,6 +470,7 @@ userAuthorized(phoneNumber, context);
                   switch(packageName){
                    case "com.spine.salesexecutive":
                      salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
+                     salesExecutiveProvider.fetchEnquiry(staffId,"SAVED");
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                      break;
                    default:

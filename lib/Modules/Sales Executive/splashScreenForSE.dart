@@ -26,7 +26,7 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
 
     AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
     Timer(const Duration(seconds: 4), ()  {
-      // authProviderForSE.fixedOtpChecking();
+      authProviderForSE.fixedOtpChecking();
       var user = prefs.getString("phoneNumber");
       if (user == null) {
         Navigator.pushReplacement(
