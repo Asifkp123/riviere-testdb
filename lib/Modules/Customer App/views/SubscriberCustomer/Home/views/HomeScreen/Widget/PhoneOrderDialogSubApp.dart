@@ -13,7 +13,7 @@ class OrderNowDialogSubApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    return Consumer<LogInProvider>(builder: (context1, value, child) {
+    return Consumer<LoginProvider>(builder: (context1, value, child) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Dialog(
@@ -188,7 +188,7 @@ class OrderNowDialogSubApp extends StatelessWidget {
   }
 
   Widget _buildDayButton(String day, bool isSelected,BuildContext context) {
-    return Consumer<LogInProvider>(builder: (context1, value2, child) {
+    return Consumer<LoginProvider>(builder: (context1, value2, child) {
       bool isSelected = value2.selectedDaySubApp == day;
       double width = MediaQuery.of(context).size.width;
       return InkWell(

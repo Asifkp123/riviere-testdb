@@ -13,6 +13,7 @@ class EnquiryModel {
   int requiredBottles;
   double bottlePrize;
   DateTime enquiryDate;
+  DateTime followUpDate;
   EnquiryModel(
       this.enquiryId,
       this.customerCategory,
@@ -28,6 +29,7 @@ class EnquiryModel {
       this.requiredBottles,
       this.bottlePrize,
       this.enquiryDate,
+      this.followUpDate,
       );
 
 }

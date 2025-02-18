@@ -6,9 +6,13 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
+import '../../../Constants/myColors.dart';
 import '../../../Models/productModel.dart';
+import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../models/EnquiryModel.dart';
 import '../models/buildingModel.dart';
+import '../models/customerDetailsModel.dart';
 import '../models/locationModel.dart';
 import '../models/routessModel.dart';
 
@@ -436,6 +440,8 @@ double fiveGallonTotalPrize=0;
     }else{
       enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerWhatsappCt.text;
     }
+    enquiryMap["REGION"]=region;
+    enquiryMap["REGION_ID"]=regionId;
     enquiryMap["ROUTE"]=route;
     enquiryMap["STREET_NAME"]=enquiryCustomerStreetCt.text;
     enquiryMap["MAIN_ROAD"]=enquiryCustomerMainRoadCt.text;
@@ -468,6 +474,15 @@ double fiveGallonTotalPrize=0;
     enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
     enquiryMap["ENQUIRY_STATUS"]="SAVED";
     enquiryMap["ENQUIRY_ID"]="EN$docId";
+    Map<String, dynamic> newFollowUp = {
+      "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      "ADDED_DATE": DateTime.now(),
+      "DATE": enquiryFollowUpDate,
+      "DATE_MILLI": enquiryFollowUpDate.millisecondsSinceEpoch,
+      "REMARKS": enquiryCustomerRemarkCt.text,
+    };
+
+    enquiryMap["FOLLOWUP_HISTORY"]= FieldValue.arrayUnion([newFollowUp]);
     /// corporate customer
     switch(selectedCustomerCategory){
       case "Corporate Customer":
@@ -535,6 +550,105 @@ double fiveGallonTotalPrize=0;
 
 
   }
+
+  ///update follow up history
+
+  TextEditingController followupRemarkCt = TextEditingController();
+  TextEditingController followupDateCt = TextEditingController();
+  DateTime? followUpDate =DateTime.now();
+  void followupPickDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate:DateTime.now(),
+      lastDate: DateTime(2101),
+    );
+    if (pickedDate != null) {
+      followUpDate = pickedDate;
+      followupDateCt.text=outputDateFormat.format(pickedDate);
+      notifyListeners();
+    }
+  }
+  clearPickUpControllers(){
+    followupRemarkCt.clear();
+    followupDateCt.clear();
+    followUpDate=null;
+    notifyListeners();
+
+  }
+
+  updateFollowUpHistory(CustomerDetailsModel enquiryData,BuildContext context) async {
+    try {
+      bool shouldProceed = await showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            backgroundColor: whiteF4F4,
+            content: const Text('Are you sure you want to add this follow-up?',style: TextStyle(
+              fontFamily: "Poppins",fontSize: 15
+            ),),
+            actions: <Widget>[
+             Row(
+               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+               children: [
+                 SecondaryButton_Widget(
+                   width: 100,
+                   height: 34,
+                   onPressed: () {
+                     finish(context);
+                   }, text:  'Cancel',fontSize: 13,
+                 ),
+                 PrimaryButton_Widget(
+                   width: 100,
+                   height: 34,
+                   text: 'Save',
+                   fontSize: 13,
+                   onPressed: () {
+                     Navigator.of(context).pop(true);
+                   },
+                 ),
+               ],
+             )
+            ],
+          );
+        },
+      );
+
+      if (shouldProceed != true) {
+        return; // User cancelled the operation
+      }
+      enquiryData.followUpHistoryList!.insert(
+          0,
+          FollowUpHistoryModel(
+            followupRemarkCt.text,
+            followUpDate!,
+            DateTime.now(),
+          )
+      );
+      // Proceed with adding the follow-up
+      int dateMillis = DateTime.now().millisecondsSinceEpoch;
+      Map<String, dynamic> newFollowUp = {
+        "ADDED_DATE_MILLI": dateMillis,
+        "ADDED_DATE": DateTime.now(),
+        "DATE": followUpDate,
+        "DATE_MILLI": followUpDate!.millisecondsSinceEpoch,
+        "REMARKS": followupRemarkCt.text,
+      };
+
+      await db.collection("ENQUIRIES").doc(enquiryData.enquiryId).update({
+        "FOLLOWUP_HISTORY": FieldValue.arrayUnion([newFollowUp])
+      });
+
+      notifyListeners();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Follow-up added successfully')),
+      );
+      clearPickUpControllers();
+    } catch (e) {
+      print("Error updating follow-up history: $e");
+    }
+  }
+
   /// select week
   pickWeek(String week){
     selectedDay= week;
@@ -770,6 +884,7 @@ setSelectedCurrentSupplier(){
     }
   }
   var outputDateFormat = DateFormat('dd-MM-yyyy');
+  var outputDateTimeFormat = DateFormat('dd-MM-yyyy hh:mm aa');
   /// fetch enquiries
   List<EnquiryModel>enquiriesList=[];
   List<EnquiryModel>filterEnquiriesList=[];
@@ -805,9 +920,14 @@ int enquiryStatusCount=0;
       for (var element in querySnapshot.docs) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime enquiryDate=DateTime.now();
+        DateTime followUpDate=DateTime.now();
         if (map['ENQUIRY_DATE'] != null) {
           Timestamp timestamp = map['ENQUIRY_DATE'];
           enquiryDate= timestamp.toDate();
+        }
+        if (map['FOLLOW_UP_DATE'] != null) {
+          Timestamp timestamp = map['FOLLOW_UP_DATE'];
+          followUpDate= timestamp.toDate();
         }
         enquiriesList.add(EnquiryModel(
           element.id,
@@ -822,14 +942,39 @@ int enquiryStatusCount=0;
           map["ROOM_NUMBER"] ?? '',
           map["FLOOR"] ?? '',
           map["REQUIRED_BOTTLES"] ?? 0,
-          map["BOTTLE_PRIZE"] ?? 0, enquiryDate
+          map["BOTTLE_PRIZE"] ?? 0, enquiryDate,followUpDate
         ));
       }
       filterEnquiriesList = List<EnquiryModel>.from(enquiriesList);
       notifyListeners();
     }
   }
+  
+  /// fetch customer details
 
+fetchCustomerDetails(String enquiryId){
+    db.collection("ENQUIRIES").doc(enquiryId).get();
+    
+}
+
+  Future<CustomerDetailsModel?> getCustomerDetails(String enquiryId) async {
+    debugPrint('Customer enquiryid $enquiryId');
+
+    try {
+      final docSnapshot = await db.collection('ENQUIRIES').doc(enquiryId).get();
+      if (docSnapshot.exists) {
+        debugPrint('Customer with phone $enquiryId exist');
+        return CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
+      } else {
+        debugPrint('Customer with phone $enquiryId does not exist');
+        return null;
+      }
+
+    } catch (e) {
+      debugPrint('Error getting customer profile: $e');
+      return null;
+    }
+  }
 
 }
 

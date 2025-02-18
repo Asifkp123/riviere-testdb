@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/phoneOrder2_Screen.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -166,13 +167,16 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
                   child: Row(
                     children: [
                       Text_Widget(text: 'Enquiry: ', fontSize: font10),
-                      Text_Widget(text: "05-07-2024", fontSize: font10)
+                      Consumer<SalesExecutiveProvider>(
+                        builder: (context45,provider,child) {
+                          return Text_Widget(text: provider.outputDateFormat.format(data!.enquiryDate), fontSize: font10);
+                        }
+                      )
                     ],
                   ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(18),
                     color: greyF3F3,
@@ -180,7 +184,11 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
                   child: Row(
                     children: [
                       Text_Widget(text: 'Follow Up: ', fontSize: font10),
-                      Text_Widget(text: "05-07-2024", fontSize: font10)
+                      Consumer<SalesExecutiveProvider>(
+                          builder: (context45,provider,child) {
+                            return Text_Widget(text: provider.outputDateFormat.format(data!.followUpDate), fontSize: font10);
+                          }
+                      )
                     ],
                   ),
                 )

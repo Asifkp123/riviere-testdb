@@ -8,6 +8,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/EditCustomerProfileScreen/editCustomerDetails.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -15,18 +16,19 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../models/customerDetailsModel.dart';
 
 class EnquiryCustomerDetailsScreen extends StatelessWidget {
-  const EnquiryCustomerDetailsScreen({
-    super.key,
+  final CustomerDetailsModel customerData;
+   const EnquiryCustomerDetailsScreen({
+    super.key,required this.customerData
   });
 
   @override
   Widget build(BuildContext context) {
     final dateProvider = Provider.of<SalesExecutiveHomeScreenProvider>(context);
-    TextEditingController _dateController =
-        TextEditingController(text: dateProvider.formattedDate);
-    final TextEditingController remarkController = TextEditingController();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -74,7 +76,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                           Column(
                             children: [
                               sizedBoxHT10,
-                              CircleAvatar(
+                              const CircleAvatar(
                                 radius: 22,
                                 backgroundColor: whiteFFFF,
                                 backgroundImage:
@@ -87,12 +89,12 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: 'Muhammed Al Waris P ',
+                                text: customerData.name,
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
                               Text_Widget(
-                                text: '+0548392361',
+                                text: customerData.phone,
                                 fontSize: font14,
                               ),
                               Container(
@@ -112,7 +114,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                     Padding(
                                       padding: const EdgeInsets.only(left: 2),
                                       child: Text_Widget(
-                                        text: 'Residence Customer',
+                                        text: customerData.classification,
                                         fontSize: font10,
                                         color: blue3F9D,
                                       ),
@@ -122,7 +124,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          Spacer(),
+                          const Spacer(),
                           IconTextButton_Widget(
                             image: 'assets/icons/edit_Icon.png',
                             label: 'Edit',
@@ -155,7 +157,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "6.5 AED", fontSize: font14),
+                                        text: "${customerData.bottlePrice.toStringAsFixed(1)} AED", fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -168,6 +170,8 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 InkWell(
                                   onTap: () {
                                     print('map Button clicked');
+                                    launchMaps(customerData.latitude,customerData.longitude);
+
                                   },
                                   child: Image.asset(
                                     'assets/mapButton.png',
@@ -177,7 +181,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 sizedBoxWT20,
                                 InkWell(
                                   onTap: () {
-                                    print('whatapp Button clicked');
+                                    whatsappLaunch(number: customerData.phone, message: '');
                                   },
                                   child: Image.asset(
                                     'assets/whatsAppButton.png',
@@ -187,7 +191,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 sizedBoxWT20,
                                 InkWell(
                                   onTap: () {
-                                    print('call Button clicked');
+                                    launchUrl(Uri.parse("tel://${customerData.phone}"));
                                   },
                                   child: Image.asset(
                                     'assets/callButton.png',
@@ -207,7 +211,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                       sizedBoxHT5,
 
                       Text_Widget(
-                          text: "Shadhiya STC Building", fontSize: font14),
+                          text: customerData.buildingName, fontSize: font14),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -221,7 +225,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "Dubai", fontSize: font14),
+                                Text_Widget(text: customerData.region, fontSize: font14),
                               ],
                             ),
                           ),
@@ -235,7 +239,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "105", fontSize: font14),
+                                Text_Widget(text: customerData.route, fontSize: font14),
                               ],
                             ),
                           ),
@@ -249,7 +253,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "12", fontSize: font14),
+                                Text_Widget(text: customerData.floor, fontSize: font14),
                               ],
                             ),
                           ),
@@ -263,7 +267,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "313", fontSize: font14),
+                                Text_Widget(text: customerData.roomNumber, fontSize: font14),
                               ],
                             ),
                           )
@@ -284,8 +288,12 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(
-                                    text: "12/12/2024", fontSize: font14),
+                                Consumer<SalesExecutiveProvider>(
+                                  builder: (context23,provider,child) {
+                                    return Text_Widget(
+                                        text:provider.outputDateFormat.format(customerData.followUpDate!) , fontSize: font14);
+                                  }
+                                ),
                               ],
                             ),
                             sizedBoxHT10,
@@ -294,7 +302,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: "+027741491", fontSize: font14),
+                            Text_Widget(text: customerData.whatsappNumber, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Email ID",
@@ -302,7 +310,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: "customer@gmail.com", fontSize: font14),
+                                text: customerData.email, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Location",
@@ -310,21 +318,21 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: "Location Name", fontSize: font14),
+                                text: customerData.buildingLocation, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Street Name",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: "Street Name", fontSize: font14),
+                            Text_Widget(text: customerData.streetName, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Main Road",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: "Road Name", fontSize: font14),
+                            Text_Widget(text: customerData.mainRoad, fontSize: font14),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -339,7 +347,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           color: grey9B9B,
                                           fontSize: font12),
                                       sizedBoxHT5,
-                                      Text_Widget(text: "5", fontSize: font14),
+                                      Text_Widget(text: customerData.requiredBottles.toString(), fontSize: font14),
                                     ],
                                   ),
                                 ),
@@ -354,7 +362,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           color: grey9B9B,
                                           fontSize: font12),
                                       sizedBoxHT5,
-                                      Text_Widget(text: "1", fontSize: font14),
+                                      Text_Widget(text: customerData.noOfDispensers.toString(), fontSize: font14),
                                     ],
                                   ),
                                 )
@@ -367,7 +375,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: "Rainbow Water LLC", fontSize: font14),
+                                text: customerData.previousSupplier, fontSize: font14),
                             sizedBoxHT10,
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -384,7 +392,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "6 AED", fontSize: font14),
+                                          text: customerData.currentPrize.toStringAsFixed(1), fontSize: font14),
                                     ],
                                   ),
                                 ),
@@ -400,7 +408,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "313", fontSize: font14),
+                                          text: customerData.weeklyConsumption.toString(), fontSize: font14),
                                     ],
                                   ),
                                 )
@@ -413,7 +421,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: "Proffered deliver time 8 AM- 12 PM",
+                                text: customerData.remarks,
                                 fontSize: font14),
                           ],
                         ),
@@ -425,8 +433,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                               value.toggle(); // Toggle function from provider
                             },
                             child: Text_Widget(
-                              text:
-                                  value.isExpanded ? "Show Less" : "Show More",
+                              text: value.isExpanded ? "Show Less" : "Show More",
                               fontSize: 16,
                               color: blue3F9D,
                               fontweight: wt500,
@@ -477,28 +484,29 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      TextFormField(
-                        readOnly: true,
-                        onTap: () => dateProvider.pickDate(context),
-                        controller: _dateController, //
-                        style: TextStyle(
-                            fontWeight: FontWeight.w400, fontSize: 14),
-                        decoration: InputDecoration(
-                          fillColor: Colors.grey[200],
-                          filled: true,
-                          hintText: 'Select Date',
-                          suffixIcon: InkWell(
-                            onTap: () => dateProvider.pickDate(context),
-                            child: Icon(
-                              Icons.calendar_month_outlined,
-                              color: Colors.black,
+                      Consumer<SalesExecutiveProvider>(
+                        builder: (context24,provider,child) {
+                          return TextFormField(
+                            readOnly: true,
+                            onTap: () => provider.followupPickDate(context),
+                            controller: provider.followupDateCt, //
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w400, fontSize: 14),
+                            decoration: InputDecoration(
+                              fillColor: Colors.grey[200],
+                              filled: true,
+                              hintText: provider.followupDateCt.text.isNotEmpty?provider.followupDateCt.text:'Select Date',
+                              suffixIcon: const Icon(
+                                Icons.calendar_month_outlined,
+                                color: Colors.black,
+                              ),
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide.none,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
                             ),
-                          ),
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
+                          );
+                        }
                       ),
                     ],
                   ),
@@ -512,33 +520,56 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                       fontweight: wt400,
                     ),
                   ),
-                  TextField(
-                    //controller: remarkController,
-                    decoration: InputDecoration(
-                      fillColor: whiteF4F4,
-                      filled: true,
-                      hintStyle: TextStyle(
-                          color: grey5454, fontSize: 14, fontWeight: wt400),
-                      hintText: 'Demo Remark',
-                      border: OutlineInputBorder(
-                          borderSide: BorderSide.none,
-                          borderRadius: BorderRadius.circular(14)),
-                    ),
+                  Consumer<SalesExecutiveProvider>(
+                    builder: (context23,provider,child) {
+                      return TextField(
+                        controller: provider.followupRemarkCt,
+                        decoration: InputDecoration(
+                          fillColor: whiteF4F4,
+                          filled: true,
+                          hintStyle: TextStyle(
+                              color: grey5454, fontSize: 14, fontWeight: wt400),
+                          hintText: ' Remark',
+                          border: OutlineInputBorder(
+                              borderSide: BorderSide.none,
+                              borderRadius: BorderRadius.circular(14)),
+                        ),
+                      );
+                    }
                   ),
                   sizedBoxHT10,
                   Row(
                     children: [
                       Expanded(
-                          child: SecondaryButton_Widget(
-                              text: 'Clear',
-                              onPressed: () {
-                                _dateController.clear();
-                                remarkController.clear();
-                              })),
+                          child: Consumer<SalesExecutiveProvider>(
+                              builder: (context24,provider,child) {
+                              return SecondaryButton_Widget(
+                                  text: 'Clear',
+                                  onPressed: () {
+                                    provider.clearPickUpControllers();
+                                  });
+                            }
+                          )),
                       sizedBoxWT10,
                       Expanded(
-                          child: PrimaryButton_Widget(
-                              text: 'Update', onPressed: () {}))
+                          child: Consumer<SalesExecutiveProvider>(
+                            builder: (context24,provider,child) {
+                              return PrimaryButton_Widget(
+                                  text: 'Update',
+                                  onPressed: () {
+                                    if(provider.followupDateCt.text.isNotEmpty){
+                                      provider.updateFollowUpHistory(customerData,context);
+                                    }else{
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                           backgroundColor: Colors.red,
+                                            content: Text('Please select date')),
+                                      );
+                                    }
+
+                              });
+                            }
+                          ))
                     ],
                   )
                 ],
@@ -568,33 +599,54 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     fontSize: font16,
                     fontweight: wt500,
                   ),
-                  sizedBoxHT10,
-                  Text_Widget(
-                      text: "Remark", color: grey9B9B, fontSize: font12),
-                  Text_Widget(text: "Demo Remark", fontSize: font14),
-                  Text_Widget(
-                      text: DateFormat('dd-MM-yyyy hh:mm a')
-                          .format(DateTime.now()),
-                      color: grey5454,
-                      fontSize: font12),
-                  sizedBoxHT10,
-                  Text_Widget(
-                      text: "Remark", color: grey9B9B, fontSize: font12),
-                  Text_Widget(text: "Demo Remark", fontSize: font14),
-                  Text_Widget(
-                      text: DateFormat('dd-MM-yyyy hh:mm a')
-                          .format(DateTime.now()),
-                      color: grey5454,
-                      fontSize: font12),
-                  sizedBoxHT10,
-                  Text_Widget(
-                      text: "Remark", color: grey9B9B, fontSize: font12),
-                  Text_Widget(text: "Demo Remark", fontSize: font14),
-                  Text_Widget(
-                      text: DateFormat('dd-MM-yyyy hh:mm a')
-                          .format(DateTime.now()),
-                      color: grey5454,
-                      fontSize: font12),
+                  sizedBoxHT5,
+                  Consumer<SalesExecutiveProvider>(
+                    builder: (context23,provider,child) {
+                      return customerData.followUpHistoryList!.isNotEmpty?
+                        ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: customerData.followUpHistoryList!.length,
+                        itemBuilder: (BuildContext context45,int index) {
+                          var item=customerData.followUpHistoryList![index];
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text_Widget(text: "Next Follow Up : ", color: grey9B9B, fontSize: font12),
+                                    Text_Widget(text: provider.outputDateFormat.format(item.followUpDate), fontSize: font12),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(text: "Remark : ", color: grey9B9B, fontSize: font12),
+                                    SizedBox(
+                                        width: width*.65,
+                                        child: Text_Widget(text: item.remark, fontSize: font14)),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(text: provider.outputDateTimeFormat.format(item.addedDate), color: grey9B9B, fontSize: font12),
+                                  ],
+                                ),
+                                const SizedBox(height: 8,),
+
+                              ],
+                            ),
+                          );
+                        }
+                      ):const SizedBox.shrink();
+                    }
+                  ),
+
                 ],
               ),
             ),

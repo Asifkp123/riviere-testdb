@@ -134,7 +134,7 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
   void pickDate(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
-      initialDate: _selectedUpdatedFollowUpDate ?? DateTime.now(),
+      initialDate: DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
     );

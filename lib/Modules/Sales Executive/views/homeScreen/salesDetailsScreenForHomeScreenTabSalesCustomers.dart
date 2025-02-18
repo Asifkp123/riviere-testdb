@@ -9,9 +9,14 @@ import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../../Constants/my_functions.dart';
+import '../../models/customerDetailsModel.dart';
 
 class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
-  const Salesdetailsscreenforhomescreentabsalescustomers({super.key});
+  final CustomerDetailsModel customerData;
+  const Salesdetailsscreenforhomescreentabsalescustomers({super.key,required this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +160,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                         fontSize: font10),
                                     sizedBoxHT3,
                                     Text_Widget(
-                                      text: '2',
+                                      text: customerData.weeklyConsumption.toString(),
                                       fontSize: font16,
                                       fontweight: wt700,
                                       color: blue8ED0,
@@ -187,6 +192,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   InkWell(
                                     onTap: () {
                                       print('map Button clicked');
+                                      launchMaps(customerData.latitude,customerData.longitude);
+
                                     },
                                     child: Image.asset(
                                       'assets/mapButton.png',
@@ -196,7 +203,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   sizedBoxWT20,
                                   InkWell(
                                     onTap: () {
-                                      print('whatapp Button clicked');
+                                      whatsappLaunch(number: customerData.phone, message: '');
                                     },
                                     child: Image.asset(
                                       'assets/whatsAppButton.png',
@@ -206,7 +213,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   sizedBoxWT20,
                                   InkWell(
                                     onTap: () {
-                                      print('call Button clicked');
+                                      launchUrl(Uri.parse("tel://${customerData.phone}"));
                                     },
                                     child: Image.asset(
                                       'assets/callButton.png',
@@ -226,7 +233,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                         sizedBoxHT5,
 
                         Text_Widget(
-                            text: "Shadhiya STC Building", fontSize: font14),
+                            text:customerData.buildingName, fontSize: font14),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -240,7 +247,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: "Dubai", fontSize: font14),
+                                  Text_Widget(text: customerData.region, fontSize: font14),
                                 ],
                               ),
                             ),
@@ -254,7 +261,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: "105", fontSize: font14),
+                                  Text_Widget(text: customerData.route, fontSize: font14),
                                 ],
                               ),
                             ),
@@ -268,7 +275,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: "12", fontSize: font14),
+                                  Text_Widget(text: customerData.floor, fontSize: font14),
                                 ],
                               ),
                             ),
@@ -282,7 +289,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: "313", fontSize: font14),
+                                  Text_Widget(text: customerData.roomNumber, fontSize: font14),
                                 ],
                               ),
                             )
@@ -311,7 +318,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: "6.5 AED",
+                                              text: "${customerData.bottlePrice} AED",
                                               fontSize: font14),
                                         ],
                                       ),
@@ -382,7 +389,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "+027741491", fontSize: font14),
+                              Text_Widget(text: customerData.whatsappNumber, fontSize: font14),
                               sizedBoxHT10,
                               Text_Widget(
                                   text: "Email ID",
@@ -390,7 +397,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: "customer@gmail.com", fontSize: font14),
+                                  text: customerData.email, fontSize: font14),
                               sizedBoxHT10,
                               Text_Widget(
                                   text: "Location",
@@ -398,7 +405,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: "Location Name", fontSize: font14),
+                                  text: customerData.location, fontSize: font14),
                               sizedBoxHT10,
                               Text_Widget(
                                   text: "Street Name",
@@ -406,14 +413,14 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: "Street Name", fontSize: font14),
+                                  text: customerData.streetName, fontSize: font14),
                               sizedBoxHT10,
                               Text_Widget(
                                   text: "Main Road",
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "Road Name", fontSize: font14),
+                              Text_Widget(text: customerData.mainRoad, fontSize: font14),
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
@@ -461,7 +468,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: "Rainbow Water LLC", fontSize: font14),
+                                  text: customerData.previousSupplier, fontSize: font14),
                               sizedBoxHT10,
                               Text_Widget(
                                   text: "Remarks",
@@ -469,7 +476,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: "Proffered deliver time 8 AM- 12 PM",
+                                  text: customerData.remarks,
                                   fontSize: font14),
                             ],
                           ),
