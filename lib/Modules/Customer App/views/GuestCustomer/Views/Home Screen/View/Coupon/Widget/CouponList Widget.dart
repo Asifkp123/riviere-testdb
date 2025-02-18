@@ -141,7 +141,7 @@ Widget CouponListWidget(BuildContext context) {
                               Text(
                                 offerPrice[index],
                                 style: GoogleFonts.poppins(
-                                  fontSize: width / 20.56,
+                                  fontSize: width / 22.56,
                                   fontWeight: wt800,
                                   color: blue3F9D,
                                 ),
@@ -149,7 +149,7 @@ Widget CouponListWidget(BuildContext context) {
                               Text(
                                 price[index],
                                 style: GoogleFonts.poppins(
-                                  fontSize: 16,
+                                  fontSize: 15,
                                   fontWeight: wt400,
                                   color: blue3F9D,
                                   decoration: TextDecoration.lineThrough,

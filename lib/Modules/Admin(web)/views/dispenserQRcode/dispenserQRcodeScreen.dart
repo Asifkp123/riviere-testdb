@@ -533,41 +533,41 @@ class generateQRcodeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AdminProvider>(builder: (context2, addBuilding, child) {
       return Scaffold(
-       appBar:  AppBar(
-           scrolledUnderElevation: 0,
-           backgroundColor:whiteFFFF, //Color(0xFFF9F9F9),
-           toolbarHeight: 66.0,
-           automaticallyImplyLeading: true,
-         title: Text(
-           'Dispenser QR Code',
-           style: GoogleFonts.poppins(
-             fontSize: 22,
-             fontWeight: FontWeight.w600,
-           ),
-         ),
-        leading: IconButton(
-          onPressed:
-                  () {
-                Navigator.of(context).pop();
-              },
-          icon: const Icon(
-            Icons.arrow_back_ios,
-            size: 18,
-            color: Colors.black,
-          ),
-        )
-       ),
+        // appBar:  AppBar(
+        //     scrolledUnderElevation: 0,
+        //     backgroundColor:whiteFFFF, //Color(0xFFF9F9F9),
+        //     toolbarHeight: 66.0,
+        //     automaticallyImplyLeading: true,
+        //     title: Text(
+        //       'Dispenser QR Code',
+        //       style: GoogleFonts.poppins(
+        //         fontSize: 22,
+        //         fontWeight: FontWeight.w600,
+        //       ),
+        //     ),
+        //     leading: IconButton(
+        //       onPressed:
+        //           () {
+        //         Navigator.of(context).pop();
+        //       },
+        //       icon: const Icon(
+        //         Icons.arrow_back_ios,
+        //         size: 18,
+        //         color: Colors.black,
+        //       ),
+        //     )
+        // ),
 
 
         backgroundColor: whiteFFFF,
         body: Column(
-          // mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
 
           children: [
             Center(
               child: Container(
                 width: 415,
-                height: 179,
+                height: 250,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(15),
                   color: whiteFFFF,
@@ -585,6 +585,11 @@ class generateQRcodeScreen extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
 
                   children: [
+                    Appbar_Widget(
+                      title: 'Dispenser QR Code',
+                      fontSize: 22,
+                      fontWeight: wt600,
+                    ),
                     sizedBoxHT10,
                     Expanded(
                       child: Column(
@@ -608,6 +613,7 @@ class generateQRcodeScreen extends StatelessWidget {
                                     borderSide: BorderSide.none,
                                     borderRadius: BorderRadius.circular(8)),
                                 hintText: '1',
+                                hintStyle: TextStyle(color: grey9B9B)
                               ),
                             ),
                           ),

@@ -19,87 +19,13 @@ import 'StaffDetailsScreen.dart';
 
 class StaffListPage extends StatelessWidget {
   StaffListPage({super.key});
-  List<String> employeeTypes = [
-    'Select Job Role',
-    'Sales Executive',
-    'Salesman',
-    'Driver',
-    'Store Operator',
-    'CC Agent',
-    'Cashier',
-    'Head Cashier',
-    'Finance Manager',
-    'Service Technician',
-    'Sales Manager',
-    'CC Manager',
-    'Store Manager',
-    'Branch Manager',
-  ];
+
 
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     final adminValue = Provider.of<AdminProvider>(context);
 
-
-    int totalNotifications = adminValue.addStaffDetailsList.length;
-    int staffsOfSalesExecutive = 90;
-    int staffsOfDriver = 220;
-    int staffsOfStoreOperator = 120;
-    int staffsOfCCAgent = 110;
-    int staffsOfCashier = 96;
-    int staffsOfHeadCashier = 105;
-    int staffsOfFinanceManager = 320;
-    int staffsOfServiceTechnician = 123;
-    int staffsOfSalesManager = 231;
-    int staffsOfCCManager = 221;
-    int staffsOfStoreManager = 111;
-    int staffsOfBranchManager = 123;
-    switch (provider.selectedEmployee) {
-      case 'All':
-        provider.employeeCount = totalNotifications;
-        break;
-      case 'Sales Executive':
-        provider.employeeCount = staffsOfSalesExecutive;
-        break;
-      case 'Driver':
-        provider.employeeCount = staffsOfDriver;
-        break;
-      case 'Store Operator':
-        provider.employeeCount = staffsOfStoreOperator;
-        break;
-      case 'CC Agent':
-        provider.employeeCount = staffsOfCCAgent;
-        break;
-      case 'Cashier':
-        provider.employeeCount = staffsOfCashier;
-        break;
-      case 'Head Cashier':
-        provider.employeeCount = staffsOfHeadCashier;
-        break;
-      case 'Finance Manager':
-        provider.employeeCount = staffsOfFinanceManager;
-        break;
-      case 'Service Technician':
-        provider.employeeCount = staffsOfServiceTechnician;
-        break;
-      case 'Sales Manager':
-        provider.employeeCount = staffsOfSalesManager;
-        break;
-      case 'CC Manager':
-        provider.employeeCount = staffsOfCCManager;
-        break;
-      case 'Store Manager':
-        provider.employeeCount = staffsOfStoreManager;
-        break;
-      case 'Branch Manager':
-        provider.employeeCount = staffsOfBranchManager;
-        break;
-      default:
-        provider.employeeCount =
-            0; // Default case for handling unexpected values
-        break;
-    }
 
     return Consumer<AdminProvider>(builder: (
       context1,
@@ -215,12 +141,12 @@ class StaffListPage extends StatelessWidget {
                             onSelected: (StaffDetailsClass item) {
                               staffValue.searchController.text = item.staffName;
 
-                              staffValue.setSelectedRoute(item.staffRoute);
+                              staffValue.updateRoutes(item.staffRoute);
                               staffValue.setSelectedJobRole(item.staffJobRole);
                               staffValue.setSelectedRegion(item.staffRegion);
 
                               staffValue.staffEmployeeIdController.text = item.staffEmployeeId;
-                              staffValue.staffRoteController.text = item.staffRoute;
+                              staffValue.staffRoteController.text = item.staffRoute.join(", ");
                               staffValue.staffNameController.text = item.staffName;
                               staffValue.staffPhoneNumberController.text = item.staffPhoneNumber;
                               staffValue.staffWhatsappController.text = item.staffWhatsappNumber;
@@ -234,7 +160,7 @@ class StaffListPage extends StatelessWidget {
                                     staffId: item.staffId,
                                     staffJobRole: item.staffJobRole,
                                     staffRegion: item.staffRegion,
-                                    staffRoute: item.staffRoute,
+                                    staffRoute: item.staffRoute.join(", "),
                                     staffImage: item.staffImage,
                                   ),
                                 ),
@@ -288,8 +214,8 @@ class StaffListPage extends StatelessWidget {
                       fontSize: 19,
                       fontweight: wt500,
                       onPressed: () {
-                        staffValue.clearStaffField();
                         callNext(AddStaffPage(), context);
+                        staffValue. handleAddNewStaff( context);
                       },
                       height: 50,
                     )
@@ -317,6 +243,7 @@ class StaffListPage extends StatelessWidget {
                                 padding: const EdgeInsets.only(right: 8),
                                 child: GestureDetector(
                                   onTap: () {
+                                    // value2. clearRegionSelection();
                                     provider.setSelectedEmployee("All");
                                   },
                                   child: Container(
@@ -364,11 +291,13 @@ class StaffListPage extends StatelessWidget {
                               ),
 
                               // Firebase Job Roles List
+
                               ...value1.jobRollModelList.map((jobRole) {
                                 return Padding(
                                   padding: const EdgeInsets.only(right: 8),
                                   child: GestureDetector(
                                     onTap: () {
+                                      value2. clearRegionSelection();
                                       provider.setSelectedEmployee(jobRole.jobRollTitle);
                                     },
                                     child: Container(
@@ -418,6 +347,8 @@ class StaffListPage extends StatelessWidget {
     });
   }
 
+  // job role selection.............
+
   Widget getContentForEmployee(
     BuildContext context,
   ) {
@@ -425,12 +356,53 @@ class StaffListPage extends StatelessWidget {
     switch (provider.selectedEmployee) {
       case 'All':
         return TabScreen();
+      case 'Salesman':
+        return TabScreen();
+
+      case 'Driver':
+        return TabScreen();
+
+      case 'Store Operator':
+        return TabScreen();
+
+      case 'Casher':
+        return TabScreen();
+
+      case 'Head Cashier':
+        return TabScreen();
+
+      case 'Finance Manager':
+        return TabScreen();
+
+      case 'Sales Manager':
+        return TabScreen();
+
+      case 'CC Manager':
+        return TabScreen();
+
+      case 'Store Manager':
+        return TabScreen();
+
+      case 'CC Agent':
+        return TabScreen();
+
+      case 'Branch Manager':
+        return TabScreen();
+
+      case 'Sales Executive':
+        return TabScreen();
+
+      case 'General Manager':
+        return TabScreen();
 
       default:
         return TabScreen();
     }
   }
 }
+
+
+
 
 class NotificationCard extends StatelessWidget {
   const NotificationCard(
@@ -471,7 +443,7 @@ class NotificationCard extends StatelessWidget {
             text: datetime,
             fontSize: 12,
             fontweight: wt400,
-          )
+          ),
         ],
       ),
     );

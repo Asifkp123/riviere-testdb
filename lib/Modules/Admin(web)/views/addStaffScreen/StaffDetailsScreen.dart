@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
+import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -19,8 +21,8 @@ class StaffDetailsPage extends StatelessWidget {
   final String staffImage;
   final String staffRegion;
   final String staffJobRole;
-
   final String staffRoute;
+
   StaffDetailsPage({
     super.key,
     required this.staffId,
@@ -32,7 +34,6 @@ class StaffDetailsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     final staffProvider = Provider.of<AdminProvider>(context, listen: false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       staffProvider.fetchDeactivationStatus(staffId);
@@ -152,36 +153,40 @@ class StaffDetailsPage extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: Consumer<DatabaseFunctionProvider>(
-                                      builder: (context1,value,child) {
-                                        return Consumer<AdminProvider>(
-                                          builder:
-                                              (context, categoryProvider, child) {
-                                            return DropdownButtonHideUnderline(
-                                              child: DropdownButton<String>(
-                                                value: value.jobRollModelList.map((e) => e.jobRollTitle).contains(categoryProvider.selectedJobRole)
-                                                    ? categoryProvider.selectedJobRole
-                                                    : null,
-                                                hint: Text("Select JobRole",
-                                                    style: TextStyle(
-                                                        color: Colors.black)),
-                                                items: value
-                                                    .jobRollModelList
-                                                    .map((region) {
-                                                  return DropdownMenuItem<String>(
-                                                    value: region.jobRollTitle,
-                                                    child: Text(region.jobRollTitle,
-                                                        style: TextStyle(
-                                                            fontSize: 16,
-                                                            color: Colors.black)),
-                                                  );
-                                                }).toList(),
-                                                onChanged: null,
-                                              ),
-                                            );
-                                          },
-                                        );
-                                      }
-                                    ),
+                                        builder: (context1, value, child) {
+                                      return Consumer<AdminProvider>(
+                                        builder:
+                                            (context, categoryProvider, child) {
+                                          return DropdownButtonHideUnderline(
+                                            child: DropdownButton<String>(
+                                              value: value.jobRollModelList
+                                                      .map(
+                                                          (e) => e.jobRollTitle)
+                                                      .contains(categoryProvider
+                                                          .selectedJobRole)
+                                                  ? categoryProvider
+                                                      .selectedJobRole
+                                                  : null,
+                                              hint: Text("Select JobRole",
+                                                  style: TextStyle(
+                                                      color: Colors.black)),
+                                              items: value.jobRollModelList
+                                                  .map((region) {
+                                                return DropdownMenuItem<String>(
+                                                  value: region.jobRollTitle,
+                                                  child: Text(
+                                                      region.jobRollTitle,
+                                                      style: TextStyle(
+                                                          fontSize: 16,
+                                                          color: Colors.black)),
+                                                );
+                                              }).toList(),
+                                              onChanged: null,
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    }),
                                   ),
                                 ],
                               ),
@@ -301,48 +306,72 @@ class StaffDetailsPage extends StatelessWidget {
                                   ),
                                   SizedBox(height: 1),
                                   Container(
-                                    height: 59,
+                                    // height: 59,
                                     width: 500,
                                     margin: EdgeInsets.symmetric(horizontal: 4),
                                     padding: EdgeInsets.symmetric(
-                                        vertical: 3, horizontal: 8),
+                                        vertical: 14, horizontal: 8),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: Consumer<AdminProvider>(
-                                        builder: (context1, value1, child) {
-                                      return Consumer<DatabaseFunctionProvider>(
-                                        builder: (context, categoryProvider, child){
-                                            return  DropdownButtonHideUnderline(
-                                                child: DropdownButton<String>(
-                                                  value: categoryProvider.routeDetailsList
-                                                      .any((route) => route.routeNo == value1.selectedRouteNo)
-                                                      ? value1.selectedRouteNo
-                                                      : null,
-
-                                                  hint: Text("Select Route", style: TextStyle(color: Colors.black)),
-
-                                                  items: categoryProvider.routeDetailsList.map((route) {
-                                                    return DropdownMenuItem<String>(
-                                                      value: route.routeNo,
-                                                      child: Text(route.routeNo, style: TextStyle(fontSize: 16, color: Colors.black)),
-                                                    );
-                                                  }).toList(),
-
-                                                  onChanged: value1.isEditable
-                                                      ? (value) {
-                                                    value1.updateRoute(value!);
-                                                  }
-                                                      : null,
-
-                                                  icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
-                                                ),
-                                              );
-
-                                            },
-                                      );
-                                    }),
+                                      builder: (context1, value1, child) {
+                                        return Consumer<
+                                            DatabaseFunctionProvider>(
+                                          builder: (context, categoryProvider,
+                                              child) {
+                                            return DropdownButtonHideUnderline(
+                                                child: value1.isEditable
+                                                    ? MultiSelectDialogField<
+                                                        String>(
+                                                        items: categoryProvider
+                                                            .routeDetailsList
+                                                            .map((route) =>
+                                                                MultiSelectItem<
+                                                                        String>(
+                                                                    route
+                                                                        .routeNo,
+                                                                    route
+                                                                        .routeNo))
+                                                            .toList(),
+                                                        initialValue: value1
+                                                            .selectedRoutes,
+                                                        title: Text(
+                                                            "Select Routes"),
+                                                        buttonText: Text(
+                                                          value1.selectedRoutes
+                                                                  .isNotEmpty
+                                                              ? value1
+                                                                  .selectedRoutes
+                                                                  .join(", ")
+                                                              : "Select Routes",
+                                                          style: TextStyle(
+                                                              color:
+                                                                  Colors.black),
+                                                        ),
+                                                        onConfirm: (values) {
+                                                          value1.updateRoutes(
+                                                              values);
+                                                        },
+                                                      )
+                                                    : Container(
+                                                        padding: EdgeInsets
+                                                            .symmetric(
+                                                                vertical: 8),
+                                                        child: Text(
+                                                          value1.selectedRoutes
+                                                              .join(", "),
+                                                          style: TextStyle(
+                                                              fontSize: 16,
+                                                              color:
+                                                                  Colors.black),
+                                                        ),
+                                                      ));
+                                          },
+                                        );
+                                      },
+                                    ),
                                   ),
                                 ],
                               ),
@@ -384,86 +413,77 @@ class StaffDetailsPage extends StatelessWidget {
                             ),
                             SizedBox(width: 16),
                             Expanded(child: SizedBox()),
-                            Column(
+                            Row(
                               children: [
-                                InkWell(
-                                  onTap: () {
-                                    callNext(
-                                        StaffEditPage(
-                                          staffImage: staffImage,
-                                          staffRoute: staffRoute,
-                                          staffRegion: staffRegion,
-                                          staffJobRole: staffJobRole,
-                                          staffId: staffId,
+                                Column(
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+                                        final currentRoutes = adminProvider.selectedRoutes.join(",");
+                                        callNext(
+                                            StaffEditPage(
+                                              staffImage: staffImage,
+                                              staffRoute: currentRoutes,
+                                              staffRegion: staffRegion,
+                                              staffJobRole: staffJobRole,
+                                              staffId: staffId,
+                                            ),
+                                            context);
+                                      },
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 10),
+                                        decoration: BoxDecoration(
+                                          color:
+                                              Colors.white, // Fill color white
+                                          borderRadius:
+                                              BorderRadius.circular(30),
+                                          border: Border.all(
+                                              color: Color(0xFF2C3F9D)),
                                         ),
-                                        context);
-                                  },
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 15, vertical: 7),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white, // Fill color white
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Color(0xFF2C3F9D)),
+                                        child: Row(
+                                          children: [
+                                            Image.asset(
+                                              "assets/editIcons.png",
+                                              scale: 5,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
-                                    child: Row(
-                                      children: [
-                                        Image.asset(
-                                          "assets/editIcons.png",
-                                          scale: 4,
-                                        ),
-                                        SizedBox(width: 5),
-                                        InkWell(
-                                          child: Text(
-                                            "Edit",
-                                            style: GoogleFonts.poppins(
-                                                fontSize: 16,
-                                                color: Color(0xFF2C3F9D),
-                                                fontWeight: wt500),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                  ],
                                 ),
-                                sizedBoxHT10,
+                                sizedBoxWT10,
                                 InkWell(
                                   onTap: () {
                                     showDeleteConfirmationDialoggg(
                                       context,
-                                      sub: "Are you sure you want to delete the staff?",
+                                      sub:
+                                          "Are you sure you want to delete the staff?",
                                       cancelText: "Cancel",
                                       okText: "Delete",
                                       onOkPressed: () {
-                                        staffValue.deletedStaffs(staffId,context);
-                                        staffValue.getStaffDetails();
-                                        callNextReplacement(HomeScreenForAdmin(), context);
+                                         staffValue.deletedStaffs(staffId, context);
+                                        callNextReplacement(
+                                            HomeScreenForAdmin(), context);
                                       },
                                     );
-
                                   },
                                   child: Container(
-                                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 10),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(color: Color(0xFF2C3F9D)),
+                                      border: Border.all(color: red04700),
                                     ),
                                     child: Row(
                                       children: [
                                         Icon(
-                                          Icons.delete,
+                                          Icons.delete_outline_outlined,
                                           color: Colors.red,
                                           size: 20,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Text(
-                                          "Delete",
-                                          style: GoogleFonts.poppins(
-                                              fontSize: 14,
-                                              color: Color(0xFF2C3F9D),
-                                              fontWeight: wt500
-                                          ),
                                         ),
                                       ],
                                     ),

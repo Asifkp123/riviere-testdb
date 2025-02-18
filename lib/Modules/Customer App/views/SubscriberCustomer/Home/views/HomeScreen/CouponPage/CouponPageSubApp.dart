@@ -10,13 +10,13 @@ import 'CouponListWidgetSubApp.dart';
 
 
 
-class CouponPageSubApp extends StatelessWidget {
+class CouponPageSubscriberApp extends StatelessWidget {
   List<String>downNmae=[
     "item",  "item",  "item",  "item",
   ];
 
 
-  CouponPageSubApp({super.key});
+  CouponPageSubscriberApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -221,7 +221,10 @@ class CouponPageSubApp extends StatelessWidget {
                           ),
                         ],
                       ),
-                      CouponListWidgetSubApp(context),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        child: CouponListWidgetSubApp(context),
+                      ),
                     ],
                   ),
                 ),
