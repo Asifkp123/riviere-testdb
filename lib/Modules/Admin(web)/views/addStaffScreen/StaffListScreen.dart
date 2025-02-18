@@ -354,10 +354,44 @@ class StaffListPage extends StatelessWidget {
     switch (provider.selectedEmployee) {
       case 'All':
         return TabScreen();
-      case 'Salesman'
-          :
-        return RegionTabAllEmployees();
+      case 'Salesman':
+        return TabScreen();
 
+      case 'Driver':
+        return TabScreen();
+
+      case 'Store Operator':
+        return TabScreen();
+
+      case 'Casher':
+        return TabScreen();
+
+      case 'Head Cashier':
+        return TabScreen();
+
+      case 'Finance Manager':
+        return TabScreen();
+
+      case 'Sales Manager':
+        return TabScreen();
+
+      case 'CC Manager':
+        return TabScreen();
+
+      case 'Store Manager':
+        return TabScreen();
+
+      case 'CC Agent':
+        return TabScreen();
+
+      case 'Branch Manager':
+        return TabScreen();
+
+      case 'Sales Executive':
+        return TabScreen();
+
+      case 'General Manager':
+        return TabScreen();
 
       default:
         return TabScreen();
