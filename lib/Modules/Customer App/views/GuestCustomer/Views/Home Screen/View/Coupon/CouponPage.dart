@@ -9,14 +9,14 @@ import '../../../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../bestOfferScreen.dart';
 import 'Widget/CouponList Widget.dart';
 
-class CouponPage extends StatelessWidget {
+class CouponPageGuestApp extends StatelessWidget {
   List<String> downNmae = [
     "item",
     "item",
     "item",
     "item",
   ];
-  CouponPage({super.key});
+  CouponPageGuestApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +81,8 @@ class CouponPage extends StatelessWidget {
                                 onTap: () {
                                   callNext(BestofferScreen(), context);
                                 },
+                                highlightColor: Colors.transparent,
+                                splashColor: Colors.transparent,
                                 child: Stack(
                                   alignment: Alignment.center,
                                   children: [

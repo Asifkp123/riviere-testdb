@@ -26,7 +26,7 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
             index: customerValue.subscriberCurrentIndex,
             children: [
               HomeScreenForSubscriberApp(),
-              CouponPageSubApp(),
+              CouponPageSubscriberApp(),
               addToCartSubApp(),
               ProfilescreenSubscriber(),
             ],
@@ -74,8 +74,8 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
                       ),
                       child: Image.asset(
                         'assets/HomeIconn.png',
-                        height: 24,
-                        width: 24,
+                        height: 21,
+                        width: 21,
                         color: Colors.black,
                       ),
                     ),
@@ -132,8 +132,8 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
                       ),
                       child: Image.asset(
                         'assets/icons/Coupon For Bottom.png',
-                        height: 23,
-                        width: 23,
+                        height: 21,
+                        width: 21,
                         color: Colors.black,
                       ),
                     ),
@@ -161,8 +161,8 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
                       ),
                       child: Image.asset(
                         'assets/images/cart For Bottom.png',
-                        height: 25,
-                        width: 25,
+                        height: 26,
+                        width: 26,
                         color: Colors.black,
                       ),
                     ),

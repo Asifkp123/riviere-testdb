@@ -1133,7 +1133,7 @@ class AdminProvider with ChangeNotifier {
       }
 
       final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
-      // Get route ID.... and store database to list .........
+      // Get route ID.... and store database to list array.........
       List<String> selectedRouteIds = [];
       for (String routeNo in _selectedRoutes) {
         for (RouteDetails route in routeValue.routeDetailsList) {
@@ -1162,13 +1162,10 @@ class AdminProvider with ChangeNotifier {
         "ADDED_TIME": DateTime.now(),
       };
 
-      await db.collection("STAFF_DETAILS")
-          .doc(staffId)
-          .set(staffDetails, SetOptions(merge: true));
+      await db.collection("STAFF_DETAILS").doc(staffId).set(staffDetails, SetOptions(merge: true));
 
       print("Staff details added successfully");
 
-      // Refresh the staff list
       await getStaffDetails();
 
     } catch (e) {
@@ -1269,10 +1266,7 @@ class AdminProvider with ChangeNotifier {
       addStaffDetailsList.clear();
       _filteredStaffList.clear();
 
-      var datas = await db
-          .collection("STAFF_DETAILS")
-          .orderBy("STAFF_ID", descending: true)
-          .get();
+      var datas = await db.collection("STAFF_DETAILS").orderBy("STAFF_ID", descending: true).get();
 
       if (datas.docs.isNotEmpty) {
 
@@ -1372,29 +1366,29 @@ class AdminProvider with ChangeNotifier {
 
 
   // Staff List Filtter Based On Region Selection..............
-
+  void clearRegionSelection() {
+    _selectedRegion = '';
+    notifyListeners();
+  }
   List<StaffDetailsClass> get filteredStaffList => _filteredStaffList;
+
   void filterStaffList(String? region) {
     if (region == null) return;
 
     if (region == 'All') {
       _showAllStaff = true;
-      _selectedRegion = '';
+      clearRegionSelection();  // Clear region selection when 'All' press......
       _filteredStaffList = List.from(addStaffDetailsList);
     } else {
       _showAllStaff = false;
       _selectedRegion = region;
-
-
       _filteredStaffList = addStaffDetailsList
-          .where((staff) => staff.staffRegion == _selectedRegion)  // Direct comparison
+          .where((staff) => staff.staffRegion == region)
           .toList();
-
     }
 
     notifyListeners();
   }
-
 
 
   // Edit StaffDetails...........
@@ -1568,9 +1562,9 @@ class AdminProvider with ChangeNotifier {
   // for AddStaff Botton Clck then open list item route missing...
   void handleAddNewStaff(BuildContext context) {
     Future.microtask(() {
-      List<String> savedRoutes = List.from(_selectedRoutes);
-      clearStaffField();
-      _selectedRoutes = savedRoutes;
+      List<String> savedRoutes = List.from(_selectedRoutes);  // Creates a new list....copy
+      clearStaffField(); // Clearing copy not  affect original routes....
+      _selectedRoutes = savedRoutes; // restore the list ...
       notifyListeners();
     });
   }
@@ -1643,8 +1637,9 @@ class AdminProvider with ChangeNotifier {
       "ACCESSORIES": "ACCESSORIES",
     };
 
-    // Get the category key from the selected category name
-    String categoryKey = categoryKeys[_selectedCategoryForProducts] ?? _selectedCategoryForProducts.toUpperCase().replaceAll(" ", "");
+    // Get the category key from the selected category name.....
+    String categoryKey = categoryKeys[_selectedCategoryForProducts] ??
+        _selectedCategoryForProducts.toUpperCase().replaceAll(" ", "");
 
     // categoryData mapping.....
     Map<String, dynamic> categoryData = {
@@ -1888,7 +1883,7 @@ class AdminProvider with ChangeNotifier {
   // Dhubai Calculate.......
 
   void calculateDubaiOfferPrice() {
-    try {
+
       String priceText = productPriceDubaiController.text.replaceAll('AED', '').trim();
       String offText = productOffPriceDubaiController.text.replaceAll('AED', '').trim();
 
@@ -1898,15 +1893,11 @@ class AdminProvider with ChangeNotifier {
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceDubaiController.text = "${offerPrice.toStringAsFixed(2)} AED";
       notifyListeners();
-    } catch (e) {
       productOfferPriceDubaiController.text ="0 AED";
-    }
   }
-
   // AbhuDhabi Calculate......
 
   void calculateAbuDhabiOfferPrice() {
-    try {
 
       String priceText = productPriceAbuDhabiController.text.replaceAll('AED', '').trim();
       String offText = productOffPriceAbuDhabiController.text.replaceAll('AED', '').trim();
@@ -1917,15 +1908,13 @@ class AdminProvider with ChangeNotifier {
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceAbuDhabiController.text = "${offerPrice.toStringAsFixed(2)} AED";
       notifyListeners();
-    } catch (e) {
       productOfferPriceAbuDhabiController.text = "9 AED";
-    }
   }
 
   // AlAin Calculate.............
 
   void calculateAlAinOfferPrice() {
-    try {
+
       String priceText = productPriceAlAinController.text.replaceAll('AED', '').trim();
       String offText = productOffPriceAlAinController.text.replaceAll('AED', '').trim();
 
@@ -1935,15 +1924,12 @@ class AdminProvider with ChangeNotifier {
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceAlAinController.text = "${offerPrice.toStringAsFixed(2)} AED";
       notifyListeners();
-    } catch (e) {
       productOfferPriceAlAinController.text = "9 AED";
-    }
   }
 
   // Sharja Calculate.........
 
   void calculateSharjahOfferPrice() {
-    try {
 
       String priceText = productPriceSharjaController.text.replaceAll('AED', '').trim();
       String offText = productOffPriceSharjahController.text.replaceAll('AED', '').trim();
@@ -1954,15 +1940,12 @@ class AdminProvider with ChangeNotifier {
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceSharjahController.text = "${offerPrice.toStringAsFixed(2)} AED";
       notifyListeners();
-    } catch (e) {
       productOfferPriceSharjahController.text = "9 AED";
-    }
   }
 
   // Ajman Calculate.......
 
   void calculateAjmanOfferPrice() {
-    try {
 
       String priceText = productPriceAjmanController.text.replaceAll('AED', '').trim();
       String offText = productOffPriceAjmanController.text.replaceAll('AED', '').trim();
@@ -1973,9 +1956,7 @@ class AdminProvider with ChangeNotifier {
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceAjmanController.text = offerPrice.toStringAsFixed(2);
       notifyListeners();
-    } catch (e) {
       productOfferPriceAjmanController.text = "9 AED";
-    }
   }
 
 
@@ -2227,5 +2208,24 @@ class AdminProvider with ChangeNotifier {
       _complaintTitles.add(category);
       notifyListeners(); // Notify UI to update
     }
+  }
+
+// list mouse Pointer container selection..............
+  int _hoveredIndex = -1;
+
+  int get hoveredIndex => _hoveredIndex;
+
+  void setHoveredIndex(int index) {
+    _hoveredIndex = index;
+    notifyListeners();
+  }
+
+  void resetHoveredIndex() {
+    _hoveredIndex = -1;
+    notifyListeners();
+  }
+
+  bool isHovered(int index) {
+    return _hoveredIndex == index;
   }
 }

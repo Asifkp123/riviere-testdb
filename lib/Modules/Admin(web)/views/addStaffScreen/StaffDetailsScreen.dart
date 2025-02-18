@@ -464,9 +464,7 @@ class StaffDetailsPage extends StatelessWidget {
                                       cancelText: "Cancel",
                                       okText: "Delete",
                                       onOkPressed: () {
-                                        staffValue.deletedStaffs(
-                                            staffId, context);
-                                        staffValue.getStaffDetails();
+                                         staffValue.deletedStaffs(staffId, context);
                                         callNextReplacement(
                                             HomeScreenForAdmin(), context);
                                       },

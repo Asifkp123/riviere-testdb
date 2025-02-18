@@ -31,7 +31,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
             children: [
               HomeScreenForGuestCustomerApp(),
               SubscriptionScreen(),
-              CouponPage(),
+              CouponPageGuestApp(),
               addToCartGuestApp(),
               ProfileScreen(),
             ],

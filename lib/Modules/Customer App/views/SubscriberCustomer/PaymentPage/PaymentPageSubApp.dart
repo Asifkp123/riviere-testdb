@@ -54,21 +54,23 @@ class PaymentPageSubApp extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      sizedBoxHT5,
+                      sizedBoxHT15,
                       Text_Widget(
                         text: "Payment Method",
-                        fontSize: width / 23.30,
+                        fontSize: width / 24.30,
                         fontweight: wt500,
                       ),
                       sizedBoxHT20,
                       PaymentRadioButtonWidgetSubApp(context),
                       sizedBoxHT10,
                       PayMentDetailsContainerSubApp(context),
+                      sizedBoxHT10
                     ],
                   ),
                 ),
               ),
             ),
+
           ],
         ),
       ),

@@ -54,7 +54,7 @@ Widget PhoneOrderContainer (){
                 Text(
                   "It will be delivered right your Door",
                   style: GoogleFonts.poppins(
-                      fontSize: 12,
+                      fontSize: 11,
                       color: Colors.black,
                       fontWeight: wt400
                   ),
@@ -66,11 +66,11 @@ Widget PhoneOrderContainer (){
                   children: [
                     ElevatedButton(
                       onPressed: () {
-                         AlertDialog(
-                          content: Container(
-                            width: MediaQuery.of(context).size.width,
-                               child: OrderNowDialogLoginApp(),
-                          ),
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return OrderNowDialogLoginApp(); // This will show the dialog
+                          },
                         );
                       },
                       style: ElevatedButton.styleFrom(

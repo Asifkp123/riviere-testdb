@@ -54,7 +54,7 @@ Widget PhoneOrderContainerSubApp (){
                 Text(
                   "It will be delivered right your Door",
                   style: GoogleFonts.poppins(
-                      fontSize: 12,
+                      fontSize: 11,
                       color: Colors.black,
                       fontWeight: wt400
                   ),
@@ -120,10 +120,10 @@ Widget PhoneOrderContainerSubApp (){
           // Overlapping Image - Now outside the container
           Positioned(
             right: width * 0.002,
-            top: -(imageSize * 0.02),
+            top: -(imageSize * -0.07),
             child: Image.asset(
               'assets/PhoneorderMan.png',
-              scale: 3.98,
+              scale: 3.99,
             ),
           ),
           // Positioned(

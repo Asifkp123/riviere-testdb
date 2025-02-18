@@ -71,7 +71,7 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
         "One sip at a time, conquer the field!",
   ];
   final List<Widget> pages = [
-    CouponPage(),
+    CouponPageGuestApp(),
     FiveGallonBottlePageGuestApp(),
     AccessoriesPage(),
     SmallBottleScreen(),
@@ -268,6 +268,8 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
                           onTap: () {
                             callNext(BestofferScreen(), context);
                           },
+                          highlightColor: Colors.transparent,
+                          splashColor: Colors.transparent,
                           child: Stack(
                             alignment: Alignment.center,
                             children: [

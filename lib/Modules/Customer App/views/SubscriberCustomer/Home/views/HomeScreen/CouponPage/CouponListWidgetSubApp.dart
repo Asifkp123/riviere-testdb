@@ -58,7 +58,7 @@ Widget CouponListWidgetSubApp(BuildContext context) {
                         Text(
                           couponName[index],
                           style: GoogleFonts.balooChettan2(
-                            fontSize: 36,
+                            fontSize: 35,
                             fontWeight: wt800,
                             color: Colors.black,
                           ),
@@ -68,7 +68,7 @@ Widget CouponListWidgetSubApp(BuildContext context) {
                         Text(
                           secondText[index],
                           style: GoogleFonts.poppins(
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight: wt800,
                             color: Colors.black,
                           ),
@@ -140,7 +140,7 @@ Widget CouponListWidgetSubApp(BuildContext context) {
                             Text(
                               offerPrice[index],
                               style: GoogleFonts.poppins(
-                                fontSize: width / 20.56,
+                                fontSize: width / 22.56,
                                 fontWeight: wt800,
                                 color: blue3F9D,
                               ),
@@ -148,7 +148,7 @@ Widget CouponListWidgetSubApp(BuildContext context) {
                             Text(
                               price[index],
                               style: GoogleFonts.poppins(
-                                fontSize: 16,
+                                fontSize: 15,
                                 fontWeight: wt400,
                                 color: blue3F9D,
                                 decoration: TextDecoration.lineThrough,
