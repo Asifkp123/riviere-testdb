@@ -28,13 +28,22 @@ class LoginProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-
+  // loginx app day selection...
   String _selectedDay = '';
 
   String get selectedDay => _selectedDay;
 
   void selectDay(String day) {
     _selectedDay = day;
+    notifyListeners();
+  }
+  // sub app day selection...
+  String _selectedDaySubApp = '';
+
+  String get selectedDaySubApp => _selectedDaySubApp;
+
+  void selectDaySubApp(String day) {
+    _selectedDaySubApp = day;
     notifyListeners();
   }
 }

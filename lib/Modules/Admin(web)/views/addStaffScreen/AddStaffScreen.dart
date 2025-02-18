@@ -516,7 +516,7 @@ class AddStaffPage extends StatelessWidget {
                               SizedBox(width: 16),
                               Expanded(
                                 child: PrimaryButton_Widget(
-                                  text: 'Submit',
+                                  text: 'Add',
                                   onPressed: () async{
                                     if (staffValue.staffEmployeeIdController.text.isEmpty ||
                                         staffValue.staffEmiratesIdController.text

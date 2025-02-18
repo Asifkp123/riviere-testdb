@@ -499,7 +499,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                               width: width / 2.90,
                               scale: 3.20,
                               onTap: () {
-                                callNext(CouponPage(), context);
+                                callNext(CouponPageGuestApp(), context);
                               },
                             ),
                             sizedBoxHT17,
@@ -597,6 +597,8 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                             onTap: () {
                               callNext(BestOfferLC(), context);
                             },
+                            highlightColor: Colors.transparent,
+                            splashColor: Colors.transparent,
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
