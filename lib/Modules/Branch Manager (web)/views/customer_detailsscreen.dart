@@ -10,7 +10,7 @@ import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../Branch Controller/branchControllers.dart';
+import '../Branch Controller/branchProvider.dart';
 import 'activity_screen.dart';
 
 class CustomerDetailsscreen extends StatelessWidget {

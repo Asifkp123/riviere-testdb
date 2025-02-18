@@ -10,7 +10,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../SalesManager/Widgets/custom_autocomplete_search.dart';
-import '../Branch Controller/serviceAgreementControllers.dart';
+import '../Branch Controller/serviceAgreementProvider.dart';
 
 class ServiceAgreementWithLost extends StatelessWidget {
   const ServiceAgreementWithLost({super.key});

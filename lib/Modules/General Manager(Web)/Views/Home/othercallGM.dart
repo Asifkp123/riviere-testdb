@@ -12,7 +12,7 @@ import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../Branch Manager (web)/Branch Controller/crmController.dart';
+import '../../../Branch Manager (web)/Branch Controller/crmProvider.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 
 class othercallGM extends StatelessWidget {

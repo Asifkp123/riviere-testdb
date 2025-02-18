@@ -210,10 +210,11 @@ class AuthProviderForSalesMan with ChangeNotifier {
         // Start timer immediately after successful OTP send
         _startTimer();
 
-        await db.collection("SalesmanLogins").doc(adminId).set({
-          'mobile': _mobileNumber,
-          'otp': generatedOTP,
-          'login_timestamp': FieldValue.serverTimestamp(),
+        await db.collection("LOGINS").doc(adminId).set({
+          'MOBILE': _mobileNumber,
+          'OTP': generatedOTP,
+          'DESIGNATION':'Salesman',
+          'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         });
 
         // Start SMS listener before navigation
@@ -293,10 +294,11 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
     if (enteredOTP == _otp) {
       try {
-        await db.collection("SalesmanLogins").doc(adminId).set({
-          'mobile': _mobileNumber,
-          'otp': _otp,
-          'login_timestamp': FieldValue.serverTimestamp(),
+        await db.collection("LOGINS").doc(adminId).set({
+          'MOBILE': _mobileNumber,
+          'OTP': _otp,
+          'DESIGNATION':'Salesman',
+          'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
         Navigator.pushReplacement(

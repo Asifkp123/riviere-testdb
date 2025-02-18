@@ -11,7 +11,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../Admin(web)/views/manageNotificationScreen/manageNotificationsScreee.dart';
 import '../../SalesManager/Widgets/custom_autocomplete_search.dart';
-import '../Branch Controller/serviceAgreementControllers.dart';
+import '../Branch Controller/serviceAgreementProvider.dart';
 
 class ServiceAgreementWithCancel extends StatelessWidget {
   const ServiceAgreementWithCancel({super.key});

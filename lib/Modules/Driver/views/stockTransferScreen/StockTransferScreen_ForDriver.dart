@@ -269,17 +269,19 @@ class stockTransferScreenForDriver extends StatelessWidget {
                         sizedBoxWT5, // Replace with your sized box widget
                         Expanded(
                           flex: 1,
-                          child: InkWell(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => Transfer()),
-                              );
-                            },
-                            child: PrimaryButtonWithIcon_Widget(
-                              onPressed: () {},
-                              text: 'Transfer',
+                          child: FittedBox(
+                            child: InkWell(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => Transfer()),
+                                );
+                              },
+                              child: PrimaryButtonWithIcon_Widget(
+                                onPressed: () {},
+                                text: 'Transfer',
+                              ),
                             ),
                           ),
                         ),
