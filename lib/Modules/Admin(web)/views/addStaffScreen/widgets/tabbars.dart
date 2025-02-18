@@ -71,6 +71,7 @@ class RegionTabAllEmployees extends StatelessWidget {
       padding: const EdgeInsets.only(right: 8),
       child: GestureDetector(
         onTap: () {
+          staffDetails. clearRegionSelection();
           staffDetails.filterStaffList(regionName,context);
         },
         child: Container(

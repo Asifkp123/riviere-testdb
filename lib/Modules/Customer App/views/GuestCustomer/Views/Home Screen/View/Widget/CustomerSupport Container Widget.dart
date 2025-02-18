@@ -15,7 +15,7 @@ Widget CustomerSupportContainer (){
   return LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth;
-      final imageSize = width * 0.25; // Responsive image size - 25% of container width
+      final imageSize = width * 0.25;
 
       return Stack(
         clipBehavior: Clip.none,
@@ -90,7 +90,7 @@ Widget CustomerSupportContainer (){
                   "If you can't find the information you're looking for,"
                       "\nour customer support team is here to help.",
                   style: GoogleFonts.poppins(
-                    fontSize: width * 0.029,
+                    fontSize: width * 0.028,
                     color: Colors.black,
                     fontWeight: wt400
                   ),
@@ -102,7 +102,7 @@ Widget CustomerSupportContainer (){
                   children: [
                     ElevatedButton(
                       onPressed: () {
-                        callNext(chatWithUsScreen(), context);
+                        callNext(chatWithUs(), context);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: blue3F9D,
@@ -156,7 +156,8 @@ Widget CustomerSupportContainer (){
               borderRadius: BorderRadius.circular(15),
               child: Image.asset(
                 'assets/CustomerSupport.png',
-                scale: 3.98,
+                height: MediaQuery.of(context).size.height * 0.25,
+                width: MediaQuery.of(context).size.width * 0.5,
               ),
             ),
           ),

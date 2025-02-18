@@ -243,6 +243,7 @@ class StaffListPage extends StatelessWidget {
                                 padding: const EdgeInsets.only(right: 8),
                                 child: GestureDetector(
                                   onTap: () {
+                                    // value2. clearRegionSelection();
                                     provider.setSelectedEmployee("All");
                                   },
                                   child: Container(
@@ -296,6 +297,7 @@ class StaffListPage extends StatelessWidget {
                                   padding: const EdgeInsets.only(right: 8),
                                   child: GestureDetector(
                                     onTap: () {
+                                      value2. clearRegionSelection();
                                       provider.setSelectedEmployee(jobRole.jobRollTitle);
                                     },
                                     child: Container(

@@ -1424,8 +1424,7 @@ class AdminProvider with ChangeNotifier {
     if (region == 'All') {
       _showAllStaff = true;
       clearRegionSelection();  // Clear region selection when 'All' press......
-
-      // Filter by selected job role if any
+      // Filter by selected job role  any
       if (selectedRole != null && selectedRole != 'All') {
         _filteredStaffList = addStaffDetailsList
             .where((staff) => staff.staffJobRole == selectedRole)
@@ -1437,7 +1436,7 @@ class AdminProvider with ChangeNotifier {
       _showAllStaff = false;
       _selectedRegion = region;
 
-      // Filter by both region and selected job role if any
+      // Filter by both region and selected job role  any
       if (selectedRole != null && selectedRole != 'All') {
         _filteredStaffList = addStaffDetailsList
             .where((staff) => staff.staffRegion == region && staff.staffJobRole == selectedRole)
