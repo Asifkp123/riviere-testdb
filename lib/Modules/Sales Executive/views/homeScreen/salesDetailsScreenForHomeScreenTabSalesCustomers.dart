@@ -540,22 +540,30 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   List<Map<String, dynamic>> items = [];
                                   if (customerData.fiveGallonBottle != null) {
                                     final bottle = customerData.fiveGallonBottle!;
-                                    final isDeposit = bottle.deposit != 0;
-                                    final type = isDeposit ? 'Deposit' : 'Facility';
-                                    final rate = isDeposit ? 26.5 : 6.5;
-                                    final amount = isDeposit ? bottle.deposit * 26.5 : bottle.facility * 6.5;
-                                    items.add({
-                                      'name': 'Five Gallon Bottle',
-                                      'type': type,
-                                      'rate': rate.toString(),
-                                      'amount': amount.toString(),
-                                    });
+                                    if (bottle.deposit != 0) {
+                                      final depositAmount = bottle.deposit * 26.5;
+                                      items.add({
+                                        'name': 'Five Gallon Bottle (${customerData.fiveGallonBottle!.deposit})',
+                                        'type': 'Deposit',
+                                        'rate': '26.5',
+                                        'amount': depositAmount.toString(),
+                                      });
+                                    }
+                                    if (bottle.facility != 0) {
+                                      final facilityAmount = bottle.facility * 6.5;
+                                      items.add({
+                                        'name': 'Five Gallon Bottle (${customerData.fiveGallonBottle!.facility})',
+                                        'type': 'Facility',
+                                        'rate': '6.5',
+                                        'amount': facilityAmount.toString(),
+                                      });
+                                    }
                                   }
                                   customerData.products.forEach((key, value) {
                                     final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
                                     final amount = double.parse(value.price??'0')*value.salesCount;
                                     items.add({
-                                      'name':value.productName ?? '',
+                                      'name':value.productName+' (${value.salesCount})' ,
                                       'type': planType,
                                       'rate': value.price?.toString() ?? '0.00',
                                       'amount': amount.toString(),
