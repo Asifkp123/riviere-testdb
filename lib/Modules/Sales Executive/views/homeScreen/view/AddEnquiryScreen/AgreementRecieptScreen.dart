@@ -12,8 +12,8 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:share_plus/share_plus.dart';
 
-class AgreementReciepScreenSE extends StatelessWidget {
-  const AgreementReciepScreenSE({super.key});
+class AgreementReceiptScreenSE extends StatelessWidget {
+  const AgreementReceiptScreenSE({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class AgreementReciepScreenSE extends StatelessWidget {
             children: [
               Container(
                 height: 50,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                     shape: BoxShape.circle,
                     image: DecorationImage(
                         image: AssetImage("assets/tickgif.gif"))),
@@ -130,7 +130,7 @@ class AgreementContainer extends StatelessWidget {
       aspectRatio: 1 / 1.41,
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
         decoration: BoxDecoration(
           color: Colors.white, // Background color of the container
           boxShadow: [
@@ -690,3 +690,4 @@ class CustomIconButton extends StatelessWidget {
     );
   }
 }
+

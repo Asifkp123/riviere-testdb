@@ -33,6 +33,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                         if(item.enquiryStatus!="SALE"){
                           callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel), context);
                         }else{
+                          provider.downloadLoaderOff();
                           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                         }
                       } else {

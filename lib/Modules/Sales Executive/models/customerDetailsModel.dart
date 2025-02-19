@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class CustomerDetailsModel {
+  final String addedByName;
   final String enquiryId;
   final String name;
   final String phone;
@@ -27,12 +28,14 @@ class CustomerDetailsModel {
   final double currentPrize;
   final int weeklyConsumption;
   final String remarks;
+  final String paymentType;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<FollowUpHistoryModel> followUpHistoryList;
   final FiveGallonBottleModel? fiveGallonBottle; // Added new field
-
+  final Map<String, dynamic> products;
   CustomerDetailsModel({
+    required this.addedByName,
     required this.enquiryId,
     required this.name,
     required this.phone,
@@ -59,10 +62,12 @@ class CustomerDetailsModel {
     this.currentPrize = 0,
     this.weeklyConsumption = 0,
     this.remarks = '',
+    this.paymentType = '',
     this.createdAt,
     this.updatedAt,
     required this.followUpHistoryList,
-    this.fiveGallonBottle, // Added to constructor
+    this.fiveGallonBottle,
+    this.products = const {},
   });
 
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
@@ -96,8 +101,20 @@ class CustomerDetailsModel {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
     }
+    Map<String, ProductsModel> products = {};
+    if (map['PRODUCTS'] != null) {
+      try {
+        final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+        productsMap.forEach((key, value) {
+          products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+        });
+      } catch (e) {
+        print('Error parsing PRODUCTS: $e');
+      }
+    }
 
     return CustomerDetailsModel(
+      addedByName: map['ADDED_BY_NAME'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
       name: map['NAME'] ?? '',
       phone: map['PHONE'] ?? id,
@@ -126,16 +143,24 @@ class CustomerDetailsModel {
       currentPrize: (map['CURRENT_PRIZE'] ?? 0.0).toDouble(),
       weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ??0).toInt(),
       remarks: map['REMARKS'] ??'',
+      paymentType: map['PAYMENT_TYPE'] ??'',
       createdAt: map['ENQUIRY_DATE'] != null ? (map['ENQUIRY_DATE'] as Timestamp).toDate() : null,
       updatedAt: map['FOLLOW_UP_DATE'] != null ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate() : null,
       followUpHistoryList: followUpHistory??[],
-      fiveGallonBottle: fiveGallonBottle, // Added to return statement
+      fiveGallonBottle: fiveGallonBottle,
+     products: products,
     );
   }
 
+
   // Convert CustomerModel to a map for storing in Firestore
   Map<String, dynamic> toMap() {
+    final Map<String, dynamic> productsMap = {};
+    products.forEach((key, value) {
+      productsMap[key] = value.toMap();
+    });
     return {
+      'ADDED_BY_NAME': addedByName,
       'ENQUIRY_ID': enquiryId,
       'NAME': name,
       'PHONE': phone,
@@ -162,10 +187,12 @@ class CustomerDetailsModel {
       'CURRENT_PRIZE': currentPrize,
       'CURRENT_WEEKLY_CONSUMPTION': weeklyConsumption,
       'REMARKS': remarks,
+      'PAYMENT_TYPE': paymentType,
       'ENQUIRY_DATE': createdAt != null ? Timestamp.fromDate(createdAt!) : FieldValue.serverTimestamp(),
       'FOLLOW_UP_DATE': updatedAt != null ? Timestamp.fromDate(updatedAt!) : FieldValue.serverTimestamp(),
       'FOLLOWUP_HISTORY': followUpHistoryList,
-      'FIVE_GALLON_BOTTLE': fiveGallonBottle?.toMap(), // Added to map
+      'FIVE_GALLON_BOTTLE': fiveGallonBottle?.toMap(),
+      'PRODUCTS': products,
     };
   }
 }
@@ -209,3 +236,36 @@ class FiveGallonBottleModel {
     };
   }
 }
+
+class ProductsModel {
+  final String productName;
+  final String price;
+  int salesCount;
+  String plans;
+
+  ProductsModel({
+    required this.productName,
+    required this.price,
+    this.salesCount = 0,
+    this.plans = '',
+  });
+
+  factory ProductsModel.fromMap(Map<String, dynamic> map) {
+    return ProductsModel(
+      productName: map['name'] ?? '',
+      price: map['price']??'',
+      salesCount: (map['quantity'] ?? 1).toInt(),
+      plans: map['plan'] ?? '',
+    );
+  }
+
+  // Convert to map for Firestore
+  Map<String, dynamic> toMap() {
+    return {
+      'name': productName,
+      'price': price,
+      'quantity': salesCount,
+      'plan': plans,
+    };
+  }
+  }

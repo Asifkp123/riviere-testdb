@@ -5,6 +5,7 @@ class ProductModel {
   int salesCount;
   bool isSelected;
   String plans;
+  String productCategory;
 
   ProductModel(
       this.productImage,
@@ -13,5 +14,6 @@ class ProductModel {
       this.salesCount,
       this.isSelected,
       this.plans,
+      this.productCategory,
       );
 }

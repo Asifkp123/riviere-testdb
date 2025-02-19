@@ -1272,7 +1272,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         provider.addEnquiryFromContinue(docId);
                         Navigator.push(context,
                             MaterialPageRoute(
-                              builder: (context) => AgreementReciepScreenSE(),
+                              builder: (context) => AgreementReceiptScreenSE(),
                             ));
                       }),
                 ):const SizedBox.shrink();

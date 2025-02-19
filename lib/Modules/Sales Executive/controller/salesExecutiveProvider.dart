@@ -288,17 +288,17 @@ double fiveGallonTotalPrize=0;
   }
 
   List<ProductModel>petBottleList=[
-    ProductModel('assets/petBottles/220ml.png',"220 ml x 1 Carton", "10", 0,false,''),
-    ProductModel('assets/petBottles/220ml.png', "330 ml x 24 Pcs", "10", 0,false,''),
-    ProductModel('assets/petBottles/220ml.png',"500 ml x 24 Pcs", "10", 0,false,''),
-    ProductModel('assets/petBottles/220ml.png',"1.5 Ltr x 12 Pcs", "10",0,false,''),
+    ProductModel('assets/petBottles/220ml.png',"220 ml x 1 Carton", "10", 0,false,'',"PetBottle"),
+    ProductModel('assets/petBottles/220ml.png', "330 ml x 24 Pcs", "10", 0,false,'',"PetBottle"),
+    ProductModel('assets/petBottles/220ml.png',"500 ml x 24 Pcs", "10", 0,false,'',"PetBottle"),
+    ProductModel('assets/petBottles/220ml.png',"1.5 Ltr x 12 Pcs", "10",0,false,'',"PetBottle"),
   ];
   List<ProductModel>accessoriesList=[
-    ProductModel('assets/hot&Cool Dispenser.png',"Hot & Cool Dispenser", "350",0, false,''),
-    ProductModel('assets/images/bottle rak.png', "Bottle Rak", "20", 0,false,''),
-    ProductModel('assets/miniwaterdispenser.png',"Mini Water Dispenser", "30",0, false,''),
-    ProductModel('assets/manual pump.png',"Manual Pump", "15",0,false,''),
-    ProductModel('assets/Tissue.png',"Tissue 1*5 150 double ply", "9",0,false,''),
+    ProductModel('assets/hot&Cool Dispenser.png',"Hot & Cool Dispenser", "350",0, false,'',"Accessories"),
+    ProductModel('assets/images/bottle rak.png', "Bottle Rak", "20", 0,false,'',"Accessories"),
+    ProductModel('assets/miniwaterdispenser.png',"Mini Water Dispenser", "30",0, false,'',"Accessories"),
+    ProductModel('assets/manual pump.png',"Manual Pump", "15",0,false,'',"Accessories"),
+    ProductModel('assets/Tissue.png',"Tissue 1*5 150 double ply", "9",0,false,'',"Accessories"),
   ];
   List<int> selectedBottles = [];
   List<int> selectedAccessories = [];
@@ -518,10 +518,11 @@ double fiveGallonTotalPrize=0;
      Map<String, dynamic> productsMap = {};
       enquiryMap["ENQUIRY_STATUS"]="SALE";
       enquiryMap["PAYMENT_TYPE"]=salesPaymentType;
+      double totalFiveGallonPrice=depositQuantity*26.5+facilityQuantity*6.5;
       enquiryMap["FIVE_GALLON_BOTTLE"]={
         "DEPOSIT":depositQuantity,
         "FACILITY":facilityQuantity,
-        "TOTAL_PRICE":fiveGallonTotalPrize,};
+        "TOTAL_PRICE":totalFiveGallonPrice,};
 
       enquiryMap["PRODUCTS"]={
         "DEPOSIT":depositQuantity,
@@ -534,18 +535,22 @@ double fiveGallonTotalPrize=0;
           'price': petBottle.price,
           'quantity': petBottle.salesCount,
           'plan': petBottle.plans,
+          'category': petBottle.productCategory,
         };
       }
+
       for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[accessories.productName] = {
           'name': accessories.productName,
           'price': accessories.price,
           'quantity': accessories.salesCount,
           'plan': accessories.plans,
+          'category': accessories.productCategory,
         };
       }
 
       enquiryMap["PRODUCTS"]=productsMap;
+
     db.collection("ENQUIRIES").doc("EN$key").set(enquiryMap,SetOptions(merge: true));
 
 
@@ -975,6 +980,19 @@ fetchCustomerDetails(String enquiryId){
       return null;
     }
   }
+/// agreement receipt
+
+bool isDownloading=false;
+
+  downloadLoaderOn(){
+    isDownloading=true;
+    notifyListeners();
+  }
+  downloadLoaderOff(){
+    isDownloading=false;
+    notifyListeners();
+  }
+
 
 }
 

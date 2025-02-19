@@ -9,11 +9,6 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmController.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementControllers.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
@@ -47,9 +42,15 @@ import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOp
 import 'package:riviere/Modules/Store%20Operator/views/splashScreen/splashScreenForStoreOperator.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/authProviderForSE.dart';
 
 import 'Modules/Admin(web)/views/homeScreen/home_screen.dart';
-import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/crmProvider.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/dashboardScreenProviderforBM.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/inventoryProvider.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/salesProvider.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementProvider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
@@ -258,9 +259,6 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => SalesManagerReportProvider(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => AuthProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => AuthProviderForSE(),
