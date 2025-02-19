@@ -55,7 +55,12 @@ class HomeScreenForAdmin extends StatelessWidget {
     ReportsScreen(),
     CustomerScreen(),
     SubscriptionPrizeScreen(),
-    ComplaintCategoryScreen(),
+    Consumer<AdminProvider>(
+      builder: (context,value,child) {
+        value.getComplaintCategory();
+        return ComplaintCategoryScreen();
+      }
+    ),
     RefferalScreen(),
     DispenserQRCodeScreen(),
 

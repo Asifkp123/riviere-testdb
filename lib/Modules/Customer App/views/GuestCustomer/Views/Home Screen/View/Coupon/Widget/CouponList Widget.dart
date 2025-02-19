@@ -22,152 +22,147 @@ Widget CouponListWidget(BuildContext context) {
   double width = MediaQuery.of(context).size.width;
   double height = MediaQuery.of(context).size.height;
 
-  return Container(
-    color: Colors.white,
-    child: ListView.builder(
-      itemCount: couponName.length,
-      shrinkWrap: true,
-      physics: const ScrollPhysics(),
-      itemBuilder: (context, index) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12,),
-          child: Container(
-            // padding: EdgeInsets.all(15),
-            margin: EdgeInsets.symmetric(vertical: 8),
-            width: width * 0.14,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              image: DecorationImage(
-                image: AssetImage(backGroundImage[index]),
-                fit: BoxFit.fill,
-              ),
-              borderRadius: BorderRadius.circular(12),
+  return ListView.builder(
+    itemCount: couponName.length,
+    shrinkWrap: true,
+    physics: const ScrollPhysics(),
+    itemBuilder: (context, index) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12,),
+        child: Container(
+          margin: EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            image: DecorationImage(
+              image: AssetImage(backGroundImage[index]),
+              fit: BoxFit.fill,
             ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: width / 30),
-              child: Row(
-                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Left Column
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: height / 44.55),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            couponName[index],
-                            style: GoogleFonts.balooChettan2(
-                              fontSize: 36,
-                              fontWeight: wt800,
-                              color: Colors.black,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          SizedBox(width: 90,),
-                          Text(
-                            secondText[index],
-                            style: GoogleFonts.poppins(
-                              fontSize: 16,
-                              fontWeight: wt800,
-                              color: Colors.black,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            trdText[index],
-                            style: GoogleFonts.poppins(
-                              fontSize: 12,
-                              fontWeight: wt400,
-                              color: Colors.black,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          sizedBoxHT5,
-                          Row(
-                            children: [
-                              ElevatedButton(
-                                onPressed: () {
-                                  callNext(PaymentpageGuestApp(), context);
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: blue3F9D,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(25),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(horizontal: 38, vertical: 3),
-                                ),
-                                child: Text(
-                                  buynow[index],
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                              // SizedBox(width: 90,),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(right: 34,top: 40),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: width / 30),
+            child: Row(
+              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Left Column
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: height / 44.55),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: const Color(0xffD64700),
-                            borderRadius: BorderRadius.circular(8),
+                        Text(
+                          couponName[index],
+                          style: GoogleFonts.balooChettan2(
+                            fontSize: width/11.45,
+                            fontWeight: wt800,
+                            color: Colors.black,
                           ),
-                          child: Text(
-                            bottlefree[index],
-                            style: GoogleFonts.poppins(
-                              color: Colors.white,
-                              fontSize: font12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        Transform.translate(
-                          offset: Offset(23, 30),
-                          child: Column(
-                            children: [
-                              Text(
-                                offerPrice[index],
-                                style: GoogleFonts.poppins(
-                                  fontSize: width / 22.56,
-                                  fontWeight: wt800,
-                                  color: blue3F9D,
-                                ),
-                              ),
-                              Text(
-                                price[index],
-                                style: GoogleFonts.poppins(
-                                  fontSize: 15,
-                                  fontWeight: wt400,
-                                  color: blue3F9D,
-                                  decoration: TextDecoration.lineThrough,
-                                ),
-                              ),
-                            ],
+                        SizedBox(width: 90,),
+                        Text(
+                          secondText[index],
+                          style: GoogleFonts.poppins(
+                            fontSize: width/26.45,
+                            fontWeight: wt800,
+                            color: Colors.black,
                           ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        Text(
+                          trdText[index],
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            fontWeight: wt400,
+                            color: Colors.black,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            ElevatedButton(
+                              onPressed: () {
+                                callNext(PaymentpageGuestApp(), context);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: blue3F9D,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(25),
+                                ),
+                                padding: const EdgeInsets.symmetric(horizontal: 37, vertical: 3),
+                              ),
+                              child: Text(
+                                buynow[index],
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            // SizedBox(width: 90,),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  // Right Column
-                ],
-              ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 34,top: 40),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xffD64700),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          bottlefree[index],
+                          style: GoogleFonts.poppins(
+                            color: Colors.white,
+                            fontSize: font12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Transform.translate(
+                        offset: Offset(23, 30),
+                        child: Column(
+                          children: [
+                            Text(
+                              offerPrice[index],
+                              style: GoogleFonts.poppins(
+                                fontSize: width / 22.56,
+                                fontWeight: wt800,
+                                color: blue3F9D,
+                              ),
+                            ),
+                            Text(
+                              price[index],
+                              style: GoogleFonts.poppins(
+                                fontSize: 15,
+                                fontWeight: wt400,
+                                color: blue3F9D,
+                                decoration: TextDecoration.lineThrough,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Right Column
+              ],
             ),
           ),
-        );
-      },
-    ),
+        ),
+      );
+    },
   );
 }
