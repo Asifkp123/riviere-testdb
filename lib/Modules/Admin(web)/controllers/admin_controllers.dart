@@ -2387,12 +2387,7 @@ class AdminProvider with ChangeNotifier {
     );
   }
 
-  void addCategory(String category) {
-    if (category.isNotEmpty && !_complaintTitles.contains(category)) {
-      _complaintTitles.add(category);
-      notifyListeners(); // Notify UI to update
-    }
-  }
+
 
 // list mouse Pointer container selection..............
   int _hoveredIndex = -1;
