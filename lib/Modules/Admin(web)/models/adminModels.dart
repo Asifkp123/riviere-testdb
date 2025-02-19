@@ -165,3 +165,9 @@ class LocationsModel{
   String routeNo;
   LocationsModel(this.locationId,this.locationName,this.regionName,this.routeNo);
 }
+
+class ComplaintModel{
+  String complaintId;
+  String complaintName;
+  ComplaintModel(this.complaintId,this.complaintName);
+}
