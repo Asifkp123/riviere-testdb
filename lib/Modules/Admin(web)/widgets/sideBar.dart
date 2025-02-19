@@ -204,3 +204,332 @@ class SidebarForAdmin extends StatelessWidget {
     );
   }
 }
+
+class IconSidebarForAdmin extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final sidebarProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context);
+
+    return Container(
+      height: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 2,
+            offset: Offset(0, 3), // changes position of shadow
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            sizedBoxHT10,
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: Colors.white,
+                  backgroundImage: AssetImage('assets/person.png'),
+                ),
+              ],
+            ),
+            sizedBoxHT25,
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/newEnquiry.png",
+              selected: sidebarProvider.selectedIndex == 0,
+              onTap: () => sidebarProvider.setSelectedIndex(0),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/phoneOrder.png",
+              selected: sidebarProvider.selectedIndex == 1,
+              onTap: () => sidebarProvider.setSelectedIndex(1),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/route.png",
+              selected: sidebarProvider.selectedIndex == 2,
+              onTap: () => sidebarProvider.setSelectedIndex(2),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/staff.png",
+              selected: sidebarProvider.selectedIndex == 3,
+              onTap: () => sidebarProvider.setSelectedIndex(3),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/coupon.png",
+              selected: sidebarProvider.selectedIndex == 4,
+              onTap: () => sidebarProvider.setSelectedIndex(4),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/products.png",
+              selected: sidebarProvider.selectedIndex == 5,
+              onTap: () => sidebarProvider.setSelectedIndex(5),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/Company Adjustment.png",
+              selected: sidebarProvider.selectedIndex == 6,
+              onTap: () => sidebarProvider.setSelectedIndex(6),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/FOC Request.png",
+              selected: sidebarProvider.selectedIndex == 7,
+              onTap: () => sidebarProvider.setSelectedIndex(7),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/Manage.png",
+              selected: sidebarProvider.selectedIndex == 8,
+              onTap: () => sidebarProvider.setSelectedIndex(8),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/ic_outline-local-offer.png",
+              selected: sidebarProvider.selectedIndex == 9,
+              onTap: () => sidebarProvider.setSelectedIndex(9),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/report.png",
+              selected: sidebarProvider.selectedIndex == 10,
+              onTap: () => sidebarProvider.setSelectedIndex(10),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/f7_person-2.png",
+              selected: sidebarProvider.selectedIndex == 11,
+              onTap: () => sidebarProvider.setSelectedIndex(11),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/card_membership.png",
+              selected: sidebarProvider.selectedIndex == 12,
+              onTap: () => sidebarProvider.setSelectedIndex(12),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/category.png",
+              selected: sidebarProvider.selectedIndex == 13,
+              onTap: () => sidebarProvider.setSelectedIndex(13),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/article_shortcut.png",
+              selected: sidebarProvider.selectedIndex == 14,
+              onTap: () => sidebarProvider.setSelectedIndex(14),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/qr_code.png",
+              selected: sidebarProvider.selectedIndex == 15,
+              onTap: () => sidebarProvider.setSelectedIndex(15),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/add.png",
+              selected: sidebarProvider.selectedIndex == 16,
+              onTap: () => sidebarProvider.setSelectedIndex(16),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/add.png",
+              selected: sidebarProvider.selectedIndex == 17,
+              onTap: () => sidebarProvider.setSelectedIndex(17),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/add.png",
+              selected: sidebarProvider.selectedIndex == 18,
+              onTap: () => sidebarProvider.setSelectedIndex(18),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/add.png",
+              selected: sidebarProvider.selectedIndex == 19,
+              onTap: () => sidebarProvider.setSelectedIndex(19),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/add.png",
+              selected: sidebarProvider.selectedIndex == 20,
+              onTap: () => sidebarProvider.setSelectedIndex(20),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/add.png",
+              selected: sidebarProvider.selectedIndex == 21,
+              onTap: () => sidebarProvider.setSelectedIndex(21),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/add.png",
+              selected: sidebarProvider.selectedIndex == 22,
+              onTap: () => sidebarProvider.setSelectedIndex(22),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ReportSidebarForAdmin extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final sidebarProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context);
+
+    return Container(
+      height: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 2,
+            offset: Offset(0, 3), // changes position of shadow
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          // crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 19.0),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: 280,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                        text: "Reports",
+                        fontSize: 22,
+                        fontweight: wt500,
+                      ),
+                      Container(
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          color: whiteF4F5,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Center(
+                          child: InkWell(
+                              onTap: () {
+                                sidebarProvider.toggleReportSidebarVisibility();
+                              },
+                              child: Image.asset(
+                                'assets/arrow-left-double.png',
+                                scale: 4,
+                              )),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            sizedBoxHT25,
+            ReportSidebarItemForAdmin(
+              label: 'All Customers Report',
+              selected: sidebarProvider.selectedReportIndex == 0,
+              onTap: () => sidebarProvider.setSelectedReportIndex(0),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Service Agreements Report',
+              selected: sidebarProvider.selectedReportIndex == 1,
+              onTap: () => sidebarProvider.setSelectedReportIndex(1),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Company Adjustment Report',
+              selected: sidebarProvider.selectedReportIndex == 2,
+              onTap: () => sidebarProvider.setSelectedReportIndex(2),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Customer Consumption Report',
+              selected: sidebarProvider.selectedReportIndex == 3,
+              onTap: () => sidebarProvider.setSelectedReportIndex(3),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Deposit Report',
+              selected: sidebarProvider.selectedReportIndex == 4,
+              onTap: () => sidebarProvider.setSelectedReportIndex(4),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Shifted Customers Report',
+              selected: sidebarProvider.selectedReportIndex == 5,
+              onTap: () => sidebarProvider.setSelectedReportIndex(5),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Daily Sales Report',
+              selected: sidebarProvider.selectedReportIndex == 6,
+              onTap: () => sidebarProvider.setSelectedReportIndex(6),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'New Enquiries Report',
+              selected: sidebarProvider.selectedReportIndex == 7,
+              onTap: () => sidebarProvider.setSelectedReportIndex(7),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'New Refferals Report',
+              selected: sidebarProvider.selectedReportIndex == 8,
+              onTap: () => sidebarProvider.setSelectedReportIndex(8),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Service Report',
+              selected: sidebarProvider.selectedReportIndex == 9,
+              onTap: () => sidebarProvider.setSelectedReportIndex(9),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Complaints Report',
+              selected: sidebarProvider.selectedReportIndex == 10,
+              onTap: () => sidebarProvider.setSelectedReportIndex(10),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Accessories Tracking Report',
+              selected: sidebarProvider.selectedReportIndex == 11,
+              onTap: () => sidebarProvider.setSelectedReportIndex(11),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Coupon Customers Report',
+              selected: sidebarProvider.selectedReportIndex == 12,
+              onTap: () => sidebarProvider.setSelectedReportIndex(12),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Coupon Redemption Report',
+              selected: sidebarProvider.selectedReportIndex == 13,
+              onTap: () => sidebarProvider.setSelectedReportIndex(13),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Coupon Issue Report',
+              selected: sidebarProvider.selectedReportIndex == 14,
+              onTap: () => sidebarProvider.setSelectedReportIndex(14),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'DSR Clearance Report',
+              selected: sidebarProvider.selectedReportIndex == 15,
+              onTap: () => sidebarProvider.setSelectedReportIndex(15),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Store Report',
+              selected: sidebarProvider.selectedReportIndex == 16,
+              onTap: () => sidebarProvider.setSelectedReportIndex(16),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Customer Details Changes Report',
+              selected: sidebarProvider.selectedReportIndex == 17,
+              onTap: () => sidebarProvider.setSelectedReportIndex(17),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Sales Commission Report',
+              selected: sidebarProvider.selectedReportIndex == 18,
+              onTap: () => sidebarProvider.setSelectedReportIndex(18),
+            ),
+            ReportSidebarItemForAdmin(
+              label: 'Executive Commission Report',
+              selected: sidebarProvider.selectedReportIndex == 19,
+              onTap: () => sidebarProvider.setSelectedReportIndex(19),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

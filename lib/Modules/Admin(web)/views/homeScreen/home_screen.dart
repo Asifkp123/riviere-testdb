@@ -63,18 +63,15 @@ class HomeScreenForAdmin extends StatelessWidget {
     ),
     RefferalScreen(),
     DispenserQRCodeScreen(),
-
     AddRoutesScreen(),
     Consumer<AdminProvider>(builder: (context, regValue, child) {
       regValue.getRegionsForAdmin();
       return AddRegionScreen();
     }),
-    Consumer<AdminProvider>(
-      builder: (context,locValue,child) {
-        locValue.getLocationsForAdmin();
-        return AddLocationScreen();
-      }
-    ),
+    Consumer<AdminProvider>(builder: (context, locValue, child) {
+      locValue.getLocationsForAdmin();
+      return AddLocationScreen();
+    }),
     AddBuildingScreen(),
     Consumer<AdminProvider>(builder: (context, custValue, child) {
       custValue.getCustomerType();
@@ -88,16 +85,16 @@ class HomeScreenForAdmin extends StatelessWidget {
 
           );
     }),
-    Consumer<AdminProvider>(
-        builder: (context,sValue,child) {
-          sValue.getSupplierForAdmin();
-          return addSupplierScreen();
+    Consumer<AdminProvider>(builder: (context, sValue, child) {
+      sValue.getSupplierForAdmin();
+      return addSupplierScreen();
     }),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final sidebarProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context);
     final admin = Provider.of<AdminProvider>(context);
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
@@ -127,7 +124,6 @@ class HomeScreenForAdmin extends StatelessWidget {
         case 5:
           if (admin.showAddProduct == true) return AddProductScreen();
 
-
           return sections[5];
         case 11:
           if (sidebarProvider.showCustomerDetails == true)
@@ -147,7 +143,9 @@ class HomeScreenForAdmin extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SidebarForAdmin(),
+            sidebarProvider.selectedIndex == 10
+                ? IconSidebarForAdmin()
+                : SidebarForAdmin(),
             sizedBoxWT10,
             // Main Content
             Expanded(

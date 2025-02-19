@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Driver/views/loginScreen/loginScreenForDriver.dart';
-import 'package:riviere/Modules/Sales%20Executive/loginScreen.dart';
-import 'package:riviere/Modules/Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 
 class SplashScreenForDriver extends StatefulWidget {
   @override
