@@ -8,6 +8,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
@@ -103,6 +104,9 @@ void main() async {
   }
 
   runApp(MultiProvider(providers: [
+    ChangeNotifierProvider(
+      create: (context) => PaginationProvider(),
+    ),
     ChangeNotifierProvider(
       create: (context) => MainProvider(),
     ),
@@ -344,7 +348,7 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              home: SplashScreenForDriver()
+              home: HomeScreenForAdmin()
               // home: HomeScreenForAdmin()
               );
         });
