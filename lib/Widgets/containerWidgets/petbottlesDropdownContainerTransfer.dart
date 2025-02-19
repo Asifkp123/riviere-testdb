@@ -167,67 +167,74 @@ class petbottlesDropdownContainerTransfer_To extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              const CircleAvatar(
-                                backgroundColor: redD0CA,
-                                child: Icon(
-                                  Icons.arrow_downward,
-                                  size: 15,
+                          Flexible(
+                            child: Row(
+                              children: [
+                                const CircleAvatar(
+                                  backgroundColor: redD0CA,
+                                  child: Icon(
+                                    Icons.arrow_downward,
+                                    size: 15,
+                                  ),
+                                  radius: 13,
                                 ),
-                                radius: 13,
-                              ),
-                              sizedBoxWT10,
-                              Text_Widget(
-                                text: accessories[index],
-                                fontSize: font15,
-                                fontweight: wt600,
-                                color: black1111,
-                                textOverflow: TextOverflow.ellipsis,
-                              ),
-                            ],
+                                sizedBoxWT10,
+                                Expanded(
+                                  child: Text_Widget(
+                                    text: accessories[index],
+                                    fontSize: font15,
+                                    fontweight: wt600,
+                                    color: black1111,
+                                    textOverflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                           sizedBoxWT5,
-                          Row(
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                  controller.decrementAccessoriesTo(index);
-                                },
-                                child: CircleAvatar(
-                                  radius: 12,
-                                  backgroundColor: blueE9FF,
-                                  child: Center(
-                                      child: Icon(
-                                    Icons.remove,
-                                    color: blue96E3,
-                                  )),
+                          FittedBox(
+                            child: Row(
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    controller.decrementAccessoriesTo(index);
+                                  },
+                                  child: CircleAvatar(
+                                    radius: 12,
+                                    backgroundColor: blueE9FF,
+                                    child: Center(
+                                        child: Icon(
+                                      Icons.remove,
+                                      color: blue96E3,
+                                    )),
+                                  ),
                                 ),
-                              ),
-                              sizedBoxWT10,
-                              Text_Widget(
-                                text: controller.itemCountsAccessoriesTo[index]
-                                    .toString(),
-                                fontSize: font22,
-                                fontweight: wt500,
-                                color: black1111,
-                              ),
-                              sizedBoxWT10,
-                              InkWell(
-                                onTap: () {
-                                  controller.incrementAccessoriesTo(index);
-                                },
-                                child: CircleAvatar(
-                                  radius: 12,
-                                  backgroundColor: blueE9FF,
-                                  child: Center(
-                                      child: Icon(
-                                    Icons.add,
-                                    color: blue96E3,
-                                  )),
+                                sizedBoxWT10,
+                                Text_Widget(
+                                  text: controller
+                                      .itemCountsAccessoriesTo[index]
+                                      .toString(),
+                                  fontSize: font22,
+                                  fontweight: wt500,
+                                  color: black1111,
                                 ),
-                              ),
-                            ],
+                                sizedBoxWT10,
+                                InkWell(
+                                  onTap: () {
+                                    controller.incrementAccessoriesTo(index);
+                                  },
+                                  child: CircleAvatar(
+                                    radius: 12,
+                                    backgroundColor: blueE9FF,
+                                    child: Center(
+                                        child: Icon(
+                                      Icons.add,
+                                      color: blue96E3,
+                                    )),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),

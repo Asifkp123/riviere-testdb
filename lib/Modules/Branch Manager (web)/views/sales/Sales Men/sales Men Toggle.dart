@@ -7,7 +7,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../Branch Controller/branchControllers.dart';
+import '../../../Branch Controller/branchProvider.dart';
 import 'Widgets/salesManActiveList.dart';
 import 'Widgets/salesManLeaveList.dart';
 import 'Widgets/salesManVacationList.dart';

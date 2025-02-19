@@ -21,7 +21,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
   String _mobileNumber = '';
   String adminId = 'SOlogin${DateTime.now().microsecondsSinceEpoch.toString()}';
   String _otp = '';
-  int _otpValidity = 60;
+  int _otpValidity = 30;
   Timer? _timer;
   SmsQuery query = SmsQuery();
   Timer? _smsTimer;
@@ -176,7 +176,8 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     if (adminSnapshot.docs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Mobile number not found or You are not a Store Operator"),
+          content:
+              Text("Mobile number not found or You are not a Store Operator"),
           backgroundColor: Colors.red,
         ),
       );
@@ -212,10 +213,11 @@ class AuthProviderForStoreOperator with ChangeNotifier {
         // Start timer immediately after successful OTP send
         _startTimer();
 
-        await db.collection("StoreOperatorLogins").doc(adminId).set({
-          'mobile': _mobileNumber,
-          'otp': generatedOTP,
-          'login_timestamp': FieldValue.serverTimestamp(),
+        await db.collection("LOGINS").doc(adminId).set({
+          'MOBILE': _mobileNumber,
+          'OTP': generatedOTP,
+          'DESIGNATION': 'Store Operator',
+          'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         });
 
         // Start SMS listener before navigation
@@ -295,10 +297,11 @@ class AuthProviderForStoreOperator with ChangeNotifier {
 
     if (enteredOTP == _otp) {
       try {
-        await db.collection("StoreOperatorLogins").doc(adminId).set({
-          'mobile': _mobileNumber,
-          'otp': _otp,
-          'login_timestamp': FieldValue.serverTimestamp(),
+        await db.collection("LOGINS").doc(adminId).set({
+          'MOBILE': _mobileNumber,
+          'OTP': _otp,
+          'DESIGNATION': 'Store Operator',
+          'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
         Navigator.pushReplacement(

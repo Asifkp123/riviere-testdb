@@ -6,7 +6,7 @@ import 'package:riviere/Constants/myColors.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Providers/MainProvider.dart';
-import '../../Branch Controller/branchControllers.dart';
+import '../../Branch Controller/branchProvider.dart';
 
 class CreditsettlementBranch extends StatelessWidget {
   CreditsettlementBranch({super.key});

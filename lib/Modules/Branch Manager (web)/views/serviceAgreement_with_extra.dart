@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementControllers.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';

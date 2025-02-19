@@ -67,6 +67,7 @@ class CustomAlertDialog extends StatelessWidget {
               text: "220 ml x 1 Carton",
               iconName: 'assets/petBottles/220ml.png',
               count: 0),
+          SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "330 ml x 24 Pcs",
               iconName: 'assets/petBottles/220ml.png',
@@ -91,6 +92,7 @@ class CustomAlertDialog extends StatelessWidget {
               text: "Hot&Cool Dispenser",
               iconName: 'assets/hot&Cool Dispenser.png',
               count: 0),
+          SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "Mini Water Disp",
               iconName: 'assets/miniwaterdispenser.png',
@@ -292,13 +294,15 @@ class SpecialOrderStatusCard extends StatelessWidget {
           SizedBox(
             width: 8,
           ),
-          Text_Widget(
-            text: text,
-            color: black0000,
-            fontSize: 13,
-            fontweight: FontWeight.w400,
+          Expanded(
+            child: Text_Widget(
+              text: text,
+              color: black0000,
+              fontSize: 13,
+              fontweight: FontWeight.w400,
+            ),
           ),
-          Spacer(),
+          //   Spacer(),
           Container(
             padding: EdgeInsets.symmetric(
               horizontal: 10,

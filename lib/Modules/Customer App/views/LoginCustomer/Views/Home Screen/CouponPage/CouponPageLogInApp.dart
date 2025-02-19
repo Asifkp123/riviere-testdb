@@ -79,6 +79,8 @@ class CouponPageLogInApp extends StatelessWidget {
                                       onTap: () {
                                         callNext(BestOfferLC(), context);
                                       },
+                                      highlightColor: Colors.transparent,
+                                      splashColor: Colors.transparent,
                                       child: Stack(
                                         alignment: Alignment.center,
                                         children: [
@@ -223,7 +225,10 @@ class CouponPageLogInApp extends StatelessWidget {
                               ),
                             ],
                           ),
-                          CouponListWidgetLogInApp(context),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 5),
+                            child: CouponListWidgetLogInApp(context),
+                          ),
                         ],
                       ),
                     ),

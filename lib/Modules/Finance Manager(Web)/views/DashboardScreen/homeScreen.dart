@@ -232,26 +232,17 @@ class DashboardScreenForFinanceManager extends StatelessWidget {
 
 // Sidebar Widget
 
-
 // Sidebar Item Widget
-
 
 // Filter Buttons Widget
 
-
 // Sale Amount Cards Widget
-
 
 // Amount Card Widget
 
-
 // Stats Grid Widget
 
-
-
-
 // Stat Card Widget
-
 
 class CouponCard extends StatelessWidget {
   const CouponCard({super.key, required this.couponCode, required this.count});

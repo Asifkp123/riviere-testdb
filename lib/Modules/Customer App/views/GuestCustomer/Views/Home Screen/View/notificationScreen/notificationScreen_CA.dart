@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import '../../../../../../../../Constants/fontSize.dart';
@@ -18,59 +19,65 @@ class NotificationScreenCA extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return SafeArea(
-      child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: 67,
-          backgroundColor: whiteF9F9,
-          title: Text_Widget(
-            text: 'Notification',
-            fontSize: font18,
-            fontweight: wt500,
-          ),
-          centerTitle: true,
-          leading: IconButton(
-            onPressed: () {
-              back(context);
-            },
-            icon: Icon(
-              CupertinoIcons.back,
-              size: 20,
-            ),
-          ),
-        ),
-        body: Consumer<MainProvider>(
-          builder: (context, value, child) {
-            return Container(
-              color: whiteFFFF,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal:15),
-                child: Column(
-                  children: [
-                    // Tab buttons
-                    SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 19),
-                          child: NotificationTabButton(),
-                        )),
-      
-                    // Content based on the current tab
-                    Expanded(
-                      child: value.currentInformationTab == 'All'
-                          ? AllNotificationScreen()
-                          : value.currentInformationTab == 'Offers'
-                          ? OffersScreenNotification_CA()
-                          : InformationScreen(),
-                    ),
-                  ],
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            AppBar(
+              scrolledUnderElevation: 0,
+              leading: IconButton(
+                onPressed: () {
+                back(context);
+                },
+                icon: Icon(
+                  Icons.arrow_back_ios,
+                  size: 18,
                 ),
               ),
-            );
-          },
+              centerTitle: true,
+              title: Text(
+                'Notification',
+                style: GoogleFonts.poppins(
+                  color: Colors.black,
+                  fontWeight: wt500,
+                  fontSize: 18,
+                ),
+              ),
+              backgroundColor: Colors.grey.withOpacity(0.10),
+            ),
+            Expanded(
+              child: Consumer<MainProvider>(
+                builder: (context, value, child) {
+                  return Container(
+                    color: whiteFFFF,
+                    child: Column(
+                      children: [
+                        // Tab buttons
+                        SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 19),
+                              child: NotificationTabButton(),
+                            )),
+
+                        // Content based on the current tab
+                        Expanded(
+                          child: value.currentInformationTab == 'All'
+                              ? AllNotificationScreen()
+                              : value.currentInformationTab == 'Offers'
+                              ? OffersScreenNotification_CA()
+                              : InformationScreen(),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
-      )
-          
+      ),
     );
   }
 }
@@ -93,14 +100,14 @@ class NotificationTabButton extends StatelessWidget {
           children: TabName.map((category) {
             final isSelected = value.currentInformationTab == category;
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
               child: GestureDetector(
                 onTap: () {
                   value.updateInformationTab(category); // Dynamically update tab
                 },
                 child: Container(
                   padding: EdgeInsets.symmetric(
-                      horizontal: 40, vertical: 11),
+                      horizontal: 38, vertical: 11),
                   decoration: BoxDecoration(
                     border: Border.all(color: blue3F9D),
                     borderRadius: BorderRadius.circular(12),

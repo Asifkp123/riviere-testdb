@@ -9,7 +9,7 @@ import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/
 
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../Branch Manager (web)/Branch Controller/branchControllers.dart';
+import '../../../../Branch Manager (web)/Branch Controller/branchProvider.dart';
 import '../BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import '../Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 

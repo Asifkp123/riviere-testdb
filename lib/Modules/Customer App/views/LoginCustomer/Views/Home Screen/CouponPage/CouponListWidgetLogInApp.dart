@@ -56,7 +56,7 @@ Widget CouponListWidgetLogInApp(BuildContext context) {
                         Text(
                           couponName[index],
                           style: GoogleFonts.balooChettan2(
-                            fontSize: 36,
+                            fontSize: 35,
                             fontWeight: wt800,
                             color: Colors.black,
                           ),
@@ -66,7 +66,7 @@ Widget CouponListWidgetLogInApp(BuildContext context) {
                         Text(
                           secondText[index],
                           style: GoogleFonts.poppins(
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight: wt800,
                             color: Colors.black,
                           ),
@@ -75,7 +75,7 @@ Widget CouponListWidgetLogInApp(BuildContext context) {
                         Text(
                           trdText[index],
                           style: GoogleFonts.poppins(
-                            fontSize: 12,
+                            fontSize: 11,
                             fontWeight: wt400,
                             color: Colors.black,
                           ),
@@ -136,7 +136,7 @@ Widget CouponListWidgetLogInApp(BuildContext context) {
                             Text(
                               offerPrice[index],
                               style: GoogleFonts.poppins(
-                                fontSize: width / 20.56,
+                                fontSize: width / 22.56,
                                 fontWeight: wt800,
                                 color: blue3F9D,
                               ),
@@ -144,7 +144,7 @@ Widget CouponListWidgetLogInApp(BuildContext context) {
                             Text(
                               price[index],
                               style: GoogleFonts.poppins(
-                                fontSize: 16,
+                                fontSize: 15,
                                 fontWeight: wt400,
                                 color: blue3F9D,
                                 decoration: TextDecoration.lineThrough,

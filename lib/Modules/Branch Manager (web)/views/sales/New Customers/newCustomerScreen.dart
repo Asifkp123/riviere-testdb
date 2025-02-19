@@ -7,7 +7,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/myColors.dart';
 import '../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
-import '../../../Branch Controller/salesController.dart';
+import '../../../Branch Controller/salesProvider.dart';
 
 class NewCustomerScreen extends StatelessWidget {
   NewCustomerScreen({super.key});

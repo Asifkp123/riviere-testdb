@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'admin_controllers.dart';
 
 class DashboardScreenProviderForAdmin with ChangeNotifier {
   int? notificationsCount;
@@ -312,5 +315,34 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       _counters[index]--;
       notifyListeners(); // Notify listeners to update UI
     }
+  }
+
+  // For Staff JobRolle Filtter................
+
+  void setSelectedEmployeeTab(String role, BuildContext context) {
+    _selectedEmployee = role;
+
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+
+    if (role == 'All') {
+
+      if (adminProvider.selectedRegion.isNotEmpty) {
+        adminProvider.filterStaffList(adminProvider.selectedRegion, context);
+      } else {
+        adminProvider.filterStaffList('All', context);
+      }
+    } else {
+
+      if (adminProvider.selectedRegion.isNotEmpty) {
+
+        adminProvider.updateFilteredStaffListByRole(role, adminProvider.selectedRegion);
+      } else {
+
+        adminProvider.updateFilteredStaffListByRole(role, null);
+      }
+      adminProvider.notifyListeners();
+    }
+
+    notifyListeners();
   }
 }

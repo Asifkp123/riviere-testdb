@@ -9,7 +9,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../Branch Manager (web)/Branch Controller/crmController.dart';
+import '../../../../Branch Manager (web)/Branch Controller/crmProvider.dart';
 import 'Service_Status_Facility.dart';
 import 'Service_Status_Sale.dart';
 

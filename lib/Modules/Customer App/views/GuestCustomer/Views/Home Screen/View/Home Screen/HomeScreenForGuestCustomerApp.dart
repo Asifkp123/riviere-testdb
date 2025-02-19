@@ -71,7 +71,7 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
         "One sip at a time, conquer the field!",
   ];
   final List<Widget> pages = [
-    CouponPage(),
+    CouponPageGuestApp(),
     FiveGallonBottlePageGuestApp(),
     AccessoriesPage(),
     SmallBottleScreen(),
@@ -168,59 +168,64 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.all(3.0),
-                child: Container(
-                  height: height / 2.77,
-                  color: Colors.transparent,
-                  // width: width,
-                  child: GridView.builder(
-                    physics: ScrollPhysics(),
-                    padding: EdgeInsets.zero,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 8.0,
-                        mainAxisSpacing: 18.0,
-                        childAspectRatio: 1.30),
-                    itemCount: imageForGrid.length,
-                    itemBuilder: (context, index) {
-                      return InkWell(
-                        onTap: () {
-                          callNext(pages[index], context);
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            border: Border.all(color: grey5A5A, width: 0.10),
-                            borderRadius: BorderRadius.circular(33),
-                            boxShadow: [
-                              BoxShadow(
-                                color:
-                                    Colors.blue.withOpacity(0.2), // Blue shadow
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -4,
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  physics: ScrollPhysics(),
+                  padding: EdgeInsets.zero,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 8.0,
+                      mainAxisSpacing: 18.0,
+                      childAspectRatio: 1.35),
+                  itemCount: imageForGrid.length,
+                  itemBuilder: (context, index) {
+                    return InkWell(
+                      onTap: () {
+                        callNext(pages[index], context);
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(color: grey5A5A, width: 0.10),
+                          borderRadius: BorderRadius.circular(33),
+                          boxShadow: [
+                            BoxShadow(
+                              color:
+                                  Colors.blue.withOpacity(0.2), // Blue shadow
+                              offset: Offset(0, 4),
+                              blurRadius: 10,
+                              spreadRadius: -4,
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: FittedBox(
+                                child: Image.asset(
+                                  imageForGrid[index],
+                                  fit: BoxFit.scaleDown,
+                                  scale: index == 1 ? 4 : 3.99,
+                                ),
                               ),
-                            ],
-                          ),
-                          child: Column(
-                            children: [
-                              Image.asset(
-                                imageForGrid[index],
-                                fit: BoxFit.scaleDown,
-                                scale: index == 1 ? 4 : 3.78,
-                              ),
-                              Text(
+                            ),
+                            FittedBox(
+                              child: Text(
                                 gridNames[index],
                                 style: GoogleFonts.balooChettan2(
-                                    fontSize: width / 27.56,
-                                    color: blue3F9D,
-                                    fontWeight: wt900),
-                              )
-                            ],
-                          ),
+                                  fontSize: 13,
+                                  color: blue3F9D,
+                                  fontWeight: wt900,
+                                ),
+                              ),
+                            )
+                          ],
                         ),
-                      );
-                    },
-                  ),
+                      ),
+                    );
+                  },
                 ),
               ),
               //Divider
@@ -253,14 +258,11 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(
-                height: height / 56.78,
-              ),
               Stack(
                 children: [
                   Container(padding: EdgeInsets.all(10),
-                    height: height / 2.0,
-                    //color: Colors.transparent,
+                   height: 450,
+                    // color: Colors.red,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       children: List.generate(downNmae.length, (subIndex) {
@@ -268,109 +270,113 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
                           onTap: () {
                             callNext(BestofferScreen(), context);
                           },
+                          highlightColor: Colors.transparent,
+                          splashColor: Colors.transparent,
                           child: Stack(
                             alignment: Alignment.center,
                             children: [
                               // Main Card Container with Shadow
-                              Container(margin: EdgeInsets.all(5),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(28),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.10),
-                                      spreadRadius: 0,
-                                      blurRadius: 7,
-                                      offset: Offset(0, 5), 
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Gradient Container
-                                    Container(
-                                      width: width / 1.50,
-                                      height: height / 3.50,
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            Color(0xFFE0F7FA),
-                                            Colors.blue.withOpacity(0.44),
-                                          ],
-                                          begin: Alignment.centerLeft,
-                                          end: Alignment.centerRight,
-                                        ),
-                                        borderRadius: BorderRadius.only(
-                                          topLeft: Radius.circular(28),
-                                          topRight: Radius.circular(28),
-                                        ),
+                              FittedBox(
+                                child: Container(margin: EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(28),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.10),
+                                        spreadRadius: 0,
+                                        blurRadius: 7,
+                                        offset: Offset(0, 5),
                                       ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.only(
-                                          topLeft: Radius.circular(28),
-                                          topRight: Radius.circular(28),
-                                        ),
-                                        child: Image.asset(
-                                          "assets/watterbackground.png",
-                                          fit: BoxFit.fill,
-                                        ),
-                                      ),
-                                    ),
-                                    // Spacer for the overlapped image
-                                    SizedBox(height: 40),
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 12),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisAlignment: MainAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            "Buy 60 Five Gallon Bottle",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w400,
-                                            ),
+                                    ],
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      // Gradient Container
+                                      Container(
+                                        width: width / 1.50,
+                                        height: height / 3.50,
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            colors: [
+                                              Color(0xFFE0F7FA),
+                                              Colors.blue.withOpacity(0.44),
+                                            ],
+                                            begin: Alignment.centerLeft,
+                                            end: Alignment.centerRight,
                                           ),
-                                          SizedBox(height: height / 130.78),
-                                          Container(
-                                            width: width / 5.68,
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(34),
-                                              color: Colors.red.withOpacity(0.15),
+                                          borderRadius: BorderRadius.only(
+                                            topLeft: Radius.circular(28),
+                                            topRight: Radius.circular(28),
+                                          ),
+                                        ),
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.only(
+                                            topLeft: Radius.circular(28),
+                                            topRight: Radius.circular(28),
+                                          ),
+                                          child: Image.asset(
+                                            "assets/watterbackground.png",
+                                            fit: BoxFit.fill,
+                                          ),
+                                        ),
+                                      ),
+                                      // Spacer for the overlapped image
+                                      SizedBox(height: 20),
+                                      Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 12,vertical: 15),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          mainAxisAlignment: MainAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              "Buy 60 Five Gallon Bottle",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w400,
+                                              ),
                                             ),
-                                            child: Center(
-                                              child: Text(
-                                                "Add-Ons",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 12,
-                                                  color: Color(0xffD64700).withOpacity(1),
-                                                  fontWeight: wt400,
+                                            SizedBox(height: height / 130.78),
+                                            Container(
+                                             padding: EdgeInsets.symmetric(horizontal:8),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(34),
+                                                color: Colors.red.withOpacity(0.15),
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  "Add-Ons",
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 12,
+                                                    color: Color(0xffD64700).withOpacity(1),
+                                                    fontWeight: wt400,
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                          SizedBox(height: height / 130.78),
-                                          Text(
-                                            "10 FIVE GALLON +",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w400,
+                                            SizedBox(height: height / 130.78),
+                                            Text(
+                                              "10 FIVE GALLON +",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w400,
+                                              ),
                                             ),
-                                          ),
-                                          SizedBox(height: 2),
-                                          Text(
-                                            "COOLER FREE",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.w400,
+                                            SizedBox(height: 2),
+                                            Text(
+                                              "COOLER FREE",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w400,
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                               // Overlapping Bottle Group Image
@@ -415,9 +421,6 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
 
 
               //CustommerSupport Container
-              SizedBox(
-                height: height / 58.87,
-              ),
               CustomerSupportContainer(),
 
               //last List....

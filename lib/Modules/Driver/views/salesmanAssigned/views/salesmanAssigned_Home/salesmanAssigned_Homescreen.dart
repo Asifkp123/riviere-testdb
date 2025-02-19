@@ -38,53 +38,58 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                   },
                 ),
                 sizedBoxHT15,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 9,
-                      child: SearchBar_Widget(
-                        label: 'Search',
-                        length: width / 1.6,
+                SizedBox(
+                  height: 45,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 9,
+                        child: SearchBar_Widget(
+                          label: 'Search',
+                          length: width / 1.6,
+                        ),
                       ),
-                    ),
-                    sizedBoxWT5,
-                    Expanded(
-                      flex: 5,
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => ReportScreenForDriver(),
-                              ));
-                        },
-                        child: Container(
-                          width: width / 3.35,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 14),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: blue8ED0,
-                          ),
-                          child: Row(
-                            children: [
-                              Image.asset("assets/icons/inventory_Icon.png",
-                                  scale: 3),
-                              sizedBoxWT8,
-                               Text_Widget(
-                                text: "Sales Report",
-                                fontSize: 13,
-                                fontweight: FontWeight.w500,
-                                color: Colors.white,
+                      sizedBoxWT5,
+                      Expanded(
+                        flex: 5,
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => ReportScreenForDriver(),
+                                ));
+                          },
+                          child: Container(
+                            height: 45,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 14),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: blue8ED0,
+                            ),
+                            child: FittedBox(
+                              child: Row(
+                                children: [
+                                  Image.asset("assets/icons/inventory_Icon.png",
+                                      scale: 3),
+                                  sizedBoxWT8,
+                                  Text_Widget(
+                                    text: "Sales Report",
+                                    fontSize: 13,
+                                    fontweight: FontWeight.w500,
+                                    color: Colors.white,
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 sizedBoxHT15,
                 Row(

@@ -134,90 +134,94 @@ class SubscriptionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return SafeArea(
-      child: Scaffold(
-        extendBodyBehindAppBar: true,
-        backgroundColor: blueDDF3,
-        appBar: AppBar(
-          title: Text_Widget(text: "Subscription", fontSize: 18, fontweight: FontWeight.w500,color: whiteFFFF,),
-          centerTitle: true,
-          backgroundColor: transparent,
-          leading: const Icon(Icons.arrow_back_ios, color: whiteFFFF,size: 18,),
-          elevation: 0,
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      backgroundColor: blueDDF3,
+      appBar: AppBar(
+        title: Text_Widget(text: "Subscription", fontSize: 18, fontweight: FontWeight.w500,color: whiteFFFF,),
+        centerTitle: true,
+        backgroundColor: transparent,
+        leading: const Icon(Icons.arrow_back_ios, color: whiteFFFF,size: 18,),
+        elevation: 0,
+      ),
+      body: Container(
+        height: height,
+        width: width,
+        decoration: BoxDecoration(
+          image: DecorationImage(image: AssetImage("assets/images/subcription.png"),fit: BoxFit.fill)
         ),
-        body: Container(
-          height: height,
-          width: width,
-          decoration: BoxDecoration(
-            image: DecorationImage(image: AssetImage("assets/images/subcription.png"),fit: BoxFit.fill)
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: height/10,),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 25),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    sizedBoxHT20,
-                    // Text("5 Gallon Bottles",style: TextStyle(height: 2,fontSize: 60, fontWeight: FontWeight.w800,color: whiteFFFF,letterSpacing: 2),),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: height/10,),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 25),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  sizedBoxHT20,
+                  // Text("5 Gallon Bottles",style: TextStyle(height: 2,fontSize: 60, fontWeight: FontWeight.w800,color: whiteFFFF,letterSpacing: 2),),
 
-                    Text_Widget(text:'5 Gallon Bottles',fontSize: 60, fontweight: FontWeight.w800,color: whiteFFFF,),
-                    Text_Widget(text:'6.5 AED',fontSize: 50, fontweight: FontWeight.w500,color: whiteFFFF,),
-                    RichText(
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: "7 AED", // The price text
-                            style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: black1111, // Black color for the actual price
-                                fontFamily: GoogleFonts.poppins().fontFamily,
-                                decoration: TextDecoration.lineThrough
-                            ),
-                          ),
-                          TextSpan(
-                            text: "\n10% off", // Discount text
-                            style: TextStyle(
-                              fontSize: 30,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xffFBFF00), // Yellow color for the discount
+                  FittedBox(child: Text_Widget(text:'5 Gallon \nBottles',fontSize: width/6.50, fontweight: FontWeight.w800,color: whiteFFFF,)),
+                  FittedBox(child: Text_Widget(text:'6.5 AED',fontSize: width/9, fontweight: FontWeight.w500,color: whiteFFFF,)),
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: "7 AED", // The price text
+                          style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: black1111, // Black color for the actual price
                               fontFamily: GoogleFonts.poppins().fontFamily,
-                            ),
+                              decoration: TextDecoration.lineThrough
                           ),
-                        ],
-                      ),
+                        ),
+                        TextSpan(
+                          text: "\n10% off", // Discount text
+                          style: TextStyle(
+                            fontSize: 30,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xffFBFF00), // Yellow color for the discount
+                            fontFamily: GoogleFonts.poppins().fontFamily,
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(height: height/8,),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 10),
+                  ),
+                  SizedBox(height: height/9,),
+                  Container(
+                    width: width/2.10,
+                    child: FittedBox(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children:  [
                           BulletPoint(text: 'Unique Quality Of Minerals'),
+                          SizedBox(height:height/50.45,),
                           BulletPoint(text: 'BPA Free Bottles'),
+                          SizedBox(height:height/50.45,),
                           BulletPoint(text: 'Low Sodium'),
+                          SizedBox(height:height/50.45,),
                           BulletPoint(text: 'BPA Free Bottles'),
+                          SizedBox(height:height/50.45,),
                           BulletPoint(text: 'Free Home Delivery'),
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ),
 
-              Spacer(),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: InkWell(
-                  onTap: () {
-                    callNext(SubscribeNowScreen(), context);
-                  },
-                    child: RoundedBlueButton( width: width, text: "Subscribe Now")),
-              )
-            ],
-          ),
+            Spacer(),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: InkWell(
+                onTap: () {
+                  callNext(SubscribeNowScreen(), context);
+                },
+                  child: FittedBox(child: RoundedBlueButton( width: width, text: "Subscribe Now"))),
+            )
+          ],
         ),
       ),
     );
@@ -230,6 +234,7 @@ class BulletPoint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Row(
@@ -240,16 +245,13 @@ class BulletPoint extends StatelessWidget {
             padding: const EdgeInsets.only(top: 5.0), // Adjust the bullet's position
             child: const Icon(
               Icons.circle,
-              size: 8,
+              size: 33  ,
               color: Color(0xffFFF04D),
             ),
           ),
           const SizedBox(width: 8),
-          Expanded(
-            child: Text_Widget(text: text,
-              fontSize: 12,fontweight:  FontWeight.w300,color: whiteFFFF,
-            ),
-
+          Text_Widget(text: text,
+            fontSize: width/10.56,fontweight:  FontWeight.w300,color: whiteFFFF,
           ),
         ],
       ),
