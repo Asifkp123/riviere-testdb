@@ -1980,80 +1980,91 @@ class AdminProvider with ChangeNotifier {
   // Dhubai Calculate.......
 
   void calculateDubaiOfferPrice() {
+    String priceText = productPriceDubaiController.text.replaceAll('AED', '').trim();
+    String offText = productOffPriceDubaiController.text.replaceAll('AED', '').trim();
 
-      String priceText = productPriceDubaiController.text.replaceAll('AED', '').trim();
-      String offText = productOffPriceDubaiController.text.replaceAll('AED', '').trim();
-
-      double price = double.parse(priceText);
-      double offPercentage = double.parse(offText);
+    if (priceText.isNotEmpty && offText.isNotEmpty) {
+      double price = double.tryParse(priceText) ?? 0.0;
+      double offPercentage = double.tryParse(offText) ?? 0.0;
 
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceDubaiController.text = "${offerPrice.toStringAsFixed(2)} AED";
-      notifyListeners();
-      productOfferPriceDubaiController.text ="0 AED";
+    } else {
+      productOfferPriceDubaiController.text = "0 AED";
+    }
+    notifyListeners();
   }
+
   // AbhuDhabi Calculate......
 
   void calculateAbuDhabiOfferPrice() {
+    String priceText = productPriceAbuDhabiController.text.replaceAll('AED', '').trim();
+    String offText = productOffPriceAbuDhabiController.text.replaceAll('AED', '').trim();
 
-      String priceText = productPriceAbuDhabiController.text.replaceAll('AED', '').trim();
-      String offText = productOffPriceAbuDhabiController.text.replaceAll('AED', '').trim();
-
-      double price = double.parse(priceText);
-      double offPercentage = double.parse(offText);
+    if (priceText.isNotEmpty && offText.isNotEmpty) {
+      double price = double.tryParse(priceText) ?? 0.0;
+      double offPercentage = double.tryParse(offText) ?? 0.0;
 
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceAbuDhabiController.text = "${offerPrice.toStringAsFixed(2)} AED";
-      notifyListeners();
-      productOfferPriceAbuDhabiController.text = "9 AED";
+    } else {
+      productOfferPriceAbuDhabiController.text = "0 AED";
+    }
+    notifyListeners();
   }
 
-  // AlAin Calculate.............
+  // AlAin Calculate........
 
   void calculateAlAinOfferPrice() {
+    String priceText = productPriceAlAinController.text.replaceAll('AED', '').trim();
+    String offText = productOffPriceAlAinController.text.replaceAll('AED', '').trim();
 
-      String priceText = productPriceAlAinController.text.replaceAll('AED', '').trim();
-      String offText = productOffPriceAlAinController.text.replaceAll('AED', '').trim();
-
-      double price = double.parse(priceText);
-      double offPercentage = double.parse(offText);
+    if (priceText.isNotEmpty && offText.isNotEmpty) {
+      double price = double.tryParse(priceText) ?? 0.0;
+      double offPercentage = double.tryParse(offText) ?? 0.0;
 
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceAlAinController.text = "${offerPrice.toStringAsFixed(2)} AED";
-      notifyListeners();
-      productOfferPriceAlAinController.text = "9 AED";
+    } else {
+      productOfferPriceAlAinController.text = "0 AED";
+    }
+    notifyListeners();
   }
 
-  // Sharja Calculate.........
+  // Sharja Calculate.......
 
   void calculateSharjahOfferPrice() {
+    String priceText = productPriceSharjaController.text.replaceAll('AED', '').trim();
+    String offText = productOffPriceSharjahController.text.replaceAll('AED', '').trim();
 
-      String priceText = productPriceSharjaController.text.replaceAll('AED', '').trim();
-      String offText = productOffPriceSharjahController.text.replaceAll('AED', '').trim();
-
-      double price = double.parse(priceText);
-      double offPercentage = double.parse(offText);
+    if (priceText.isNotEmpty && offText.isNotEmpty) {
+      double price = double.tryParse(priceText) ?? 0.0;
+      double offPercentage = double.tryParse(offText) ?? 0.0;
 
       double offerPrice = price - (price * offPercentage / 100);
       productOfferPriceSharjahController.text = "${offerPrice.toStringAsFixed(2)} AED";
-      notifyListeners();
-      productOfferPriceSharjahController.text = "9 AED";
+    } else {
+      productOfferPriceSharjahController.text = "0 AED";
+    }
+    notifyListeners();
   }
 
-  // Ajman Calculate.......
+  // Ajman Calculate......
 
   void calculateAjmanOfferPrice() {
+    String priceText = productPriceAjmanController.text.replaceAll('AED', '').trim();
+    String offText = productOffPriceAjmanController.text.replaceAll('AED', '').trim();
 
-      String priceText = productPriceAjmanController.text.replaceAll('AED', '').trim();
-      String offText = productOffPriceAjmanController.text.replaceAll('AED', '').trim();
-
-      double price = double.parse(priceText);
-      double offPercentage = double.parse(offText);
+    if (priceText.isNotEmpty && offText.isNotEmpty) {
+      double price = double.tryParse(priceText) ?? 0.0;
+      double offPercentage = double.tryParse(offText) ?? 0.0;
 
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceAjmanController.text = offerPrice.toStringAsFixed(2);
-      notifyListeners();
-      productOfferPriceAjmanController.text = "9 AED";
+      productOfferPriceAjmanController.text = "${offerPrice.toStringAsFixed(2)} AED";
+    } else {
+      productOfferPriceAjmanController.text = "0 AED";
+    }
+    notifyListeners();
   }
 
 
