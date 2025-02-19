@@ -1265,15 +1265,63 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                     provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| provider.fiveGallonTotalPrize!=0?
                   Padding(
                   padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
-                  child: PrimaryButton_Widget(
+                  child:provider.isContinueEnquiry?
+                      const SizedBox(
+                          height: 20,width: 20,
+                          child: CircularProgressIndicator()):
+                  PrimaryButton_Widget(
                       text: 'Submit',
                       width: width / 1.1,
-                      onPressed: () {
-                        provider.addEnquiryFromContinue(docId);
-                        Navigator.push(context,
-                            MaterialPageRoute(
-                              builder: (context) => AgreementReceiptScreenSE(),
-                            ));
+                      onPressed: () async {
+                        print("hssssssssssssssssss : "+docId);
+                        provider.continueEnquiryOn();
+                        if(provider.isContinueEnquiry){
+                          await provider.addEnquiryFromContinue(docId);
+                           await provider.getCustomerDetails(docId).then((customerDetailsModel) {
+                            if (customerDetailsModel != null) {
+                              List<Map<String, dynamic>> items = [];
+                              if (customerDetailsModel.fiveGallonBottle != null) {
+                                final bottle = customerDetailsModel.fiveGallonBottle!;
+                                if (bottle.deposit != 0) {
+                                  final depositAmount = bottle.deposit * 26.5;
+                                  items.add({
+                                    'name': 'Five Gallon Bottle (${customerDetailsModel.fiveGallonBottle!.deposit})',
+                                    'type': 'Deposit',
+                                    'rate': '26.5',
+                                    'amount': depositAmount.toString(),
+                                  });
+                                }
+                                if (bottle.facility != 0) {
+                                  final facilityAmount = bottle.facility * 6.5;
+                                  items.add({
+                                    'name': 'Five Gallon Bottle (${customerDetailsModel.fiveGallonBottle!.facility})',
+                                    'type': 'Facility',
+                                    'rate': '6.5',
+                                    'amount': facilityAmount.toString(),
+                                  });
+                                }
+                              }
+                              customerDetailsModel.products.forEach((key, value) {
+                                final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
+                                final amount = double.parse(value.price??'0')*value.salesCount;
+                                items.add({
+                                  'name':value.productName+' (${value.salesCount})' ,
+                                  'type': planType,
+                                  'rate': value.price?.toString() ?? '0.00',
+                                  'amount': amount.toString(),
+                                });
+                              });
+                              double totalAmount=items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
+
+                              callNextReplacement(AgreementReceiptScreenSE(customerData:customerDetailsModel, items: items, totalAmount: totalAmount ,), context);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Customer details not found'))
+                              );
+                            }
+                          });
+                        }
+
                       }),
                 ):const SizedBox.shrink();
               }

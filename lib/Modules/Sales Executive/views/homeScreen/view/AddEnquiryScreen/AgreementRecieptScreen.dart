@@ -1,10 +1,14 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
@@ -12,8 +16,14 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../../../Constants/pdfGenerate.dart';
+import '../../../../models/customerDetailsModel.dart';
+
 class AgreementReceiptScreenSE extends StatelessWidget {
-  const AgreementReceiptScreenSE({super.key});
+  final CustomerDetailsModel customerData;
+  final List<Map<String, dynamic>> items;
+  final double totalAmount;
+  const AgreementReceiptScreenSE({super.key,required this.customerData,required this.items,required this.totalAmount});
 
   @override
   Widget build(BuildContext context) {
@@ -56,8 +66,8 @@ class AgreementReceiptScreenSE extends StatelessWidget {
               ),
               sizedBoxHT10,
               provider.selectedIndex == 1
-                  ? AgreementContainer()
-                  : AgreementBackContainer(),
+                  ? AgreementContainer(customerData: customerData, items: items, totalAmount: totalAmount,)
+                  : const AgreementBackContainer(),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 15.0),
                 child: Row(
@@ -90,13 +100,81 @@ class AgreementReceiptScreenSE extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: SecondaryButton_Widget(
-                text: "Share Invoice",
-                onPressed: () {
-                  print("sharebutton pressed");
-                  Share.share('Here is your invoice');
-                  // Navigator.pop(context);
-                },
+              child: Consumer<SalesExecutiveProvider>(
+                builder: (context12,provider,child) {
+                  return provider.isDownloading?Container(
+                    height: 30,
+                   alignment: Alignment.center,
+                    child: const Padding(
+                      padding: EdgeInsets.only(right: 15),
+                      child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator()),
+                    ),
+                  ): SecondaryButton_Widget(
+                    text: "Share Invoice",
+                    onPressed: () async {
+                      print("sharebutton pressed");
+                      provider.downloadLoaderOn();
+                      if(provider.isDownloading){
+                        List<Map<String, dynamic>> items = [];
+                        if (customerData.fiveGallonBottle != null) {
+                          final bottle = customerData.fiveGallonBottle!;
+                          if (bottle.deposit != 0) {
+                            final depositAmount = bottle.deposit * 26.5;
+                            items.add({
+                              'name': 'Five Gallon Bottle (${customerData.fiveGallonBottle!.deposit})',
+                              'type': 'Deposit',
+                              'rate': '26.5',
+                              'amount': depositAmount.toString(),
+                            });
+                          }
+                          if (bottle.facility != 0) {
+                            final facilityAmount = bottle.facility * 6.5;
+                            items.add({
+                              'name': 'Five Gallon Bottle (${customerData.fiveGallonBottle!.facility})',
+                              'type': 'Facility',
+                              'rate': '6.5',
+                              'amount': facilityAmount.toString(),
+                            });
+                          }
+                        }
+                        customerData.products.forEach((key, value) {
+                          final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
+                          final amount = double.parse(value.price??'0')*value.salesCount;
+                          items.add({
+                            'name':value.productName+' (${value.salesCount})' ,
+                            'type': planType,
+                            'rate': value.price?.toString() ?? '0.00',
+                            'amount': amount.toString(),
+                          });
+                        });
+                        double totalAmount=items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
+
+                        final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
+                          customerName: customerData.name,
+                          address: '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
+                          phone: customerData.phone,
+                          email: customerData.email,
+                          refNo: '1311774',
+                          date: provider.outputDateFormat.format(customerData.createdAt!),
+                          serviceDay:customerData.serviceDay,
+                          salesExecutive:customerData.serviceDay ,
+                          paymentType:customerData.paymentType ,
+                          items: items,
+                          totalAmount:totalAmount,
+                        );
+                        // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
+                        var random = Random();
+                        int randomNumber = random.nextInt(99);
+                        await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
+                        provider.downloadLoaderOff();
+                      }
+
+                    },
+                  );
+                }
               ),
             ),
             sizedBoxWT10,
@@ -122,7 +200,10 @@ class AgreementReceiptScreenSE extends StatelessWidget {
 }
 
 class AgreementContainer extends StatelessWidget {
-  const AgreementContainer({super.key});
+  final CustomerDetailsModel customerData;
+  final List<Map<String, dynamic>> items;
+  final double totalAmount;
+  const AgreementContainer({super.key,required this.customerData,required this.items,required this.totalAmount});
 
   @override
   Widget build(BuildContext context) {
@@ -131,11 +212,11 @@ class AgreementContainer extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: Colors.white, // Background color of the container
           boxShadow: [
             BoxShadow(
-              color: const Color(0x1A000000), // Matches #0000001A
+              color: Color(0x1A000000), // Matches #0000001A
               offset: Offset(0, 0), // No horizontal or vertical offset
               blurRadius: 6, // Creates a 6px blur
               spreadRadius: 0, // No spread
@@ -273,7 +354,7 @@ class AgreementContainer extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "Muhammed Faris KK",
+                        customerData.name,
                         style: GoogleFonts.inter(
                           fontSize: 10,
                           color: Colors.black,
@@ -281,7 +362,7 @@ class AgreementContainer extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "Dubai,Route 60, Shamkha 21, Al Nasar Building",
+                        "${customerData.region},Route ${customerData.route}, ${customerData.buildingLocation}, ${customerData.buildingName}",
                         style: GoogleFonts.inter(
                           fontSize: 8,
                           color: Colors.black,
@@ -290,7 +371,7 @@ class AgreementContainer extends StatelessWidget {
                         maxLines: 1,
                       ),
                       Text(
-                        "005 7483347",
+                        customerData.phone,
                         style: GoogleFonts.inter(
                           fontSize: 8,
                           color: Colors.black,
@@ -298,7 +379,7 @@ class AgreementContainer extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        "Faris@gmail.com",
+                        customerData.email,
                         style: GoogleFonts.inter(
                           fontSize: 8,
                           color: Colors.black,
@@ -308,7 +389,7 @@ class AgreementContainer extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(
+                const SizedBox(
                   width: 40,
                 ),
                 Column(
@@ -324,20 +405,24 @@ class AgreementContainer extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "AED 0.00",
+                      "${totalAmount.toStringAsFixed(2)}AED",
                       style: GoogleFonts.inter(
                         fontSize: 9,
                         color: Colors.red,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    Text(
-                      "Issued on: Dec 2, 2024 at 10:00 AM",
-                      style: GoogleFonts.inter(
-                        fontSize: 8,
-                        color: Colors.black,
-                        fontWeight: FontWeight.w400,
-                      ),
+                    Consumer<SalesExecutiveProvider>(
+                      builder: (context12,provider,child) {
+                        return Text(
+                          "Issued on: ${provider.outputDateTimeFormat.format(customerData.createdAt!)}",
+                          style: GoogleFonts.inter(
+                            fontSize: 8,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        );
+                      }
                     ),
                   ],
                 )
@@ -346,167 +431,61 @@ class AgreementContainer extends StatelessWidget {
             sizedBoxHT10,
             Column(
               children: [
-                SizedBox(
-                  width: double.infinity,
-                  child: DataTable(
-                    columnSpacing: 29,
-                    horizontalMargin: 0,
-                    dataRowMinHeight: 5,
-                    dataRowMaxHeight: 15,
-                    headingRowColor: MaterialStateColor.resolveWith(
-                      (states) => whiteFFFF,
+                Table(
+                  border: TableBorder.all(color: Colors.black12),
+                  children: [
+                    // Table header
+                    const TableRow(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.all(5),
+                          child: Text('NEW ITEM',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.all(5),
+                          child: Text('SALE TYPE',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.all(5),
+                          child: Text('RATE',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.all(5),
+                          child: Text('AMOUNT',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                        ),
+                      ],
                     ),
-                    dividerThickness: 1.01,
-                    showBottomBorder: true,
-                    border: TableBorder.symmetric(
-                        // inside: BorderSide(color: Colors.transparent),
-                        //outside: BorderSide(color: Colors.transparent),
+                    // Table rows from items list
+                    ...items.map((item) => TableRow(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Text(item['name'],
+                              style: TextStyle(fontSize: 7)),
                         ),
-                    headingRowHeight: 20,
-                    columns: <DataColumn>[
-                      DataColumn(
-                        label: Text(
-                          "NEW ITEM",
-                          style: GoogleFonts.inter(
-                            fontSize: 8,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Text(item['type'],
+                              style: TextStyle(fontSize: 7)),
                         ),
-                      ),
-                      DataColumn(
-                        label: Text(
-                          "Sale Type",
-                          style: GoogleFonts.inter(
-                            fontSize: 8,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          maxLines: 1,
+                        Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Text('${item['rate']} AED',
+                              style: TextStyle(fontSize: 7)),
                         ),
-                      ),
-                      DataColumn(
-                        label: Text(
-                          "RATE",
-                          style: GoogleFonts.inter(
-                            fontSize: 8,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          maxLines: 1,
+                        Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Text('${item['amount']} AED',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 7)),
                         ),
-                      ),
-                      DataColumn(
-                        label: Text(
-                          "AMOUNT",
-                          style: GoogleFonts.inter(
-                            fontSize: 8,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                    rows: [
-                      DataRow(
-                        cells: [
-                          DataCell(
-                            Text(
-                              "Hot & Cool Dispenser",
-                              style: GoogleFonts.inter(
-                                fontSize: 7.45,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              "Facility",
-                              style: GoogleFonts.inter(
-                                fontSize: 7,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              "AED 0.00",
-                              style: GoogleFonts.inter(
-                                fontSize: 7,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              "AED 0.00",
-                              style: GoogleFonts.inter(
-                                fontSize: 7,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w800,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                      DataRow(
-                        cells: [
-                          DataCell(
-                            Text(
-                              "Mini Water Dispenser",
-                              style: GoogleFonts.inter(
-                                fontSize: 7.45,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              "Facility",
-                              style: GoogleFonts.inter(
-                                fontSize: 7,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              "AED 0.00",
-                              style: GoogleFonts.inter(
-                                fontSize: 7,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              "AED 0.00",
-                              style: GoogleFonts.inter(
-                                fontSize: 7,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w800,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+                      ],
+                    )),
+                  ],
+                )
               ],
             ),
             sizedBoxHT16,
@@ -533,7 +512,7 @@ class AgreementContainer extends StatelessWidget {
                         ),
                       ),
                       TextSpan(
-                        text: "AED 20.00",
+                        text: "${totalAmount.toStringAsFixed(2)}AED",
                         style: GoogleFonts.inter(
                           fontSize: 9,
                           color: Colors.black,
@@ -548,7 +527,7 @@ class AgreementContainer extends StatelessWidget {
             Spacer(),
             Container(
               width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                   color: Colors.white, // Background color of the container
                   border: Border.all(color: grey9B9B.withOpacity(0.3))),
@@ -556,7 +535,7 @@ class AgreementContainer extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "PAYMENT DETAILS\nPayment Mode : Cash",
+                    "PAYMENT DETAILS\nPayment Mode : ${customerData.paymentType}",
                     style: GoogleFonts.inter(
                       fontSize: 7,
                       color: Colors.black,
@@ -571,7 +550,7 @@ class AgreementContainer extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "Sales Executive Name   : Rahman\nArea Salesman Mob No : 055 8745216  ",
+                  "Sales Executive Name   : ${customerData.addedByName}\nArea Salesman Mob No : 055 8745216  ",
                   style: GoogleFonts.inter(
                     fontSize: 6.69,
                     color: Colors.black,
@@ -582,7 +561,7 @@ class AgreementContainer extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      "Service Day : Monday ",
+                      "Service Day : ${customerData.serviceDay} ",
                       style: GoogleFonts.inter(
                         fontSize: 6,
                         color: Colors.black,
@@ -617,15 +596,15 @@ class AgreementBackContainer extends StatelessWidget {
       aspectRatio: 1 / 1.41,
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-        decoration: BoxDecoration(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+        decoration: const BoxDecoration(
           image: DecorationImage(
               image: AssetImage('assets/invoice_backside.png'),
               fit: BoxFit.cover),
           color: Colors.white, // Background color of the container
           boxShadow: [
             BoxShadow(
-              color: const Color(0x1A000000), // Matches #0000001A
+              color: Color(0x1A000000), // Matches #0000001A
               offset: Offset(0, 0), // No horizontal or vertical offset
               blurRadius: 6, // Creates a 6px blur
               spreadRadius: 0, // No spread

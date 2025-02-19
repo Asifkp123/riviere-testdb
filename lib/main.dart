@@ -44,7 +44,6 @@ import 'package:riviere/Modules/Sales%20Executive/controller/authProviderForSE.d
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
-import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/authProviderForSalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
@@ -73,6 +72,7 @@ import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
+import 'Modules/Sales Executive/splashScreenForSE.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
@@ -100,7 +100,7 @@ void main() async {
               measurementId: "G-1QNGDN12YY"));
     }
   } else {
-    Firebase.initializeApp();
+    await Firebase.initializeApp();
   }
 
   runApp(MultiProvider(providers: [
@@ -243,7 +243,7 @@ void main() async {
       create: (context) => DashboardScreenProviderForGM(),
     ),
     ChangeNotifierProvider(
-      create: (context) => LogInProvider(),
+      create: (context) => LoginProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => SalesProviderGM(),
@@ -348,7 +348,8 @@ class MyApp extends StatelessWidget {
               ),
 
               // home: BottomNavigationBarForSubscriberCustomer(),
-              home: HomeScreenForAdmin()
+              // home: HomeScreenForAdmin()
+              home: SplashScreenForSE()
               // home: HomeScreenForAdmin()
               );
         });

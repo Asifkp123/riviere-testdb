@@ -589,8 +589,9 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   // var random = Random();
                                   // int randomNumber = random.nextInt(99);
                                   // await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
+                                  provider.downloadLoaderOff();
                                 }
-                                provider.downloadLoaderOff();
+
                               },
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),

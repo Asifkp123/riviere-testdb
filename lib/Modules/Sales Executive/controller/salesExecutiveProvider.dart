@@ -503,7 +503,7 @@ double fiveGallonTotalPrize=0;
     }
 
 
-    db.collection("ENQUIRIES").doc("EN$docId").set(enquiryMap);
+    db.collection("ENQUIRIES").doc(docId).set(enquiryMap);
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Enquiry saved successfully')),
@@ -513,6 +513,15 @@ double fiveGallonTotalPrize=0;
     finish(context);
   }
 
+  bool isContinueEnquiry=false;
+  continueEnquiryOn(){
+    isContinueEnquiry=true;
+    notifyListeners();
+  }
+  continueEnquiryOff(){
+    isContinueEnquiry=false;
+    notifyListeners();
+  }
   addEnquiryFromContinue(String key){
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
@@ -551,8 +560,9 @@ double fiveGallonTotalPrize=0;
 
       enquiryMap["PRODUCTS"]=productsMap;
 
-    db.collection("ENQUIRIES").doc("EN$key").set(enquiryMap,SetOptions(merge: true));
-
+    db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
+    isContinueEnquiry=false;
+    notifyListeners();
 
   }
 
@@ -956,12 +966,6 @@ int enquiryStatusCount=0;
   }
   
   /// fetch customer details
-
-fetchCustomerDetails(String enquiryId){
-    db.collection("ENQUIRIES").doc(enquiryId).get();
-    
-}
-
   Future<CustomerDetailsModel?> getCustomerDetails(String enquiryId) async {
     debugPrint('Customer enquiryid $enquiryId');
 

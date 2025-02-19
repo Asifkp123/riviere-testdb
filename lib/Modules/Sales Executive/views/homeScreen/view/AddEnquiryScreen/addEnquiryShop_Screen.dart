@@ -789,7 +789,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           text: 'Save as Enquiry',
                           onPressed: () {
                             if (formKey.currentState!.validate()) {
-                              String key = DateTime.now().millisecondsSinceEpoch.toString();
+                              String key = "EN${DateTime.now().millisecondsSinceEpoch}";
                               value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
                             }
                           })),
@@ -799,7 +799,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       text: 'Continue',
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
-                          String key = DateTime.now().millisecondsSinceEpoch.toString();
+                          String key = "EN${DateTime.now().millisecondsSinceEpoch}";
                           value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
                           callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
                         }

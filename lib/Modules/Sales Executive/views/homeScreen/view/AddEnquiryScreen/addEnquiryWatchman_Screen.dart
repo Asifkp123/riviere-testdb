@@ -727,7 +727,7 @@ const SizedBox(height: 10,),
                             text: 'Save as Enquiry',
                             onPressed: () {
                               if (formKey.currentState!.validate()) {
-                                String key = DateTime.now().millisecondsSinceEpoch.toString();
+                                String key = "EN${DateTime.now().millisecondsSinceEpoch}";
                                 value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
                               }
                             })),
