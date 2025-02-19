@@ -955,14 +955,30 @@ class SalesDetailsScreen extends StatelessWidget {
                             builder: (context) => ServiceAgreementSubscreen(),
                           ));
                     },
-                    child: PrimaryButtonWithIcon_Widget(
-                        text: 'Service Agreements',
-                        image: 'assets/icons/serviceAgreement_Icon.png',
-                        backgroundColor: blue8ED0,
-                        fontSize: 11.66,
-                        fontweight: wt400,
-                        width: width / 2.15,
-                        onPressed: () {}),
+                    child: Container(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                      decoration: BoxDecoration(
+                        color: blue8ED0,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Image.asset(
+                            'assets/icons/serviceAgreement_Icon.png',
+                            height: 20,
+                            width: 20,
+                          ),
+                          Text_Widget(
+                            text: 'Service Agreements',
+                            fontSize: 11.66,
+                            fontweight: wt400,
+                            color: whiteFFFF,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),

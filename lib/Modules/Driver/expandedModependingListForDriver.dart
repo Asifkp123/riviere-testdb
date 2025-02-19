@@ -220,66 +220,73 @@ class PendingOrderDetailCard2 extends StatelessWidget {
                   ],
                 ),
               ),
-              Spacer(),
+              // Spacer(),
               customerType == 'Corporate Customer'
-                  ? Container(
-                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                      decoration: BoxDecoration(
-                          color: const Color.fromARGB(30, 255, 58, 48),
-                          borderRadius: BorderRadius.circular(18)),
-                      child: Row(
-                        children: [
-                          Text_Widget(
-                            fontSize: 12,
-                            fontweight: wt400,
-                            text: 'Overdue : ',
-                            color: red3B30,
+                  ? Flexible(
+                      child: Container(
+                        margin: const EdgeInsets.only(left: 5),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                        decoration: BoxDecoration(
+                            color: const Color.fromARGB(30, 255, 58, 48),
+                            borderRadius: BorderRadius.circular(18)),
+                        child: FittedBox(
+                          child: Row(
+                            children: [
+                              FittedBox(
+                                child: Text_Widget(
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                  text: 'Overdue : ',
+                                  color: red3B30,
+                                ),
+                              ),
+                              Text_Widget(
+                                fontSize: 12,
+                                fontweight: wt400,
+                                text: '2 Months',
+                                color: red3B30,
+                              )
+                            ],
                           ),
-                          Text_Widget(
-                            fontSize: 12,
-                            fontweight: wt400,
-                            text: '2 Months',
-                            color: red3B30,
-                          )
-                        ],
-                      ),
-                    )
-                  : SizedBox.shrink(),
-              Stack(
-                children: [
-                  const SizedBox(
-                    width: 50,
-                    child: Icon(
-                      Icons.circle,
-                      size: 14,
-                      color: greenCF08,
-                    ),
-                  ),
-                  const Positioned(
-                    right: 9,
-                    child: Icon(
-                      Icons.remove_circle,
-                      size: 14,
-                      color: red30000,
-                    ),
-                  ),
-                  Positioned(
-                    right: 1,
-                    top: 1,
-                    child: CircleAvatar(
-                      radius: 5.9,
-                      backgroundColor: yellowD200,
-                      child: Center(
-                        child: Image.asset(
-                          'assets/icons/markVacation_Img.png',
-                          color: whiteFFFF,
-                          scale: 8,
                         ),
                       ),
+                    )
+                  : Stack(
+                      children: [
+                        const SizedBox(
+                          width: 50,
+                          child: Icon(
+                            Icons.circle,
+                            size: 14,
+                            color: greenCF08,
+                          ),
+                        ),
+                        const Positioned(
+                          right: 9,
+                          child: Icon(
+                            Icons.remove_circle,
+                            size: 14,
+                            color: red30000,
+                          ),
+                        ),
+                        Positioned(
+                          right: 1,
+                          top: 1,
+                          child: CircleAvatar(
+                            radius: 5.9,
+                            backgroundColor: yellowD200,
+                            child: Center(
+                              child: Image.asset(
+                                'assets/icons/markVacation_Img.png',
+                                color: whiteFFFF,
+                                scale: 8,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
             ],
           ),
           Row(

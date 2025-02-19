@@ -8,7 +8,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../Branch Controller/branchControllers.dart';
+import '../../../Branch Controller/branchProvider.dart';
 import 'Widgets/salesExecutiveActiveLists.dart';
 import 'Widgets/salesExecutiveVacationList.dart';
 

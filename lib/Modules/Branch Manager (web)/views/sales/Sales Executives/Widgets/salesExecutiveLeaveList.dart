@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../Branch Controller/dashboardScreenControllerForBM.dart';
+import '../../../../Branch Controller/dashboardScreenProviderforBM.dart';
 
 Widget salesExecutiveBuildLeaveGrid(BuildContext context) {
   final provider = Provider.of<DashboardScreenProviderForBM>(context);

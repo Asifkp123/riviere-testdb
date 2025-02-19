@@ -110,80 +110,85 @@ class FileedEmptyGallonBottlesWidget_TO extends StatelessWidget {
     var displayText = text ?? 'Filled Five Gallon Bottle';
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10,vertical: 25),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 25),
       width: width / 1.1,
       margin: const EdgeInsets.only(top: 5, left: 16, right: 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         color: backgroundColor,
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          // Icon and label
-          Row(
-            children: [
-              Image.asset(data2,scale: 4,),
-              const SizedBox(width: 10),
-              Text(
-                displayText,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF111111), // black1111
+      child: FittedBox(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            // Icon and label
+            Row(
+              children: [
+                Image.asset(
+                  data2,
+                  scale: 4,
                 ),
-              ),
-            ],
-          ),
-          // Counter controls
-          Row(
-            children: [
-              // Decrement button
-              GestureDetector(
-                onTap: onDecrement,
-                child: const CircleAvatar(
-                  radius: 12,
-                  backgroundColor: Color(0xFF111111), // black1111
-                  child: Icon(Icons.remove, color: Colors.white),
+                const SizedBox(width: 10),
+                Text(
+                  displayText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF111111), // black1111
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              // Counter value
-              counterNotifier != null
-                  ? ValueListenableBuilder<int>(
-                valueListenable: counterNotifier!,
-                builder: (context, value, child) {
-                  return Text(
-                    '$value',
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF111111), // black1111
-                    ),
-                  );
-                },
-              )
-                  : const Text(
-                '0',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xFF111111), // black1111
+              ],
+            ),
+            // Counter controls
+            Row(
+              children: [
+                // Decrement button
+                GestureDetector(
+                  onTap: onDecrement,
+                  child: const CircleAvatar(
+                    radius: 12,
+                    backgroundColor: Color(0xFF111111), // black1111
+                    child: Icon(Icons.remove, color: Colors.white),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              // Increment button
-              GestureDetector(
-                onTap: onIncrement,
-                child: const CircleAvatar(
-                  radius: 12,
-                  backgroundColor: Color(0xFF111111), // black1111
-                  child: Icon(Icons.add, color: Colors.white),
+                const SizedBox(width: 10),
+                // Counter value
+                counterNotifier != null
+                    ? ValueListenableBuilder<int>(
+                        valueListenable: counterNotifier!,
+                        builder: (context, value, child) {
+                          return Text(
+                            '$value',
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF111111), // black1111
+                            ),
+                          );
+                        },
+                      )
+                    : const Text(
+                        '0',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF111111), // black1111
+                        ),
+                      ),
+                const SizedBox(width: 10),
+                // Increment button
+                GestureDetector(
+                  onTap: onIncrement,
+                  child: const CircleAvatar(
+                    radius: 12,
+                    backgroundColor: Color(0xFF111111), // black1111
+                    child: Icon(Icons.add, color: Colors.white),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

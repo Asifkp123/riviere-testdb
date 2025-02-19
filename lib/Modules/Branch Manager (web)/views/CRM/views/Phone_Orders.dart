@@ -6,18 +6,13 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/widgets/buildPagination.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../Branch Controller/crmController.dart';
-import '../widgets/buildDownloadButton.dart';
-import '../widgets/buildInfoCard.dart';
 
 class PhoneOrders extends StatelessWidget {
   PhoneOrders({super.key});

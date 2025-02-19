@@ -21,6 +21,7 @@ class AdminProvider with ChangeNotifier {
     getProductCategories();
     getAllProducts();
     getProductsPriceByCategory();
+    getComplaintCategory();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
   int _selectedIndex = 0;
@@ -316,7 +317,7 @@ class AdminProvider with ChangeNotifier {
   ///get region
 
   List<RegionModel> regionModelList = [];
-  void getRegionsForAdmin() {
+  Future<void> getRegionsForAdmin() async {
     db.collection("REGIONS").orderBy("ADDED_DATE", descending: true).get().then(
       (value) {
         if (value.docs.isNotEmpty) {
@@ -350,7 +351,15 @@ class AdminProvider with ChangeNotifier {
       await db.collection("DELETED_REGIONS")
         ..doc(regionId).set(delRegions);
       await db.collection("REGIONS").doc(regionId).delete();
-      getRegionsForAdmin();
+      // Clear the selected region if it was the deleted one
+      if (selectedRegionId == regionId) {
+        selectedRegionId = null;
+      }
+
+      // Remove the region from the local list
+      regionModelList.removeWhere((region) => region.regionId == regionId);
+
+      await getRegionsForAdmin();
       notifyListeners();
     }
     notifyListeners();
@@ -422,7 +431,7 @@ class AdminProvider with ChangeNotifier {
 
   ///get customer types
   List<CustomerTypeModel> customerTypeList = [];
-  void getCustomerType() {
+  Future<void> getCustomerType() async {
     db
         .collection("CUSTOMER_TYPES")
         .orderBy("ADDED_DATE", descending: true)
@@ -448,18 +457,22 @@ class AdminProvider with ChangeNotifier {
   }
 
   ///delete customer type
-  void deleteCustomerType(BuildContext context, String regionId) async {
+  void deleteCustomerType(BuildContext context, String custId) async {
     DocumentSnapshot value =
-        await db.collection("CUSTOMER_TYPES").doc(regionId).get();
+        await db.collection("CUSTOMER_TYPES").doc(custId).get();
 
     if (value.exists) {
       Map<String, dynamic> delRegions =
           Map<String, dynamic>.from(value.data() as Map);
       delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
-      await db.collection("DELETED_CUSTOMER_TYPES").doc(regionId).set(delRegions);
-      await db.collection("CUSTOMER_TYPES").doc(regionId).delete();
-      getCustomerType();
+      await db.collection("DELETED_CUSTOMER_TYPES").doc(custId).set(delRegions);
+      await db.collection("CUSTOMER_TYPES").doc(custId).delete();
+      if(selectedCustId==custId){
+        selectedCustId=null;
+      }
+      customerTypeList.removeWhere((item) => item.custId==custId,);
+       await getCustomerType();
       notifyListeners();
     }
     notifyListeners();
@@ -532,7 +545,7 @@ class AdminProvider with ChangeNotifier {
   ///get suppliers
 
   List<SupplierModel> supplierModelList = [];
-  void getSupplierForAdmin() {
+  Future<void> getSupplierForAdmin() async {
     db
         .collection("SUPPLIERS")
         .orderBy("ADDED_DATE", descending: true)
@@ -558,18 +571,22 @@ class AdminProvider with ChangeNotifier {
   }
 
   ///deletesuppliers
-  void deleteSupplierForAdmin(BuildContext context, String regionId) async {
+  void deleteSupplierForAdmin(BuildContext context, String supplierId) async {
     DocumentSnapshot value =
-        await db.collection("SUPPLIERS").doc(regionId).get();
+        await db.collection("SUPPLIERS").doc(supplierId).get();
 
     if (value.exists) {
       Map<String, dynamic> delRegions =
           Map<String, dynamic>.from(value.data() as Map);
       delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
-      await db.collection("DELETED_SUPPLIERS").doc(regionId).set(delRegions);
-      await db.collection("SUPPLIERS").doc(regionId).delete();
-      getSupplierForAdmin();
+      await db.collection("DELETED_SUPPLIERS").doc(supplierId).set(delRegions);
+      await db.collection("SUPPLIERS").doc(supplierId).delete();
+      if(selectedSupplierId==supplierId){
+        selectedSupplierId=null;
+      }
+      supplierModelList.removeWhere((item) =>item.supplierId==supplierId ,);
+      await getSupplierForAdmin();
       notifyListeners();
     }
     notifyListeners();
@@ -798,44 +815,7 @@ class AdminProvider with ChangeNotifier {
     setSelectedLocRoute(route);
   }
 
-  ///
-  // Update the setSelectedLocRoutes function to trigger filtering immediately
-//   void setSelectedLocRoutes(String route) {
-//     selectedRoute = route;
-//
-//     // Filter locations immediately when route is selected
-//     _filteredLocationsModelList = locationsModelList.where((loc) {
-//       bool matchesRegion = _selectedRegions == "All" || loc.regionName == _selectedRegions;
-//       bool matchesRoute = route.isEmpty || loc.routeNo == route;
-//       return matchesRegion && matchesRoute;
-//     }).toList();
-//
-//     notifyListeners();
-//   }
-//
-// // Keep your existing searchLocations function for the search button
-//   void searchLocations() {
-//     _filteredLocationsModelList = locationsModelList.where((loc) {
-//       bool matchesRegion = _selectedRegions == "All" || loc.regionName == _selectedRegions;
-//       bool matchesRoute = selectedRoute.isEmpty || loc.routeNo == selectedRoute;
-//       return matchesRegion && matchesRoute;
-//     }).toList();
-//
-//     notifyListeners();
-//   }
-//
-// // Update resetSelection to properly reset everything
-//   void resetSelection() {
-//     _selectedRegions = "All";
-//     selectedRoute = "";
-//     filteredRoutes = [];
-//
-//     // Reset to show all locations
-//     _filteredLocationsModelList = List.from(locationsModelList);
-//
-//     notifyListeners();
-//   }
-///
+
 
 // Initialize the filtered list with all locations
   void initializeFilteredList() {
@@ -2292,24 +2272,133 @@ class AdminProvider with ChangeNotifier {
   TextEditingController productOfferPriceAjmanController = TextEditingController();
 
 
+  ///-----------ADD COMPLAINT CATEGORY--------------------------------------------------
 
+  TextEditingController complaintNameController = TextEditingController();
+  void addComplaintCategory(BuildContext context, String from, String oldId) {
+    String id = oldId;
+    HashMap<String, Object> complaint = HashMap();
+    if (from == "NEW") {
+      id = DateTime.now().microsecondsSinceEpoch.toString();
+      complaint["COMPLAINT_ID"] = "C" + id;
+      complaint["ADDED_DATE"] = DateTime.now();
+    }
 
-  List<String> _complaintTitles = [
-    'Quality',
-    'Service',
-    'Leaking',
-    'Dispenser',
-    'Replacement'
-  ];
+    complaint["COMPLAINT"] = complaintNameController.text;
+    complaint["ADDED_BY"] = "";
+    db.collection("COMPLAINT_CATEGORY").doc(id).set(complaint, SetOptions(merge: true));
 
-  List<String> get complaintTitles => _complaintTitles;
+    if (from == "NEW") {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("Successfully Added"),
+        backgroundColor: Colors.green,
+      ));
+    } else {
+      HashMap<String, Object> logmap = HashMap();
+      logmap["EDITED_BY"] = "";
+      logmap["EDITED_TIME"] = DateTime.now();
+      db
+          .collection("COMPLAINT_CATEGORY")
+          .doc(oldId)
+          .collection("LOGS")
+          .doc(id)
+          .set(logmap, SetOptions(merge: true));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("Edited successfully"),
+        backgroundColor: Colors.green,
+      ));
+    }
+    getComplaintCategory();
+    notifyListeners();
+  }
 
-  void addCategory(String category) {
-    if (category.isNotEmpty && !_complaintTitles.contains(category)) {
-      _complaintTitles.add(category);
-      notifyListeners(); // Notify UI to update
+  ///get complaint category
+  List<ComplaintModel> complaintCategoryList = [];
+  Future<void> getComplaintCategory() async {
+    db
+        .collection("COMPLAINT_CATEGORY")
+        .orderBy("ADDED_DATE", descending: true)
+        .get()
+        .then(
+          (value) {
+        if (value.docs.isNotEmpty) {
+          complaintCategoryList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> complaint = element.data();
+            complaintCategoryList.add(ComplaintModel(
+                element.id,
+                complaint["COMPLAINT"].toString() ?? ""
+            )
+            );
+          }
+          notifyListeners();
+        }
+      },
+    );
+  }
+
+  ///clear complaint category
+  void clearComplaintCategory() {
+    complaintNameController.clear();
+  }
+
+  ///delete complaint category type
+
+  Future<void> deleteComplaintCategory(BuildContext context, String complaintId) async {
+    try {
+      DocumentSnapshot value = await db.collection("COMPLAINT_CATEGORY").doc(complaintId).get();
+
+      if (value.exists) {
+        Map<String, dynamic> delRegions = Map<String, dynamic>.from(value.data() as Map);
+        delRegions["DELETED_BY"] = "";
+        delRegions["DELETED_TIME"] = DateTime.now();
+
+        await db.collection("DELETED_COMPLAINT_CATEGORY").doc(complaintId).set(delRegions);
+        await db.collection("COMPLAINT_CATEGORY").doc(complaintId).delete();
+
+        // Remove the item from the local list
+        complaintCategoryList.removeWhere((item) => item.complaintId == complaintId);
+
+        // Clear any selected complaint if it was the deleted one
+        if (selectedComplaintId == complaintId) {
+          selectedComplaintId = null;
+        }
+
+        notifyListeners();
+
+        // Refresh the list from Firebase
+        await getComplaintCategory();
+      }
+    } catch (e) {
+      print("Error deleting complaint category: $e");
     }
   }
+
+  String? selectedComplaintId;
+  void toggleComplaintSelection(String complaintId) {
+    if (selectedComplaintId == complaintId) {
+      selectedComplaintId = null;
+    } else {
+      selectedComplaintId = complaintId;
+    }
+    notifyListeners();
+  }
+
+  ///edit complaint category
+  String? editingComplaintId; //editing an existing region or adding a new one.
+  void editComplaintCategory(BuildContext context, String complaintId) {
+    db.collection("COMPLAINT_CATEGORY").doc(complaintId).get().then(
+          (value) {
+        Map<dynamic, dynamic> complaint = value.data() as Map;
+        if (value.exists) {
+          complaintNameController.text = complaint["COMPLAINT"].toString();
+          editingComplaintId = complaintId;
+        }
+      },
+    );
+  }
+
+
 
 // list mouse Pointer container selection..............
   int _hoveredIndex = -1;

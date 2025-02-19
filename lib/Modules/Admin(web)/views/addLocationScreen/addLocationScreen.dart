@@ -116,39 +116,23 @@ class AddLocationScreen extends StatelessWidget {
                             child: Consumer<AdminProvider>(
                               builder: (context1, rValue, child) {
                                 final routes=rValue.getRouteNumbers(context1, rValue.selectedRegions).toSet().toList();
+                                return
+                                  CustomDropdown(
+                                  title: "",
+                                  hintText: "Select Routes",
+                                  options: routes,
+                                  onSelected: (String? selection) {
+                                    if (selection != null) {
+                                      print("Selected Route: $selection");
+                                      rValue.setSelectedLocRoutes(selection);
+                                    }
+                                  },
+                                  borderRadius: 30,
+                                  borderColor: grey9B9B,
+                                  showShadow: true,
+                                  showTitle: false,
+                                  value: rValue.selectedRoute.isEmpty ? null : rValue.selectedRoute, // Set to null if no route is selected
 
-                                // Check if no location is available for the selected route
-                                bool noLocation = rValue.selectedRoute.isNotEmpty && rValue.filteredLocationsModelList.isEmpty;                                return
-                                  Column(
-                                    children: [
-                                      CustomDropdown(
-                                      title: "",
-                                      hintText: "Select Routes",
-                                      options: routes,
-                                      onSelected: (String? selection) {
-                                        if (selection != null) {
-                                          print("Selected Route: $selection");
-                                          rValue.setSelectedLocRoutes(selection);
-                                        }
-                                      },
-                                      borderRadius: 30,
-                                      borderColor: grey9B9B,
-                                      showShadow: true,
-                                      showTitle: false,
-                                      value: rValue.selectedRoute.isEmpty ? null : rValue.selectedRoute, // Set to null if no route is selected
-
-                                                                      ),
-                                      if (noLocation)
-                                        Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: Text_Widget(
-                                            text: 'No location available for the selected route.',
-                                            fontSize: 16,
-                                            fontweight: wt500,
-                                            color: Colors.red,
-                                          ),
-                                        ),
-                                    ],
                                   );
 
                                 },
@@ -163,14 +147,12 @@ class AddLocationScreen extends StatelessWidget {
 
 
 
-
                   Spacer(),
                   //serach buttton
                   GestureDetector(
                     onTap: () {
                       print("Tapped on the search button ");
                       values.searchLocations();
-                      // sValue.filterRoutes(sValue.getRouteNumbers(context2, sValue.selectedRegions));
                     },
                     child: Container(
                       padding: EdgeInsets.symmetric(horizontal: 18),
@@ -229,34 +211,60 @@ class AddLocationScreen extends StatelessWidget {
                 child: Consumer<AdminProvider>(
                     builder: (context1, value1, child) {
 
-                      // if(value1.filteredLocationsModelList.isEmpty){
-                      //   return Center(
-                      //     child: Column(
-                      //       mainAxisAlignment: MainAxisAlignment.center,
-                      //       children: [
-                      //         Icon(
-                      //           Icons.location_off,
-                      //           size: 48,
-                      //           color: grey5454,
-                      //         ),
-                      //         sizedBoxHT10,
-                      //         Text_Widget(
-                      //           text: 'No locations found',
-                      //           fontSize: 18,
-                      //           fontweight: wt500,
-                      //           color: grey5454,
-                      //         ),
-                      //         sizedBoxHT10,
-                      //         Text_Widget(
-                      //           text: 'Try adjusting your filter criteria',
-                      //           fontSize: 14,
-                      //           fontweight: wt400,
-                      //           color: grey9B9B,
-                      //         ),
-                      //       ],
-                      //     ),
-                      //   );
-                      // }
+                      bool hasLocations = value1.selectedRoute.isEmpty ||
+                          value1.locationsModelList.any((loc) =>
+                          loc.routeNo == value1.selectedRoute &&
+                              (value1.selectedRegions.contains(loc.regionName) ||
+                                  value1.selectedRegions.contains("All")));
+
+                      if (!hasLocations && value1.selectedRoute.isNotEmpty) {
+                        // Show no locations message in a container that looks like a list item
+                        return Container(
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(15),
+                            color: whiteFFFF,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.1),
+                                spreadRadius: 2,
+                                blurRadius: 2,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Row(
+
+
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text_Widget(
+                                        text: 'No locations found!',
+                                        fontSize: 16,
+                                        fontweight: wt500,
+                                        textAlign:  TextAlign.center,
+                                        color: grey5454,
+                                      ),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                        text: 'No locations available for the selected route and region.',
+                                        fontSize: 14,
+                                        fontweight: wt400,
+                                        textAlign: TextAlign.center,
+                                        color: grey9B9B,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
                   return ListView.separated(
                     itemCount: value1.filteredLocationsModelList.length,
                     shrinkWrap: true,
@@ -731,20 +739,3 @@ class CreateLocationScreen extends StatelessWidget {
 }
 
 
-///ist
-//   CustomAutocomplete(
-//   height: 44,
-//   title: "",
-//   hintText: "Select Routes",
-//   options: rValue.getRouteNumbers(context1,rValue.selectedRegions),
-//   onSelected: (String selection) {
-//     print("Selected Route:$selection");
-//     rValue.setSelectedRoutes(selection);//Store selected route
-//     // rValue.searchLocations(); // Trigger filtering after route selection
-//
-//   },
-//   borderRadius: 30,
-//   borderColor: grey9B9B,
-//   showShadow: true,
-//   showTitle: false,
-// );

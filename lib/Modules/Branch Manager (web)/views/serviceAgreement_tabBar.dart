@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_cancel.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_extra.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_lost.dart';
