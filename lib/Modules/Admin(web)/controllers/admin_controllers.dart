@@ -3,14 +3,15 @@ import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
+import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/hotCoolDispenser.dart';
 import '../../../Constants/my_functions.dart';
 import '../models/adminModels.dart';
-import
-'../views/addStaffScreen/AddStaffScreen.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 
 class AdminProvider with ChangeNotifier {
@@ -23,10 +24,12 @@ class AdminProvider with ChangeNotifier {
     getAllProducts();
     getProductsPriceByCategory();
     getComplaintCategory();
+    getAllOffers();
     getNotification();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
+  firebase_storage.Reference ref = FirebaseStorage.instance.ref("IMAGEURL");
   int _selectedIndex = 0;
   String _selectedCity = 'All';
 
@@ -282,10 +285,7 @@ class AdminProvider with ChangeNotifier {
     HashMap<String, Object> addRegion = HashMap();
 
     if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
+      id = DateTime.now().microsecondsSinceEpoch.toString();
       addRegion["REGION_ID"] = "R" + id;
       addRegion["ADDED_DATE"] = DateTime.now();
     }
@@ -297,7 +297,7 @@ class AdminProvider with ChangeNotifier {
         .doc(id)
         .set(addRegion, SetOptions(merge: true))
         .then(
-          (value) {
+      (value) {
         if (from == "NEW") {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text("Successfully Added New Region"),
@@ -314,7 +314,7 @@ class AdminProvider with ChangeNotifier {
               .doc(id)
               .set(logmap, SetOptions(merge: true));
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text("Region Edited successfully"),
+            content: Text("Region Edited Successfully"),
             backgroundColor: Colors.green,
           ));
         }
@@ -325,14 +325,12 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   ///get region
 
   List<RegionModel> regionModelList = [];
-
   Future<void> getRegionsForAdmin() async {
     db.collection("REGIONS").orderBy("ADDED_DATE", descending: true).get().then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           regionModelList.clear();
           for (var element in value.docs) {
@@ -357,7 +355,7 @@ class AdminProvider with ChangeNotifier {
 
     if (value.exists) {
       Map<String, dynamic> delRegions =
-      Map<String, dynamic>.from(value.data() as Map);
+          Map<String, dynamic>.from(value.data() as Map);
       delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
       await db.collection("DELETED_REGIONS")
@@ -379,17 +377,15 @@ class AdminProvider with ChangeNotifier {
 
   String? editingRegionId; //editing an existing region or adding a new one.
   String? selectedRegionId;
-
   void editRegionForAdmin(BuildContext context, String regionId) {
     db.collection("REGIONS").doc(regionId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> region = value.data() as Map;
         if (value.exists) {
           regionNameController.text = region["REGION_NAME"].toString();
           editingRegionId = regionId;
         }
       },
-
     );
   }
 
@@ -405,23 +401,21 @@ class AdminProvider with ChangeNotifier {
   ///Add customer type--------------------------------------------------------------------------
 
   TextEditingController customerNameController = TextEditingController();
-
   void addCustomerType(BuildContext context, String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> custType = HashMap();
     if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
+      id = DateTime.now().microsecondsSinceEpoch.toString();
       custType["CUSTOMER_ID"] = "C" + id;
       custType["ADDED_DATE"] = DateTime.now();
     }
 
     custType["CUSTOMER_NAME"] = customerNameController.text;
     custType["ADDED_BY"] = "";
-    db.collection("CUSTOMER_TYPES").doc(id).set(
-        custType, SetOptions(merge: true));
+    db
+        .collection("CUSTOMER_TYPES")
+        .doc(id)
+        .set(custType, SetOptions(merge: true));
 
     if (from == "NEW") {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -456,7 +450,7 @@ class AdminProvider with ChangeNotifier {
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           customerTypeList.clear();
           for (var element in value.docs) {
@@ -478,19 +472,21 @@ class AdminProvider with ChangeNotifier {
   ///delete customer type
   void deleteCustomerType(BuildContext context, String custId) async {
     DocumentSnapshot value =
-    await db.collection("CUSTOMER_TYPES").doc(custId).get();
+        await db.collection("CUSTOMER_TYPES").doc(custId).get();
 
     if (value.exists) {
       Map<String, dynamic> delRegions =
-      Map<String, dynamic>.from(value.data() as Map);
+          Map<String, dynamic>.from(value.data() as Map);
       delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
       await db.collection("DELETED_CUSTOMER_TYPES").doc(custId).set(delRegions);
       await db.collection("CUSTOMER_TYPES").doc(custId).delete();
-      if (selectedCustId == custId) {
-        selectedCustId = null;
+      if(selectedCustId==custId){
+        selectedCustId=null;
       }
-      customerTypeList.removeWhere((item) => item.custId == custId,);
+      customerTypeList.removeWhere(
+        (item) => item.custId == custId,
+      );
       await getCustomerType();
       notifyListeners();
     }
@@ -498,7 +494,6 @@ class AdminProvider with ChangeNotifier {
   }
 
   String? selectedCustId;
-
   void toggleCustTypeSelection(String custId) {
     if (selectedCustId == custId) {
       selectedCustId = null;
@@ -512,7 +507,7 @@ class AdminProvider with ChangeNotifier {
   String? editingCustomerId; //editing an existing region or adding a new one.
   void editCustomerType(BuildContext context, String custId) {
     db.collection("CUSTOMER_TYPES").doc(custId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> cust = value.data() as Map;
         if (value.exists) {
           customerNameController.text = cust["CUSTOMER_NAME"].toString();
@@ -525,15 +520,11 @@ class AdminProvider with ChangeNotifier {
   ///Supplier------------------------------------------------------------
 
   TextEditingController supplierNameController = TextEditingController();
-
   void addSuppliersForAdmin(BuildContext context, String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> supplier = HashMap();
     if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
+      id = DateTime.now().microsecondsSinceEpoch.toString();
       supplier["SUPPLIER_ID"] = "S" + id;
       supplier["ADDED_DATE"] = DateTime.now();
     }
@@ -569,14 +560,13 @@ class AdminProvider with ChangeNotifier {
   ///get suppliers
 
   List<SupplierModel> supplierModelList = [];
-
   Future<void> getSupplierForAdmin() async {
     db
         .collection("SUPPLIERS")
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           supplierModelList.clear();
           for (var element in value.docs) {
@@ -598,11 +588,11 @@ class AdminProvider with ChangeNotifier {
   ///deletesuppliers
   void deleteSupplierForAdmin(BuildContext context, String supplierId) async {
     DocumentSnapshot value =
-    await db.collection("SUPPLIERS").doc(supplierId).get();
+        await db.collection("SUPPLIERS").doc(supplierId).get();
 
     if (value.exists) {
       Map<String, dynamic> delRegions =
-      Map<String, dynamic>.from(value.data() as Map);
+          Map<String, dynamic>.from(value.data() as Map);
       delRegions["DELETED_BY"] = "";
       delRegions["DELETED_TIME"] = DateTime.now();
       await db.collection("DELETED_SUPPLIERS").doc(supplierId).set(delRegions);
@@ -610,7 +600,9 @@ class AdminProvider with ChangeNotifier {
       if (selectedSupplierId == supplierId) {
         selectedSupplierId = null;
       }
-      supplierModelList.removeWhere((item) => item.supplierId == supplierId,);
+      supplierModelList.removeWhere(
+        (item) => item.supplierId == supplierId,
+      );
       await getSupplierForAdmin();
       notifyListeners();
     }
@@ -651,7 +643,6 @@ class AdminProvider with ChangeNotifier {
   /// ---------------------------------------------ADD LOCATIONS----------------------------------
 
   String _selectedLocRegion = '';
-
   String get selectedLocRegion => _selectedLocRegion;
 
   void updateLocRegion(String newRegion) {
@@ -661,7 +652,6 @@ class AdminProvider with ChangeNotifier {
   }
 
   String _selectedLocRoute = '';
-
   String get selectedLocRoute => _selectedLocRoute;
 
   void updateLocRoute(String newRoute) {
@@ -671,8 +661,8 @@ class AdminProvider with ChangeNotifier {
 
 // Add function to get routes for a specific region
   List<String> getRoutesByRegion(BuildContext context, String region) {
-    DatabaseFunctionProvider dbPro = Provider.of<DatabaseFunctionProvider>(
-        context, listen: false);
+    DatabaseFunctionProvider dbPro =
+        Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
     if (region.isEmpty) {
       // If no region is selected, return an empty list
@@ -686,18 +676,13 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
   TextEditingController locationNameController = TextEditingController();
-
   void addLocationsForAdmin(BuildContext context, String from, String oldId) {
     String id = oldId;
     HashMap<String, Object> addLoc = HashMap();
 
     if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
+      id = DateTime.now().microsecondsSinceEpoch.toString();
       addLoc["LOCATION_ID"] = "L" + id;
       addLoc["ADDED_DATE"] = DateTime.now();
     }
@@ -708,7 +693,9 @@ class AdminProvider with ChangeNotifier {
     addLoc["ADDED_BY"] = "";
 
     // Use async/await to ensure proper synchronization
-    db.collection("LOCATIONS").doc(id)
+    db
+        .collection("LOCATIONS")
+        .doc(id)
         .set(addLoc, SetOptions(merge: true))
         .then((_) async {
       if (from == "NEW") {
@@ -800,14 +787,11 @@ class AdminProvider with ChangeNotifier {
 
   List<LocationsModel> locationsModelList = [];
 
-
   String _selectedRegions = 'All';
-
   String get selectedRegions => _selectedRegions;
 
   String selectedRoute = "";
   List<String> filteredRoutes = [];
-
 // This will store the temporary list while not searching
   List<LocationsModel> _filteredLocationsModelList = [];
 
@@ -827,8 +811,8 @@ class AdminProvider with ChangeNotifier {
   // Update searchLocations to maintain proper filtering
   void searchLocations() {
     _filteredLocationsModelList = locationsModelList.where((loc) {
-      bool matchesRegion = _selectedRegions == "All" ||
-          loc.regionName == _selectedRegions;
+      bool matchesRegion =
+          _selectedRegions == "All" || loc.regionName == _selectedRegions;
       bool matchesRoute = selectedRoute.isEmpty || loc.routeNo == selectedRoute;
       return matchesRegion && matchesRoute;
     }).toList();
@@ -838,8 +822,8 @@ class AdminProvider with ChangeNotifier {
 
   //
   void resetSelection() {
-    print("Before reset: $_selectedRegions, $selectedRoute, ${filteredRoutes
-        .length}");
+    print(
+        "Before reset: $_selectedRegions, $selectedRoute, ${filteredRoutes.length}");
 
     selectedRoute = ""; // Reset selected route to empty
     filteredRoutes = [];
@@ -850,15 +834,14 @@ class AdminProvider with ChangeNotifier {
         .toList();
 
     notifyListeners();
-    print("After reset: $_selectedRegions, $selectedRoute, ${filteredRoutes
-        .length}");
+    print(
+        "After reset: $_selectedRegions, $selectedRoute, ${filteredRoutes.length}");
   }
 
 // Fix the method name to match what's called in the UI
   void setSelectedLocRoutes(String route) {
     setSelectedLocRoute(route);
   }
-
 
 // Initialize the filtered list with all locations
   void initializeFilteredList() {
@@ -890,8 +873,8 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> getRouteNumbers(BuildContext context, String selectedRegion) {
-    DatabaseFunctionProvider dbPro = Provider.of<DatabaseFunctionProvider>(
-        context, listen: false);
+    DatabaseFunctionProvider dbPro =
+        Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
     // Fix: Use the parameter selectedRegion instead of the class property
     if (selectedRegion == "All") {
@@ -906,7 +889,6 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
   ///clear Locations
   void clearLocationsForAdmin() {
     locationNameController.clear();
@@ -915,13 +897,12 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   void deleteLocationsForAdmin(BuildContext context, String locId) async {
     DocumentSnapshot value = await db.collection("LOCATIONS").doc(locId).get();
 
     if (value.exists) {
-      Map<String, dynamic> delLoc = Map<String, dynamic>.from(
-          value.data() as Map);
+      Map<String, dynamic> delLoc =
+          Map<String, dynamic>.from(value.data() as Map);
       delLoc["DELETED_BY"] = "";
       delLoc["DELETED_TIME"] = DateTime.now();
 
@@ -932,20 +913,18 @@ class AdminProvider with ChangeNotifier {
       await batch.commit();
 
       // Update local lists immediately
-      locationsModelList.removeWhere((location) =>
-      location.locationId == locId);
-      filteredLocationsModelList.removeWhere((location) =>
-      location.locationId == locId);
-
+      locationsModelList
+          .removeWhere((location) => location.locationId == locId);
+      filteredLocationsModelList
+          .removeWhere((location) => location.locationId == locId);
 
       notifyListeners();
     }
   }
 
-
   void editLocationForAdmin(String locId) {
     db.collection("LOCATIONS").doc(locId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> loc = value.data() as Map;
         if (value.exists) {
           locationNameController.text = loc["LOCATION_NAME"].toString();
@@ -955,7 +934,6 @@ class AdminProvider with ChangeNotifier {
       },
     );
   }
-
 
   ///---------------------------------------------------------------------------------------------------------------
   // Enable/Disable Region Editing
@@ -1109,7 +1087,10 @@ class AdminProvider with ChangeNotifier {
 
 
       // sub collection LOGS
-      String logId = DateTime.now().millisecondsSinceEpoch.toString();
+      String logId = DateTime
+          .now()
+          .millisecondsSinceEpoch
+          .toString();
       await db.collection("BUILDINGS").doc(buildingId).collection("LOGS").doc(
           logId).set({
         "EDITED_BY": "",
@@ -1282,7 +1263,6 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
   }
-
   //for pass the region to detail page......
   String detailsPageRegion = '';
 
@@ -1543,8 +1523,7 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    final routeValue = Provider.of<DatabaseFunctionProvider>(
-        context, listen: false);
+    final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
 
     // Get route ID
     List<String> selectedRouteIds = [];
@@ -1647,6 +1626,7 @@ class AdminProvider with ChangeNotifier {
 
       _isDeactivated = _tempDeactivationStatus;
       notifyListeners();
+
     } catch (erorrrrrr) {
       print("Error updating deactivation status: $erorrrrrr");
     }
@@ -1834,6 +1814,7 @@ class AdminProvider with ChangeNotifier {
   bool isAddProductLoading = false;
 
   void addProduct(BuildContext context) async {
+
     isAddProductLoading = true;
     notifyListeners();
 
@@ -1962,7 +1943,6 @@ class AdminProvider with ChangeNotifier {
       print("Error fetching products: $error");
     }
   }
-
 
   // get Location based Price List.................
 
@@ -2237,7 +2217,6 @@ class AdminProvider with ChangeNotifier {
         db.collection("PRODUCTS").doc(productId).delete();
       });
 
-
       notifyListeners();
     }
   }
@@ -2267,7 +2246,6 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
 // Upload product image to Firebase Storage and get the URL
 
   Future<String> uploadProductImageToFirebase() async {
@@ -2291,6 +2269,7 @@ class AdminProvider with ChangeNotifier {
   bool showAddProduct = false;
 
   void clearAddProductField() {
+
     productNameController.clear();
     productDescriptionController.clear();
     productOffPriceDubaiController.clear();
@@ -2368,18 +2347,17 @@ class AdminProvider with ChangeNotifier {
     String id = oldId;
     HashMap<String, Object> complaint = HashMap();
     if (from == "NEW") {
-      id = DateTime
-          .now()
-          .microsecondsSinceEpoch
-          .toString();
+      id = DateTime.now().microsecondsSinceEpoch.toString();
       complaint["COMPLAINT_ID"] = "C" + id;
       complaint["ADDED_DATE"] = DateTime.now();
     }
 
     complaint["COMPLAINT"] = complaintNameController.text;
     complaint["ADDED_BY"] = "";
-    db.collection("COMPLAINT_CATEGORY").doc(id).set(
-        complaint, SetOptions(merge: true));
+    db
+        .collection("COMPLAINT_CATEGORY")
+        .doc(id)
+        .set(complaint, SetOptions(merge: true));
 
     if (from == "NEW") {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -2414,16 +2392,13 @@ class AdminProvider with ChangeNotifier {
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           complaintCategoryList.clear();
           for (var element in value.docs) {
             Map<String, dynamic> complaint = element.data();
             complaintCategoryList.add(ComplaintModel(
-                element.id,
-                complaint["COMPLAINT"].toString() ?? ""
-            )
-            );
+                element.id, complaint["COMPLAINT"].toString() ?? ""));
           }
           notifyListeners();
         }
@@ -2438,25 +2413,27 @@ class AdminProvider with ChangeNotifier {
 
   ///delete complaint category type
 
-  Future<void> deleteComplaintCategory(BuildContext context,
-      String complaintId) async {
+  Future<void> deleteComplaintCategory(
+      BuildContext context, String complaintId) async {
     try {
-      DocumentSnapshot value = await db.collection("COMPLAINT_CATEGORY").doc(
-          complaintId).get();
+      DocumentSnapshot value =
+          await db.collection("COMPLAINT_CATEGORY").doc(complaintId).get();
 
       if (value.exists) {
-        Map<String, dynamic> delRegions = Map<String, dynamic>.from(
-            value.data() as Map);
+        Map<String, dynamic> delRegions =
+            Map<String, dynamic>.from(value.data() as Map);
         delRegions["DELETED_BY"] = "";
         delRegions["DELETED_TIME"] = DateTime.now();
 
-        await db.collection("DELETED_COMPLAINT_CATEGORY").doc(complaintId).set(
-            delRegions);
+        await db
+            .collection("DELETED_COMPLAINT_CATEGORY")
+            .doc(complaintId)
+            .set(delRegions);
         await db.collection("COMPLAINT_CATEGORY").doc(complaintId).delete();
 
         // Remove the item from the local list
-        complaintCategoryList.removeWhere((item) =>
-        item.complaintId == complaintId);
+        complaintCategoryList
+            .removeWhere((item) => item.complaintId == complaintId);
 
         // Clear any selected complaint if it was the deleted one
         if (selectedComplaintId == complaintId) {
@@ -2488,7 +2465,7 @@ class AdminProvider with ChangeNotifier {
   String? editingComplaintId; //editing an existing region or adding a new one.
   void editComplaintCategory(BuildContext context, String complaintId) {
     db.collection("COMPLAINT_CATEGORY").doc(complaintId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> complaint = value.data() as Map;
         if (value.exists) {
           complaintNameController.text = complaint["COMPLAINT"].toString();
@@ -2498,7 +2475,237 @@ class AdminProvider with ChangeNotifier {
     );
   }
 
+  // /// ------------------------ADD OFFER----------------------------------
+  //
+  // // for update offer region
+  // String _selectedOfferRegion = '';
+  // String get selectedOfferRegion => _selectedOfferRegion;
+  //
+  // void updateOfferRegion(String newRegion) {
+  //   _selectedOfferRegion = newRegion;
+  //   notifyListeners();
+  // }
+  //
+  // //for image picking
+  // Uint8List? offerImage;
+  //
+  // final ImagePicker pickerOffer = ImagePicker();
+  //
+  // Future<void> imageFromGalleryOffer(BuildContext context) async {
+  //   final pickedFile = await pickerOffer.pickImage(
+  //     source: ImageSource.gallery,
+  //     imageQuality: 15,
+  //   );
+  //
+  //   if (pickedFile != null) {
+  //     Uint8List imageBytes = (await pickedFile.readAsBytes()) as Uint8List;
+  //     offerImage = imageBytes;
+  //     notifyListeners();
+  //   }
+  //   notifyListeners();
+  // }
+  //
+  // String editOfferImage = "";
+  //
+  //  bool isLoadingOffer = false;
+  //
+  // Future<void> addOffer() async {
+  //   isLoadingOffer = true;
+  //   notifyListeners();
+  //   String downloadUrl = "";
+  //   String finalImageUrl='';
+  //   String id = DateTime.now().microsecondsSinceEpoch.toString();
+  //   HashMap<String, Object> offer = HashMap();
+  //   offer["OFFER_ID"] = id;
+  //   offer["OFFER_REGION"] = _selectedOfferRegion;
+  //   if (offerImage != null) {
+  //     print("move to selecte image");
+  //     try {
+  //       String time = DateTime.now().millisecondsSinceEpoch.toString();
+  //       Reference reference6 =
+  //       FirebaseStorage.instance.ref().child('Images').child(time);
+  //       await reference6.putData(offerImage!).whenComplete(() async {
+  //         downloadUrl = await reference6.getDownloadURL();
+  //         offer["OFFER_IMAGE"] = downloadUrl;
+  //
+  //         notifyListeners();
+  //       });
+  //     } catch (e) {
+  //       print("Error uploading image: $e");
+  //       isLoadingOffer = false;
+  //       notifyListeners();
+  //       return;
+  //     }
+  //   } else {
+  //     offer["OFFER_IMAGE"] = editOfferImage;
+  //   }
+  //
+  //   db.collection("OFFERS").doc(id).set(offer, SetOptions(merge: true));
+  //   notifyListeners();
+  // }
 
+  String _selectedOfferRegion = '';
+  String get selectedOfferRegion => _selectedOfferRegion;
+
+
+  void updateOfferRegion(String newRegion) {
+    _selectedOfferRegion = newRegion;
+    notifyListeners();
+  }
+
+  // Image Management
+  Uint8List? offerImage;
+  final ImagePicker pickerOffer = ImagePicker();
+  bool isLoadingOffer = false;
+  String editOfferImage = "";
+
+  Future<void> imageFromGalleryOffer(BuildContext context) async {
+    try {
+      final pickedFile = await pickerOffer.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 15,
+      );
+
+      if (pickedFile != null) {
+        offerImage = await pickedFile.readAsBytes();
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Error picking image: $e");
+      throw Exception('Failed to pick image: $e');
+    }
+  }
+
+  Future<void> addOffer() async {
+    try {
+      isLoadingOffer = true;
+      notifyListeners();
+
+      if (_selectedOfferRegion.isEmpty) {
+        throw Exception('Please select a region first');
+      }
+
+      String downloadUrl = "";
+      String id = DateTime.now().microsecondsSinceEpoch.toString();
+
+      final offerMap = HashMap<String, Object>();
+      offerMap["OFFER_ID"] = id;
+      offerMap["OFFER_REGION"] = _selectedOfferRegion;
+      offerMap["ADDED_BY"]="";
+      offerMap["ADDED_DATE"]=DateTime.now();
+
+      // Handle image upload
+      if (offerImage != null) {
+        try {
+          String time = DateTime.now().millisecondsSinceEpoch.toString();
+          Reference reference = FirebaseStorage.instance
+              .ref()
+              .child('Images')
+              .child('offers')
+              .child(time);
+
+          // Upload the image
+          await reference.putData(
+            offerImage!,
+            SettableMetadata(contentType: 'image/jpeg'),
+          );
+
+          // Get the download URL
+          downloadUrl = await reference.getDownloadURL();
+          offerMap["OFFER_IMAGE"] = downloadUrl;
+        } catch (e) {
+          print("Error uploading image: $e");
+          throw Exception('Failed to upload image: $e');
+        }
+      } else if (editOfferImage.isNotEmpty) {
+        offerMap["OFFER_IMAGE"] = editOfferImage;
+      } else {
+        throw Exception('Please select an image');
+      }
+
+      // Add to Firestore
+      await db.collection("OFFERS").doc(id).set(offerMap, SetOptions(merge: true));
+      getAllOffers();
+
+      // Reset state after successful upload
+      _selectedOfferRegion = '';
+      offerImage = null;
+      editOfferImage = "";
+
+      isLoadingOffer = false;
+      notifyListeners();
+    } catch (e) {
+      isLoadingOffer = false;
+      notifyListeners();
+      print("Error in addOffer: $e");
+      rethrow;
+    }
+  }
+List<OfferModel> offerModelList=[];
+  Future<void> getAllOffers() async {
+    db.collection("OFFERS").orderBy("ADDED_DATE").get().then((value) {
+      print("Fetched ${value.docs.length} offers from Firestore");
+      offerModelList.clear();
+      if (value.docs.isNotEmpty) {
+        for (var element in value.docs) {
+          // Map<dynamic, dynamic> offer = element.data();
+          Map<String, dynamic> offer = element.data() as Map<String, dynamic>;
+
+          offerModelList.add(OfferModel(
+              element.id,
+              offer["OFFER_REGION"] ?? "",
+              offer["OFFER_IMAGE"] ?? ""
+          ));
+
+
+        }
+        print("Processed ${offerModelList.length} offers");
+
+      }
+      notifyListeners();
+    }).catchError((error) {
+      print("Error fetching offers: $error");
+    });
+  }
+
+  Future<void> deleteOffer(
+      BuildContext context, String offerId) async {
+    try {
+      DocumentSnapshot value =
+      await db.collection("OFFERS").doc(offerId).get();
+
+      if (value.exists) {
+        Map<String, dynamic> delRegions =
+        Map<String, dynamic>.from(value.data() as Map);
+        delRegions["DELETED_BY"] = "";
+        delRegions["DELETED_TIME"] = DateTime.now();
+
+        await db
+            .collection("DELETED_OFFERS")
+            .doc(offerId)
+            .set(delRegions);
+        await db.collection("OFFERS").doc(offerId).delete();
+
+        // Remove the item from the local list
+        offerModelList
+            .removeWhere((item) => item.offerId == offerId);
+
+        // Clear any selected complaint if it was the deleted one
+        // if (selectedComplaintId == offerId) {
+        //   selectedComplaintId = null;
+        // }
+
+        notifyListeners();
+
+        // Refresh the list from Firebase
+        await getAllOffers();
+      }
+    } catch (e) {
+      print("Error deleting offers: $e");
+    }
+  }
+
+  ///-----------------------------------------------------------------------------------------------------------------
 // list mouse Pointer container selection..............
   int _hoveredIndex = -1;
 
@@ -2827,9 +3034,9 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  
+
   // get count for region tab..........
-  
+
   int getCountForRegionForNotificationRegion(String regionName, String? jobRole) {
     try {
       if (regionName == 'All') {
@@ -2924,7 +3131,7 @@ class AdminProvider with ChangeNotifier {
 
     // Log Collection,
     String logId = DateTime.now().millisecondsSinceEpoch.toString();
-    db.collection("NOTIFICATIONS").doc(notificationId).collection("LOGS")
+    db.collection("NOTIFICATIONS").doc(logId).collection("LOGS")
         .doc(logId)
         .set({
       "EDITED_BY": '',
@@ -2934,9 +3141,7 @@ class AdminProvider with ChangeNotifier {
     getNotification();
   }
 
-  // delete notification.....
   Future<void> deletedNotifications(String notificationId, BuildContext context) async {
-    notifyListeners();
     var notificationData = await db.collection("NOTIFICATIONS").doc(notificationId).get();
 
     if (notificationData.exists) {
@@ -2949,6 +3154,9 @@ class AdminProvider with ChangeNotifier {
       });
 
       await db.collection("NOTIFICATIONS").doc(notificationId).delete();
+
+      await getNotification();
+
     }
   }
 
@@ -2961,18 +3169,6 @@ class AdminProvider with ChangeNotifier {
     _selectedJobRoleNotification = "";
     notifyListeners();
   }
-// passing for edit page.... means addNotification click time not clear the data.....
-  String notificationRegion = '';
 
-  void setNotificationPageRegion(String region) {
-    notificationRegion = region;
-    notifyListeners();
-  }
-
-  String notificationRoutes = '';
-  void setNotificationPageRoutes(String routes) {
-    notificationRoutes = routes;
-    notifyListeners();
-  }
 
 }

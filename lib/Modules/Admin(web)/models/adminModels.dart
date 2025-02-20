@@ -171,6 +171,12 @@ class ComplaintModel{
   String complaintName;
   ComplaintModel(this.complaintId,this.complaintName);
 }
+class OfferModel{
+  String offerId;
+  String regionName;
+  String offerImage;
+  OfferModel(this.offerId,this.regionName,this.offerImage);
+}
 
 // notification class
 class NotificationClass {
