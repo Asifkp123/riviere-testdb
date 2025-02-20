@@ -1109,10 +1109,7 @@ class AdminProvider with ChangeNotifier {
 
 
       // sub collection LOGS
-      String logId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String logId = DateTime.now().millisecondsSinceEpoch.toString();
       await db.collection("BUILDINGS").doc(buildingId).collection("LOGS").doc(
           logId).set({
         "EDITED_BY": "",
@@ -2927,7 +2924,7 @@ class AdminProvider with ChangeNotifier {
 
     // Log Collection,
     String logId = DateTime.now().millisecondsSinceEpoch.toString();
-    db.collection("NOTIFICATIONS").doc(logId).collection("LOGS")
+    db.collection("NOTIFICATIONS").doc(notificationId).collection("LOGS")
         .doc(logId)
         .set({
       "EDITED_BY": '',
@@ -2937,7 +2934,9 @@ class AdminProvider with ChangeNotifier {
     getNotification();
   }
 
+  // delete notification.....
   Future<void> deletedNotifications(String notificationId, BuildContext context) async {
+    notifyListeners();
     var notificationData = await db.collection("NOTIFICATIONS").doc(notificationId).get();
 
     if (notificationData.exists) {
@@ -2949,10 +2948,7 @@ class AdminProvider with ChangeNotifier {
         "DELETED_TIME": DateTime.now(),
       });
 
-      await db.collection("NOTIFICATIONS").doc(notificationId).delete(); 
-
-      await getNotification();
-
+      await db.collection("NOTIFICATIONS").doc(notificationId).delete();
     }
   }
 
@@ -2965,6 +2961,18 @@ class AdminProvider with ChangeNotifier {
     _selectedJobRoleNotification = "";
     notifyListeners();
   }
+// passing for edit page.... means addNotification click time not clear the data.....
+  String notificationRegion = '';
 
+  void setNotificationPageRegion(String region) {
+    notificationRegion = region;
+    notifyListeners();
+  }
+
+  String notificationRoutes = '';
+  void setNotificationPageRoutes(String routes) {
+    notificationRoutes = routes;
+    notifyListeners();
+  }
 
 }

@@ -111,7 +111,7 @@ class CreateNotificationScreen extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       child: PrimaryButton_Widget(
-                        text: 'Save',
+                        text: 'Add',
                         onPressed: () {
 
                           adminValue.notifyListeners();
