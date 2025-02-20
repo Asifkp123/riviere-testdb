@@ -13,6 +13,7 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
   final double? fontSize;
   final Color? backgroundColor;
   final FontWeight? fontWeight;
+  final List<Widget>? actions;
 
   const Appbar_Widget({
     super.key,
@@ -23,6 +24,7 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
     this.fontSize,
     this.fontWeight,
     this.backgroundColor,
+    this.actions
   });
 
   @override
@@ -52,6 +54,7 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
         fontweight: fontWeight ?? wt600,
         color: black0000,
       ),
+      actions: actions,
     );
   }
 

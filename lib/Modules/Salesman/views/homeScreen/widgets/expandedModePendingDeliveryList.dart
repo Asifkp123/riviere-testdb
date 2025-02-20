@@ -228,7 +228,8 @@ class PendingOrderDetailCard2 extends StatelessWidget {
                       decoration: BoxDecoration(
                           color: const Color.fromARGB(30, 255, 58, 48),
                           borderRadius: BorderRadius.circular(18)),
-                      child: Row(
+                      child:
+                      Row(
                         children: [
                           Text_Widget(
                             fontSize: 12,

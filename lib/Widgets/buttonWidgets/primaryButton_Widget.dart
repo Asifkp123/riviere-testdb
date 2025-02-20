@@ -11,7 +11,7 @@ class PrimaryButton_Widget extends StatelessWidget {
   final OutlinedBorder? shapeBorder;
   final FontWeight? fontweight;
   final Color? textColor;
-
+  final Color? borderColor;
 
 
   double? width;
@@ -27,6 +27,7 @@ class PrimaryButton_Widget extends StatelessWidget {
     this.shapeBorder,
     this.fontweight,
     this.textColor,
+    this.borderColor,
     this.width,
     this.height,
     this.fontSize,
@@ -43,6 +44,7 @@ class PrimaryButton_Widget extends StatelessWidget {
           backgroundColor: backgroundColor??blue3F9D,
           fixedSize: Size(width??177,height??41),
           shape:shapeBorder,
+          side: BorderSide(color: borderColor??Colors.transparent)
         ),
         child:
         Text(text,style: GoogleFonts.poppins(
