@@ -105,7 +105,8 @@ void main() async {
 
   runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
-      create: (context) => PaginationProvider(),
+      create: (context) => PaginationProvider
+      (),
     ),
     ChangeNotifierProvider(
       create: (context) => MainProvider(),

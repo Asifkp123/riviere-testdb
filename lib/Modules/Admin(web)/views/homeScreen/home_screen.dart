@@ -22,7 +22,7 @@ import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_orders_home_f
 import 'package:riviere/Modules/Admin(web)/views/productsScreen/addProductScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/productsScreen/productsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/refferalScreen/refferalScreen.dart';
-import 'package:riviere/Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/reportsDashboardScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
@@ -52,7 +52,7 @@ class HomeScreenForAdmin extends StatelessWidget {
     FOCRequestScreen(),
     ManageNotificationsScreen(),
     OffersScreen(),
-    ReportsScreen(),
+    ReportsDashboardScreen(),
     CustomerScreen(),
     SubscriptionPrizeScreen(),
     Consumer<AdminProvider>(
