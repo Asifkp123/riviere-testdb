@@ -70,7 +70,7 @@ class AddStaffPage extends StatelessWidget {
                             height: 120,
                             width: 120,
                             child: Center(
-                              child: staffValue.selectedImage == null
+                              child: staffValue.selectedStaffImage == null
                                   ? Icon(
                                       size: 55,
                                       Icons.person,
@@ -79,7 +79,7 @@ class AddStaffPage extends StatelessWidget {
                                   : ClipRRect(
                                       borderRadius: BorderRadius.circular(30),
                                       child: Image.memory(
-                                        staffValue.selectedImage!,
+                                        staffValue.selectedStaffImage!,
                                         width: 120,
                                         height: 120,
                                         fit: BoxFit.cover,
@@ -90,7 +90,7 @@ class AddStaffPage extends StatelessWidget {
                           SizedBox(height: 15),
                           InkWell(
                             onTap: () async {
-                              await staffValue.pickImage(context);
+                              await staffValue.pickStaffImage(context);
                             },
                             child: Container(
                               width: 130,
@@ -539,7 +539,8 @@ class AddStaffPage extends StatelessWidget {
                                         ),
                                       );
                                     } else {
-                                       staffValue.addStaffDetails(context);
+                                      await staffValue.addStaffDetails(context);
+                                       Navigator.pop(context);
                                       staffValue.clearStaffField();
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(
@@ -548,7 +549,7 @@ class AddStaffPage extends StatelessWidget {
                                           backgroundColor: Colors.green,
                                         ),
                                       );
-                                      Navigator.pop(context);
+
                                     }
                                   },
                                 ),

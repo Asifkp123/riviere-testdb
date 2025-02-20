@@ -23,11 +23,13 @@ import 'Widget/SharjaTextFieldGroup.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
   final String productId;
+  final String productImage;
   final String productName;
   final String productCategoryName;
   final Map<String,dynamic> productPrice;
   const ProductDetailsScreen({super.key,
     required this.productId,
+    required this.productImage,
     required this.productName,
     required this.productCategoryName,
     required this.productPrice,
@@ -109,16 +111,28 @@ class ProductDetailsScreen extends StatelessWidget {
                             height: 250,
                             width: 250,
                             decoration: BoxDecoration(
-                              // image: DecorationImage(
-                              //     image:
-                              //         AssetImage('assets/adminImages/petbottle.png')),
-                                color: whiteF4F4,
-                                borderRadius: BorderRadius.circular(12)),
-                            child: Image.asset(
-                              'assets/adminImages/petbottle.png',
-                              scale: 2,
+                              color: whiteF4F4,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: productImage.isNotEmpty
+                                ? Image.network(
+                              productImage,
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) {
+                                return Icon(
+                                  Icons.image_not_supported,
+                                  size: 50,
+                                  color: Colors.grey,
+                                );
+                              },
+                            )
+                                : Icon(
+                              Icons.image_not_supported,
+                              size: 50,
+                              color: Colors.grey,
                             ),
                           ),
+
                           sizedBoxHT10,
                           Text_Widget(
                             text: '  • Dimensions: 1200px × 800px ',
@@ -174,6 +188,7 @@ class ProductDetailsScreen extends StatelessWidget {
                                 onTap: () {
                                   callNext(ProductEditPage(
                                     productPrice: productPrice,
+                                    productImage: productImage,
                                     productName: productName,
                                     productId: productId,
                                     productCategoryName: productCategoryName,

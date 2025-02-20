@@ -1,3 +1,4 @@
+import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -9,9 +10,8 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
-import '../homeScreen/home_screen.dart';
+import '../../widgets/alertBox/confirmDeleteBox.dart';
 import 'Widget/AbuDhabiTextFieldGroup.dart';
 import 'Widget/AjmanTextFieldGroup.dart';
 import 'Widget/AlAlinTextfieldGroup.dart';
@@ -23,7 +23,6 @@ class AddProductScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Consumer<AdminProvider>(
       builder: (context1,addValue,child) {
         return Scaffold(
@@ -48,21 +47,97 @@ class AddProductScreen extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+
                           Container(
-                            padding: EdgeInsets.symmetric(vertical: 10),
                             height: 250,
                             width: 250,
                             decoration: BoxDecoration(
-                                // image: DecorationImage(
-                                //     image:
-                                //         AssetImage('assets/adminImages/petbottle.png')),
-                                color: whiteF4F4,
-                                borderRadius: BorderRadius.circular(12)),
-                            child: Image.asset(
-                              'assets/adminImages/petbottle.png',
-                              scale: 2,
+                              color: whiteF4F4,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: addValue.selectedProductImage == null
+                                ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                SizedBox(height: 20),
+
+                                // **Black Text: "Upload Image"**
+                                Text(
+                                  "Upload Image",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+
+                                SizedBox(height: 5),
+
+                                // **Gray Text: "Image should be JPEG or PNG"**
+                                Text(
+                                  "Image should be JPEG or PNG",
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+
+                                Spacer(),
+
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 23),
+                                  child: DottedBorder(
+                                    color: Color(0xff5B5EFC), // Dashed border color
+                                    strokeWidth: 2, // Border thickness
+                                    dashPattern: [15, 10], // Dash pattern (dashes & gaps)
+                                    borderType: BorderType.RRect, // Rounded rectangle border
+                                    radius: Radius.circular(12),
+                                    child: Container(
+                                      width: double.infinity,
+                                      padding: EdgeInsets.symmetric(vertical: 34),
+                                      alignment: Alignment.center,
+                                      child: PrimaryButton_Widget(
+                                        text: "Browse file",
+                                        backgroundColor: blue8ED0,
+                                        borderColor: Color(0xff5B5EFC),
+                                        onPressed: () async {
+                                          await addValue.pickProductImage(context);
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ),
+
+                                SizedBox(height: 10),
+                              ],
+                            )
+                                : GestureDetector(
+                              onTap: () {
+                                showRemoveProductImageDialog(
+                                  context,
+                                  sub: "Remove Image?",
+                                  cancelText: "No",
+                                  okText: "Yes",
+                                  onOkPressed: () {
+                                    addValue.removeProductImage();
+                                    back(context);
+                                  },
+                                );
+                              },
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.memory(
+                                  addValue.selectedProductImage!,
+                                  height: 250,
+                                  width: 250,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
                             ),
                           ),
+
+
                           sizedBoxHT10,
                           Text_Widget(
                             text: '  • Dimensions: 1200px × 800px ',
@@ -71,7 +146,7 @@ class AddProductScreen extends StatelessWidget {
                             color: grey5454,
                           ),
                           Text_Widget(
-                            text: '  • Maximum File Size: 2 MB',
+                            text: '  • Maximum File Size: 1 MB',
                             fontSize: 12,
                             fontweight: wt400,
                             color: grey5454,

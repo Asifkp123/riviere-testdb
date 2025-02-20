@@ -170,99 +170,98 @@ class BestofferScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-
-                            Padding(
-                              padding: EdgeInsets.only(left: width / 12.45),
+                               sizedBoxWT20,
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  SizedBox(
+                                  Container(
                                     height: height / 15,
-                                    child: FittedBox(
-                                      child: Container(
-                                        height: height / 15,
-                                        width: width / 2.1,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(26),
-                                          border: Border.all(color: const Color(0xFFEBEBEB)),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: Color(0x1F000000),
-                                              offset: Offset(0, -1),
-                                              blurRadius: 16.6,
-                                            ),
-                                          ],
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(26),
+                                      border:
+                                          Border.all(color: const Color(0xFFEBEBEB)),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0x1F000000),
+                                          offset: Offset(0, -1),
+                                          blurRadius: 16.6,
                                         ),
-                                        child: Center(
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                            children: [
-                                              const Padding(
-                                                padding: EdgeInsets.only(left: 13),
-                                                child: Text(
-                                                  "Quantity",
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w500,
-                                                    color: Colors.black,
+                                      ],
+                                    ),
+                                    child: Center(
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceAround,
+                                        children: [
+                                          const Padding(
+                                            padding: EdgeInsets.only(left: 13),
+                                            child: Text(
+                                              "Quantity",
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w500,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          ),
+                                          Consumer<CustomerProvider>(builder:
+                                              (context, custController, child) {
+                                            return Row(
+                                              children: [
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    custController.decrement();
+                                                  },
+                                                  child: Container(
+                                                    height: 25,
+                                                    decoration: BoxDecoration(
+                                                        color: blue8ED0,
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                                20)),
+                                                    child: Center(
+                                                        child: Icon(Icons.remove,
+                                                            color: Colors.white)),
                                                   ),
                                                 ),
-                                              ),
-                                              Consumer<CustomerProvider>(
-                                                  builder: (context, custController, child) {
-                                                    return Row(
-                                                      children: [
-                                                        GestureDetector(
-                                                          onTap: () {
-                                                            custController.decrement();
-                                                          },
-                                                          child: Container(
-                                                            height: 25,
-                                                            width: 25,
-                                                            decoration: BoxDecoration(
-                                                                color: blue8ED0,
-                                                                borderRadius: BorderRadius.circular(20)),
-                                                            child: Center(
-                                                                child: Icon(Icons.remove, color: Colors.white)),
-                                                          ),
-                                                        ),
-                                                        SizedBox(width: 10),
-                                                        Text(
-                                                          "${custController.quantity}",
-                                                          style: TextStyle(
-                                                            fontSize: 16,
-                                                            fontWeight: FontWeight.w500,
-                                                          ),
-                                                        ),
-                                                        SizedBox(width: 10),
-                                                        GestureDetector(
-                                                          onTap: () {
-                                                            custController.increment();
-                                                          },
-                                                          child: Container(
-                                                            height: 25,
-                                                            width: 25,
-                                                            decoration: BoxDecoration(
-                                                                color: blue8ED0,
-                                                                borderRadius: BorderRadius.circular(20)),
-                                                            child: Center(
-                                                                child: Icon(Icons.add, color: Colors.white)),
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    );
-                                                  })
-                                            ],
-                                          ),
-                                        ),
+                                                SizedBox(width: 10),
+                                                Text(
+                                                  "${custController.quantity}",
+                                                  style: TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                                SizedBox(width: 10),
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    custController.increment();
+                                                  },
+                                                  child: Container(
+                                                    height: 25,
+                                                    width: 25,
+                                                    decoration: BoxDecoration(
+                                                        color: blue8ED0,
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                                20)),
+                                                    child: Center(
+                                                        child: Icon(Icons.add,
+                                                            color: Colors.white)),
+                                                  ),
+                                                ),
+                                              ],
+                                            );
+                                          })
+                                        ],
                                       ),
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-
                           ],
                         ),
                         const SizedBox(height: 10),
