@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/salesHomeScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
@@ -52,7 +53,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                             child: CustomButton(
                               height: 35,
                               text: 'Enquiries',
-                              text1: '11',
+                              text1: saleExecutiveProvider.filterEnquiriesList.length.toString(),
                               fontSize: 12,
                               radius: 13,
                               backgroundColor:
@@ -63,8 +64,12 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+                                saleExecutiveProvider.clearCalenderController();
                                 value.updateTabHome('Enquiries');
-                                saleExecutiveProvider.fetchEnquiry(userId,"SAVED");
+                                DateTime day = DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                saleExecutiveProvider.fetchEnquiries(userId,"SAVED",firstDate,endDate);
 
                               },
                             ),
@@ -74,7 +79,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               height: 35,
                               fontSize: 12,
                               text: 'Enquiries',
-                              text1: '11',
+                              text1:saleExecutiveProvider.filterEnquiriesList.length.toString(),
                               radius: 13,
                               backgroundColor:
                                   value.currentTabHome == 'Enquiries'
@@ -84,8 +89,12 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+                                saleExecutiveProvider.clearCalenderController();
                                 value.updateTabHome('Enquiries');
-                                saleExecutiveProvider.fetchEnquiry(userId,"SAVED");
+                                DateTime day = DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                saleExecutiveProvider.fetchEnquiries(userId,"SAVED",firstDate,endDate);
 
                               },
                             ),
@@ -97,7 +106,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               text: 'Sales',
                               fontSize: 12,
                               height: 35,
-                              text1: '12',
+                              text1: saleExecutiveProvider.filterEnquiriesList.length.toString(),
                               radius: 13,
                               backgroundColor: value.currentTabHome == 'Sales'
                                   ? blue3F9D
@@ -106,8 +115,12 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+                                saleExecutiveProvider.clearCalenderController();
                                 value.updateTabHome('Sales');
-                                saleExecutiveProvider.fetchEnquiry(userId,"SALE");
+                                DateTime day = DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                saleExecutiveProvider.fetchEnquiries(userId,"SALE",firstDate,endDate);
 
                               },
                             ),
@@ -117,7 +130,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               text: 'Sales',
                               fontSize: 12,
                               height: 35,
-                              text1: '12',
+                              text1: saleExecutiveProvider.filterEnquiriesList.length.toString(),
                               radius: 13,
                               backgroundColor: value.currentTabHome == 'Sales'
                                   ? blue3F9D
@@ -126,8 +139,12 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+                                saleExecutiveProvider.clearCalenderController();
                                 value.updateTabHome('Sales');
-                                saleExecutiveProvider.fetchEnquiry(userId,"SALE");
+                                DateTime day = DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                saleExecutiveProvider.fetchEnquiries(userId,"SALE",firstDate,endDate);
 
                               },
                             ),
@@ -137,7 +154,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         ? FittedBox(
                             child: CustomButton(
                               text: 'Follow-Up',
-                              text1: '13',
+                              text1: saleExecutiveProvider.filterEnquiriesList.length.toString(),
                               fontSize: 12,
                               radius: 13,
                               height: 35,
@@ -149,8 +166,12 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+                                saleExecutiveProvider.clearCalenderController();
                                 value.updateTabHome('Follow-Up');
-                                saleExecutiveProvider.fetchEnquiry(userId,"FOLLOWUP");
+                                DateTime now = DateTime.now();
+                                final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
+                                final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
+                                saleExecutiveProvider.fetchEnquiries(userId,"FOLLOWUP",todayStart,tomorrowEnd);
 
                               },
                             ),
@@ -158,7 +179,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         : Expanded(
                             child: CustomButton(
                               text: 'Follow-Up',
-                              text1: '13',
+                              text1: saleExecutiveProvider.filterEnquiriesList.length.toString(),
                               radius: 13,
                               fontSize: 12,
                               height: 35,
@@ -170,8 +191,13 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+
+                                saleExecutiveProvider.clearCalenderController();
                                 value.updateTabHome('Follow-Up');
-                                saleExecutiveProvider.fetchEnquiry(userId,"FOLLOWUP");
+                                DateTime now = DateTime.now();
+                                final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
+                                final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
+                                saleExecutiveProvider.fetchEnquiries(userId,"FOLLOWUP",todayStart,tomorrowEnd);
                               },
                             ),
                           ),
@@ -181,8 +207,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 );
               }),
             ),
-            Consumer<SalesExecutiveHomeScreenProvider>(
-              builder: (context, mainProvider, child) {
+            Consumer<SalesExecutiveProvider>(
+              builder: (context58,salesExProvider,child) {
                 return Padding(
                   padding: const EdgeInsets.only(right: 13, left: 13),
                   child: SizedBox(
@@ -195,22 +221,25 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           flex: 2,
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),
-                            width: mainProvider.isTextFieldNotEmpty
+                            width: salesExProvider.homeSearchController.text.isNotEmpty
                                 ? width * 0.75
                                 : width * 0.56,
                             child: SearchBar_Widget(
-                              controller: mainProvider.textController,
+                              controller: salesExProvider.homeSearchController,
                               fontSize: 11,
                               label: "Search Building Name & Customer Name",
                               length: width / 1.3,
-                              onChanged: (text) {
-                                mainProvider.updateTextField(text);
+                              onSubmitted: (text){
+                                salesExProvider.searchEnquiriesList(text);
                               },
-                              suffixIcon: mainProvider.isTextFieldNotEmpty
+                              onChanged: (text) {
+                                salesExProvider.searchEnquiriesList(text);
+                              },
+                              suffixIcon: salesExProvider.homeSearchController.text.isNotEmpty
                                   ? IconButton(
                                       icon: const Icon(Icons.close),
                                       onPressed: () {
-                                        mainProvider.clearTextField();
+                                        salesExProvider.clearTextField();
                                       },
                                     )
                                   : null,
@@ -220,13 +249,16 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         sizedBoxWT5,
                         Expanded(
                           flex: 1,
-                          child: AnimatedContainer(
-                              duration: Duration(milliseconds: 300),
-                              // width: mainProvider.isTextFieldNotEmpty ? 40 : 120,
-                              child: const CalenderBoxWithDate_Widget(
-                                  iconColor: blue3F9D)
-                              // Hide when text field is empty
-                              ),
+                          child: Consumer2<SalesExecutiveProvider,MainProvider>(
+                            builder: (context22,provider,mainPro,child) {
+                              return AnimatedContainer(
+                                  duration: const Duration(milliseconds: 300),
+                                  child:  CalenderBoxWithDate_Widget(
+                                      iconColor: blue3F9D, userId: userId, enquiryStatus: provider.enquiryStatusName(mainPro.currentTabHome),)
+                                  // Hide when text field is empty
+                                  );
+                            }
+                          ),
                         ),
 
                       ],
@@ -321,7 +353,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       Stack(
                         children: [
                           Container(
-                            padding: EdgeInsets.only(
+                            padding: const EdgeInsets.only(
                               top: 5,
                             ),
                             child: IconTextButton_Widget(
@@ -364,7 +396,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
             Consumer<MainProvider>(builder: (context56, value, child) {
               return  value.currentTabHome == 'Follow-Up'?
               const FollowUpHomeScreen_salesExecutive():
-                EnquiryHomeScreen_salesExecutive();
+                     EnquiryHomeScreen_salesExecutive();
                 // value.currentTabHome == 'Enquiries'
                 //   ? EnquiryHomeScreen_salesExecutive()
                 //   : value.currentTabHome == 'Sales'
@@ -387,12 +419,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 provider.fetchLocation();
                 provider.fetchBuildings();
                 provider.fetchSuppliers();
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,)),
-                );
+               callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
               },
-              child: Icon(
+              child: const Icon(
                 Icons.add,
                 color: whiteFFFF,
               ),

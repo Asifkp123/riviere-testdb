@@ -112,7 +112,7 @@ class AddCustomer extends StatelessWidget {
                     );
                   })),
 
-              Consumer<MainProvider>(builder: (context, value, child) {
+              Consumer<MainProvider>(builder: (context155, value, child) {
                 return value.currentIndex == 0
                     ? AddEnquiryResidence_Screen(formKey: formKey, userId: '', userName: '', userPhone: '', region: '', regionId: '',)
                     : value.currentIndex == 1

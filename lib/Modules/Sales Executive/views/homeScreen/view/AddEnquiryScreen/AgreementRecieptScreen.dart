@@ -432,6 +432,12 @@ class AgreementContainer extends StatelessWidget {
             Column(
               children: [
                 Table(
+                  columnWidths: const {
+                    0: FixedColumnWidth(120.0),  // Column 0 width fixed to 100 pixels
+                    1: FlexColumnWidth(1),       // Column 1 takes twice the space of Column 2
+                    2: FlexColumnWidth(1),       // Column 2 takes normal space
+                    3: FlexColumnWidth(1),       // Column 2 takes normal space
+                  },
                   border: TableBorder.all(color: Colors.black12),
                   children: [
                     // Table header
@@ -439,7 +445,7 @@ class AgreementContainer extends StatelessWidget {
                       children: [
                         Padding(
                           padding: EdgeInsets.all(5),
-                          child: Text('NEW ITEM',
+                          child: Text('NEW ITEM  ',
                               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
                         ),
                         Padding(
@@ -465,22 +471,22 @@ class AgreementContainer extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.all(5),
                           child: Text(item['name'],
-                              style: TextStyle(fontSize: 7)),
+                              style: const TextStyle(fontSize: 7)),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(5),
                           child: Text(item['type'],
-                              style: TextStyle(fontSize: 7)),
+                              style: const TextStyle(fontSize: 7)),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(5),
                           child: Text('${item['rate']} AED',
-                              style: TextStyle(fontSize: 7)),
+                              style: const TextStyle(fontSize: 7)),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(5),
                           child: Text('${item['amount']} AED',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 7)),
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 7)),
                         ),
                       ],
                     )),

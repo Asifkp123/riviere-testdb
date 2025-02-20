@@ -719,16 +719,27 @@ const SizedBox(height: 10,),
           sizedBoxHT10,
           Consumer<SalesExecutiveProvider>(
               builder: (context523,value3,child) {
-                return Row(
+                return value3.isEnquiryLoading?
+                Container(
+                    height: 30,
+                    alignment: Alignment.center,
+                    child: const SizedBox(
+                        height: 28,
+                        width: 28,
+                        child: CircularProgressIndicator(color: blue0DED,)))
+                    : Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                        child: SecondaryButton_Widget(
+                        child:SecondaryButton_Widget(
                             text: 'Save as Enquiry',
                             onPressed: () {
                               if (formKey.currentState!.validate()) {
                                 String key = "EN${DateTime.now().millisecondsSinceEpoch}";
-                                value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
+                                value3.isEnquiryLoaderOn();
+                                if(value3.isEnquiryLoading){
+                                  value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save');
+                                }
                               }
                             })),
                     sizedBoxWT10,
@@ -737,7 +748,14 @@ const SizedBox(height: 10,),
                         text: 'Continue',
                         onPressed: () {
                           String key = DateTime.now().millisecondsSinceEpoch.toString();
-                          callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
+                          if (formKey.currentState!.validate()) {
+                            String key = "EN${DateTime.now().millisecondsSinceEpoch}";
+                            value3.isEnquiryLoaderOn();
+                            if(value3.isEnquiryLoading){
+                              value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Continue');
+                              callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
+                            }
+                          }
 
                           // if (formKey.currentState!.validate()) {
                           //   String key = DateTime.now().millisecondsSinceEpoch.toString();

@@ -1267,8 +1267,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
                   child:provider.isContinueEnquiry?
                       const SizedBox(
-                          height: 20,width: 20,
-                          child: CircularProgressIndicator()):
+                          height: 28,width: 28,
+                          child: CircularProgressIndicator(color: blue0DED,)):
                   PrimaryButton_Widget(
                       text: 'Submit',
                       width: width / 1.1,

@@ -781,16 +781,24 @@ class AddEnquiryShop_Screen extends StatelessWidget {
           sizedBoxHT10,
           Consumer<SalesExecutiveProvider>(
               builder: (context523,value3,child) {
-              return Row(
+              return value3.isEnquiryLoading?
+              const SizedBox(
+                  height: 28,
+                  width: 28,
+                  child: CircularProgressIndicator(color:blue0DED,)):
+                Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                      child: SecondaryButton_Widget(
+                      child:SecondaryButton_Widget(
                           text: 'Save as Enquiry',
                           onPressed: () {
                             if (formKey.currentState!.validate()) {
                               String key = "EN${DateTime.now().millisecondsSinceEpoch}";
-                              value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
+                              value3.isEnquiryLoaderOn();
+                              if(value3.isEnquiryLoading){
+                                value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save');
+                              }
                             }
                           })),
                   sizedBoxWT10,
@@ -800,8 +808,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
                           String key = "EN${DateTime.now().millisecondsSinceEpoch}";
-                          value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
+    value3.isEnquiryLoaderOn();
+    if(value3.isEnquiryLoading){
+                          value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Continue');
                           callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
+                        }
                         }
                       },
                     ),

@@ -98,10 +98,13 @@ class EnquiryHomeContainer_Widget extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 8),
-                  child: Text_Widget(
-                    text: items.buildingName,
-                    fontSize: font14,
-                    fontweight: wt500,
+                  child: SizedBox(
+                    width: width/1.35,
+                    child: Text_Widget(
+                      text: items.buildingName,
+                      fontSize: font14,
+                      fontweight: wt500,
+                    ),
                   ),
                 )
               ],

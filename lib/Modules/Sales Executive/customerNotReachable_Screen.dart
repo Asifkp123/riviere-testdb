@@ -222,30 +222,14 @@ import '../../Widgets/containerWidgets/homeContainer_Widget.dart';
 import '../../Widgets/searchBar_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 import 'controller/salesExecutiveHomeScreenProvider.dart';
+import 'controller/salesExecutiveProvider.dart';
 import 'customerDetails_Screen.dart';
 
-class CustomerNotReacheble_Screen extends StatelessWidget {
-  CustomerNotReacheble_Screen({super.key});
-  final List<String> customers = [
-    "Normal Customer",
-    "Corporate Customer",
-    "Watchman",
-    "Shop"
-  ];
+class CustomerInactive_Screen extends StatelessWidget {
+  CustomerInactive_Screen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    String selectedCategory = "Customers";
-    String selectedContainer = ""; // Initialize as empty
-    TextEditingController searchController = TextEditingController();
-
-    void onContainerSelected(String container) {
-      selectedContainer = container;
-    }
-
-    void clearContainer() {
-      selectedContainer = "";
-    }
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -265,7 +249,7 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
                       children: [
                         sizedBoxWT5,
                         Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           decoration: BoxDecoration(
                             color: blueF3FF,
@@ -279,7 +263,7 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
                           ),
                         ),
                         IconButton(
-                          icon: Icon(Icons.close, color: blue3F9D),
+                          icon: const Icon(Icons.close, color: blue3F9D),
                           onPressed: () {
                             sePro.clearContainer();
                           },
@@ -319,7 +303,7 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
                       child: GestureDetector(
                         onTap: () => sePro.onContainerSelected('Customer'),
                         child: Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           decoration: BoxDecoration(
                             color: blueF3FF,
@@ -390,33 +374,52 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
               )
             ],
           ),
-          ListView.builder(
-              physics: NeverScrollableScrollPhysics(),
-              itemCount: customers.length,
-              shrinkWrap: true,
-              itemBuilder: (context, index) {
-                return InkWell(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => CustomerDetailsScreen(
-                                  customerType: customers[index],
-                                )),
+          Consumer2<SalesExecutiveProvider,MainProvider>(
+              builder: (context15,salesExPro,mainPro,child) {
+                return
+                  salesExPro.isLoadingCustomers?
+                  Image.asset('assets/loading.gif', scale: 4.5,):
+                  salesExPro.filterCustomersList.isEmpty?SizedBox(
+                    height: height/2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset("assets/saleExecutive/emptyCustomerLIst.png",scale: 1.1,),
+                        Text_Widget(
+                          text: "No customers found",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.black,
+                        ),
+                      ],
+                    ),
+                  ):
+                  ListView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: salesExPro.filterCustomersList.length,
+                    shrinkWrap: true,
+                    itemBuilder: (context85, index) {
+                      var item=salesExPro.filterCustomersList[index];
+                      return InkWell(
+                        onTap: () {
+                          callNext(CustomerDetailsScreen(data: item), context);
+                        },
+                        child: HomeContainer_Widget(items: item,),
                       );
                     },
-                    child:
-                        CustomerNotReachablecard(customers: customers[index]));
-              }),
+                  );
+              }
+          ),
         ],
       );
     });
   }
 }
 
-class CustomerDetailsScreen extends StatelessWidget {
+class CustomerDetailsScreen1 extends StatelessWidget {
   final String customerType;
-  CustomerDetailsScreen({super.key, required this.customerType});
+  CustomerDetailsScreen1({super.key, required this.customerType});
   int selectedindex = 0;
   @override
   Widget build(BuildContext context) {

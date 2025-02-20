@@ -6,7 +6,11 @@ import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/salesDetailsS
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/followUpCustomerDetailScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/followUpHomeContainer.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controller/salesExecutiveProvider.dart';
 import '../../models/customerDetailsModel.dart';
 
@@ -15,10 +19,29 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    return Consumer2<SalesExecutiveProvider,MainProvider>(
+        builder: (context58,provider,mainPro,child) {
+        return provider.isHomeListLoading?
+          Image.asset('assets/loading.gif', scale: 4.5,):
+        provider.filterEnquiriesList.isEmpty?SizedBox(
+          height: height/2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+              Text_Widget(
+                text: "No ${mainPro.currentTabHome} yet!",
+                fontSize: font14,
+                fontweight: wt500,
+                color: Colors.black,
+              ),
 
-    return Consumer<SalesExecutiveProvider>(
-        builder: (context58,provider,child) {
-        return ListView.builder(
+            ],
+          ),
+        ):
+          ListView.builder(
             itemCount: provider.filterEnquiriesList.length,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),

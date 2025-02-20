@@ -25,7 +25,7 @@ class BottomNavigation extends StatelessWidget {
     final List<Widget> _pages = [
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
       ReportScreen(),
-      CustomersScreen(),
+      CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
       StockTransferScreen(),
       VehicleStatusScreen(),
     ];
@@ -207,79 +207,97 @@ class BottomNavigation extends StatelessWidget {
             ),
           ],
         ),
-        child: BottomNavigationBar(
-          currentIndex: mainProvider.selectedIndex,
-          onTap: mainProvider.onItemTapped,
-          backgroundColor: blue3F9D,
-          selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-          unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-          unselectedItemColor: whiteFFFF,
-          selectedItemColor: whiteFFFF,
-          showUnselectedLabels: true,
-          type: BottomNavigationBarType.fixed,
-          items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: mainProvider.selectedIndex == 0 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
-              ),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: mainProvider.selectedIndex == 1 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    scale: 2.5, 'assets/icons/salesReport_Icon.png'),
-              ),
-              label: 'Sales Report',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: mainProvider.selectedIndex == 2 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child:
-                    Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
-              ),
-              label: 'Customers',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: mainProvider.selectedIndex == 3 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                  scale: 2.5,
-                  'assets/icons/stockTransfer_Icon.png',
+        child: Consumer2<MainProvider,SalesExecutiveProvider>(
+          builder: (context12,mainPro,saleExPro,child) {
+            return BottomNavigationBar(
+              currentIndex: mainPro.selectedIndex,
+              onTap: (index){
+                mainPro.onItemTapped(index);
+                switch(index){
+                  case 0:
+                    break;
+                    case 1:
+                    break;
+                    case 2:
+                      mainPro.currentCustomersScreenTabItem = 'Customers';
+                      saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
+                    break;
+                  default:
+                    break;
+                }
+              },
+              backgroundColor: blue3F9D,
+              selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+              unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+              unselectedItemColor: whiteFFFF,
+              selectedItemColor: whiteFFFF,
+              showUnselectedLabels: true,
+              type: BottomNavigationBarType.fixed,
+              items: <BottomNavigationBarItem>[
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: mainPro.selectedIndex == 0 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
+                  ),
+                  label: 'Home',
                 ),
-              ),
-              label: 'Stock Transfer',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: mainProvider.selectedIndex == 4 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
-              ),
-              label: 'Vehicle Status',
-            ),
-          ],
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: mainPro.selectedIndex == 1 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                        scale: 2.5, 'assets/icons/salesReport_Icon.png'),
+                  ),
+                  label: 'Sales Report',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: mainPro.selectedIndex == 2 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child:
+                        Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
+                  ),
+                  label: 'Customers',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: mainPro.selectedIndex == 3 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                      scale: 2.5,
+                      'assets/icons/stockTransfer_Icon.png',
+                    ),
+                  ),
+                  label: 'Stock Transfer',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: mainPro.selectedIndex == 4 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                        scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
+                  ),
+                  label: 'Vehicle Status',
+                ),
+              ],
+            );
+          }
         ),
       ),
     );

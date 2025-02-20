@@ -24,10 +24,13 @@ class CustomerCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (items == null) {
+      return const Center(child: Text(''));
+    }
     final provider = Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<DriverProvider>(builder: (context, value, child) {
+    return Consumer<DriverProvider>(builder: (context48, value, child) {
       return Padding(
         padding: const EdgeInsets.only(top: 10.0),
         child: Row(

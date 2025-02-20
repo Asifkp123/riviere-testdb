@@ -145,13 +145,9 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
     }
   }
 
-  TextEditingController textController = TextEditingController();
 
   bool isTextFieldNotEmpty = false;
-  void updateTextField(String text) {
-    isTextFieldNotEmpty = text.isNotEmpty;
-    notifyListeners();
-  }
+
 
   bool isTextFieldIsActivated = false;
   void showSearchFilters() {
@@ -159,11 +155,7 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void clearTextField() {
-    textController.clear();
-    isTextFieldNotEmpty = false;
-    notifyListeners();
-  }
+
 
   int _depositCount = 0;
   int _saleCount = 0;

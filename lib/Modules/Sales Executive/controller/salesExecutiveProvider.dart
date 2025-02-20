@@ -412,10 +412,22 @@ double fiveGallonTotalPrize=0;
   ];
 
   /// add enquiry
-  addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,String userPhone,String docId){
+  bool isEnquiryLoading=false;
+  isEnquiryLoaderOn(){
+    isEnquiryLoading=true;
+    notifyListeners();
+  }
+  isEnquiryLoaderOff(){
+    isEnquiryLoading=false;
+    notifyListeners();
+  }
+
+  addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,String userPhone,String docId,String fromWhere) async {
     print("entere to add enquiry");
     HashMap<String, Object> enquiryMap = HashMap();
+    HashMap<String, Object> customerMap = HashMap();
     DateTime now = DateTime.now();
+    String key = DateTime.now().millisecondsSinceEpoch.toString();
     /// add new location
     bool containsLocation = filteredLocationList.any((location) => location.locationName ==  enquiryCustomerLocationCt.text);
     if(!containsLocation){
@@ -427,13 +439,11 @@ double fiveGallonTotalPrize=0;
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
     }
 
-    enquiryMap["ADDED_DATE"]=DateTime.now();
     enquiryMap["NAME"]=enquiryCustomerNameCt.text;
     enquiryMap["PHONE"]=enquiryCustomerPhoneCt.text;
     enquiryMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
-    enquiryMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
-    enquiryMap["BACHELOR"]=isBachelor;
-    enquiryMap["EXISTING_CUSTOMER"]=isExistingCustomer;
+    enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
+    enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     if(isSameAsMobile){
       enquiryMap["WHATSAPP_NUMBER"]=enquiryCustomerPhoneCt.text;
@@ -465,15 +475,19 @@ double fiveGallonTotalPrize=0;
     enquiryMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplierCt.text;
     enquiryMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
     enquiryMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
+
     enquiryMap["ENQUIRY_DATE"]=now;
+    enquiryMap["ENQUIRY_STATUS"]="SAVED";
+    enquiryMap["ENQUIRY_ID"]="EN$docId";
+    enquiryMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
+    enquiryMap["ADDED_DATE"]=DateTime.now();
     enquiryMap["ADDED_BY_ID"]=userId;
     enquiryMap["ADDED_BY_NAME"]=userName;
     enquiryMap["ADDED_BY_PHONE"]=userPhone;
     enquiryMap["ADDED_ADMIN_TYPE"]="SALES EXECUTIVE";
     enquiryMap["ADDED_BY_DATE"]=now;
     enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
-    enquiryMap["ENQUIRY_STATUS"]="SAVED";
-    enquiryMap["ENQUIRY_ID"]="EN$docId";
+
     Map<String, dynamic> newFollowUp = {
       "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
       "ADDED_DATE": DateTime.now(),
@@ -502,15 +516,90 @@ double fiveGallonTotalPrize=0;
         break;
     }
 
+    customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
+    customerMap["CUSTOMER_PHONE"] = enquiryCustomerPhoneCt.text;
+    customerMap["CUSTOMER_EMAIL_ID"] = enquiryCustomerEmailCt.text;
+    customerMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
+    customerMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
+    customerMap["CUSTOMER_SAME_AS_MOBILE"] = isSameAsMobile;
+    if(isSameAsMobile){
+      customerMap["CUSTOMER_WHATSAPP_NUMBER"] = enquiryCustomerPhoneCt.text;
+    } else {
+      customerMap["CUSTOMER_WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
+    }
+    customerMap["CUSTOMER_REGION"] = region;
+    customerMap["CUSTOMER_REGION_ID"] = regionId;
+    customerMap["CUSTOMER_ROUTE"] = route;
+    customerMap["CUSTOMER_STREET_NAME"] = enquiryCustomerStreetCt.text;
+    customerMap["CUSTOMER_MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
+    customerMap["CUSTOMER_LAND_MARK"] = enquiryCustomerLandmarkCt.text;
+    customerMap["CUSTOMER_BUILDING_NAME"] = enquiryCustomerMainRoadCt.text;
+    customerMap["CUSTOMER_BUILDING_NUMBER"] = enquiryCustomerBuildingNumberCt.text;
+    customerMap["CUSTOMER_REQUIRED_BOTTLES"] = int.parse(enquiryCustomerRequiredBottleCt.text);
+    customerMap["CUSTOMER_FLOOR"] = enquiryCustomerFloorCt.text;
+    customerMap["CUSTOMER_ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text;
+    customerMap["CUSTOMER_NUMBER_OF_DISPENSER"] = enquiryCustomerNoOfDispenserCt.text.isNotEmpty ?
+    int.parse(enquiryCustomerNoOfDispenserCt.text) : 0;
+    customerMap["CUSTOMER_DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
+    customerMap["CUSTOMER_REMARKS"] = enquiryCustomerRemarkCt.text;
+    customerMap["CUSTOMER_DELIVERY_DAY"] = selectedDay;
+    customerMap["CUSTOMER_LOCATION"] = enquiryCustomerLocationCt.text;
+    customerMap["CUSTOMER_BOTTLE_PRIZE"] = 6.5;
+    customerMap["CUSTOMER_CURRENT_WEEKLY_CONSUMPTION"] = double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text);
+    customerMap["CUSTOMER_CURRENT_PRIZE"] = double.parse(enquiryCustomerCurrentPrizeCt.text);
+    customerMap["CUSTOMER_LATITUDE"] = enquiryBuildingLocationLatitude;
+    customerMap["CUSTOMER_LONGITUDE"] = enquiryBuildingLocationLongitude;
+    customerMap["CUSTOMER_BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
+    customerMap["CUSTOMER_CURRENT_SUPPLIER"] = enquiryCustomerCurrentSupplierCt.text;
+    customerMap["CUSTOMER_FOLLOW_UP_DATE"] = enquiryFollowUpDate;
+    customerMap["CUSTOMER_FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
+    customerMap["ENQUIRY_DATE"]=now;
+    customerMap["CUSTOMER_STATUS"]="ACTIVE";
+    customerMap["CUSTOMER_ID"]="CT$key";
+    customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
+    customerMap["ADDED_DATE"]=DateTime.now();
+    customerMap["ADDED_BY_ID"]=userId;
+    customerMap["ADDED_BY_NAME"]=userName;
+    customerMap["ADDED_BY_PHONE"]=userPhone;
+    customerMap["ADDED_ADMIN_TYPE"]="SALES EXECUTIVE";
+    customerMap["ADDED_BY_DATE"]=now;
+    customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
 
-    db.collection("ENQUIRIES").doc(docId).set(enquiryMap);
+    await db.collection("CUSTOMERS").doc("CT$key").set(enquiryMap);
+    await db.collection("ENQUIRIES").doc(docId).set(enquiryMap);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Enquiry saved successfully')),
+    EnquiryModel newEnquiry = EnquiryModel(
+        docId,
+        selectedCustomerCategory,
+        enquiryCustomerBuildingNameCt.text,
+        enquiryCustomerNameCt.text,
+        enquiryCustomerPhoneCt.text,
+        route,
+        enquiryCustomerBuildingNumberCt.text,
+        enquiryDndStatus ? "YES" : "NO",
+        "SAVED",
+        enquiryCustomerRoomNumberCt.text,
+        enquiryCustomerFloorCt.text,
+        int.parse(enquiryCustomerRequiredBottleCt.text),
+        6.5, // BOTTLE_PRIZE from your map
+        now,
+        enquiryFollowUpDate
     );
+    enquiriesList.insert(0, newEnquiry);
+    filterEnquiriesList.insert(0, newEnquiry);
+
+    if(fromWhere=="Save"){
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enquiry saved successfully')),
+      );
+      finish(context);
+    }
+
+    isEnquiryLoaderOff();
+
     // Enquiry saved successfully
     notifyListeners();
-    finish(context);
+
   }
 
   bool isContinueEnquiry=false;
@@ -522,9 +611,11 @@ double fiveGallonTotalPrize=0;
     isContinueEnquiry=false;
     notifyListeners();
   }
-  addEnquiryFromContinue(String key){
+  addEnquiryFromContinue(String key) async {
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
+      enquiryMap["SALE_DATE"]=DateTime.now();
+      enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
       enquiryMap["ENQUIRY_STATUS"]="SALE";
       enquiryMap["PAYMENT_TYPE"]=salesPaymentType;
       double totalFiveGallonPrice=depositQuantity*26.5+facilityQuantity*6.5;
@@ -560,7 +651,7 @@ double fiveGallonTotalPrize=0;
 
       enquiryMap["PRODUCTS"]=productsMap;
 
-    db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
+    await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     isContinueEnquiry=false;
     notifyListeners();
 
@@ -905,33 +996,60 @@ setSelectedCurrentSupplier(){
   List<EnquiryModel>filterEnquiriesList=[];
 
 int enquiryStatusCount=0;
-  Future<void> fetchEnquiry(String userId, String enquiryStatus) async {
+
+bool isHomeListLoading=false;
+homeListLoaderOn(){
+  isHomeListLoading=true;
+  notifyListeners();
+}
+  homeListLoaderOff(){
+    isHomeListLoading=false;
+    notifyListeners();
+  }
+
+  Future<void> fetchEnquiries(String userId, String enquiryStatus,var startDate,var endDate) async {
+    homeListLoaderOn();
     filterEnquiriesList.clear();
     enquiriesList.clear();
     enquiryStatusCount=0;
     QuerySnapshot querySnapshot;
 
-    if (enquiryStatus == "FOLLOWUP") {
-      final now = DateTime.now();
-      final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
-      final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
+    switch(enquiryStatus){
+      case "FOLLOWUP":
+        querySnapshot = await db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ENQUIRY_STATUS", isEqualTo: "SAVED")
+            .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("FOLLOW_UP_DATE", descending: true)
+            .get();
+        break;
+      case "SAVED":
+        querySnapshot = await db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ENQUIRY_STATUS", isEqualTo: 'SAVED')
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+            // .orderBy("ENQUIRY_DATE", descending: true)
+            .orderBy("ADDED_BY_DATE", descending: true)
+            .get();
+        break;
+      default:
+        querySnapshot = await db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("SALE_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("SALE_DATE", descending: true)
+            .get();
+        break;
 
-      querySnapshot = await db.collection("ENQUIRIES")
-          .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ENQUIRY_STATUS", isEqualTo: "SAVED")
-          .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: todayStart)
-          .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: tomorrowEnd)
-          .orderBy("FOLLOW_UP_DATE", descending: true)
-          .get();
-    } else {
-      querySnapshot = await db.collection("ENQUIRIES")
-          .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ENQUIRY_STATUS", isEqualTo: enquiryStatus)
-          .orderBy("ENQUIRY_DATE", descending: true)
-          .get();
     }
 
+
     if (querySnapshot.docs.isNotEmpty) {
+      filterEnquiriesList.clear();
+      enquiriesList.clear();
       for (var element in querySnapshot.docs) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime enquiryDate=DateTime.now();
@@ -961,10 +1079,55 @@ int enquiryStatusCount=0;
         ));
       }
       filterEnquiriesList = List<EnquiryModel>.from(enquiriesList);
+      homeListLoaderOff();
       notifyListeners();
+    }else{
+      filterEnquiriesList.clear();
+      enquiriesList.clear();
+      homeListLoaderOff();
     }
   }
-  
+
+  TextEditingController homeSearchController = TextEditingController();
+  searchEnquiriesList(String item){
+    filterEnquiriesList = enquiriesList
+        .where((element) =>
+    element.buildingName.toLowerCase().contains(item.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(item.toLowerCase()) ||
+        element.customerPhone.toString().contains(item.toString()) ||
+        element.roomNumber.toString().contains(item) ||
+        element.floor.toString().contains(item) ||
+        element.route.toLowerCase().contains(item.toLowerCase()))
+        .toList();
+    notifyListeners();
+  }
+  void clearTextField() {
+    filterEnquiriesList = enquiriesList;
+    homeSearchController.clear();
+    notifyListeners();
+  }
+  TextEditingController datePickerController = TextEditingController(
+      text: DateFormat('dd-MM-yyyy').format(DateTime.now()));
+  clearCalenderController(){
+    datePickerController.text=DateFormat('dd-MM-yyyy').format(DateTime.now());
+    notifyListeners();
+  }
+
+  String enquiryStatusName(String statusName) {
+    String text;
+    switch (statusName) {
+      case "Enquiries":
+        text = "SAVED";
+        break;
+      case "Sales":
+        text = "SALE";
+        break;
+      default:
+        text = "FOLLOWUP";
+        break;
+    }
+    return text;
+  }
   /// fetch customer details
   Future<CustomerDetailsModel?> getCustomerDetails(String enquiryId) async {
     debugPrint('Customer enquiryid $enquiryId');
@@ -996,6 +1159,150 @@ bool isDownloading=false;
     isDownloading=false;
     notifyListeners();
   }
+
+  /// fetch customers
+  List<EnquiryModel>customersList=[];
+  List<EnquiryModel>filterCustomersList=[];
+bool isLoadingCustomers=false;
+loadingCustomersOn(){
+  isLoadingCustomers=true;
+  notifyListeners();
+}
+  loadingCustomersOff(){
+    isLoadingCustomers=false;
+    notifyListeners();
+  }
+
+fetchCustomers(String fromWhere,String userId,String route,) async {
+  loadingCustomersOn();
+  customersList.clear();
+  filterCustomersList.clear();
+  QuerySnapshot querySnapshot;
+  switch(fromWhere){
+    case "Referral":
+        querySnapshot= await db.collection("CUSTOMERS").where("ADDED_BY_ID",isEqualTo: userId).get();
+        break;
+    default:
+      querySnapshot= await db.collection("CUSTOMERS").where("CUSTOMER_STATUS",isEqualTo: "INACTIVE").where("ROUTE",isEqualTo: route).get();
+      break;
+  }
+
+    if (querySnapshot.docs.isNotEmpty) {
+      customersList.clear();
+      filterCustomersList.clear();
+      for (var element in querySnapshot.docs) {
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+        DateTime enquiryDate=DateTime.now();
+        DateTime followUpDate=DateTime.now();
+        if (map['ENQUIRY_DATE'] != null) {
+          Timestamp timestamp = map['ENQUIRY_DATE'];
+          enquiryDate= timestamp.toDate();
+        }
+        if (map['FOLLOW_UP_DATE'] != null) {
+          Timestamp timestamp = map['FOLLOW_UP_DATE'];
+          followUpDate= timestamp.toDate();
+        }
+        customersList.add(EnquiryModel(
+            element.id,
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["NAME"] ?? "",
+            map["PHONE"] ?? "",
+            map["ROUTE"] ?? "",
+            map["BUILDING_NUMBER"] ?? "",
+            map["DND_STATUS"] ?? "",
+            map["ENQUIRY_STATUS"] ?? '',
+            map["ROOM_NUMBER"] ?? '',
+            map["FLOOR"] ?? '',
+            map["REQUIRED_BOTTLES"] ?? 0,
+            map["BOTTLE_PRIZE"] ?? 0, enquiryDate,followUpDate
+        ));
+      }
+      filterCustomersList = List<EnquiryModel>.from(customersList);
+      loadingCustomersOff();
+      notifyListeners();
+    }
+    else{
+      customersList.clear();
+      filterCustomersList.clear();
+      loadingCustomersOff();
+    }
+}
+
+fetchAllCustomers(String fromWhere,String userId,String route,String query) async {
+  loadingCustomersOn();
+  customersList.clear();
+  filterCustomersList.clear();
+  QuerySnapshot<Map<String, dynamic>> nameSnapshot;
+  QuerySnapshot<Map<String, dynamic>> numberSnapshot;
+  switch(fromWhere){
+    case "Customer":
+      nameSnapshot= await db
+          .collection('CUSTOMERS')
+          .where('CUSTOMER_NAME', isGreaterThanOrEqualTo: query)
+          .where('CUSTOMER_NAME', isLessThanOrEqualTo: '$query\uf8ff')
+          .get();
+      numberSnapshot=await db
+          .collection('CUSTOMERS')
+          .where('CUSTOMER_PHONE', isGreaterThanOrEqualTo: query)
+          .where('CUSTOMER_PHONE', isLessThanOrEqualTo: '$query\uf8ff')
+          .get();
+      break;
+    default:
+      nameSnapshot= await db
+          .collection('CUSTOMERS')
+          .where('CUSTOMER_BUILDING_NAME', isGreaterThanOrEqualTo: query)
+          .where('CUSTOMER_BUILDING_NAME', isLessThanOrEqualTo: '$query\uf8ff')
+          .get();
+      numberSnapshot=await db
+          .collection('CUSTOMERS')
+          .where('CUSTOMER_BUILDING_NUMBER', isGreaterThanOrEqualTo: query)
+          .where('CUSTOMER_BUILDING_NUMBER', isLessThanOrEqualTo: '$query\uf8ff')
+          .get();
+      break;
+  }
+
+
+  final combinedResults = [
+    ...nameSnapshot.docs,
+    ...numberSnapshot.docs,
+  ];
+   customersList.clear();
+      filterCustomersList.clear();
+      for (var element in combinedResults) {
+        Map<String, dynamic> map = element.data();
+        DateTime enquiryDate=DateTime.now();
+        DateTime followUpDate=DateTime.now();
+        if (map['ENQUIRY_DATE'] != null) {
+          Timestamp timestamp = map['ENQUIRY_DATE'];
+          enquiryDate= timestamp.toDate();
+        }
+        if (map['FOLLOW_UP_DATE'] != null) {
+          Timestamp timestamp = map['FOLLOW_UP_DATE'];
+          followUpDate= timestamp.toDate();
+        }
+        customersList.add(EnquiryModel(
+            element.id,
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["NAME"] ?? "",
+            map["PHONE"] ?? "",
+            map["ROUTE"] ?? "",
+            map["BUILDING_NUMBER"] ?? "",
+            map["DND_STATUS"] ?? "",
+            map["ENQUIRY_STATUS"] ?? '',
+            map["ROOM_NUMBER"] ?? '',
+            map["FLOOR"] ?? '',
+            map["REQUIRED_BOTTLES"] ?? 0,
+            map["BOTTLE_PRIZE"] ?? 0, enquiryDate,followUpDate
+        ));
+      }
+      filterCustomersList = List<EnquiryModel>.from(customersList);
+      loadingCustomersOff();
+      notifyListeners();
+
+}
+
 
 
 }

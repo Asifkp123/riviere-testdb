@@ -472,7 +472,10 @@ userAuthorized(phoneNumber, context);
                   switch(packageName){
                    case "com.spine.salesexecutive":
                      salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
-                     salesExecutiveProvider.fetchEnquiry(staffId,"SAVED");
+                     DateTime day = DateTime.now();
+                     DateTime firstDate = DateTime(day.year, day.month, day.day);
+                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                     salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",firstDate,endDate);
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                      break;
                    default:

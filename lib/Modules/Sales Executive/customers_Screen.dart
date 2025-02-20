@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/allCustomers_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reportSalesReport_Screen.dart';
 
@@ -17,7 +18,8 @@ import 'customerRefused_Screen.dart';
 
 
 class CustomersScreen extends StatelessWidget {
-  const CustomersScreen({super.key});
+  String userId,userName,userPhone,region,regionId;
+   CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -26,16 +28,11 @@ class CustomersScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
 
-      // appBar:
-      // Appbar_Widget(
-      //   title: 'Customers',
-      //   onBackPressed: (){},
-      //   height: height/12.7,),
-
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer2<MainProvider,SalesExecutiveProvider>(
+                builder: (context48, value,salesExPro, child) {
               return Padding(
                 padding: const EdgeInsets.only(top: 16),
                 child: Container(
@@ -56,7 +53,8 @@ class CustomersScreen extends StatelessWidget {
                             value.updateCustomersScreenTab('Customers');
                           },
                           image: 'assets/icons/customers_Icon.png',
-                          scale: 3,
+                          scale: 3.3,
+                          fontSize: 12,
                           label: 'All Customers',
                           iconColor:
                               value.currentCustomersScreenTabItem == 'Customers'
@@ -78,9 +76,11 @@ class CustomersScreen extends StatelessWidget {
                         IconTextButton_Widget(
                           onPressed: () {
                             value.updateCustomersScreenTab('My Referrals');
+                            salesExPro.fetchCustomers("Referral",userId,salesExPro.selectedRoute);
                           },
                           image: 'assets/refferal.png',
-                          scale: 3,
+                          scale: 3.3,
+                          fontSize: 12,
                           iconColor: value.currentCustomersScreenTabItem ==
                                   'My Referrals'
                               ? whiteFFFF
@@ -103,14 +103,17 @@ class CustomersScreen extends StatelessWidget {
                         IconTextButton_Widget(
                           onPressed: () {
                             value.updateCustomersScreenTab('Inactive');
+                            salesExPro.fetchCustomers("INACTIVE",userId,salesExPro.selectedRoute);
+
                           },
                           image: 'assets/icons/inactive.png',
+                          fontSize: 12,
                           iconColor:
                               value.currentCustomersScreenTabItem == 'Inactive'
                                   ? whiteFFFF
                                   : blue3F9D,
                           label: 'Inactive',
-                          scale: 2.8,
+                          scale: 3.3,
                           borderRadius: 8,
                           backgroundColor:
                               value.currentCustomersScreenTabItem == 'Inactive'
@@ -129,12 +132,14 @@ class CustomersScreen extends StatelessWidget {
                 ),
               );
             }),
-            Consumer<MainProvider>(builder: (context, value, child) {
-              return value.currentCustomersScreenTabItem == 'Customers'
-                  ? AllCustomersScreen()
+            Consumer<MainProvider>(
+                builder: (context15, value, child) {
+              return
+                value.currentCustomersScreenTabItem == 'Customers'
+                  ? AllCustomersScreen(userId:userId,)
                   : value.currentCustomersScreenTabItem == 'My Referrals'
-                      ? CustomerRefused_Screen()
-                      : CustomerNotReacheble_Screen();
+                  ? CustomerReferral_Screen()
+                  : CustomerInactive_Screen();
             }),
           ],
         ),

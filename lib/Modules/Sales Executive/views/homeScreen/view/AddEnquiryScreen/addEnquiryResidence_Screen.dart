@@ -391,16 +391,19 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    child: TextFormField2_Widget(
-                      controller: value3.enquiryCustomerRoomNumberCt,
-                      showMandatoryIcon: true,
-                      title: "Room Number",
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your Route';
-                        }
-                        return null;
-                      },
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 20.0,),
+                      child: TextFormField2_Widget(
+                        controller: value3.enquiryCustomerRoomNumberCt,
+                        showMandatoryIcon: true,
+                        title: "Room Number",
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your Room Number';
+                          }
+                          return null;
+                        },
+                      ),
                     ),
                   ),
                 ],
@@ -523,6 +526,8 @@ const SizedBox(height: 10,),
                 child: Consumer<SalesExecutiveProvider>(
                   builder: (context34,value4,child) {
                     return TextFormField2_Widget(
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      keyboardType: TextInputType.number,
                       controller:value4. enquiryCustomerRequiredBottleCt,
                       showMandatoryIcon: true,
                       title: "Required Bottles",
@@ -750,7 +755,12 @@ const SizedBox(height: 10,),
           sizedBoxHT10,
           Consumer<SalesExecutiveProvider>(
               builder: (context523,value3,child) {
-              return Row(
+              return value3.isEnquiryLoading?
+              const SizedBox(
+                  height: 28,
+                  width: 28,
+                  child: CircularProgressIndicator(color:blue0DED,)):
+                Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
@@ -759,7 +769,10 @@ const SizedBox(height: 10,),
                           onPressed: () {
                        if (formKey.currentState!.validate()) {
                          String key = "EN${DateTime.now().millisecondsSinceEpoch}";
-                             value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
+                         value3.isEnquiryLoaderOn();
+                         if(value3.isEnquiryLoading){
+                           value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save');
+                         }
                             }
                           })),
                   sizedBoxWT10,
@@ -769,9 +782,11 @@ const SizedBox(height: 10,),
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
                           String key = "EN${DateTime.now().millisecondsSinceEpoch}";
-                          value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
-                          callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
-
+                   value3.isEnquiryLoaderOn();
+                if(value3.isEnquiryLoading){
+                    value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Continue');
+                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
+                       }
                         }
                       },
                     ),

@@ -206,7 +206,7 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(left: 8),
                   child: Text_Widget(
-                    text: 'Demo Building Name',
+                    text: data!.buildingName,
                     fontSize: font14,
                     fontweight: wt500,
                   ),

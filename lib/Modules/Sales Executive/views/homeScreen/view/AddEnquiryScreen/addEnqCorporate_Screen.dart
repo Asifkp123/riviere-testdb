@@ -599,6 +599,11 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
               builder: (context12,provider,child) {
               return TextFormField_Widget(
                 controller: provider.enquiryCustomerCreditLimitCt,
+                keyboardType: TextInputType.number,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(6),
+                ],
                 showMandatoryIcon: true,
                 title: "Credit Limit",
                 validator: (value) {
@@ -812,11 +817,11 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 keyboardType: TextInputType.phone,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(20),
+                  LengthLimitingTextInputFormatter(7),
                 ],
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter your Route';
+                    return 'Please enter Number of Dispenser';
                   }
                   return null;
                 },
@@ -947,7 +952,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                         keyboardType: TextInputType.phone,
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(20),
+                          LengthLimitingTextInputFormatter(7),
                         ],
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -966,7 +971,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                         keyboardType: TextInputType.phone,
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(10),
+                          LengthLimitingTextInputFormatter(7),
                         ],
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -987,12 +992,23 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      child: PrimaryButton_Widget(
+                      child: value3.isEnquiryLoading?
+                      Container(
+                          height: 35,
+                          alignment: Alignment.center,
+                          child: const SizedBox(
+                              height: 28,
+                              width: 28,
+                              child: CircularProgressIndicator(color: blue0DED,))):
+                      PrimaryButton_Widget(
                         text: 'Save as Enquiry',
                         onPressed: () {
                           if (formKey.currentState!.validate()) {
                             String key = "EN${DateTime.now().millisecondsSinceEpoch}";
-                            value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
+                            value3.isEnquiryLoaderOn();
+                            if(value3.isEnquiryLoading){
+                              value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save');
+                            }
                           }
 
                           },
