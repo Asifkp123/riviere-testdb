@@ -70,27 +70,27 @@ class StaffDetailsPage extends StatelessWidget {
                           height: 120,
                           width: 120,
                           child: Center(
-                            child: staffValue.selectedImage == null
-                                ? Icon(
-                                    size: 55,
-                                    Icons.person,
-                                    color: greyEAED,
-                                  )
-                                : ClipRRect(
+                            child: staffImage.isNotEmpty
+                                ?
+                                ClipRRect(
                                     borderRadius: BorderRadius.circular(30),
-                                    child: Image.memory(
-                                      staffValue.selectedImage!,
+                                    child: Image.network(
+                                      staffImage,
                                       width: 120,
                                       height: 120,
                                       fit: BoxFit.cover,
                                     ),
-                                  ),
+                                  ):Icon(
+                              size: 55,
+                              Icons.person,
+                              color: greyEAED,
+                            )
                           ),
                         ),
                         SizedBox(height: 15),
                         InkWell(
                           onTap: () async {
-                            await staffValue.pickImage(context);
+                            // await staffValue.pickImage(context);
                           },
                           child: Container(
                             width: 130,

@@ -1146,6 +1146,9 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> addStaffDetails(BuildContext context) async {
     try {
+
+      // Upload image first
+      staffImageUrl = await uploadStaffImageToFirebase();
       String staffId = DateTime
           .now()
           .millisecondsSinceEpoch
@@ -1181,7 +1184,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION": _selectedRegion,
         "STAFF_NAME": staffNameController.text,
-        "STAFF_IMAGE": "",
+        "STAFF_IMAGE": staffImageUrl,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
         "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
         "STAFF_ROUTE": _selectedRoutes,
@@ -1197,10 +1200,99 @@ class AdminProvider with ChangeNotifier {
       print("Staff details added successfully");
 
       await getStaffDetails();
+      notifyListeners();
     } catch (e) {
       print("Error adding staff details: $e");
     }
   }
+
+  // image picker for staff.........
+
+  Uint8List? selectedStaffImage;
+  String? staffImageUrl;
+
+  Future<void> pickStaffImage(BuildContext context) async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png'],
+        allowMultiple: false,
+      );
+
+      if (result != null && result.files.first.bytes != null) {
+        String? extension = result.files.first.extension?.toLowerCase();
+
+        if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
+          selectedStaffImage = Uint8List.fromList(result.files.first.bytes!);
+          notifyListeners();
+        } else {
+          print("Invalid image format. Please select JPG or PNG files only");
+        }
+      }
+    } catch (e) {
+      print("Error picking staff image: $e");
+    }
+  }
+
+  // Upload Staff Image to Firebase
+  Future<String> uploadStaffImageToFirebase() async {
+    try {
+      if (selectedStaffImage == null) {
+        throw Exception("No staff image selected");
+      }
+
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
+      SettableMetadata metadata = SettableMetadata(contentType: 'image/jpeg');
+      Reference ref = FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
+
+      UploadTask uploadTask = ref.putData(selectedStaffImage!, metadata);
+      TaskSnapshot taskSnapshot = await uploadTask;
+      String imageUrl = await taskSnapshot.ref.getDownloadURL();
+
+      return imageUrl;
+    } catch (e) {
+      print("Error uploading staff image: $e");
+      throw e;
+    }
+  }
+
+  // Update Staff Image
+  Future<void> updateStaffImage(String staffId) async {
+    try {
+      if (selectedStaffImage == null) {
+        print("No new image selected");
+        return;
+      }
+
+      DocumentSnapshot staffDoc = await db.collection("STAFF_DETAILS").doc(staffId).get();
+      if (staffDoc.exists) {
+        String? oldImageUrl = staffDoc["STAFF_IMAGE"];
+        if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
+          await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
+        }
+      }
+
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
+      Reference ref = FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
+
+      UploadTask uploadTask = ref.putData(selectedStaffImage!, SettableMetadata(contentType: 'image/jpeg'));
+      TaskSnapshot taskSnapshot = await uploadTask;
+      String newImageUrl = await taskSnapshot.ref.getDownloadURL();
+
+      await db.collection("STAFF_DETAILS").doc(staffId).update({
+        "STAFF_IMAGE": newImageUrl,
+      });
+
+      selectedStaffImage = null;
+      notifyListeners();
+
+      print("Staff image updated successfully!");
+    } catch (e) {
+      print("Error updating staff image: $e");
+    }
+  }
+
+
 
   // select Route .............
 
@@ -1413,27 +1505,6 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
-  // void filterStaffList(String? region) {
-  //   if (region == null) return;
-  //
-  //   if (region == 'All') {
-  //     _showAllStaff = true;
-  //     clearRegionSelection();  // Clear region selection when 'All' press......
-  //     _filteredStaffList = List.from(addStaffDetailsList);
-  //   } else {
-  //     _showAllStaff = false;
-  //     _selectedRegion = region;
-  //     _filteredStaffList = addStaffDetailsList
-  //         .where((staff) => staff.staffRegion == region)
-  //         .toList();
-  //   }
-  //
-  //   notifyListeners();
-  // }
-
-  // filtter Region and JobRole....................
-
   List<StaffDetailsClass> get filteredStaffList => _filteredStaffList;
 
   void filterStaffList(String? region, BuildContext context) {
@@ -1544,7 +1615,7 @@ class AdminProvider with ChangeNotifier {
       "STAFF_REGION_ID": regionId,
       "STAFF_REGION": _selectedRegion,
       "STAFF_NAME": staffNameController.text,
-      "STAFF_IMAGE": "",
+      "STAFF_IMAGE":staffImageUrl,
       "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
       "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
       "STAFF_ROUTE": _selectedRoutes,
@@ -1632,30 +1703,6 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  // select Route .............
-
-  // String _selectedRouteNo = '';
-  // bool _isEditable = false;
-  //
-  // String get selectedRouteNo => _selectedRouteNo;
-  // bool get isEditable => _isEditable;
-
-  // void updateRoute(String newRoute) {
-  //   _selectedRouteNo = newRoute;
-  //   notifyListeners();
-  // }
-
-  // void setSelectedRoutes(String route) {
-  //   _selectedRouteNo = route;
-  //   notifyListeners();
-  // }
-
-  // void toggleEditMode(bool value) {
-  //   _isEditable = value;
-  //   notifyListeners();
-  // }
-
-
   // same whatsapp number function
   bool isSameAsMobileTwo = false;
   String whatsappNumber = '';
@@ -1694,49 +1741,6 @@ class AdminProvider with ChangeNotifier {
     });
   }
 
-
-// Image picker to select an image
-  Uint8List? selectedImage;
-  String? staffImageUrl;
-
-  Future<void> pickImage(BuildContext context) async {
-    try {
-      FilePickerResult? result = await FilePicker.platform.pickFiles(
-        type: FileType.image,
-        allowMultiple: false,
-      );
-
-      if (result != null && result.files.first.bytes != null) {
-        selectedImage = Uint8List.fromList(result.files.first.bytes!);
-        notifyListeners();
-
-        staffImageUrl = await uploadImageToFirebase();
-        addStaffDetails(context);
-      }
-    } catch (e) {
-      print("Error picking/uploading image: $e");
-    } finally {
-
-    }
-  }
-
-  // Upload image to Firebase Storage and get the URL
-  Future<String> uploadImageToFirebase() async {
-    if (selectedImage == null) {
-      throw Exception("No image selected");
-    }
-
-    Reference ref = FirebaseStorage.instance.ref().child(
-        "staff_images/${DateTime
-            .now()
-            .millisecondsSinceEpoch}");
-    UploadTask uploadTask = ref.putData(selectedImage!);
-
-    TaskSnapshot taskSnapshot = await uploadTask;
-    String imageUrl = await taskSnapshot.ref.getDownloadURL();
-
-    return imageUrl;
-  }
 
 
   // ProductsCategory DropDown value..........
@@ -1818,6 +1822,9 @@ class AdminProvider with ChangeNotifier {
     isAddProductLoading = true;
     notifyListeners();
 
+    // Upload image first
+    productImageUrl = await uploadProductImageToFirebase();
+
     await getProductCategories();
     String productId = DateTime
         .now()
@@ -1837,7 +1844,7 @@ class AdminProvider with ChangeNotifier {
       "PRODUCT_NAME": productNameController.text,
       "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
       "PRODUCT_CATEGORY_ID": selectedCategoryId,
-      "PRODUCT_IMAGE": "",
+      "PRODUCT_IMAGE": productImageUrl,
       "PRODUCT_DESCRIPTION": productDescriptionController.text,
       "ADDED_BY": "",
       "ADDED_BY_NAME": "",
@@ -1878,18 +1885,125 @@ class AdminProvider with ChangeNotifier {
     });
 
     getAllProducts();
-    notifyListeners();
-    getProductCategories();
-    notifyListeners();
-    getProductsPriceByCategory();
-    notifyListeners();
 
+    getProductCategories();
+
+    getProductsPriceByCategory();
+
+
+    // Reset the image after successful upload
+    selectedProductImage = null;
 
     isAddProductLoading = false;
     notifyListeners();
 
+  }
+
+  // product image pick Function..........
+
+  Uint8List? selectedProductImage;
+  String? productImageUrl;
+
+  Future<void> pickProductImage(BuildContext context) async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png'],
+        allowMultiple: false,
+      );
+
+      if (result != null && result.files.first.bytes != null) {
+        // Get file extension
+        String? extension = result.files.first.extension?.toLowerCase();
+
+        if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
+          selectedProductImage = Uint8List.fromList(result.files.first.bytes!);
+          notifyListeners();
+        } else {
+          print("Invalid image format. Please select JPG or PNG files only");
+          // Show error message to user
+        }
+      }
+    } catch (e) {
+      print("Error picking product image: $e");
+    }
+  }
+
+// Upload product image to Firebase  get the URL
+
+  Future<String> uploadProductImageToFirebase() async {
+    try {
+      if (selectedProductImage == null) {
+        throw Exception("No product image selected");
+      }
+
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
+
+      SettableMetadata metadata = SettableMetadata(
+        contentType: 'image/jpeg',
+      );
+
+      // Create a reference with the file name
+      Reference ref = FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+
+      // Upload with metadata
+      UploadTask uploadTask = ref.putData(selectedProductImage!, metadata);
+
+      TaskSnapshot taskSnapshot = await uploadTask;
+      String imageUrl = await taskSnapshot.ref.getDownloadURL();
+
+      return imageUrl;
+
+    } catch (e) {
+      print("Error uploading image: $e");
+      throw e;
+    }
+  }
+// update image Product.....
+
+  Future<void> updateProductImage(String productId) async {
+    try {
+      if (selectedProductImage == null) {
+        print("No new image selected");
+        return;
+      }
+
+      DocumentSnapshot productDoc = await db.collection("PRODUCTS").doc(productId).get();
+      if (productDoc.exists) {
+        String? oldImageUrl = productDoc["PRODUCT_IMAGE"];
+        if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
+          await FirebaseStorage.instance.refFromURL(oldImageUrl).delete();
+        }
+      }
+
+      String fileName = DateTime.now().millisecondsSinceEpoch.toString();
+      Reference ref = FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+
+      UploadTask uploadTask = ref.putData(selectedProductImage!, SettableMetadata(contentType: 'image/jpeg'));
+
+      TaskSnapshot taskSnapshot = await uploadTask;
+      String newImageUrl = await taskSnapshot.ref.getDownloadURL();
+
+      await db.collection("PRODUCTS").doc(productId).update({
+        "PRODUCT_IMAGE": newImageUrl,
+      });
+
+      selectedProductImage = null;
+      notifyListeners();
+
+      print("Product image updated successfully!");
+
+    } catch (e) {
+      print("Error updating product image: $e");
+    }
+  }
+
+
+  void removeProductImage() {
+    selectedProductImage = null;
     notifyListeners();
   }
+
 
 
 // get Product Details................
@@ -1924,6 +2038,7 @@ class AdminProvider with ChangeNotifier {
 
 
           );
+
 
           switch (productData['PRODUCT_CATEGORY_NAME']) {
             case 'Accessories':
@@ -2134,7 +2249,7 @@ class AdminProvider with ChangeNotifier {
       "PRODUCT_NAME": productNameController.text,
       "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
       "PRODUCT_CATEGORY_ID": selectedCategoryId,
-      "PRODUCT_IMAGE": "",
+      "PRODUCT_IMAGE": productImageUrl,
       "PRODUCT_DESCRIPTION": productDescriptionController.text,
       "ADDED_BY": "",
       "ADDED_BY_NAME": "",
@@ -2222,48 +2337,6 @@ class AdminProvider with ChangeNotifier {
   }
 
 
-  // product image pick Function..........
-
-  Uint8List? selectedProductImage;
-  String? productImageUrl;
-
-  Future<void> pickProductImage(BuildContext context) async {
-    try {
-      FilePickerResult? result = await FilePicker.platform.pickFiles(
-        type: FileType.image,
-        allowMultiple: false,
-      );
-
-      if (result != null && result.files.first.bytes != null) {
-        selectedProductImage = Uint8List.fromList(result.files.first.bytes!);
-        notifyListeners();
-
-        productImageUrl = await uploadProductImageToFirebase();
-        addProduct(context);
-      }
-    } catch (e) {
-      print("Error picking/uploading product image: $e");
-    }
-  }
-
-// Upload product image to Firebase Storage and get the URL
-
-  Future<String> uploadProductImageToFirebase() async {
-    if (selectedProductImage == null) {
-      throw Exception("No product image selected");
-    }
-
-    Reference ref = FirebaseStorage.instance.ref().child(
-        "product_images/${DateTime
-            .now()
-            .millisecondsSinceEpoch}");
-    UploadTask uploadTask = ref.putData(selectedProductImage!);
-
-    TaskSnapshot taskSnapshot = await uploadTask;
-    String imageUrl = await taskSnapshot.ref.getDownloadURL();
-
-    return imageUrl;
-  }
 
   // clear product clear
   bool showAddProduct = false;
@@ -3159,6 +3232,20 @@ List<OfferModel> offerModelList=[];
 
     }
   }
+  String notificationRegion = '';
+
+  void setNotificationPageRegion(String region) {
+    notificationRegion = region;
+    notifyListeners();
+  }
+
+ String notificationRoutes = '';
+
+  void setNotificationPageRoutes(String region) {
+    notificationRoutes = region;
+    notifyListeners();
+  }
+
 
 // clear notification ...
   void clearNotificationFields() {

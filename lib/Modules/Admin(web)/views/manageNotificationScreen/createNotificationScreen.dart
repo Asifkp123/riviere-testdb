@@ -113,7 +113,6 @@ class CreateNotificationScreen extends StatelessWidget {
                       child: PrimaryButton_Widget(
                         text: 'Add',
                         onPressed: () {
-
                           adminValue.notifyListeners();
                           if (adminValue.selectedJobRoleNotification.isEmpty ||
                               adminValue.selectedNotificationRoutes.isEmpty ||
