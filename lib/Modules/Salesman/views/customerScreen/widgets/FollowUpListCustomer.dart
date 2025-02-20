@@ -208,7 +208,9 @@ class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
               ],
             ),
             sizedBoxHT15,
-            CustomerCardWidget(showCustomerId: false, roomNumber: '501')
+            CustomerCardWidget(
+                // showCustomerId: false, roomNumber: '501'
+            )
           ],
         ),
       ]),

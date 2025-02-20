@@ -13,9 +13,24 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   int _selectedIndex = 0;
 
   int get selectedIndex => _selectedIndex;
+  bool isReportSidebarVisible = true;
+
+  void toggleReportSidebarVisibility() {
+    isReportSidebarVisible = !isReportSidebarVisible;
+    notifyListeners();
+  }
 
   void setSelectedIndex(int index) {
     _selectedIndex = index;
+    notifyListeners();
+  }
+
+  int _selectedReportIndex = 0;
+
+  int get selectedReportIndex => _selectedReportIndex;
+
+  void setSelectedReportIndex(int index) {
+    _selectedReportIndex = index;
     notifyListeners();
   }
 
@@ -279,6 +294,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     showAddProduct = true;
     notifyListeners();
   }
+
   void showProductDetailPage() {
     ProductDetalPage = true;
     notifyListeners();
@@ -327,19 +343,16 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
     if (role == 'All') {
-
       if (adminProvider.selectedRegion.isNotEmpty) {
         adminProvider.filterStaffList(adminProvider.selectedRegion, context);
       } else {
         adminProvider.filterStaffList('All', context);
       }
     } else {
-
       if (adminProvider.selectedRegion.isNotEmpty) {
-
-        adminProvider.updateFilteredStaffListByRole(role, adminProvider.selectedRegion);
+        adminProvider.updateFilteredStaffListByRole(
+            role, adminProvider.selectedRegion);
       } else {
-
         adminProvider.updateFilteredStaffListByRole(role, null);
       }
       adminProvider.notifyListeners();

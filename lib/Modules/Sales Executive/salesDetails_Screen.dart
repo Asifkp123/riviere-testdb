@@ -38,7 +38,7 @@ class salesDetailsScreen extends StatelessWidget {
         title: 'Sales Details',
         onBackPressed: () {
           Navigator.push(context,
-              MaterialPageRoute(builder: (context) => BottomNavigation()));
+              MaterialPageRoute(builder: (context) => BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',)));
         },
         height: height / 12.7,
       ),

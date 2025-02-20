@@ -28,8 +28,9 @@ import '../../../../controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 
 class AddEnquiryCorporate_Screen extends StatelessWidget {
+  String userId,userName,userPhone,region,regionId;
   final GlobalKey<FormState> formKey;
-  const AddEnquiryCorporate_Screen({super.key,required this.formKey});
+   AddEnquiryCorporate_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -990,7 +991,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                         text: 'Save as Enquiry',
                         onPressed: () {
                           if (formKey.currentState!.validate()) {
-                            value3.addEnquiry(context);
+                            String key = "EN${DateTime.now().millisecondsSinceEpoch}";
+                            value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
                           }
 
                           },

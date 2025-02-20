@@ -135,7 +135,7 @@ class CompletedOrderDetailCard_Driver extends StatelessWidget {
             ],
           ),
           CustomerCardWidget(
-            customereName: 'Customer Name',
+            // customereName: 'Customer Name',
             showCustomerId: true,
           ),
         ],
