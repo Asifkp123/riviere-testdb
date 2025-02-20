@@ -192,6 +192,7 @@ class ProductScreen extends StatelessWidget {
                         productPrice: allRegionPrices,
                         productCategoryName: selectedProduct.productCategoryName,
                         productId: selectedProduct.productId,
+                        productImage: selectedProduct.productImage,
                       ),
                     ),
                   );
@@ -259,70 +260,71 @@ class ProductScreen extends StatelessWidget {
                 SizedBox(
                   height: 220,
                   child: proValue.fiveGallonList.isNotEmpty?
-                  ListView.separated(
-                    shrinkWrap: true,
-                    scrollDirection: Axis.horizontal,
-                    itemCount: proValue.fiveGallonList.length,
-                    itemBuilder: (context, index) {
-                      final product = proValue.fiveGallonList[index];
-                      final prices = proValue.fiveGallonLocationPrices[index];
-                      return InkWell(
-                        onTap: () {
-                          proValue.updateCategory('Five Gallon Bottle');
-                          proValue.productNameController.text = product.productName;
-                          proValue.productDescriptionController.text=product.productDescription;
+                    ListView.separated(
+                      shrinkWrap: true,
+                      scrollDirection: Axis.horizontal,
+                      itemCount: proValue.fiveGallonList.length,
+                      itemBuilder: (context, index) {
+                        final product = proValue.fiveGallonList[index];
+                        final prices = proValue.fiveGallonLocationPrices[index];
+                        return InkWell(
+                          onTap: () {
+                            proValue.updateCategory('Five Gallon Bottle');
+                            proValue.productNameController.text = product.productName;
+                            proValue.productDescriptionController.text=product.productDescription;
 
-                          // price Details pass a map ........
-                          Map<String, dynamic> allRegionPricesAccessories = {
-                            "currentRegionPrice": {
-                              "price": prices.dubai.price,
-                              "offerPrice": prices.dubai.offerPrice,
-                              "offPrice": prices.dubai.offPrice,
-                            },
-                            "allRegionsPrice": [
-                              {
+                            // price Details pass a map ........
+                            Map<String, dynamic> allRegionPricesAccessories = {
+                              "currentRegionPrice": {
                                 "price": prices.dubai.price,
                                 "offerPrice": prices.dubai.offerPrice,
                                 "offPrice": prices.dubai.offPrice,
                               },
-                              {
-                                "price": prices.abuDhabi.price,
-                                "offerPrice": prices.abuDhabi.offerPrice,
-                                "offPrice": prices.abuDhabi.offPrice,
-                              },
-                              {
-                                "price": prices.alAin.price,
-                                "offerPrice": prices.alAin.offerPrice,
-                                "offPrice": prices.alAin.offPrice,
-                              },
-                              {
-                                "price": prices.sharjah.price,
-                                "offerPrice": prices.sharjah.offerPrice,
-                                "offPrice": prices.sharjah.offPrice,
-                              },
-                              {
-                                "price": prices.ajman.price,
-                                "offerPrice": prices.ajman.offerPrice,
-                                "offPrice": prices.ajman.offPrice,
-                              }
-                            ]
-                          };
+                              "allRegionsPrice": [
+                                {
+                                  "price": prices.dubai.price,
+                                  "offerPrice": prices.dubai.offerPrice,
+                                  "offPrice": prices.dubai.offPrice,
+                                },
+                                {
+                                  "price": prices.abuDhabi.price,
+                                  "offerPrice": prices.abuDhabi.offerPrice,
+                                  "offPrice": prices.abuDhabi.offPrice,
+                                },
+                                {
+                                  "price": prices.alAin.price,
+                                  "offerPrice": prices.alAin.offerPrice,
+                                  "offPrice": prices.alAin.offPrice,
+                                },
+                                {
+                                  "price": prices.sharjah.price,
+                                  "offerPrice": prices.sharjah.offerPrice,
+                                  "offPrice": prices.sharjah.offPrice,
+                                },
+                                {
+                                  "price": prices.ajman.price,
+                                  "offerPrice": prices.ajman.offerPrice,
+                                  "offPrice": prices.ajman.offPrice,
+                                }
+                              ]
+                            };
 
-                          callNext(ProductDetailsScreen(
-                            productCategoryName: 'Five Gallon Bottle',
-                            productId: product.productId,
+                            callNext(ProductDetailsScreen(
+                              productCategoryName: 'Five Gallon Bottle',
+                              productId: product.productId,
+                              productImage: product.productImage,
+                              productName: product.productName,
+                              productPrice: allRegionPricesAccessories,
+                            ), context);
+                          },
+                          child: Productcard(
+                            actualPrize: prices.dubai.price,
+                            offerPrize: prices.dubai.offerPrice,
+                            offerPercent: prices.dubai.offPrice,
                             productName: product.productName,
-                            productPrice: allRegionPricesAccessories,
-                          ), context);
-                        },
-                        child: Productcard(
-                          actualPrize: prices.dubai.price,
-                          offerPrize: prices.dubai.offerPrice,
-                          offerPercent: prices.dubai.offPrice,
-                          productName: product.productName,
-                          productImage: "assets/adminImages/fivegallon.png",
-                        ),
-                      );
+                            productImage: product.productImage,
+                          ),
+                        );
                     },
                     separatorBuilder: (context, index) => SizedBox(width: 16), // Correct placement
                   ):Text("No data"),
@@ -393,6 +395,7 @@ class ProductScreen extends StatelessWidget {
                           callNext(ProductDetailsScreen(
                             productCategoryName: 'Pet Bottles',
                             productId: product.productId,
+                            productImage: product.productImage,
                             productName: product.productName,
                             productPrice: allRegionPricesAccessories,
                           ), context);
@@ -402,7 +405,7 @@ class ProductScreen extends StatelessWidget {
                           offerPrize: prices.dubai.offerPrice,
                           offerPercent: prices.dubai.offPrice,
                           productName: product.productName,
-                          productImage: petBottles[index],
+                          productImage:product.productImage
                         ),
                       );
                     },
@@ -476,6 +479,7 @@ class ProductScreen extends StatelessWidget {
                           callNext(ProductDetailsScreen(
                             productCategoryName: 'Accessories',
                             productId: product.productId,
+                            productImage: product.productImage,
                             productName: product.productName,
                            productPrice: allRegionPricesAccessories,
                           ), context);
@@ -485,7 +489,7 @@ class ProductScreen extends StatelessWidget {
                           offerPrize: prices.dubai.offerPrice,
                           offerPercent: prices.dubai.offPrice,
                           productName: product.productName,
-                          productImage: products[index],
+                          productImage: product.productImage,
                         ),
                       );
                     },
@@ -501,111 +505,22 @@ class ProductScreen extends StatelessWidget {
   }
 }
 
-// class Productcard extends StatelessWidget {
-//   const Productcard(
-//       {super.key,
-//       required this.actualPrize,
-//       required this.offerPrize,
-//       required this.offerPercent,
-//       required this.productName,
-//       required this.productImage});
-//   final double actualPrize;
-//   final double offerPrize;
-//   final double offerPercent;
-//   final String productName;
-//   final String productImage;
-//   @override
-//   Widget build(BuildContext context) {
-//     return Container(
-//       width: 200,
-//       padding: EdgeInsets.symmetric(horizontal: 15, vertical: 16),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(12),
-//         boxShadow: const [
-//           BoxShadow(
-//             color: Colors.black12,
-//             blurRadius: 6,
-//             spreadRadius: 2,
-//           ),
-//         ],
-//       ),
-//       child: Column(
-//         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//         crossAxisAlignment: CrossAxisAlignment.center,
-//         children: [
-//           Row(
-//             mainAxisAlignment: MainAxisAlignment.center,
-//             children: [
-//               Image.asset(
-//                 '$productImage', // Replace with your image URL
-//
-//                 scale: 3.5,
-//               ),
-//             ],
-//           ),
-//           Column(
-//             crossAxisAlignment: CrossAxisAlignment.start,
-//             children: [
-//               Text(
-//                 '$productName',
-//                 style: const TextStyle(
-//                   fontSize: 14,
-//                   fontWeight: FontWeight.w400,
-//                 ),
-//               ),
-//               Row(
-//                 mainAxisSize: MainAxisSize.min,
-//                 children: [
-//                   Text(
-//                     '${offerPrize.toString()} AED',
-//                     style: const TextStyle(
-//                       fontSize: 14,
-//                       fontWeight: FontWeight.w400,
-//                     ),
-//                   ),
-//                   const SizedBox(width: 8),
-//                   Text(
-//                     '${actualPrize.toString()} AED',
-//                     style: TextStyle(
-//                       fontSize: 10,
-//                       color: Colors.grey,
-//                       fontWeight: wt400,
-//                       decoration: TextDecoration.lineThrough,
-//                     ),
-//                   ),
-//                   const SizedBox(width: 8),
-//                   Text(
-//                     '${offerPrize.toString()}% off',
-//                     style: const TextStyle(
-//                       fontSize: 10,
-//                       color: Colors.green,
-//                       fontWeight: FontWeight.w400,
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ],
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
-
 class Productcard extends StatelessWidget {
-  const Productcard(
-      {super.key,
-      required this.actualPrize,
-      required this.offerPrize,
-      required this.offerPercent,
-      required this.productName,
-      required this.productImage});
+  const Productcard({
+    super.key,
+    required this.actualPrize,
+    required this.offerPrize,
+    required this.offerPercent,
+    required this.productName,
+    required this.productImage,
+  });
+
   final String actualPrize;
   final String offerPrize;
   final String offerPercent;
   final String productName;
   final String productImage;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -629,10 +544,37 @@ class Productcard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.asset(
-                productImage, // Replace with your image URL
 
-                scale: 3.5,
+              productImage != null && productImage.isNotEmpty
+                  ? Image.network(
+                productImage,
+                height: 100,
+                width: 100,
+                fit: BoxFit.contain,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Center(
+                    child: CircularProgressIndicator(
+                      value: loadingProgress.expectedTotalBytes != null
+                          ? loadingProgress.cumulativeBytesLoaded / (loadingProgress.expectedTotalBytes ?? 1)
+                          : null,
+                    ),
+                  );
+                },
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    height: 100,
+                    width: 100,
+                    color: Colors.grey[300],
+                    child: Icon(Icons.image_not_supported, color: Colors.grey[600]),
+                  );
+                },
+              )
+                  : Container(
+                height: 100,
+                width: 100,
+                color: Colors.grey[300],
+                child: Icon(Icons.image_not_supported, color: Colors.grey[600]),
               ),
             ],
           ),
@@ -668,7 +610,7 @@ class Productcard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    offerPrize,
+                    offerPercent,
                     style: const TextStyle(
                       fontSize: 10,
                       color: Colors.green,

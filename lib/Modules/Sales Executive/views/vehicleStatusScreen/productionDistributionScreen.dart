@@ -457,7 +457,7 @@ void showCustomAlertDialog(BuildContext context) {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => BottomNavigation(),
+                        builder: (context) => BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',),
                       ),
                     );
                   },

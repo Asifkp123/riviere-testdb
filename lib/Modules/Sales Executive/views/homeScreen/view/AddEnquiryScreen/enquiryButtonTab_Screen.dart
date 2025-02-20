@@ -14,7 +14,8 @@ import 'addEnquiryShop_Screen.dart';
 import 'addEnquiryWatchman_Screen.dart';
 
 class EnquiryButtonTabScreen extends StatelessWidget {
-  EnquiryButtonTabScreen({super.key});
+  String userId,userName,userPhone,region,regionId;
+  EnquiryButtonTabScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
 
   Future<void> _refreshData(BuildContext context) async {
     MainProvider mainProvider = Provider.of<MainProvider>(context, listen: false);
@@ -66,25 +67,25 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                 fontSize: font13,
                 color: grey5454,
               ),
-              SizedBox(height: 7),
+              const SizedBox(height: 7),
               Container(
                 height: 32,
                 color: whiteF7F7,
-                child: Consumer<SalesExecutiveHomeScreenProvider>(
+                child: Consumer<SalesExecutiveProvider>(
                     builder: (context56, value, child) {
-                  return ListView.builder(
+                      print("sssssssssssss "+value.salesExecutiveRouteList.length.toString());
+                      int selectedIndex = -1;
+                  return value.salesExecutiveRouteList.isNotEmpty?
+                    ListView.builder(
                     padding: EdgeInsets.zero,
-                    itemCount: 5,
+                    itemCount: value.salesExecutiveRouteList.length,
                     shrinkWrap: true,
                     scrollDirection: Axis.horizontal,
                     itemBuilder: (BuildContext context12, int index) {
-                      // Check if the current index is the selected index
-                      bool isSelected = value.selectedIndexOfExNav == index;
+                      bool isSelected = value.selectedRouteIndex == index;
                       return GestureDetector(
                         onTap: () {
-                          // Update the selected index when tapped
-                          value.selectIndex(index);
-                          // _refreshData(context);
+                          value.selectRoute(index);
                         },
                         child: Container(
                           margin: const EdgeInsets.symmetric(horizontal: 6),
@@ -107,7 +108,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                           ),
                           child: Center(
                             child: Text(
-                              (109 + index).toString(),
+                              value.salesExecutiveRouteList[index],
                               style: TextStyle(
                                   color: isSelected ? whiteFFFF : black0000,
                                   fontSize: 14),
@@ -116,7 +117,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                         ),
                       );
                     },
-                  );
+                  ):const SizedBox.shrink();
                 }),
               ),
               const SizedBox(
@@ -246,12 +247,12 @@ class EnquiryButtonTabScreen extends StatelessWidget {
               Consumer<SalesExecutiveProvider>(
                 builder: (context, value, child) {
                   return value.currentIndex == 0
-                      ? AddEnquiryResidence_Screen(formKey: formKey,)
+                      ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId)
                       : value.currentIndex == 1
-                          ? AddEnquiryWatchman_Screen(formKey: formKey,)
+                          ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId)
                           : value.currentIndex == 2
-                              ?  AddEnquiryCorporate_Screen(formKey: formKey,)
-                              : AddEnquiryShop_Screen(formKey: formKey);
+                              ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId ,)
+                              : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId);
                 },
               ),
             ],

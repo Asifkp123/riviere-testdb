@@ -43,6 +43,10 @@ void showDeleteConfirmationDialog(
                   value.deleteComplaintCategory(context, id);
                   back(context);
                 }
+                else if(from=="deleteOffer"){
+                  value.deleteOffer(context, id);
+                  back(context);
+                }
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                   content: Text_Widget( text: "Deleted successfully",fontSize: 12,fontweight: FontWeight.w500,color: whiteFFFF,),
                   backgroundColor: Colors.red,
@@ -56,7 +60,7 @@ void showDeleteConfirmationDialog(
   );
 }
 
-/// delete with out Functions..........
+// delete with out Functions..........
 void showDeleteConfirmationDialoggg(
   BuildContext context, {
   required String sub,
@@ -89,6 +93,52 @@ void showDeleteConfirmationDialoggg(
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text("Deleted successfully"),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+}
+
+
+void showRemoveProductImageDialog(
+  BuildContext context, {
+  required String sub,
+  required String cancelText,
+  required String okText,
+  required VoidCallback onOkPressed,
+}) {
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        backgroundColor: whiteFFFF,
+        title: Text(sub), // Custom Message
+        actions: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SecondaryButton_Widget(
+                text: cancelText,
+                onPressed: () {
+                  back(context);
+                },
+              ),
+              sizedBoxWT10,
+              // OK Button with Custom Action
+              PrimaryButton_Widget(
+                text: okText,
+                onPressed: () {
+                  onOkPressed();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Image remove successfully"),
                       backgroundColor: Colors.red,
                     ),
                   );

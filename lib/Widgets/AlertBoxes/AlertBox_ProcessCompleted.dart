@@ -105,7 +105,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                         } else if (stockTransfer3ForStoreOperator == true) {
                           callNext(NavBar_storeOparator(), context);
                         }else if (stockTransferScreenForSalesExecutive == true) {
-                          callNext(BottomNavigation(), context);
+                          callNext(BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
                         }else if (stockTransferScreenForStoreManagerWeb == true) {
                           callNext(StockTransferTabStoreweb(), context);
                         }else if (stockInventoryTransferScreenForStoreManagerWeb == true) {

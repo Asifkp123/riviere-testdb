@@ -360,7 +360,8 @@ class AddLocationScreen extends StatelessWidget {
                                                     callNext(CreateLocationScreen(from: "EDIT", oldId: loc.locationId), context);
 
                                                   },
-                                                  child: Container(
+                                                  child:
+                                                  Container(
                                                     padding: EdgeInsets.symmetric(
                                                         horizontal: 5, vertical: 5),
                                                     decoration: BoxDecoration(
@@ -389,7 +390,8 @@ class AddLocationScreen extends StatelessWidget {
                                                     showDeleteConfirmationDialog(context, loc.locationId, "deleteLocation");
 
                                                   },
-                                                  child: Container(
+                                                  child:
+                                                  Container(
                                                     padding: EdgeInsets.symmetric(
                                                         horizontal: 5, vertical: 5),
                                                     decoration: BoxDecoration(
@@ -737,5 +739,11 @@ class CreateLocationScreen extends StatelessWidget {
     });
   }
 }
+
+
+
+
+
+
 
 

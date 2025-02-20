@@ -51,7 +51,12 @@ class HomeScreenForAdmin extends StatelessWidget {
     CompanyAdjustmentsForAdmin(),
     FOCRequestScreen(),
     ManageNotificationsScreen(),
-    OffersScreen(),
+    Consumer<AdminProvider>(
+      builder: (context,offerValue,child) {
+        offerValue.getAllOffers();
+        return OffersScreen();
+      }
+    ),
     ReportsDashboardScreen(),
     CustomerScreen(),
     SubscriptionPrizeScreen(),

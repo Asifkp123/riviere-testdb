@@ -171,3 +171,37 @@ class ComplaintModel{
   String complaintName;
   ComplaintModel(this.complaintId,this.complaintName);
 }
+class OfferModel{
+  String offerId;
+  String regionName;
+  String offerImage;
+  OfferModel(this.offerId,this.regionName,this.offerImage);
+}
+
+// notification class
+class NotificationClass {
+  String notificationId;
+  String notificationTitle;
+  String notificationDescription;
+  String notificationAddedBy;
+  String notificationAddedTime;
+  String notificationJobRole;
+  List<String> notificationRegionId;
+  List<String> notificationRegionName;
+  List<String> notificationRouteId;
+  List<String> notificationRouteName;
+
+  // Constructor
+  NotificationClass(
+      this.notificationId,
+      this.notificationTitle,
+      this.notificationDescription,
+      this.notificationAddedBy,
+      this.notificationAddedTime,
+      this.notificationJobRole,
+      this.notificationRegionId,
+      this.notificationRegionName,
+      this.notificationRouteId,
+      this.notificationRouteName,
+      );
+}

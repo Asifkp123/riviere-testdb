@@ -29,7 +29,7 @@ import 'Widget/left 2 Container.dart';
 import 'Widget/pageDownLastListLoginApp.dart';
 
 class HomeScreenForLoginCustomerApp extends StatelessWidget {
-  final LogInProvider logValue = LogInProvider();
+  final LoginProvider logValue = LoginProvider();
 
   List<String> imageForGrid = [
     "assets/Coupons For Grid.png",
@@ -93,7 +93,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
-    return Consumer<LogInProvider>(builder: (context, value, child) {
+    return Consumer<LoginProvider>(builder: (context, value, child) {
       return Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(

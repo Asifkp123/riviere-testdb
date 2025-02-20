@@ -267,7 +267,6 @@ Widget pendingCancelledDSR(BuildContext context) {
                           sizedBoxHT5,
                           CustomerCardWidget(
                             showContactButtons: true,
-                            customereName: customerName[index],
                           ),
                         ],
                       ),
@@ -435,7 +434,6 @@ Widget assignedCancelledDSR(BuildContext context) {
                     sizedBoxHT5,
                     CustomerCardWidget(
                       showContactButtons: true,
-                      customereName: customerName[index],
                     ),
                   ],
                 ),
@@ -623,7 +621,6 @@ Widget responseCancelledDSR(BuildContext context) {
                     sizedBoxHT5,
                     CustomerCardWidget(
                       showContactButtons: true,
-                      customereName: customerName[index],
                     ),
                   ],
                 ),

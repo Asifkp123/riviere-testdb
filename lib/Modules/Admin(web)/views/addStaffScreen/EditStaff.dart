@@ -87,27 +87,43 @@ class StaffEditPage extends StatelessWidget {
                             height: 120,
                             width: 120,
                             child: Center(
-                              child: staffValue.selectedImage == null
-                                  ? Icon(
-                                size: 55,
-                                Icons.person,
-                                color: greyEAED,
-                              )
-                                  : ClipRRect(
+                              child: staffValue.selectedStaffImage != null
+                                  ? ClipRRect(
                                 borderRadius: BorderRadius.circular(30),
                                 child: Image.memory(
-                                  staffValue.selectedImage!,
+                                  staffValue.selectedStaffImage!,
                                   width: 120,
                                   height: 120,
                                   fit: BoxFit.cover,
                                 ),
+                              )
+                                  : staffImage.isNotEmpty
+                                  ? ClipRRect(
+                                borderRadius: BorderRadius.circular(30),
+                                child: Image.network(
+                                  staffImage,
+                                  width: 120,
+                                  height: 120,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) => Icon(
+                                    Icons.person,
+                                    size: 55,
+                                    color: greyEAED,
+                                  ),
+                                ),
+                              )
+                                  : Icon(
+                                Icons.person,
+                                size: 55,
+                                color: greyEAED,
                               ),
                             ),
                           ),
+
                           SizedBox(height: 15),
                           InkWell(
                             onTap: () async {
-                              await staffValue.pickImage(context);
+                              await staffValue.pickStaffImage(context);
                             },
                             child: Container(
                               width: 130,
@@ -194,8 +210,7 @@ class StaffEditPage extends StatelessWidget {
                                                       );
                                                     }).toList(),
                                                     onChanged: (value) {
-                                                      categoryProvider
-                                                          .updateJobRole(value!);
+                                                      categoryProvider.updateJobRole(value!);
                                                     },
                                                     icon: Icon(
                                                         Icons
@@ -570,6 +585,7 @@ class StaffEditPage extends StatelessWidget {
                                           backgroundColor: Colors.green,
                                         ),
                                       );
+                                      staffValue.updateStaffImage(staffId);
                                       staffValue.editStaffDetails(
                                           context, staffId);
                                       callNextReplacement(

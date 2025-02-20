@@ -159,7 +159,7 @@ class EnqueryDetailCard extends StatelessWidget {
           ),
           CustomerCardWidget(
             showCustomerId: false,
-            roomType: customerType == "Residence Customer" ? 'Room' : "Floor",
+            // roomType: customerType == "Residence Customer" ? 'Room' : "Floor",
             showContactButtons: false,
           ),
         ],

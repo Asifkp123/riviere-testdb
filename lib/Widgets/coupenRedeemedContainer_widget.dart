@@ -58,7 +58,7 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
                   children: [
                     Text_Widget(
                       text: 'Balance Coupon',
-                      fontSize: font12,
+                      fontSize: font11,
                       color: grey5454,
                     ),
                     sizedBoxWT5,
@@ -73,7 +73,7 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
                         children: [
                           Image.asset(
                             'assets/couponimg.png',
-                            scale: 4,
+                            scale: 4.5,
                           ),
                           sizedBoxWT3,
                           Text_Widget(
@@ -92,7 +92,7 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
                   children: [
                     Text_Widget(
                       text: 'Total Coupons',
-                      fontSize: font12,
+                      fontSize: font11,
                       color: grey5454,
                     ),
                     sizedBoxWT5,
@@ -107,7 +107,7 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
                         children: [
                           Image.asset(
                             'assets/couponimg.png',
-                            scale: 4,
+                            scale: 4.5,
                           ),
                           sizedBoxWT3,
                           Text_Widget(
