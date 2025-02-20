@@ -1,10 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/views/offersScreen/addOfferScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../../../Constants/myColors.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
@@ -51,24 +50,30 @@ class OfferDetails extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 5, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: Colors
-                                  .white, // Fill color white
-                              borderRadius:
-                              BorderRadius.circular(30),
-                              border: Border.all(
-                                  color: Color(0xFF2C3F9D)),
-                            ),
-                            child: Row(
-                              children: [
-                                Image.asset(
-                                  "assets/editIcons.png",
-                                  scale: 5,
-                                ),
-                              ],
+                          GestureDetector(
+                            onTap: () {
+                              provider.editOffers(context, offerId);
+                              callNext(AddOfferScreen(from: 'EDIT', oldId: offerId,), context);
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: Colors
+                                    .white, // Fill color white
+                                borderRadius:
+                                BorderRadius.circular(30),
+                                border: Border.all(
+                                    color: Color(0xFF2C3F9D)),
+                              ),
+                              child: Row(
+                                children: [
+                                  Image.asset(
+                                    "assets/editIcons.png",
+                                    scale: 5,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                           sizedBoxWT15,
@@ -87,7 +92,6 @@ class OfferDetails extends StatelessWidget {
                                     color: red04700),
                               ),
                               child: Row(
-
                                 children: [
                                   Icon(
                                     Icons
@@ -105,7 +109,6 @@ class OfferDetails extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT25,
-                  // _buildRegionDropdown(provider),
               Container(
                 width: 543,
                 height: 60,
@@ -126,7 +129,6 @@ class OfferDetails extends StatelessWidget {
                   ],
                 ),),
                   sizedBoxHT10,
-                  // _buildImageUploader(context,provider),
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10),
                 height: 250,
@@ -142,8 +144,7 @@ class OfferDetails extends StatelessWidget {
                     height: 200,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(34),
-                      // color: Color(0xffEDF3FF),
-                      color:Colors.yellow,
+                      color: Color(0xffEDF3FF),
                       image: DecorationImage(
                         image: NetworkImage(offerImage),
                         fit: BoxFit.cover,

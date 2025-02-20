@@ -46,6 +46,7 @@ void showDeleteConfirmationDialog(
                 else if(from=="deleteOffer"){
                   value.deleteOffer(context, id);
                   back(context);
+                  back(context);
                 }
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                   content: Text_Widget( text: "Deleted successfully",fontSize: 12,fontweight: FontWeight.w500,color: whiteFFFF,),
