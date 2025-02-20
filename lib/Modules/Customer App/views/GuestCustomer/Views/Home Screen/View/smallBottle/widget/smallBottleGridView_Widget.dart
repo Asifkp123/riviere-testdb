@@ -171,27 +171,31 @@ Widget SmallBottleViewWidget(BuildContext context) {
                       sizedBoxHT4,
                       // Price, MRP, and Offer
                       sizedBoxHT4,
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      SizedBox(child: Row(
-                                        children: [
-                                          Text_Widget(text: BottlePrice[index], fontSize: font14,fontweight: wt500,),
-                                          sizedBoxWT3,
-                                          Text(
-                                           BottleMrp[index],
-                                            style: GoogleFonts.poppins(textStyle: TextStyle(color: grey9B9B,fontSize: 10,
-                                                decoration: TextDecoration.lineThrough)),
-                                          )
-                                        ],
-                                      )),
-                                      SizedBox(child: Row(
-                                        children: [
-                                          Text_Widget(text:BottleOffer[index], fontSize: font14,color:greenC759 ,),
-
-                                        ],
-                                      )),
-                                    ],
+                                  FittedBox(
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        SizedBox(child: Row(
+                                          children: [
+                                            Text_Widget(text: BottlePrice[index], fontSize: font14,fontweight: wt500,),
+                                            sizedBoxWT3,
+                                            Text(
+                                             BottleMrp[index],
+                                              style: GoogleFonts.poppins(textStyle: TextStyle(color: grey9B9B,fontSize: 10,
+                                                  decoration: TextDecoration.lineThrough)),
+                                            )
+                                          ],
+                                        )),
+                                        SizedBox(width: width/12.45,),
+                                        SizedBox(child: Row(
+                                          children: [
+                                            Text_Widget(text:BottleOffer[index], fontSize: font13,color:greenC759
+                                              ,textOverflow: TextOverflow.ellipsis,),
+                                    
+                                          ],
+                                        )),
+                                      ],
+                                    ),
                                   ),
                       // "Buy Now" Button
                       sizedBoxHT8,
