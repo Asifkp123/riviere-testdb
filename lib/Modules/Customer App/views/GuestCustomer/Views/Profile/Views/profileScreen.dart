@@ -43,39 +43,41 @@ class ProfileScreen extends StatelessWidget {
                 color: black1111,
               ),
               sizedBoxHT10,
-              Container(
-                height: height / 11,
-                width: width,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: whiteF7F7),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: whiteF3F3,
-                      offset: Offset(0, -1),
-                      blurRadius: 16.6,
-                    ),
-                  ],
-                ),
-                child: ListTile(
-                  title: Text_Widget(text: "Customer Support", fontSize: 14, fontweight: FontWeight.w500),
-                  subtitle: Row(
-                    children: [
-                      Image.asset("assets/images/customer_support.png", scale: 4),
-                      Text_Widget(
-                        text: "Tap to any kind of customer support",
-                        fontSize: 11,
-                        fontweight: FontWeight.w300,
-                        color: black1111,
+              FittedBox(
+                child: Container(
+                  height: height / 11,
+                  width: width,
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: whiteF7F7),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: whiteF3F3,
+                        offset: Offset(0, -1),
+                        blurRadius: 16.6,
                       ),
                     ],
                   ),
-                  trailing: InkWell(
-                    onTap: () {
-                      callNext(CustomerSupportGuestModule(), context);
-                    },
-                      child: Icon(Icons.arrow_forward_ios,size: 18,)),
+                  child: ListTile(
+                    title: Text_Widget(text: "Customer Support", fontSize: 14, fontweight: FontWeight.w500),
+                    subtitle: Row(
+                      children: [
+                        Image.asset("assets/images/customer_support.png", scale: 4),
+                        Text_Widget(
+                          text: "Tap to any kind of customer support",
+                          fontSize: 11,
+                          fontweight: FontWeight.w300,
+                          color: black1111,
+                        ),
+                      ],
+                    ),
+                    trailing: InkWell(
+                      onTap: () {
+                        callNext(CustomerSupportGuestModule(), context);
+                      },
+                        child: Icon(Icons.arrow_forward_ios,size: 18,)),
+                  ),
                 ),
               ),
               CustomListTile(
@@ -119,10 +121,10 @@ class ProfileScreen extends StatelessWidget {
                 },
               ),
 
-      
+
               // Spacer to push the text and button downwards
               const Spacer(),
-      
+
               // RichText for the "Don't Waste Your Time" message
               RichText(
                 textAlign: TextAlign.center,
@@ -147,8 +149,8 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              sizedBoxHT10,
-      
+              SizedBox(height: 7,),
+
               // RoundedButton at the bottom
               Padding(
                 padding: const EdgeInsets.all(8.0),
@@ -168,6 +170,8 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 }
+
+
 class CustomListTile extends StatelessWidget {
   final String leadingIcon; // Accept a string for the image asset or URL
   final String titleText;
