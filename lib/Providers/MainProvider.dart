@@ -370,6 +370,10 @@ class MainProvider with ChangeNotifier {
     isExpanded = !isExpanded;
     notifyListeners();
   }
+  void toggleDismiss() {
+    isExpanded =false;
+    notifyListeners();
+  }
 
 
   bool _isSMExpanded = false;

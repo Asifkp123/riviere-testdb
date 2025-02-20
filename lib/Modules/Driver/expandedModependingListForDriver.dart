@@ -312,12 +312,12 @@ class PendingOrderDetailCard2 extends StatelessWidget {
             ],
           ),
           CustomerCardWidget(
-            roomNumber: customerType == "Residence Customer"
-                ? "300"
-                : customerType == "Corporate Customer"
-                    ? '2'
-                    : "1",
-            roomType: customerType == "Residence Customer" ? "Room" : "Floor",
+            // roomNumber: customerType == "Residence Customer"
+            //     ? "300"
+            //     : customerType == "Corporate Customer"
+            //         ? '2'
+            //         : "1",
+            // roomType: customerType == "Residence Customer" ? "Room" : "Floor",
           )
         ],
       ),

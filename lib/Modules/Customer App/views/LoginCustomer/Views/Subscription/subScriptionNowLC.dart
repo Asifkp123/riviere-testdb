@@ -215,7 +215,7 @@ class SubscriptionNowLC extends StatelessWidget {
                                   textAlign: TextAlign.right,
                                 ),
                                 sizedBoxHT10,
-                                Consumer<LogInProvider>(
+                                Consumer<LoginProvider>(
                                     builder: (context, logController, child) {
                                   return Row(
                                     mainAxisAlignment: MainAxisAlignment.end,

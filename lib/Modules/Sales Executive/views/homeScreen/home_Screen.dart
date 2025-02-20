@@ -18,7 +18,8 @@ import 'enquiryHomeScreen.dart';
 import 'followUpHomeScreen.dart';
 
 class HomeScreenForSalesExecutive extends StatelessWidget {
-  HomeScreenForSalesExecutive({super.key});
+  String userId,userName,userPhone,region,regionId;
+  HomeScreenForSalesExecutive({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -34,14 +35,15 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
             Container(
               height: 50,
               width: width / 1.03,
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
               margin: const EdgeInsets.symmetric(vertical: 13, horizontal: 13),
               decoration: BoxDecoration(
                 border: Border.all(color: whiteE6E6, width: 0.5),
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Consumer<MainProvider>(builder: (context, value, child) {
+              child: Consumer2<MainProvider,SalesExecutiveProvider>(
+                  builder: (context56, value,saleExecutiveProvider, child) {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
@@ -51,6 +53,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               height: 35,
                               text: 'Enquiries',
                               text1: '11',
+                              fontSize: 12,
                               radius: 13,
                               backgroundColor:
                                   value.currentTabHome == 'Enquiries'
@@ -61,12 +64,15 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 value.updateTabHome('Enquiries');
+                                saleExecutiveProvider.fetchEnquiry(userId,"SAVED");
+
                               },
                             ),
                           )
                         : Expanded(
                             child: CustomButton(
                               height: 35,
+                              fontSize: 12,
                               text: 'Enquiries',
                               text1: '11',
                               radius: 13,
@@ -79,6 +85,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 value.updateTabHome('Enquiries');
+                                saleExecutiveProvider.fetchEnquiry(userId,"SAVED");
+
                               },
                             ),
                           ),
@@ -87,6 +95,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         ? FittedBox(
                             child: CustomButton(
                               text: 'Sales',
+                              fontSize: 12,
                               height: 35,
                               text1: '12',
                               radius: 13,
@@ -98,12 +107,15 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 value.updateTabHome('Sales');
+                                saleExecutiveProvider.fetchEnquiry(userId,"SALE");
+
                               },
                             ),
                           )
                         : Expanded(
                             child: CustomButton(
                               text: 'Sales',
+                              fontSize: 12,
                               height: 35,
                               text1: '12',
                               radius: 13,
@@ -115,6 +127,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 value.updateTabHome('Sales');
+                                saleExecutiveProvider.fetchEnquiry(userId,"SALE");
+
                               },
                             ),
                           ),
@@ -124,6 +138,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                             child: CustomButton(
                               text: 'Follow-Up',
                               text1: '13',
+                              fontSize: 12,
                               radius: 13,
                               height: 35,
                               backgroundColor:
@@ -135,6 +150,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 value.updateTabHome('Follow-Up');
+                                saleExecutiveProvider.fetchEnquiry(userId,"FOLLOWUP");
+
                               },
                             ),
                           )
@@ -143,6 +160,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               text: 'Follow-Up',
                               text1: '13',
                               radius: 13,
+                              fontSize: 12,
                               height: 35,
                               backgroundColor:
                                   value.currentTabHome == 'Follow-Up'
@@ -153,9 +171,12 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   : black0000,
                               onPressed: () {
                                 value.updateTabHome('Follow-Up');
+                                saleExecutiveProvider.fetchEnquiry(userId,"FOLLOWUP");
                               },
                             ),
                           ),
+
+
                   ],
                 );
               }),
@@ -170,36 +191,43 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          width: mainProvider.isTextFieldNotEmpty
-                              ? width * 0.75
-                              : width * 0.56,
-                          child: SearchBar_Widget(
-                            controller: mainProvider.textController,
-                            label: "Search Building Name & Customer Name",
-                            length: width / 1.3,
-                            onChanged: (text) {
-                              mainProvider.updateTextField(text);
-                            },
-                            suffixIcon: mainProvider.isTextFieldNotEmpty
-                                ? IconButton(
-                                    icon: const Icon(Icons.close),
-                                    onPressed: () {
-                                      mainProvider.clearTextField();
-                                    },
-                                  )
-                                : null,
+                        Expanded(
+                          flex: 2,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            width: mainProvider.isTextFieldNotEmpty
+                                ? width * 0.75
+                                : width * 0.56,
+                            child: SearchBar_Widget(
+                              controller: mainProvider.textController,
+                              fontSize: 11,
+                              label: "Search Building Name & Customer Name",
+                              length: width / 1.3,
+                              onChanged: (text) {
+                                mainProvider.updateTextField(text);
+                              },
+                              suffixIcon: mainProvider.isTextFieldNotEmpty
+                                  ? IconButton(
+                                      icon: const Icon(Icons.close),
+                                      onPressed: () {
+                                        mainProvider.clearTextField();
+                                      },
+                                    )
+                                  : null,
+                            ),
                           ),
                         ),
                         sizedBoxWT5,
-                        AnimatedContainer(
-                            duration: Duration(milliseconds: 300),
-                            width: mainProvider.isTextFieldNotEmpty ? 50 : 130,
-                            child: const CalenderBoxWithDate_Widget(
-                                iconColor: blue3F9D)
-                            // Hide when text field is empty
-                            ),
+                        Expanded(
+                          flex: 1,
+                          child: AnimatedContainer(
+                              duration: Duration(milliseconds: 300),
+                              // width: mainProvider.isTextFieldNotEmpty ? 40 : 120,
+                              child: const CalenderBoxWithDate_Widget(
+                                  iconColor: blue3F9D)
+                              // Hide when text field is empty
+                              ),
+                        ),
 
                       ],
                     ),
@@ -333,12 +361,15 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 ],
               ),
             ),
-            Consumer<MainProvider>(builder: (context, value, child) {
-              return value.currentTabHome == 'Enquiries'
-                  ? EnquiryHomeScreen_salesExecutive()
-                  : value.currentTabHome == 'Sales'
-                      ? SalesHomeScreen_salesExecutive()
-                      : FollowUpHomeScreen_salesExecutive();
+            Consumer<MainProvider>(builder: (context56, value, child) {
+              return  value.currentTabHome == 'Follow-Up'?
+              const FollowUpHomeScreen_salesExecutive():
+                EnquiryHomeScreen_salesExecutive();
+                // value.currentTabHome == 'Enquiries'
+                //   ? EnquiryHomeScreen_salesExecutive()
+                //   : value.currentTabHome == 'Sales'
+                //       ? SalesHomeScreen_salesExecutive()
+                //       : FollowUpHomeScreen_salesExecutive();
             }),
             sizedBoxHT10
           ],
@@ -358,7 +389,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 provider.fetchSuppliers();
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => EnquiryButtonTabScreen()),
+                  MaterialPageRoute(builder: (context) => EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,)),
                 );
               },
               child: Icon(

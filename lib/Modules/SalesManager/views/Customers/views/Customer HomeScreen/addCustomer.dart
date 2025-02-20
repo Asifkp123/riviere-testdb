@@ -114,12 +114,12 @@ class AddCustomer extends StatelessWidget {
 
               Consumer<MainProvider>(builder: (context, value, child) {
                 return value.currentIndex == 0
-                    ? AddEnquiryResidence_Screen(formKey: formKey,)
+                    ? AddEnquiryResidence_Screen(formKey: formKey, userId: '', userName: '', userPhone: '', region: '', regionId: '',)
                     : value.currentIndex == 1
-                        ?  AddEnquiryWatchman_Screen(formKey: formKey)
+                        ?  AddEnquiryWatchman_Screen(formKey: formKey,userId: '', userName: '', userPhone: '', region: '', regionId: '')
                         : value.currentIndex == 2
-                            ?  AddEnquiryCorporate_Screen(formKey: formKey)
-                            : AddEnquiryShop_Screen(formKey: formKey);
+                            ?  AddEnquiryCorporate_Screen(formKey: formKey,userId: '', userName: '', userPhone: '', region: '', regionId: '')
+                            : AddEnquiryShop_Screen(formKey: formKey,userId: '', userName: '', userPhone: '', region: '', regionId: '');
               }),
 
               SizedBox(

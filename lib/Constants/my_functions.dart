@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 callNext(var className, var context) {
   Navigator.push(context, MaterialPageRoute(builder: (context) => className),
@@ -15,4 +16,17 @@ back(var context) {
 }
 void finish(context) {
   Navigator.pop(context);
+}
+void whatsappLaunch({@required number, @required message}) async {
+  String url = "whatsapp://send?phone=$number&text=$message";
+  await canLaunch(url) ? launch(url) : print("can't open whatsapp");
+}
+void launchMaps(double latitude, double longitude) async {
+  final googleMapsUrl = 'https://www.google.com/maps?q=$latitude,$longitude';
+
+  if (await canLaunch(googleMapsUrl)) {
+    await launch(googleMapsUrl);
+  } else {
+    throw 'Could not open the map.';
+  }
 }

@@ -228,7 +228,7 @@ class BestOfferLC extends StatelessWidget {
                               ),
                             ),
                             Spacer(),
-                            Consumer<LogInProvider>(
+                            Consumer<LoginProvider>(
                                 builder: (context, custController, child) {
                               return Row(
                                 children: [

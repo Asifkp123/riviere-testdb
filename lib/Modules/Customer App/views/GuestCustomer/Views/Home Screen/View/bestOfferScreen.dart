@@ -170,15 +170,13 @@ class BestofferScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-
-                            Padding(
-                              padding: const EdgeInsets.only(left: 14),
+                               sizedBoxWT20,
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Container(
                                     height: height / 15,
-                                    width: width / 2.1,
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(26),
@@ -218,7 +216,6 @@ class BestofferScreen extends StatelessWidget {
                                                   },
                                                   child: Container(
                                                     height: 25,
-                                                    width: 25,
                                                     decoration: BoxDecoration(
                                                         color: blue8ED0,
                                                         borderRadius:

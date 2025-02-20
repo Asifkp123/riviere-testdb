@@ -131,7 +131,8 @@ class PendingOrderCard_salesExecutive extends StatelessWidget {
             ],
           ),
           CustomerCardWidget(
-              roomNumber: (100 + Random().nextInt(900)).toString())
+              // roomNumber: (100 + Random().nextInt(900)).toString()
+          )
         ],
       ),
     );

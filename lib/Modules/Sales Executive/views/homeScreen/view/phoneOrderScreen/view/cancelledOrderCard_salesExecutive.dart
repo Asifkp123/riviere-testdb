@@ -143,7 +143,8 @@ class CancelledOrderCard_salesExecutive extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           CustomerCardWidget(
-              roomNumber: (100 + Random().nextInt(900)).toString())
+              // roomNumber: (100 + Random().nextInt(900)).toString()
+            )
         ],
       ),
     );
