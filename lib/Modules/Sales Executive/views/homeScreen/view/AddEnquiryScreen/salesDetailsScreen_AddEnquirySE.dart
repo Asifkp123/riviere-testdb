@@ -22,8 +22,9 @@ import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
+  String userId,userName,userPhone,region,regionId;
   String docId;
-   SalesDetailsScreen_AddEnquirySE({super.key,required this.docId});
+   SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,});
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider =
@@ -1313,7 +1314,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                               });
                               double totalAmount=items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
 
-                              callNextReplacement(AgreementReceiptScreenSE(customerData:customerDetailsModel, items: items, totalAmount: totalAmount ,), context);
+                              callNextReplacement(AgreementReceiptScreenSE(customerData:customerDetailsModel, items: items, totalAmount: totalAmount, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(content: Text('Customer details not found'))

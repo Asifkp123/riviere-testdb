@@ -492,6 +492,11 @@ const SizedBox(height: 10,),
                 child: Consumer<SalesExecutiveProvider>(
                     builder: (context34,value4,child) {
                       return TextFormField2_Widget(
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(6)
+                        ],
                         controller:value4. enquiryCustomerRequiredBottleCt,
                         showMandatoryIcon: true,
                         title: "Required Bottles",
@@ -753,7 +758,7 @@ const SizedBox(height: 10,),
                             value3.isEnquiryLoaderOn();
                             if(value3.isEnquiryLoading){
                               value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Continue');
-                              callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
+                              callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
                             }
                           }
 

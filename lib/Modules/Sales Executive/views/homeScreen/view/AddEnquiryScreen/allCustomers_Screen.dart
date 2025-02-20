@@ -298,7 +298,7 @@ class AllCustomersScreen extends StatelessWidget {
               return
                 salesExPro.isLoadingCustomers?
                 Image.asset('assets/loading.gif', scale: 4.5,):
-                salesExPro.filterCustomersList.isEmpty?SizedBox(
+                salesExPro.searchAllCustomersList.isEmpty?SizedBox(
                   height: height/2,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -316,10 +316,10 @@ class AllCustomersScreen extends StatelessWidget {
                 ):
                 ListView.builder(
                 physics: const NeverScrollableScrollPhysics(),
-                itemCount: salesExPro.filterCustomersList.length,
+                itemCount: salesExPro.searchAllCustomersList.length,
                 shrinkWrap: true,
                 itemBuilder: (context85, index) {
-                  var item=salesExPro.filterCustomersList[index];
+                  var item=salesExPro.searchAllCustomersList[index];
                   return InkWell(
                     onTap: () {
                       callNext(CustomerDetailsScreen(data: item), context);

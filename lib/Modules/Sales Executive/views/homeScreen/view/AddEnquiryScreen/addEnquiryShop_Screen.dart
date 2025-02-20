@@ -558,6 +558,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     builder: (context34,value4,child) {
                       return TextFormField2_Widget(
                         controller:value4. enquiryCustomerRequiredBottleCt,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(6)
+                        ],
                         showMandatoryIcon: true,
                         title: "Required Bottles",
                         validator: (value) {
@@ -811,7 +816,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
     value3.isEnquiryLoaderOn();
     if(value3.isEnquiryLoading){
                           value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Continue');
-                          callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
+                          callNext(SalesDetailsScreen_AddEnquirySE(docId: key, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
                         }
                         }
                       },

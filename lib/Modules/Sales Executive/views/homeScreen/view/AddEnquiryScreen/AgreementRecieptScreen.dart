@@ -20,10 +20,11 @@ import '../../../../../../Constants/pdfGenerate.dart';
 import '../../../../models/customerDetailsModel.dart';
 
 class AgreementReceiptScreenSE extends StatelessWidget {
+  String userId,userName,userPhone,region,regionId;
   final CustomerDetailsModel customerData;
   final List<Map<String, dynamic>> items;
   final double totalAmount;
-  const AgreementReceiptScreenSE({super.key,required this.customerData,required this.items,required this.totalAmount});
+   AgreementReceiptScreenSE({super.key,required this.customerData,required this.items,required this.totalAmount,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,});
 
   @override
   Widget build(BuildContext context) {
@@ -108,9 +109,9 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                     child: const Padding(
                       padding: EdgeInsets.only(right: 15),
                       child: SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator()),
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(color: blue0DED,)),
                     ),
                   ): SecondaryButton_Widget(
                     text: "Share Invoice",
@@ -185,7 +186,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                   Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',),
+                      builder: (context) => BottomNavigation(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,),
                     ),
                     (Route<dynamic> route) => false,
                   );

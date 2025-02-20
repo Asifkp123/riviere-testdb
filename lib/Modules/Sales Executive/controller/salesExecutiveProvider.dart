@@ -516,43 +516,45 @@ double fiveGallonTotalPrize=0;
         break;
     }
 
-    customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
-    customerMap["CUSTOMER_PHONE"] = enquiryCustomerPhoneCt.text;
-    customerMap["CUSTOMER_EMAIL_ID"] = enquiryCustomerEmailCt.text;
-    customerMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
-    customerMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
-    customerMap["CUSTOMER_SAME_AS_MOBILE"] = isSameAsMobile;
+    customerMap["NAME"] = enquiryCustomerNameCt.text;
+    customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
+    customerMap["PHONE"] = enquiryCustomerPhoneCt.text;
+    customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
+    customerMap["BACHELOR"] = isBachelor?"YES":"NO";
+    customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
+    customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
     if(isSameAsMobile){
-      customerMap["CUSTOMER_WHATSAPP_NUMBER"] = enquiryCustomerPhoneCt.text;
+      customerMap["WHATSAPP_NUMBER"] = enquiryCustomerPhoneCt.text;
     } else {
-      customerMap["CUSTOMER_WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
+      customerMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
     }
-    customerMap["CUSTOMER_REGION"] = region;
-    customerMap["CUSTOMER_REGION_ID"] = regionId;
-    customerMap["CUSTOMER_ROUTE"] = route;
-    customerMap["CUSTOMER_STREET_NAME"] = enquiryCustomerStreetCt.text;
-    customerMap["CUSTOMER_MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
-    customerMap["CUSTOMER_LAND_MARK"] = enquiryCustomerLandmarkCt.text;
-    customerMap["CUSTOMER_BUILDING_NAME"] = enquiryCustomerMainRoadCt.text;
-    customerMap["CUSTOMER_BUILDING_NUMBER"] = enquiryCustomerBuildingNumberCt.text;
-    customerMap["CUSTOMER_REQUIRED_BOTTLES"] = int.parse(enquiryCustomerRequiredBottleCt.text);
-    customerMap["CUSTOMER_FLOOR"] = enquiryCustomerFloorCt.text;
-    customerMap["CUSTOMER_ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text;
-    customerMap["CUSTOMER_NUMBER_OF_DISPENSER"] = enquiryCustomerNoOfDispenserCt.text.isNotEmpty ?
+    customerMap["REGION"] = region;
+    customerMap["REGION_ID"] = regionId;
+    customerMap["ROUTE"] = route;
+    customerMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
+    customerMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
+    customerMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
+    customerMap["BUILDING_NAME"] = enquiryCustomerMainRoadCt.text;
+    customerMap["BUILDING_NAME_SEARCH"] = enquiryCustomerMainRoadCt.text.toLowerCase();
+    customerMap["BUILDING_NUMBER"] = enquiryCustomerBuildingNumberCt.text;
+    customerMap["REQUIRED_BOTTLES"] = int.parse(enquiryCustomerRequiredBottleCt.text);
+    customerMap["FLOOR"] = enquiryCustomerFloorCt.text;
+    customerMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text;
+    customerMap["NUMBER_OF_DISPENSER"] = enquiryCustomerNoOfDispenserCt.text.isNotEmpty ?
     int.parse(enquiryCustomerNoOfDispenserCt.text) : 0;
-    customerMap["CUSTOMER_DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
-    customerMap["CUSTOMER_REMARKS"] = enquiryCustomerRemarkCt.text;
-    customerMap["CUSTOMER_DELIVERY_DAY"] = selectedDay;
-    customerMap["CUSTOMER_LOCATION"] = enquiryCustomerLocationCt.text;
-    customerMap["CUSTOMER_BOTTLE_PRIZE"] = 6.5;
-    customerMap["CUSTOMER_CURRENT_WEEKLY_CONSUMPTION"] = double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text);
-    customerMap["CUSTOMER_CURRENT_PRIZE"] = double.parse(enquiryCustomerCurrentPrizeCt.text);
-    customerMap["CUSTOMER_LATITUDE"] = enquiryBuildingLocationLatitude;
-    customerMap["CUSTOMER_LONGITUDE"] = enquiryBuildingLocationLongitude;
-    customerMap["CUSTOMER_BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
-    customerMap["CUSTOMER_CURRENT_SUPPLIER"] = enquiryCustomerCurrentSupplierCt.text;
-    customerMap["CUSTOMER_FOLLOW_UP_DATE"] = enquiryFollowUpDate;
-    customerMap["CUSTOMER_FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
+    customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
+    customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
+    customerMap["DELIVERY_DAY"] = selectedDay;
+    customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
+    customerMap["BOTTLE_PRIZE"] = 6.5;
+    customerMap["CURRENT_WEEKLY_CONSUMPTION"] = double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text);
+    customerMap["CURRENT_PRIZE"] = double.parse(enquiryCustomerCurrentPrizeCt.text);
+    customerMap["LATITUDE"] = enquiryBuildingLocationLatitude;
+    customerMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
+    customerMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
+    customerMap["CURRENT_SUPPLIER"] = enquiryCustomerCurrentSupplierCt.text;
+    customerMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
+    customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
     customerMap["ENQUIRY_DATE"]=now;
     customerMap["CUSTOMER_STATUS"]="ACTIVE";
     customerMap["CUSTOMER_ID"]="CT$key";
@@ -565,7 +567,7 @@ double fiveGallonTotalPrize=0;
     customerMap["ADDED_BY_DATE"]=now;
     customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
 
-    await db.collection("CUSTOMERS").doc("CT$key").set(enquiryMap);
+    await db.collection("CUSTOMERS").doc("CT$key").set(customerMap);
     await db.collection("ENQUIRIES").doc(docId).set(enquiryMap);
 
     EnquiryModel newEnquiry = EnquiryModel(
@@ -1177,6 +1179,8 @@ fetchCustomers(String fromWhere,String userId,String route,) async {
   loadingCustomersOn();
   customersList.clear();
   filterCustomersList.clear();
+  searchAllCustomersList.clear();
+  print("iiiiiiiiiiii "+userId);
   QuerySnapshot querySnapshot;
   switch(fromWhere){
     case "Referral":
@@ -1229,35 +1233,37 @@ fetchCustomers(String fromWhere,String userId,String route,) async {
     }
 }
 
+  List<EnquiryModel>searchAllCustomersList=[];
+
 fetchAllCustomers(String fromWhere,String userId,String route,String query) async {
+print("sjsjjcnjnncdcdm : "+query);
   loadingCustomersOn();
-  customersList.clear();
-  filterCustomersList.clear();
+searchAllCustomersList.clear();
   QuerySnapshot<Map<String, dynamic>> nameSnapshot;
   QuerySnapshot<Map<String, dynamic>> numberSnapshot;
   switch(fromWhere){
     case "Customer":
       nameSnapshot= await db
           .collection('CUSTOMERS')
-          .where('CUSTOMER_NAME', isGreaterThanOrEqualTo: query)
-          .where('CUSTOMER_NAME', isLessThanOrEqualTo: '$query\uf8ff')
+          .where('NAME_SEARCH', isGreaterThanOrEqualTo: query.toLowerCase())
+          .where('NAME_SEARCH', isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
           .get();
       numberSnapshot=await db
           .collection('CUSTOMERS')
-          .where('CUSTOMER_PHONE', isGreaterThanOrEqualTo: query)
-          .where('CUSTOMER_PHONE', isLessThanOrEqualTo: '$query\uf8ff')
+          .where('PHONE', isGreaterThanOrEqualTo: query)
+          .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff')
           .get();
       break;
     default:
       nameSnapshot= await db
           .collection('CUSTOMERS')
-          .where('CUSTOMER_BUILDING_NAME', isGreaterThanOrEqualTo: query)
-          .where('CUSTOMER_BUILDING_NAME', isLessThanOrEqualTo: '$query\uf8ff')
+          .where('BUILDING_NAME_SEARCH', isGreaterThanOrEqualTo: query.toLowerCase())
+          .where('BUILDING_NAME_SEARCH', isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
           .get();
       numberSnapshot=await db
           .collection('CUSTOMERS')
-          .where('CUSTOMER_BUILDING_NUMBER', isGreaterThanOrEqualTo: query)
-          .where('CUSTOMER_BUILDING_NUMBER', isLessThanOrEqualTo: '$query\uf8ff')
+          .where('BUILDING_NUMBER', isGreaterThanOrEqualTo: query)
+          .where('BUILDING_NUMBER', isLessThanOrEqualTo: '$query\uf8ff')
           .get();
       break;
   }
@@ -1268,8 +1274,9 @@ fetchAllCustomers(String fromWhere,String userId,String route,String query) asyn
     ...numberSnapshot.docs,
   ];
    customersList.clear();
-      filterCustomersList.clear();
+searchAllCustomersList.clear();
       for (var element in combinedResults) {
+        print("djjjjjjjjjjjjjjjjjjjjjsjs : $element");
         Map<String, dynamic> map = element.data();
         DateTime enquiryDate=DateTime.now();
         DateTime followUpDate=DateTime.now();
@@ -1281,7 +1288,7 @@ fetchAllCustomers(String fromWhere,String userId,String route,String query) asyn
           Timestamp timestamp = map['FOLLOW_UP_DATE'];
           followUpDate= timestamp.toDate();
         }
-        customersList.add(EnquiryModel(
+        searchAllCustomersList.add(EnquiryModel(
             element.id,
             map["CUSTOMER_CATEGORY"] ?? "",
             map["BUILDING_NAME"] ?? "",
@@ -1297,7 +1304,6 @@ fetchAllCustomers(String fromWhere,String userId,String route,String query) asyn
             map["BOTTLE_PRIZE"] ?? 0, enquiryDate,followUpDate
         ));
       }
-      filterCustomersList = List<EnquiryModel>.from(customersList);
       loadingCustomersOff();
       notifyListeners();
 

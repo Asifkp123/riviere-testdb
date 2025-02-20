@@ -785,7 +785,7 @@ const SizedBox(height: 10,),
                    value3.isEnquiryLoaderOn();
                 if(value3.isEnquiryLoading){
                     value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Continue');
-                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
+                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
                        }
                         }
                       },

@@ -554,6 +554,11 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                       return TextFormField2_Widget(
                         controller:value4. enquiryCustomerRequiredBottleCt,
                         showMandatoryIcon: true,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(6)
+                        ],
                         title: "Required Bottles",
                         validator: (value) {
                           if (value == null || value.isEmpty) {
