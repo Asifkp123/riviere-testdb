@@ -42,6 +42,7 @@ class addSupplierScreen extends StatelessWidget {
                             text: "Current Suppliers",
                             fontSize: 22,
                             fontweight: wt500,
+                            color: black1111,
                           ),
                         ],
                       ),
@@ -167,7 +168,7 @@ class addSupplierScreen extends StatelessWidget {
                               if (value.supplierNameController.text.trim().isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text("Supplier name cannot be empty!"),
+                                    content: Text_Widget(text: "Supplier name cannot be empty!",fontSize: 14,color: whiteFFFF,fontweight: FontWeight.w400,),
                                     backgroundColor: Colors.red,
                                   ),
                                 );

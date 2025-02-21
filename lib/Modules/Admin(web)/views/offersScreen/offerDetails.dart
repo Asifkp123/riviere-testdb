@@ -46,7 +46,7 @@ class OfferDetails extends StatelessWidget {
                           back(context);
                         },
                           child: Icon(Icons.arrow_back)),
-                      Text_Widget(text: "Offers Details", fontSize: 22,fontweight: FontWeight.w500,),
+                      Text_Widget(text: "Offers Details", fontSize: 22,fontweight: FontWeight.w500, color: black1111,),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [

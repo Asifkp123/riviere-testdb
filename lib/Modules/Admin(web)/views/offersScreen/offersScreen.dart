@@ -39,6 +39,7 @@ class OffersScreen extends StatelessWidget {
                   text: "Offers",
                   fontSize: 22,
                   fontweight: wt500,
+                  color: black1111,
                 ),
                 Spacer(),
                 Consumer<AdminProvider>(

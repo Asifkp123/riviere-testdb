@@ -1,6 +1,7 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/views/offersScreen/offersScreen.dart';
@@ -81,7 +82,7 @@ class AddOfferScreen extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 8.0),
-            child: Text_Widget(text: "  Region", fontSize: 16,color: grey5454,fontweight: FontWeight.w400,),
+            child: Text_Widget(text: "  Region", fontSize: 12,color: grey5454,fontweight: FontWeight.w400,),
           ),
           Container(
             width: 543,
@@ -96,14 +97,13 @@ class AddOfferScreen extends StatelessWidget {
                 value: provider.selectedOfferRegion.isNotEmpty
                     ? provider.selectedOfferRegion
                     : null,
-                hint: Text("Select Region"),
+                hint: Text_Widget(text: "Select Region",fontSize: 14,),
                 items: provider.regionModelList.map((region) {
                   return DropdownMenuItem<String>(
                     value: region.regionName,
-                    child: Text(
-                      region.regionName,
-                      style: TextStyle(fontSize: 16, color: Colors.black),
-                    ),
+                    child: Text_Widget(text:
+                      region.regionName,fontSize: 16, color:black1B1F,fontweight: FontWeight.w400,),
+
                   );
                 }).toList(),
                 onChanged: (newValue) {
@@ -111,7 +111,7 @@ class AddOfferScreen extends StatelessWidget {
                     provider.updateOfferRegion(newValue);
                   }
                 },
-                icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+                icon: Icon(Icons.keyboard_arrow_down_outlined, color:black1111),
               ),
             ),
           ),
@@ -132,13 +132,11 @@ class AddOfferScreen extends StatelessWidget {
       child: Column(
         children: [
           SizedBox(height: 10),
-          Text(
+          Text_Widget(text:
             "Upload Image",
-            style: TextStyle(
               fontSize: 16,
-              color: Colors.black,
-              fontWeight: FontWeight.w700,
-            ),
+              color:black0000,
+              fontweight: FontWeight.w700,
           ),
           SizedBox(height: 10),
 
@@ -161,7 +159,7 @@ class AddOfferScreen extends StatelessWidget {
                 Positioned(
                   bottom: 70,
                   child: PrimaryButton_Widget(
-                    text: "Browse file",
+                    text: "Browse File",
                     backgroundColor: blue8ED0,
                     borderColor: Color(0xff5B5EFC),
                     onPressed: () async {
@@ -169,7 +167,7 @@ class AddOfferScreen extends StatelessWidget {
                         await provider.imageFromGalleryOffer(context);
                       } catch (e) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Failed to select image: $e')),
+                          SnackBar(content: Text_Widget( text: 'Failed to select image: $e',fontSize: 14,)),
                         );
                       }
                     },
@@ -193,7 +191,7 @@ class AddOfferScreen extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: PrimaryButton_Widget(
-                  text: "Browse file",
+                  text: "Browse File",
                   backgroundColor: blue8ED0,
                   borderColor: Color(0xff5B5EFC),
                   onPressed: () async {
@@ -201,7 +199,7 @@ class AddOfferScreen extends StatelessWidget {
                       await provider.imageFromGalleryOffer(context);
                     } catch (e) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to select image: $e')),
+                        SnackBar(content: Text_Widget( text: 'Failed to select image: $e',fontSize: 14,)),
                       );
                     }
                   },
@@ -223,15 +221,13 @@ class AddOfferScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 10),
-              Text(
-                '  • Dimensions: 600px × 1200px ',
-                style: TextStyle(fontSize: 12, color: Color(0xFF545454)),
-              ),
-              Text(
-                '  • Maximum File Size: 2 MB',
-                style: TextStyle(fontSize: 12, color: Color(0xFF545454)),
-              ),
+              sizedBoxHT10,
+              Text_Widget(text:
+                '  • Dimensions: 600px × 1200px ',fontSize: 12, color: grey5454,fontweight: FontWeight.w400,),
+
+              Text_Widget(text:
+                '  • Maximum File Size: 2 MB',fontSize: 12, color: grey5454,fontweight: FontWeight.w400,),
+
             ],
           ),
         ),
@@ -240,14 +236,12 @@ class AddOfferScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(height: 10),
-              Text(
-                '  • Minimum Size: 400px × 800px ',
-                style: TextStyle(fontSize: 12, color: Color(0xFF545454)),
-              ),
-              Text(
-                '  • Format: JPG, PNG',
-                style: TextStyle(fontSize: 12, color: Color(0xFF545454)),
-              ),
+              Text_Widget(text:
+                '  • Minimum Size: 400px × 800px ',fontSize: 12, color:grey5454,fontweight: FontWeight.w400,),
+
+              Text_Widget(text:
+                '  • Format: JPG, PNG',fontSize: 12, color: grey5454,fontweight: FontWeight.w400,),
+
             ],
           ),
         ),
@@ -281,7 +275,7 @@ class AddOfferScreen extends StatelessWidget {
 
           } catch (e) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Failed to save offer: $e')),
+              SnackBar(content: Text_Widget( text: 'Failed to select image: $e',fontSize: 14,)),
             );
           }
         },
