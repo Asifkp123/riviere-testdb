@@ -5,11 +5,11 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/MarkVacation_showDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/OtherCall_showDialog.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/PhoneOrder_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/raise_a_ticket.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class Buttons_customerDetails extends StatelessWidget {
   const Buttons_customerDetails({super.key});
@@ -29,7 +29,7 @@ class Buttons_customerDetails extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context) {
-                      return PhoneOrder_showDialogue();
+                      return PhoneOrderPage_CustomerCareWeb();
                     },
                   );
                 },

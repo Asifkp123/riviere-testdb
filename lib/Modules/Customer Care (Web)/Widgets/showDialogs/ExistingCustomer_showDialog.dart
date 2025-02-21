@@ -1102,7 +1102,7 @@ class _ExistingCustomer_showDialogState
                 ),
                 sizedBoxHT10,
 
-                AddOtherProduct_DropDown(),
+                AddOtherProductDropDown(),
 
                 //add other product
                 sizedBoxHT10,

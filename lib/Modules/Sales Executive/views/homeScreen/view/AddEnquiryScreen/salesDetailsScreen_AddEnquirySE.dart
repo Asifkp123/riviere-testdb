@@ -1303,11 +1303,11 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                               }
                               customerDetailsModel.products.forEach((key, value) {
                                 final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
-                                final amount = double.parse(value.price??'0')*value.salesCount;
+                                final amount = double.parse(value.productPrice??'0')*value.salesCount;
                                 items.add({
                                   'name':value.productName+' (${value.salesCount})' ,
                                   'type': planType,
-                                  'rate': value.price?.toString() ?? '0.00',
+                                  'rate': value.productPrice?.toString() ?? '0.00',
                                   'amount': amount.toString(),
                                 });
                               });

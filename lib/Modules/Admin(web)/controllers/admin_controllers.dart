@@ -2011,19 +2011,32 @@ class AdminProvider with ChangeNotifier {
   List<ProductClass> accessoriesList = [];
   List<ProductClass> petBottlesList = [];
   List<ProductClass> fiveGallonList = [];
+  List<String> accessoriesNames = [];
+  List<String> petBottlesNames = [];
 
   Future<void> getAllProducts() async {
     try {
       accessoriesList.clear();
       petBottlesList.clear();
       fiveGallonList.clear();
+      accessoriesNames.clear();
+      petBottlesNames.clear();
 
       var productData = await db.collection("PRODUCTS").orderBy(
           'PRODUCT_ID', descending: true).get();
 
+
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
           Map<String, dynamic> productData = doc.data();
+
+          // for customerWeb......
+          if(productData['PRODUCT_CATEGORY_NAME'] == 'Accessories'){
+            accessoriesNames.add(productData['PRODUCT_NAME']??'');
+          }
+          if(productData['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles'){
+            petBottlesNames.add(productData['PRODUCT_NAME']??'');
+          }
 
           ProductClass product = ProductClass(
             productData['PRODUCT_ID'] ?? '',

@@ -68,6 +68,11 @@ import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
+import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'Modules/Customer Care (Web)/views/ExistingCustomer_Details.dart';
+import 'Modules/Customer Care (Web)/views/HomeScreen_CustomerCare.dart';
+import 'Modules/Customer Care (Web)/views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
+import 'Modules/Customer Care Manager(web)/views/homePage.dart/home_page.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
@@ -323,6 +328,9 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => AuthProviderForCustomerCareManager(),
     ),
+    ChangeNotifierProvider(
+      create: (context) => CustomerCareWebMainProvider(),
+    ),
   ], child: const MyApp()));
 }
 
@@ -352,7 +360,7 @@ class MyApp extends StatelessWidget {
 
               // home: BottomNavigationBarForSubscriberCustomer(),
               // home: SplashScreenForDriver()
-              home: BottomNavigationBarForGuestCustomerApp()
+              home: ExistingCustomer_Details()
             // home: OfferDetails(),
               );
         });

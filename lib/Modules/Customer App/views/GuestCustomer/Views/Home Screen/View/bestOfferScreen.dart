@@ -178,7 +178,7 @@ class BestofferScreen extends StatelessWidget {
                                   FittedBox(
                                     child: Container(
                                       padding: EdgeInsets.symmetric(horizontal: 20),
-                                      height: height / 15,
+                                      height:55,
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(26),
@@ -318,62 +318,55 @@ class BestofferScreen extends StatelessWidget {
                         ),
 
                         sizedBoxHT15,
-                        ListView.builder(
-                          shrinkWrap: true,
-                          physics: ScrollPhysics(),
-                          itemCount: coupenName.length,
-                          itemBuilder: (context, index) {
-                            return Padding(
-                              padding: const EdgeInsets.all(5),
-                              child: Container(
-                                  height: height / 5,
-                                  width: width,
-                                  decoration: BoxDecoration(
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: BouncingScrollPhysics(),
+                        itemCount: coupenName.length,
+                        itemBuilder: (context, index) {
+                          return Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Container(
+                              width: width,
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: whiteF3F3),
+                                boxShadow: const [
+                                  BoxShadow(
                                     color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: whiteF3F3),
-                                    // border: Border.all(color: const Color(0xFFEBEBEB)),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: whiteFFFF,
-                                        // color: Color(0x1F000000),
-                                        offset: Offset(0, -1),
-                                        blurRadius: 16.6,
-                                      ),
-                                    ],
+                                    offset: Offset(0, -1),
+                                    blurRadius: 16.6,
                                   ),
-                                  child: Row(
-                                    children: [
-                                      Column(
+                                ],
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    height: height / 5.8,
+                                    width: width / 3.5,
+                                    decoration: BoxDecoration(
+                                      image: DecorationImage(
+                                        image: AssetImage(offerImg[index]),
+                                        fit: BoxFit.fill,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(4),
+                                      child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Container(
-                                            height: height / 5.8,
-                                            width: width / 3.5,
-                                            decoration: BoxDecoration(
-                                                image: DecorationImage(
-                                                    image:
-                                                        AssetImage(offerImg[index]),
-                                                    fit: BoxFit.fill)),
-                                          ),
-                                        ],
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.all(4),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Padding(
-                                              padding:
-                                                   EdgeInsets.only(left: 100),
-                                              child: Container(
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.end,
+                                            children: [
+                                              Container(
                                                 padding: EdgeInsets.symmetric(horizontal: 12),
-                                                height:30,
+                                                height: 30,
                                                 decoration: BoxDecoration(
-                                                  color:  Color(0xFFFFF8E1),
-                                                  borderRadius:
-                                                      BorderRadius.circular(26),
+                                                  color: Color(0xFFFFF8E1),
+                                                  borderRadius: BorderRadius.circular(26),
                                                 ),
                                                 child: Center(
                                                   child: Text(
@@ -386,99 +379,84 @@ class BestofferScreen extends StatelessWidget {
                                                   ),
                                                 ),
                                               ),
-                                            ),
-                                            FittedBox(
-                                              child: Text_Widget(
-                                                text: bottleName[index],
-                                                fontSize: 13,
-                                                fontweight: FontWeight.w600,
-                                                color: black1111,
-                                                textOverflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
-                                            Text_Widget(
-                                              text: coupenName[index],
-                                              fontSize: width/34.45,
-                                              fontweight: FontWeight.w400,
-                                              color: Color(0xff1C526A),
-                                              textOverflow: TextOverflow.ellipsis,
-                                            ),
-                                            // Text_Widget(text: price[index]+priceone[index], fontSize: 18,fontweight: FontWeight.w800,color: black1111,),
-                                            RichText(
-                                              text: TextSpan(
-                                                children: [
-                                                  TextSpan(
-                                                    text: price[
-                                                        index], // The price text
-                                                    style: TextStyle(
-                                                      fontSize: 18,
-                                                      fontWeight: FontWeight.w800,
-                                                      color: black1111,
-                                                    ),
+                                            ],
+                                          ),
+                                          Text_Widget(
+                                            text: bottleName[index],
+                                            fontSize: 13,
+                                            fontweight: FontWeight.w600,
+                                            color: black1111,
+                                            textOverflow: TextOverflow.ellipsis,
+                                          ),
+                                          Text_Widget(
+                                            text: coupenName[index],
+                                            fontSize: width / 34.45,
+                                            fontweight: FontWeight.w400,
+                                            color: Color(0xff1C526A),
+                                            textOverflow: TextOverflow.ellipsis,
+                                          ),
+                                          RichText(
+                                            text: TextSpan(
+                                              children: [
+                                                TextSpan(
+                                                  text: price[index],
+                                                  style: TextStyle(
+                                                    fontSize: 18,
+                                                    fontWeight: FontWeight.w800,
+                                                    color: black1111,
                                                   ),
-                                                  TextSpan(
-                                                    text: priceone[
-                                                        index], // The price one text
-                                                    style: TextStyle(
-                                                      fontSize: 12,
-                                                      fontWeight: FontWeight.w400,
-                                                      color: black1111,
-                                                      decoration: TextDecoration
-                                                          .lineThrough, // Adds a line above the text
-                                                    ),
+                                                ),
+                                                TextSpan(
+                                                  text: priceone[index],
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w400,
+                                                    color: black1111,
+                                                    decoration: TextDecoration.lineThrough,
                                                   ),
-                                                ],
-                                              ),
+                                                ),
+                                              ],
                                             ),
-                                            sizedBoxHT10,
-
-                                            FittedBox(
+                                          ),
+                                          SizedBox(height: 10),
+                                          Align(
+                                            alignment: Alignment.centerRight,
+                                            child: InkWell(
+                                              onTap: () {
+                                                callNext(PaymentpageGuestApp(), context);
+                                              },
                                               child: Container(
-                                                width: 200,
-                                                child: Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(left: 80),
-                                                  child: InkWell(
-                                                    onTap: () {
-                                                      callNext(
-                                                          PaymentpageGuestApp(), context);
-                                                    },
-                                                    child: Container(
-                                                      height: height / 22,
-                                                      width: width / 3,
-                                                      decoration: BoxDecoration(
-                                                        color:
-                                                            blue2C3F, // Blue background
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                                50), // Rounded corners
-                                                      ),
-                                                      child: Center(
-                                                        child: Text(
-                                                          'Buy Now',
-                                                          style: TextStyle(
-                                                            color: Colors
-                                                                .white, // White text color
-                                                            fontSize: 16,
-                                                            fontWeight: FontWeight.bold,
-                                                          ),
-                                                        ),
-                                                      ),
+                                                height: height / 22,
+                                                decoration: BoxDecoration(
+                                                  color: blue2C3F,
+                                                  borderRadius: BorderRadius.circular(50),
+                                                ),
+                                                child: Center(
+                                                  child: Text(
+                                                    'Buy Now',
+                                                    style: TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: 16,
+                                                      fontWeight: FontWeight.bold,
                                                     ),
                                                   ),
                                                 ),
                                               ),
                                             ),
-                                          ],
-                                        ),
-                                      )
-                                    ],
-                                  )),
-                            );
-                          },
-                        ),
-
-                        sizedBoxHT25
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    Container(
+                      height: 100,
+                    )
                       ],
                     ),
                   ),
