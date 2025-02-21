@@ -28,6 +28,7 @@ class DropdownButtonExample extends StatelessWidget {
             ),
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: DropdownButton<String>(
+              dropdownColor: whiteFFFF,
               value: dropdownProvider.selectedValue,
               onChanged: (String? value) {
                 if (value != null) {

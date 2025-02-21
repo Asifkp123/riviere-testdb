@@ -235,12 +235,40 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   /// filter chip for store manager
-  String _selectedFilter = 'Sales';
+  String _selectedFilter = 'All';
 
   String get selectedFilter => _selectedFilter;
 
   void setSelectedFilter(String filter) {
     _selectedFilter = filter;
+    notifyListeners();
+  }
+
+  String _selectedAccessoriesFilter = 'Hot & Cool Dispenser';
+
+  String get selectedAccessoriesFilter => _selectedAccessoriesFilter;
+
+  void setSelectedAccessoriesFilter(String filter) {
+    _selectedAccessoriesFilter = filter;
+    notifyListeners();
+  }
+
+  String _selectedServiceAgreementFilter = 'New';
+
+  String get selectedServiceAgreementFilter => _selectedServiceAgreementFilter;
+
+  void setSelectedServiceAgreementFilter(String filter) {
+    _selectedServiceAgreementFilter = filter;
+    notifyListeners();
+  }
+
+  String _selectedCompanyAdjustmentFilter = 'Missing Adjustment';
+
+  String get selectedCompanyAdjustmentFilter =>
+      _selectedCompanyAdjustmentFilter;
+
+  void setSelectedCompanyAdjustmentFilter(String filter) {
+    _selectedCompanyAdjustmentFilter = filter;
     notifyListeners();
   }
 
@@ -310,6 +338,12 @@ class AdminWebProvider with ChangeNotifier {
       paidBottlesFOC--;
       notifyListeners();
     }
+  }
+
+  bool showConsumption = false;
+  void setLowConsumptionButtonClicked() {
+    showConsumption = !showConsumption;
+    notifyListeners();
   }
 }
 

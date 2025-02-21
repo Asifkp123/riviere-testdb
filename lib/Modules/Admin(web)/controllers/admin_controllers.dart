@@ -1,6 +1,10 @@
 import 'dart:collection';
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:dio/dio.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
+import 'package:http/http.dart' as http;
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
@@ -8,8 +12,10 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/hotCoolDispenser.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Constants/my_functions.dart';
 import '../models/adminModels.dart';
 import 'dashboardScreenControllerForAdmin.dart';
@@ -2561,74 +2567,8 @@ class AdminProvider with ChangeNotifier {
     );
   }
 
-  // /// ------------------------ADD OFFER----------------------------------
-  //
-  // // for update offer region
-  // String _selectedOfferRegion = '';
-  // String get selectedOfferRegion => _selectedOfferRegion;
-  //
-  // void updateOfferRegion(String newRegion) {
-  //   _selectedOfferRegion = newRegion;
-  //   notifyListeners();
-  // }
-  //
-  // //for image picking
-  // Uint8List? offerImage;
-  //
-  // final ImagePicker pickerOffer = ImagePicker();
-  //
-  // Future<void> imageFromGalleryOffer(BuildContext context) async {
-  //   final pickedFile = await pickerOffer.pickImage(
-  //     source: ImageSource.gallery,
-  //     imageQuality: 15,
-  //   );
-  //
-  //   if (pickedFile != null) {
-  //     Uint8List imageBytes = (await pickedFile.readAsBytes()) as Uint8List;
-  //     offerImage = imageBytes;
-  //     notifyListeners();
-  //   }
-  //   notifyListeners();
-  // }
-  //
-  // String editOfferImage = "";
-  //
-  //  bool isLoadingOffer = false;
-  //
-  // Future<void> addOffer() async {
-  //   isLoadingOffer = true;
-  //   notifyListeners();
-  //   String downloadUrl = "";
-  //   String finalImageUrl='';
-  //   String id = DateTime.now().microsecondsSinceEpoch.toString();
-  //   HashMap<String, Object> offer = HashMap();
-  //   offer["OFFER_ID"] = id;
-  //   offer["OFFER_REGION"] = _selectedOfferRegion;
-  //   if (offerImage != null) {
-  //     print("move to selecte image");
-  //     try {
-  //       String time = DateTime.now().millisecondsSinceEpoch.toString();
-  //       Reference reference6 =
-  //       FirebaseStorage.instance.ref().child('Images').child(time);
-  //       await reference6.putData(offerImage!).whenComplete(() async {
-  //         downloadUrl = await reference6.getDownloadURL();
-  //         offer["OFFER_IMAGE"] = downloadUrl;
-  //
-  //         notifyListeners();
-  //       });
-  //     } catch (e) {
-  //       print("Error uploading image: $e");
-  //       isLoadingOffer = false;
-  //       notifyListeners();
-  //       return;
-  //     }
-  //   } else {
-  //     offer["OFFER_IMAGE"] = editOfferImage;
-  //   }
-  //
-  //   db.collection("OFFERS").doc(id).set(offer, SetOptions(merge: true));
-  //   notifyListeners();
-  // }
+   /// ------------------------ADD OFFER----------------------------------
+
 
   String _selectedOfferRegion = '';
   String get selectedOfferRegion => _selectedOfferRegion;
@@ -2661,80 +2601,246 @@ class AdminProvider with ChangeNotifier {
       throw Exception('Failed to pick image: $e');
     }
   }
+  ///correct code but issue in editing
+  // Future <void> addOffer(BuildContext context, String from, String oldId) async {
+  //   try {
+  //     isLoadingOffer = true;
+  //     notifyListeners();
+  //
+  //     if (_selectedOfferRegion.isEmpty) {
+  //       throw Exception('Please select a region first');
+  //     }
+  //
+  //     String downloadUrl = "";
+  //     String id = from == "NEW" ? DateTime.now().microsecondsSinceEpoch.toString() : oldId;
+  //     HashMap<String,dynamic>offerMap = HashMap();
+  //     offerMap["OFFER_ID"] = id;
+  //     offerMap["ADDED_DATE"] = DateTime.now();
+  //     offerMap["OFFER_REGION"] = _selectedOfferRegion;
+  //     offerMap["ADDED_BY"] = "";
+  //
+  //     // **1. Compress the image before uploading**
+  //     if (offerImage != null) {
+  //       try {
+  //         Uint8List compressedImage = await compressImage(offerImage!);
+  //         String time = DateTime.now().millisecondsSinceEpoch.toString();
+  //         Reference reference = FirebaseStorage.instance.ref().child('Images/offers/$time');
+  //
+  //         await reference.putData(
+  //           compressedImage,
+  //           SettableMetadata(contentType: 'image/jpeg'),
+  //         );
+  //
+  //         downloadUrl = await reference.getDownloadURL();
+  //         offerMap["OFFER_IMAGE"] = downloadUrl;
+  //       } catch (e) {
+  //         throw Exception('Failed to upload image: $e');
+  //       }
+  //     } else if (editOfferImage.isNotEmpty) {
+  //       offerMap["OFFER_IMAGE"] = editOfferImage;
+  //     } else {
+  //       throw Exception('Please select an image');
+  //     }
+  //
+  //     // **2. Use batch write for faster execution**
+  //     WriteBatch batch = db.batch();
+  //     batch.set(db.collection("OFFERS").doc(id), offerMap, SetOptions(merge: true));
+  //
+  //     await batch.commit(); // Perform all writes in a single operation
+  //
+  //     // Show SnackBar after successful operation
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         backgroundColor: Colors.green,
+  //         content: Text_Widget(text:
+  //           from == "NEW" ? "Successfully added offer" : "Successfully updated offer",fontSize: 14,fontweight: FontWeight.w400,
+  //          color: Colors.white),
+  //         ),
+  //
+  //     );
+  //     back(context);
+  //
+  //     if (from == "NEW") {
+  //       OfferModel newOffer = OfferModel(id, _selectedOfferRegion, downloadUrl);
+  //       offerModelList.insert(0, newOffer);
+  //     }
+  //     if(from=="EDIT"){
+  //       HashMap<String, Object> logmap = HashMap();
+  //       logmap["EDITED_BY"] = "";
+  //       logmap["EDITED_TIME"] = DateTime.now();
+  //       db
+  //           .collection("OFFERS")
+  //           .doc(oldId)
+  //           .collection("LOGS")
+  //           .doc(id)
+  //           .set(logmap, SetOptions(merge: true));
+  //     }
+  //     await getAllOffers();
+  //
+  //     _selectedOfferRegion = '';
+  //     offerImage = null;
+  //     editOfferImage = "";
+  //
+  //     isLoadingOffer = false;
+  //     notifyListeners();
+  //   } catch (e) {
+  //     isLoadingOffer = false;
+  //     notifyListeners();
+  //
+  //     //Show error message
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         backgroundColor: Colors.red,
+  //         content: Text_Widget(text:
+  //           'Failed to add offer: $e',fontSize:15,color: Colors.white,fontweight: FontWeight.w400,),
+  //
+  //       ),
+  //     );
+  //   }
+  // }
 
-  Future<void> addOffer() async {
+  Future<void> addOffer(BuildContext context, String from, String oldId) async {
     try {
       isLoadingOffer = true;
       notifyListeners();
 
-      if (_selectedOfferRegion.isEmpty) {
+      String id = from == "NEW" ? DateTime.now().microsecondsSinceEpoch.toString() : oldId;
+      HashMap<String, dynamic> offerMap = HashMap();
+      offerMap["OFFER_ID"] = id;
+      offerMap["ADDED_DATE"] = DateTime.now();
+      offerMap["ADDED_BY"] = "";
+
+      // Handle region updates
+      if (_selectedOfferRegion.isNotEmpty) {
+        offerMap["OFFER_REGION"] = _selectedOfferRegion;
+      } else if (from == "NEW") {
+        // Only require region for new offers
         throw Exception('Please select a region first');
       }
 
-      String downloadUrl = "";
-      String id = DateTime.now().microsecondsSinceEpoch.toString();
-
-      final offerMap = HashMap<String, Object>();
-      offerMap["OFFER_ID"] = id;
-      offerMap["OFFER_REGION"] = _selectedOfferRegion;
-      offerMap["ADDED_BY"]="";
-      offerMap["ADDED_DATE"]=DateTime.now();
-
-      // Handle image upload
+      // Handle image updates
       if (offerImage != null) {
+        // New image selected
         try {
+          Uint8List compressedImage = await compressImage(offerImage!);
           String time = DateTime.now().millisecondsSinceEpoch.toString();
-          Reference reference = FirebaseStorage.instance
-              .ref()
-              .child('Images')
-              .child('offers')
-              .child(time);
+          Reference reference = FirebaseStorage.instance.ref().child('Images/offers/$time');
 
-          // Upload the image
           await reference.putData(
-            offerImage!,
+            compressedImage,
             SettableMetadata(contentType: 'image/jpeg'),
           );
 
-          // Get the download URL
-          downloadUrl = await reference.getDownloadURL();
+          String downloadUrl = await reference.getDownloadURL();
           offerMap["OFFER_IMAGE"] = downloadUrl;
         } catch (e) {
-          print("Error uploading image: $e");
           throw Exception('Failed to upload image: $e');
         }
       } else if (editOfferImage.isNotEmpty) {
+        // Keep existing image
         offerMap["OFFER_IMAGE"] = editOfferImage;
-      } else {
+      } else if (from == "NEW") {
+        // Only require image for new offers
         throw Exception('Please select an image');
       }
 
-      // Add to Firestore
-      await db.collection("OFFERS").doc(id).set(offerMap, SetOptions(merge: true));
-      getAllOffers();
+      // Validate that at least one field is being updated for edits
+      if (from == "EDIT" && offerMap.length <= 3) {  // 3 is the count of default fields (ID, DATE, ADDED_BY)
+        throw Exception('Please make at least one change to update');
+      }
 
-      // Reset state after successful upload
+      // Use batch write for faster execution
+      WriteBatch batch = db.batch();
+      batch.set(db.collection("OFFERS").doc(id), offerMap, SetOptions(merge: true));
+
+      // Add edit log if editing
+      if (from == "EDIT") {
+        HashMap<String, Object> logmap = HashMap();
+        logmap["EDITED_BY"] = "";
+        logmap["EDITED_TIME"] = DateTime.now();
+        batch.set(
+            db.collection("OFFERS").doc(oldId).collection("LOGS").doc(id),
+            logmap,
+            SetOptions(merge: true)
+        );
+      }
+
+      await batch.commit();
+
+      // Update local state if new offer
+      if (from == "NEW" && offerMap.containsKey("OFFER_IMAGE")) {
+        OfferModel newOffer = OfferModel(
+            id,
+            offerMap["OFFER_REGION"] ?? "",
+            offerMap["OFFER_IMAGE"]
+        );
+        offerModelList.insert(0, newOffer);
+      }
+
+      // Reset state
       _selectedOfferRegion = '';
       offerImage = null;
       editOfferImage = "";
+
+      // Refresh offers list
+      await getAllOffers();
+
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.green,
+          content: Text_Widget(
+              text: from == "NEW" ? "Successfully created a new offer." : "The existing offer has been successfully updated.",
+              fontSize: 14,
+              fontweight: FontWeight.w400,
+              color: Colors.white
+          ),
+        ),
+      );
+
+      back(context);
 
       isLoadingOffer = false;
       notifyListeners();
     } catch (e) {
       isLoadingOffer = false;
       notifyListeners();
-      print("Error in addOffer: $e");
-      rethrow;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text_Widget(
+            text: 'Failed to add offer: $e',
+            fontSize: 15,
+            color: Colors.white,
+            fontweight: FontWeight.w400,
+          ),
+        ),
+      );
     }
   }
-List<OfferModel> offerModelList=[];
+
+  void clearOffer(){
+    _selectedOfferRegion="";
+    offerImage=null;
+  }
+
+  Future<Uint8List> compressImage(Uint8List imageBytes) async {
+    return await FlutterImageCompress.compressWithList(
+      imageBytes,
+      minWidth: 600,
+      minHeight: 1200,
+      quality: 70, // Reduce quality to speed up upload
+    );
+  }
+
+  List<OfferModel> offerModelList=[];
   Future<void> getAllOffers() async {
-    db.collection("OFFERS").orderBy("ADDED_DATE").get().then((value) {
+    db.collection("OFFERS").orderBy("ADDED_DATE",descending: true).get().then((value) {
       print("Fetched ${value.docs.length} offers from Firestore");
       offerModelList.clear();
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
-          // Map<dynamic, dynamic> offer = element.data();
           Map<String, dynamic> offer = element.data() as Map<String, dynamic>;
 
           offerModelList.add(OfferModel(
@@ -2753,6 +2859,7 @@ List<OfferModel> offerModelList=[];
       print("Error fetching offers: $error");
     });
   }
+
 
   Future<void> deleteOffer(
       BuildContext context, String offerId) async {
@@ -2776,11 +2883,6 @@ List<OfferModel> offerModelList=[];
         offerModelList
             .removeWhere((item) => item.offerId == offerId);
 
-        // Clear any selected complaint if it was the deleted one
-        // if (selectedComplaintId == offerId) {
-        //   selectedComplaintId = null;
-        // }
-
         notifyListeners();
 
         // Refresh the list from Firebase
@@ -2791,6 +2893,43 @@ List<OfferModel> offerModelList=[];
     }
   }
 
+  Future<void> editOffers(BuildContext context, String offerId) async {
+    try {
+      // Find the offer in the current list
+      final offerToEdit = offerModelList.firstWhere(
+            (offer) => offer.offerId == offerId,
+        orElse: () => throw Exception("Offer not found"),
+      );
+
+      // Set the selected region
+      _selectedOfferRegion = offerToEdit.regionName;
+
+      // Load the image from network
+      if (offerToEdit.offerImage.isNotEmpty) {
+        try {
+          final http.Response response = await http.get(Uri.parse(offerToEdit.offerImage));
+          if (response.statusCode == 200) {
+            offerImage = response.bodyBytes;
+          } else {
+            print("Failed to load image: ${response.statusCode}");
+            offerImage = null;
+          }
+        } catch (e) {
+          print("Error loading image: $e");
+          offerImage = null;
+        }
+      } else {
+        offerImage = null;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(backgroundColor: Colors.red,
+            content: Text_Widget(text: 'Error preparing offer for edit: $e',color: whiteFFFF, fontweight: FontWeight.w400,fontSize: 15,),)
+      );
+    }
+  }
   ///-----------------------------------------------------------------------------------------------------------------
 // list mouse Pointer container selection..............
   int _hoveredIndex = -1;

@@ -9,10 +9,33 @@ import '../models/adminModels.dart';
 class DatabaseFunctionProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final TextEditingController addNewRouteController = TextEditingController();
+  final TextEditingController _locationController = TextEditingController();
+  List<SupplierModel> _suppliersList = [];
+  List<SupplierModel> get suppliersList => _suppliersList;
+
+  List<BuildingsDetails> _buildingsList = [];
+  List<BuildingsDetails> _filteredBuildings = [];
+  List<BuildingsDetails> get filteredBuildings => _filteredBuildings;
+
+  String _selectedLocation = '';
+  String get selectedLocation => _selectedLocation;
+
+  String _selectedSupplier = '';
+  String get selectedSupplier => _selectedSupplier;
+
+  String _selectedBuilding = '';
+  String get selectedBuilding => _selectedBuilding;
+
+  String _selectedBuildingLocation = '';
+  String get selectedBuildingLocation => _selectedBuildingLocation;
+
   DatabaseFunctionProvider() {
     getRouteDetails();
     getRegionsForAdmin();
     getJobRollForAdmin();
+    getLocations(); // Add this line to fetch locations when provider is initialized
+    getSuppliers(); // Add this line
+    getBuildings(); // Add this line
   }
 
   /// **Add Route to Firestore**
@@ -43,10 +66,112 @@ class DatabaseFunctionProvider with ChangeNotifier {
 
   String _selectedRegion = '';
   String get selectedRegion => _selectedRegion;
+
+  String _selectedRoute = '';
+  String get selectedRoute => _selectedRoute;
+
+  List<RouteDetails> _filteredRoutes = [];
+  List<RouteDetails> get filteredRoutes => _filteredRoutes;
+
+  List<LocationsModel> _locationsList = [];
+  List<LocationsModel> _filteredLocations = [];
+  List<LocationsModel> get filteredLocations => _filteredLocations;
+
   void updateRegion(String newRegion) {
     _selectedRegion = newRegion;
+    _selectedRoute = ''; // Reset route when region changes
+    _selectedLocation = '';
+    _selectedBuilding = '';
+    _selectedBuildingLocation = ''; // Reset building location
+    _filteredRoutes =
+        routeDetailsList.where((route) => route.region == newRegion).toList();
+    _filterLocations(); // Update filtered locations
+    _filterBuildings(); // Add this line
     notifyListeners();
+  }
+
+  void updateRoute(String newRoute) {
+    _selectedRoute = newRoute;
+    _selectedLocation = '';
+    _filterLocations();
     notifyListeners();
+  }
+
+  void updateLocation(String newLocation) {
+    _selectedLocation = newLocation;
+    notifyListeners();
+  }
+
+  void updateSupplier(String newSupplier) {
+    _selectedSupplier = newSupplier;
+    notifyListeners();
+  }
+
+  void updateBuilding(String newBuilding) {
+    _selectedBuilding = newBuilding;
+    notifyListeners();
+  }
+
+  void updateBuildingLocation(String location) {
+    _selectedBuildingLocation = location;
+    notifyListeners();
+  }
+
+  void _filterLocations() {
+    if (_selectedRegion.isEmpty || _selectedRoute.isEmpty) {
+      _filteredLocations = [];
+      return;
+    }
+
+    _filteredLocations = _locationsList.where((location) {
+      bool matches = location.regionName == _selectedRegion &&
+          location.routeNo == _selectedRoute;
+      return matches;
+    }).toList();
+
+    print(
+        'Filtered locations: ${_filteredLocations.length} for region: $_selectedRegion and route: $_selectedRoute');
+  }
+
+  Future<void> getLocations() async {
+    try {
+      final QuerySnapshot snapshot = await db.collection("LOCATIONS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _locationsList.clear(); // Clear existing list first
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _locationsList.add(LocationsModel(
+            doc.id,
+            data['LOCATION_NAME'] ?? '',
+            data['LOCATION_REGION'] ?? '',
+            data['LOCATION_ROUTE'] ?? '',
+          ));
+        }
+
+        print('Fetched ${_locationsList.length} locations'); // Debug log
+        _filterLocations();
+      } else {
+        print('No locations found in Firestore');
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching locations: $e');
+      _locationsList = [];
+      _filteredLocations = [];
+      notifyListeners();
+    }
+  }
+
+  List<String> getLocationNamesForSelectedRouteAndRegion() {
+    return _filteredLocations.map((loc) => loc.locationName).toList();
+  }
+
+  // Optional: Method to get routes for a specific region
+  List<String> getRouteNumbersForRegion(String region) {
+    return _filteredRoutes.map((route) => route.routeNo).toList();
   }
 
   List<RegionModel> regionModelList = [];
@@ -79,7 +204,6 @@ class DatabaseFunctionProvider with ChangeNotifier {
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
-
           routeDetailsList.add(RouteDetails(
             map["ROUTE_ID"] ?? '',
             map["ROUTE_NO"] ?? '',
@@ -98,10 +222,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
       print("Error fetching routes: $e");
     }
     notifyListeners();
-    }
-
-
-
+  }
 
   /// **Delete Route from Firestore**
   Future<void> deleteRoute(String routeId) async {
@@ -139,7 +260,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
 
   void getJobRollForAdmin() {
     db.collection("JOBROLLS").get().then(
-          (value) {
+      (value) {
         if (value.docs.isNotEmpty) {
           jobRollModelList.clear();
           // print("Fetched Job Roles from Firebase");
@@ -164,7 +285,6 @@ class DatabaseFunctionProvider with ChangeNotifier {
       print("Error fetching Job Roles: $error");
     });
   }
-
 
   void toggleJobRollSelection(String jobRollId) {
     if (selectedJobRollId == jobRollId) {
@@ -228,5 +348,190 @@ class DatabaseFunctionProvider with ChangeNotifier {
 
   void clearJobRollForAdmin() {
     jobRollNameController.clear();
+  }
+
+  Future<void> addNewLocation(String locationName) async {
+    try {
+      if (_selectedRegion.isEmpty || _selectedRoute.isEmpty) {
+        throw Exception('Please select region and route first');
+      }
+
+      String locationId =
+          'LOC${DateTime.now().millisecondsSinceEpoch.toString()}';
+
+      Map<String, dynamic> locationData = {
+        "LOCATION_ID": locationId,
+        "LOCATION_NAME": locationName,
+        "REGION_NAME": _selectedRegion,
+        "ROUTE_NO": _selectedRoute,
+        "ADDED_DATE": DateTime.now(),
+      };
+
+      await db.collection("LOCATIONS").doc(locationId).set(locationData);
+
+      // Add to local list
+      _locationsList.add(LocationsModel(
+        locationId,
+        locationName,
+        _selectedRegion,
+        _selectedRoute,
+      ));
+
+      // Update filtered locations
+      _filterLocations();
+      notifyListeners();
+    } catch (e) {
+      print('Error adding new location: $e');
+      rethrow; // Rethrow to handle in UI
+    }
+  }
+
+  Future<void> getSuppliers() async {
+    try {
+      final QuerySnapshot snapshot = await db.collection("SUPPLIERS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _suppliersList.clear();
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _suppliersList.add(SupplierModel(
+            doc.id,
+            data['SUPPLIER_NAME'] ?? '',
+          ));
+        }
+
+        print('Fetched ${_suppliersList.length} suppliers');
+      } else {
+        print('No suppliers found in Firestore');
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching suppliers: $e');
+      _suppliersList = [];
+      notifyListeners();
+    }
+  }
+
+  List<String> getSupplierNames() {
+    return _suppliersList.map((supplier) => supplier.SupplierName).toList();
+  }
+
+  Future<void> getBuildings() async {
+    try {
+      final QuerySnapshot snapshot = await db.collection("BUILDINGS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _buildingsList.clear();
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _buildingsList.add(BuildingsDetails(
+            doc.id,
+            data['REGION'] ?? '',
+            data['REGION_ID'] ?? '',
+            data['BUILDING_NAME'] ?? '',
+            data['BUILDING_NUMBER'] ?? '',
+            (data['LATITUDE'] ?? 0.0).toDouble(),
+            (data['LONGITUDE'] ?? 0.0).toDouble(),
+            data['STREET_NAME'] ?? '',
+          ));
+        }
+        _filterBuildings();
+        print('Fetched ${_buildingsList.length} buildings');
+      }
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching buildings: $e');
+      _buildingsList = [];
+      _filteredBuildings = [];
+      notifyListeners();
+    }
+  }
+
+  void _filterBuildings() {
+    if (_selectedRegion.isEmpty) {
+      _filteredBuildings = [];
+      return;
+    }
+
+    _filteredBuildings = _buildingsList
+        .where((building) => building.buldingRegion == _selectedRegion)
+        .toList();
+  }
+
+  List<String> getBuildingNames() {
+    return _filteredBuildings.map((building) => building.buildingName).toList();
+  }
+
+  Future<void> addCustomer({
+    required String customerName,
+    required String mobileNumber,
+    required String whatsappNumber,
+    required String email,
+    required String streetName,
+    required String mainRoad,
+    required String landmark,
+    required String buildingName,
+    required String buildingNumber,
+    required String floor,
+    required String roomNumber,
+    required int weeklyConsumption,
+    required int currentWeeklyConsumption,
+    required double bottlePrice,
+    required int numberOfDispensers,
+    required String currentSupplier,
+    required String remark,
+    required bool isBachelor,
+    required bool isExistingCustomer,
+    required bool doNotDisturb,
+     required String buildingLocation,
+  }) async {
+    try {
+      if (_selectedRegion.isEmpty || _selectedRoute.isEmpty) {
+        throw Exception('Please select region and route first');
+      }
+
+      final String customerId = 'CUST${DateTime.now().millisecondsSinceEpoch}';
+
+      final Map<String, dynamic> customerData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_NAME': customerName,
+        'REGION': _selectedRegion,
+        'ROUTE_NUMBER': _selectedRoute,
+        'LOCATION': _selectedLocation,
+        'STREET_NAME': streetName,
+        'MAIN_ROAD': mainRoad,
+        'MOBILE_NUMBER': mobileNumber,
+        'WHATSAPP_NUMBER': whatsappNumber,
+        'BUILDING_NAME': _selectedBuilding,
+        'BUILDING_NUMBER': buildingNumber,
+        'FLOOR': floor,
+        'ROOM_NUMBER': roomNumber,
+        'EMAIL': email,
+        'CURRENT_SUPPLIER': _selectedSupplier,
+        'WEEKLY_CONSUMPTION': weeklyConsumption,
+        'CURRENT_WEEKLY_CONSUMPTION': currentWeeklyConsumption,
+        'BOTTLE_PRICE': bottlePrice,
+        'NUMBER_OF_DISPENSERS': numberOfDispensers,
+        'LANDMARK': landmark,
+        'REMARK': remark,
+        'IS_BACHELOR': isBachelor,
+        'IS_EXISTING_CUSTOMER': isExistingCustomer,
+        'DO_NOT_DISTURB': doNotDisturb,
+        'ADDED_DATE': DateTime.now(),
+        'STATUS': 'ACTIVE',
+        'BUILDING_LOCATION': _selectedBuildingLocation, // Add this line
+      };
+
+      await db.collection('CUSTOMERS').doc(customerId).set(customerData);
+
+      // Show success message or handle response
+      print('Customer added successfully');
+    } catch (e) {
+      print('Error adding customer: $e');
+      rethrow;
+    }
   }
 }

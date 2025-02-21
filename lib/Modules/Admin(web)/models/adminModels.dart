@@ -1,10 +1,10 @@
-class RegionModel{
+class RegionModel {
   String regionId;
   String regionName;
-  RegionModel(this.regionId,this.regionName);
+  RegionModel(this.regionId, this.regionName);
 }
 
-class BuildingsDetails{
+class BuildingsDetails {
   String buildingId;
   String buldingRegion;
   String buldingRegionId;
@@ -14,53 +14,50 @@ class BuildingsDetails{
   double buildingLongitude;
   String buildingStreetName;
   BuildingsDetails(
-      this.buildingId,
-      this.buldingRegion,
-      this.buldingRegionId,
-      this.buildingName,
-      this.buildingNumber,
-      this.buildingLatitude,
-      this.buildingLongitude,
-      this.buildingStreetName,
-      );
+    this.buildingId,
+    this.buldingRegion,
+    this.buldingRegionId,
+    this.buildingName,
+    this.buildingNumber,
+    this.buildingLatitude,
+    this.buildingLongitude,
+    this.buildingStreetName,
+  );
 }
 
 class StaffDetailsClass {
-   String staffJobRole;
-   String staffId;
-   String staffRegion;
-   String staffRegionId;
-   String staffEmployeeId;
-   String staffEmiratesId;
-   String staffName;
-   String staffImage;
-   String staffPhoneNumber;
-   String staffWhatsappNumber;
-   List<String> staffRoute;
-   List<String> staffRouteId;
-   String activeCustomer;
-   bool isDeactivated = false;
+  String staffJobRole;
+  String staffId;
+  String staffRegion;
+  String staffRegionId;
+  String staffEmployeeId;
+  String staffEmiratesId;
+  String staffName;
+  String staffImage;
+  String staffPhoneNumber;
+  String staffWhatsappNumber;
+  List<String> staffRoute;
+  List<String> staffRouteId;
+  String activeCustomer;
+  bool isDeactivated = false;
 
   // Constructor
   StaffDetailsClass(
-     this.staffJobRole,
-     this.staffId,
-     this.staffRegion,
-     this.staffRegionId,
-     this.staffEmployeeId,
-     this.staffEmiratesId,
-     this.staffName,
-     this.staffImage,
-     this.staffPhoneNumber,
-     this.staffWhatsappNumber,
-     this.staffRoute,
-     this.staffRouteId,
-     this.activeCustomer,
-      {this.isDeactivated = false}
-
-  );
-  }
-
+      this.staffJobRole,
+      this.staffId,
+      this.staffRegion,
+      this.staffRegionId,
+      this.staffEmployeeId,
+      this.staffEmiratesId,
+      this.staffName,
+      this.staffImage,
+      this.staffPhoneNumber,
+      this.staffWhatsappNumber,
+      this.staffRoute,
+      this.staffRouteId,
+      this.activeCustomer,
+      {this.isDeactivated = false});
+}
 
 class RouteDetails {
   String routeId;
@@ -83,23 +80,24 @@ class RouteDetails {
 class CustomerTypeModel {
   String custId;
   String custName;
-  CustomerTypeModel(this.custId,this.custName);
+  CustomerTypeModel(this.custId, this.custName);
 }
 
 class SupplierModel {
   String supplierId;
   String SupplierName;
-  SupplierModel(this.supplierId,this.SupplierName);
+  SupplierModel(this.supplierId, this.SupplierName);
 }
+
 // Product categories class.....
 class ProductCategoriesClass {
   String productCategoryId;
   String productCategoryName;
 
   ProductCategoriesClass(
-      this.productCategoryId,
-      this.productCategoryName,
-      );
+    this.productCategoryId,
+    this.productCategoryName,
+  );
 }
 
 // product get Class
@@ -115,17 +113,16 @@ class ProductClass {
   String productAddedByName;
 
   ProductClass(
-      this.productId,
-      this.productName,
-      this.productCategoryName,
-      this.productCategoryId,
-      this.productImage,
-      this.productDescription,
-      this.productAddedBy,
-      this.addedTime,
-      this.productAddedByName,
-
-      );
+    this.productId,
+    this.productName,
+    this.productCategoryName,
+    this.productCategoryId,
+    this.productImage,
+    this.productDescription,
+    this.productAddedBy,
+    this.addedTime,
+    this.productAddedByName,
+  );
 }
 
 // location vase product Price Class
@@ -137,6 +134,7 @@ class LocationPrice {
 
   LocationPrice(this.offPrice, this.price, this.offerPrice);
 }
+
 class LocationPrices {
   final LocationPrice dubai;
   final LocationPrice abuDhabi;
@@ -152,30 +150,33 @@ class LocationPrices {
     required this.ajman,
   });
 }
+
 class JobRollModel {
   String jobRollId;
   String jobRollTitle;
   JobRollModel(this.jobRollId, this.jobRollTitle);
 }
 
-class LocationsModel{
+class LocationsModel {
   String locationId;
   String locationName;
   String regionName;
   String routeNo;
-  LocationsModel(this.locationId,this.locationName,this.regionName,this.routeNo);
+  LocationsModel(
+      this.locationId, this.locationName, this.regionName, this.routeNo);
 }
 
-class ComplaintModel{
+class ComplaintModel {
   String complaintId;
   String complaintName;
-  ComplaintModel(this.complaintId,this.complaintName);
+  ComplaintModel(this.complaintId, this.complaintName);
 }
-class OfferModel{
+
+class OfferModel {
   String offerId;
   String regionName;
   String offerImage;
-  OfferModel(this.offerId,this.regionName,this.offerImage);
+  OfferModel(this.offerId, this.regionName, this.offerImage);
 }
 
 // notification class
@@ -193,15 +194,74 @@ class NotificationClass {
 
   // Constructor
   NotificationClass(
-      this.notificationId,
-      this.notificationTitle,
-      this.notificationDescription,
-      this.notificationAddedBy,
-      this.notificationAddedTime,
-      this.notificationJobRole,
-      this.notificationRegionId,
-      this.notificationRegionName,
-      this.notificationRouteId,
-      this.notificationRouteName,
-      );
+    this.notificationId,
+    this.notificationTitle,
+    this.notificationDescription,
+    this.notificationAddedBy,
+    this.notificationAddedTime,
+    this.notificationJobRole,
+    this.notificationRegionId,
+    this.notificationRegionName,
+    this.notificationRouteId,
+    this.notificationRouteName,
+  );
 }
+
+class CustomerDetails {
+  final String customerId;
+  final String customerName;
+  final String region;
+  final String routeNumber;
+  final String location;
+  final String streetName;
+  final String mainRoad;
+  final String mobileNumber;
+  final String whatsappNumber;
+  final String buildingName;
+  final String buildingNumber;
+  final String floor;
+  final String roomNumber;
+  final String email;
+  final String currentSupplier;
+  final int weeklyConsumption;
+  final int currentWeeklyConsumption;
+  final double bottlePrice;
+  final int numberOfDispensers;
+  final String landMark;
+  final String remark;
+  final bool isBachelor;
+  final bool isExistingCustomer;
+  final bool doNotDisturb;
+  final DateTime addedDate;
+  final String buildingLocation;
+
+  CustomerDetails({
+    required this.customerId,
+    required this.customerName,
+    required this.region,
+    required this.routeNumber,
+    required this.location,
+    required this.streetName,
+    required this.mainRoad,
+    required this.mobileNumber,
+    required this.whatsappNumber,
+    required this.buildingName,
+    required this.buildingNumber,
+    required this.floor,
+    required this.roomNumber,
+    required this.email,
+    required this.currentSupplier,
+    required this.weeklyConsumption,
+    required this.currentWeeklyConsumption,
+    required this.bottlePrice,
+    required this.numberOfDispensers,
+    required this.landMark,
+    required this.remark,
+    required this.isBachelor,
+    required this.isExistingCustomer,
+    required this.doNotDisturb,
+    required this.addedDate,
+    required this.buildingLocation,
+  });
+}
+
