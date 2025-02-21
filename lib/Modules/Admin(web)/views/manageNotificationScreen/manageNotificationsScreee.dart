@@ -380,10 +380,14 @@ class ManageNotificationsScreen extends StatelessWidget {
                     ),
                     sizedBoxHT10,
                     // the region tab.............
-                    getContentForEmployee(context),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: getContentForEmployee(context),
+                    ),
 
 
                     SizedBox(height: 16),
+                      admin.filteredStaffListForNotification.isNotEmpty?
                       MasonryGridView.count(
                         shrinkWrap: true,
                         crossAxisCount: 2,
@@ -439,12 +443,14 @@ class ManageNotificationsScreen extends StatelessWidget {
                                           onTap: () {
                                             admin.notificationTitleController.text = data.notificationTitle;
                                             admin.notificationDescriptionController.text = data.notificationDescription;
+                                            admin.setNotificationPageRegion(data.notificationRegionName.join(","));
+                                            admin.setNotificationPageRoutes(data.notificationRouteName.join(","));
 
                                             callNext(
                                               Editnotificationscreen(
                                                 notificationId: data.notificationId,
-                                                notificationRegionName: data.notificationRegionName,
-                                                notificationRoutesName: data.notificationRouteName,
+                                                notificationRegionName: admin.notificationRegion.split(","),
+                                                notificationRoutesName: admin.notificationRoutes.split(","),
                                                 notificationJobRole: data.notificationJobRole,
                                                 notificationTitle: data.notificationTitle,
                                                 notificationDescription: data.notificationDescription,
@@ -476,7 +482,9 @@ class ManageNotificationsScreen extends StatelessWidget {
                                               cancelText: "Cancel",
                                               okText: "Delete",
                                               onOkPressed: () {
-                                                admin.deletedNotifications(data.notificationId,context);
+
+                                                admin.notificationList.removeWhere((item) => item.notificationId == data.notificationId);
+                                                admin.deletedNotifications(data.notificationId, context);
                                                 back(context);
                                               },
                                             );
@@ -503,7 +511,7 @@ class ManageNotificationsScreen extends StatelessWidget {
                             ),
                           );
                         },
-                      )
+                      ):Text("No notifications",style: TextStyle(color: Colors.black,fontSize: 23),)
                   ],
                 ),
               ),

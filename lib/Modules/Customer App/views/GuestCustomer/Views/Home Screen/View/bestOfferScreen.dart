@@ -175,29 +175,29 @@ class BestofferScreen extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  Container(
-                                    height: height / 15,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(26),
-                                      border:
-                                          Border.all(color: const Color(0xFFEBEBEB)),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x1F000000),
-                                          offset: Offset(0, -1),
-                                          blurRadius: 16.6,
-                                        ),
-                                      ],
-                                    ),
-                                    child: Center(
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceAround,
-                                        children: [
-                                          const Padding(
-                                            padding: EdgeInsets.only(left: 13),
-                                            child: Text(
+                                  FittedBox(
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 20),
+                                      height: height / 15,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(26),
+                                        border:
+                                            Border.all(color: const Color(0xFFEBEBEB)),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Color(0x1F000000),
+                                            offset: Offset(0, -1),
+                                            blurRadius: 16.6,
+                                          ),
+                                        ],
+                                      ),
+                                      child: Center(
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceAround,
+                                          children: [
+                                            Text(
                                               "Quantity",
                                               style: TextStyle(
                                                 fontSize: 12,
@@ -205,57 +205,58 @@ class BestofferScreen extends StatelessWidget {
                                                 color: Colors.black,
                                               ),
                                             ),
-                                          ),
-                                          Consumer<CustomerProvider>(builder:
-                                              (context, custController, child) {
-                                            return Row(
-                                              children: [
-                                                GestureDetector(
-                                                  onTap: () {
-                                                    custController.decrement();
-                                                  },
-                                                  child: Container(
-                                                    height: 25,
-                                                    decoration: BoxDecoration(
-                                                        color: blue8ED0,
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                                20)),
-                                                    child: Center(
-                                                        child: Icon(Icons.remove,
-                                                            color: Colors.white)),
+                                            sizedBoxWT20,
+                                            Consumer<CustomerProvider>(builder:
+                                                (context, custController, child) {
+                                              return Row(
+                                                children: [
+                                                  GestureDetector(
+                                                    onTap: () {
+                                                      custController.decrement();
+                                                    },
+                                                    child: Container(
+                                                      height: 25,
+                                                      decoration: BoxDecoration(
+                                                          color: blue8ED0,
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                  20)),
+                                                      child: Center(
+                                                          child: Icon(Icons.remove,
+                                                              color: Colors.white)),
+                                                    ),
                                                   ),
-                                                ),
-                                                SizedBox(width: 10),
-                                                Text(
-                                                  "${custController.quantity}",
-                                                  style: TextStyle(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w500,
+                                                  SizedBox(width: 10),
+                                                  Text(
+                                                    "${custController.quantity}",
+                                                    style: TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight: FontWeight.w500,
+                                                    ),
                                                   ),
-                                                ),
-                                                SizedBox(width: 10),
-                                                GestureDetector(
-                                                  onTap: () {
-                                                    custController.increment();
-                                                  },
-                                                  child: Container(
-                                                    height: 25,
-                                                    width: 25,
-                                                    decoration: BoxDecoration(
-                                                        color: blue8ED0,
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                                20)),
-                                                    child: Center(
-                                                        child: Icon(Icons.add,
-                                                            color: Colors.white)),
+                                                  SizedBox(width: 10),
+                                                  GestureDetector(
+                                                    onTap: () {
+                                                      custController.increment();
+                                                    },
+                                                    child: Container(
+                                                      height: 25,
+                                                      width: 25,
+                                                      decoration: BoxDecoration(
+                                                          color: blue8ED0,
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                  20)),
+                                                      child: Center(
+                                                          child: Icon(Icons.add,
+                                                              color: Colors.white)),
+                                                    ),
                                                   ),
-                                                ),
-                                              ],
-                                            );
-                                          })
-                                        ],
+                                                ],
+                                              );
+                                            })
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -365,12 +366,12 @@ class BestofferScreen extends StatelessWidget {
                                           children: [
                                             Padding(
                                               padding:
-                                                  const EdgeInsets.only(left: 100),
+                                                   EdgeInsets.only(left: 100),
                                               child: Container(
-                                                height: height / 25,
-                                                width: width / 3.5,
+                                                padding: EdgeInsets.symmetric(horizontal: 12),
+                                                height:30,
                                                 decoration: BoxDecoration(
-                                                  color: const Color(0xFFFFF8E1),
+                                                  color:  Color(0xFFFFF8E1),
                                                   borderRadius:
                                                       BorderRadius.circular(26),
                                                 ),
@@ -386,17 +387,21 @@ class BestofferScreen extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-                                            Text_Widget(
-                                              text: bottleName[index],
-                                              fontSize: 13,
-                                              fontweight: FontWeight.w600,
-                                              color: black1111,
+                                            FittedBox(
+                                              child: Text_Widget(
+                                                text: bottleName[index],
+                                                fontSize: 13,
+                                                fontweight: FontWeight.w600,
+                                                color: black1111,
+                                                textOverflow: TextOverflow.ellipsis,
+                                              ),
                                             ),
                                             Text_Widget(
                                               text: coupenName[index],
-                                              fontSize: 11,
+                                              fontSize: width/34.45,
                                               fontweight: FontWeight.w400,
                                               color: Color(0xff1C526A),
+                                              textOverflow: TextOverflow.ellipsis,
                                             ),
                                             // Text_Widget(text: price[index]+priceone[index], fontSize: 18,fontweight: FontWeight.w800,color: black1111,),
                                             RichText(
@@ -427,32 +432,37 @@ class BestofferScreen extends StatelessWidget {
                                             ),
                                             sizedBoxHT10,
 
-                                            Padding(
-                                              padding:
-                                                  const EdgeInsets.only(left: 80),
-                                              child: InkWell(
-                                                onTap: () {
-                                                  callNext(
-                                                      PaymentpageGuestApp(), context);
-                                                },
-                                                child: Container(
-                                                  height: height / 22,
-                                                  width: width / 3,
-                                                  decoration: BoxDecoration(
-                                                    color:
-                                                        blue2C3F, // Blue background
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            50), // Rounded corners
-                                                  ),
-                                                  child: Center(
-                                                    child: Text(
-                                                      'Buy Now',
-                                                      style: TextStyle(
-                                                        color: Colors
-                                                            .white, // White text color
-                                                        fontSize: 16,
-                                                        fontWeight: FontWeight.bold,
+                                            FittedBox(
+                                              child: Container(
+                                                width: 200,
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(left: 80),
+                                                  child: InkWell(
+                                                    onTap: () {
+                                                      callNext(
+                                                          PaymentpageGuestApp(), context);
+                                                    },
+                                                    child: Container(
+                                                      height: height / 22,
+                                                      width: width / 3,
+                                                      decoration: BoxDecoration(
+                                                        color:
+                                                            blue2C3F, // Blue background
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                                50), // Rounded corners
+                                                      ),
+                                                      child: Center(
+                                                        child: Text(
+                                                          'Buy Now',
+                                                          style: TextStyle(
+                                                            color: Colors
+                                                                .white, // White text color
+                                                            fontSize: 16,
+                                                            fontWeight: FontWeight.bold,
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),

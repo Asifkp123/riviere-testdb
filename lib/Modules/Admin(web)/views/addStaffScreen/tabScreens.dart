@@ -234,7 +234,6 @@ class EmployeeDetailScreen extends StatelessWidget {
                               StaffDetailsPage(
                                 staffId: staff.staffId,
                                 staffJobRole: staff.staffJobRole,
-                                // staffRegion: staff.staffRegion,
                                 staffRegion: staffDetails.detailsPageRegion,
                                 staffRoute: staff.staffRoute.join(", "),
                                 staffImage: staff.staffImage,
@@ -256,15 +255,37 @@ class EmployeeDetailScreen extends StatelessWidget {
                                 Container(
                                   height: 100,
                                   width: 100,
-                                  decoration: BoxDecoration(
+                                  child: ClipRRect(
                                     borderRadius: BorderRadius.circular(17),
-                                    image: DecorationImage(
-                                      image:
-                                          AssetImage("assets/images/Ahsan.png"),
+                                    child: staff.staffImage != null && staff.staffImage.isNotEmpty
+                                        ? Image.network(
+                                      staff.staffImage,
+                                      fit: BoxFit.contain,
+                                      loadingBuilder: (context, child, loadingProgress) {
+                                        if (loadingProgress == null) return child;
+                                        return Center(
+                                          child: CircularProgressIndicator(
+                                            value: loadingProgress.expectedTotalBytes != null
+                                                ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                                                : null,
+                                          ),
+                                        );
+                                      },
+                                      errorBuilder: (context, error, stackTrace) {
+                                        print("Error loading image for staff ${staff.staffName}: $error");
+                                        return Image.asset(
+                                          "assets/images/Ahsan.png",
+                                          fit: BoxFit.cover,
+                                        );
+                                      },
+                                    )
+                                        : Image.asset(
+                                      "assets/images/Ahsan.png",
                                       fit: BoxFit.cover,
                                     ),
                                   ),
                                 ),
+
                                 sizedBoxWT5,
                                 Expanded(
                                   child: Column(

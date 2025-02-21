@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
@@ -26,7 +27,7 @@ Widget buildTextFieldGroup_Dubai(String location) {
           SizedBox(height: 10),
           buildTextFieldDubai('Off %', '5', null, null, null,
               value.productOffPriceDubaiController,
-            onChanged: (text) => value.calculateDubaiOfferPrice(),
+            onChanged: (text) => value.calculateDubaiOfferPrice(),validator: true,
           ),
           SizedBox(height: 10),
           buildTextFieldDubai('Offer Price', '9 AED', null, null, null,value.productOfferPriceDubaiController,readOnly: true),
@@ -36,17 +37,18 @@ Widget buildTextFieldGroup_Dubai(String location) {
   );
 }
 
+
 Widget buildTextFieldDubai(
     String label,
     String hint,
     double? width,
     double? height,
     int? maxline,
-    TextEditingController controller,
-    {Function(String)? onChanged,
-      bool readOnly = false}
-    ) {
-
+    TextEditingController controller, {
+      Function(String)? onChanged,
+      bool readOnly = false,
+      bool validator = false, // Enables validation if true
+    }) {
   return Container(
     width: width ?? double.infinity,
     margin: EdgeInsets.symmetric(horizontal: 4),
@@ -58,32 +60,43 @@ Widget buildTextFieldDubai(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: 1,
-        ),
+        SizedBox(height: 1),
         Text(
           label,
           style: TextStyle(fontSize: 12, color: Colors.grey[600]),
         ),
         SizedBox(
           height: height ?? 30,
-          child: TextField(
+          child: TextFormField(
             controller: controller,
             maxLines: maxline ?? 1,
             readOnly: readOnly,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly], // Allow only numbers
             decoration: InputDecoration(
               contentPadding: EdgeInsets.only(left: 0),
               hintText: hint,
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
-              onChanged:onChanged
+            onChanged: onChanged,
+            validator: validator
+                ? (value) {
+              if (value == null || value.isEmpty) {
+                return "This field is required";
+              }
+              if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+                return "Only numbers are allowed";
+              }
+              return null;
+            }
+                : null,
           ),
         ),
-
       ],
     ),
   );
 }
+
 
 
 // for detail page

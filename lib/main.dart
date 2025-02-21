@@ -67,6 +67,7 @@ import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
@@ -107,7 +108,8 @@ void main() async {
 
   runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
-      create: (context) => PaginationProvider(),
+      create: (context) => PaginationProvider
+      (),
     ),
     ChangeNotifierProvider(
       create: (context) => MainProvider(),
@@ -351,7 +353,7 @@ class MyApp extends StatelessWidget {
 
               // home: BottomNavigationBarForSubscriberCustomer(),
               // home: SplashScreenForDriver()
-              home: HomeScreenForAdmin()
+              home: BottomNavigationBarForGuestCustomerApp()
             // home: OfferDetails(),
               );
         });

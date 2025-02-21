@@ -68,7 +68,7 @@ class RegionTabAllEmployees extends StatelessWidget {
     final calculatedCount = staffDetails.getCountForRegion(regionName, selectedJobRole);
 
     return Padding(
-      padding: const EdgeInsets.only(right: 8),
+      padding:  EdgeInsets.only(right: 8),
       child: GestureDetector(
         onTap: () {
           staffDetails. clearRegionSelection();

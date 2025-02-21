@@ -17,11 +17,11 @@ class AccessoriesPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Column(
-          children: [
-
-            SingleChildScrollView(
-              child: Column(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+          
+              Column(
                 children: [
                   AppBar(
                     scrolledUnderElevation: 0,
@@ -54,8 +54,8 @@ class AccessoriesPage extends StatelessWidget {
                 ),
                 ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

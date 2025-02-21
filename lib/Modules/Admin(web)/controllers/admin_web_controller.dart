@@ -244,6 +244,25 @@ class AdminWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedServiceAgreementFilter = 'New';
+
+  String get selectedServiceAgreementFilter => _selectedServiceAgreementFilter;
+
+  void setSelectedServiceAgreementFilter(String filter) {
+    _selectedServiceAgreementFilter = filter;
+    notifyListeners();
+  }
+
+  String _selectedCompanyAdjustmentFilter = 'Missing Adjustment';
+
+  String get selectedCompanyAdjustmentFilter =>
+      _selectedCompanyAdjustmentFilter;
+
+  void setSelectedCompanyAdjustmentFilter(String filter) {
+    _selectedCompanyAdjustmentFilter = filter;
+    notifyListeners();
+  }
+
   ///from date to date inventory report
 
   DateTime? _fromDate;
@@ -310,6 +329,12 @@ class AdminWebProvider with ChangeNotifier {
       paidBottlesFOC--;
       notifyListeners();
     }
+  }
+
+  bool showConsumption = false;
+  void setLowConsumptionButtonClicked() {
+    showConsumption = !showConsumption;
+    notifyListeners();
   }
 }
 

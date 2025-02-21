@@ -47,7 +47,7 @@ Widget AccessoriesListWidget(BuildContext context) {
   double height = MediaQuery.of(context).size.height;
   return GridView.builder(
     shrinkWrap: true,
-    physics: NeverScrollableScrollPhysics(),
+    physics: ScrollPhysics(),
     scrollDirection: Axis.vertical,
     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
       crossAxisCount: 2,
@@ -72,160 +72,166 @@ Widget AccessoriesListWidget(BuildContext context) {
               ),
             ],
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Image at the top
-              Container(
-                height: height / 5.56,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  image: DecorationImage(
-                    image: AssetImage(Accessoriesimage1[index]),
-                    fit: BoxFit.contain,
-                  ),
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    topRight: Radius.circular(12),
-                  ),
-                ),
-                child: Align(
-                  alignment: Alignment.topRight,
-                  child: Padding(
-                    padding: EdgeInsets.all(8.0),
-                    child: GestureDetector(
-                      onTap: () async {
-                        // Show GIF Animation
-                        showDialog(
-                          context: context,
-                          barrierDismissible: false,
-                          builder: (_) {
-                            return Center(
-                              child: Image.asset("assets/gif/cartLoading.gif"),
-                            );
-                          },
-                        );
-                        // Wait for 2 seconds
-                        await Future.delayed(Duration(seconds: 3));
-
-                        // Close Dialog
-                        Navigator.of(context).pop();
-
-                        // Change the Icon
-                        setState(() {
-                          isItemAdded[index] = true;
-                        });
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.10),
-                              spreadRadius: 2,
-                              blurRadius: 5,
-                              offset: Offset(2, 2),
-                            ),
-                          ],
-                        ),
-                        child: CircleAvatar(
-                          radius: width / 19.45,
-                          backgroundColor: Colors.transparent,
-                          child: isItemAdded[index]
-                              ? Image.asset(
-                            "assets/cartImageGreen.png",
-                            fit: BoxFit.contain,
-                            height: width / 16,
-                          )
-                              : Icon(
-                            Icons.shopping_cart_outlined,
-                            color: Colors.black,
-                            size: width / 18.45,
-                          ),
-                        ),
-                      ),
-
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Image at the top
+                Container(
+                  height: 150,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    image: DecorationImage(
+                      image: AssetImage(Accessoriesimage1[index]),
+                      fit: BoxFit.contain,
+                    ),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(12),
+                      topRight: Radius.circular(12),
                     ),
                   ),
-                ),
-              ),
-              Padding(
-                padding:  EdgeInsets.all(8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      AccessoriesName[index],
-                      style: GoogleFonts.poppins(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
-                      ),
-                    ),
-                    sizedBoxHT5,
-                    // Price, MRP, and Offer
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          AccessoriesPrice[index],
-                          style: GoogleFonts.inter(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.black,
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: GestureDetector(
+                        onTap: () async {
+                          // Show GIF Animation
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (_) {
+                              return Center(
+                                child: Image.asset("assets/gif/cartLoading.gif"),
+                              );
+                            },
+                          );
+                          // Wait for 2 seconds
+                          await Future.delayed(Duration(seconds: 3));
+            
+                          // Close Dialog
+                          Navigator.of(context).pop();
+            
+                          // Change the Icon
+                          setState(() {
+                            isItemAdded[index] = true;
+                          });
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                spreadRadius: 2,
+                                blurRadius: 5,
+                                offset: Offset(2, 2),
+                              ),
+                            ],
                           ),
-                        ),
-                        Text(
-                          AccessoriesMrp[index],
-                          style: GoogleFonts.inter(
-                            fontSize: width / 34.34,
-                            fontWeight: wt400,
-                            color: Colors.grey,
-                            decoration: TextDecoration.lineThrough,
-                          ),
-                        ),
-                        Text(
-                          AccessoriesOffer[index],
-                          style: GoogleFonts.poppins(
-                            fontSize: 10,
-                            fontWeight: wt600,
-                            color: Colors.red,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 8),
-                    // "Buy Now" Button
-                    Center(
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: () {
-                            callNext(PaymentpageGuestApp(), context);
-
-                          },
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            side: BorderSide(color: Colors.grey.withOpacity(0.20)),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(28),
-                            ),
-                          ),
-                          child: Text(
-                            "Buy Now",
-                            style: GoogleFonts.poppins(
-                              fontSize: width / 30.45,
-                              fontWeight: wt600,
-                              color: blue3F9D,
+                          child: CircleAvatar(
+                            radius: width / 19.45,
+                            backgroundColor: Colors.transparent,
+                            child: isItemAdded[index]
+                                ? Image.asset(
+                              "assets/cartImageGreen.png",
+                              fit: BoxFit.contain,
+                              height: width / 16,
+                            )
+                                : Icon(
+                              Icons.shopping_cart_outlined,
+                              color: Colors.black,
+                              size: width / 18.45,
                             ),
                           ),
                         ),
+            
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ],
+                Padding(
+                  padding:  EdgeInsets.all(8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AccessoriesName[index],
+                        style: GoogleFonts.poppins(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      sizedBoxHT5,
+                      // Price, MRP, and Offer
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            AccessoriesPrice[index],
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
+                          Text(
+                            AccessoriesMrp[index],
+                            style: GoogleFonts.inter(
+                              fontSize: width / 34.34,
+                              fontWeight: wt400,
+                              color: Colors.grey,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                          Flexible(
+                            child: Text(
+                              AccessoriesOffer[index],
+                              style: GoogleFonts.poppins(
+                                fontSize: 10,
+                                fontWeight: wt600,
+                                color: Colors.red,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 8),
+                      // "Buy Now" Button
+                      Center(
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: () {
+                              callNext(PaymentpageGuestApp(), context);
+            
+                            },
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              side: BorderSide(color: Colors.grey.withOpacity(0.20)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(28),
+                              ),
+                            ),
+                            child: Text(
+                              "Buy Now",
+                              style: GoogleFonts.poppins(
+                                fontSize: width / 30.45,
+                                fontWeight: wt600,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       });
