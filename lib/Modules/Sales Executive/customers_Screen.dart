@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/allCustomers_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reportSalesReport_Screen.dart';
@@ -31,8 +32,8 @@ class CustomersScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Consumer2<MainProvider,SalesExecutiveProvider>(
-                builder: (context48, value,salesExPro, child) {
+            Consumer3<MainProvider,SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
+                builder: (context48, value,salesExPro,salesExHomePro,child) {
               return Padding(
                 padding: const EdgeInsets.only(top: 16),
                 child: Container(
@@ -50,6 +51,7 @@ class CustomersScreen extends StatelessWidget {
                       children: [
                         IconTextButton_Widget(
                           onPressed: () {
+                            salesExPro.clearCustomerSearch();
                             value.updateCustomersScreenTab('Customers');
                           },
                           image: 'assets/icons/customers_Icon.png',
@@ -75,6 +77,7 @@ class CustomersScreen extends StatelessWidget {
                         sizedBoxWT10,
                         IconTextButton_Widget(
                           onPressed: () {
+                            salesExPro.clearCustomerSearch();
                             value.updateCustomersScreenTab('My Referrals');
                             salesExPro.fetchCustomers("Referral",userId,salesExPro.selectedRoute);
                           },
@@ -102,9 +105,9 @@ class CustomersScreen extends StatelessWidget {
                         sizedBoxWT10,
                         IconTextButton_Widget(
                           onPressed: () {
+                            salesExPro.clearCustomerSearch();
                             value.updateCustomersScreenTab('Inactive');
                             salesExPro.fetchCustomers("INACTIVE",userId,salesExPro.selectedRoute);
-
                           },
                           image: 'assets/icons/inactive.png',
                           fontSize: 12,

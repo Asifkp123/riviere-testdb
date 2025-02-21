@@ -27,10 +27,31 @@ class CustomerReferral_Screen extends StatelessWidget {
 
     return SingleChildScrollView(
       child: Consumer<SalesExecutiveHomeScreenProvider>(
-          builder: (context, sePro, child) {
+          builder: (context12, sePro, child) {
         return Column(
           children: [
-            sizedBoxHT10,
+            Consumer<SalesExecutiveProvider>(
+                builder: (context12, salesExPro, child) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                  child: SearchBar_Widget(
+                    label: 'Search',
+                    controller: salesExPro.searchController,
+                    onChanged: (text) {
+                      salesExPro.searchCustomersList(text);
+                    },
+                    suffixIcon: salesExPro.isSearching
+                        ? IconButton(
+                      icon: const Icon(Icons.close, color: blue3F9D),
+                      onPressed: () {
+                        salesExPro.clearCustomerSearch();
+                      },
+                    )
+                        : null,
+                  ),
+                );
+              }
+            ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [

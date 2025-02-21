@@ -352,9 +352,9 @@ class MyApp extends StatelessWidget {
 
               // home: BottomNavigationBarForSubscriberCustomer(),
               // home: SplashScreenForDriver()
-              home: BottomNavigationBarForGuestCustomerApp()
+              // home: BottomNavigationBarForGuestCustomerApp()
               // home: HomeScreenForAdmin()
-              // home: SplashScreenForSE()
+              home: SplashScreenForSE()
             // home: OfferDetails(),
               );
         });

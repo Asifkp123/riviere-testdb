@@ -476,7 +476,12 @@ double fiveGallonTotalPrize=0;
     enquiryMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
     enquiryMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
 
-    enquiryMap["ENQUIRY_DATE"]=now;
+
+
+
+
+
+      enquiryMap["ENQUIRY_DATE"]=now;
     enquiryMap["ENQUIRY_STATUS"]="SAVED";
     enquiryMap["ENQUIRY_ID"]="EN$docId";
     enquiryMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
@@ -604,6 +609,10 @@ double fiveGallonTotalPrize=0;
 
   }
 
+  clearAddEnquiryControllers(){
+
+    notifyListeners();
+  }
   bool isContinueEnquiry=false;
   continueEnquiryOn(){
     isContinueEnquiry=true;
@@ -1092,9 +1101,9 @@ homeListLoaderOn(){
 
   TextEditingController homeSearchController = TextEditingController();
   searchEnquiriesList(String item){
-    filterEnquiriesList = enquiriesList
-        .where((element) =>
+    filterEnquiriesList = enquiriesList.where((element) =>
     element.buildingName.toLowerCase().contains(item.toLowerCase()) ||
+        element.buildingNumber.toLowerCase().contains(item.toLowerCase()) ||
         element.customerName.toLowerCase().contains(item.toLowerCase()) ||
         element.customerPhone.toString().contains(item.toString()) ||
         element.roomNumber.toString().contains(item) ||
@@ -1232,11 +1241,41 @@ fetchCustomers(String fromWhere,String userId,String route,) async {
       loadingCustomersOff();
     }
 }
+  String _selectedContainer = "";
+  String get selectedContainer => _selectedContainer;
+  TextEditingController get searchController => _searchController;
+  bool get isSearching => _searchController.text.isNotEmpty;
+  searchCustomersList(String item){
+    filterCustomersList = customersList.where((element) =>
+    element.buildingName.toLowerCase().contains(item.toLowerCase()) ||
+    element.buildingNumber.toLowerCase().contains(item.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(item.toLowerCase()) ||
+        element.customerPhone.toString().contains(item.toString()) ||
+        element.roomNumber.toString().contains(item) ||
+        element.floor.toString().contains(item) ||
+        element.route.toLowerCase().contains(item.toLowerCase())).toList();
+    notifyListeners();
+  }
+  TextEditingController _searchController = TextEditingController();
+  void clearCustomerSearch() {
+    _selectedContainer = "";
+    _searchController.clear();
+    searchAllCustomersList.clear();
+    filterCustomersList=customersList;
+    notifyListeners();
+  }
+  void clearAllCustomerSearch(){
+    _searchController.clear();
+    searchAllCustomersList.clear();
+    notifyListeners();
+  }
+  void onContainerSelected(String container) {
+    _selectedContainer = container;
+    notifyListeners();
+  }
 
   List<EnquiryModel>searchAllCustomersList=[];
-
 fetchAllCustomers(String fromWhere,String userId,String route,String query) async {
-print("sjsjjcnjnncdcdm : "+query);
   loadingCustomersOn();
 searchAllCustomersList.clear();
   QuerySnapshot<Map<String, dynamic>> nameSnapshot;

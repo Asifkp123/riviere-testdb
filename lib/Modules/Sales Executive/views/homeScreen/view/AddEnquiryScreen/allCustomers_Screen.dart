@@ -26,8 +26,8 @@ class AllCustomersScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Consumer<SalesExecutiveHomeScreenProvider>(
-        builder: (context58, sePro, child) {
+    return Consumer2<SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
+        builder: (context58, sePro,salesExProvider ,child) {
       return Column(
         children: [
           sizedBoxHT10,
@@ -38,9 +38,9 @@ class AllCustomersScreen extends StatelessWidget {
                 return SearchBar_Widget(
                   label: 'Search',
 
-                  controller: sePro.searchController,
-                  readOnly: sePro.selectedContainer.isEmpty?true:false,
-                  containerWidget: sePro.selectedContainer.isNotEmpty
+                  controller: saleExProvider.searchController,
+                  readOnly: saleExProvider.selectedContainer.isEmpty?true:false,
+                  containerWidget: saleExProvider.selectedContainer.isNotEmpty
                       ? Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -53,7 +53,7 @@ class AllCustomersScreen extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text_Widget(
-                                text: sePro.selectedContainer,
+                                text: saleExProvider.selectedContainer,
                                 fontSize: font14,
                                 fontweight: wt400,
                                 color: blue3F9D,
@@ -62,7 +62,7 @@ class AllCustomersScreen extends StatelessWidget {
                             IconButton(
                               icon: const Icon(Icons.close, color: blue3F9D),
                               onPressed: () {
-                                sePro.clearContainer();
+                                saleExProvider.clearCustomerSearch();
                               },
                               constraints: const BoxConstraints(),
                               padding: EdgeInsets.zero,
@@ -77,14 +77,14 @@ class AllCustomersScreen extends StatelessWidget {
                     sePro.showSearchFilters();
                   },
                   onChanged: (text) {
-                    saleExProvider.fetchAllCustomers(sePro.selectedContainer,userId,saleExProvider.selectedRoute,text);
+                    saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,saleExProvider.selectedRoute,text);
                     // Handle search functionality if needed
                   },
-                  suffixIcon: sePro.isSearching
+                  suffixIcon: saleExProvider.isSearching
                       ? IconButton(
                           icon: const Icon(Icons.close, color: blue3F9D),
                           onPressed: () {
-                            sePro.searchController.clear();
+                            saleExProvider.clearAllCustomerSearch();
                           },
                         )
                       : null,
@@ -93,14 +93,14 @@ class AllCustomersScreen extends StatelessWidget {
             ),
           ),
           if (sePro.isTextFieldIsActivated == true)
-            if (sePro.selectedContainer.isEmpty)
+            if (salesExProvider.selectedContainer.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(left: 14, right: 14, bottom: 14),
                 child: Row(
                   children: [
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => sePro.onContainerSelected('Customer'),
+                        onTap: () => salesExProvider.onContainerSelected('Customer'),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
@@ -120,7 +120,7 @@ class AllCustomersScreen extends StatelessWidget {
                     sizedBoxWT10,
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => sePro.onContainerSelected('Building'),
+                        onTap: () => salesExProvider.onContainerSelected('Building'),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
