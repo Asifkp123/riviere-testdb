@@ -226,7 +226,8 @@ import 'controller/salesExecutiveProvider.dart';
 import 'customerDetails_Screen.dart';
 
 class CustomerInactive_Screen extends StatelessWidget {
-  CustomerInactive_Screen({super.key});
+  String userId;
+  CustomerInactive_Screen({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -266,38 +267,45 @@ class CustomerInactive_Screen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              Container(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                height: height / 17.5,
-                width: width / 2.2,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const CalendarTextfield_Widget(
-                  label: 'From Date',
-                  iconColor: black0000,
+              Expanded(
+                flex: 1,
+                child: Consumer<SalesExecutiveProvider>(
+                    builder: (context32,salesExProvider,child) {
+                      return  Padding(
+                        padding: const EdgeInsets.only(right: 5,left: 10),
+                        child: CalendarDateTextFieldWidget(
+                          controller:salesExProvider.customerFromDateCt ,
+                          label:salesExProvider.customerFromDateCt.text.isEmpty?'From Date':'',
+                          iconColor: black0000, onPressed: () {
+                          salesExProvider.customerFilterDateWise(context,"FROM_DATE","Inactive",userId,salesExProvider.selectedRoute);
+                        },
+                        ),
+                      );
+                    }
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                height: height / 17.5,
-                width: width / 2.2,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
+              Expanded(
+                flex: 1,
+                child: Consumer<SalesExecutiveProvider>(
+                    builder: (context02,salesExProv,child) {
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 5,right: 10),
+                        child: CalendarDateTextFieldWidget(
+                          controller:salesExProv.customerToDateCt,
+                          label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
+                          iconColor: black0000, onPressed: () {
+                          salesExProv.customerFilterDateWise(context,"TO_DATE","Inactive",userId,salesExProv.selectedRoute);
+                        },
+                        ),
+                      );
+                    }
                 ),
-                child: const CalendarTextfield_WidgetToDate(
-                  label: 'To Date',
-                  iconColor: black0000,
-                ),
-              )
+              ),
             ],
           ),
           Consumer2<SalesExecutiveProvider,MainProvider>(
               builder: (context15,salesExPro,mainPro,child) {
-                return
-                  salesExPro.isLoadingCustomers?
+                return salesExPro.isLoadingCustomers?
                   Image.asset('assets/loading.gif', scale: 4.5,):
                   salesExPro.filterCustomersList.isEmpty?SizedBox(
                     height: height/2,

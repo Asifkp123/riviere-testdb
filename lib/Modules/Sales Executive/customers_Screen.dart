@@ -79,7 +79,11 @@ class CustomersScreen extends StatelessWidget {
                           onPressed: () {
                             salesExPro.clearCustomerSearch();
                             value.updateCustomersScreenTab('My Referrals');
-                            salesExPro.fetchCustomers("Referral",userId,salesExPro.selectedRoute);
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesExPro.clearCalenderVariables();
+                            salesExPro.fetchCustomers(firstDate,endDate,"Referral",userId,salesExPro.selectedRoute);
                           },
                           image: 'assets/refferal.png',
                           scale: 3.3,
@@ -107,7 +111,11 @@ class CustomersScreen extends StatelessWidget {
                           onPressed: () {
                             salesExPro.clearCustomerSearch();
                             value.updateCustomersScreenTab('Inactive');
-                            salesExPro.fetchCustomers("INACTIVE",userId,salesExPro.selectedRoute);
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesExPro.clearCalenderVariables();
+                            salesExPro.fetchCustomers(firstDate,endDate,"INACTIVE",userId,salesExPro.selectedRoute);
                           },
                           image: 'assets/icons/inactive.png',
                           fontSize: 12,
@@ -141,8 +149,8 @@ class CustomersScreen extends StatelessWidget {
                 value.currentCustomersScreenTabItem == 'Customers'
                   ? AllCustomersScreen(userId:userId,)
                   : value.currentCustomersScreenTabItem == 'My Referrals'
-                  ? CustomerReferral_Screen()
-                  : CustomerInactive_Screen();
+                  ? CustomerReferral_Screen(userId: userId,)
+                  : CustomerInactive_Screen(userId: userId,);
             }),
           ],
         ),

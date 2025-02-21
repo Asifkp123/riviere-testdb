@@ -22,7 +22,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
     mainProvider.setLoading(true); // Set loading state to true
 
     // Simulate a network call or data refresh
-    await Future.delayed(Duration(seconds: 1));
+    await Future.delayed(const Duration(seconds: 1));
 
     mainProvider.setLoading(false); // Reset loading state to false
   }

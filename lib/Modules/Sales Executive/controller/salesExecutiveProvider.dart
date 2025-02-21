@@ -2,8 +2,10 @@ import 'dart:collection';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../Constants/myColors.dart';
@@ -200,13 +202,15 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   selectPetBottles(String product){
     int index = petBottleList.indexWhere((element) => element.productName == product);
-    petBottleList[petBottleList.indexWhere((element)=>element.productName==product)].isSelected=true;
+    petBottleList[index].isSelected=true;
     petBottleList[index].salesCount=1;
     notifyListeners();
   }
   unselectPetBottles(String product){
+
     int index = petBottleList.indexWhere((element) => element.productName == product);
-    petBottleList[petBottleList.indexWhere((element)=>element.productName==product)].isSelected=false;
+    petBottleList[index].isSelected=false;
+    petBottleList[index].plans='';
     petBottleList[index].salesCount=0;
     notifyListeners();
   }
@@ -222,13 +226,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
   selectAccessories(String product){
     int index = accessoriesList.indexWhere((element) => element.productName == product);
-    accessoriesList[accessoriesList.indexWhere((element)=>element.productName==product)].isSelected=true;
+    accessoriesList[index].isSelected=true;
     accessoriesList[index].salesCount=1;
     notifyListeners();
   }
   unselectAccessories(String product){
     int index = accessoriesList.indexWhere((element) => element.productName == product);
     accessoriesList[index].isSelected=false;
+    accessoriesList[index].plans='';
     accessoriesList[index].salesCount=0;
     notifyListeners();
   }
@@ -381,8 +386,6 @@ double fiveGallonTotalPrize=0;
   String paymentMode="Cash";
   String paymentTerm="6 month";
   bool enquiryDndStatus=false;
-
-
   String salesPaymentType = '';
   void setSelectedPaymentType(String? value) {
     salesPaymentType = value ?? '';
@@ -475,13 +478,7 @@ double fiveGallonTotalPrize=0;
     enquiryMap["CURRENT_SUPPLIER"]=enquiryCustomerCurrentSupplierCt.text;
     enquiryMap["FOLLOW_UP_DATE"]=enquiryFollowUpDate;
     enquiryMap["FOLLOW_UP_DATE_MILLIS"]=enquiryFollowUpDate.millisecondsSinceEpoch;
-
-
-
-
-
-
-      enquiryMap["ENQUIRY_DATE"]=now;
+    enquiryMap["ENQUIRY_DATE"]=now;
     enquiryMap["ENQUIRY_STATUS"]="SAVED";
     enquiryMap["ENQUIRY_ID"]="EN$docId";
     enquiryMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
@@ -610,7 +607,47 @@ double fiveGallonTotalPrize=0;
   }
 
   clearAddEnquiryControllers(){
-
+    enquiryCustomerNameCt.clear();
+    enquiryCustomerPhoneCt.clear();
+    enquiryCustomerEmailCt.clear();
+    enquiryCustomerWhatsappCt.clear();
+    enquiryCustomerLocationCt.clear();
+    enquiryCustomerAuthorityNameCt.clear();
+    enquiryCustomerDesignationCt.clear();
+    enquiryCustomerStaffPhoneCt.clear();
+    enquiryCustomerLandmarkCt.clear();
+    enquiryCustomerMainRoadCt.clear();
+    enquiryCustomerStreetCt.clear();
+    enquiryCustomerFloorCt.clear();
+    enquiryCustomerRoomNumberCt.clear();
+    enquiryCustomerRequiredBottleCt.clear();
+    enquiryCustomerCreditLimitCt.clear();
+    enquiryCustomerNoOfDispenserCt.clear();
+    enquiryCustomerRemarkCt.clear();
+    enquiryCustomerBuildingLocationCt.clear();
+    enquiryCustomerCurrentPrizeCt.clear();
+    enquiryCustomerCurrentWeeklyConsumptionCt.clear();
+    enquiryCustomerBuildingNameCt.clear();
+    enquiryCustomerBuildingNumberCt.clear();
+    enquiryCustomerCurrentSupplierCt.clear();
+     enquiryFollowUpDate=DateTime.now();
+     enquiryBuildingLocationLatitude=0;
+     enquiryBuildingLocationLongitude=0;
+     selectedDay="Monday";
+     paymentMode="Cash";
+     paymentTerm="6 month";
+     enquiryDndStatus=false;
+    isSameAsMobile=false;
+     salesPaymentType = '';
+    selectedCustomerCategory = '';
+    for(var element in petBottleList){
+      element.isSelected=false;
+      element.plans='';
+    }
+    for(var element in accessoriesList){
+      element.isSelected=false;
+      element.plans='';
+    }
     notifyListeners();
   }
   bool isContinueEnquiry=false;
@@ -1184,7 +1221,7 @@ loadingCustomersOn(){
     notifyListeners();
   }
 
-fetchCustomers(String fromWhere,String userId,String route,) async {
+fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String route,) async {
   loadingCustomersOn();
   customersList.clear();
   filterCustomersList.clear();
@@ -1193,7 +1230,9 @@ fetchCustomers(String fromWhere,String userId,String route,) async {
   QuerySnapshot querySnapshot;
   switch(fromWhere){
     case "Referral":
-        querySnapshot= await db.collection("CUSTOMERS").where("ADDED_BY_ID",isEqualTo: userId).get();
+        querySnapshot= await db.collection("CUSTOMERS").where("ADDED_BY_ID",isEqualTo: userId)
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate).where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).
+        orderBy('ADDED_BY_DATE',descending: true).get();
         break;
     default:
       querySnapshot= await db.collection("CUSTOMERS").where("CUSTOMER_STATUS",isEqualTo: "INACTIVE").where("ROUTE",isEqualTo: route).get();
@@ -1347,6 +1386,72 @@ searchAllCustomersList.clear();
       notifyListeners();
 
 }
+
+  TextEditingController customerToDateCt = TextEditingController();
+  TextEditingController customerFromDateCt = TextEditingController();
+
+  DateTime? customerCalenderFromDate = DateTime.now();
+  DateTime? customerCalenderToDate = DateTime.now();
+
+  Future<void> customerFilterDateWise(
+      BuildContext context,
+      String fromWhere,
+      String customerType,
+      String userId,
+      String route,
+      ) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+
+    if (pickedDate == null) return; // If user cancels, do nothing.
+    if (fromWhere == "FROM_DATE") {
+      print("entered to from");
+      customerCalenderFromDate = pickedDate;
+      customerFromDateCt.text = outputDateFormat.format(pickedDate);
+      customerToDateCt.clear();
+
+      customerCalenderToDate = null; // Reset To Date
+      notifyListeners();
+    }
+    else if (fromWhere == "TO_DATE") {
+      if (customerCalenderFromDate == null) {
+        showSnackbar(context, 'Please select a From Date first');
+        return;
+      }
+
+      if (!pickedDate.isAfter(customerCalenderFromDate!)) {
+        showSnackbar(context, 'To Date must be after From Date');
+        return;
+      }
+
+      // Valid TO_DATE selection
+      customerCalenderToDate = pickedDate;
+      customerToDateCt.text = outputDateFormat.format(pickedDate);
+      fetchCustomers(customerCalenderFromDate, customerCalenderToDate, customerType, userId, route);
+      notifyListeners();
+    }
+  }
+
+
+  void showSnackbar(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: Colors.red,
+        content: Text(message),
+      ),
+    );
+  }
+
+  clearCalenderVariables(){
+    customerToDateCt.clear();
+    customerFromDateCt.clear();
+    notifyListeners();
+  }
+
 
 
 

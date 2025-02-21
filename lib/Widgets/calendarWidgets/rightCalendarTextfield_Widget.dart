@@ -93,49 +93,80 @@ void onTapFunction(BuildContext context) async {
   }
 }
 
-class CalendarTextfield_WidgetToDate extends StatelessWidget {
+class CalendarDateTextFieldWidget extends StatelessWidget {
   final String? label;
   final Color? iconColor;
-  const CalendarTextfield_WidgetToDate({
+  final TextEditingController? controller;
+  final VoidCallback onPressed;
+  const CalendarDateTextFieldWidget({
     super.key,
     this.label,
     this.iconColor,
+     this.controller,
+    required this.onPressed,
   });
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: TextField(
-        onTap: () {
-          onTapFunctionForToDate(context);
-        },
-        keyboardType: const TextInputType.numberWithOptions(),
-        style: GoogleFonts.poppins(
-          textStyle: TextStyle(
-            fontSize: font14,
-            color: black0000,
-          ),
-        ),
-        controller: todatePickerController,
-        readOnly: true,
-        decoration: InputDecoration(
-          hintText: label,
-          // label:Text(label!,
-          //     style: GoogleFonts.poppins(
-          //       textStyle:  TextStyle(
-          // fontSize: font14,
-          //   color:grey5454,
-          // ),), ),
-          focusedBorder: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          errorBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
-          suffixIcon: IconButton(
-            icon: Icon(
-              Icons.calendar_month_outlined,
-              color: iconColor ?? blue3F9D,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: whiteFFFF,
+          borderRadius: BorderRadius.circular(14.0),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.1),
+              spreadRadius: 1,
+              blurRadius: 2,
+              offset: const Offset(0, 2),
             ),
-            onPressed: () {},
+          ],
+        ),
+        child: TextField(
+          onTap: onPressed,
+          keyboardType: const TextInputType.numberWithOptions(),
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              fontSize: font14,
+              color: black0000,
+            ),
+          ),
+          controller:controller,
+          readOnly: true,
+          decoration: InputDecoration(
+            constraints: const BoxConstraints(
+              minHeight: 30,
+              maxHeight: 43,
+            ),
+            fillColor: whiteFFFF,
+            filled: true,
+            hintText: label,
+            hintStyle: const TextStyle(
+              fontSize: 12,fontFamily: "Poppins",
+            ),
+            focusedBorder:  const OutlineInputBorder(
+              borderSide: BorderSide(color: whiteFFFF),
+              borderRadius: BorderRadius.all(Radius.circular(14.0)),
+            ),
+            enabledBorder: const OutlineInputBorder(
+              borderSide: BorderSide(color: whiteFFFF),
+              borderRadius: BorderRadius.all(Radius.circular(14.0)),
+            ),
+            errorBorder: const OutlineInputBorder(
+              borderSide: BorderSide(color: whiteFFFF),
+              borderRadius: BorderRadius.all(Radius.circular(14.0)),
+            ),
+            disabledBorder: const OutlineInputBorder(
+              borderSide: BorderSide(color: whiteFFFF),
+              borderRadius: BorderRadius.all(Radius.circular(14.0)),
+            ),
+            suffixIcon: IconButton(
+              icon: Icon(
+                Icons.calendar_month_outlined,
+                color: iconColor ?? blue3F9D,
+              ),
+              onPressed: onPressed,
+            ),
           ),
         ),
       ),
@@ -152,7 +183,6 @@ void onTapFunctionForToDate(BuildContext context) async {
     firstDate: DateTime(2015),
     initialDate: DateTime.now(),
   );
-
   if (pickedDate != null) {
     todatePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
   }

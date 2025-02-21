@@ -18,7 +18,8 @@ import 'controller/salesExecutiveProvider.dart';
 import 'customerDetails_Screen.dart';
 
 class CustomerReferral_Screen extends StatelessWidget {
-  CustomerReferral_Screen({super.key});
+  String userId;
+  CustomerReferral_Screen({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -26,14 +27,14 @@ class CustomerReferral_Screen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return SingleChildScrollView(
-      child: Consumer<SalesExecutiveHomeScreenProvider>(
-          builder: (context12, sePro, child) {
+      child: Consumer2<SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
+          builder: (context12, sePro,salesExPro ,child) {
         return Column(
           children: [
             Consumer<SalesExecutiveProvider>(
                 builder: (context12, salesExPro, child) {
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: SearchBar_Widget(
                     label: 'Search',
                     controller: salesExPro.searchController,
@@ -57,38 +58,36 @@ class CustomerReferral_Screen extends StatelessWidget {
               children: [
                 Expanded(
                   flex: 1,
-                  child: InkWell(
-                    onTap: () {
-                      sePro.onTapFunction(context);
-                    },
-                    child: Container(
-                        height: 45,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        margin: const EdgeInsets.symmetric(horizontal: 12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: whiteFFFF,
+                  child: Consumer<SalesExecutiveProvider>(
+                    builder: (context32,salesExProvider,child) {
+                      return  Padding(
+                        padding: const EdgeInsets.only(right: 5,left: 10),
+                        child: CalendarDateTextFieldWidget(
+                          controller:salesExProvider.customerFromDateCt ,
+                          label:salesExProvider.customerFromDateCt.text.isEmpty?'From Date':'',
+                          iconColor: black0000, onPressed: () {
+                          salesExProvider.customerFilterDateWise(context,"FROM_DATE","Referral",userId,salesExProvider.selectedRoute);
+                        },
                         ),
-                      child: const CalendarTextfield_WidgetToDate(
-                        label: 'From Date',
-                        iconColor: black0000,
-                      ),
-                    ),
+                      );
+                    }
                   ),
                 ),
                 Expanded(
                   flex: 1,
-                  child: Container(
-                    margin: const EdgeInsets.only(right: 12),
-                    padding: const EdgeInsets.only(left: 12, top: 2),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-                    child: const CalendarTextfield_WidgetToDate(
-                      label: 'To Date',
-                      iconColor: black0000,
-                    ),
+                  child: Consumer<SalesExecutiveProvider>(
+                      builder: (context02,salesExProv,child) {
+                        return Padding(
+                          padding: const EdgeInsets.only(left: 5,right: 10),
+                          child: CalendarDateTextFieldWidget(
+                            controller:salesExProv.customerToDateCt,
+                            label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
+                            iconColor: black0000, onPressed: () {
+                            salesExProv.customerFilterDateWise(context,"TO_DATE","Referral",userId,salesExProv.selectedRoute);
+                          },
+                          ),
+                        );
+                    }
                   ),
                 ),
               ],
