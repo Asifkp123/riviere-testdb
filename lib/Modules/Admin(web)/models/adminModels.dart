@@ -205,3 +205,4 @@ class NotificationClass {
       this.notificationRouteName,
       );
 }
+

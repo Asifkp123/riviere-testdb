@@ -43,6 +43,7 @@ class AddLocationScreen extends StatelessWidget {
                     text: "Add Location",
                     fontSize: 22,
                     fontweight: wt500,
+                    color: black1111,
                   ),
                   Spacer(),
                   Consumer<AdminProvider>(builder: (context1, value1, child) {
@@ -303,6 +304,7 @@ class AddLocationScreen extends StatelessWidget {
                                               text: ' Location',
                                               fontSize: 16,
                                               fontweight: wt400,
+                                              color: black1111,
                                             ),
                                           ],
                                         ),
@@ -312,6 +314,7 @@ class AddLocationScreen extends StatelessWidget {
                                           text: loc.locationName,
                                           fontSize: 16,
                                           fontweight: wt500,
+                                          color: black1111,
                                         ),
                                       ),
                                     ],
@@ -335,6 +338,7 @@ class AddLocationScreen extends StatelessWidget {
                                                     text: 'Region',
                                                     fontSize: 16,
                                                     fontweight: wt400,
+                                                    color: black1111,
                                                   ),
                                                 ],
                                               ),
@@ -351,6 +355,7 @@ class AddLocationScreen extends StatelessWidget {
                                                   text: loc.regionName,
                                                   fontSize: 16,
                                                   fontweight: wt500,
+                                                  color: black1111,
                                                 ),
                                                 Spacer(),
                                                 InkWell(
@@ -441,6 +446,7 @@ class AddLocationScreen extends StatelessWidget {
                                               text: ' Route',
                                               fontSize: 16,
                                               fontweight: wt400,
+                                              color: black1111,
                                             ),
                                           ],
                                         ),
@@ -450,6 +456,7 @@ class AddLocationScreen extends StatelessWidget {
                                           text: loc.routeNo,
                                           fontSize: 16,
                                           fontweight: wt500,
+                                          color: black1111,
                                         ),
                                       ),
                                     ],
@@ -524,6 +531,7 @@ class CreateLocationScreen extends StatelessWidget {
                                   text: '   Region',
                                   fontSize: 12,
                                   fontweight: wt400,
+                                  color: grey5454,
                                 ),
                                 Text(
                                   ' *',
@@ -549,7 +557,7 @@ class CreateLocationScreen extends StatelessWidget {
                                               .selectedLocRegion.isNotEmpty
                                           ? categoryProvider.selectedLocRegion
                                           : null,
-                                      hint: Text("Select Region"),
+                                      hint: Text_Widget(text: "Select Region",color: grey5454,fontSize: 12,fontweight: FontWeight.w400,),
                                       items: categoryProvider.regionModelList
                                           .map((region) {
                                         return DropdownMenuItem<String>(
@@ -588,9 +596,8 @@ class CreateLocationScreen extends StatelessWidget {
                             child: Row(
                               children: [
                                 Text_Widget(
-                                  text: '   Route',
-                                  fontSize: 12,
-                                  fontweight: wt400,
+                                  text: '   Route'
+                                    ,color: grey5454,fontSize: 12,fontweight: FontWeight.w400
                                 ),
                                 Text(
                                   ' *',
@@ -664,9 +671,7 @@ class CreateLocationScreen extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Text_Widget(
-                                    text: '   Location',
-                                    fontSize: 12,
-                                    fontweight: wt400,
+                                    text: '   Location',color: grey5454,fontSize: 12,fontweight: FontWeight.w400
                                   ),
                                   Text(
                                     ' *',
@@ -686,6 +691,7 @@ class CreateLocationScreen extends StatelessWidget {
                                       borderSide: BorderSide.none,
                                       borderRadius: BorderRadius.circular(8)),
                                   hintText: 'Location Name',
+
                                 ),
                               ),
                             ),
@@ -707,7 +713,7 @@ class CreateLocationScreen extends StatelessWidget {
                             if (aValue.selectedLocRegion.isEmpty || aValue.selectedLocRoute.isEmpty || aValue.locationNameController.text.trim().isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text("All fields are required!"),
+                                  content: Text_Widget(text: "All fields are required!",fontSize: 14,color: whiteFFFF,fontweight: FontWeight.w400,),
                                   backgroundColor: Colors.red,
                                 ),
                               );
