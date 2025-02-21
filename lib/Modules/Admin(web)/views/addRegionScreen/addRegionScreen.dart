@@ -44,6 +44,7 @@ class AddRegionScreen extends StatelessWidget {
                         text: "Add Regions",
                         fontSize: 22,
                         fontweight: wt500,
+                        color: black1111,
                       ),
                     ],
                   ),
@@ -182,7 +183,7 @@ class AddRegionScreen extends StatelessWidget {
                           if (value.regionNameController.text.trim().isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text("Region name cannot be empty!"),
+                                content: Text_Widget(text: "Region name cannot be empty!",fontSize: 14,fontweight: FontWeight.w400,color: whiteFFFF,),
                                 backgroundColor: Colors.red,
                               ),
                             );

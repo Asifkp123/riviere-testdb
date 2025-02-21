@@ -264,3 +264,4 @@ class CustomerDetails {
     required this.buildingLocation,
   });
 }
+
