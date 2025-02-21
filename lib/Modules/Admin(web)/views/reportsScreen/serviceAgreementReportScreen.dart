@@ -1500,7 +1500,7 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                             : SizedBox(),
                         SizedBox(width: 16),
                         Text_Widget(
-                          text: "All Customers Report",
+                          text: "Service Agreement Report",
                           fontSize: 22,
                           fontweight: wt500,
                         ),
@@ -1541,19 +1541,19 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                 child: Icon(Icons.search),
                               ),
                               border: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey5454),
+                                borderSide: BorderSide(color: grey),
                                 borderRadius: BorderRadius.all(
                                   Radius.circular(30.0),
                                 ),
                               ),
                               enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey5454),
+                                borderSide: BorderSide(color: grey),
                                 borderRadius: BorderRadius.all(
                                   Radius.circular(30.0),
                                 ),
                               ),
                               disabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey5454),
+                                borderSide: BorderSide(color: grey),
                                 borderRadius: BorderRadius.all(
                                   Radius.circular(30.0),
                                 ),
@@ -1565,6 +1565,7 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                             ),
                           ),
                         ),
+                        sizedBoxWT10,
                         Expanded(
                           flex: 14,
                           child: Row(
@@ -1580,11 +1581,16 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                         vertical: 12),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(30),
-                                      color: Colors
-                                          .white, // Replace with your actual color
-                                      border: Border.all(
-                                          color: Colors
-                                              .grey), // Replace with your actual color
+                                      color: Colors.white,
+                                      border: Border.all(color: Colors.grey),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 0),
+                                        ),
+                                      ],
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
@@ -1621,11 +1627,16 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                         vertical: 12),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(30),
-                                      color: Colors
-                                          .white, // Replace with your actual color
-                                      border: Border.all(
-                                          color: Colors
-                                              .grey), // Replace with your actual color
+                                      color: Colors.white,
+                                      border: Border.all(color: Colors.grey),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 0),
+                                        ),
+                                      ],
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
@@ -1652,53 +1663,92 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                               SizedBox(width: 16.0),
                               Expanded(
                                   flex: 1,
-                                  child: DropdownButtonExample(
-                                    options: [
-                                      'Selected Region',
-                                      'All',
-                                      'Dubai',
-                                      'Sharjah',
-                                      'Al Ain',
-                                      'Ajman',
-                                      'Abu Dhabi'
-                                    ],
-                                    initialValue: 'Selected Region',
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                    child: DropdownButtonExample(
+                                      options: [
+                                        'Selected Region',
+                                        'All',
+                                        'Dubai',
+                                        'Sharjah',
+                                        'Al Ain',
+                                        'Ajman',
+                                        'Abu Dhabi'
+                                      ],
+                                      initialValue: 'Selected Region',
+                                    ),
                                   )),
                               SizedBox(width: 16.0),
                               Expanded(
                                   flex: 1,
-                                  child: CustomAutocomplete(
-                                    showTitle: false,
-                                    title: "",
-                                    hintText: "Select Route",
-                                    options: const [
-                                      '101',
-                                      '102',
-                                      '103',
-                                      '104',
-                                      '105',
-                                      '106'
-                                    ],
-                                    onSelected: (String selection) {},
-                                    borderRadius: 30,
-                                    borderColor: grey,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                    child: CustomAutocomplete(
+                                      showTitle: false,
+                                      title: "",
+                                      hintText: "Select Route",
+                                      options: const [
+                                        '101',
+                                        '102',
+                                        '103',
+                                        '104',
+                                        '105',
+                                        '106'
+                                      ],
+                                      onSelected: (String selection) {},
+                                      borderRadius: 30,
+                                      borderColor: grey,
+                                    ),
                                   )),
                               SizedBox(width: 16.0),
                               Expanded(
                                   flex: 1,
-                                  child: DropdownButtonExample(
-                                    options: [
-                                      'Selected Product',
-                                      'All',
-                                      'Pet Bottles',
-                                      'Five Gallon',
-                                      'Hot & Cool Dispenser',
-                                      'Bottle Rack',
-                                      'Manual Pump',
-                                      'Tissue',
-                                      'Mini Water Dispenser'
-                                    ],
-                                    initialValue: 'Selected Product',
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                    child: DropdownButtonExample(
+                                      options: [
+                                        'Selected Product',
+                                        'All',
+                                        'Pet Bottles',
+                                        'Five Gallon',
+                                        'Hot & Cool Dispenser',
+                                        'Bottle Rack',
+                                        'Manual Pump',
+                                        'Tissue',
+                                        'Mini Water Dispenser'
+                                      ],
+                                      initialValue: 'Selected Product',
+                                    ),
                                   )),
                             ],
                           ),
@@ -1752,7 +1802,7 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                         sizedBoxWT10,
                         Container(
                           padding: EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 30),
+                              vertical: 12, horizontal: 12),
                           decoration: BoxDecoration(
                               color: whiteFFFF,
                               borderRadius: BorderRadius.circular(30),
@@ -1772,13 +1822,12 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT10,
-                  Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          left: 16.0,
-                        ),
-                        child: Row(
+                  Padding(
+                    padding: const EdgeInsets.only(
+                        left: 16.0, bottom: 16.0, right: 16.0),
+                    child: Row(
+                      children: [
+                        Row(
                           children: ['New', 'Extra', 'Return', 'Lost', 'Cancel']
                               .map((filter) {
                             return Padding(
@@ -1786,7 +1835,9 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                   const EdgeInsets.symmetric(horizontal: 4),
                               child: InkWell(
                                 onTap: () {
-                                  filterProvider.setSelectedFilter(filter);
+                                  filterProvider
+                                      .setSelectedServiceAgreementFilter(
+                                          filter);
                                 },
                                 child: Container(
                                   height: 45,
@@ -1794,10 +1845,11 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                   padding: const EdgeInsets.only(
                                       top: 8, bottom: 8, left: 16, right: 16),
                                   decoration: BoxDecoration(
-                                    color:
-                                        filterProvider.selectedFilter == filter
-                                            ? const Color(0xFF3F9DE0)
-                                            : Colors.white,
+                                    color: filterProvider
+                                                .selectedServiceAgreementFilter ==
+                                            filter
+                                        ? const Color(0xFF3F9DE0)
+                                        : Colors.white,
                                     boxShadow: [
                                       BoxShadow(
                                         color: Colors.black.withOpacity(0.2),
@@ -1817,11 +1869,11 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                                         filter,
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
-                                          color:
-                                              filterProvider.selectedFilter ==
-                                                      filter
-                                                  ? Colors.white
-                                                  : Colors.black,
+                                          color: filterProvider
+                                                      .selectedServiceAgreementFilter ==
+                                                  filter
+                                              ? Colors.white
+                                              : Colors.black,
                                           fontSize: 14,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -1833,93 +1885,152 @@ class ServiceAgreementReportScreen extends StatelessWidget {
                             );
                           }).toList(),
                         ),
-                      ),
-                      Expanded(
-                          flex: 1,
-                          child: DropdownButtonExample(
-                            options: [
-                              'Selected Product',
-                              'All',
-                              'Pet Bottles',
-                              'Five Gallon',
-                              'Hot & Cool Dispenser',
-                              'Bottle Rack',
-                              'Manual Pump',
-                              'Tissue',
-                              'Mini Water Dispenser'
-                            ],
-                            initialValue: 'Selected Product',
-                          )),
-                      Expanded(
-                          flex: 1,
-                          child: DropdownButtonExample(
-                            options: [
-                              'Selected Product',
-                              'All',
-                              'Pet Bottles',
-                              'Five Gallon',
-                              'Hot & Cool Dispenser',
-                              'Bottle Rack',
-                              'Manual Pump',
-                              'Tissue',
-                              'Mini Water Dispenser'
-                            ],
-                            initialValue: 'Selected Product',
-                          )),
-                      Expanded(
-                          flex: 1,
-                          child: DropdownButtonExample(
-                            options: [
-                              'Selected Product',
-                              'All',
-                              'Pet Bottles',
-                              'Five Gallon',
-                              'Hot & Cool Dispenser',
-                              'Bottle Rack',
-                              'Manual Pump',
-                              'Tissue',
-                              'Mini Water Dispenser'
-                            ],
-                            initialValue: 'Selected Product',
-                          )),
-                      Expanded(
-                          flex: 1,
-                          child: DropdownButtonExample(
-                            options: [
-                              'Selected Product',
-                              'All',
-                              'Pet Bottles',
-                              'Five Gallon',
-                              'Hot & Cool Dispenser',
-                              'Bottle Rack',
-                              'Manual Pump',
-                              'Tissue',
-                              'Mini Water Dispenser'
-                            ],
-                            initialValue: 'Selected Product',
-                          )),
-                    ],
+                        Expanded(
+                            flex: 1,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.5),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: DropdownButtonExample(
+                                options: [
+                                  'Customer Type',
+                                  'Residence Customer',
+                                  'Corporate customer',
+                                  'Watch Man',
+                                  'Shop',
+                                ],
+                                initialValue: 'Customer Type',
+                              ),
+                            )),
+                        sizedBoxWT10,
+                        Expanded(
+                            flex: 1,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.5),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: DropdownButtonExample(
+                                options: [
+                                  'Service Day',
+                                  'Monday',
+                                  'Tuesday',
+                                  'Wednesday',
+                                  'Thursday',
+                                  'Saturday',
+                                  'Sunday',
+                                ],
+                                initialValue: 'Service Day',
+                              ),
+                            )),
+                        sizedBoxWT10,
+                        Expanded(
+                            flex: 1,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.5),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: DropdownButtonExample(
+                                options: [
+                                  'Sales Executive',
+                                  'John Doe',
+                                  'Jane Smith',
+                                  'Michael Brown',
+                                  'Emily Davis',
+                                  'Chris Green',
+                                  'David Wilson',
+                                  'Patricia White',
+                                  'Daniel Martinez',
+                                  'Linda Lewis',
+                                  'Paul Walker',
+                                ],
+                                initialValue: 'Sales Executive',
+                              ),
+                            )),
+                        sizedBoxWT10,
+                        Expanded(
+                            flex: 1,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.5),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: DropdownButtonExample(
+                                options: [
+                                  'Salesman',
+                                  'George King',
+                                  'Sarah Hall',
+                                  'Henry Scott',
+                                  'Laura Young',
+                                  'Irene Baker',
+                                  'Kevin Nelson',
+                                  'Jackie Perez',
+                                  'Louis Turner',
+                                  'Karen Roberts',
+                                  'Mark Phillips',
+                                  'Jackie Evans'
+                                ],
+                                initialValue: 'Salesman',
+                              ),
+                            )),
+                      ],
+                    ),
                   ),
 
                   // Data Table
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: _getTableForFilter(
-                        filterProvider.selectedFilter, context),
+                        filterProvider.selectedServiceAgreementFilter, context),
                   ),
 
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child:
-                        _buildPagination(filterProvider.selectedFilter == 'New'
-                            ? rowsForNews
-                            : filterProvider.selectedFilter == 'Extra'
-                                ? rowDataForExtra
-                                : filterProvider.selectedFilter == 'Return'
-                                    ? rowDataForReturned
-                                    : filterProvider.selectedFilter == 'Lost'
-                                        ? rowDataForLost
-                                        : rowDataForCancel),
+                    child: _buildPagination(filterProvider
+                                .selectedServiceAgreementFilter ==
+                            'New'
+                        ? rowsForNews
+                        : filterProvider.selectedServiceAgreementFilter ==
+                                'Extra'
+                            ? rowDataForExtra
+                            : filterProvider.selectedServiceAgreementFilter ==
+                                    'Return'
+                                ? rowDataForReturned
+                                : filterProvider
+                                            .selectedServiceAgreementFilter ==
+                                        'Lost'
+                                    ? rowDataForLost
+                                    : rowDataForCancel),
                   ),
                 ],
               );
