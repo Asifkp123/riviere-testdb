@@ -235,12 +235,21 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   /// filter chip for store manager
-  String _selectedFilter = 'Sales';
+  String _selectedFilter = 'All';
 
   String get selectedFilter => _selectedFilter;
 
   void setSelectedFilter(String filter) {
     _selectedFilter = filter;
+    notifyListeners();
+  }
+
+  String _selectedAccessoriesFilter = 'Hot & Cool Dispenser';
+
+  String get selectedAccessoriesFilter => _selectedAccessoriesFilter;
+
+  void setSelectedAccessoriesFilter(String filter) {
+    _selectedAccessoriesFilter = filter;
     notifyListeners();
   }
 

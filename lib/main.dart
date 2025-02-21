@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmProvider.dart';
@@ -108,8 +109,7 @@ void main() async {
 
   runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
-      create: (context) => PaginationProvider
-      (),
+      create: (context) => PaginationProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => MainProvider(),
@@ -353,8 +353,8 @@ class MyApp extends StatelessWidget {
 
               // home: BottomNavigationBarForSubscriberCustomer(),
               // home: SplashScreenForDriver()
-              home: BottomNavigationBarForGuestCustomerApp()
-            // home: OfferDetails(),
+              home: AddCustomerScreen()
+              // home: OfferDetails(),
               );
         });
   }

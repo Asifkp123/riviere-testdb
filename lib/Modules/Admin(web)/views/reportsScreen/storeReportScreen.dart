@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'dart:math' as math;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -24,159 +23,469 @@ class StoreReportScreen extends StatelessWidget {
     );
   }
 
-  List<String> headingsForCustomerConsumption = [
-    'Region',
-    'Route',
-    'Total Consumption',
-    'Customer Type',
-    'Customer Name',
-    'Customer ID',
-    'Phone Number',
-    'Service Day',
-    'DSR Bottles',
-    'Address',
-    'Building Name',
-    'Building Number',
-    'Floor',
-    'Room Number',
-    'Active Date'
+  List<String> allColumns = [
+    'Date',
+    'Time',
+    'Particular',
+    'Inventory In',
+    'Inventory Out',
+    'Balance',
   ];
-  List<List<String>> rowDataForCustomerConsumption = [
+  List<List<String>> allRows = [
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+  ];
+  List<String> inventoryInColumns = [
+    'Date',
+    'Time',
+    'Particular',
+    'Count',
+    'Balance',
+  ];
+  List<List<String>> inventoryInRows = [
     [
-      'Dubai',
-      'Route-101',
-      '500 Liters',
-      'Residential',
-      'John Doe',
-      'CUST001',
-      '0501234567',
-      'Monday',
-      '5',
-      'Sheikh Zayed Road, Dubai',
-      'Skyview Residency',
-      '83',
-      '2',
-      '101',
-      '01/01/2023',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
     ],
     [
-      'Abu Dhabi',
-      'Route-102',
-      '300 Liters',
-      'Commercial',
-      'Bob Williams',
-      'CUST002',
-      '0502345678',
-      'Tuesday',
-      '6',
-      '456 Elm St',
-      'Building B',
-      '10',
-      '5',
-      '202',
-      '02/01/2023',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit AUH',
+      '80',
+      '1385',
     ],
     [
-      'Al Ain',
-      'Route-103',
-      '400 Liters',
-      'Residential',
-      'Charlie Harris',
-      'CUST003',
-      '0503456789',
-      'Wednesday',
-      '7',
-      '789 Pine St',
-      'Building C',
-      '10',
-      '8',
-      '303',
-      '03/01/2023',
-    ],
-    [
-      'Ajman',
-      'Route-104',
-      '600 Liters',
-      'Commercial',
-      'Diana Clark',
-      'CUST004',
-      '0504567890',
-      'Thursday',
-      '8',
-      '101 Maple St',
-      'Building D',
-      '10',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit AUH',
       '12',
-      '404',
-      '04/01/2023',
+      '1385',
     ],
     [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+  ];
+  List<String> inventoryOutColumns = [
+    'Date',
+    'Time',
+    'Particular',
+    'Count',
+    'Balance',
+  ];
+  List<List<String>> inventoryOutRows = [
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '50',
+      '753',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit AUH',
+      '80',
+      '1385',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit AUH',
+      '',
+      '1385',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '1485',
+    ],
+  ];
+  List<String> routeColumns = [
+    'Date',
+    'Time',
+    'Particular',
+    'Loaded',
+    'Unloaded',
+    'Balance',
+  ];
+  List<List<String>> routeRows = [
+    [
+      '30/09/2024',
+      '08:00 AM',
+      'Route-121',
+      '200',
+      '',
+      '2420',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit AUH',
+      '80',
+      '40',
+      '1385',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit AUH',
+      '',
+      '20',
+      '1385',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '40',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '40',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '40',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '40',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '40',
+      '1485',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '40',
+      '1485',
+    ],
+  ];
+
+  List<String> wareHouseColumns = [
+    'Date',
+    'Time',
+    'Particular',
+    'Loaded',
+    'Unloaded',
+    'Balance',
+  ];
+  List<List<String>> wareHouseRows = [
+    [
+      '30/09/2024',
+      '08:00 AM',
+      'Dubai',
+      '200',
+      '',
+      '2420',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
       'Sharjah',
-      'Route-105',
-      '200 Liters',
-      'Residential',
-      'Eve Robinson',
-      'CUST005',
-      '0505678901',
-      'Friday',
-      '9',
-      '202 Oak St',
-      'Building E',
-      '10',
-      '6',
-      '505',
-      '05/01/2023',
+      '80',
+      '40',
+      '1385',
     ],
     [
-      'Dubai',
-      'Route-106',
-      '100 Liters',
-      'Commercial',
-      'Frank Wright',
-      'CUST006',
-      '0506789012',
-      'Saturday',
-      '10',
-      '303 Birch St',
-      'Building F',
-      '10',
-      '7',
-      '606',
-      '06/01/2023',
-    ],
-    [
-      'Abu Dhabi',
-      'Route-107',
-      '50 Liters',
-      'Residential',
-      'Grace Adams',
-      'CUST007',
-      '0507890123',
-      'Sunday',
-      '11',
-      '404 Cedar St',
-      'Building G',
-      '10',
-      '9',
-      '707',
-      '07/01/2023',
-    ],
-    [
+      '30/09/2024',
+      '10:30 AM',
       'Al Ain',
-      'Route-108',
-      '200 Liters',
-      'Commercial',
-      'Hannah Carter',
-      'CUST008',
-      '0508901234',
-      'Monday',
-      '12',
-      '505 Spruce St',
-      'Building H',
-      '10',
-      '11',
-      '808',
-      '08/01/2023',
+      '',
+      '20',
+      '1385',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Al Ain',
+      '',
+      '20',
+      '1385',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Al Ain',
+      '',
+      '20',
+      '1385',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Al Ain',
+      '',
+      '20',
+      '1385',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Al Ain',
+      '',
+      '20',
+      '1385',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Al Ain',
+      '',
+      '20',
+      '1385',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Al Ain',
+      '100',
+      '40',
+      '1485',
     ],
   ];
 
@@ -366,6 +675,53 @@ class StoreReportScreen extends StatelessWidget {
     );
   }
 
+  Widget _getTableForFilter(String filter, BuildContext context) {
+    final paginationProvider =
+        Provider.of<PaginationProvider>(context, listen: false);
+    paginationProvider.setTableType(filter);
+
+    List<List<String>> currentRows;
+    List<String> currentColumns;
+
+    switch (filter) {
+      case 'All':
+        currentColumns = allColumns;
+        currentRows = allRows;
+        break;
+      case 'Inventory In':
+        currentColumns = inventoryInColumns;
+        currentRows = inventoryInRows;
+        break;
+      case 'Inventory Out':
+        currentColumns = inventoryOutColumns;
+        currentRows = inventoryOutRows;
+        break;
+      case 'Warehouse':
+        currentColumns = wareHouseColumns;
+        currentRows = wareHouseRows;
+
+        break;
+      case 'Route':
+        currentColumns = routeColumns;
+        currentRows = routeRows;
+        break;
+      default:
+        currentColumns = allColumns;
+        currentRows = allRows;
+    }
+
+    return Column(
+      children: [
+        _buildDataTable(currentColumns, currentRows, context),
+        // if (currentRows.isNotEmpty)
+        //   Padding(
+        //     padding: const EdgeInsets.all(16),
+        //     child: _buildPagination(currentRows),
+        //   ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
@@ -436,63 +792,79 @@ class StoreReportScreen extends StatelessWidget {
                   ),
                   sizedBoxHT10,
                   // Filter Chips
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      width: MediaQuery.of(context).size.width - 32,
+                      child: Row(
+                        children: [
+                          'All',
+                          'Inventory In',
+                          'Inventory Out',
+                          'Route',
+                          'Warehouse'
+                        ].map((filter) {
+                          return Expanded(
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
+                              child: InkWell(
+                                onTap: () {
+                                  filterProvider.setSelectedFilter(filter);
+                                },
+                                child: Container(
+                                  height: 45,
+                                  padding: const EdgeInsets.only(
+                                      top: 8, bottom: 8, left: 16, right: 16),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        filterProvider.selectedFilter == filter
+                                            ? const Color(0xFF3F9DE0)
+                                            : Colors.white,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.2),
+                                        blurRadius: 6,
+                                        spreadRadius: -0.25,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        filter,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color:
+                                              filterProvider.selectedFilter ==
+                                                      filter
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ),
 
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Row(
                       children: [
-                        Container(
-                          width: 250,
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(
-                              Radius.circular(30.0),
-                            ),
-                            // color: whiteFFFF,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(
-                                    0, 1), // changes position of shadow
-                              ),
-                            ],
-                          ),
-                          child: const TextField(
-                            decoration: InputDecoration(
-                              fillColor: whiteFFFF,
-                              filled: true,
-                              hintText: 'Search Name,ID,Building Name',
-                              prefixIcon: Padding(
-                                padding: EdgeInsets.only(left: 10.0),
-                                child: Icon(Icons.search),
-                              ),
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              disabledBorder: OutlineInputBorder(
-                                borderSide: BorderSide(color: grey),
-                                borderRadius: BorderRadius.all(
-                                  Radius.circular(30.0),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(30.0)),
-                              ),
-                            ),
-                          ),
-                        ),
-                        sizedBoxWT10,
                         Expanded(
                           flex: 14,
                           child: Row(
@@ -508,21 +880,22 @@ class StoreReportScreen extends StatelessWidget {
                                         vertical: 12),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(30),
-                                      color: Colors.white,
-                                      border: Border.all(color: Colors.grey),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
+                                      color: Colors
+                                          .white, // Replace with your actual color
+                                      border: Border.all(
+                                          color: Colors
+                                              .grey), // Replace with your actual color
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
+                                          MainAxisAlignment.center,
                                       children: [
+                                        Icon(
+                                          Icons.calendar_month,
+                                          color: grey5454,
+                                          size: 24,
+                                        ),
+                                        SizedBox(width: 5),
                                         Text(
                                           homeProvider
                                               .formattedSelectedFromDate,
@@ -530,12 +903,6 @@ class StoreReportScreen extends StatelessWidget {
                                             fontSize: 15,
                                           ),
                                           overflow: TextOverflow.ellipsis,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Icon(
-                                          Icons.calendar_month,
-                                          color: grey5454,
-                                          size: 24,
                                         ),
                                       ],
                                     ),
@@ -554,33 +921,28 @@ class StoreReportScreen extends StatelessWidget {
                                         vertical: 12),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(30),
-                                      color: Colors.white,
-                                      border: Border.all(color: Colors.grey),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
+                                      color: Colors
+                                          .white, // Replace with your actual color
+                                      border: Border.all(
+                                          color: Colors
+                                              .grey), // Replace with your actual color
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
+                                          MainAxisAlignment.center,
                                       children: [
+                                        Icon(
+                                          Icons.calendar_month,
+                                          color: grey5454,
+                                          size: 24,
+                                        ),
+                                        SizedBox(width: 5),
                                         Text(
                                           homeProvider.formattedSelectedToDate,
                                           style: TextStyle(
                                             fontSize: 15,
                                           ),
                                           overflow: TextOverflow.ellipsis,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Icon(
-                                          Icons.calendar_month,
-                                          color: grey5454,
-                                          size: 24,
                                         ),
                                       ],
                                     ),
@@ -590,62 +952,53 @@ class StoreReportScreen extends StatelessWidget {
                               SizedBox(width: 16.0),
                               Expanded(
                                   flex: 1,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: DropdownButtonExample(
-                                      options: [
-                                        'Selected Region',
-                                        'All',
-                                        'Dubai',
-                                        'Sharjah',
-                                        'Al Ain',
-                                        'Ajman',
-                                        'Abu Dhabi'
-                                      ],
-                                      initialValue: 'Selected Region',
-                                    ),
+                                  child: DropdownButtonExample(
+                                    options: [
+                                      'Selected Region',
+                                      'All',
+                                      'Dubai',
+                                      'Sharjah',
+                                      'Al Ain',
+                                      'Ajman',
+                                      'Abu Dhabi'
+                                    ],
+                                    initialValue: 'Selected Region',
                                   )),
                               SizedBox(width: 16.0),
                               Expanded(
                                   flex: 1,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: CustomAutocomplete(
-                                      showTitle: false,
-                                      title: "",
-                                      hintText: "Select Route",
-                                      options: const [
-                                        '101',
-                                        '102',
-                                        '103',
-                                        '104',
-                                        '105',
-                                        '106'
-                                      ],
-                                      onSelected: (String selection) {},
-                                      borderRadius: 30,
-                                      borderColor: grey,
-                                    ),
+                                  child: CustomAutocomplete(
+                                    showTitle: false,
+                                    title: "",
+                                    hintText: "Select Route",
+                                    options: const [
+                                      '101',
+                                      '102',
+                                      '103',
+                                      '104',
+                                      '105',
+                                      '106'
+                                    ],
+                                    onSelected: (String selection) {},
+                                    borderRadius: 30,
+                                    borderColor: grey,
+                                  )),
+                              SizedBox(width: 16.0),
+                              Expanded(
+                                  flex: 1,
+                                  child: DropdownButtonExample(
+                                    options: [
+                                      'Selected Product',
+                                      'All',
+                                      'Pet Bottles',
+                                      'Five Gallon',
+                                      'Hot & Cool Dispenser',
+                                      'Bottle Rack',
+                                      'Manual Pump',
+                                      'Tissue',
+                                      'Mini Water Dispenser'
+                                    ],
+                                    initialValue: 'Selected Product',
                                   )),
                             ],
                           ),
@@ -699,19 +1052,25 @@ class StoreReportScreen extends StatelessWidget {
                         sizedBoxWT10,
                         Container(
                           padding: EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 12),
+                              vertical: 12, horizontal: 30),
                           decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(color: blue3F9D)),
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(27)),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Image.asset(
                                 'assets/icons/excel.png',
                                 scale: 4,
-                                color: blue3F9D,
+                                color: whiteFFFF,
                               ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: 'Download',
+                                fontSize: 15,
+                                fontweight: FontWeight.w500,
+                                color: whiteF4F4,
+                              )
                             ],
                           ),
                         ),
@@ -720,143 +1079,25 @@ class StoreReportScreen extends StatelessWidget {
                   ),
                   sizedBoxHT10,
 
-                  Padding(
-                    padding: const EdgeInsets.only(
-                        left: 16.0, bottom: 16.0, right: 16.0),
-                    child: Row(
-                      children: [
-                        Expanded(
-                            flex: 1,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: DropdownButtonExample(
-                                options: [
-                                  'Customer Type',
-                                  'Residence Customer',
-                                  'Corporate customer',
-                                  'Watch Man',
-                                  'Shop',
-                                ],
-                                initialValue: 'Customer Type',
-                              ),
-                            )),
-                        sizedBoxWT10,
-                        Expanded(
-                            flex: 1,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: DropdownButtonExample(
-                                options: [
-                                  'Service Day',
-                                  'Monday',
-                                  'Tuesday',
-                                  'Wednesday',
-                                  'Thursday',
-                                  'Saturday',
-                                  'Sunday',
-                                ],
-                                initialValue: 'Service Day',
-                              ),
-                            )),
-                        sizedBoxWT10,
-                        Expanded(
-                            flex: 1,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: DropdownButtonExample(
-                                options: [
-                                  'Sales Executive',
-                                  'John Doe',
-                                  'Jane Smith',
-                                  'Michael Brown',
-                                  'Emily Davis',
-                                  'Chris Green',
-                                  'David Wilson',
-                                  'Patricia White',
-                                  'Daniel Martinez',
-                                  'Linda Lewis',
-                                  'Paul Walker',
-                                ],
-                                initialValue: 'Sales Executive',
-                              ),
-                            )),
-                        sizedBoxWT10,
-                        Expanded(
-                            flex: 1,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: DropdownButtonExample(
-                                options: [
-                                  'Salesman',
-                                  'George King',
-                                  'Sarah Hall',
-                                  'Henry Scott',
-                                  'Laura Young',
-                                  'Irene Baker',
-                                  'Kevin Nelson',
-                                  'Jackie Perez',
-                                  'Louis Turner',
-                                  'Karen Roberts',
-                                  'Mark Phillips',
-                                  'Jackie Evans'
-                                ],
-                                initialValue: 'Salesman',
-                              ),
-                            )),
-                      ],
-                    ),
-                  ),
-
                   // Data Table
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _buildDataTable(headingsForCustomerConsumption,
-                        rowDataForCustomerConsumption, context),
+                    child: _getTableForFilter(
+                        filterProvider.selectedFilter, context),
                   ),
 
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child: _buildPagination(rowDataForCustomerConsumption),
+                    child: _buildPagination(filterProvider.selectedFilter ==
+                            'All'
+                        ? allRows
+                        : filterProvider.selectedFilter == 'Inventory In'
+                            ? inventoryInRows
+                            : filterProvider.selectedFilter == 'Inventory Out'
+                                ? inventoryOutRows
+                                : filterProvider.selectedFilter == 'Route'
+                                    ? routeRows
+                                    : wareHouseRows),
                   ),
                 ],
               );
