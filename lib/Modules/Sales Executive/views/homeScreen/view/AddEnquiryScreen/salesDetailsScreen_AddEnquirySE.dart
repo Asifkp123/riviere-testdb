@@ -22,9 +22,9 @@ import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId;
+  String userId,userName,userPhone,region,regionId,fromWhere;
   String docId;
-   SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,});
+   SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.fromWhere,});
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider =
@@ -380,7 +380,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         children: [
                                           Text_Widget(
                                             text: item.productName,
-                                            fontSize: font16,
+                                            fontSize: font15,
                                             fontweight: wt500,
                                             color: blue3F9D,
                                           ),
@@ -583,7 +583,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         children: [
                                           Text_Widget(
                                             text: item.productName,
-                                            fontSize: font16,
+                                            fontSize: font15,
                                             fontweight: wt500,
                                             color: blue3F9D,
                                           ),
@@ -1283,7 +1283,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         }
 
                         if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
-                          provider.showSnackbar(context, "Please select Accessories sale type");
+                          provider.showSnackbar(context, "Please select accessories sale type");
                           hasValidationErrors = true;
                         }
                         if (!hasValidationErrors) {
@@ -1332,8 +1332,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
 
                                 double totalAmount = items.fold(0.0, (price, element) =>
                                 (price + double.parse(element['amount'])));
-
-                                callNextReplacement(
+                                pushAndRemoveUntil(
                                     AgreementReceiptScreenSE(
                                       customerData: customerDetailsModel,
                                       items: items,

@@ -6,6 +6,8 @@ class CustomerDetailsModel {
   final String name;
   final String phone;
   final String classification;
+  final String isBachelor;
+  final String isExistingCustomer;
   final double bottlePrice;
   final String buildingName;
   final String location;
@@ -27,7 +29,14 @@ class CustomerDetailsModel {
   final String previousSupplier;
   final double currentPrize;
   final int weeklyConsumption;
+  final String dndStatus;
   final String remarks;
+  final String authorityName;
+  final String designation;
+  final String staffPhone;
+  final String paymentMode;
+  final String paymentTerm;
+  final String creditLimit;
   final String paymentType;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -40,6 +49,8 @@ class CustomerDetailsModel {
     required this.name,
     required this.phone,
     this.classification = 'Residence Customer',
+    this.isBachelor = 'NO',
+    this.isExistingCustomer = 'NO',
     this.bottlePrice = 0.0,
     this.buildingName = '',
     this.location = '',
@@ -61,7 +72,14 @@ class CustomerDetailsModel {
     this.previousSupplier = '',
     this.currentPrize = 0,
     this.weeklyConsumption = 0,
+    this.dndStatus = '',
     this.remarks = '',
+    this.authorityName = '',
+    this.designation = '',
+    this.staffPhone = '',
+    this.paymentMode = '',
+    this.paymentTerm = '',
+    this.creditLimit = '',
     this.paymentType = '',
     this.createdAt,
     this.updatedAt,
@@ -119,6 +137,8 @@ class CustomerDetailsModel {
       name: map['NAME'] ?? '',
       phone: map['PHONE'] ?? id,
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
+      isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
+      isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
       bottlePrice: (map['BOTTLE_PRIZE'] ?? 0.0).toDouble(),
       buildingName: map['BUILDING_NAME'] ?? '',
       location: map['LOCATION'] ?? '',
@@ -142,7 +162,14 @@ class CustomerDetailsModel {
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
       currentPrize: (map['CURRENT_PRIZE'] ?? 0.0).toDouble(),
       weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ??0).toInt(),
+      dndStatus: map['DND_STATUS'] ??'',
       remarks: map['REMARKS'] ??'',
+      authorityName: map['AUTHORITY_NAME'] ??'',
+      designation: map['DESIGNATION'] ??'',
+      staffPhone: map['STAFF_PHONE'] ??'',
+      paymentMode: map['PAYMENT_MODE'] ??'',
+      paymentTerm: map['PAYMENT_TERM'] ??'',
+      creditLimit: map['CREDIT_LIMIT']??'',
       paymentType: map['PAYMENT_TYPE'] ??'',
       createdAt: map['ENQUIRY_DATE'] != null ? (map['ENQUIRY_DATE'] as Timestamp).toDate() : null,
       updatedAt: map['FOLLOW_UP_DATE'] != null ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate() : null,
@@ -165,6 +192,8 @@ class CustomerDetailsModel {
       'NAME': name,
       'PHONE': phone,
       'CUSTOMER_CATEGORY': classification,
+      'CUSTOMER_BACHELOR': isBachelor,
+      'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
       'BOTTLE_PRIZE': bottlePrice,
       'BUILDING_NAME': buildingName,
       'LOCATION': location,
@@ -186,7 +215,14 @@ class CustomerDetailsModel {
       'CURRENT_SUPPLIER': previousSupplier,
       'CURRENT_PRIZE': currentPrize,
       'CURRENT_WEEKLY_CONSUMPTION': weeklyConsumption,
+      'DND_STATUS': dndStatus,
       'REMARKS': remarks,
+      'AUTHORITY_NAME': authorityName,
+      'DESIGNATION': designation,
+      'STAFF_PHONE': staffPhone,
+      'PAYMENT_MODE': paymentMode,
+      'PAYMENT_TERM': paymentTerm,
+      'CREDIT_LIMIT': creditLimit,
       'PAYMENT_TYPE': paymentType,
       'ENQUIRY_DATE': createdAt != null ? Timestamp.fromDate(createdAt!) : FieldValue.serverTimestamp(),
       'FOLLOW_UP_DATE': updatedAt != null ? Timestamp.fromDate(updatedAt!) : FieldValue.serverTimestamp(),

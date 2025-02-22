@@ -131,3 +131,39 @@ class AlertBoxApprove extends StatelessWidget {
     );
   }
 }
+// void showCustomSnackBar(BuildContext context, {String message = 'Please wait, processing...', int durationInSeconds = 3}) {
+void showCustomSnackBar(BuildContext context,) {
+  ScaffoldMessenger.of(context).removeCurrentSnackBar();
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: const Row(
+        children: [
+          Icon(Icons.timer, color: Colors.white),
+          SizedBox(width: 8),
+          Text(
+            'Please wait, processing...',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+      duration: const Duration(seconds: 3),
+      backgroundColor: Colors.blue,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
+      behavior: SnackBarBehavior.floating,
+      margin: const EdgeInsets.all(15),
+      action: SnackBarAction(
+        label: 'OK',
+        textColor: Colors.white,
+        onPressed: () {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        },
+      ),
+    ),
+  );
+}

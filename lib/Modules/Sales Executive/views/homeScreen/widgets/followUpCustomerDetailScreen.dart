@@ -15,17 +15,22 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../controller/salesExecutiveProvider.dart';
+import '../../../models/customerDetailsModel.dart';
 
 class FollowUpCustomerDetailsScreen extends StatelessWidget {
+  final CustomerDetailsModel customerData;
   const FollowUpCustomerDetailsScreen({
     super.key,
+    required this.customerData
   });
 
   @override
   Widget build(BuildContext context) {
     final dateProvider = Provider.of<SalesExecutiveHomeScreenProvider>(context);
-    TextEditingController _dateController =
-        TextEditingController(text: dateProvider.formattedDate);
+    TextEditingController _dateController = TextEditingController(text: dateProvider.formattedDate);
     final TextEditingController remarkController = TextEditingController();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -42,7 +47,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<MainProvider>(builder: (context56, value, child) {
               return InkWell(
                 onTap: () {
                   value.toggle(); // Toggle function from provider
@@ -74,7 +79,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                           Column(
                             children: [
                               sizedBoxHT10,
-                              CircleAvatar(
+                              const CircleAvatar(
                                 radius: 22,
                                 backgroundColor: whiteFFFF,
                                 backgroundImage:
@@ -87,12 +92,12 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: 'Muhammed Al Waris P ',
+                                text: customerData.name,
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
                               Text_Widget(
-                                text: '+0548392361',
+                                text:customerData.phone,
                                 fontSize: font14,
                               ),
                               Container(
@@ -112,7 +117,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                     Padding(
                                       padding: const EdgeInsets.only(left: 2),
                                       child: Text_Widget(
-                                        text: 'Residence Customer',
+                                        text:customerData.classification,
                                         fontSize: font10,
                                         color: blue3F9D,
                                       ),
@@ -155,7 +160,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "6.5 AED", fontSize: font14),
+                                        text: "${customerData.bottlePrice.toStringAsFixed(1)} AED", fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -168,6 +173,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                 InkWell(
                                   onTap: () {
                                     print('map Button clicked');
+                                    launchMaps(customerData.latitude,customerData.longitude);
                                   },
                                   child: Image.asset(
                                     'assets/mapButton.png',
@@ -177,7 +183,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                 sizedBoxWT20,
                                 InkWell(
                                   onTap: () {
-                                    print('whatapp Button clicked');
+                                    whatsappLaunch(number: customerData.phone, message: '');
                                   },
                                   child: Image.asset(
                                     'assets/whatsAppButton.png',
@@ -187,7 +193,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                 sizedBoxWT20,
                                 InkWell(
                                   onTap: () {
-                                    print('call Button clicked');
+                                    launchUrl(Uri.parse("tel://${customerData.phone}"));
                                   },
                                   child: Image.asset(
                                     'assets/callButton.png',
@@ -207,7 +213,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                       sizedBoxHT5,
 
                       Text_Widget(
-                          text: "Shadhiya STC Building", fontSize: font14),
+                          text: customerData.buildingName, fontSize: font14),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -221,7 +227,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "Dubai", fontSize: font14),
+                                Text_Widget(text: customerData.region, fontSize: font14),
                               ],
                             ),
                           ),
@@ -235,7 +241,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "105", fontSize: font14),
+                                Text_Widget(text: customerData.route, fontSize: font14),
                               ],
                             ),
                           ),
@@ -249,7 +255,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "12", fontSize: font14),
+                                Text_Widget(text: customerData.floor, fontSize: font14),
                               ],
                             ),
                           ),
@@ -263,7 +269,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "313", fontSize: font14),
+                                Text_Widget(text: customerData.roomNumber, fontSize: font14),
                               ],
                             ),
                           )
@@ -284,8 +290,12 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(
-                                    text: "12/12/2024", fontSize: font14),
+                                Consumer<SalesExecutiveProvider>(
+                                    builder: (context23,provider,child) {
+                                      return Text_Widget(
+                                          text:provider.outputDateFormat.format(customerData.followUpDate!) , fontSize: font14);
+                                    }
+                                ),
                               ],
                             ),
                             sizedBoxHT10,
@@ -294,7 +304,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: "+027741491", fontSize: font14),
+                            Text_Widget(text: customerData.whatsappNumber, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Email ID",
@@ -302,7 +312,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: "customer@gmail.com", fontSize: font14),
+                                text: customerData.email, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Location",
@@ -310,21 +320,21 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: "Location Name", fontSize: font14),
+                                text: customerData.buildingLocation, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Street Name",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: "Street Name", fontSize: font14),
+                            Text_Widget(text:customerData.streetName, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Main Road",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: "Road Name", fontSize: font14),
+                            Text_Widget(text: customerData.mainRoad, fontSize: font14),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -339,7 +349,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                           color: grey9B9B,
                                           fontSize: font12),
                                       sizedBoxHT5,
-                                      Text_Widget(text: "5", fontSize: font14),
+                                      Text_Widget(text: customerData.requiredBottles.toString(), fontSize: font14),
                                     ],
                                   ),
                                 ),
@@ -354,7 +364,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                           color: grey9B9B,
                                           fontSize: font12),
                                       sizedBoxHT5,
-                                      Text_Widget(text: "1", fontSize: font14),
+                                      Text_Widget(text:customerData.noOfDispensers.toString(), fontSize: font14),
                                     ],
                                   ),
                                 )
@@ -367,7 +377,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: "Rainbow Water LLC", fontSize: font14),
+                                text: customerData.previousSupplier, fontSize: font14),
                             sizedBoxHT10,
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -384,7 +394,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "6 AED", fontSize: font14),
+                                          text: "${customerData.currentPrize.toStringAsFixed(2)} AED", fontSize: font14),
                                     ],
                                   ),
                                 ),
@@ -400,7 +410,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "313", fontSize: font14),
+                                          text: customerData.weeklyConsumption.toString(), fontSize: font14),
                                     ],
                                   ),
                                 )
@@ -413,7 +423,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: "Proffered deliver time 8 AM- 12 PM",
+                                text: customerData.remarks,
                                 fontSize: font14),
                           ],
                         ),

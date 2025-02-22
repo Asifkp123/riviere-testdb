@@ -15,7 +15,8 @@ import '../../models/customerDetailsModel.dart';
 import '../../salesDetails_Screen.dart';
 
 class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
-  EnquiryHomeScreen_salesExecutive({super.key});
+  String userId,userName,userPhone,region,regionId;
+  EnquiryHomeScreen_salesExecutive({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
 
 
   @override
@@ -60,11 +61,12 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                     provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
                       if (customerDetailsModel != null) {
                         if(item.enquiryStatus!="SALE"){
-                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel), context);
+                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
                         }else{
-                          provider.downloadLoaderOff();
                           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
+                          provider.downloadLoaderOff();
                         }
+
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(content: Text('Customer details not found'))

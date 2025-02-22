@@ -10,10 +10,12 @@ import '../../Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 class CalendarTextfield_Widget extends StatelessWidget {
   final String? label;
   final Color? iconColor;
+  final TextEditingController? controller;
   const CalendarTextfield_Widget({
     super.key,
     this.label,
     this.iconColor,
+     this.controller,
   });
 
   @override
@@ -30,7 +32,7 @@ class CalendarTextfield_Widget extends StatelessWidget {
             color: black0000,
           ),
         ),
-        controller: datePickerController,
+        controller: controller,
         readOnly: true,
         decoration: InputDecoration(
           hintText: label,
@@ -60,8 +62,7 @@ class CalendarTextfield_Widget extends StatelessWidget {
   }
 }
 
-TextEditingController datePickerController =
-    TextEditingController(); // Method to show the date picker
+// Method to show the date picker
 // Future<void> pickEnquiryDate(BuildContext context) async {
 //   final DateTime? pickedDate = await showDatePicker(
 //     context: context,
@@ -89,7 +90,8 @@ void onTapFunction(BuildContext context) async {
 
   if (pickedDate != null) {
     salesExecutiveAddEnquiryScreenProvider.enquiryFollowUpDate=pickedDate;
-    datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+    salesExecutiveAddEnquiryScreenProvider.enquiryCustomerFollowUpDateCt.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+    salesExecutiveAddEnquiryScreenProvider.notifyListeners();
   }
 }
 

@@ -395,8 +395,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
             ),
             Consumer<MainProvider>(builder: (context56, value, child) {
               return  value.currentTabHome == 'Follow-Up'?
-              const FollowUpHomeScreen_salesExecutive():
-                     EnquiryHomeScreen_salesExecutive();
+               FollowUpHomeScreen_salesExecutive(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,):
+                     EnquiryHomeScreen_salesExecutive(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,);
                 // value.currentTabHome == 'Enquiries'
                 //   ? EnquiryHomeScreen_salesExecutive()
                 //   : value.currentTabHome == 'Sales'
@@ -413,13 +413,15 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
         child: Consumer<SalesExecutiveProvider>(
           builder: (context2,provider,child) {
             return FloatingActionButton(
-              shape: CircleBorder(),
+              shape: const CircleBorder(),
               backgroundColor: blue3F9D,
               onPressed: () {
+                provider.clearAddEnquiryControllers();
                 provider.fetchLocation();
                 provider.fetchBuildings();
                 provider.fetchSuppliers();
-               callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+               callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
+                 regionId: regionId, fromWhere: 'NEW', enquiryId: '',), context);
               },
               child: const Icon(
                 Icons.add,

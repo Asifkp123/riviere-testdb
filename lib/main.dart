@@ -85,6 +85,7 @@ import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
+import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
@@ -361,7 +362,9 @@ class MyApp extends StatelessWidget {
 
               // home: BottomNavigationBarForSubscriberCustomer(),
               // home: SplashScreenForDriver()
-              home: ExistingCustomer_Details()
+              home: SalesManagerNavBarScreen()
+              // home: SplashScreenForSE()
+              // home: ExistingCustomer_Details()
             // home: OfferDetails(),
               );
         });

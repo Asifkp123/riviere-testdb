@@ -134,46 +134,58 @@ class BottomNavigation extends StatelessWidget {
             ),
             mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 2
                 ? Container(
-                    height: 46,
+                    height: 45,
                     width: MediaQuery.of(context).size.width,
                     color: Colors.white,
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Consumer<SalesExecutiveProvider>(
-                          builder: (context15, value, child) {
-                        return ListView.builder(
-                          itemCount: value.salesExecutiveRouteList.length,
-                          shrinkWrap: true,
-                          scrollDirection: Axis.horizontal,
-                          itemBuilder: (BuildContext context58, int index) {
-                            bool isSelected = value.selectedRouteIndex == index;
-                            return GestureDetector(
-                              onTap: () {
-                                value.selectRoute(index);
-                                // value.toggleSelection(index);
-                                // value.refreshData();
+                          builder: (context56, value, child) {
+                            print("sssssssssssss "+value.salesExecutiveRouteList.length.toString());
+                            return value.salesExecutiveRouteList.isNotEmpty?
+                            ListView.builder(
+                              padding: EdgeInsets.zero,
+                              itemCount: value.salesExecutiveRouteList.length,
+                              shrinkWrap: true,
+                              scrollDirection: Axis.horizontal,
+                              itemBuilder: (BuildContext context12, int index) {
+                                bool isSelected = value.selectedRouteIndex == index;
+                                return GestureDetector(
+                                  onTap: () {
+                                    value.selectRoute(index);
+                                  },
+                                  child: Container(
+                                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 15, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          offset: Offset(0, 0),
+                                          color: grey0D0D,
+                                          blurRadius: 1,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                      borderRadius: BorderRadius.circular(16),
+                                      color: isSelected
+                                          ? blue8ED0
+                                          : Colors
+                                          .white, // Change color based on selection
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        value.salesExecutiveRouteList[index],
+                                        style: TextStyle(
+                                            color: isSelected ? whiteFFFF : black0000,
+                                            fontSize: 14),
+                                      ),
+                                    ),
+                                  ),
+                                );
                               },
-                              child: Container(
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 6),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 5),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(23),
-                                  color:
-                                      isSelected ? blue8ED0 : Colors.grey[200],
-                                ),
-                                child: Text(
-                                  (108 + index).toString(),
-                                  style: TextStyle(
-                                      color: isSelected ? whiteFFFF : black0000,
-                                      fontSize: 14),
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      }),
+                            ):const SizedBox.shrink();
+                          }),
                     ),
                   )
                 : SizedBox.shrink(),

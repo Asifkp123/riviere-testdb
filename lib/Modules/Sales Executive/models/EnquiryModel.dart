@@ -31,5 +31,24 @@ class EnquiryModel {
       this.enquiryDate,
       this.followUpDate,
       );
+  factory EnquiryModel.dummy() {
+    return EnquiryModel(
+       "12345",
+      "Residence Customer",
+       "Dummy Building",
+       "John Doe",
+      "1234567890",
+       "188",
+       "101",
+      "Active",
+      "New",
+      "201",
+       "2",
+       5,
+       10.0,
+      DateTime.now(),
+       DateTime.now().add(const Duration(days: 7)),
+    );
+  }
 
 }

@@ -15,7 +15,8 @@ import '../../controller/salesExecutiveProvider.dart';
 import '../../models/customerDetailsModel.dart';
 
 class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
-  const FollowUpHomeScreen_salesExecutive({super.key});
+  String userId,userName,userPhone,region,regionId;
+   FollowUpHomeScreen_salesExecutive({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +50,17 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
               var item=provider.filterEnquiriesList[index];
               return InkWell(
                   onTap: () {
-                    callNext(FollowUpCustomerDetailsScreen(), context);
+                    mainPro.toggleDismiss();
+                    provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                      if (customerDetailsModel != null) {
+                        // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
+                        callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Customer details not found'))
+                        );
+                      }
+                    });
                   },
                   child: FollowUpHomeContainer_Widget(
                     data: item,

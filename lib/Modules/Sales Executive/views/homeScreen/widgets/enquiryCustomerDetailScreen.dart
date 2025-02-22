@@ -18,17 +18,21 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../models/customerDetailsModel.dart';
+import '../view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 
 class EnquiryCustomerDetailsScreen extends StatelessWidget {
+  String userId,userName,userPhone,region,regionId;
   final CustomerDetailsModel customerData;
-   const EnquiryCustomerDetailsScreen({
-    super.key,required this.customerData
+    EnquiryCustomerDetailsScreen({
+     super.key,
+     required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,
+    required this.customerData
   });
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -125,18 +129,58 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                             ],
                           ),
                           const Spacer(),
-                          IconTextButton_Widget(
-                            image: 'assets/icons/edit_Icon.png',
-                            label: 'Edit',
-                            onPressed: () {
+                          Consumer<SalesExecutiveProvider>(
+                              builder: (context2,provider,child) {
+                              return IconTextButton_Widget(
+                                image: 'assets/icons/edit_Icon.png',
+                                label: 'Edit',
+                                onPressed: () async{
+                                    if (provider.editIsProcessing) {
+                                      showCustomSnackBar(context);
+                                      return; // Exit if already processing
+                                    }
+                                    provider.setProcessing(true); // Set the flag to true
 
-                              callNext(EditCustomerProfileScreen(), context);
-                            },
-                            backgroundColor: blue8ED0,
-                            iconColor: whiteFFFF,
-                            width: 70,
-                            height: 30,
-                            borderRadius: 4,
+                                    try {
+                                      provider.clearAddEnquiryControllers();
+                                      await provider.fetchLocation();
+                                      await provider.fetchBuildings();
+                                      await provider.fetchSuppliers();
+                                      provider.getCustomerDetails(customerData.enquiryId).then((customerDetailsModel) {
+                                        if (customerDetailsModel != null) {
+                                          provider.initializeControllers(customerDetailsModel);
+                                          callNext(
+                                            EnquiryButtonTabScreen(
+                                              userId: userId,
+                                              userName: userName,
+                                              userPhone: userPhone,
+                                              region: region,
+                                              regionId: regionId,
+                                              fromWhere: 'EDIT',
+                                              enquiryId: customerData.enquiryId,
+                                            ),
+                                            context,
+                                          );
+                                        } else {
+                                          print('Customer details not found');
+                                        }
+                                      });
+                                    } catch (e) {
+                                      print('Error occurred: $e');
+                                    } finally {
+                                      provider.setProcessing(false); // Reset the flag after processing is done
+                                    }
+                                    // callNext(EditCustomerProfileScreen(), context);
+
+                                  },
+
+                                backgroundColor: blue8ED0,
+                                iconColor: whiteFFFF,
+                                width: 70,
+                                height: 30,
+                                borderRadius: 4,
+                              );
+                            }
                           ),
                         ],
                       ),
