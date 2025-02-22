@@ -22,8 +22,9 @@ import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
+  String userId,userName,userPhone,region,regionId,fromWhere;
   String docId;
-   SalesDetailsScreen_AddEnquirySE({super.key,required this.docId});
+   SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.fromWhere,});
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider =
@@ -379,7 +380,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         children: [
                                           Text_Widget(
                                             text: item.productName,
-                                            fontSize: font16,
+                                            fontSize: font15,
                                             fontweight: wt500,
                                             color: blue3F9D,
                                           ),
@@ -582,7 +583,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         children: [
                                           Text_Widget(
                                             text: item.productName,
-                                            fontSize: font16,
+                                            fontSize: font15,
                                             fontweight: wt500,
                                             color: blue3F9D,
                                           ),
@@ -1267,62 +1268,93 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
                   child:provider.isContinueEnquiry?
                       const SizedBox(
-                          height: 20,width: 20,
-                          child: CircularProgressIndicator()):
+                          height: 28,width: 28,
+                          child: CircularProgressIndicator(color: blue0DED,)):
                   PrimaryButton_Widget(
                       text: 'Submit',
                       width: width / 1.1,
                       onPressed: () async {
-                        print("hssssssssssssssssss : "+docId);
-                        provider.continueEnquiryOn();
-                        if(provider.isContinueEnquiry){
-                          await provider.addEnquiryFromContinue(docId);
-                           await provider.getCustomerDetails(docId).then((customerDetailsModel) {
-                            if (customerDetailsModel != null) {
-                              List<Map<String, dynamic>> items = [];
-                              if (customerDetailsModel.fiveGallonBottle != null) {
-                                final bottle = customerDetailsModel.fiveGallonBottle!;
-                                if (bottle.deposit != 0) {
-                                  final depositAmount = bottle.deposit * 26.5;
-                                  items.add({
-                                    'name': 'Five Gallon Bottle (${customerDetailsModel.fiveGallonBottle!.deposit})',
-                                    'type': 'Deposit',
-                                    'rate': '26.5',
-                                    'amount': depositAmount.toString(),
-                                  });
-                                }
-                                if (bottle.facility != 0) {
-                                  final facilityAmount = bottle.facility * 6.5;
-                                  items.add({
-                                    'name': 'Five Gallon Bottle (${customerDetailsModel.fiveGallonBottle!.facility})',
-                                    'type': 'Facility',
-                                    'rate': '6.5',
-                                    'amount': facilityAmount.toString(),
-                                  });
-                                }
-                              }
-                              customerDetailsModel.products.forEach((key, value) {
-                                final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
-                                final amount = double.parse(value.productPrice??'0')*value.salesCount;
-                                items.add({
-                                  'name':value.productName+' (${value.salesCount})' ,
-                                  'type': planType,
-                                  'rate': value.productPrice?.toString() ?? '0.00',
-                                  'amount': amount.toString(),
-                                });
-                              });
-                              double totalAmount=items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
 
-                              callNextReplacement(AgreementReceiptScreenSE(customerData:customerDetailsModel, items: items, totalAmount: totalAmount ,), context);
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Customer details not found'))
-                              );
-                            }
-                          });
+                        bool hasValidationErrors = false;
+
+                        if (provider.petBottleList.any((element) => element.isSelected && element.plans.isEmpty)) {
+                          provider.showSnackbar(context, "Please select pet bottle sale type");
+                          hasValidationErrors = true;
                         }
 
-                      }),
+                        if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
+                          provider.showSnackbar(context, "Please select accessories sale type");
+                          hasValidationErrors = true;
+                        }
+                        if (!hasValidationErrors) {
+                          provider.continueEnquiryOn();
+                          print("hssssssssssssssssss : " + docId);
+
+                          if (provider.isContinueEnquiry) {
+                            await provider.addEnquiryFromContinue(docId);
+                            await provider.getCustomerDetails(docId).then((customerDetailsModel) {
+                              if (customerDetailsModel != null) {
+                                List<Map<String, dynamic>> items = [];
+
+                                if (customerDetailsModel.fiveGallonBottle != null) {
+                                  final bottle = customerDetailsModel.fiveGallonBottle!;
+                                  if (bottle.deposit != 0) {
+                                    final depositAmount = bottle.deposit * 26.5;
+                                    items.add({
+                                      'name': 'Five Gallon Bottle (${customerDetailsModel.fiveGallonBottle!.deposit})',
+                                      'type': 'Deposit',
+                                      'rate': '26.5',
+                                      'amount': depositAmount.toString(),
+                                    });
+                                  }
+
+                                  if (bottle.facility != 0) {
+                                    final facilityAmount = bottle.facility * 6.5;
+                                    items.add({
+                                      'name': 'Five Gallon Bottle (${customerDetailsModel.fiveGallonBottle!.facility})',
+                                      'type': 'Facility',
+                                      'rate': '6.5',
+                                      'amount': facilityAmount.toString(),
+                                    });
+                                  }
+                                }
+
+                                customerDetailsModel.products.forEach((key, value) {
+                                  final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
+                                  final amount = double.parse(value.price ?? '0') * value.salesCount;
+                                  items.add({
+                                    'name': value.productName + ' (${value.salesCount})',
+                                    'type': planType,
+                                    'rate': value.price?.toString() ?? '0.00',
+                                    'amount': amount.toString(),
+                                  });
+                                });
+
+                                double totalAmount = items.fold(0.0, (price, element) =>
+                                (price + double.parse(element['amount'])));
+                                pushAndRemoveUntil(
+                                    AgreementReceiptScreenSE(
+                                      customerData: customerDetailsModel,
+                                      items: items,
+                                      totalAmount: totalAmount,
+                                      userId: userId,
+                                      userName: userName,
+                                      userPhone: userPhone,
+                                      region: region,
+                                      regionId: regionId,
+                                    ),
+                                    context
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Customer details not found'))
+                                );
+                              }
+                            });
+                          }
+                        }
+                      }
+                      ),
                 ):const SizedBox.shrink();
               }
             ),

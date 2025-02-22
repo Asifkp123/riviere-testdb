@@ -30,10 +30,11 @@ import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryWatchman_Screen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId;
 
   final GlobalKey<FormState> formKey;
-   AddEnquiryWatchman_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
+   AddEnquiryWatchman_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,
+     required this.region,required this.regionId,required this.fromWhere,required this.enquiryId});
 
   @override
   Widget build(BuildContext context) {
@@ -492,6 +493,11 @@ const SizedBox(height: 10,),
                 child: Consumer<SalesExecutiveProvider>(
                     builder: (context34,value4,child) {
                       return TextFormField2_Widget(
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(6)
+                        ],
                         controller:value4. enquiryCustomerRequiredBottleCt,
                         showMandatoryIcon: true,
                         title: "Required Bottles",
@@ -583,17 +589,21 @@ const SizedBox(height: 10,),
           const SizedBox(
             height: 2,
           ),
-          Container(
-              padding: const EdgeInsets.only(
-                left: 12,
-              ),
-              height: height / 18.7,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: whiteFFFF,
-              ),
-              child: const CalendarTextfield_Widget()),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context23,provider,child) {
+              return Container(
+                  padding: const EdgeInsets.only(
+                    left: 12,
+                  ),
+                  height: height / 18.7,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child:  CalendarTextfield_Widget(controller:provider.enquiryCustomerFollowUpDateCt,));
+            }
+          ),
           const SizedBox(height: 10),
 
           Container(
@@ -719,32 +729,69 @@ const SizedBox(height: 10,),
           sizedBoxHT10,
           Consumer<SalesExecutiveProvider>(
               builder: (context523,value3,child) {
-                return Row(
+                return value3.isEnquiryLoading?
+                Container(
+                    height: 30,
+                    alignment: Alignment.center,
+                    child: const SizedBox(
+                        height: 28,
+                        width: 28,
+                        child: CircularProgressIndicator(color: blue0DED,)))
+                    : Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                        child: SecondaryButton_Widget(
+                        child:SecondaryButton_Widget(
                             text: 'Save as Enquiry',
                             onPressed: () {
                               if (formKey.currentState!.validate()) {
-                                String key = "EN${DateTime.now().millisecondsSinceEpoch}";
-                                value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
+                                if (value3.selectedRoute.isNotEmpty) {
+                                  if (value3.selectedCustomerCategory.isNotEmpty) {
+                                    String key;
+                                    if(fromWhere=="NEW"){
+                                      key="EN${DateTime.now().millisecondsSinceEpoch}";
+                                    }else{
+                                      key=enquiryId;
+                                    }
+                                    value3.isEnquiryLoaderOn();
+                                    if(value3.isEnquiryLoading){
+                                      value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                    }
+                                  } else{
+                                    value3.showSnackbar(context, "Please select customer category");
+                                  }
+                                } else{
+                                  value3.showSnackbar(context, "Please select route");
+                                }
                               }
-                            })),
+                            }
+                            )),
                     sizedBoxWT10,
                     Expanded(
                       child: PrimaryButton_Widget(
                         text: 'Continue',
                         onPressed: () {
-                          String key = DateTime.now().millisecondsSinceEpoch.toString();
-                          callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
-
-                          // if (formKey.currentState!.validate()) {
-                          //   String key = DateTime.now().millisecondsSinceEpoch.toString();
-                          //   value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
-                          //   callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
-                          //
-                          // }
+                          if (formKey.currentState!.validate()) {
+                            if (value3.selectedRoute.isNotEmpty) {
+                              if (value3.selectedCustomerCategory.isNotEmpty) {
+                                String key;
+                                if(fromWhere=="NEW"){
+                                  key="EN${DateTime.now().millisecondsSinceEpoch}";
+                                }else{
+                                  key=enquiryId;
+                                }
+                                value3.isEnquiryLoaderOn();
+                                if(value3.isEnquiryLoading){
+                                  value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Continue',fromWhere);
+                                  callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: fromWhere,), context);
+                                }
+                              }else{
+                                value3.showSnackbar(context, "Please select customer category");
+                              }
+                            }else{
+                              value3.showSnackbar(context, "Please select route");
+                            }
+                          }
                         },
                       ),
                     ),

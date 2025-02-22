@@ -78,7 +78,9 @@ class TextFormField2_Widget extends StatelessWidget {
           child: TextFormField(
             controller: controller,
             keyboardType: keyboardType ?? TextInputType.name,
+
             decoration: InputDecoration(
+
               contentPadding: EdgeInsets.only(bottom: 10, left: 10),
               // hintText: hintText,
               labelStyle: GoogleFonts.poppins(

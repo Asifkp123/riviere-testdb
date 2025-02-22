@@ -25,7 +25,7 @@ class BottomNavigation extends StatelessWidget {
     final List<Widget> _pages = [
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
       ReportScreen(),
-      CustomersScreen(),
+      CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
       StockTransferScreen(),
       VehicleStatusScreen(),
     ];
@@ -134,46 +134,58 @@ class BottomNavigation extends StatelessWidget {
             ),
             mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 2
                 ? Container(
-                    height: 46,
+                    height: 45,
                     width: MediaQuery.of(context).size.width,
                     color: Colors.white,
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Consumer<SalesExecutiveProvider>(
-                          builder: (context15, value, child) {
-                        return ListView.builder(
-                          itemCount: value.salesExecutiveRouteList.length,
-                          shrinkWrap: true,
-                          scrollDirection: Axis.horizontal,
-                          itemBuilder: (BuildContext context58, int index) {
-                            bool isSelected = value.selectedRouteIndex == index;
-                            return GestureDetector(
-                              onTap: () {
-                                value.selectRoute(index);
-                                // value.toggleSelection(index);
-                                // value.refreshData();
+                          builder: (context56, value, child) {
+                            print("sssssssssssss "+value.salesExecutiveRouteList.length.toString());
+                            return value.salesExecutiveRouteList.isNotEmpty?
+                            ListView.builder(
+                              padding: EdgeInsets.zero,
+                              itemCount: value.salesExecutiveRouteList.length,
+                              shrinkWrap: true,
+                              scrollDirection: Axis.horizontal,
+                              itemBuilder: (BuildContext context12, int index) {
+                                bool isSelected = value.selectedRouteIndex == index;
+                                return GestureDetector(
+                                  onTap: () {
+                                    value.selectRoute(index);
+                                  },
+                                  child: Container(
+                                    margin: const EdgeInsets.symmetric(horizontal: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 15, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          offset: Offset(0, 0),
+                                          color: grey0D0D,
+                                          blurRadius: 1,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                      borderRadius: BorderRadius.circular(16),
+                                      color: isSelected
+                                          ? blue8ED0
+                                          : Colors
+                                          .white, // Change color based on selection
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        value.salesExecutiveRouteList[index],
+                                        style: TextStyle(
+                                            color: isSelected ? whiteFFFF : black0000,
+                                            fontSize: 14),
+                                      ),
+                                    ),
+                                  ),
+                                );
                               },
-                              child: Container(
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 6),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 5),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(23),
-                                  color:
-                                      isSelected ? blue8ED0 : Colors.grey[200],
-                                ),
-                                child: Text(
-                                  (108 + index).toString(),
-                                  style: TextStyle(
-                                      color: isSelected ? whiteFFFF : black0000,
-                                      fontSize: 14),
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      }),
+                            ):const SizedBox.shrink();
+                          }),
                     ),
                   )
                 : SizedBox.shrink(),
@@ -207,79 +219,98 @@ class BottomNavigation extends StatelessWidget {
             ),
           ],
         ),
-        child: BottomNavigationBar(
-          currentIndex: mainProvider.selectedIndex,
-          onTap: mainProvider.onItemTapped,
-          backgroundColor: blue3F9D,
-          selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-          unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-          unselectedItemColor: whiteFFFF,
-          selectedItemColor: whiteFFFF,
-          showUnselectedLabels: true,
-          type: BottomNavigationBarType.fixed,
-          items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: mainProvider.selectedIndex == 0 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
-              ),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: mainProvider.selectedIndex == 1 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    scale: 2.5, 'assets/icons/salesReport_Icon.png'),
-              ),
-              label: 'Sales Report',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: mainProvider.selectedIndex == 2 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child:
-                    Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
-              ),
-              label: 'Customers',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: mainProvider.selectedIndex == 3 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                  scale: 2.5,
-                  'assets/icons/stockTransfer_Icon.png',
+        child: Consumer2<MainProvider,SalesExecutiveProvider>(
+          builder: (context12,mainPro,saleExPro,child) {
+            return BottomNavigationBar(
+              currentIndex: mainPro.selectedIndex,
+              onTap: (index){
+                mainPro.onItemTapped(index);
+                switch(index){
+                  case 0:
+                    break;
+                    case 1:
+                    break;
+                    case 2:
+                      mainPro.currentCustomersScreenTabItem = 'Customers';
+                      saleExPro.searchAllCustomersList.clear();
+                      // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
+                    break;
+                  default:
+                    break;
+                }
+              },
+              backgroundColor: blue3F9D,
+              selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+              unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+              unselectedItemColor: whiteFFFF,
+              selectedItemColor: whiteFFFF,
+              showUnselectedLabels: true,
+              type: BottomNavigationBarType.fixed,
+              items: <BottomNavigationBarItem>[
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: mainPro.selectedIndex == 0 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
+                  ),
+                  label: 'Home',
                 ),
-              ),
-              label: 'Stock Transfer',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: mainProvider.selectedIndex == 4 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
-              ),
-              label: 'Vehicle Status',
-            ),
-          ],
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: mainPro.selectedIndex == 1 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                        scale: 2.5, 'assets/icons/salesReport_Icon.png'),
+                  ),
+                  label: 'Sales Report',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: mainPro.selectedIndex == 2 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child:
+                        Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
+                  ),
+                  label: 'Customers',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: mainPro.selectedIndex == 3 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                      scale: 2.5,
+                      'assets/icons/stockTransfer_Icon.png',
+                    ),
+                  ),
+                  label: 'Stock Transfer',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: mainPro.selectedIndex == 4 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                        scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
+                  ),
+                  label: 'Vehicle Status',
+                ),
+              ],
+            );
+          }
         ),
       ),
     );

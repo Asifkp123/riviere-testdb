@@ -1,8 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/customerDetails_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/phoneOrder2_Screen.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/filter_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
@@ -16,90 +19,90 @@ import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../controller/salesExecutiveHomeScreenProvider.dart';
 
 class AllCustomersScreen extends StatelessWidget {
-  AllCustomersScreen({super.key});
-
-  final List<String> customers = [
-    "Normal Customer",
-    "Corporate Customer",
-    "Watchman",
-    "Shop"
-  ];
-
+  String userId;
+  AllCustomersScreen({super.key,required this.userId});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Consumer<SalesExecutiveHomeScreenProvider>(
-        builder: (context, sePro, child) {
+    return Consumer2<SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
+        builder: (context58, sePro,salesExProvider ,child) {
       return Column(
         children: [
           sizedBoxHT10,
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            child: SearchBar_Widget(
-              label: 'Search',
-              controller: sePro.searchController,
-              containerWidget: sePro.selectedContainer.isNotEmpty
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        sizedBoxWT5,
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text_Widget(
-                            text: sePro.selectedContainer,
-                            fontSize: font14,
-                            fontweight: wt400,
-                            color: blue3F9D,
-                          ),
-                        ),
-                        IconButton(
-                          icon: Icon(Icons.close, color: blue3F9D),
+            child: Consumer<SalesExecutiveProvider>(
+                builder: (context34,saleExProvider,child) {
+                return SearchBar_Widget(
+                  label: 'Search',
+
+                  controller: saleExProvider.searchController,
+                  readOnly: saleExProvider.selectedContainer.isEmpty?true:false,
+                  containerWidget: saleExProvider.selectedContainer.isNotEmpty
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            sizedBoxWT5,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text_Widget(
+                                text: saleExProvider.selectedContainer,
+                                fontSize: font14,
+                                fontweight: wt400,
+                                color: blue3F9D,
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close, color: blue3F9D),
+                              onPressed: () {
+                                saleExProvider.clearCustomerSearch();
+                              },
+                              constraints: const BoxConstraints(),
+                              padding: EdgeInsets.zero,
+                            ),
+                          ],
+                        )
+                      : null,
+                  onSubmitted: (value) {
+                    sePro.isTextFieldIsActivated = false;
+                  },
+                  onTap: () {
+                    sePro.showSearchFilters();
+                  },
+                  onChanged: (text) {
+                    saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,saleExProvider.selectedRoute,text);
+                    // Handle search functionality if needed
+                  },
+                  suffixIcon: saleExProvider.isSearching
+                      ? IconButton(
+                          icon: const Icon(Icons.close, color: blue3F9D),
                           onPressed: () {
-                            sePro.clearContainer();
+                            saleExProvider.clearAllCustomerSearch();
                           },
-                          constraints: BoxConstraints(),
-                          padding: EdgeInsets.zero,
-                        ),
-                      ],
-                    )
-                  : null,
-              onSubmitted: (value) {
-                sePro.isTextFieldIsActivated = false;
-              },
-              onTap: () {
-                sePro.showSearchFilters();
-              },
-              onChanged: (text) {
-                // Handle search functionality if needed
-              },
-              suffixIcon: sePro.isSearching
-                  ? IconButton(
-                      icon: const Icon(Icons.close, color: blue3F9D),
-                      onPressed: () {
-                        sePro.searchController.clear();
-                      },
-                    )
-                  : null,
+                        )
+                      : null,
+                );
+              }
             ),
           ),
           if (sePro.isTextFieldIsActivated == true)
-            if (sePro.selectedContainer.isEmpty)
+            if (salesExProvider.selectedContainer.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(left: 14, right: 14, bottom: 14),
                 child: Row(
                   children: [
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => sePro.onContainerSelected('Customer'),
+                        onTap: () => salesExProvider.onContainerSelected('Customer'),
                         child: Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           decoration: BoxDecoration(
                             color: blueF3FF,
@@ -117,7 +120,7 @@ class AllCustomersScreen extends StatelessWidget {
                     sizedBoxWT10,
                     Expanded(
                       child: GestureDetector(
-                        onTap: () => sePro.onContainerSelected('Building'),
+                        onTap: () => salesExProvider.onContainerSelected('Building'),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
@@ -138,7 +141,7 @@ class AllCustomersScreen extends StatelessWidget {
                 ),
               )
             else
-              SizedBox(),
+              const SizedBox(),
           // Padding(
           //   padding: const EdgeInsets.symmetric(horizontal: 8),
           //   child: SearchBar_Widget(
@@ -290,25 +293,42 @@ class AllCustomersScreen extends StatelessWidget {
               ],
             ),
           ),
-          ListView.builder(
-            physics: NeverScrollableScrollPhysics(),
-            itemCount: customers.length,
-            shrinkWrap: true,
-            itemBuilder: (context, index) {
-              return InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CustomerDetailsScreen(
-                        customerType: customers[index],
+          Consumer2<SalesExecutiveProvider,MainProvider>(
+            builder: (context15,salesExPro,mainPro,child) {
+              return
+                salesExPro.isLoadingCustomers?
+                Image.asset('assets/loading.gif', scale: 4.5,):
+                salesExPro.searchAllCustomersList.isEmpty?SizedBox(
+                  height: height/2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset("assets/saleExecutive/emptyCustomerLIst.png",scale: 1.1,),
+                      Text_Widget(
+                        text: "No customers found",
+                        fontSize: font14,
+                        fontweight: wt500,
+                        color: Colors.black,
                       ),
-                    ),
+                    ],
+                  ),
+                ):
+                ListView.builder(
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: salesExPro.searchAllCustomersList.length,
+                shrinkWrap: true,
+                itemBuilder: (context85, index) {
+                  var item=salesExPro.searchAllCustomersList[index];
+                  return InkWell(
+                    onTap: () {
+                      callNext(CustomerDetailsScreen(data: item), context);
+                    },
+                    child: HomeContainer_Widget(items: item,),
                   );
                 },
-                child: HomeContainer_Widget(customers: customers[index]),
               );
-            },
+            }
           ),
         ],
       );

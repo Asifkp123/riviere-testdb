@@ -6,19 +6,43 @@ import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/salesDetailsS
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/followUpCustomerDetailScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/followUpHomeContainer.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controller/salesExecutiveProvider.dart';
 import '../../models/customerDetailsModel.dart';
 
 class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
-  const FollowUpHomeScreen_salesExecutive({super.key});
+  String userId,userName,userPhone,region,regionId;
+   FollowUpHomeScreen_salesExecutive({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    return Consumer2<SalesExecutiveProvider,MainProvider>(
+        builder: (context58,provider,mainPro,child) {
+        return provider.isHomeListLoading?
+          Image.asset('assets/loading.gif', scale: 4.5,):
+        provider.filterEnquiriesList.isEmpty?SizedBox(
+          height: height/2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+              Text_Widget(
+                text: "No ${mainPro.currentTabHome} yet!",
+                fontSize: font14,
+                fontweight: wt500,
+                color: Colors.black,
+              ),
 
-    return Consumer<SalesExecutiveProvider>(
-        builder: (context58,provider,child) {
-        return ListView.builder(
+            ],
+          ),
+        ):
+          ListView.builder(
             itemCount: provider.filterEnquiriesList.length,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -26,7 +50,17 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
               var item=provider.filterEnquiriesList[index];
               return InkWell(
                   onTap: () {
-                    callNext(FollowUpCustomerDetailsScreen(), context);
+                    mainPro.toggleDismiss();
+                    provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                      if (customerDetailsModel != null) {
+                        // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
+                        callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Customer details not found'))
+                        );
+                      }
+                    });
                   },
                   child: FollowUpHomeContainer_Widget(
                     data: item,

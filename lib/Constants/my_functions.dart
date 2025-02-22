@@ -10,6 +10,12 @@ callNextReplacement(var className, var context){
   Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => className),
   );
 }
+void pushAndRemoveUntil(var className, BuildContext context) {
+  Navigator.of(context).pushAndRemoveUntil(
+    MaterialPageRoute(builder: (context) => className),
+        (Route<dynamic> route) => false,
+  );
+}
 
 back(var context) {
   Navigator.pop(context);

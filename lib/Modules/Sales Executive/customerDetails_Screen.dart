@@ -20,12 +20,11 @@ import '../../Widgets/textWidget/texts_Widget.dart';
 import '../Salesman/views/customerScreen/views/customerDetailsScreen/in_hand_product_for_salesman.dart';
 import 'Dialogs/deactivateCustomersDialog.dart';
 import 'inhand_products_for_executive.dart';
+import 'models/EnquiryModel.dart';
 
 class CustomerDetailsScreen extends StatelessWidget {
-  final String customerType;
-   CustomerDetailsScreen({super.key,
-     required this.customerType
-   });
+  EnquiryModel? data;
+   CustomerDetailsScreen({super.key,this.data});
 int selectedindex =0;
   @override
   Widget build(BuildContext context) {
@@ -108,8 +107,7 @@ int selectedindex =0;
                                   Padding(
                                     padding: const EdgeInsets.only(left: 2),
                                     child: Text_Widget(
-                                      text: customerType,
-                                      // text: "Normal Customer customerType",
+                                      text: data!.customerCategory,
                                       fontSize: font10,
                                       color: blue3F9D,
                                     ),

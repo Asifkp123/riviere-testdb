@@ -145,13 +145,9 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
     }
   }
 
-  TextEditingController textController = TextEditingController();
 
   bool isTextFieldNotEmpty = false;
-  void updateTextField(String text) {
-    isTextFieldNotEmpty = text.isNotEmpty;
-    notifyListeners();
-  }
+
 
   bool isTextFieldIsActivated = false;
   void showSearchFilters() {
@@ -159,11 +155,7 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void clearTextField() {
-    textController.clear();
-    isTextFieldNotEmpty = false;
-    notifyListeners();
-  }
+
 
   int _depositCount = 0;
   int _saleCount = 0;
@@ -353,30 +345,13 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
 
   ///for customer
   String _selectedCategory = "Customers";
-  String _selectedContainer = "";
-  TextEditingController _searchController = TextEditingController();
-
   String get selectedCategory => _selectedCategory;
-  String get selectedContainer => _selectedContainer;
-  TextEditingController get searchController => _searchController;
-  bool get isSearching => _searchController.text.isNotEmpty;
-
-  void onContainerSelected(String container) {
-    _selectedContainer = container;
-    notifyListeners();
-  }
-
   void onCategorySelected(String category) {
     _selectedCategory = category;
     notifyListeners();
   }
 
-  void clearContainer() {
-    _selectedContainer = "";
-    _searchController.clear();
-    // isTextFieldIsActivated = false;
-    notifyListeners();
-  }
+
 
   // date Picker for sales Report DashBoard
 
