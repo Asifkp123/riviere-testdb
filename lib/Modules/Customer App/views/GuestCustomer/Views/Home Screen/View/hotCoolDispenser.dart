@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
+import '../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Constants/my_functions.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -112,94 +113,95 @@ class HotCoolDispenserScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  height: height / 15,
-                                  width: width / 2.1,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(26),
-                                    border:
-                                        Border.all(color: const Color(0xFFEBEBEB)),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                        color: Color(0x1F000000),
-                                        offset: Offset(0, -1),
-                                        blurRadius: 16.6,
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
-                                      children: [
-                                        const Padding(
-                                          padding: EdgeInsets.only(left: 13),
-                                          child: Text(
-                                            "Quantity",
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500,
-                                              color: Colors.black,
-                                            ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end
+                                ,
+                                children: [
+                                  FittedBox(
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 20),
+                                      height:55,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(26),
+                                        border:
+                                            Border.all(color: const Color(0xFFEBEBEB)),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Color(0x1F000000),
+                                            offset: Offset(0, -1),
+                                            blurRadius: 16.6,
                                           ),
+                                        ],
+                                      ),
+                                      child: Center(
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                          children: [
+                                            Text(
+                                              "Quantity",
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w500,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                            sizedBoxWT20,
+                                            Consumer<CustomerProvider>(builder:
+                                                (context, custController, child) {
+                                              return Row(
+                                                children: [
+                                                  GestureDetector(
+                                                    onTap: () {
+                                                      custController.decrement();
+                                                    },
+                                                    child: Container(
+                                                      height: 25,
+                                                      decoration: BoxDecoration(
+                                                          color: blue8ED0,
+                                                          borderRadius:
+                                                              BorderRadius.circular(20)),
+                                                      child: Center(
+                                                          child: Icon(Icons.remove,
+                                                              color: Colors.white)),
+                                                    ),
+                                                  ),
+                                                  SizedBox(width: 10),
+                                                  Text(
+                                                    "${custController.quantity}",
+                                                    style: TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight: FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                  SizedBox(width: 10),
+                                                  GestureDetector(
+                                                    onTap: () {
+                                                      custController.increment();
+                                                    },
+                                                    child: Container(
+                                                      height: 25,
+                                                      width: 25,
+                                                      decoration: BoxDecoration(
+                                                          color: blue8ED0,
+                                                          borderRadius:
+                                                              BorderRadius.circular(20)),
+                                                      child: Center(
+                                                          child: Icon(Icons.add,
+                                                              color: Colors.white)),
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            })
+                                          ],
                                         ),
-                                        Consumer<CustomerProvider>(builder:
-                                            (context, custController, child) {
-                                          return Row(
-                                            children: [
-                                              GestureDetector(
-                                                onTap: () {
-                                                  custController.decrement();
-                                                },
-                                                child: Container(
-                                                  height: 25,
-                                                  width: 25,
-                                                  decoration: BoxDecoration(
-                                                      color: blue8ED0,
-                                                      borderRadius:
-                                                          BorderRadius.circular(20)),
-                                                  child: Center(
-                                                      child: Icon(Icons.remove,
-                                                          color: Colors.white)),
-                                                ),
-                                              ),
-                                              SizedBox(width: 10),
-                                              Text(
-                                                "${custController.quantity}",
-                                                style: TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                              SizedBox(width: 10),
-                                              GestureDetector(
-                                                onTap: () {
-                                                  custController.increment();
-                                                },
-                                                child: Container(
-                                                  height: 25,
-                                                  width: 25,
-                                                  decoration: BoxDecoration(
-                                                      color: blue8ED0,
-                                                      borderRadius:
-                                                          BorderRadius.circular(20)),
-                                                  child: Center(
-                                                      child: Icon(Icons.add,
-                                                          color: Colors.white)),
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                        })
-                                      ],
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -308,6 +310,7 @@ class HotCoolDispenserScreen extends StatelessWidget {
                               color: blue2C3F, // Blue text color
                               fontSize: 16,
                               fontweight: FontWeight.w600,
+                              textOverflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ),
@@ -582,12 +585,15 @@ Widget hot$CoolListWidgetSubApp(BuildContext context) {
                               decoration: TextDecoration.lineThrough,
                             ),
                           ),
-                          Text(
-                            offer[index],
-                            style: GoogleFonts.poppins(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: red3B30,
+                          Flexible(
+                            child: Text(
+                              offer[index],
+                              style: GoogleFonts.poppins(
+                                fontSize: 10,
+                                fontWeight: wt600,
+                                color: Colors.red,
+                              ),
+                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
                         ],

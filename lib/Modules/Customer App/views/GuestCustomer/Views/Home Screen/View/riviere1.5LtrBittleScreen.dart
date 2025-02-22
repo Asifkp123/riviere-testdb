@@ -148,68 +148,71 @@ class BottleProductDetailsScreenGuestCA extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              Column(
-                              //  crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Consumer<MainProvider>(
-                                    builder: (context,value,child) {
-                                      return Container(
-
-                                        padding: EdgeInsets.symmetric(horizontal:width/24,vertical: 14 ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(26),
-                                          border: Border.all(color: whiteF3F3),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: whiteF3F3,
-                                              offset: Offset(0, -1),
-                                              blurRadius: 16.6,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Consumer<MainProvider>(
+                                      builder: (context,value,child) {
+                                        return FittedBox(
+                                          child: Container(
+                                            padding: EdgeInsets.symmetric(horizontal:23,vertical: 14 ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(26),
+                                              border: Border.all(color: whiteF3F3),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: whiteF3F3,
+                                                  offset: Offset(0, -1),
+                                                  blurRadius: 16.6,
+                                                ),
+                                              ],
                                             ),
-                                          ],
-                                        ),
-                                        child: Center(
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              Text_Widget(
-                                                text: "Quantity",
-                                                fontSize:font12,
-                                                fontweight: wt500,
+                                            child: Center(
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: "Quantity",
+                                                    fontSize:font12,
+                                                    fontweight: wt500,
 
-                                              ),
-                                              SizedBox(width: width/22),
-                                              InkWell(
-                                                onTap: value.decrementBottleProductGuest,
-                                                child: CircleAvatar(
-                                                  maxRadius: 12,
-                                                  backgroundColor: blue8ED0,
-                                                  child: const Icon(Icons.remove, color: Colors.white),
-                                                ),
-                                              ),
-                                               SizedBox(width:width/41),
-                                              Text_Widget(text:
-                                                value.quantity.toString(),
-                                                  fontSize: font16,
-                                                 fontweight: wt500,
+                                                  ),
+                                                  SizedBox(width: width/22),
+                                                  InkWell(
+                                                    onTap: value.decrementBottleProductGuest,
+                                                    child: CircleAvatar(
+                                                      maxRadius: 12,
+                                                      backgroundColor: blue8ED0,
+                                                      child: const Icon(Icons.remove, color: Colors.white),
+                                                    ),
+                                                  ),
+                                                   SizedBox(width:width/41),
+                                                  Text_Widget(text:
+                                                    value.quantity.toString(),
+                                                      fontSize: font16,
+                                                     fontweight: wt500,
 
+                                                  ),
+                                                  SizedBox(width:width/41),
+                                                  InkWell(
+                                                    onTap: value.incrementBottleProductGuest,
+                                                    child: CircleAvatar(
+                                                      maxRadius: 12,
+                                                      backgroundColor: blue8ED0,
+                                                      child: const Icon(Icons.add, color: Colors.white),
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                              SizedBox(width:width/41),
-                                              InkWell(
-                                                onTap: value.incrementBottleProductGuest,
-                                                child: CircleAvatar(
-                                                  maxRadius: 12,
-                                                  backgroundColor: blue8ED0,
-                                                  child: const Icon(Icons.add, color: Colors.white),
-                                                ),
-                                              ),
-                                            ],
+                                            ),
                                           ),
-                                        ),
-                                      );
-                                    }
-                                  ),
-                                ],
+                                        );
+                                      }
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -397,12 +400,11 @@ class BottleProductDetailsScreenGuestCA extends StatelessWidget {
                                                       )
                                                     ],
                                                   )),
-                                                  SizedBox(child: Row(
-                                                    children: [
-                                                      Text_Widget(text:BottleOffer[index], fontSize: font14,color:greenC759 ,),
-
-                                                    ],
-                                                  )),
+                                                  Expanded(
+                                                    child: Text_Widget(text:BottleOffer[index], fontSize: font14,color:greenC759 ,
+                                                    textOverflow: TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
                                                 ],
                                               ),
                                               // "Buy Now" Button
@@ -504,6 +506,7 @@ class BottleProductDetailsScreenGuestCA extends StatelessWidget {
                                   color: blue3F9D, // Blue text color
                                   fontSize: 14,
                                   fontweight: wt600,
+                                  textOverflow: TextOverflow.ellipsis,
                                 ),
                               ),
                             ),

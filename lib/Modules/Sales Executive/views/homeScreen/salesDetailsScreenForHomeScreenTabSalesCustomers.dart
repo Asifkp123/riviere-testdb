@@ -561,11 +561,11 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   }
                                   customerData.products.forEach((key, value) {
                                     final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
-                                    final amount = double.parse(value.price??'0')*value.salesCount;
+                                    final amount = double.parse(value.productPrice??'0')*value.salesCount;
                                     items.add({
                                       'name':value.productName+' (${value.salesCount})' ,
                                       'type': planType,
-                                      'rate': value.price?.toString() ?? '0.00',
+                                      'rate': value.productPrice?.toString() ?? '0.00',
                                       'amount': amount.toString(),
                                     });
                                   });
@@ -724,7 +724,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font14,
                                 ),
                                 Text_Widget(
-                                  text: "${double.parse(item.price)*item.salesCount} AED",
+                                  text: "${double.parse(item.productPrice)*item.salesCount} AED",
                                   fontSize: font14,
                                 ),
                               ],
@@ -747,7 +747,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           fontweight: wt600,
                         ),
                         Text_Widget(
-                          text: '${(customerData.fiveGallonBottle!.totalPrice+customerData.products.values.toList().fold(0.0, (price, element) => (price + double.parse(element.price)))).toStringAsFixed(2)} AED',
+                          text: '${(customerData.fiveGallonBottle!.totalPrice+customerData.products.values.toList().fold(0.0, (price, element) => (price + double.parse(element.productPrice)))).toStringAsFixed(2)} AED',
                           fontSize: font14,
                           fontweight: wt600,
                         ),

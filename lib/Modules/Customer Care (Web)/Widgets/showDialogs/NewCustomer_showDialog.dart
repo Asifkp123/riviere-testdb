@@ -917,7 +917,7 @@ class _NewCustomer_showDialogState extends State<NewCustomer_showDialog> {
                   ),
                 ),
                 sizedBoxHT10,
-                AddOtherProduct_DropDown(),
+                AddOtherProductDropDown(),
                 sizedBoxHT10,
                 Row(
                   children: [

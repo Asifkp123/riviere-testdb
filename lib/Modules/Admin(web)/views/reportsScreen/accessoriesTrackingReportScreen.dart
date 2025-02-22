@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'dart:math' as math;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -12,6 +11,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'dart:math';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
 class AccessoriesTrackingReportScreen extends StatelessWidget {
@@ -24,159 +24,404 @@ class AccessoriesTrackingReportScreen extends StatelessWidget {
     );
   }
 
-  List<String> headingsForCustomerConsumption = [
+  List<String> columnsForHCDispenser = [
+    'Product',
+    'Serial Number',
     'Region',
     'Route',
-    'Total Consumption',
     'Customer Type',
     'Customer Name',
     'Customer ID',
     'Phone Number',
-    'Service Day',
-    'DSR Bottles',
-    'Address',
-    'Building Name',
-    'Building Number',
-    'Floor',
-    'Room Number',
-    'Active Date'
+    'Delivered Date',
   ];
-  List<List<String>> rowDataForCustomerConsumption = [
+  List<List<String>> rowsForHCDispenser = [
     [
+      'Product A',
+      'SN001',
       'Dubai',
       'Route-101',
-      '500 Liters',
       'Residential',
-      'John Doe',
+      'Alice Johnson',
       'CUST001',
       '0501234567',
-      'Monday',
-      '5',
-      'Sheikh Zayed Road, Dubai',
-      'Skyview Residency',
-      '83',
-      '2',
-      '101',
-      '01/01/2023',
+      '30/09/2024',
     ],
     [
+      'Product B',
+      'SN002',
       'Abu Dhabi',
       'Route-102',
-      '300 Liters',
       'Commercial',
       'Bob Williams',
       'CUST002',
       '0502345678',
-      'Tuesday',
-      '6',
-      '456 Elm St',
-      'Building B',
-      '10',
-      '5',
-      '202',
-      '02/01/2023',
+      '01/10/2024',
     ],
     [
+      'Product C',
+      'SN003',
       'Al Ain',
       'Route-103',
-      '400 Liters',
       'Residential',
       'Charlie Harris',
       'CUST003',
       '0503456789',
-      'Wednesday',
-      '7',
-      '789 Pine St',
-      'Building C',
-      '10',
-      '8',
-      '303',
-      '03/01/2023',
+      '02/10/2024',
     ],
     [
+      'Product D',
+      'SN004',
       'Ajman',
       'Route-104',
-      '600 Liters',
       'Commercial',
       'Diana Clark',
       'CUST004',
       '0504567890',
-      'Thursday',
-      '8',
-      '101 Maple St',
-      'Building D',
-      '10',
-      '12',
-      '404',
-      '04/01/2023',
+      '03/10/2024',
     ],
     [
+      'Product E',
+      'SN005',
       'Sharjah',
       'Route-105',
-      '200 Liters',
       'Residential',
       'Eve Robinson',
       'CUST005',
       '0505678901',
-      'Friday',
-      '9',
-      '202 Oak St',
-      'Building E',
-      '10',
-      '6',
-      '505',
-      '05/01/2023',
+      '04/10/2024',
     ],
     [
+      'Product F',
+      'SN006',
       'Dubai',
       'Route-106',
-      '100 Liters',
       'Commercial',
       'Frank Wright',
       'CUST006',
       '0506789012',
-      'Saturday',
-      '10',
-      '303 Birch St',
-      'Building F',
-      '10',
-      '7',
-      '606',
-      '06/01/2023',
+      '05/10/2024',
     ],
     [
+      'Product G',
+      'SN007',
       'Abu Dhabi',
       'Route-107',
-      '50 Liters',
       'Residential',
       'Grace Adams',
       'CUST007',
       '0507890123',
-      'Sunday',
-      '11',
-      '404 Cedar St',
-      'Building G',
-      '10',
-      '9',
-      '707',
-      '07/01/2023',
+      '06/10/2024',
     ],
     [
+      'Product H',
+      'SN008',
       'Al Ain',
       'Route-108',
-      '200 Liters',
       'Commercial',
       'Hannah Carter',
       'CUST008',
       '0508901234',
-      'Monday',
-      '12',
-      '505 Spruce St',
-      'Building H',
+      '07/10/2024',
+    ],
+    [
+      'Product I',
+      'SN009',
+      'Ajman',
+      'Route-109',
+      'Residential',
+      'Ivy Mitchell',
+      'CUST009',
+      '0509012345',
+      '08/10/2024',
+    ],
+    [
+      'Product J',
+      'SN010',
+      'Sharjah',
+      'Route-110',
+      'Commercial',
+      'Jackie Evans',
+      'CUST010',
+      '0500123456',
+      '09/10/2024',
+    ],
+  ];
+  List<String> headingsForMiniWater = [
+    'Product',
+    'Quantity',
+    'Region',
+    'Route',
+    'Customer Type',
+    'Customer Name',
+    'Customer ID',
+    'Phone Number',
+  ];
+  List<List<String>> rowDataForMiniWater = [
+    [
+      'Product A',
       '10',
+      'Dubai',
+      'Route-101',
+      'Residential',
+      'Alice Johnson',
+      'CUST001',
+      '0501234567',
+    ],
+    [
+      'Product B',
+      '8',
+      'Abu Dhabi',
+      'Route-102',
+      'Commercial',
+      'Bob Williams',
+      'CUST002',
+      '0502345678',
+    ],
+    [
+      'Product C',
+      '12',
+      'Al Ain',
+      'Route-103',
+      'Residential',
+      'Charlie Harris',
+      'CUST003',
+      '0503456789',
+    ],
+    [
+      'Product D',
+      '15',
+      'Ajman',
+      'Route-104',
+      'Commercial',
+      'Diana Clark',
+      'CUST004',
+      '0504567890',
+    ],
+    [
+      'Product E',
+      '9',
+      'Sharjah',
+      'Route-105',
+      'Residential',
+      'Eve Robinson',
+      'CUST005',
+      '0505678901',
+    ],
+    [
+      'Product F',
       '11',
-      '808',
-      '08/01/2023',
+      'Dubai',
+      'Route-106',
+      'Commercial',
+      'Frank Wright',
+      'CUST006',
+      '0506789012',
+    ],
+    [
+      'Product G',
+      '7',
+      'Abu Dhabi',
+      'Route-107',
+      'Residential',
+      'Grace Adams',
+      'CUST007',
+      '0507890123',
+    ],
+    [
+      'Product H',
+      '13',
+      'Al Ain',
+      'Route-108',
+      'Commercial',
+      'Hannah Carter',
+      'CUST008',
+      '0508901234',
+    ],
+  ];
+  List<String> headingsForBottleRack = [
+    'Product',
+    'Quantity',
+    'Region',
+    'Route',
+    'Customer Type',
+    'Customer Name',
+    'Customer ID',
+    'Phone Number',
+  ];
+  List<List<String>> rowDataForBottleRack = [
+    [
+      'Product A',
+      '10',
+      'Dubai',
+      'Route-101',
+      'Residential',
+      'Alice Johnson',
+      'CUST001',
+      '0501234567',
+    ],
+    [
+      'Product B',
+      '8',
+      'Abu Dhabi',
+      'Route-102',
+      'Commercial',
+      'Bob Williams',
+      'CUST002',
+      '0502345678',
+    ],
+    [
+      'Product C',
+      '12',
+      'Al Ain',
+      'Route-103',
+      'Residential',
+      'Charlie Harris',
+      'CUST003',
+      '0503456789',
+    ],
+    [
+      'Product D',
+      '15',
+      'Ajman',
+      'Route-104',
+      'Commercial',
+      'Diana Clark',
+      'CUST004',
+      '0504567890',
+    ],
+    [
+      'Product E',
+      '9',
+      'Sharjah',
+      'Route-105',
+      'Residential',
+      'Eve Robinson',
+      'CUST005',
+      '0505678901',
+    ],
+    [
+      'Product F',
+      '11',
+      'Dubai',
+      'Route-106',
+      'Commercial',
+      'Frank Wright',
+      'CUST006',
+      '0506789012',
+    ],
+    [
+      'Product G',
+      '7',
+      'Abu Dhabi',
+      'Route-107',
+      'Residential',
+      'Grace Adams',
+      'CUST007',
+      '0507890123',
+    ],
+    [
+      'Product H',
+      '13',
+      'Al Ain',
+      'Route-108',
+      'Commercial',
+      'Hannah Carter',
+      'CUST008',
+      '0508901234',
+    ],
+  ];
+
+  List<String> headingsForManualPump = [
+    'Product',
+    'Quantity',
+    'Region',
+    'Route',
+    'Customer Type',
+    'Customer Name',
+    'Customer ID',
+    'Phone Number',
+  ];
+  List<List<String>> rowDataForManualPump = [
+    [
+      'Product A',
+      '10',
+      'Dubai',
+      'Route-101',
+      'Residential',
+      'Alice Johnson',
+      'CUST001',
+      '0501234567',
+    ],
+    [
+      'Product B',
+      '8',
+      'Abu Dhabi',
+      'Route-102',
+      'Commercial',
+      'Bob Williams',
+      'CUST002',
+      '0502345678',
+    ],
+    [
+      'Product C',
+      '12',
+      'Al Ain',
+      'Route-103',
+      'Residential',
+      'Charlie Harris',
+      'CUST003',
+      '0503456789',
+    ],
+    [
+      'Product D',
+      '15',
+      'Ajman',
+      'Route-104',
+      'Commercial',
+      'Diana Clark',
+      'CUST004',
+      '0504567890',
+    ],
+    [
+      'Product E',
+      '9',
+      'Sharjah',
+      'Route-105',
+      'Residential',
+      'Eve Robinson',
+      'CUST005',
+      '0505678901',
+    ],
+    [
+      'Product F',
+      '11',
+      'Dubai',
+      'Route-106',
+      'Commercial',
+      'Frank Wright',
+      'CUST006',
+      '0506789012',
+    ],
+    [
+      'Product G',
+      '7',
+      'Abu Dhabi',
+      'Route-107',
+      'Residential',
+      'Grace Adams',
+      'CUST007',
+      '0507890123',
+    ],
+    [
+      'Product H',
+      '13',
+      'Al Ain',
+      'Route-108',
+      'Commercial',
+      'Hannah Carter',
+      'CUST008',
+      '0508901234',
     ],
   ];
 
@@ -366,6 +611,49 @@ class AccessoriesTrackingReportScreen extends StatelessWidget {
     );
   }
 
+  Widget _getTableForFilter(String filter, BuildContext context) {
+    final paginationProvider =
+        Provider.of<PaginationProvider>(context, listen: false);
+    paginationProvider.setTableType(filter);
+
+    List<List<String>> currentRows;
+    List<String> currentColumns;
+
+    switch (filter) {
+      case 'Hot & Cool Dispenser':
+        currentColumns = columnsForHCDispenser;
+        currentRows = rowsForHCDispenser;
+        break;
+      case 'Mini Water Dispenser':
+        currentColumns = headingsForMiniWater;
+        currentRows = rowDataForMiniWater;
+        break;
+      case 'Bottle Rack':
+        currentColumns = headingsForBottleRack;
+        currentRows = rowDataForBottleRack;
+        break;
+      case 'Manual Pump':
+        currentColumns = headingsForManualPump;
+        currentRows = rowDataForManualPump;
+        break;
+
+      default:
+        currentColumns = columnsForHCDispenser;
+        currentRows = rowsForHCDispenser;
+    }
+
+    return Column(
+      children: [
+        _buildDataTable(currentColumns, currentRows, context),
+        // if (currentRows.isNotEmpty)
+        //   Padding(
+        //     padding: const EdgeInsets.all(16),
+        //     child: _buildPagination(currentRows),
+        //   ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
@@ -515,14 +803,20 @@ class AccessoriesTrackingReportScreen extends StatelessWidget {
                                           color: Colors.grey.withOpacity(0.5),
                                           spreadRadius: 1,
                                           blurRadius: 2,
-                                          offset: const Offset(0, 1),
+                                          offset: const Offset(0, 0),
                                         ),
                                       ],
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
+                                          MainAxisAlignment.center,
                                       children: [
+                                        Icon(
+                                          Icons.calendar_month,
+                                          color: grey5454,
+                                          size: 24,
+                                        ),
+                                        SizedBox(width: 5),
                                         Text(
                                           homeProvider
                                               .formattedSelectedFromDate,
@@ -530,12 +824,6 @@ class AccessoriesTrackingReportScreen extends StatelessWidget {
                                             fontSize: 15,
                                           ),
                                           overflow: TextOverflow.ellipsis,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Icon(
-                                          Icons.calendar_month,
-                                          color: grey5454,
-                                          size: 24,
                                         ),
                                       ],
                                     ),
@@ -561,26 +849,26 @@ class AccessoriesTrackingReportScreen extends StatelessWidget {
                                           color: Colors.grey.withOpacity(0.5),
                                           spreadRadius: 1,
                                           blurRadius: 2,
-                                          offset: const Offset(0, 1),
+                                          offset: const Offset(0, 0),
                                         ),
                                       ],
                                     ),
                                     child: Row(
                                       mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
+                                          MainAxisAlignment.center,
                                       children: [
+                                        Icon(
+                                          Icons.calendar_month,
+                                          color: grey5454,
+                                          size: 24,
+                                        ),
+                                        SizedBox(width: 5),
                                         Text(
                                           homeProvider.formattedSelectedToDate,
                                           style: TextStyle(
                                             fontSize: 15,
                                           ),
                                           overflow: TextOverflow.ellipsis,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Icon(
-                                          Icons.calendar_month,
-                                          color: grey5454,
-                                          size: 24,
                                         ),
                                       ],
                                     ),
@@ -645,6 +933,36 @@ class AccessoriesTrackingReportScreen extends StatelessWidget {
                                       onSelected: (String selection) {},
                                       borderRadius: 30,
                                       borderColor: grey,
+                                    ),
+                                  )),
+                              SizedBox(width: 16.0),
+                              Expanded(
+                                  flex: 1,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.5),
+                                          spreadRadius: 1,
+                                          blurRadius: 2,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ],
+                                    ),
+                                    child: DropdownButtonExample(
+                                      options: [
+                                        'Selected Product',
+                                        'All',
+                                        'Pet Bottles',
+                                        'Five Gallon',
+                                        'Hot & Cool Dispenser',
+                                        'Bottle Rack',
+                                        'Manual Pump',
+                                        'Tissue',
+                                        'Mini Water Dispenser'
+                                      ],
+                                      initialValue: 'Selected Product',
                                     ),
                                   )),
                             ],
@@ -719,130 +1037,110 @@ class AccessoriesTrackingReportScreen extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT10,
-
                   Padding(
                     padding: const EdgeInsets.only(
                         left: 16.0, bottom: 16.0, right: 16.0),
                     child: Row(
                       children: [
-                        Expanded(
-                            flex: 1,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: const Offset(0, 1),
+                        Row(
+                          children: [
+                            'Hot & Cool Dispenser',
+                            'Mini Water Dispenser',
+                            'Bottle Rack',
+                            'Manual Pump'
+                          ].map((filter) {
+                            return Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
+                              child: InkWell(
+                                onTap: () {
+                                  filterProvider
+                                      .setSelectedAccessoriesFilter(filter);
+                                },
+                                child: Container(
+                                  height: 45,
+                                  //width: 100,
+                                  padding: const EdgeInsets.only(
+                                      top: 8, bottom: 8, left: 16, right: 16),
+                                  decoration: BoxDecoration(
+                                    color: filterProvider
+                                                .selectedAccessoriesFilter ==
+                                            filter
+                                        ? const Color(0xFF3F9DE0)
+                                        : Colors.white,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.2),
+                                        blurRadius: 6,
+                                        spreadRadius: -0.25,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                    borderRadius: BorderRadius.circular(16),
                                   ),
-                                ],
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        filter,
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                            color: filterProvider
+                                                        .selectedAccessoriesFilter ==
+                                                    filter
+                                                ? Colors.white
+                                                : Colors.black,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                              child: DropdownButtonExample(
-                                options: [
-                                  'Customer Type',
-                                  'Residence Customer',
-                                  'Corporate customer',
-                                  'Watch Man',
-                                  'Shop',
-                                ],
-                                initialValue: 'Customer Type',
-                              ),
-                            )),
+                            );
+                          }).toList(),
+                        ),
+                        filterProvider.selectedAccessoriesFilter ==
+                                'Hot & Cool Dispenser'
+                            ? Container(
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.5),
+                                      spreadRadius: 1,
+                                      blurRadius: 2,
+                                      offset: const Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
+                                child: DropdownButtonExample(
+                                  options: [
+                                    'Product Serial No',
+                                    'AB1234567890',
+                                    'CD1234567890',
+                                    'EF1234567890',
+                                    'GH1234567890',
+                                    'IJ1234567890',
+                                    'KL1234567890',
+                                    'MN1234567890',
+                                    'OP1234567890',
+                                    'QR1234567890',
+                                    'ST1234567890',
+                                    'UV1234567890',
+                                    'WX1234567890',
+                                  ],
+                                  initialValue: 'Product Serial No',
+                                ),
+                              )
+                            : SizedBox(),
                         sizedBoxWT10,
-                        Expanded(
-                            flex: 1,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: DropdownButtonExample(
-                                options: [
-                                  'Service Day',
-                                  'Monday',
-                                  'Tuesday',
-                                  'Wednesday',
-                                  'Thursday',
-                                  'Saturday',
-                                  'Sunday',
-                                ],
-                                initialValue: 'Service Day',
-                              ),
-                            )),
-                        sizedBoxWT10,
-                        Expanded(
-                            flex: 1,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: DropdownButtonExample(
-                                options: [
-                                  'Sales Executive',
-                                  'John Doe',
-                                  'Jane Smith',
-                                  'Michael Brown',
-                                  'Emily Davis',
-                                  'Chris Green',
-                                  'David Wilson',
-                                  'Patricia White',
-                                  'Daniel Martinez',
-                                  'Linda Lewis',
-                                  'Paul Walker',
-                                ],
-                                initialValue: 'Sales Executive',
-                              ),
-                            )),
-                        sizedBoxWT10,
-                        Expanded(
-                            flex: 1,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.5),
-                                    spreadRadius: 1,
-                                    blurRadius: 2,
-                                    offset: const Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: DropdownButtonExample(
-                                options: [
-                                  'Salesman',
-                                  'George King',
-                                  'Sarah Hall',
-                                  'Henry Scott',
-                                  'Laura Young',
-                                  'Irene Baker',
-                                  'Kevin Nelson',
-                                  'Jackie Perez',
-                                  'Louis Turner',
-                                  'Karen Roberts',
-                                  'Mark Phillips',
-                                  'Jackie Evans'
-                                ],
-                                initialValue: 'Salesman',
-                              ),
-                            )),
                       ],
                     ),
                   ),
@@ -850,13 +1148,23 @@ class AccessoriesTrackingReportScreen extends StatelessWidget {
                   // Data Table
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: _buildDataTable(headingsForCustomerConsumption,
-                        rowDataForCustomerConsumption, context),
+                    child: _getTableForFilter(
+                        filterProvider.selectedAccessoriesFilter, context),
                   ),
 
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child: _buildPagination(rowDataForCustomerConsumption),
+                    child: _buildPagination(
+                        filterProvider.selectedAccessoriesFilter ==
+                                'Hot & Cool Dispenser'
+                            ? rowsForHCDispenser
+                            : filterProvider.selectedAccessoriesFilter ==
+                                    'Mini Water Dispenser'
+                                ? rowDataForMiniWater
+                                : filterProvider.selectedAccessoriesFilter ==
+                                        'Bottle Rack'
+                                    ? rowDataForBottleRack
+                                    : rowDataForManualPump),
                   ),
                 ],
               );

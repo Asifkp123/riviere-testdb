@@ -153,7 +153,7 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              // Search bar
+              // Search bar...
               SearchBarWidgetForCustomerApp(context),
 
               // First Carousal......

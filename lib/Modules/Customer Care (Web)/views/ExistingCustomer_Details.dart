@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ActivityLogs_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ConsumptionHistory_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/CreditHistory_Widget.dart';
@@ -13,11 +16,11 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/appbarWidget/app
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/MarkVacation_showDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/NewConnections_showDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/OtherCall_showDialog.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/PhoneOrder_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/raise_a_ticket.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class ExistingCustomer_Details extends StatelessWidget {
   const ExistingCustomer_Details({super.key});
@@ -218,126 +221,126 @@ class ExistingCustomer_Details extends StatelessWidget {
                       Container(
                         child: Column(
                           children: [
-                            Row(
-                              // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    showDialog(
-                                      context: context,
-                                      builder: (context) {
-                                        return PhoneOrder_showDialogue();
+                            Consumer<AdminProvider>(
+                              builder: (context1,admin,child) {
+                                return Row(
+                                  // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        // admin.getAllProducts();
+                                        callNext(PhoneOrderPage_CustomerCareWeb(), context);
                                       },
-                                    );
-                                  },
-                                  child: Container(
-                                    height: height / 14,
-                                    width: width / 5,
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius:
-                                            BorderRadius.circular(30)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
+                                      child: Container(
+                                        height: height / 14,
+                                        width: width / 5,
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius:
+                                                BorderRadius.circular(30)),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
-                                              CircleAvatar(
-                                                radius: 18,
-                                                backgroundColor:
-                                                    blue66FF.withAlpha(10),
-                                                child: Center(
-                                                    child: Image.asset(
-                                                  "assets/phonorder.png",
-                                                  scale: 5.5,
-                                                )),
+                                              Row(
+                                                children: [
+                                                  CircleAvatar(
+                                                    radius: 18,
+                                                    backgroundColor:
+                                                        blue66FF.withAlpha(10),
+                                                    child: Center(
+                                                        child: Image.asset(
+                                                      "assets/phonorder.png",
+                                                      scale: 5.5,
+                                                    )),
 
-                                                // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
-                                              ),
-                                              sizedBoxWT10,
-                                              Text_Widget(
-                                                text: "Phone Order",
-                                                fontSize: font12,
-                                                fontweight: wt400,
-                                                color: black0000,
-                                              ),
-                                            ],
-                                          ),
-                                          Icon(
-                                            Icons.arrow_forward_ios,
-                                            color: grey4F4F,
-                                            size: 15,
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                sizedBoxWT25,
-                                /****** remove sizedbox********/
-                                InkWell(
-                                  onTap: () {
-                                    showDialog(
-                                      context: context,
-                                      builder: (context) {
-                                        return ShiftCustomer_showDialogue();
-                                      },
-                                    );
-                                  },
-                                  child: Container(
-                                    height: height / 14,
-                                    width: width / 5,
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius:
-                                            BorderRadius.circular(30)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              CircleAvatar(
-                                                radius: 18,
-                                                backgroundColor:
-                                                    blueC6E1.withAlpha(10),
-                                                child: Center(
-                                                  child: Image.asset(
-                                                    "assets/icons/shiftCustomer_Icon.png",
-                                                    scale: 2.5,
+                                                    // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
                                                   ),
-                                                ),
-                                                // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
-
-                                                // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                                                  sizedBoxWT10,
+                                                  Text_Widget(
+                                                    text: "Phone Order",
+                                                    fontSize: font12,
+                                                    fontweight: wt400,
+                                                    color: black0000,
+                                                  ),
+                                                ],
                                               ),
-                                              sizedBoxWT10,
-                                              Text_Widget(
-                                                text: "Shift Customer",
-                                                fontSize: font12,
-                                                fontweight: wt400,
-                                                color: black0000,
-                                              ),
+                                              Icon(
+                                                Icons.arrow_forward_ios,
+                                                color: grey4F4F,
+                                                size: 15,
+                                              )
                                             ],
                                           ),
-                                          Icon(
-                                            Icons.arrow_forward_ios,
-                                            color: grey4F4F,
-                                            size: 15,
-                                          )
-                                        ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ),
-                              ],
+                                    sizedBoxWT25,
+                                    /****** remove sizedbox********/
+                                    InkWell(
+                                      onTap: () {
+                                        showDialog(
+                                          context: context,
+                                          builder: (context) {
+                                            return ShiftCustomer_showDialogue();
+                                          },
+                                        );
+                                      },
+                                      child: Container(
+                                        height: height / 14,
+                                        width: width / 5,
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius:
+                                                BorderRadius.circular(30)),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  CircleAvatar(
+                                                    radius: 18,
+                                                    backgroundColor:
+                                                        blueC6E1.withAlpha(10),
+                                                    child: Center(
+                                                      child: Image.asset(
+                                                        "assets/icons/shiftCustomer_Icon.png",
+                                                        scale: 2.5,
+                                                      ),
+                                                    ),
+                                                    // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
+
+                                                    // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                                                  ),
+                                                  sizedBoxWT10,
+                                                  Text_Widget(
+                                                    text: "Shift Customer",
+                                                    fontSize: font12,
+                                                    fontweight: wt400,
+                                                    color: black0000,
+                                                  ),
+                                                ],
+                                              ),
+                                              Icon(
+                                                Icons.arrow_forward_ios,
+                                                color: grey4F4F,
+                                                size: 15,
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }
                             ),
                             sizedBoxHT20,
                             //2nd row
