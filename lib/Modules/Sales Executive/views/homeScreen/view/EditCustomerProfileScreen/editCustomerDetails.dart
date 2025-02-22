@@ -15,28 +15,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 class EditCustomerProfileScreen extends StatelessWidget {
   EditCustomerProfileScreen({super.key});
 
-  final TextEditingController companyNameController = TextEditingController();
-  final TextEditingController companyMobileNumberController =
-      TextEditingController();
-  final TextEditingController whatsappNumberController =
-      TextEditingController();
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController authorityNameController = TextEditingController();
-  final TextEditingController designationController = TextEditingController();
-  final TextEditingController streetNameController = TextEditingController();
-  final TextEditingController mainRoadController = TextEditingController();
-  final TextEditingController landmarkController = TextEditingController();
-  final TextEditingController buildingNameController = TextEditingController();
-  final TextEditingController deliveryDayController = TextEditingController();
-  final TextEditingController buildingNumberController =
-      TextEditingController();
-  final TextEditingController floorController = TextEditingController();
-  final TextEditingController requiredBottlesController =
-      TextEditingController();
-  final TextEditingController numberOfDispenserController =
-      TextEditingController();
-  final TextEditingController remarksController = TextEditingController();
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -68,11 +46,11 @@ class EditCustomerProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.only(),
                 child: Consumer<SalesExecutiveHomeScreenProvider>(
-                    builder: (context, value, child) {
+                    builder: (context56, value, child) {
                   return Column(
                     children: [
                       Row(

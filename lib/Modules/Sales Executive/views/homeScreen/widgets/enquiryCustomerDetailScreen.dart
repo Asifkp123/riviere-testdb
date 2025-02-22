@@ -129,6 +129,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                             image: 'assets/icons/edit_Icon.png',
                             label: 'Edit',
                             onPressed: () {
+
                               callNext(EditCustomerProfileScreen(), context);
                             },
                             backgroundColor: blue8ED0,
