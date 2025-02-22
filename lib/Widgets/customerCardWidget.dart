@@ -24,6 +24,9 @@ class CustomerCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
+    if (items == null) return const SizedBox();
+
     final provider = Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

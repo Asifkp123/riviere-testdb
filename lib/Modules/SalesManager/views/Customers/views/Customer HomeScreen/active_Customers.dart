@@ -29,7 +29,7 @@ Widget activeCustomers(BuildContext context) {
                 ),
                 child:Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
-                  child: CustomerCardWidget(showContactButtons:true),
+                  child: CustomerCardWidget(showContactButtons:false),
                 )
 
               ),

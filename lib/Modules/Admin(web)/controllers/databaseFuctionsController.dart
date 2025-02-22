@@ -224,6 +224,16 @@ class DatabaseFunctionProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // for SalesManager.. AddCustomer.......
+
+  void updateSelectedRoute(String newRoute) {
+    _selectedRoute = newRoute;
+    _filterLocations();
+    notifyListeners();
+  }
+
+
+
   /// **Delete Route from Firestore**
   Future<void> deleteRoute(String routeId) async {
     try {

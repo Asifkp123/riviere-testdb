@@ -69,6 +69,7 @@ import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'Modules/Customer Care (Web)/views/ExistingCustomer_Details.dart';
 import 'Modules/Customer Care (Web)/views/HomeScreen_CustomerCare.dart';
@@ -84,7 +85,9 @@ import 'Modules/Sales Executive/splashScreenForSE.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
+import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
+import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
@@ -332,6 +335,9 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => CustomerCareWebMainProvider(),
     ),
+    ChangeNotifierProvider(
+      create: (context) => SalesManagerMainProvider(),
+    ),
   ], child: const MyApp()));
 }
 
@@ -361,7 +367,7 @@ class MyApp extends StatelessWidget {
 
               // home: BottomNavigationBarForSubscriberCustomer(),
               // home: SplashScreenForDriver()
-              home: ExistingCustomer_Details()
+              home: SalesManagerNavBarScreen()
             // home: OfferDetails(),
               );
         });

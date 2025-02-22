@@ -35,7 +35,7 @@ class CustomersHomeScreen extends StatelessWidget {
                 children: [
                   sizedBoxHT10,
                   CustomCustomerTabBar(
-                    categories: const [
+                    categories:  [
                       "Active Customers",
                       "Inactive Customers"
                     ],
@@ -61,35 +61,35 @@ class CustomersHomeScreen extends StatelessWidget {
                         fontSize: 14,
                         fontweight: wt500,
                       ),
-                      // GestureDetector(
-                      //   onTap: () {
-                      //     callNext(CustomerAddEnquiryScreenForSalesManager(),
-                      //         context);
-                      //   },
-                      //   child: Container(
-                      //     padding: const EdgeInsets.symmetric(
-                      //         horizontal: 8, vertical: 5),
-                      //     decoration: BoxDecoration(
-                      //         color: blue3F9D,
-                      //         borderRadius: BorderRadius.circular(30)),
-                      //     child: Row(
-                      //       children: [
-                      //         const Icon(
-                      //           Icons.add_circle_outline_outlined,
-                      //           color: whiteFFFF,
-                      //           size: 16,
-                      //         ),
-                      //         sizedBoxWT5,
-                      //         Text_Widget(
-                      //           text: 'Add Customer',
-                      //           fontSize: 14,
-                      //           fontweight: wt500,
-                      //           color: whiteFFFF,
-                      //         )
-                      //       ],
-                      //     ),
-                      //   ),
-                      // ),
+                      GestureDetector(
+                        onTap: () {
+                          callNext(CustomerAddEnquiryScreenForSalesManager(),
+                              context);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 5),
+                          decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(30)),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.add_circle_outline_outlined,
+                                color: whiteFFFF,
+                                size: 16,
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: 'Add Customer',
+                                fontSize: 14,
+                                fontweight: wt500,
+                                color: whiteFFFF,
+                              )
+                            ],
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   sizedBoxHT15,

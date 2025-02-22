@@ -547,16 +547,17 @@ class Productcard extends StatelessWidget {
 
               productImage != null && productImage.isNotEmpty
                   ? Image.network(
-                productImage,
-                height: 100,
-                width: 100,
+                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
+                height: 130,
+                width: 130,
                 fit: BoxFit.contain,
                 loadingBuilder: (context, child, loadingProgress) {
                   if (loadingProgress == null) return child;
                   return Center(
                     child: CircularProgressIndicator(
                       value: loadingProgress.expectedTotalBytes != null
-                          ? loadingProgress.cumulativeBytesLoaded / (loadingProgress.expectedTotalBytes ?? 1)
+                          ? loadingProgress.cumulativeBytesLoaded /
+                          (loadingProgress.expectedTotalBytes ?? 1)
                           : null,
                     ),
                   );
