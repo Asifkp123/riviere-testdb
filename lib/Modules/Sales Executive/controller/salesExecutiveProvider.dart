@@ -474,8 +474,8 @@ double fiveGallonTotalPrize=0;
     enquiryMap["DELIVERY_DAY"]=selectedDay;
     enquiryMap["LOCATION"]=enquiryCustomerLocationCt.text;
     enquiryMap["BOTTLE_PRIZE"]=6.5;
-    enquiryMap["CURRENT_WEEKLY_CONSUMPTION"]=double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text);
-    enquiryMap["CURRENT_PRIZE"]=double.parse(enquiryCustomerCurrentPrizeCt.text);
+    enquiryMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
+    enquiryMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
     enquiryMap["LATITUDE"]=enquiryBuildingLocationLatitude;
     enquiryMap["LONGITUDE"]=enquiryBuildingLocationLongitude;
     enquiryMap["BUILDING_LOCATION"]=enquiryCustomerBuildingLocationCt.text;
@@ -588,8 +588,8 @@ double fiveGallonTotalPrize=0;
     customerMap["DELIVERY_DAY"] = selectedDay;
     customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
     customerMap["BOTTLE_PRIZE"] = 6.5;
-    customerMap["CURRENT_WEEKLY_CONSUMPTION"] = double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text);
-    customerMap["CURRENT_PRIZE"] = double.parse(enquiryCustomerCurrentPrizeCt.text);
+    customerMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
+    customerMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
     customerMap["LATITUDE"] = enquiryBuildingLocationLatitude;
     customerMap["LONGITUDE"] = enquiryBuildingLocationLongitude;
     customerMap["BUILDING_LOCATION"] = enquiryCustomerBuildingLocationCt.text;
@@ -708,6 +708,7 @@ if(fromWhere == "NEW"){
   }
 
   clearAddEnquiryControllers(){
+    isEnquiryLoading = false;
     isExistingCustomer = false;
     isBachelor = false;
     enquiryCustomerNameCt.clear();
@@ -810,9 +811,6 @@ if(fromWhere == "NEW"){
   }
 
   ///update follow up history
-
-  TextEditingController followupRemarkCt = TextEditingController();
-  TextEditingController followupDateCt = TextEditingController();
   DateTime? followUpDate =DateTime.now();
   void followupPickDate(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -823,20 +821,20 @@ if(fromWhere == "NEW"){
     );
     if (pickedDate != null) {
       followUpDate = pickedDate;
-      followupDateCt.text=outputDateFormat.format(pickedDate);
+      enquiryCustomerFollowUpDateCt.text=outputDateFormat.format(pickedDate);
       notifyListeners();
     }
   }
   clearPickUpControllers(){
-    followupRemarkCt.clear();
-    followupDateCt.clear();
+    enquiryCustomerRemarkCt.clear();
+    enquiryCustomerFollowUpDateCt.clear();
     followUpDate=null;
     notifyListeners();
 
   }
 
 editFollowUpDate(DateTime followUpDate){
-  followupDateCt.text=outputDateFormat.format(followUpDate);
+  enquiryCustomerFollowUpDateCt.text=outputDateFormat.format(followUpDate);
   notifyListeners();
 }
   updateNextFollowUpDate(String enquiryId,BuildContext context) async {
@@ -846,7 +844,7 @@ editFollowUpDate(DateTime followUpDate){
       "ADDED_DATE": DateTime.now(),
       "DATE":followUpDate,
       "DATE_MILLI":followUpDate!.millisecondsSinceEpoch,
-      "REMARKS":followupRemarkCt.text,
+      "REMARKS":enquiryCustomerRemarkCt.text,
     };
     await db.collection("ENQUIRIES").doc(enquiryId).update({
       "FOLLOWUP_STATUS":"VIEWED",
@@ -906,7 +904,7 @@ editFollowUpDate(DateTime followUpDate){
       enquiryData.followUpHistoryList.insert(
           0,
           FollowUpHistoryModel(
-            followupRemarkCt.text,
+            enquiryCustomerRemarkCt.text,
             followUpDate!,
             DateTime.now(),
           )
@@ -918,7 +916,7 @@ editFollowUpDate(DateTime followUpDate){
         "ADDED_DATE": DateTime.now(),
         "DATE": followUpDate,
         "DATE_MILLI": followUpDate!.millisecondsSinceEpoch,
-        "REMARKS": followupRemarkCt.text,
+        "REMARKS": enquiryCustomerRemarkCt.text,
       };
       await db.collection("ENQUIRIES").doc(enquiryData.enquiryId).update({
         "FOLLOWUP_STATUS":"VIEWED",

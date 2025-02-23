@@ -42,24 +42,17 @@ class CalendarTextfield_Widget extends StatelessWidget {
               enabledBorder: InputBorder.none,
               errorBorder: InputBorder.none,
               disabledBorder: InputBorder.none,
-              suffixIcon: IconButton(
-                icon: Icon(
-                  Icons.calendar_month_outlined,
-                  color: iconColor ?? blue3F9D,
-                ),
-                onPressed: () {
-                  provider.followupPickDate(context);
-                  // pickEnquiryDate(context);
-                },
+              suffixIcon: Icon(
+                Icons.calendar_month_outlined,
+                color: iconColor ?? blue3F9D,
               ),
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please pick followup date';
+                return 'Please select followup date';
               }
               return null;
             },
-
           ),
         );
       }

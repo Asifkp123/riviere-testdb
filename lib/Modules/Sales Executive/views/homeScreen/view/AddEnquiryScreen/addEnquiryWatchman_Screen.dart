@@ -445,7 +445,7 @@ const SizedBox(height: 10,),
                   title: "Street Name ",
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your Street name';
+                      return 'Please enter your Street ';
                     }
                     return null;
                   },
@@ -461,7 +461,7 @@ const SizedBox(height: 10,),
                   showMandatoryIcon: true,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your Main Road name';
+                      return 'Please enter your Main Road ';
                     }
                     return null;
                   },
@@ -655,9 +655,6 @@ const SizedBox(height: 10,),
                   controller: provider.enquiryCustomerRemarkCt,
                   title: "Remarks",
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Route';
-                    }
                     return null;
                   },
                 );
@@ -698,9 +695,6 @@ const SizedBox(height: 10,),
                           LengthLimitingTextInputFormatter(6),
                         ],
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Prize';
-                          }
                           return null;
                         },
                       );
@@ -717,9 +711,6 @@ const SizedBox(height: 10,),
                           LengthLimitingTextInputFormatter(10),
                         ],
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your Route';
-                          }
                           return null;
                         },
                       );

@@ -57,6 +57,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
               var item=provider.filterEnquiriesList[index];
               return InkWell(
                   onTap: () {
+                    provider.clearPickUpControllers();
                     mainPro.toggleDismiss();
                     provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
                       if (customerDetailsModel != null) {

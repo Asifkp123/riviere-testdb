@@ -255,7 +255,7 @@ void showFollowUpDateDialog(BuildContext context,String enquiryId) {
               return TextFormField(
                 readOnly: true,
                 onTap: () => provider.followupPickDate(context),
-                controller: provider.followupDateCt,
+                controller: provider.enquiryCustomerFollowUpDateCt,
                 style: const TextStyle(
                   fontWeight: FontWeight.w400,
                   fontSize: 14,
@@ -294,7 +294,7 @@ void showFollowUpDateDialog(BuildContext context,String enquiryId) {
           Consumer<SalesExecutiveProvider>(
               builder: (context58, provider, child) {
               return TextField(
-                controller:provider.followupRemarkCt,
+                controller:provider.enquiryCustomerRemarkCt,
                 decoration: InputDecoration(
                   fillColor: Colors.white,
                   filled: true,
@@ -328,7 +328,7 @@ void showFollowUpDateDialog(BuildContext context,String enquiryId) {
                         return PrimaryButton_Widget(
                             text: 'Update',
                             onPressed: () {
-                              if(provider.followupDateCt.text.isNotEmpty){
+                              if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
                                 provider.updateNextFollowUpDate(enquiryId,context);
                                 back(context);
                               }else{

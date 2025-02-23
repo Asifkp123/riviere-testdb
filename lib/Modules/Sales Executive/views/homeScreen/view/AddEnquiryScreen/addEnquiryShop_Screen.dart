@@ -716,9 +716,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   controller: provider.enquiryCustomerRemarkCt,
                   title: "Remarks",
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Route';
-                    }
+
                     return null;
                   },
                 );
@@ -760,9 +758,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           LengthLimitingTextInputFormatter(6),
                         ],
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Prize';
-                          }
+
                           return null;
                         },
                       );
@@ -779,9 +775,6 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           LengthLimitingTextInputFormatter(10),
                         ],
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your Route';
-                          }
                           return null;
                         },
                       );

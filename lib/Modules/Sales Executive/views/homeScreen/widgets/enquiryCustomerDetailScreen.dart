@@ -534,13 +534,13 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                           return TextFormField(
                             readOnly: true,
                             onTap: () => provider.followupPickDate(context),
-                            controller: provider.followupDateCt, //
+                            controller: provider.enquiryCustomerFollowUpDateCt, //
                             style: const TextStyle(
                                 fontWeight: FontWeight.w400, fontSize: 14),
                             decoration: InputDecoration(
                               fillColor: Colors.grey[200],
                               filled: true,
-                              hintText: provider.followupDateCt.text.isNotEmpty?provider.followupDateCt.text:'Select Date',
+                              hintText: provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty?provider.enquiryCustomerFollowUpDateCt.text:'Select Date',
                               suffixIcon: const Icon(
                                 Icons.calendar_month_outlined,
                                 color: Colors.black,
@@ -568,7 +568,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   Consumer<SalesExecutiveProvider>(
                     builder: (context23,provider,child) {
                       return TextField(
-                        controller: provider.followupRemarkCt,
+                        controller: provider.enquiryCustomerRemarkCt,
                         decoration: InputDecoration(
                           fillColor: whiteF4F4,
                           filled: true,
@@ -602,7 +602,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                               return PrimaryButton_Widget(
                                   text: 'Update',
                                   onPressed: () {
-                                    if(provider.followupDateCt.text.isNotEmpty){
+                                    if(provider.enquiryCustomerRemarkCt.text.isNotEmpty){
                                       provider.updateFollowUpHistory(customerData,context);
                                     }else{
                                       ScaffoldMessenger.of(context).showSnackBar(

@@ -683,9 +683,6 @@ const SizedBox(height: 10,),
                 controller: provider.enquiryCustomerRemarkCt,
                 title: "Remarks",
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your Route';
-                  }
                   return null;
                 },
               );
@@ -726,9 +723,6 @@ const SizedBox(height: 10,),
                         LengthLimitingTextInputFormatter(6),
                       ],
                       validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter Prize';
-                        }
                         return null;
                       },
                     );
@@ -745,9 +739,6 @@ const SizedBox(height: 10,),
                         LengthLimitingTextInputFormatter(10),
                       ],
                       validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your Route';
-                        }
                         return null;
                       },
                     );
