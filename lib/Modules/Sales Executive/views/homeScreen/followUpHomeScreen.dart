@@ -29,7 +29,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
             builder: (context58,provider,mainPro,child) {
             return provider.isHomeListLoading?
               Image.asset('assets/loading.gif', scale: 4.5,):
-            provider.filterEnquiriesList.isEmpty?SizedBox(
+            provider.filterEnquiriesList.isEmpty&&provider.followedUpEnquiriesList.isEmpty?SizedBox(
               height: height/2,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -73,38 +73,27 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                 });
           }
         ),
-        sizedBoxHT20,
-        const Align(
-          alignment:Alignment(-0.85,0),
-            child: Text_Widget(text: 'Followed up', fontSize: 19,fontweight: FontWeight.w600,color: black4D,)),
+        sizedBoxHT15,
+        Consumer<SalesExecutiveProvider>(
+            builder: (context58,provider,child) {
+            return provider.followedUpEnquiriesList.isEmpty?
+            const SizedBox.shrink():
+              const Align(
+              alignment:Alignment(-0.85,0),
+                child: Text_Widget(text: 'Followed up', fontSize: 19,fontweight: FontWeight.w600,color: black4D,));
+          }
+        ),
 
         Consumer2<SalesExecutiveProvider,MainProvider>(
             builder: (context58,provider,mainPro,child) {
-              return provider.isHomeListLoading?
-              Image.asset('assets/loading.gif', scale: 4.5,):
-              provider.filterEnquiriesList.isEmpty?SizedBox(
-                height: height/2,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
-                    Text_Widget(
-                      text: "No ${mainPro.currentTabHome} yet!",
-                      fontSize: font14,
-                      fontweight: wt500,
-                      color: Colors.black,
-                    ),
-
-                  ],
-                ),
-              ):
+              return provider.followedUpEnquiriesList.isEmpty?
+              const SizedBox.shrink():
               ListView.builder(
-                  itemCount: provider.filterEnquiriesList.length,
+                  itemCount: provider.followedUpEnquiriesList.length,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context56, index) {
-                    var item=provider.filterEnquiriesList[index];
+                    var item=provider.followedUpEnquiriesList[index];
                     return InkWell(
                       onTap: () {
                         mainPro.toggleDismiss();
