@@ -20,44 +20,49 @@ class CalendarTextfield_Widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: TextField(
-        onTap: () {
-          onTapFunction(context);
-        },
-        keyboardType: const TextInputType.numberWithOptions(),
-        style: GoogleFonts.poppins(
-          textStyle: TextStyle(
-            fontSize: font14,
-            color: black0000,
-          ),
-        ),
-        controller: controller,
-        readOnly: true,
-        decoration: InputDecoration(
-          hintText: label,
-          // label:Text(label!,
-          //     style: GoogleFonts.poppins(
-          //       textStyle:  TextStyle(
-          // fontSize: font14,
-          //   color:grey5454,
-          // ),), ),
-          focusedBorder: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          errorBorder: InputBorder.none,
-          disabledBorder: InputBorder.none,
-          suffixIcon: IconButton(
-            icon: Icon(
-              Icons.calendar_month_outlined,
-              color: iconColor ?? blue3F9D,
-            ),
-            onPressed: () {
-              onTapFunction(context);
-              // pickEnquiryDate(context);
+    return Consumer<SalesExecutiveProvider>(
+      builder: (context23,provider,child) {
+        return Center(
+          child: TextFormField(
+            onTap: () {
+              provider.followupPickDate(context);
             },
+            keyboardType: const TextInputType.numberWithOptions(),
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                fontSize: font14,
+                color: black0000,
+              ),
+            ),
+            controller: controller,
+            readOnly: true,
+            decoration: InputDecoration(
+              hintText: label,
+              focusedBorder: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              suffixIcon: IconButton(
+                icon: Icon(
+                  Icons.calendar_month_outlined,
+                  color: iconColor ?? blue3F9D,
+                ),
+                onPressed: () {
+                  provider.followupPickDate(context);
+                  // pickEnquiryDate(context);
+                },
+              ),
+            ),
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'Please pick followup date';
+              }
+              return null;
+            },
+
           ),
-        ),
-      ),
+        );
+      }
     );
   }
 }
@@ -79,21 +84,7 @@ class CalendarTextfield_Widget extends StatelessWidget {
 //   }
 // }
 
-void onTapFunction(BuildContext context) async {
-  SalesExecutiveProvider salesExecutiveAddEnquiryScreenProvider =Provider.of<SalesExecutiveProvider>(context, listen: false);
-  DateTime? pickedDate = await showDatePicker(
-    context: context,
-    lastDate: DateTime(2200),
-    firstDate: DateTime.now(),
-    initialDate: DateTime.now(),
-  );
 
-  if (pickedDate != null) {
-    salesExecutiveAddEnquiryScreenProvider.enquiryFollowUpDate=pickedDate;
-    salesExecutiveAddEnquiryScreenProvider.enquiryCustomerFollowUpDateCt.text = DateFormat('dd-MM-yyyy').format(pickedDate);
-    salesExecutiveAddEnquiryScreenProvider.notifyListeners();
-  }
-}
 
 class CalendarDateTextFieldWidget extends StatelessWidget {
   final String? label;

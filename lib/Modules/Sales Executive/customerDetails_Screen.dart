@@ -71,7 +71,7 @@ int selectedindex =0;
                         Column(
                           children: [
                             sizedBoxHT10,
-                            CircleAvatar(
+                            const CircleAvatar(
                               radius: 22,
                               backgroundColor: whiteFFFF,
                               backgroundImage:
@@ -83,12 +83,12 @@ int selectedindex =0;
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: 'Muhammed Al Waris P ',
+                              text: data!.customerName,
                               fontSize: font14,
                               fontweight: wt500,
                             ),
                             Text_Widget(
-                              text: '+0548392361',
+                              text: data!.customerPhone,
                               fontSize: font14,
                             ),
                             Container(
@@ -171,7 +171,7 @@ int selectedindex =0;
                                     fontSize: font10),
                                 sizedBoxHT3,
                                 Text_Widget(
-                                  text: '2',
+                                  text: data!.customerPhone,
                                   fontSize: font16,
                                   fontweight: wt700,
                                   color: blue8ED0,

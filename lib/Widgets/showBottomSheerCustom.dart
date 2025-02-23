@@ -20,7 +20,7 @@ void showLocationBottomSheet(BuildContext context,String route,String region,Str
       return StatefulBuilder(builder: (context, setState) {
         return Container(
           width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height * 0.75,
+          height: MediaQuery.of(context).size.height * 0.8,
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -164,7 +164,7 @@ void showLocationBottomSheet(BuildContext context,String route,String region,Str
                           builder: (context12,provider,child) {
                           return ElevatedButton(
                             onPressed: () {
-                              double bottomPadding = MediaQuery.of(context).size.height * 0.75;
+                              double bottomPadding = MediaQuery.of(context).size.height * 0.85;
                               double snackBarPosition = 30 + bottomPadding;
                               if( provider.enquiryCustomerLocationCt.text.isNotEmpty||searchController.text.isNotEmpty){
                                 if(searchController.text.isNotEmpty&&provider.enquiryCustomerLocationCt.text.isEmpty){
@@ -252,7 +252,7 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
       return StatefulBuilder(builder: (context, setState) {
         return Container(
           width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height * 0.75,
+          height: MediaQuery.of(context).size.height * 0.8,
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -487,7 +487,7 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
       return StatefulBuilder(builder: (context, setState) {
         return Container(
           width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height * 0.75,
+          height: MediaQuery.of(context).size.height * 0.8,
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),

@@ -221,7 +221,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT10,
-                  if (salesExecutiveProvider.currentIndex == 1)
+                  if (salesExecutiveProvider.currentIndexName == 1)
                     if (salesExecutiveProvider.isExpanded ==
                         false) // Only show this button if not expanded
                       Padding(
@@ -241,7 +241,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       )
                     else
                       SizedBox(),
-                  if (salesExecutiveProvider.currentIndex == 1)
+                  if (salesExecutiveProvider.currentIndexName == 1)
                     if (salesExecutiveProvider
                         .isExpanded) // Only show this if expanded
                       Column(

@@ -182,15 +182,15 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerEmailCt,
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   title: "Email",
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                      return 'Please enter a valid email';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your email';
+                    // } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                    //   return 'Please enter a valid email';
+                    // }
                     return null;
                   },
                 );
@@ -361,16 +361,19 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: TextFormField2_Widget(
-                        controller: value3.enquiryCustomerRoomNumberCt,
-                        showMandatoryIcon: true,
-                        title: "Room Number",
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your Route';
-                          }
-                          return null;
-                        },
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 20.0,),
+                        child: TextFormField2_Widget(
+                          controller: value3.enquiryCustomerRoomNumberCt,
+                          showMandatoryIcon: false,
+                          title: "Room Number",
+                          validator: (value) {
+                            // if (value == null || value.isEmpty) {
+                            //   return 'Please enter your Room Number';
+                            // }
+                            return null;
+                          },
+                        ),
                       ),
                     ),
                   ],
@@ -545,17 +548,17 @@ const SizedBox(height: 10,),
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
                   controller:provider.enquiryCustomerNoOfDispenserCt ,
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   title: "Number of Dispenser ",
                   keyboardType: TextInputType.phone,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(20),
+                    LengthLimitingTextInputFormatter(6),
                   ],
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Route';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your Route';
+                    // }
                     return null;
                   },
                 );
@@ -692,8 +695,7 @@ const SizedBox(height: 10,),
                         title: "Current Prize",
                         keyboardType: TextInputType.phone,
                         inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(20),
+                          LengthLimitingTextInputFormatter(6),
                         ],
                         validator: (value) {
                           if (value == null || value.isEmpty) {

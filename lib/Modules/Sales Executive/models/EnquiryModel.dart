@@ -8,6 +8,7 @@ class EnquiryModel {
   String buildingNumber;
   String dndStatus;
   String enquiryStatus;
+  String followUpStatus;
   String roomNumber;
   String floor;
   int requiredBottles;
@@ -24,6 +25,7 @@ class EnquiryModel {
       this.buildingNumber,
       this.dndStatus,
       this.enquiryStatus,
+      this.followUpStatus,
       this.roomNumber,
       this.floor,
       this.requiredBottles,
@@ -41,6 +43,7 @@ class EnquiryModel {
        "188",
        "101",
       "Active",
+      "NOT_VIEWED",
       "New",
       "201",
        "2",

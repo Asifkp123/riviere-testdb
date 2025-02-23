@@ -21,6 +21,7 @@ class CustomerDetailsModel {
   final String buildingLocation;
   final String streetName;
   final String mainRoad;
+  final String landMark;
   final String serviceDay;
   final double latitude;
   final double longitude;
@@ -64,6 +65,7 @@ class CustomerDetailsModel {
     this.buildingLocation = '',
     this.streetName = '',
     this.mainRoad = '',
+    this.landMark = '',
     this.serviceDay = '',
     this.latitude = 0,
     this.longitude = 0,
@@ -154,6 +156,7 @@ class CustomerDetailsModel {
       buildingLocation: map['BUILDING_LOCATION'] ?? '',
       streetName: map['STREET_NAME'] ?? '',
       mainRoad: map['MAIN_ROAD'] ?? '',
+      landMark: map['LAND_MARK'] ?? '',
       serviceDay: map['DELIVERY_DAY'] ?? '',
       latitude: (map['LATITUDE']??0).toDouble(),
       longitude: (map['LONGITUDE']??0).toDouble(),
@@ -207,6 +210,7 @@ class CustomerDetailsModel {
       'BUILDING_LOCATION': buildingLocation,
       'STREET_NAME': streetName,
       'MAIN_ROAD': mainRoad,
+      'LAND_MARK': landMark,
       'DELIVERY_DAY': serviceDay,
       'LATITUDE': latitude,
       'LONGITUDE': longitude,
