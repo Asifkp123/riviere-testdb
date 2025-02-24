@@ -132,7 +132,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.only(),
                 child: Consumer<SalesExecutiveProvider>(

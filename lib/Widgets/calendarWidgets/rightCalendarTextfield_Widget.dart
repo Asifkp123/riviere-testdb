@@ -42,7 +42,7 @@ class CalendarTextfield_Widget extends StatelessWidget {
               enabledBorder: InputBorder.none,
               errorBorder: InputBorder.none,
               disabledBorder: InputBorder.none,
-              suffixIcon: Icon(
+              suffixIcon:  Icon(
                 Icons.calendar_month_outlined,
                 color: iconColor ?? blue3F9D,
               ),

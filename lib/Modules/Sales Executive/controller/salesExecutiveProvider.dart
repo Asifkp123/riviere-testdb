@@ -300,6 +300,51 @@ double fiveGallonTotalPrize=0;
     ProductModel('assets/petBottles/220ml.png',"500 ml x 24 Pcs", "10", 0,false,'',"PetBottle"),
     ProductModel('assets/petBottles/220ml.png',"1.5 Ltr x 12 Pcs", "10",0,false,'',"PetBottle"),
   ];
+List<ProductModel2>petBottleList2=[];
+  fetchPetBottles() {
+    db.collection("PRODUCTS").get().then((value) {
+      if (value.docs.isNotEmpty) {
+        petBottleList2.clear(); // Clear the list before adding new items
+
+        for (var element in value.docs) {
+          Map<dynamic, dynamic> map = element.data() as Map;
+          String price = '';
+          String offerPrice = '';
+          String offPrice = '';
+
+          if (map["PRODUCT_PRICE"] != null && map["PRODUCT_PRICE"]["AJMAN"] != null) {
+            // Get price data directly from AJMAN region
+            var ajmanData = map["PRODUCT_PRICE"]["AJMAN"];
+            price = ajmanData['PRICE'] ?? '';
+            offerPrice = ajmanData['OFFER_PRICE'] ?? '';
+            offPrice = ajmanData['OFF_PRICE'] ?? '';
+
+            // For debugging
+            print("price ... ${price}");
+            print("OFFER_PRICE ... ${offerPrice}");
+            print("OFF_PRICE ... ${offPrice}");
+          }
+          if (price.isNotEmpty) {
+            petBottleList2.add(ProductModel2(
+                map["PRODUCT_IMAGE"] ?? "",
+                map["PRODUCT_NAME"] ?? "",
+                price,
+                1,
+                false,
+                '', // No need for the entire price map
+                map["PRODUCT_CATEGORY"] ?? "",
+                offerPrice,
+                offPrice,
+                map["PRODUCT_SUBCATEGORY"] ?? ""
+            ));
+          }
+        }
+
+        notifyListeners();
+      }
+    });
+  }
+
   List<ProductModel>accessoriesList=[
     ProductModel('assets/hot&Cool Dispenser.png',"Hot & Cool Dispenser", "350",0, false,'',"Accessories"),
     ProductModel('assets/images/bottle rak.png', "Bottle Rak", "20", 0,false,'',"Accessories"),
@@ -496,7 +541,7 @@ double fiveGallonTotalPrize=0;
       enquiryMap["ADDED_BY_ID"]=userId;
       enquiryMap["ADDED_BY_NAME"]=userName;
       enquiryMap["ADDED_BY_PHONE"]=userPhone;
-      enquiryMap["ADDED_ADMIN_TYPE"]="SALES EXECUTIVE";
+      enquiryMap["ADDED_ADMIN_TYPE"]="SALES_EXECUTIVE";
       enquiryMap["ADDED_BY_DATE"]=now;
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
@@ -516,7 +561,7 @@ double fiveGallonTotalPrize=0;
       customerMap["ADDED_BY_ID"]=userId;
       customerMap["ADDED_BY_NAME"]=userName;
       customerMap["ADDED_BY_PHONE"]=userPhone;
-      customerMap["ADDED_ADMIN_TYPE"]="SALES EXECUTIVE";
+      customerMap["ADDED_ADMIN_TYPE"]="SALES_EXECUTIVE";
       customerMap["ADDED_BY_DATE"]=now;
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
 
@@ -525,7 +570,7 @@ double fiveGallonTotalPrize=0;
       enquiryMap["EDITED_BY_ID"]=userId;
       enquiryMap["EDITED_BY_NAME"]=userName;
       enquiryMap["EDITED_BY_PHONE"]=userPhone;
-      enquiryMap["EDITED_ADMIN_TYPE"]="SALES EXECUTIVE";
+      enquiryMap["EDITED_ADMIN_TYPE"]="SALES_EXECUTIVE";
       enquiryMap["EDITED_BY_DATE"]=now;
       enquiryMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       //// customer details
@@ -535,7 +580,7 @@ double fiveGallonTotalPrize=0;
       customerMap["EDITED_BY_ID"]=userId;
       customerMap["EDITED_BY_NAME"]=userName;
       customerMap["EDITED_BY_PHONE"]=userPhone;
-      customerMap["EDITED_ADMIN_TYPE"]="SALES EXECUTIVE";
+      customerMap["EDITED_ADMIN_TYPE"]="SALES_EXECUTIVE";
       customerMap["EDITED_BY_DATE"]=now;
       customerMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
 

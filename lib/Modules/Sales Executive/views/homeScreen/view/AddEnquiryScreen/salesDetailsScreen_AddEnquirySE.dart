@@ -223,9 +223,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT10,
-                  if (salesExecutiveProvider.currentIndexName == 1)
-                    if (salesExecutiveProvider.isExpanded ==
-                        false) // Only show this button if not expanded
+                  if (salesExecutiveProvider.currentIndexName == "Watchman")
+                    if (salesExecutiveProvider.isExpanded == false) // Only show this button if not expanded
                       Padding(
                         padding: const EdgeInsets.only(
                           top: 16,
@@ -242,10 +241,9 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             }),
                       )
                     else
-                      SizedBox(),
-                  if (salesExecutiveProvider.currentIndexName == 1)
-                    if (salesExecutiveProvider
-                        .isExpanded) // Only show this if expanded
+                      const SizedBox(),
+                  if (salesExecutiveProvider.currentIndexName == "Watchman")
+                    if (salesExecutiveProvider.isExpanded) // Only show this if expanded
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -255,9 +253,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             fontweight: wt500,
                             color: blue3F9D,
                           ),
-                          SizedBox(height: 10),
-                          Text(
-                              "No. of FOC Bottles"), // Space between header and content
+                          const SizedBox(height: 10),
+                          const Text("No. of FOC Bottles"), // Space between header and content
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -271,8 +268,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     InkWell(
-                                      onTap: () => salesExecutiveProvider
-                                          .decrementPaidBottlesFOC(),
+                                      onTap: () => salesExecutiveProvider.decrementPaidBottlesFOC(),
                                       child: const CircleAvatar(
                                         radius: 15,
                                         backgroundColor: blueF3FF,
@@ -285,8 +281,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     ),
                                     sizedBoxWT20,
                                     InkWell(
-                                      onTap: () => salesExecutiveProvider
-                                          .incrementPaidBottlesFOC(),
+                                      onTap: () => salesExecutiveProvider.incrementPaidBottlesFOC(),
                                       child: const CircleAvatar(
                                         radius: 15,
                                         backgroundColor: blueF3FF,
@@ -344,7 +339,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         ],
                       )
                     else
-                      SizedBox(),
+                      const SizedBox(),
                 ],
               ),
             ),

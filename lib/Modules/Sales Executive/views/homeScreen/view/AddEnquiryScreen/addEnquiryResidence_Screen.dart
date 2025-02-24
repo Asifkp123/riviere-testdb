@@ -235,7 +235,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               return TextFormField_Widget(
                 onPressed: (){
                   provider.setSelectedLocation();
-                  showLocationBottomSheet(context,"106","1",provider.enquiryCustomerLocationCt.text);
+                  showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text);
                 },
                 readOnly: true,
                 controller:provider.enquiryCustomerLocationCt,
@@ -579,6 +579,7 @@ const SizedBox(height: 10,),
                   ),
                   height: height / 18.7,
                   width: double.infinity,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     color: whiteFFFF,

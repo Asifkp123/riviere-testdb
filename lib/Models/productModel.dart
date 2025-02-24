@@ -7,6 +7,7 @@ class ProductModel {
   String plans;
   String productCategory;
 
+
   ProductModel(
       this.productImage,
       this.productName,
@@ -15,5 +16,31 @@ class ProductModel {
       this.isSelected,
       this.plans,
       this.productCategory,
+
+      );
+}
+class ProductModel2 {
+  String productImage;
+  String productName;
+  String price;
+  int salesCount;
+  bool isSelected;
+  String plans;
+  String productCategory;
+  String offerPrice;
+  String offPrice;
+  String region;
+
+  ProductModel2(
+      this.productImage,
+      this.productName,
+      this.price,
+      this.salesCount,
+      this.isSelected,
+      this.plans,
+      this.productCategory,
+      this.offerPrice,
+      this.offPrice,
+      this.region,
       );
 }

@@ -266,7 +266,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   onPressed: (){
                     provider.setSelectedLocation();
-                    showLocationBottomSheet(context,"106","1",provider.enquiryCustomerLocationCt.text);
+                    showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text);
                   },
                   readOnly: true,
                   controller:provider.enquiryCustomerLocationCt,
@@ -614,6 +614,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
           Consumer<SalesExecutiveProvider>(
               builder: (context23,provider,child) {
                 return Container(
+                    alignment: Alignment.center,
                     padding: const EdgeInsets.only(left: 12, top: 2),
                     height: height / 18.7,
                     width: double.infinity,

@@ -5,7 +5,7 @@ import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvi
 
 import '../Constants/myColors.dart';
 
-void showLocationBottomSheet(BuildContext context,String route,String region,String locationController) {
+void showLocationBottomSheet(BuildContext context,String locationController) {
   TextEditingController searchController = TextEditingController();
    searchController.text=locationController;
 
