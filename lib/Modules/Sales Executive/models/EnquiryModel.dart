@@ -4,6 +4,7 @@ class EnquiryModel {
   String buildingName;
   String customerName;
   String customerPhone;
+  String customerId;
   String route;
   String buildingNumber;
   String dndStatus;
@@ -21,6 +22,7 @@ class EnquiryModel {
       this.buildingName,
       this.customerName,
       this.customerPhone,
+      this.customerId,
       this.route,
       this.buildingNumber,
       this.dndStatus,
@@ -40,6 +42,7 @@ class EnquiryModel {
        "Dummy Building",
        "John Doe",
       "1234567890",
+      "CT1740056145380",
        "188",
        "101",
       "Active",

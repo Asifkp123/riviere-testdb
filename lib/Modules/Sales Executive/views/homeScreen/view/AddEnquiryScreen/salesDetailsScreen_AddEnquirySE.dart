@@ -21,6 +21,8 @@ import 'package:riviere/Widgets/coupenRedeemedContainer_widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../controller/serviceAgreementControllerForSE.dart';
+
 class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,fromWhere;
   String docId;
@@ -1260,8 +1262,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
               ),
             ),
             sizedBoxHT20,
-            Consumer<SalesExecutiveProvider>(
-              builder: (context23,provider,child) {
+            Consumer2<SalesExecutiveProvider,ServiceAgreementProviderForSE>(
+              builder: (context23,provider,agreementPro,child) {
                 return provider.petBottleList.where((product) => product.isSelected).isNotEmpty||
                     provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| provider.fiveGallonTotalPrize!=0?
                   Padding(
@@ -1288,8 +1290,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         }
                         if (!hasValidationErrors) {
                           provider.continueEnquiryOn();
-                          print("hssssssssssssssssss : " + docId);
-
                           if (provider.isContinueEnquiry) {
                             await provider.addEnquiryFromContinue(docId);
                             await provider.getCustomerDetails(docId).then((customerDetailsModel) {
@@ -1329,9 +1329,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     'amount': amount.toString(),
                                   });
                                 });
-
+                                agreementPro.updateIndex(1);
                                 double totalAmount = items.fold(0.0, (price, element) =>
                                 (price + double.parse(element['amount'])));
+
                                 pushAndRemoveUntil(
                                     AgreementReceiptScreenSE(
                                       customerData: customerDetailsModel,

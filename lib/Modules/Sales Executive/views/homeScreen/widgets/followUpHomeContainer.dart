@@ -100,7 +100,7 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
                         ? InkWell(
                             onTap: () {
                               saleExPro.clearPickUpControllers();
-                              showFollowUpDateDialog(context,data!.enquiryId);
+                              showFollowUpDateDialog(context,data!.enquiryId,DateTime.now());
                             },
                             child: Container(
                               height: 30,
@@ -133,7 +133,7 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
                                 fontSize: font10,
                                 onPressed: onPressed ?? () {
                                      saleExPro.editFollowUpDate(data!.followUpDate);
-                                      showFollowUpDateDialog(context,data!.enquiryId);
+                                      showFollowUpDateDialog(context,data!.enquiryId,data!.followUpDate);
                                     },
                               ),
                             )
@@ -218,7 +218,7 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
 
 
 
-void showFollowUpDateDialog(BuildContext context,String enquiryId) {
+void showFollowUpDateDialog(BuildContext context,String enquiryId,var initialDate) {
   showDialog(
     context: context,
     builder: (BuildContext context56) => AlertDialog(
@@ -254,7 +254,7 @@ void showFollowUpDateDialog(BuildContext context,String enquiryId) {
             builder: (context45, provider, child) {
               return TextFormField(
                 readOnly: true,
-                onTap: () => provider.followupPickDate(context),
+                onTap: () => provider.followupPickDate(context,initialDate),
                 controller: provider.enquiryCustomerFollowUpDateCt,
                 style: const TextStyle(
                   fontWeight: FontWeight.w400,
@@ -265,7 +265,7 @@ void showFollowUpDateDialog(BuildContext context,String enquiryId) {
                   filled: true,
                   hintText: 'Select Date',
                   suffixIcon: InkWell(
-                    onTap: () => provider.followupPickDate(context),
+                    onTap: () => provider.followupPickDate(context,initialDate),
                     child: const Icon(
                       Icons.calendar_month_outlined,
                       color: Colors.black,
@@ -329,6 +329,7 @@ void showFollowUpDateDialog(BuildContext context,String enquiryId) {
                             text: 'Update',
                             onPressed: () {
                               if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
+                                print("enquiry id... "+enquiryId);
                                 provider.updateNextFollowUpDate(enquiryId,context);
                                 back(context);
                               }else{

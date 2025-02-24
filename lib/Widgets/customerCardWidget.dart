@@ -25,7 +25,6 @@ class CustomerCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enquiry = items ?? EnquiryModel.dummy();
-    final provider = Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<DriverProvider>(builder: (context48, value, child) {
@@ -177,7 +176,7 @@ class CustomerCardWidget extends StatelessWidget {
                                 enquiry.enquiryStatus=="SALE"
                                     ? Text_Widget(
                                         // text: 'dummy',
-                                        text: 'customer id..',
+                                        text: enquiry.customerId,
                                         fontSize: font13,
                                         color: grey5A5A,
                                       )

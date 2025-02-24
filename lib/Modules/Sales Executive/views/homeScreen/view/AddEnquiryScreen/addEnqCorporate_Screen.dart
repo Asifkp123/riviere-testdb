@@ -320,80 +320,31 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                         },
                       ),
                     ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 20.0,),
-                        child: PopupMenuButton<String>(
-                          position: PopupMenuPosition.under,
-                          color: Colors.white,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: Colors.white),
-                              borderRadius: BorderRadius.circular(14),
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context12,provider,child) {
+                          return Expanded(
+                            flex: 1,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 15.0,),
+                              child: TextFormField2_Widget(
+                                onPressed: (){
+                                  provider.setSelectedDeliveryDay();
+                                  showWeekBottomSheet(context,provider.enquiryCustomerDeliveryDayCt.text);
+                                },
+                                readOnly: true,
+                                controller:provider.enquiryCustomerDeliveryDayCt,
+                                showMandatoryIcon: true,
+                                title: "Delivery day",
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return 'Please select your Delivery day",';
+                                  }
+                                  return null;
+                                },
+                              ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  provider.selectedDay,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: "Poppins",
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                const Icon(Icons.keyboard_arrow_down), // Dropdown icon
-                              ],
-                            ),
-                          ),
-                          // Called when a menu item is selected
-                          onSelected: (String newValue) {
-                            provider.pickWeek(newValue);
-
-                          },
-                          // Build the menu items
-                          itemBuilder: (BuildContext context) {
-                            return provider.daysOfWeek.map<PopupMenuEntry<String>>((String value) {
-                              return PopupMenuItem<String>(
-                                value: value,
-                                child: Text(
-                                  value,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: "Poppins",
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              );
-                            }).toList();
-                          },
-                        ),
-                        // child: Column(
-                        //   crossAxisAlignment: CrossAxisAlignment.start,
-                        //   children: [
-                        //     Text(
-                        //       "Delivery Day",
-                        //       style: GoogleFonts.poppins(
-                        //           textStyle: TextStyle(
-                        //               color: grey5454,
-                        //               fontSize: font13,
-                        //               fontWeight: wt400)),
-                        //     ),
-                        //     sizedBoxHT10,
-                        //     Text(
-                        //       'Monday',
-                        //       style: GoogleFonts.poppins(
-                        //           textStyle: TextStyle(
-                        //               color: black0000,
-                        //               fontSize: font13,
-                        //               fontWeight: wt400)),
-                        //     ),
-                        //   ],
-                        // ),
-                      ),
+                          );
+                        }
                     ),
                   ],
                 );
@@ -420,7 +371,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                     ),
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.only(left: 20.0,),
+                        padding: const EdgeInsets.only(left: 15.0,),
                         child: TextFormField2_Widget(
                           controller: value3.enquiryCustomerRoomNumberCt,
                           showMandatoryIcon: false,

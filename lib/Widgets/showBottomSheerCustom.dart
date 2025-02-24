@@ -35,21 +35,31 @@ void showLocationBottomSheet(BuildContext context,String route,String region,Str
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    const Padding(
+                      padding: EdgeInsets.only(left: 8.0),
+                      child: Text(
+                        "Select or Add Location",
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                     IconButton(
-                      icon: const Icon(Icons.arrow_back_ios, size: 18),
+                      icon: Container(
+                          height: 23,
+                          width: 23,
+                          decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.black,)
+                          ),
+                          child: const Icon(Icons.close, size: 18,color: Colors.black,)),
                       onPressed: () => Navigator.pop(context),
                     ),
-                    const SizedBox(width: 3),
-                    const Text(
-                      "Select or Add Location",
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(width: 48),
                   ],
                 ),
+
                 const SizedBox(height: 10),
                 Consumer<SalesExecutiveProvider>(
                   builder: (context12,provider,child) {
@@ -164,43 +174,59 @@ void showLocationBottomSheet(BuildContext context,String route,String region,Str
                           builder: (context12,provider,child) {
                           return ElevatedButton(
                             onPressed: () {
-                              double bottomPadding = MediaQuery.of(context).size.height * 0.85;
-                              double snackBarPosition = 30 + bottomPadding;
+
                               if( provider.enquiryCustomerLocationCt.text.isNotEmpty||searchController.text.isNotEmpty){
                                 if(searchController.text.isNotEmpty&&provider.enquiryCustomerLocationCt.text.isEmpty){
                                   bool containsLocation = provider.filteredLocationList.any((location) => location.locationName ==  searchController.text,);
                                   if(!containsLocation){
                                     provider.setLocation(searchController.text);
                                   }else{
-                                    SnackBar snackBar = SnackBar(duration: const Duration(seconds: 3),
-                                      content: const Text('Location already exists',
-                                          style: TextStyle(fontSize: 15)),
-                                      backgroundColor: Colors.red,
-                                      dismissDirection: DismissDirection.up,
-                                      behavior: SnackBarBehavior.floating,
-                                      margin: EdgeInsets.only(
-                                          bottom: snackBarPosition,
+                                    ScaffoldMessenger.of(context).clearSnackBars();
+                                    final screenHeight = MediaQuery.of(context).size.height;
+                                    final safeBottomMargin = screenHeight * 0.8;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        duration: const Duration(seconds: 3),
+                                        content: const Text(
+                                            'Location already exists',
+                                          style: TextStyle(fontSize: 15),
+                                        ),
+                                        backgroundColor: Colors.red,
+                                        dismissDirection: DismissDirection.up,
+                                        behavior: SnackBarBehavior.floating,
+                                        margin: EdgeInsets.only(
+                                          bottom: safeBottomMargin,
                                           left: 10,
-                                          right: 10),
+                                          right: 10,
+                                        ),
+                                      ),
                                     );
-                                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+
                                   }
                                 }else{
                                   finish(context);
                                 }
                               }else{
-                                SnackBar snackBar = SnackBar(duration: const Duration(seconds: 3),
-                                  content: const Text('Please select or add location',
-                                      style: TextStyle(fontSize: 15)),
-                                  backgroundColor: Colors.red,
-                                  dismissDirection: DismissDirection.up,
-                                  behavior: SnackBarBehavior.floating,
-                                  margin: EdgeInsets.only(
-                                      bottom: snackBarPosition,
+                                ScaffoldMessenger.of(context).clearSnackBars();
+                                final screenHeight = MediaQuery.of(context).size.height;
+                                final safeBottomMargin = screenHeight * 0.8;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    duration: const Duration(seconds: 3),
+                                    content: const Text(
+                                      'Please select or add location',
+                                      style: TextStyle(fontSize: 15),
+                                    ),
+                                    backgroundColor: Colors.red,
+                                    dismissDirection: DismissDirection.up,
+                                    behavior: SnackBarBehavior.floating,
+                                    margin: EdgeInsets.only(
+                                      bottom: safeBottomMargin,
                                       left: 10,
-                                      right: 10),
+                                      right: 10,
+                                    ),
+                                  ),
                                 );
-                                ScaffoldMessenger.of(context).showSnackBar(snackBar);
                               }
                               },
                             style: ElevatedButton.styleFrom(
@@ -267,19 +293,29 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    const Padding(
+                      padding: EdgeInsets.only(left: 8.0),
+                      child: Text(
+                        "Select or Add Building",
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+
                     IconButton(
-                      icon: const Icon(Icons.arrow_back_ios, size: 18),
+                      icon: Container(
+                        height: 23,
+                          width: 23,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.black,)
+                          ),
+                          child: const Icon(Icons.close, size: 18,color: Colors.black,)),
                       onPressed: () => Navigator.pop(context),
                     ),
-                    const SizedBox(width: 3),
-                    const Text(
-                      "Select or Add Building",
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(width: 48),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -396,26 +432,32 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                           builder: (context12,provider,child) {
                           return ElevatedButton(
                             onPressed: () {
-                              double bottomPadding = MediaQuery.of(context).size.height * 0.75;
-                              double snackBarPosition = 30 + bottomPadding;
                               if( provider.enquiryCustomerBuildingNameCt.text.isNotEmpty||searchController.text.isNotEmpty){
                                 if(searchController.text.isNotEmpty&&provider.enquiryCustomerBuildingNameCt.text.isEmpty){
                                   bool containsBuildingName= provider.filteredBuildingsList.any((location) => location.buildingName ==  searchController.text,);
                                   if(!containsBuildingName){
                                     provider.setBuildingName(searchController.text);
                                   }else{
-                                    SnackBar snackBar = SnackBar(duration: const Duration(seconds: 3),
-                                      content: const Text('Building already exists',
-                                          style: TextStyle(fontSize: 15)),
-                                      backgroundColor: Colors.red,
-                                      dismissDirection: DismissDirection.up,
-                                      behavior: SnackBarBehavior.floating,
-                                      margin: EdgeInsets.only(
-                                          bottom: snackBarPosition,
+                                    ScaffoldMessenger.of(context).clearSnackBars();
+                                    final screenHeight = MediaQuery.of(context).size.height;
+                                    final safeBottomMargin = screenHeight * 0.8;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        duration: const Duration(seconds: 3),
+                                        content: const Text(
+                                          'Building already exists',
+                                          style: TextStyle(fontSize: 15),
+                                        ),
+                                        backgroundColor: Colors.red,
+                                        dismissDirection: DismissDirection.up,
+                                        behavior: SnackBarBehavior.floating,
+                                        margin: EdgeInsets.only(
+                                          bottom: safeBottomMargin,
                                           left: 10,
-                                          right: 10),
+                                          right: 10,
+                                        ),
+                                      ),
                                     );
-                                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
                                   }
                                 }else{
                                   if(searchController.text.isNotEmpty){
@@ -424,18 +466,26 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                                   finish(context);
                                 }
                               }else{
-                                SnackBar snackBar = SnackBar(duration: const Duration(seconds: 3),
-                                  content: const Text('Please select or add Building name ',
-                                      style: TextStyle(fontSize: 15)),
-                                  backgroundColor: Colors.red,
-                                  dismissDirection: DismissDirection.up,
-                                  behavior: SnackBarBehavior.floating,
-                                  margin: EdgeInsets.only(
-                                      bottom: snackBarPosition,
+                                ScaffoldMessenger.of(context).clearSnackBars();
+                                final screenHeight = MediaQuery.of(context).size.height;
+                                final safeBottomMargin = screenHeight * 0.8;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    duration: const Duration(seconds: 3),
+                                    content: const Text(
+                                      'Please select or add Building name ',
+                                      style: TextStyle(fontSize: 15),
+                                    ),
+                                    backgroundColor: Colors.red,
+                                    dismissDirection: DismissDirection.up,
+                                    behavior: SnackBarBehavior.floating,
+                                    margin: EdgeInsets.only(
+                                      bottom: safeBottomMargin,
                                       left: 10,
-                                      right: 10),
+                                      right: 10,
+                                    ),
+                                  ),
                                 );
-                                ScaffoldMessenger.of(context).showSnackBar(snackBar);
                               }
                               },
                             style: ElevatedButton.styleFrom(
@@ -475,16 +525,14 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
 void showCurrentSupplierBottomSheet(BuildContext context,String route,String region,String supplierController) {
   TextEditingController searchController = TextEditingController();
    searchController.text=supplierController;
-
   int? selectedIndex;
-
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black54,
-    builder: (context) {
-      return StatefulBuilder(builder: (context, setState) {
+    builder: (context88) {
+      return StatefulBuilder(builder: (context56, setState) {
         return Container(
           width: MediaQuery.of(context).size.width,
           height: MediaQuery.of(context).size.height * 0.8,
@@ -502,19 +550,29 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
               children: [
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    const Padding(
+                      padding: EdgeInsets.only(left: 8.0),
+                      child: Text(
+                        "Select or Current Supplier",
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+
                     IconButton(
-                      icon: const Icon(Icons.arrow_back_ios, size: 18),
+                      icon: Container(
+                          height: 23,
+                          width: 23,
+                          decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.black,)
+                          ),
+                          child: const Icon(Icons.close, size: 18,color: Colors.black,)),
                       onPressed: () => Navigator.pop(context),
                     ),
-                    const SizedBox(width: 3),
-                    const Text(
-                      "Select or Current Supplier",
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(width: 48),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -630,26 +688,32 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                           builder: (context12,provider,child) {
                           return ElevatedButton(
                             onPressed: () {
-                              double bottomPadding = MediaQuery.of(context).size.height * 0.75;
-                              double snackBarPosition = 30 + bottomPadding;
                               if( provider.enquiryCustomerCurrentSupplierCt.text.isNotEmpty||searchController.text.isNotEmpty){
                                 if(searchController.text.isNotEmpty&&provider.enquiryCustomerCurrentSupplierCt.text.isEmpty){
                                   bool containsBuildingName= provider.filteredCurrentSupplierList.any((location) => location.supplierName ==  searchController.text,);
                                   if(!containsBuildingName){
                                     provider.setCurrentSupplier(searchController.text);
                                   }else{
-                                    SnackBar snackBar = SnackBar(duration: const Duration(seconds: 3),
-                                      content: const Text('Building already exists',
-                                          style: TextStyle(fontSize: 15)),
-                                      backgroundColor: Colors.red,
-                                      dismissDirection: DismissDirection.up,
-                                      behavior: SnackBarBehavior.floating,
-                                      margin: EdgeInsets.only(
-                                          bottom: snackBarPosition,
+                                    ScaffoldMessenger.of(context).clearSnackBars();
+                                    final screenHeight = MediaQuery.of(context).size.height;
+                                    final safeBottomMargin = screenHeight * 0.8;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        duration: const Duration(seconds: 3),
+                                        content: const Text(
+                                            'Building already exists',
+                                          style: TextStyle(fontSize: 15),
+                                        ),
+                                        backgroundColor: Colors.red,
+                                        dismissDirection: DismissDirection.up,
+                                        behavior: SnackBarBehavior.floating,
+                                        margin: EdgeInsets.only(
+                                          bottom: safeBottomMargin,
                                           left: 10,
-                                          right: 10),
+                                          right: 10,
+                                        ),
+                                      ),
                                     );
-                                    ScaffoldMessenger.of(context).showSnackBar(snackBar);
                                   }
                                 }else{
                                   if(searchController.text.isNotEmpty){
@@ -658,18 +722,26 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                                   finish(context);
                                 }
                               }else{
-                                SnackBar snackBar = SnackBar(duration: const Duration(seconds: 3),
-                                  content: const Text('Please select or add Building name ',
-                                      style: TextStyle(fontSize: 15)),
-                                  backgroundColor: Colors.red,
-                                  dismissDirection: DismissDirection.up,
-                                  behavior: SnackBarBehavior.floating,
-                                  margin: EdgeInsets.only(
-                                      bottom: snackBarPosition,
+                                ScaffoldMessenger.of(context).clearSnackBars();
+                                final screenHeight = MediaQuery.of(context).size.height;
+                                final safeBottomMargin = screenHeight * 0.8;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    duration: const Duration(seconds: 3),
+                                    content: const Text(
+                                      'Please select or add Building name ',
+                                      style: TextStyle(fontSize: 15),
+                                    ),
+                                    backgroundColor: Colors.red,
+                                    dismissDirection: DismissDirection.up,
+                                    behavior: SnackBarBehavior.floating,
+                                    margin: EdgeInsets.only(
+                                      bottom: safeBottomMargin,
                                       left: 10,
-                                      right: 10),
+                                      right: 10,
+                                    ),
+                                  ),
                                 );
-                                ScaffoldMessenger.of(context).showSnackBar(snackBar);
                               }
                               },
                             style: ElevatedButton.styleFrom(
@@ -697,6 +769,110 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                     ],
                   ),
                 )
+              ],
+            ),
+          ),
+        );
+      });
+    },
+  );
+}
+
+void showWeekBottomSheet(BuildContext context,String weekController) {
+  TextEditingController searchController = TextEditingController();
+   searchController.text=weekController;
+
+  int? selectedIndex;
+
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black54,
+    builder: (context) {
+      return StatefulBuilder(builder: (context56, setState) {
+        return Container(
+          width: MediaQuery.of(context).size.width,
+          height: MediaQuery.of(context).size.height * 0.47,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.only(
+              left: 16,
+              right: 16,
+              top: 15,
+            ),
+            child: Column(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(left: 8.0),
+                      child: Text(
+                        "Select delivery day",
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+
+                    IconButton(
+                      icon: Container(
+                          height: 23,
+                          width: 23,
+                          decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.black,)
+                          ),
+                          child: const Icon(Icons.close, size: 18,color: Colors.black,)),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 10),
+                Expanded(
+                  child:Consumer<SalesExecutiveProvider>(
+                      builder: (context125,provider,child) {
+                        return ListView.separated(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: provider.daysOfWeek.length,
+                          separatorBuilder: (_, index) => const Divider(height: 1),
+                          itemBuilder: (_, index) {
+                            bool isSelected = selectedIndex == index;
+                            return InkWell(
+                              onTap: () {
+                                setState(() {
+                                  selectedIndex = index;
+                                  provider.pickWeek(provider.daysOfWeek[index]);
+                                  finish(context);
+
+                                });
+                              },
+                              child: Container(
+                                color: isSelected ? blueDBF3 : Colors.transparent,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                    horizontal: 10,
+                                  ),
+                                  child: Text(
+                                    provider.daysOfWeek[index],
+                                    style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      }
+                  ),
+                ),
               ],
             ),
           ),

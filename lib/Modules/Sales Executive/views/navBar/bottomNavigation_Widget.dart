@@ -30,289 +30,319 @@ class BottomNavigation extends StatelessWidget {
       VehicleStatusScreen(),
     ];
 
-    return Scaffold(
-      appBar: PreferredSize(
-        preferredSize:
-            mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 2
-                ? Size.fromHeight(96)
-                : Size.fromHeight(50),
-        child: Column(
-          children: [
-            AppBar(
-              scrolledUnderElevation: 0,
-              backgroundColor: whiteFFFF,
-              toolbarHeight: 50,
-              elevation: 0,
-              leading: const CircleAvatar(
-                radius: 0.1,
-                backgroundColor: whiteFFFF,
-                child: CircleAvatar(
-                  radius: 15,
-                  backgroundColor: whiteFFFF,
-                  backgroundImage: AssetImage('assets/person.png'),
+    return Consumer<SalesExecutiveProvider>(
+      builder: (context23,provider,child) {
+        return WillPopScope(
+          onWillPop: () async {
+            final now = DateTime.now();
+
+            if (provider.lastPressed == null ||
+                now.difference(provider.lastPressed!) > const Duration(seconds: 3)) {
+              provider.lastPressed = now;
+
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: const Text('Press back again to exit'),
+                  duration: const Duration(seconds: 3),
+                  backgroundColor: Colors.grey[800],
+                  behavior: SnackBarBehavior.floating,
+                  margin: const EdgeInsets.all(10),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-              ),
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              );
+              return false;
+            }
+
+            final result = await provider.showExitDialog(context);
+            return result ?? false;
+          },
+          child: Scaffold(
+            appBar: PreferredSize(
+              preferredSize:
+                  mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 2
+                      ? const Size.fromHeight(96)
+                      : const Size.fromHeight(50),
+              child: Column(
                 children: [
-                  Text_Widget(
-                    text: userName,
-                    fontSize: font14,
-                    color: blue3F9D,
-                    fontweight: wt600,
-                  ),
-                  Text_Widget(
-                    text: userPhone,
-                    fontSize: font14,
-                    color: grey5454,
-                    fontweight: wt600,
-                  ),
-                ],
-              ),
-              actions: [
-                IconButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => NotificationforSalesExecutive(),
+                  AppBar(
+                    scrolledUnderElevation: 0,
+                    backgroundColor: whiteFFFF,
+                    toolbarHeight: 50,
+                    elevation: 0,
+                    leading: const CircleAvatar(
+                      radius: 0.1,
+                      backgroundColor: whiteFFFF,
+                      child: CircleAvatar(
+                        radius: 15,
+                        backgroundColor: whiteFFFF,
+                        backgroundImage: AssetImage('assets/person.png'),
                       ),
-                    );
-                  },
-                  icon: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      const Icon(
-                        Icons.notifications_outlined,
-                        color: blue3F9D, // Replace with your blue color
-                        size: 24,
-                      ),
-                      Positioned(
-                        right: -2,
-                        top: -4,
-                        child: Container(
-                          padding: const EdgeInsets.all(2),
-                          decoration: const BoxDecoration(
-                            color: Colors.red,
-                            shape: BoxShape.circle,
-                          ),
-                          constraints: const BoxConstraints(
-                            minWidth: 17,
-                            minHeight: 17,
-                          ),
-                          child: const Center(
-                            child: Text(
-                              '3',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              textAlign: TextAlign.center,
+                    ),
+                    title: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: userName,
+                          fontSize: font14,
+                          color: blue3F9D,
+                          fontweight: wt600,
+                        ),
+                        Text_Widget(
+                          text: userPhone,
+                          fontSize: font14,
+                          color: grey5454,
+                          fontweight: wt600,
+                        ),
+                      ],
+                    ),
+                    actions: [
+                      IconButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => NotificationforSalesExecutive(),
                             ),
-                          ),
+                          );
+                        },
+                        icon: Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            const Icon(
+                              Icons.notifications_outlined,
+                              color: blue3F9D, // Replace with your blue color
+                              size: 24,
+                            ),
+                            Positioned(
+                              right: -2,
+                              top: -4,
+                              child: Container(
+                                padding: const EdgeInsets.all(2),
+                                decoration: const BoxDecoration(
+                                  color: Colors.red,
+                                  shape: BoxShape.circle,
+                                ),
+                                constraints: const BoxConstraints(
+                                  minWidth: 17,
+                                  minHeight: 17,
+                                ),
+                                child: const Center(
+                                  child: Text(
+                                    '3',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => const Information_Screen()),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.info_outline,
+                          color: blue3F9D,
+                          size: 24,
                         ),
                       ),
                     ],
                   ),
-                ),
-                IconButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => const Information_Screen()),
-                    );
-                  },
-                  icon: const Icon(
-                    Icons.info_outline,
-                    color: blue3F9D,
-                    size: 24,
-                  ),
-                ),
-              ],
-            ),
-            mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 2
-                ? Container(
-                    height: 45,
-                    width: MediaQuery.of(context).size.width,
-                    color: Colors.white,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Consumer<SalesExecutiveProvider>(
-                          builder: (context56, value, child) {
-                            print("sssssssssssss "+value.salesExecutiveRouteList.length.toString());
-                            return value.salesExecutiveRouteList.isNotEmpty?
-                            ListView.builder(
-                              padding: EdgeInsets.zero,
-                              itemCount: value.salesExecutiveRouteList.length,
-                              shrinkWrap: true,
-                              scrollDirection: Axis.horizontal,
-                              itemBuilder: (BuildContext context12, int index) {
-                                bool isSelected = value.selectedRouteIndex == index;
-                                return GestureDetector(
-                                  onTap: () {
-                                    value.selectRoute(index);
-                                  },
-                                  child: Container(
-                                    margin: const EdgeInsets.symmetric(horizontal: 6),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 15, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          offset: Offset(0, 0),
-                                          color: grey0D0D,
-                                          blurRadius: 1,
-                                          spreadRadius: 1,
+                  mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 2
+                      ? Container(
+                          height: 45,
+                          width: MediaQuery.of(context).size.width,
+                          color: Colors.white,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Consumer<SalesExecutiveProvider>(
+                                builder: (context56, value, child) {
+                                  return value.salesExecutiveRouteList.isNotEmpty?
+                                  ListView.builder(
+                                    padding: EdgeInsets.zero,
+                                    itemCount: value.salesExecutiveRouteList.length,
+                                    shrinkWrap: true,
+                                    scrollDirection: Axis.horizontal,
+                                    itemBuilder: (BuildContext context12, int index) {
+                                      bool isSelected = value.selectedRouteIndex == index;
+                                      return GestureDetector(
+                                        onTap: () {
+                                          value.selectRoute(index);
+                                        },
+                                        child: Container(
+                                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 15, vertical: 5),
+                                          decoration: BoxDecoration(
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                offset: Offset(0, 0),
+                                                color: grey0D0D,
+                                                blurRadius: 1,
+                                                spreadRadius: 1,
+                                              ),
+                                            ],
+                                            borderRadius: BorderRadius.circular(16),
+                                            color: isSelected
+                                                ? blue8ED0
+                                                : Colors
+                                                .white, // Change color based on selection
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              value.salesExecutiveRouteList[index],
+                                              style: TextStyle(
+                                                  color: isSelected ? whiteFFFF : black0000,
+                                                  fontSize: 14),
+                                            ),
+                                          ),
                                         ),
-                                      ],
-                                      borderRadius: BorderRadius.circular(16),
-                                      color: isSelected
-                                          ? blue8ED0
-                                          : Colors
-                                          .white, // Change color based on selection
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        value.salesExecutiveRouteList[index],
-                                        style: TextStyle(
-                                            color: isSelected ? whiteFFFF : black0000,
-                                            fontSize: 14),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ):const SizedBox.shrink();
-                          }),
-                    ),
-                  )
-                : SizedBox.shrink(),
-          ],
-        ),
-      ),
-      body: Consumer<MainProvider>(
-        builder: (context, mainProvider, child) {
-          return mainProvider.isLoading
-              ? Container(
-                  color: whiteF7F7,
-                  child: Center(
-                      child: Image.asset(
-                    'assets/loading.gif',
-                    scale: 10,
-                  )))
-              : _pages[mainProvider.selectedIndex];
-        },
-      ),
-      bottomNavigationBar: Container(
-        width: 410,
-        height: 70,
-        decoration: BoxDecoration(
-          color: blue3F9D,
-          boxShadow: [
-            BoxShadow(
-              color: black0000.withOpacity(0.2),
-              spreadRadius: 1,
-              blurRadius: 10,
-              offset: Offset(0, 0.75),
+                                      );
+                                    },
+                                  ):const SizedBox.shrink();
+                                }),
+                          ),
+                        )
+                      : SizedBox.shrink(),
+                ],
+              ),
             ),
-          ],
-        ),
-        child: Consumer2<MainProvider,SalesExecutiveProvider>(
-          builder: (context12,mainPro,saleExPro,child) {
-            return BottomNavigationBar(
-              currentIndex: mainPro.selectedIndex,
-              onTap: (index){
-                mainPro.onItemTapped(index);
-                switch(index){
-                  case 0:
-                    break;
-                    case 1:
-                    break;
-                    case 2:
-                      mainPro.currentCustomersScreenTabItem = 'Customers';
-                      saleExPro.searchAllCustomersList.clear();
-                      // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
-                    break;
-                  default:
-                    break;
-                }
+            body: Consumer<MainProvider>(
+              builder: (context, mainProvider, child) {
+                return mainProvider.isLoading
+                    ? Container(
+                        color: whiteF7F7,
+                        child: Center(
+                            child: Image.asset(
+                          'assets/loading.gif',
+                          scale: 10,
+                        )))
+                    : _pages[mainProvider.selectedIndex];
               },
-              backgroundColor: blue3F9D,
-              selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-              unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-              unselectedItemColor: whiteFFFF,
-              selectedItemColor: whiteFFFF,
-              showUnselectedLabels: true,
-              type: BottomNavigationBarType.fixed,
-              items: <BottomNavigationBarItem>[
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: mainPro.selectedIndex == 0 ? blue8ED0 : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
+            ),
+            bottomNavigationBar: Container(
+              width: 410,
+              height: 70,
+              decoration: BoxDecoration(
+                color: blue3F9D,
+                boxShadow: [
+                  BoxShadow(
+                    color: black0000.withOpacity(0.2),
+                    spreadRadius: 1,
+                    blurRadius: 10,
+                    offset: Offset(0, 0.75),
                   ),
-                  label: 'Home',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: mainPro.selectedIndex == 1 ? blue8ED0 : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Image.asset(
-                        scale: 2.5, 'assets/icons/salesReport_Icon.png'),
-                  ),
-                  label: 'Sales Report',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: mainPro.selectedIndex == 2 ? blue8ED0 : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child:
-                        Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
-                  ),
-                  label: 'Customers',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: mainPro.selectedIndex == 3 ? blue8ED0 : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Image.asset(
-                      scale: 2.5,
-                      'assets/icons/stockTransfer_Icon.png',
-                    ),
-                  ),
-                  label: 'Stock Transfer',
-                ),
-                BottomNavigationBarItem(
-                  icon: Container(
-                    height: 29,
-                    width: 29,
-                    decoration: BoxDecoration(
-                        color: mainPro.selectedIndex == 4 ? blue8ED0 : null,
-                        borderRadius: BorderRadius.circular(9)),
-                    child: Image.asset(
-                        scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
-                  ),
-                  label: 'Vehicle Status',
-                ),
-              ],
-            );
-          }
-        ),
-      ),
+                ],
+              ),
+              child: Consumer2<MainProvider,SalesExecutiveProvider>(
+                builder: (context12,mainPro,saleExPro,child) {
+                  return BottomNavigationBar(
+                    currentIndex: mainPro.selectedIndex,
+                    onTap: (index){
+                      mainPro.onItemTapped(index);
+                      switch(index){
+                        case 0:
+                          break;
+                          case 1:
+                          break;
+                          case 2:
+                            mainPro.currentCustomersScreenTabItem = 'Customers';
+                            saleExPro.searchAllCustomersList.clear();
+                            // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
+                          break;
+                        default:
+                          break;
+                      }
+                    },
+                    backgroundColor: blue3F9D,
+                    selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+                    unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+                    unselectedItemColor: whiteFFFF,
+                    selectedItemColor: whiteFFFF,
+                    showUnselectedLabels: true,
+                    type: BottomNavigationBarType.fixed,
+                    items: <BottomNavigationBarItem>[
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration: BoxDecoration(
+                              color: mainPro.selectedIndex == 0 ? blue8ED0 : null,
+                              borderRadius: BorderRadius.circular(9)),
+                          child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
+                        ),
+                        label: 'Home',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration: BoxDecoration(
+                              color: mainPro.selectedIndex == 1 ? blue8ED0 : null,
+                              borderRadius: BorderRadius.circular(9)),
+                          child: Image.asset(
+                              scale: 2.5, 'assets/icons/salesReport_Icon.png'),
+                        ),
+                        label: 'Sales Report',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration: BoxDecoration(
+                              color: mainPro.selectedIndex == 2 ? blue8ED0 : null,
+                              borderRadius: BorderRadius.circular(9)),
+                          child:
+                              Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
+                        ),
+                        label: 'Customers',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration: BoxDecoration(
+                              color: mainPro.selectedIndex == 3 ? blue8ED0 : null,
+                              borderRadius: BorderRadius.circular(9)),
+                          child: Image.asset(
+                            scale: 2.5,
+                            'assets/icons/stockTransfer_Icon.png',
+                          ),
+                        ),
+                        label: 'Stock Transfer',
+                      ),
+                      BottomNavigationBarItem(
+                        icon: Container(
+                          height: 29,
+                          width: 29,
+                          decoration: BoxDecoration(
+                              color: mainPro.selectedIndex == 4 ? blue8ED0 : null,
+                              borderRadius: BorderRadius.circular(9)),
+                          child: Image.asset(
+                              scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
+                        ),
+                        label: 'Vehicle Status',
+                      ),
+                    ],
+                  );
+                }
+              ),
+            ),
+          ),
+        );
+      }
     );
   }
 }

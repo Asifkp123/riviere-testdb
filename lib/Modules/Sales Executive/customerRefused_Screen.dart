@@ -63,7 +63,7 @@ class CustomerReferral_Screen extends StatelessWidget {
                       return  Padding(
                         padding: const EdgeInsets.only(right: 5,left: 10),
                         child: CalendarDateTextFieldWidget(
-                          controller:salesExProvider.customerFromDateCt ,
+                          controller:salesExProvider.customerFromDateCt,
                           label:salesExProvider.customerFromDateCt.text.isEmpty?'From Date':'',
                           iconColor: black0000, onPressed: () {
                           salesExProvider.customerFilterDateWise(context,"FROM_DATE","Referral",userId,salesExProvider.selectedRoute);
@@ -121,7 +121,17 @@ class CustomerReferral_Screen extends StatelessWidget {
                         var item=salesExPro.filterCustomersList[index];
                         return InkWell(
                           onTap: () {
-                            callNext(CustomerDetailsScreen(data: item), context);
+                            mainPro.toggleDismiss();
+                            salesExPro.clearPickUpControllers();
+                            salesExPro.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                              if (customerDetailsModel != null) {
+                                callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Customer details not found'))
+                                );
+                              }
+                            });
                           },
                           child: HomeContainer_Widget(items: item,),
                         );

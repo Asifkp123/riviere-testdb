@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:core';
+import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -380,11 +381,11 @@ double fiveGallonTotalPrize=0;
   TextEditingController enquiryCustomerBuildingNameCt = TextEditingController();
   TextEditingController enquiryCustomerBuildingNumberCt = TextEditingController();
   TextEditingController enquiryCustomerCurrentSupplierCt = TextEditingController();
+  TextEditingController enquiryCustomerDeliveryDayCt = TextEditingController();
 
   DateTime enquiryFollowUpDate=DateTime.now();
   double enquiryBuildingLocationLatitude=0;
   double enquiryBuildingLocationLongitude=0;
-  String selectedDay="Monday";
   String paymentMode="Cash";
   String paymentTerm="6 month";
   bool enquiryDndStatus=false;
@@ -471,7 +472,7 @@ double fiveGallonTotalPrize=0;
     enquiryMap["NUMBER_OF_DISPENSER"]=enquiryCustomerNoOfDispenserCt.text.isNotEmpty?int.parse(enquiryCustomerNoOfDispenserCt.text):0;
     enquiryMap["DND_STATUS"]=enquiryDndStatus?"YES":"NO";
     enquiryMap["REMARKS"]=enquiryCustomerRemarkCt.text;
-    enquiryMap["DELIVERY_DAY"]=selectedDay;
+    enquiryMap["DELIVERY_DAY"]=enquiryCustomerDeliveryDayCt.text;
     enquiryMap["LOCATION"]=enquiryCustomerLocationCt.text;
     enquiryMap["BOTTLE_PRIZE"]=6.5;
     enquiryMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
@@ -485,10 +486,12 @@ double fiveGallonTotalPrize=0;
     enquiryMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
 
     if(fromWhere=="NEW"){
+      key= "CT${DateTime.now().millisecondsSinceEpoch}";
       enquiryMap["ENQUIRY_DATE"]=now;
       enquiryMap["ENQUIRY_STATUS"]="SAVED";
       enquiryMap["FOLLOWUP_STATUS"]="NOT_VIEWED";
       enquiryMap["ENQUIRY_ID"]=docId;
+      enquiryMap["CUSTOMER_ID"]=key;
       enquiryMap["ADDED_DATE"]=DateTime.now();
       enquiryMap["ADDED_BY_ID"]=userId;
       enquiryMap["ADDED_BY_NAME"]=userName;
@@ -505,7 +508,7 @@ double fiveGallonTotalPrize=0;
       };
       enquiryMap["FOLLOWUP_HISTORY"]= FieldValue.arrayUnion([newFollowUp]);
       //// customer details
-      key= "CT${DateTime.now().millisecondsSinceEpoch}";
+      customerMap["ENQUIRY_ID"]=docId;
       customerMap["ENQUIRY_DATE"]=now;
       customerMap["CUSTOMER_STATUS"]="ACTIVE";
       customerMap["CUSTOMER_ID"]=key;
@@ -585,7 +588,7 @@ double fiveGallonTotalPrize=0;
     int.parse(enquiryCustomerNoOfDispenserCt.text) : 0;
     customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
     customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
-    customerMap["DELIVERY_DAY"] = selectedDay;
+    customerMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
     customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
     customerMap["BOTTLE_PRIZE"] = 6.5;
     customerMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
@@ -607,6 +610,7 @@ double fiveGallonTotalPrize=0;
         enquiryCustomerBuildingNameCt.text,
         enquiryCustomerNameCt.text,
         enquiryCustomerPhoneCt.text,
+        key,
         route,
         enquiryCustomerBuildingNumberCt.text,
         enquiryDndStatus ? "YES" : "NO",
@@ -682,7 +686,7 @@ if(fromWhere == "NEW"){
     isSameAsMobile = customerDetails.whatsappNumber == customerDetails.phone;
     isBachelor = customerDetails.isBachelor == "YES";
     isExistingCustomer = customerDetails.isExistingCustomer == "YES";
-    selectedDay = customerDetails.serviceDay;
+    enquiryCustomerDeliveryDayCt.text= customerDetails.serviceDay;
     selectedCustomerCategory = customerDetails.classification;
     currentIndexName = customerDetails.classification;
     enquiryBuildingLocationLatitude = customerDetails.latitude;
@@ -738,7 +742,7 @@ if(fromWhere == "NEW"){
      enquiryFollowUpDate=DateTime.now();
      enquiryBuildingLocationLatitude=0;
      enquiryBuildingLocationLongitude=0;
-     selectedDay="Monday";
+    enquiryCustomerDeliveryDayCt.text="";
      paymentMode="Cash";
      paymentTerm="6 month";
      enquiryDndStatus=false;
@@ -753,6 +757,9 @@ if(fromWhere == "NEW"){
       element.isSelected=false;
       element.plans='';
     }
+    facilityQuantity=0;
+    depositQuantity=0;
+    fiveGallonTotalPrize=0;
     notifyListeners();
   }
   bool isContinueEnquiry=false;
@@ -804,7 +811,7 @@ if(fromWhere == "NEW"){
       }
 
       enquiryMap["PRODUCTS"]=productsMap;
-
+    filterEnquiriesList[filterEnquiriesList.indexWhere((element)=>element.enquiryId==key)].enquiryStatus="SALE";
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     isContinueEnquiry=false;
     notifyListeners();
@@ -812,11 +819,11 @@ if(fromWhere == "NEW"){
 
   ///update follow up history
   DateTime? followUpDate =DateTime.now();
-  void followupPickDate(BuildContext context) async {
+  void followupPickDate(BuildContext context,var initialDate) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
-      firstDate:DateTime.now(),
+      initialDate: initialDate,
+      firstDate:initialDate,
       lastDate: DateTime(2101),
     );
     if (pickedDate != null) {
@@ -826,6 +833,7 @@ if(fromWhere == "NEW"){
     }
   }
   clearPickUpControllers(){
+    print("lkkkkkkkkkkkkkkkkkklc");
     enquiryCustomerRemarkCt.clear();
     enquiryCustomerFollowUpDateCt.clear();
     followUpDate=null;
@@ -854,8 +862,11 @@ editFollowUpDate(DateTime followUpDate){
       "FOLLOWUP_HISTORY": FieldValue.arrayUnion([newFollowUp])
     },);
     int index = filterEnquiriesList.indexWhere((element) => element.enquiryId ==enquiryId);
-    filterEnquiriesList[index].followUpStatus="VIEWED";
-    filterEnquiriesList[index].followUpDate=followUpDate!;
+    if(index!=-1){
+      filterEnquiriesList[index].followUpStatus="VIEWED";
+      filterEnquiriesList[index].followUpDate=followUpDate!;
+    }
+
     notifyListeners();
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Follow-up date added successfully'),backgroundColor: green00A82A,),
@@ -927,8 +938,10 @@ editFollowUpDate(DateTime followUpDate){
       });
 
       int index = filterEnquiriesList.indexWhere((element) => element.enquiryId == enquiryData.enquiryId);
-      filterEnquiriesList[index].followUpStatus="VIEWED";
-      filterEnquiriesList[index].followUpDate=followUpDate!;
+      if(index!=-1){
+        filterEnquiriesList[index].followUpStatus="VIEWED";
+        filterEnquiriesList[index].followUpDate=followUpDate!;
+      }
       notifyListeners();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Follow-up date added successfully'),backgroundColor: green00A82A,),
@@ -941,7 +954,7 @@ editFollowUpDate(DateTime followUpDate){
 
   /// select week
   pickWeek(String week){
-    selectedDay= week;
+    enquiryCustomerDeliveryDayCt.text= week;
     notifyListeners();
   }
   /// select payment mode
@@ -1124,13 +1137,19 @@ setSelectedBuildingName(){
 }
 
 setSelectedCurrentSupplier(){
-    print("dddddddddddddd ${enquiryCustomerCurrentSupplierCt.text}");
+    debugPrint("dddddddddddddd ${enquiryCustomerCurrentSupplierCt.text}");
     filteredCurrentSupplierList =currentSupplierList
       .where((location) => location.supplierName.toLowerCase()
       .contains(enquiryCustomerCurrentSupplierCt.text.toLowerCase()))
       .toList();
   notifyListeners();
 }
+  setSelectedDeliveryDay(){
+    daysOfWeek.where((week) => week.toLowerCase()
+        .contains(enquiryCustomerDeliveryDayCt.text.toLowerCase()))
+        .toList();
+    notifyListeners();
+  }
   double calculateOrderTotal() {
     // 1. Five Gallon Bottle total
     double fiveGallonTotal = fiveGallonTotalPrize;
@@ -1253,6 +1272,7 @@ homeListLoaderOn(){
           map["BUILDING_NAME"] ?? "",
           map["NAME"] ?? "",
           map["PHONE"] ?? "",
+          map["CUSTOMER_ID"] ?? "",
           map["ROUTE"] ?? "",
           map["BUILDING_NUMBER"] ?? "",
           map["DND_STATUS"] ?? "",
@@ -1338,6 +1358,21 @@ homeListLoaderOn(){
       return null;
     }
   }
+
+  updateNotRequiredFollowup(String enquiryId) async {
+    filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryId);
+    db.collection("ENQUIRIES").doc(enquiryId).set({"ENQUIRY_STATUS":"NOT_REQUIRED",
+     "NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
+
+    notifyListeners();
+    
+  }
+  bool isNotFollowUp=false;
+  setFollowupNotRequired(bool value){
+    isNotFollowUp=value;
+    notifyListeners();
+  }
+
 /// agreement receipt
 
 bool isDownloading=false;
@@ -1398,11 +1433,12 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           followUpDate= timestamp.toDate();
         }
         customersList.add(EnquiryModel(
-            element.id,
+            map["ENQUIRY_ID"] ?? "",
             map["CUSTOMER_CATEGORY"] ?? "",
             map["BUILDING_NAME"] ?? "",
             map["NAME"] ?? "",
             map["PHONE"] ?? "",
+           element.id,
             map["ROUTE"] ?? "",
             map["BUILDING_NUMBER"] ?? "",
             map["DND_STATUS"] ?? "",
@@ -1511,13 +1547,14 @@ searchAllCustomersList.clear();
           followUpDate= timestamp.toDate();
         }
         searchAllCustomersList.add(EnquiryModel(
-            element.id,
+            map["ENQUIRY_ID"] ?? "",
             map["CUSTOMER_CATEGORY"] ?? "",
             map["BUILDING_NAME"] ?? "",
             map["NAME"] ?? "",
             map["PHONE"] ?? "",
+            element.id,
             map["ROUTE"] ?? "",
-            map["BUILDING_NUMBER"] ?? "",
+            map["BUILDING_NUMBER"]?? "",
             map["DND_STATUS"] ?? "",
             map["ENQUIRY_STATUS"] ?? '',
             map["FOLLOWUP_STATUS"] ?? '',
@@ -1592,13 +1629,68 @@ searchAllCustomersList.clear();
   }
 
   clearCalenderVariables(){
-    customerToDateCt.clear();
-    customerFromDateCt.clear();
+    customerToDateCt.text=outputDateFormat.format(DateTime.now());
+    customerFromDateCt.text=outputDateFormat.format(DateTime.now());
     notifyListeners();
   }
 
-
-
+  DateTime? lastPressed;
+  Future<bool?> showExitDialog(BuildContext context) {
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false, // User must tap button to close dialog
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+        ),
+        title: const Row(
+          children: [
+            Icon(Icons.warning_amber_rounded, color: Colors.amber),
+            SizedBox(width: 10),
+            Text('Exit App',
+              style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold
+              ),
+            ),
+          ],
+        ),
+        content: const Text(
+          'Are you sure you want to exit the application?',
+          style: TextStyle(fontSize: 16,fontFamily: "Poppins"),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(
+              'Cancel',
+              style: TextStyle(
+                color: Colors.grey[600],
+                fontSize: 16,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red[400],
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            onPressed: () =>  exit(0),
+            child: const Text(
+              'Exit',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
+        actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      ),
+    );
+  }
 
 }
 class UpdateButtonState {

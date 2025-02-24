@@ -74,7 +74,6 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                 color: whiteF7F7,
                 child: Consumer<SalesExecutiveProvider>(
                     builder: (context56, value, child) {
-                      print("sssssssssssss "+value.salesExecutiveRouteList.length.toString());
                   return value.salesExecutiveRouteList.isNotEmpty?
                     ListView.builder(
                     padding: EdgeInsets.zero,
@@ -146,6 +145,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                               flex: 3,
                               child: GestureDetector(
                                 onTap: () {
+                                  value.clearAddEnquiryControllers();
                                   value.updateIndex(buttonName[0]);
                                   value.setSelectedCategory(buttonName[0]);
                                 },
@@ -169,6 +169,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                               flex: 2,
                               child: GestureDetector(
                                 onTap: () {
+                                  value.clearAddEnquiryControllers();
                                   value.updateIndex(buttonName[1]);
                                   value.setSelectedCategory(buttonName[1]);
                                 },
@@ -197,6 +198,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                               flex: 3,
                               child: GestureDetector(
                                 onTap: () {
+                                  value.clearAddEnquiryControllers();
                                   value.updateIndex(buttonName[2]);
                                   value.setSelectedCategory(buttonName[2]);
                                 },
@@ -220,6 +222,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                               flex: 2,
                               child: GestureDetector(
                                 onTap: () {
+                                  value.clearAddEnquiryControllers();
                                   value.updateIndex(buttonName[3]);
                                   value.setSelectedCategory(buttonName[3]);
                                 },

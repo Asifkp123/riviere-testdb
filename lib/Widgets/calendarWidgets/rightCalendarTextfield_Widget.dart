@@ -25,7 +25,7 @@ class CalendarTextfield_Widget extends StatelessWidget {
         return Center(
           child: TextFormField(
             onTap: () {
-              provider.followupPickDate(context);
+              provider.followupPickDate(context,DateTime.now());
             },
             keyboardType: const TextInputType.numberWithOptions(),
             style: GoogleFonts.poppins(

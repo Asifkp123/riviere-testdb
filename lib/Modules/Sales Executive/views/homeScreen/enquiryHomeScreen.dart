@@ -59,6 +59,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                   onTap: () {
                     provider.clearPickUpControllers();
                     mainPro.toggleDismiss();
+                    provider.setFollowupNotRequired(false);
                     provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
                       if (customerDetailsModel != null) {
                         if(item.enquiryStatus!="SALE"){
@@ -66,6 +67,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                         }else{
                           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                           provider.downloadLoaderOff();
+
                         }
 
                       } else {
