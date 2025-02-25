@@ -1,6 +1,7 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
@@ -22,8 +23,8 @@ class SalesManagerMainProvider with ChangeNotifier{
   TextEditingController customerBuildingLocationController = TextEditingController();
   TextEditingController customerBuildingNameController = TextEditingController();
   TextEditingController customerDeliveryDayNameController = TextEditingController();
-  TextEditingController customerRoutesNameController = TextEditingController();
-  TextEditingController locationNameController = TextEditingController();
+  TextEditingController customerRouteController = TextEditingController();
+  TextEditingController customerLocationController = TextEditingController();
   TextEditingController customerName = TextEditingController();
   TextEditingController customerMobileNumber = TextEditingController();
   TextEditingController customerEmail = TextEditingController();
@@ -59,7 +60,7 @@ class SalesManagerMainProvider with ChangeNotifier{
   void setSelectedRoute(String name, int index) {
     selectedRouteName = name;
     selectedIndexRoutes = index;
-    customerRoutesNameController.text = name;
+    customerRouteController.text = name;
     notifyListeners();
   }
 
@@ -71,7 +72,7 @@ class SalesManagerMainProvider with ChangeNotifier{
   void setLocationName(String name, int index) {
     selectedLocationName = name;
     selectedLocationIndex = index;
-    locationNameController.text = name;
+    customerLocationController.text = name;
     notifyListeners();
   }
 
@@ -142,6 +143,7 @@ class SalesManagerMainProvider with ChangeNotifier{
   void updateSelectedIndex(int index) {
     _selectedIndexCustomerTab = index;
     clearAllCustomerData();
+    getAddCustomerCategory();
     notifyListeners();
   }
 
@@ -205,16 +207,18 @@ class SalesManagerMainProvider with ChangeNotifier{
 
     Map<String, dynamic> addCustomerDetails = {
       "CUSTOMER_ID": customerId,
+      "ADDED_BY":'',
+      "ADDED_DATE":DateTime.now(),
       "CUSTOMER_CATEGORY_NAME": buttonName[selectedIndexCustomerTab],
       "CUSTOMER_CATEGORY_ID":currentCategoryId,
-      "CUSTOMER_ROUTE": customerRoutesNameController.text,
+      "CUSTOMER_ROUTE": customerRouteController.text,
       "CUSTOMER_NAME": customerName.text,
       "CUSTOMER_BACHELOR": isBachelor? "YES":"NO",
       "EXISTING_CUSTOMER": isExistingCustomer? "YES":"NO",
       "CUSTOMER_MOBILE_NUMBER": customerMobileNumber.text,
       "CUSTOMER_WHATSAPP_NUMBER": customerWhatsappController.text,
       "CUSTOMER_EMAIL": customerEmail.text,
-      "CUSTOMER_LOCATION": locationNameController.text,
+      "CUSTOMER_LOCATION": customerLocationController.text,
       "CUSTOMER_BUILDING_NAME": customerBuildingNameController.text,
       "CUSTOMER_BUILDING_NUMBER": customerBuildingNumber.text,
       "CUSTOMER_DELIVERY_DATE": customerDeliveryDayNameController.text,
@@ -309,12 +313,13 @@ class SalesManagerMainProvider with ChangeNotifier{
   }
   // clear Cutomer fields....
   void clearAllCustomerData() {
-    customerRoutesNameController.clear();
+    customerRouteController.clear();
+    isSameAsMobileTwo = false;
     customerName.clear();
     customerMobileNumber.clear();
     customerWhatsappController.clear();
     customerEmail.clear();
-    locationNameController.clear();
+    customerLocationController.clear();
     customerBuildingNameController.clear();
     customerBuildingNumber.clear();
     customerDeliveryDayNameController.clear();
@@ -350,8 +355,9 @@ class SalesManagerMainProvider with ChangeNotifier{
   void validateAndSave(BuildContext context) async {
     if (customerName.text.isEmpty ||
         customerMobileNumber.text.isEmpty ||
-        locationNameController.text.isEmpty ||
-        customerRoutesNameController.text.isEmpty ||
+        customerLocationController.text.isEmpty ||
+        customerBuildingLocationController.text.isEmpty ||
+        customerRouteController.text.isEmpty ||
         customerBuildingNameController.text.isEmpty ||
         customerStreetName.text.isEmpty ||
         customerLandmark.text.isEmpty ||
@@ -369,15 +375,19 @@ class SalesManagerMainProvider with ChangeNotifier{
     back(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Customer added successfully!'),backgroundColor: greenE100),
+      SnackBar(content: Text('Customer added successfully!',
+      style: GoogleFonts.poppins(
+        color: whiteFFFF,
+      ),
+      ),backgroundColor: greenE100,),
     );
   }
 
   void validateAndSaveNormal(BuildContext context) async {
     if (customerName.text.isEmpty ||
         customerMobileNumber.text.isEmpty ||
-        locationNameController.text.isEmpty ||
-        customerRoutesNameController.text.isEmpty ||
+        customerLocationController.text.isEmpty ||
+        customerRouteController.text.isEmpty ||
         customerBuildingNameController.text.isEmpty ||
         customerStreetName.text.isEmpty ||
         customerLandmark.text.isEmpty

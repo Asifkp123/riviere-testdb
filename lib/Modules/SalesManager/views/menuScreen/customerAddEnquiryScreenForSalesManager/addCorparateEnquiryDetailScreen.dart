@@ -59,7 +59,7 @@ class _AddCorparateenquirydetailscreenSalesManagerState
                                 Consumer<SalesManagerMainProvider>(
                                   builder: (context, provider, child) {
                                     return TextFormField_Widget(
-                                      controller: provider.customerRoutesNameController,
+                                      controller: provider.customerRouteController,
                                       onPressed: () {
                                         showRoutesNameBottomSheetSalesManager(context);
                                       },
@@ -271,7 +271,7 @@ class _AddCorparateenquirydetailscreenSalesManagerState
                                 Consumer<SalesManagerMainProvider>(
                                   builder: (context, provider, child) {
                                     return TextFormField_Widget(
-                                      controller: provider.locationNameController,
+                                      controller: provider.customerLocationController,
                                       onPressed: () {
                                         admin.getLocationsForAdmin();
                                         showLocationNameBottomSheetSalesManager(context);
@@ -446,7 +446,6 @@ class _AddCorparateenquirydetailscreenSalesManagerState
                                             provider.customerBuildingLocationController,
                                             readOnly: true,
                                             onPressed: () {
-                                              print("ddddddddddddd");
                                               callNext(DetailedMapScreenSalesManager(
                                                 onLocationPicked:
                                                     (LatLng location, String address) {

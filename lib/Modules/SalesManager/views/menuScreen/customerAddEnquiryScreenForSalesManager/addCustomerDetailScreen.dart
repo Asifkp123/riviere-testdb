@@ -56,7 +56,7 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
                     Consumer<SalesManagerMainProvider>(
                       builder: (context, provider, child) {
                         return TextFormField_Widget(
-                          controller: provider.customerRoutesNameController,
+                          controller: provider.customerRouteController,
                           onPressed: () {
                             showRoutesNameBottomSheetSalesManager(context);
                           },
@@ -264,7 +264,7 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
                     Consumer<SalesManagerMainProvider>(
                       builder: (context, provider, child) {
                         return TextFormField_Widget(
-                          controller: provider.locationNameController,
+                          controller: provider.customerLocationController,
                           onPressed: () {
                             admin.getLocationsForAdmin();
                             showLocationNameBottomSheetSalesManager(context);
