@@ -6,69 +6,26 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_widget.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 class CustomerScreen extends StatelessWidget {
   CustomerScreen({super.key});
-  List<String> generateRoutes() {
-    return List.generate(
-      55,
-      (index) => 'Route-${101 + index}',
-    );
-  }
-
-  List<String> mineralCompanies = [
-    'Current Supplier',
-    'Masafi',
-    'Al Ain Water',
-    'Oasis Water',
-    'Mai Dubai',
-    'MonViso Water',
-    'Falcon Spring',
-    'Al Bayan Water',
-    'Aquafina (PepsiCo)',
-    'Nestlé Pure Life',
-    'Arwa Water',
-  ];
-  List<String> customerNames = [
-    'Muhammed Irfan',
-    'Omar Khalid',
-    'Zainab Ali',
-  ];
-  List<String> enquiryBy = [
-    'Sales Executive',
-    'Call Center',
-    'Sales Man',
-  ];
 
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final dbProvider = Provider.of<DatabaseFunctionProvider>(context);
+    dbProvider.getCustomers();
+    // Update customer count based on filtered customers
+    provider.customersCount = dbProvider.filteredCustomers.length;
 
-    int totalCustomers = customerNames.length;
-    int customersInDubai = customerNames.length;
-    int customersInAbuDhabi = 0;
-    int customersInAlAin = 0;
-    int customersInSharjah = 0;
-    int customersInAjman = 0;
-    provider.selectedCity == 'All'
-        ? provider.customersCount = totalCustomers
-        : provider.selectedCity == 'Dubai'
-            ? provider.customersCount = customersInDubai
-            : provider.selectedCity == 'Abu Dhabi'
-                ? provider.customersCount = customersInAbuDhabi
-                : provider.selectedCity == 'Al Ain'
-                    ? provider.customersCount = customersInAlAin
-                    : provider.selectedCity == 'Sharjah'
-                        ? provider.customersCount = customersInSharjah
-                        : provider.selectedCity == 'Ajman'
-                            ? provider.customersCount = customersInAjman
-                            : null;
     return Container(
       height: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -197,8 +154,16 @@ class CustomerScreen extends StatelessWidget {
                           title: "",
                           hintText: "Select Routes",
                           hintTextSize: 16,
-                          options: generateRoutes(),
-                          onSelected: (String selection) {},
+                          // Only show routes when a specific region is selected
+                          options: dbProvider.selectedRegion == 'All'
+                              ? []
+                              : dbProvider.getRouteNumbersForRegion(
+                                  dbProvider.selectedRegion),
+                          onSelected: (String selection) {
+                            dbProvider.updateRoute(selection);
+                          },
+                          // Disable when 'All' is selected
+                          //enabled: dbProvider.selectedRegion != 'All',
                           borderRadius: 30,
                           borderColor: grey9B9B,
                           showShadow: true,
@@ -243,142 +208,201 @@ class CustomerScreen extends StatelessWidget {
             ),
           ),
           SizedBox(height: 16),
-          if (provider.selectedCity == 'All' ||
-              provider.selectedCity == 'Dubai')
-            ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: provider.customersCount,
-                itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: InkWell(
-                      onTap: () {
-                        provider.showCustomerDetailScreen();
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: whiteEBEB)),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Image.asset(
-                                          'assets/icons/personWithCircle.png',
-                                          width: 25),
-                                      sizedBoxWT10,
-                                      Text(customerNames[index],
-                                          style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: black0000))),
-                                    ],
-                                  ),
-                                  sizedBoxHT10,
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Image.asset(
-                                              'assets/icons/buildingblackicon.png',
-                                              width: 25),
-                                          sizedBoxWT10,
-                                          Text('Shadiya Building',
-                                              style: GoogleFonts.poppins(
-                                                  textStyle: TextStyle(
-                                                      fontSize: 16,
-                                                      fontWeight: wt600,
-                                                      color: black1111))),
-                                        ],
-                                      ),
-                                      Row(
-                                        children: [
-                                          Image.asset(
-                                              'assets/icons/mage_building-b.png',
-                                              width: 25),
-                                          sizedBoxWT3,
-                                          Text('101',
-                                              style: GoogleFonts.poppins(
-                                                  textStyle: TextStyle(
-                                                      fontSize: 14,
-                                                      color: black1111))),
-                                          sizedBoxWT10
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                  sizedBoxHT10,
-                                  Row(
-                                    children: _buildDetailsRow(),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Column(
+          ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: dbProvider.filteredCustomers.length,
+              itemBuilder: (context, index) {
+                final customer = dbProvider.filteredCustomers[index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: InkWell(
+                    onTap: () {
+                      provider.showCustomerDetailScreen();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: whiteEBEB)),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                      color: blueF3FF,
-                                      borderRadius: BorderRadius.circular(15)),
-                                  padding: EdgeInsets.symmetric(
-                                      vertical: 5, horizontal: 10),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        size: 14,
-                                        Icons.person_outline,
-                                        color: blue3F9D,
-                                      ),
-                                      Text('  Residence Customer',
-                                          style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                  fontSize: 11,
-                                                  color: blue3F9D))),
-                                    ],
-                                  ),
-                                ),
-                                sizedBoxHT25,
                                 Row(
                                   children: [
                                     Image.asset(
-                                      'assets/mapButton.png',
-                                      scale: 2.5,
+                                        'assets/icons/personWithCircle.png',
+                                        width: 25),
+                                    sizedBoxWT10,
+                                    Text(customer.customerName,
+                                        style: GoogleFonts.poppins(
+                                            textStyle: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500,
+                                                color: black0000))),
+                                  ],
+                                ),
+                                sizedBoxHT10,
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Image.asset(
+                                            'assets/icons/buildingblackicon.png',
+                                            width: 25),
+                                        sizedBoxWT10,
+                                        Text(customer.buildingName,
+                                            style: GoogleFonts.poppins(
+                                                textStyle: TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight: wt600,
+                                                    color: black1111))),
+                                      ],
                                     ),
-                                    sizedBoxWT8,
-                                    Image.asset(
-                                      'assets/whatsAppButton.png',
-                                      scale: 2.5,
-                                    ),
-                                    sizedBoxWT8,
-                                    Image.asset(
-                                      'assets/callButton.png',
-                                      scale: 2.5,
+                                    Row(
+                                      children: [
+                                        Image.asset(
+                                            'assets/icons/mage_building-b.png',
+                                            width: 25),
+                                        sizedBoxWT3,
+                                        Text(customer.buildingNumber,
+                                            style: GoogleFonts.poppins(
+                                                textStyle: TextStyle(
+                                                    fontSize: 14,
+                                                    color: black1111))),
+                                        sizedBoxWT10
+                                      ],
                                     ),
                                   ],
                                 ),
+                                sizedBoxHT10,
+                                _buildCustomerDetails(customer),
                               ],
                             ),
-                          ],
-                        ),
+                          ),
+                          Column(
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                    color: blueF3FF,
+                                    borderRadius: BorderRadius.circular(15)),
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 5, horizontal: 10),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      size: 14,
+                                      Icons.person_outline,
+                                      color: blue3F9D,
+                                    ),
+                                    Text(' ${customer.customerType}',
+                                        style: GoogleFonts.poppins(
+                                            textStyle: TextStyle(
+                                                fontSize: 11,
+                                                color: blue3F9D))),
+                                  ],
+                                ),
+                              ),
+                              sizedBoxHT25,
+                              Row(
+                                children: [
+                                  Image.asset(
+                                    'assets/mapButton.png',
+                                    scale: 2.5,
+                                  ),
+                                  sizedBoxWT8,
+                                  Image.asset(
+                                    'assets/whatsAppButton.png',
+                                    scale: 2.5,
+                                  ),
+                                  sizedBoxWT8,
+                                  Image.asset(
+                                    'assets/callButton.png',
+                                    scale: 2.5,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                  );
-                })
-          else
-            CircularProgressIndicator(),
+                  ),
+                );
+              })
         ],
       ),
+    );
+  }
+
+  Widget _buildDetailItem(String icon, String text, {bool isBlue = false}) {
+    return Row(
+      children: [
+        Image.asset(icon, width: 25, color: isBlue ? blue8ED0 : null),
+        sizedBoxWT5,
+        Text(text,
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: isBlue ? blue8ED0 : black1111,
+              ),
+            )),
+        sizedBoxWT10,
+      ],
+    );
+  }
+
+  Widget _buildCustomerDetails(CustomerDetails customer) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _buildDetailItem('assets/icons/call.png', customer.mobileNumber),
+            _buildDetailItem('assets/icons/floor.png', customer.floor),
+            _buildDetailItem('assets/images/bed.png', customer.roomNumber),
+            _buildDetailItem('assets/images/location.png', customer.region,
+                isBlue: true),
+            _buildDetailItem(
+                'assets/icons/routeIcon.png', customer.routeNumber),
+          ],
+        ),
+        SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _buildDetailItem('assets/icons/emptyGallonBottleNew.png',
+                'Weekly: ${customer.weeklyConsumption}'),
+            _buildDetailItem(
+                'assets/icons/price.png', '${customer.bottlePrice} AED'),
+            _buildDetailItem(
+                'assets/icons/customer id.png', customer.customerId),
+          ],
+        ),
+        if (customer.landMark.isNotEmpty)
+          Row(
+            children: [
+              _buildDetailItem('assets/icons/location.png',
+                  'Landmark: ${customer.landMark}'),
+            ],
+          ),
+        if (customer.remark.isNotEmpty)
+          Row(
+            children: [
+              _buildDetailItem(
+                  'assets/icons/note.png', 'Note: ${customer.remark}'),
+            ],
+          ),
+      ],
     );
   }
 
@@ -466,37 +490,37 @@ class FilterButtons extends StatelessWidget {
     Key? key,
   }) : super(key: key);
 
-  final List<String> cities = [
-    'All',
-    'Abu Dhabi',
-    'Dubai',
-    'Sharjah',
-    'Ajman',
-    'Al Ain'
-  ];
-
   @override
   Widget build(BuildContext context) {
     final filterProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+    final dbProvider = Provider.of<DatabaseFunctionProvider>(context);
+
+    // Get regions from the database provider
+    final regions = [
+      'All',
+      ...dbProvider.regionModelList.map((region) => region.regionName)
+    ];
+
     return Row(
-      children: cities.map((city) {
+      children: regions.map((region) {
         return Padding(
           padding: const EdgeInsets.only(right: 8),
           child: GestureDetector(
             onTap: () {
-              filterProvider.setSelectedCity(city);
+              filterProvider.setSelectedCity(region);
+              dbProvider.updateRegion(region); // Remove the if-else condition
             },
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(
-                    color: filterProvider.selectedCity == city
+                    color: filterProvider.selectedCity == region
                         ? blue3F9D
                         : Colors.grey,
                     width: 1),
-                color: filterProvider.selectedCity == city
+                color: filterProvider.selectedCity == region
                     ? blue3F9D
                     : Colors.white,
               ),
@@ -504,14 +528,14 @@ class FilterButtons extends StatelessWidget {
                 child: Row(
                   children: [
                     Text(
-                      city,
+                      region,
                       style: TextStyle(
-                        color: filterProvider.selectedCity == city
+                        color: filterProvider.selectedCity == region
                             ? Colors.white
                             : Colors.black,
                       ),
                     ),
-                    filterProvider.selectedCity == city
+                    filterProvider.selectedCity == region
                         ? Container(
                             margin: EdgeInsets.only(left: 10),
                             decoration: BoxDecoration(

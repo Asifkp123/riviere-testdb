@@ -2,7 +2,6 @@ import 'dart:collection';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Constants/my_functions.dart';
 
 import '../models/adminModels.dart';
 
@@ -10,6 +9,9 @@ class DatabaseFunctionProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final TextEditingController addNewRouteController = TextEditingController();
   final TextEditingController _locationController = TextEditingController();
+  final TextEditingController currentSupplierController =
+      TextEditingController();
+  final TextEditingController buildingNameController = TextEditingController();
   List<SupplierModel> _suppliersList = [];
   List<SupplierModel> get suppliersList => _suppliersList;
 
@@ -29,6 +31,47 @@ class DatabaseFunctionProvider with ChangeNotifier {
   String _selectedBuildingLocation = '';
   String get selectedBuildingLocation => _selectedBuildingLocation;
 
+  String _selectedCustomerType = '';
+  String get selectedCustomerType => _selectedCustomerType;
+
+  List<CustomerTypeModel> _customerTypes = [];
+  List<String> get customerTypeNames =>
+      _customerTypes.map((type) => type.custName).toList();
+
+  Future<void> getCustomerTypes() async {
+    try {
+      final QuerySnapshot snapshot =
+          await db.collection("CUSTOMER_TYPES").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _customerTypes.clear();
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _customerTypes.add(CustomerTypeModel(
+            doc.id,
+            data['CUSTOMER_NAME'] ?? '',
+          ));
+        }
+
+        print('Fetched ${_customerTypes.length} customer types');
+      } else {
+        print('No customer types found in Firestore');
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching customer types: $e');
+      _customerTypes = [];
+      notifyListeners();
+    }
+  }
+
+  List<CustomerDetails> _customersList = [];
+  List<CustomerDetails> _filteredCustomers = [];
+  List<CustomerDetails> get filteredCustomers => _filteredCustomers;
+  bool isLoadingCustomers = false;
+
   DatabaseFunctionProvider() {
     getRouteDetails();
     getRegionsForAdmin();
@@ -36,6 +79,8 @@ class DatabaseFunctionProvider with ChangeNotifier {
     getLocations(); // Add this line to fetch locations when provider is initialized
     getSuppliers(); // Add this line
     getBuildings(); // Add this line
+    getCustomerTypes();
+    getCustomers();
   }
 
 
@@ -81,14 +126,12 @@ class DatabaseFunctionProvider with ChangeNotifier {
 
   void updateRegion(String newRegion) {
     _selectedRegion = newRegion;
-    _selectedRoute = ''; // Reset route when region changes
-    _selectedLocation = '';
-    _selectedBuilding = '';
-    _selectedBuildingLocation = ''; // Reset building location
-    _filteredRoutes =
-        routeDetailsList.where((route) => route.region == newRegion).toList();
-    _filterLocations(); // Update filtered locations
-    _filterBuildings(); // Add this line
+    if (newRegion == 'All') {
+      _selectedRoute = ''; // Clear route selection when 'All' is selected
+    }
+    _filterRoutes();
+    _filterLocations();
+    _filterCustomers();
     notifyListeners();
   }
 
@@ -96,6 +139,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
     _selectedRoute = newRoute;
     _selectedLocation = '';
     _filterLocations();
+    _filterCustomers(); // Add this line to filter customers when route changes
     notifyListeners();
   }
 
@@ -116,6 +160,11 @@ class DatabaseFunctionProvider with ChangeNotifier {
 
   void updateBuildingLocation(String location) {
     _selectedBuildingLocation = location;
+    notifyListeners();
+  }
+
+  void updateCustomerType(String customerType) {
+    _selectedCustomerType = customerType;
     notifyListeners();
   }
 
@@ -173,6 +222,9 @@ class DatabaseFunctionProvider with ChangeNotifier {
 
   // Optional: Method to get routes for a specific region
   List<String> getRouteNumbersForRegion(String region) {
+    if (region.isEmpty || region == 'All') {
+      return routeDetailsList.map((route) => route.routeNo).toList();
+    }
     return _filteredRoutes.map((route) => route.routeNo).toList();
   }
 
@@ -215,7 +267,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
             (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           ));
         }
-
+        _filterRoutes(); // Add this line to filter routes after fetching
         notifyListeners(); // ✅ Notify UI updates
       } else {
         print("No routes found in Firestore.");
@@ -498,7 +550,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
     required bool isBachelor,
     required bool isExistingCustomer,
     required bool doNotDisturb,
-     required String buildingLocation,
+    required String buildingLocation,
   }) async {
     try {
       if (_selectedRegion.isEmpty || _selectedRoute.isEmpty) {
@@ -545,5 +597,95 @@ class DatabaseFunctionProvider with ChangeNotifier {
       print('Error adding customer: $e');
       rethrow;
     }
+  }
+
+  Future<void> getCustomers() async {
+    try {
+      isLoadingCustomers = true;
+      notifyListeners();
+
+      final QuerySnapshot snapshot = await db.collection("CUSTOMERS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _customersList.clear();
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _customersList.add(CustomerDetails(
+            customerId: doc.id,
+            customerName: data['CUSTOMER_NAME'] ?? '',
+            region: data['REGION'] ?? '',
+            routeNumber: data['ROUTE_NUMBER'] ?? '',
+            location: data['LOCATION'] ?? '',
+            streetName: data['STREET_NAME'] ?? '',
+            mainRoad: data['MAIN_ROAD'] ?? '',
+            mobileNumber: data['MOBILE_NUMBER'] ?? '',
+            whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
+            buildingName: data['BUILDING_NAME'] ?? '',
+            buildingNumber: data['BUILDING_NUMBER'] ?? '',
+            floor: data['FLOOR'] ?? '',
+            roomNumber: data['ROOM_NUMBER'] ?? '',
+            email: data['EMAIL'] ?? '',
+            currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
+            weeklyConsumption: data['WEEKLY_CONSUMPTION'] ?? 0,
+            currentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
+            bottlePrice: (data['BOTTLE_PRICE'] ?? 0.0).toDouble(),
+            numberOfDispensers: data['NUMBER_OF_DISPENSERS'] ?? 0,
+            landMark: data['LANDMARK'] ?? '',
+            remark: data['REMARK'] ?? '',
+            isBachelor: data['IS_BACHELOR'] ?? false,
+            isExistingCustomer: data['IS_EXISTING_CUSTOMER'] ?? false,
+            doNotDisturb: data['DO_NOT_DISTURB'] ?? false,
+            addedDate:
+                (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            buildingLocation: data['BUILDING_LOCATION'] ?? '',
+            customerType: data['CUSTOMER_TYPE'] ?? 'Residence Customer',
+            status: data['STATUS'] ?? 'ACTIVE',
+          ));
+        }
+        _filterCustomers();
+        print('Fetched ${_customersList.length} customers');
+      }
+    } catch (e) {
+      print('Error fetching customers: $e');
+      _customersList = [];
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+  void _filterCustomers() {
+    if (_selectedRegion.isEmpty || _selectedRegion == 'All') {
+      // Show all customers when 'All' is selected
+      _filteredCustomers = _customersList;
+    } else if (_selectedRoute.isNotEmpty) {
+      // Filter by both region and route when route is selected
+      _filteredCustomers = _customersList
+          .where((customer) =>
+              customer.region == _selectedRegion &&
+              customer.routeNumber == _selectedRoute)
+          .toList();
+    } else {
+      // Filter by region only when no route is selected
+      _filteredCustomers = _customersList
+          .where((customer) => customer.region == _selectedRegion)
+          .toList();
+    }
+
+    print(
+        'Filtered ${_filteredCustomers.length} customers for region: $_selectedRegion, route: $_selectedRoute');
+  }
+
+  void _filterRoutes() {
+    if (_selectedRegion.isEmpty || _selectedRegion == 'All') {
+      _filteredRoutes = routeDetailsList; // Show all routes
+    } else {
+      _filteredRoutes = routeDetailsList
+          .where((route) => route.region == _selectedRegion)
+          .toList();
+    }
+    print(
+        'Filtered ${_filteredRoutes.length} routes for region $_selectedRegion');
   }
 }

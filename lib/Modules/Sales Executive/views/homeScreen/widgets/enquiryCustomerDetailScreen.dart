@@ -648,13 +648,13 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   sizedBoxHT5,
                   Consumer<SalesExecutiveProvider>(
                     builder: (context23,provider,child) {
-                      return customerData.followUpHistoryList!.isNotEmpty?
+                      return customerData.followUpHistoryList.isNotEmpty?
                         ListView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        itemCount: customerData.followUpHistoryList!.length,
+                        itemCount: customerData.followUpHistoryList.length,
                         itemBuilder: (BuildContext context45,int index) {
-                          var item=customerData.followUpHistoryList![index];
+                          var item=customerData.followUpHistoryList[index];
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 5),
                             child: Column(

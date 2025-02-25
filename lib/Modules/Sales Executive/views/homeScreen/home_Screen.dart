@@ -417,7 +417,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               backgroundColor: blue3F9D,
               onPressed: () {
                 provider.clearAddEnquiryControllers();
-                provider.fetchPetBottles();
+                // provider.fetchPetBottles();
                 provider.fetchLocation();
                 provider.fetchBuildings();
                 provider.fetchSuppliers();

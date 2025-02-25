@@ -1171,8 +1171,7 @@ bool isStaffLoading = false;
         }
       }
 
-      final routeValue = Provider.of<DatabaseFunctionProvider>(
-          context, listen: false);
+      final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
       // Get route ID.... and store database to list array.........
       List<String> selectedRouteIds = [];
       for (String routeNo in _selectedRoutes) {
@@ -1191,6 +1190,7 @@ bool isStaffLoading = false;
         "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION": _selectedRegion,
+        "STAFF_REGION_UPPERCASE": _selectedRegion.toUpperCase().replaceAll(' ', '_'),
         "STAFF_NAME": staffNameController.text,
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
@@ -1202,8 +1202,7 @@ bool isStaffLoading = false;
         "ADDED_TIME": DateTime.now(),
       };
 
-      await db.collection("STAFF_DETAILS").doc(staffId).set(
-          staffDetails, SetOptions(merge: true));
+      await db.collection("STAFF_DETAILS").doc(staffId).set(staffDetails, SetOptions(merge: true));
 
       print("Staff details added successfully");
 
