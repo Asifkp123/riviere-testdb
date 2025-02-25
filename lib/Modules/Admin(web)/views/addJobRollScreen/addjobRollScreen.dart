@@ -21,7 +21,7 @@ class AddJobRollScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Padding(
-        padding: const EdgeInsets.only(left: 10.0),
+        padding: const   EdgeInsets.only(left: 10.0),
         child: Consumer<DatabaseFunctionProvider>(
             builder: (context, value, child) {
           return Container(
