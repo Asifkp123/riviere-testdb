@@ -182,15 +182,15 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerEmailCt,
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   title: "Email",
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                      return 'Please enter a valid email';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your email';
+                    // } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                    //   return 'Please enter a valid email';
+                    // }
                     return null;
                   },
                 );
@@ -204,7 +204,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
               return TextFormField_Widget(
                 onPressed: (){
                   provider.setSelectedLocation();
-                  showLocationBottomSheet(context,"106","1",provider.enquiryCustomerLocationCt.text);
+                  showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text);
                 },
                 readOnly: true,
                 controller:provider.enquiryCustomerLocationCt,
@@ -262,80 +262,30 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                         },
                       ),
                     ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 20.0,),
-                        child: PopupMenuButton<String>(
-                          position: PopupMenuPosition.under,
-                          color: Colors.white,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: Colors.white),
-                              borderRadius: BorderRadius.circular(14),
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context12,provider,child) {
+                          return Expanded(
+                            flex: 1,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 15.0,),
+                              child: TextFormField2_Widget(
+                                onPressed: (){
+                                  showWeekBottomSheet(context,provider.enquiryCustomerDeliveryDayCt.text);
+                                },
+                                readOnly: true,
+                                controller:provider.enquiryCustomerDeliveryDayCt,
+                                showMandatoryIcon: true,
+                                title: "Delivery day",
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return 'Please select your Delivery day",';
+                                  }
+                                  return null;
+                                },
+                              ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  provider.selectedDay,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: "Poppins",
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                const Icon(Icons.keyboard_arrow_down), // Dropdown icon
-                              ],
-                            ),
-                          ),
-                          // Called when a menu item is selected
-                          onSelected: (String newValue) {
-                            provider.pickWeek(newValue);
-
-                          },
-                          // Build the menu items
-                          itemBuilder: (BuildContext context) {
-                            return provider.daysOfWeek.map<PopupMenuEntry<String>>((String value) {
-                              return PopupMenuItem<String>(
-                                value: value,
-                                child: Text(
-                                  value,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: "Poppins",
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              );
-                            }).toList();
-                          },
-                        ),
-                        // child: Column(
-                        //   crossAxisAlignment: CrossAxisAlignment.start,
-                        //   children: [
-                        //     Text(
-                        //       "Delivery Day",
-                        //       style: GoogleFonts.poppins(
-                        //           textStyle: TextStyle(
-                        //               color: grey5454,
-                        //               fontSize: font13,
-                        //               fontWeight: wt400)),
-                        //     ),
-                        //     sizedBoxHT10,
-                        //     Text(
-                        //       'Monday',
-                        //       style: GoogleFonts.poppins(
-                        //           textStyle: TextStyle(
-                        //               color: black0000,
-                        //               fontSize: font13,
-                        //               fontWeight: wt400)),
-                        //     ),
-                        //   ],
-                        // ),
-                      ),
+                          );
+                        }
                     ),
                   ],
                 );
@@ -361,16 +311,19 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: TextFormField2_Widget(
-                        controller: value3.enquiryCustomerRoomNumberCt,
-                        showMandatoryIcon: true,
-                        title: "Room Number",
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your Route';
-                          }
-                          return null;
-                        },
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 15.0,),
+                        child: TextFormField2_Widget(
+                          controller: value3.enquiryCustomerRoomNumberCt,
+                          showMandatoryIcon: false,
+                          title: "Room Number",
+                          validator: (value) {
+                            // if (value == null || value.isEmpty) {
+                            //   return 'Please enter your Room Number';
+                            // }
+                            return null;
+                          },
+                        ),
                       ),
                     ),
                   ],
@@ -442,7 +395,7 @@ const SizedBox(height: 10,),
                   title: "Street Name ",
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your Street name';
+                      return 'Please enter your Street ';
                     }
                     return null;
                   },
@@ -458,7 +411,7 @@ const SizedBox(height: 10,),
                   showMandatoryIcon: true,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your Main Road name';
+                      return 'Please enter your Main Road ';
                     }
                     return null;
                   },
@@ -545,17 +498,17 @@ const SizedBox(height: 10,),
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
                   controller:provider.enquiryCustomerNoOfDispenserCt ,
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   title: "Number of Dispenser ",
                   keyboardType: TextInputType.phone,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(20),
+                    LengthLimitingTextInputFormatter(6),
                   ],
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Route';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your Route';
+                    // }
                     return null;
                   },
                 );
@@ -592,6 +545,7 @@ const SizedBox(height: 10,),
           Consumer<SalesExecutiveProvider>(
               builder: (context23,provider,child) {
               return Container(
+                  alignment: Alignment.center,
                   padding: const EdgeInsets.only(
                     left: 12,
                   ),
@@ -652,9 +606,6 @@ const SizedBox(height: 10,),
                   controller: provider.enquiryCustomerRemarkCt,
                   title: "Remarks",
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Route';
-                    }
                     return null;
                   },
                 );
@@ -692,13 +643,9 @@ const SizedBox(height: 10,),
                         title: "Current Prize",
                         keyboardType: TextInputType.phone,
                         inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(20),
+                          LengthLimitingTextInputFormatter(6),
                         ],
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Prize';
-                          }
                           return null;
                         },
                       );
@@ -715,9 +662,6 @@ const SizedBox(height: 10,),
                           LengthLimitingTextInputFormatter(10),
                         ],
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your Route';
-                          }
                           return null;
                         },
                       );

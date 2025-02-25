@@ -28,7 +28,6 @@ class CustomersScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-
       body: SingleChildScrollView(
         child: Column(
           children: [

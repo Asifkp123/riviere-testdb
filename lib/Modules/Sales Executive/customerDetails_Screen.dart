@@ -21,9 +21,10 @@ import '../Salesman/views/customerScreen/views/customerDetailsScreen/in_hand_pro
 import 'Dialogs/deactivateCustomersDialog.dart';
 import 'inhand_products_for_executive.dart';
 import 'models/EnquiryModel.dart';
+import 'models/customerDetailsModel.dart';
 
 class CustomerDetailsScreen extends StatelessWidget {
-  EnquiryModel? data;
+  CustomerDetailsModel? data;
    CustomerDetailsScreen({super.key,this.data});
 int selectedindex =0;
   @override
@@ -65,13 +66,13 @@ int selectedindex =0;
                   children: [
                     sizedBoxHT10,
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Column(
                           children: [
                             sizedBoxHT10,
-                            CircleAvatar(
+                            const CircleAvatar(
                               radius: 22,
                               backgroundColor: whiteFFFF,
                               backgroundImage:
@@ -79,16 +80,17 @@ int selectedindex =0;
                             ),
                           ],
                         ),
+                        const SizedBox(width: 10,),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: 'Muhammed Al Waris P ',
+                              text: data!.name,
                               fontSize: font14,
                               fontweight: wt500,
                             ),
                             Text_Widget(
-                              text: '+0548392361',
+                              text: data!.phone,
                               fontSize: font14,
                             ),
                             Container(
@@ -107,7 +109,7 @@ int selectedindex =0;
                                   Padding(
                                     padding: const EdgeInsets.only(left: 2),
                                     child: Text_Widget(
-                                      text: data!.customerCategory,
+                                      text: data!.classification,
                                       fontSize: font10,
                                       color: blue3F9D,
                                     ),
@@ -117,45 +119,48 @@ int selectedindex =0;
                             ),
                           ],
                         ),
-                         IconTextButton_Widget(
-                          image: 'assets/icons/edit_Icon.png',
-                          label: 'Edit',
-                          onPressed: () {},
-                          backgroundColor: blue8ED0,
-                          iconColor: whiteFFFF,
-                          width: 70,
-                          height: 30,
-                          borderRadius: 4,
-                         )
+                         // IconTextButton_Widget(
+                         //  image: 'assets/icons/edit_Icon.png',
+                         //  label: 'Edit',
+                         //  onPressed: () {},
+                         //  backgroundColor: blue8ED0,
+                         //  iconColor: whiteFFFF,
+                         //  width: 70,
+                         //  height: 30,
+                         //  borderRadius: 4,
+                         // )
                       ],
                     ),
-
                     Row(
                       children: [
-                        Container(
-                          margin: const EdgeInsets.only(top: 16),
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 11, horizontal: 30),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: greyF4F5,
-                          ),
-                          child: Column(
-                            children: [
-                              Text_Widget(
-                                  text: 'Customer Status', fontSize: font10),
-                              sizedBoxHT3,
-                              Text_Widget(
-                                text: 'Active',
-                                fontSize: font16,
-                                fontweight: wt700,
-                                color: greenCB00,
-                              )
-                            ],
+                        Expanded(
+                          flex: 1,
+                          child: Container(
+                            margin: const EdgeInsets.only(top: 16),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 11, horizontal: 5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: greyF4F5,
+                            ),
+                            child: Column(
+                              children: [
+                                Text_Widget(
+                                    text: 'Customer Status', fontSize: font10),
+                                sizedBoxHT3,
+                                Text_Widget(
+                                  text: 'Active',
+                                  fontSize: font16,
+                                  fontweight: wt700,
+                                  color: greenCB00,
+                                )
+                              ],
+                            ),
                           ),
                         ),
                         sizedBoxWT5,
                         Expanded(
+                          flex: 1,
                           child: Container(
                             margin: const EdgeInsets.only(top: 16),
                             padding: const EdgeInsets.symmetric(
@@ -171,7 +176,7 @@ int selectedindex =0;
                                     fontSize: font10),
                                 sizedBoxHT3,
                                 Text_Widget(
-                                  text: '2',
+                                  text: data!.weeklyConsumption.toString(),
                                   fontSize: font16,
                                   fontweight: wt700,
                                   color: blue8ED0,
@@ -190,7 +195,7 @@ int selectedindex =0;
                     sizedBoxHT5,
 
                     Text_Widget(
-                        text: "Shadhiya STC Building", fontSize: font14),
+                        text:data!.buildingName, fontSize: font14),
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -205,7 +210,7 @@ int selectedindex =0;
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "Dubai", fontSize: font14),
+                              Text_Widget(text: data!.region, fontSize: font14),
                             ],
                           ),
                         ),
@@ -219,7 +224,7 @@ int selectedindex =0;
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "105", fontSize: font14),
+                              Text_Widget(text:data!.route, fontSize: font14),
                             ],
                           ),
                         ),
@@ -233,7 +238,7 @@ int selectedindex =0;
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "12", fontSize: font14),
+                              Text_Widget(text: data!.floor, fontSize: font14),
                             ],
                           ),
                         ),
@@ -247,7 +252,7 @@ int selectedindex =0;
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "313", fontSize: font14),
+                              Text_Widget(text: data!.roomNumber, fontSize: font14),
                             ],
                           ),
                         )
@@ -274,7 +279,7 @@ int selectedindex =0;
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "6.5 AED", fontSize: font14),
+                                        text: "${data!.bottlePrice} AED", fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -289,7 +294,7 @@ int selectedindex =0;
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "12313", fontSize: font14),
+                                        text:data!.phone, fontSize: font14),
                                   ],
                                 ),
                               )
@@ -309,7 +314,7 @@ int selectedindex =0;
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "Monday", fontSize: font14),
+                                        text: data!.serviceDay, fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -324,7 +329,9 @@ int selectedindex =0;
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "12/12/2024", fontSize: font14),
+                                        // text: "12/12/2024",
+                                        text: "12/12/2024",
+                                        fontSize: font14),
                                   ],
                                 ),
                               )
@@ -336,7 +343,7 @@ int selectedindex =0;
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text: "+027741491", fontSize: font14),
+                          Text_Widget(text: data!.whatsappNumber, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Email ID",
@@ -344,28 +351,28 @@ int selectedindex =0;
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: "customer@gmail.com", fontSize: font14),
+                              text:data!.email.isNotEmpty?data!.email:"NIL", fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Location",
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text: "Location Name", fontSize: font14),
+                          Text_Widget(text:data!.location, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Street Name",
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text: "Street Name", fontSize: font14),
+                          Text_Widget(text: data!.streetName, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Main Road",
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text: "Road Name", fontSize: font14),
+                          Text_Widget(text:data!.mainRoad, fontSize: font14),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -396,7 +403,7 @@ int selectedindex =0;
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "Sales Executive Name",
+                                        text: data!.addedByName,
                                         fontSize: font14),
                                   ],
                                 ),
@@ -410,7 +417,7 @@ int selectedindex =0;
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: "Rainbow Water LLC", fontSize: font14),
+                              text: data!.previousSupplier, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Remarks",
@@ -418,7 +425,7 @@ int selectedindex =0;
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: "Proffered deliver time 8 AM- 12 PM",
+                              text: data!.remarks,
                               fontSize: font14),
                         ],
                       ),
@@ -430,6 +437,7 @@ int selectedindex =0;
                             value.toggle(); // Toggle function from provider
                           },
                           child: Container(
+                            margin: const EdgeInsets.symmetric(vertical: 8),
                             height:height/20,
                             width:width/1,
                             decoration: BoxDecoration(

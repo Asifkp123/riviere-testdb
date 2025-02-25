@@ -74,7 +74,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                             Column(
                               children: [
                                 sizedBoxHT10,
-                                CircleAvatar(
+                                const CircleAvatar(
                                   radius: 22,
                                   backgroundColor: whiteFFFF,
                                   backgroundImage: AssetImage(
@@ -87,12 +87,12 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text_Widget(
-                                  text: 'Muhammed Al Waris P ',
+                                  text: customerData.name,
                                   fontSize: font14,
                                   fontweight: wt500,
                                 ),
                                 Text_Widget(
-                                  text: '+0548392361',
+                                  text: customerData.phone,
                                   fontSize: font14,
                                 ),
                                 Container(
@@ -112,7 +112,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       Padding(
                                         padding: const EdgeInsets.only(left: 2),
                                         child: Text_Widget(
-                                          text: 'Residence Customer',
+                                          text: customerData.classification,
                                           fontSize: font10,
                                           color: blue3F9D,
                                         ),
@@ -125,11 +125,12 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           ],
                         ),
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
                               margin: const EdgeInsets.only(top: 16),
                               padding: const EdgeInsets.symmetric(
-                                  vertical: 11, horizontal: 30),
+                                  vertical: 11, horizontal: 28),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(14),
                                 color: greyF4F5,
@@ -188,7 +189,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "5", fontSize: font14),
+                                Text_Widget(text: customerData.requiredBottles.toString(), fontSize: font14),
                               ],
                             ),
                             Expanded(
@@ -460,7 +461,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: "Sales Executive Name",
+                                            text: customerData.addedByName,
                                             fontSize: font14),
                                       ],
                                     ),
@@ -531,7 +532,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               child: SizedBox(
                                 width: 18,
                                   height: 18,
-                                  child: CircularProgressIndicator()),
+                                  child: CircularProgressIndicator(color:blue0DED,)),
                             ):
                               InkWell(
                               onTap: () async {
@@ -561,11 +562,11 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   }
                                   customerData.products.forEach((key, value) {
                                     final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
-                                    final amount = double.parse(value.productPrice??'0')*value.salesCount;
+                                    final amount = double.parse(value.price??'0')*value.salesCount;
                                     items.add({
                                       'name':value.productName+' (${value.salesCount})' ,
                                       'type': planType,
-                                      'rate': value.productPrice?.toString() ?? '0.00',
+                                      'rate': value.price?.toString() ?? '0.00',
                                       'amount': amount.toString(),
                                     });
                                   });
@@ -623,7 +624,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
-                          text: "New Agreement Upgraded",
+                          text: "New Agreement ",
                           fontSize: 13,
                           color: black0000,
                           fontweight: wt400,
@@ -724,7 +725,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font14,
                                 ),
                                 Text_Widget(
-                                  text: "${double.parse(item.productPrice)*item.salesCount} AED",
+                                  text: "${double.parse(item.price)*item.salesCount} AED",
                                   fontSize: font14,
                                 ),
                               ],
@@ -747,7 +748,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           fontweight: wt600,
                         ),
                         Text_Widget(
-                          text: '${(customerData.fiveGallonBottle!.totalPrice+customerData.products.values.toList().fold(0.0, (price, element) => (price + double.parse(element.productPrice)))).toStringAsFixed(2)} AED',
+                          text: '${(customerData.fiveGallonBottle!.totalPrice+customerData.products.values.toList().fold(0.0, (price, element) => (price + double.parse(element.price)))).toStringAsFixed(2)} AED',
                           fontSize: font14,
                           fontweight: wt600,
                         ),

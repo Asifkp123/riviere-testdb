@@ -74,7 +74,6 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                 color: whiteF7F7,
                 child: Consumer<SalesExecutiveProvider>(
                     builder: (context56, value, child) {
-                      print("sssssssssssss "+value.salesExecutiveRouteList.length.toString());
                   return value.salesExecutiveRouteList.isNotEmpty?
                     ListView.builder(
                     padding: EdgeInsets.zero,
@@ -133,7 +132,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.only(),
                 child: Consumer<SalesExecutiveProvider>(
@@ -146,7 +145,8 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                               flex: 3,
                               child: GestureDetector(
                                 onTap: () {
-                                  value.updateIndex(0);
+                                  value.clearAddEnquiryControllers();
+                                  value.updateIndex(buttonName[0]);
                                   value.setSelectedCategory(buttonName[0]);
                                 },
                                 child: ButtonContainer(
@@ -169,7 +169,8 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                               flex: 2,
                               child: GestureDetector(
                                 onTap: () {
-                                  value.updateIndex(1);
+                                  value.clearAddEnquiryControllers();
+                                  value.updateIndex(buttonName[1]);
                                   value.setSelectedCategory(buttonName[1]);
                                 },
                                 child: ButtonContainer(
@@ -197,7 +198,8 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                               flex: 3,
                               child: GestureDetector(
                                 onTap: () {
-                                  value.updateIndex(2);
+                                  value.clearAddEnquiryControllers();
+                                  value.updateIndex(buttonName[2]);
                                   value.setSelectedCategory(buttonName[2]);
                                 },
                                 child: ButtonContainer(
@@ -220,7 +222,8 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                               flex: 2,
                               child: GestureDetector(
                                 onTap: () {
-                                  value.updateIndex(3);
+                                  value.clearAddEnquiryControllers();
+                                  value.updateIndex(buttonName[3]);
                                   value.setSelectedCategory(buttonName[3]);
                                 },
                                 child: ButtonContainer(
@@ -247,11 +250,11 @@ class EnquiryButtonTabScreen extends StatelessWidget {
               ),
               Consumer<SalesExecutiveProvider>(
                 builder: (context89, value, child) {
-                  return value.currentIndex == 0
+                  return value.currentIndexName == "Residence Customer"
                       ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,)
-                      : value.currentIndex == 1
+                      : value.currentIndexName == "Watchman"
                       ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId)
-                      : value.currentIndex == 2
+                      : value.currentIndexName == "Corporate Customer"
                       ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId)
                       : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId);
                 },

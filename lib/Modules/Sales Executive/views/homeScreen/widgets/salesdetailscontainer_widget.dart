@@ -219,9 +219,8 @@ class _SalesdetailscontainerWidgetState
                      callNext(CustomerDetailsScreen(), context);
                     },
                     child: AnimatedContainer(
-                      duration: Duration(milliseconds: 300),
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      duration: const Duration(milliseconds: 300),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       width: width / 1,
                       decoration: BoxDecoration(
                         color: Colors.white,

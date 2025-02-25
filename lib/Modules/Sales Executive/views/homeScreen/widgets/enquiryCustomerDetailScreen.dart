@@ -21,6 +21,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../models/customerDetailsModel.dart';
 import '../view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
+import '../view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
 
 class EnquiryCustomerDetailsScreen extends StatelessWidget {
   String userId,userName,userPhone,region,regionId;
@@ -140,7 +141,6 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                       return; // Exit if already processing
                                     }
                                     provider.setProcessing(true); // Set the flag to true
-
                                     try {
                                       provider.clearAddEnquiryControllers();
                                       await provider.fetchLocation();
@@ -531,16 +531,17 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     children: [
                       Consumer<SalesExecutiveProvider>(
                         builder: (context24,provider,child) {
+                          print("dddddddddddddddddddd : ${provider.enquiryCustomerFollowUpDateCt.text}");
                           return TextFormField(
                             readOnly: true,
-                            onTap: () => provider.followupPickDate(context),
-                            controller: provider.followupDateCt, //
+                            onTap: () => provider.followupPickDate(context,DateTime.now()),
+                            controller: provider.enquiryCustomerFollowUpDateCt, //
                             style: const TextStyle(
                                 fontWeight: FontWeight.w400, fontSize: 14),
                             decoration: InputDecoration(
                               fillColor: Colors.grey[200],
                               filled: true,
-                              hintText: provider.followupDateCt.text.isNotEmpty?provider.followupDateCt.text:'Select Date',
+                              hintText: provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty?provider.enquiryCustomerFollowUpDateCt.text:'Select Date',
                               suffixIcon: const Icon(
                                 Icons.calendar_month_outlined,
                                 color: Colors.black,
@@ -568,7 +569,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                   Consumer<SalesExecutiveProvider>(
                     builder: (context23,provider,child) {
                       return TextField(
-                        controller: provider.followupRemarkCt,
+                        controller: provider.enquiryCustomerRemarkCt,
                         decoration: InputDecoration(
                           fillColor: whiteF4F4,
                           filled: true,
@@ -602,7 +603,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                               return PrimaryButton_Widget(
                                   text: 'Update',
                                   onPressed: () {
-                                    if(provider.followupDateCt.text.isNotEmpty){
+                                    if(provider.enquiryCustomerFollowUpDateCt.text.isNotEmpty){
                                       provider.updateFollowUpHistory(customerData,context);
                                     }else{
                                       ScaffoldMessenger.of(context).showSnackBar(
@@ -724,25 +725,36 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     ],
                   ),
                   const Spacer(),
-                  EnableSwitch_Widget1(),
+                  const EnableSwitch_Widget1(),
                 ],
               ),
             ),
           ],
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(16),
-        child: PrimaryButton_Widget(
-            text: 'Continue',
-            width: width / 1.1,
-            onPressed: () {
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => SalesDetailsScreen(),
-                  ));
-            }),
+      bottomNavigationBar: Consumer<SalesExecutiveProvider>(
+        builder: (context223,provider,child) {
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: PrimaryButton_Widget(
+                text: 'Continue',
+                width: width / 1.1,
+                onPressed: () {
+                  if(!provider.isNotFollowUp){
+                    provider.clearAddEnquiryControllers();
+                    callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'NEW',), context);
+                    //
+                    // Navigator.push(
+                    //     context, MaterialPageRoute(builder: (context) => SalesDetailsScreen(),
+                    //     ));
+                  }else{
+                    provider.updateNotRequiredFollowup(customerData.enquiryId);
+                    finish(context);
+                  }
+
+                }),
+          );
+        }
       ),
     );
   }
@@ -754,35 +766,34 @@ class EnableSwitch_Widget1 extends StatefulWidget {
   @override
   _EnableSwitch_Widget1State createState() => _EnableSwitch_Widget1State();
 }
-
 class _EnableSwitch_Widget1State extends State<EnableSwitch_Widget1> {
-  bool isSwitched = false; // Manage state internally
-
-  void toggleSwitch(bool value) {
-    setState(() {
-      isSwitched = value;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
-    return Transform.scale(
-      scale: 0.5,
-      child: Switch(
-        value: isSwitched,
-        onChanged: toggleSwitch,
-        activeColor: whiteFFFF, // Color when the switch is on
-        inactiveThumbColor: whiteFFFF, // Color of the thumb when off
-        inactiveTrackColor: grey9F9F, // Color of the track when off
-        trackColor: WidgetStateProperty.resolveWith<Color?>(
-          (Set<WidgetState> states) {
-            if (states.contains(WidgetState.selected)) {
-              return red30000; // Color of the track when on
-            }
-            return grey9F9F; // Color of the track when off
-          },
-        ),
-      ),
+    return Consumer<SalesExecutiveProvider>(
+      builder: (context23,provider,child) {
+        print("isNotFollowUp ${provider.isNotFollowUp}");
+        return Transform.scale(
+          scale: 0.5,
+          child: Switch(
+            value:provider.isNotFollowUp,
+            onChanged: (value){
+              provider.setFollowupNotRequired(value);
+            },
+            activeColor: whiteFFFF, // Color when the switch is on
+            inactiveThumbColor: whiteFFFF, // Color of the thumb when off
+            inactiveTrackColor: grey9F9F, // Color of the track when off
+            trackColor: WidgetStateProperty.resolveWith<Color?>(
+              (Set<WidgetState> states) {
+                if (states.contains(WidgetState.selected)) {
+                  return red30000; // Color of the track when on
+                }
+                return grey9F9F; // Color of the track when off
+              },
+            ),
+          ),
+        );
+      }
     );
   }
 }

@@ -322,8 +322,18 @@ class AllCustomersScreen extends StatelessWidget {
                   var item=salesExPro.searchAllCustomersList[index];
                   return InkWell(
                     onTap: () {
-                      callNext(CustomerDetailsScreen(data: item), context);
-                    },
+                      mainPro.toggleDismiss();
+                      salesExPro.clearPickUpControllers();
+                      salesExPro.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                        if (customerDetailsModel != null) {
+                          callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Customer details not found'))
+                          );
+                        }
+                      });
+                      },
                     child: HomeContainer_Widget(items: item,),
                   );
                 },
