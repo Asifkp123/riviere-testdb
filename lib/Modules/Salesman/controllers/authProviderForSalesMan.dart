@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 
@@ -301,10 +302,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => NavBarScreen()),
-        );
+       callNext(NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

@@ -268,7 +268,6 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
    searchController.text=buildingNameController;
 
   int? selectedIndex;
-
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,

@@ -745,13 +745,13 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                   fontweight: wt400,
                   onPressed: () {
                     // showAddOtherProductDialog2(context);
-                    callNext(AddProductScreen_AddEnquirySE(), context);
+                    callNext(const AddProductScreen_AddEnquirySE(), context);
                   }),
             ),
 
             ///coupons redeemed
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
               child: CoupenRedeemedContainerWidget(),
             ),
 

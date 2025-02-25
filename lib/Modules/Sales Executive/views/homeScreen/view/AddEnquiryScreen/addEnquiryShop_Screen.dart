@@ -788,7 +788,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                               value3.isEnquiryLoaderOn();
                               if(value3.isEnquiryLoading){
                                 value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Continue',fromWhere);
-                                callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: fromWhere,), context);
+                                callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: fromWhere,), context);
                               }
                             }else{
                               value3.showSnackbar(context, "Please select customer category");

@@ -1,25 +1,25 @@
+// class ProductModel {
+//   String productImage;
+//   String productName;
+//   String price;
+//   int salesCount;
+//   bool isSelected;
+//   String plans;
+//   String productCategory;
+//
+//
+//   ProductModel(
+//       this.productImage,
+//       this.productName,
+//       this.price,
+//       this.salesCount,
+//       this.isSelected,
+//       this.plans,
+//       this.productCategory,
+//
+//       );
+// }
 class ProductModel {
-  String productImage;
-  String productName;
-  String price;
-  int salesCount;
-  bool isSelected;
-  String plans;
-  String productCategory;
-
-
-  ProductModel(
-      this.productImage,
-      this.productName,
-      this.price,
-      this.salesCount,
-      this.isSelected,
-      this.plans,
-      this.productCategory,
-
-      );
-}
-class ProductModel2 {
   String productImage;
   String productName;
   String price;
@@ -31,7 +31,7 @@ class ProductModel2 {
   String offPrice;
   String region;
 
-  ProductModel2(
+  ProductModel(
       this.productImage,
       this.productName,
       this.price,

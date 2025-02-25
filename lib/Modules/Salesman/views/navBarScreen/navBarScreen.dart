@@ -14,7 +14,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 
 class NavBarScreen extends StatelessWidget {
-  const NavBarScreen({super.key});
+  String userId,userName,userPhone,region,regionId;
+   NavBarScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +25,7 @@ class NavBarScreen extends StatelessWidget {
       const SalesReportScreen(),
       CurrentStatusScreen(),
       const ServiceAgrimetScreen(),
-      const CustomersScreen(),
+       CustomersScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,),
     ];
 
     return Scaffold(

@@ -417,8 +417,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               backgroundColor: blue3F9D,
               onPressed: () {
                 provider.clearAddEnquiryControllers();
-                // provider.fetchPetBottles();
-                provider.fetchLocation();
+                provider.fetchPetBottlesAndAccessories(region.toUpperCase().replaceAll('-', ''));
+                provider.fetchLocation(provider.selectedRoute,region);
                 provider.fetchBuildings();
                 provider.fetchSuppliers();
                callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,

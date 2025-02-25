@@ -18,17 +18,8 @@ class EnquiryButtonTabScreen extends StatelessWidget {
   EnquiryButtonTabScreen({super.key,required this.userId,required this.userName,required this.userPhone,
     required this.region,required this.regionId,required this.fromWhere,required this.enquiryId});
 
-  Future<void> _refreshData(BuildContext context) async {
-    MainProvider mainProvider = Provider.of<MainProvider>(context, listen: false);
-    mainProvider.setLoading(true); // Set loading state to true
-
-    // Simulate a network call or data refresh
-    await Future.delayed(const Duration(seconds: 1));
-
-    mainProvider.setLoading(false); // Reset loading state to false
-  }
   final formKey = GlobalKey<FormState>();
-  final List<String> buttonName = [
+  final List<String> customerCategoryList = [
     "Residence Customer",
     "Watchman",
     "Corporate Customer",
@@ -87,7 +78,6 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                       scrollDirection: Axis.horizontal,
                       itemBuilder: (BuildContext context12, int index) {
                         var item=value.salesExecutiveRouteList[index];
-                        bool isSelected = value.selectedRouteIndex == index;
                         return GestureDetector(
                           onTap: () {
                             value.selectRoute(index);
@@ -151,19 +141,19 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                 child: GestureDetector(
                                   onTap: () {
                                     value.clearAddEnquiryControllers();
-                                    value.updateIndex(buttonName[0]);
-                                    value.setSelectedCategory(buttonName[0]);
+                                    value.updateIndex(customerCategoryList[0]);
+                                    value.setSelectedCategory(customerCategoryList[0]);
                                   },
                                   child: ButtonContainer(
-                                    IconColor: value.selectedCustomerCategory==buttonName[0]
+                                    IconColor: value.selectedCustomerCategory==customerCategoryList[0]
                                         ? whiteFFFF
                                         : grey5454,
-                                    TextColor: value.selectedCustomerCategory==buttonName[0]
+                                    TextColor: value.selectedCustomerCategory==customerCategoryList[0]
                                         ? whiteFFFF
                                         : grey5454,
                                     IconImage: demoImage[0],
-                                    buttonName: buttonName[0],
-                                    backgroundColor: value.selectedCustomerCategory==buttonName[0]
+                                    buttonName: customerCategoryList[0],
+                                    backgroundColor: value.selectedCustomerCategory==customerCategoryList[0]
                                         ? blue8ED0
                                         : whiteFFFF,
                                   ),
@@ -175,19 +165,19 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                 child: GestureDetector(
                                   onTap: () {
                                     value.clearAddEnquiryControllers();
-                                    value.updateIndex(buttonName[1]);
-                                    value.setSelectedCategory(buttonName[1]);
+                                    value.updateIndex(customerCategoryList[1]);
+                                    value.setSelectedCategory(customerCategoryList[1]);
                                   },
                                   child: ButtonContainer(
-                                    IconColor: value.selectedCustomerCategory==buttonName[1]
+                                    IconColor: value.selectedCustomerCategory==customerCategoryList[1]
                                         ? whiteFFFF
                                         : grey5454,
-                                    TextColor: value.selectedCustomerCategory==buttonName[1]
+                                    TextColor: value.selectedCustomerCategory==customerCategoryList[1]
                                         ? whiteFFFF
                                         : grey5454,
                                     IconImage: demoImage[1],
-                                    buttonName: buttonName[1],
-                                    backgroundColor:value.selectedCustomerCategory==buttonName[1]
+                                    buttonName: customerCategoryList[1],
+                                    backgroundColor:value.selectedCustomerCategory==customerCategoryList[1]
                                         ? blue8ED0
                                         : whiteFFFF,
                                   ),
@@ -204,19 +194,19 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                 child: GestureDetector(
                                   onTap: () {
                                     value.clearAddEnquiryControllers();
-                                    value.updateIndex(buttonName[2]);
-                                    value.setSelectedCategory(buttonName[2]);
+                                    value.updateIndex(customerCategoryList[2]);
+                                    value.setSelectedCategory(customerCategoryList[2]);
                                   },
                                   child: ButtonContainer(
-                                    IconColor: value.selectedCustomerCategory==buttonName[2]
+                                    IconColor: value.selectedCustomerCategory==customerCategoryList[2]
                                         ? whiteFFFF
                                         : grey5454,
-                                    TextColor: value.selectedCustomerCategory==buttonName[2]
+                                    TextColor: value.selectedCustomerCategory==customerCategoryList[2]
                                         ? whiteFFFF
                                         : grey5454,
                                     IconImage: demoImage[2],
-                                    buttonName: buttonName[2],
-                                    backgroundColor: value.selectedCustomerCategory==buttonName[2]
+                                    buttonName: customerCategoryList[2],
+                                    backgroundColor: value.selectedCustomerCategory==customerCategoryList[2]
                                         ? blue8ED0
                                         : whiteFFFF,
                                   ),
@@ -228,19 +218,19 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                 child: GestureDetector(
                                   onTap: () {
                                     value.clearAddEnquiryControllers();
-                                    value.updateIndex(buttonName[3]);
-                                    value.setSelectedCategory(buttonName[3]);
+                                    value.updateIndex(customerCategoryList[3]);
+                                    value.setSelectedCategory(customerCategoryList[3]);
                                   },
                                   child: ButtonContainer(
-                                    IconColor: value.selectedCustomerCategory==buttonName[3]
+                                    IconColor: value.selectedCustomerCategory==customerCategoryList[3]
                                         ? whiteFFFF
                                         : grey5454,
-                                    TextColor: value.selectedCustomerCategory==buttonName[3]
+                                    TextColor: value.selectedCustomerCategory==customerCategoryList[3]
                                         ? whiteFFFF
                                         : grey5454,
                                     IconImage: demoImage[3],
-                                    buttonName: buttonName[3],
-                                    backgroundColor:value.selectedCustomerCategory==buttonName[3]
+                                    buttonName: customerCategoryList[3],
+                                    backgroundColor:value.selectedCustomerCategory==customerCategoryList[3]
                                         ? blue8ED0
                                         : whiteFFFF,
                                   ),

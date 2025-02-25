@@ -13,35 +13,26 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnqCorporate_Screen.dart';
+import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryResidence_Screen.dart';
+import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryShop_Screen.dart';
+import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryWatchman_Screen.dart';
 import '../../../../controllers/customerDetailScreenController.dart';
 import '../../../../widgets/AddEnquiry Lists.dart';
 
-class CustomerAddEnquiryScreen extends StatefulWidget {
-  CustomerAddEnquiryScreen({super.key});
+class CustomerAddEnquiryScreen extends StatelessWidget {
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId;
+  CustomerAddEnquiryScreen({super.key,required this.userId,required this.userName,required this.userPhone,
+    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId});
 
-  @override
-  State<CustomerAddEnquiryScreen> createState() => _CustomerAddEnquiryScreen();
-}
-
-class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
-  Future<void> _refreshData() async {
-    MainProvider mainProvider =
-        Provider.of<MainProvider>(context, listen: false);
-    mainProvider.setLoading(true); // Set loading state to true
-
-    // Simulate a network call or data refresh
-    await Future.delayed(Duration(seconds: 1));
-
-    mainProvider.setLoading(false); // Reset loading state to false
-  }
-
-  List<String> buttonName = [
-    " Residence Customer",
-    " Watchman",
-    " Corporate Customer",
-    " Shop",
+  final formKey = GlobalKey<FormState>();
+  final List<String> customerCategoryList = [
+    "Residence Customer",
+    "Watchman",
+    "Corporate Customer",
+    "Shop",
   ];
-
   final List<String> demoImage = [
     'assets/icons/person.png',
     'assets/icons/watchman.png',
@@ -82,63 +73,134 @@ class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
                   ),
                 ],
               ),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
               Container(
-                padding:
-                    const EdgeInsets.only(), // Ensure no extra padding here
-                child: Consumer<CustomerdetailscreenProvider>(
-                  builder: (context, value, child) {
-                    return GridView.builder(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        childAspectRatio: 1,
-                        mainAxisExtent:
-                            40, // Consider adjusting this if the space is too large or small
-                        crossAxisSpacing: 8,
-                        crossAxisCount:
-                            2, // This defines how many columns you want
-                        mainAxisSpacing: 8,
-                      ),
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.zero, // No extra padding for the grid
-                      itemCount: 4,
-                      shrinkWrap:
-                          true, // Ensures grid only takes the space it needs
-                      itemBuilder: (BuildContext context, int index) {
-                        bool isSelected = value.currentIndexEnqu == index;
-                        return GestureDetector(
-                          onTap: () => value.updateIndexCustomerEnqu(
-                              index), // Handle button press
-                          child: ButtonContainerSalesMenEnquiries(
-                            IconColor: value.currentIndexEnqu == index
-                                ? whiteFFFF // Change color when selected
-                                : grey5454,
-                            TextColor: value.currentIndexEnqu == index
-                                ? whiteFFFF // Change color when selected
-                                : grey5454,
-                            IconImage: demoImage[index],
-                            buttonName: buttonName[index],
-                            backgroundColor: value.currentIndexEnqu == index
-                                ? blue8ED0 // Change color when selected
-                                : whiteFFFF, // Default color
-                          ),
-                        );
-                      },
+                padding: const EdgeInsets.only(),
+                child: Consumer<SalesExecutiveProvider>(
+                  builder: (context52, value, child) {
+                    return Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: GestureDetector(
+                                onTap: () {
+                                  value.clearAddEnquiryControllers();
+                                  value.updateIndex(customerCategoryList[0]);
+                                  value.setSelectedCategory(customerCategoryList[0]);
+                                },
+                                child: ButtonContainer(
+                                  IconColor: value.selectedCustomerCategory==customerCategoryList[0]
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  TextColor: value.selectedCustomerCategory==customerCategoryList[0]
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  IconImage: demoImage[0],
+                                  buttonName: customerCategoryList[0],
+                                  backgroundColor: value.selectedCustomerCategory==customerCategoryList[0]
+                                      ? blue8ED0
+                                      : whiteFFFF,
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            Expanded(
+                              flex: 2,
+                              child: GestureDetector(
+                                onTap: () {
+                                  value.clearAddEnquiryControllers();
+                                  value.updateIndex(customerCategoryList[1]);
+                                  value.setSelectedCategory(customerCategoryList[1]);
+                                },
+                                child: ButtonContainer(
+                                  IconColor: value.selectedCustomerCategory==customerCategoryList[1]
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  TextColor: value.selectedCustomerCategory==customerCategoryList[1]
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  IconImage: demoImage[1],
+                                  buttonName: customerCategoryList[1],
+                                  backgroundColor:value.selectedCustomerCategory==customerCategoryList[1]
+                                      ? blue8ED0
+                                      : whiteFFFF,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: GestureDetector(
+                                onTap: () {
+                                  value.clearAddEnquiryControllers();
+                                  value.updateIndex(customerCategoryList[2]);
+                                  value.setSelectedCategory(customerCategoryList[2]);
+                                },
+                                child: ButtonContainer(
+                                  IconColor: value.selectedCustomerCategory==customerCategoryList[2]
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  TextColor: value.selectedCustomerCategory==customerCategoryList[2]
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  IconImage: demoImage[2],
+                                  buttonName: customerCategoryList[2],
+                                  backgroundColor: value.selectedCustomerCategory==customerCategoryList[2]
+                                      ? blue8ED0
+                                      : whiteFFFF,
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            Flexible(
+                              flex: 2,
+                              child: GestureDetector(
+                                onTap: () {
+                                  value.clearAddEnquiryControllers();
+                                  value.updateIndex(customerCategoryList[3]);
+                                  value.setSelectedCategory(customerCategoryList[3]);
+                                },
+                                child: ButtonContainer(
+                                  IconColor: value.selectedCustomerCategory==customerCategoryList[3]
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  TextColor: value.selectedCustomerCategory==customerCategoryList[3]
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  IconImage: demoImage[3],
+                                  buttonName: customerCategoryList[3],
+                                  backgroundColor:value.selectedCustomerCategory==customerCategoryList[3]
+                                      ? blue8ED0
+                                      : whiteFFFF,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     );
                   },
                 ),
               ),
-              Consumer<CustomerdetailscreenProvider>(
-                builder: (context, value, child) {
-                  return value.currentIndexEnqu == 0
-                      ? EditEnquiryResidence_Screen_SalseMen()
-                      : value.currentIndexEnqu == 1
-                          ? EditEnquiryWatchman_Screen_SalseMen()
-                          : value.currentIndexEnqu == 2
-                              ? EditEnquiryCorporate_Screen_SalseMen()
-                              : EditEnquiryShop_Screen_SalseMen();
+              Consumer<SalesExecutiveProvider>(
+                builder: (context89, value, child) {
+                  return value.currentIndexName == "Residence Customer"
+                      ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,)
+                      : value.currentIndexName == "Watchman"
+                      ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId)
+                      : value.currentIndexName == "Corporate Customer"
+                      ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId)
+                      : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId);
                 },
               ),
-              // Custom TabBar not in AppBar
+
             ],
           ),
         ),
@@ -147,37 +209,29 @@ class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
   }
 }
 
-class ButtonContainerSalesMenEnquiries extends StatelessWidget {
-  const ButtonContainerSalesMenEnquiries({
+class ButtonContainer extends StatelessWidget {
+  const ButtonContainer({
     super.key,
     required this.IconImage,
     required this.buttonName,
     required this.backgroundColor,
     required this.IconColor,
-    required this.TextColor,
+    required this.TextColor, // Add background color parameter
   });
 
   final String IconImage;
   final String buttonName;
-  final Color backgroundColor;
-  final Color IconColor;
-  final Color TextColor;
+  final Color backgroundColor; // Background color variable
+  final Color IconColor; // Background color variable
+  final Color TextColor; // Background color variable
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 43,
+      height: 34,
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(15),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.17),
-            spreadRadius: 1,
-            blurRadius: 5,
-            offset: Offset(0, 2),
-          ),
-        ],
       ),
       child: Center(
         child: Row(

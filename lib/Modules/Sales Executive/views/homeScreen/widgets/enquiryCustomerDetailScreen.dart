@@ -143,7 +143,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                     provider.setProcessing(true); // Set the flag to true
                                     try {
                                       provider.clearAddEnquiryControllers();
-                                      await provider.fetchLocation();
+                                      await provider.fetchLocation(provider.selectedRoute,region);
                                       await provider.fetchBuildings();
                                       await provider.fetchSuppliers();
                                       provider.getCustomerDetails(customerData.enquiryId).then((customerDetailsModel) {
