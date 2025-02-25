@@ -25,10 +25,8 @@ import '../../../../../../Providers/MainProvider.dart';
 class EditEnquiryResidence_Screen extends StatelessWidget {
   EditEnquiryResidence_Screen({super.key});
 
-  final TextEditingController residenceCustomerNameController =
-      TextEditingController(text: 'John Doe');
-  final TextEditingController mobileNumberController =
-      TextEditingController(text: '1234567890');
+  final TextEditingController residenceCustomerNameController = TextEditingController(text: 'John Doe');
+  final TextEditingController mobileNumberController = TextEditingController(text: '1234567890');
   final TextEditingController whatsappNumberController =
       TextEditingController(text: '0987654321');
   final TextEditingController emailController =

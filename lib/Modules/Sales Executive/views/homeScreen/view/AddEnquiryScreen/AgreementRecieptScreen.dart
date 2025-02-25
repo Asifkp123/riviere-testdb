@@ -20,10 +20,11 @@ import '../../../../../../Constants/pdfGenerate.dart';
 import '../../../../models/customerDetailsModel.dart';
 
 class AgreementReceiptScreenSE extends StatelessWidget {
+  String userId,userName,userPhone,region,regionId;
   final CustomerDetailsModel customerData;
   final List<Map<String, dynamic>> items;
   final double totalAmount;
-  const AgreementReceiptScreenSE({super.key,required this.customerData,required this.items,required this.totalAmount});
+   AgreementReceiptScreenSE({super.key,required this.customerData,required this.items,required this.totalAmount,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,});
 
   @override
   Widget build(BuildContext context) {
@@ -108,9 +109,9 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                     child: const Padding(
                       padding: EdgeInsets.only(right: 15),
                       child: SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator()),
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(color: blue0DED,)),
                     ),
                   ): SecondaryButton_Widget(
                     text: "Share Invoice",
@@ -142,11 +143,11 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                         }
                         customerData.products.forEach((key, value) {
                           final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
-                          final amount = double.parse(value.price??'0')*value.salesCount;
+                          final amount = double.parse(value.productPrice??'0')*value.salesCount;
                           items.add({
                             'name':value.productName+' (${value.salesCount})' ,
                             'type': planType,
-                            'rate': value.price?.toString() ?? '0.00',
+                            'rate': value.productPrice?.toString() ?? '0.00',
                             'amount': amount.toString(),
                           });
                         });
@@ -185,7 +186,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                   Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',),
+                      builder: (context) => BottomNavigation(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,),
                     ),
                     (Route<dynamic> route) => false,
                   );
@@ -432,6 +433,12 @@ class AgreementContainer extends StatelessWidget {
             Column(
               children: [
                 Table(
+                  columnWidths: const {
+                    0: FixedColumnWidth(120.0),  // Column 0 width fixed to 100 pixels
+                    1: FlexColumnWidth(1),       // Column 1 takes twice the space of Column 2
+                    2: FlexColumnWidth(1),       // Column 2 takes normal space
+                    3: FlexColumnWidth(1),       // Column 2 takes normal space
+                  },
                   border: TableBorder.all(color: Colors.black12),
                   children: [
                     // Table header
@@ -439,7 +446,7 @@ class AgreementContainer extends StatelessWidget {
                       children: [
                         Padding(
                           padding: EdgeInsets.all(5),
-                          child: Text('NEW ITEM',
+                          child: Text('NEW ITEM  ',
                               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
                         ),
                         Padding(
@@ -465,22 +472,22 @@ class AgreementContainer extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.all(5),
                           child: Text(item['name'],
-                              style: TextStyle(fontSize: 7)),
+                              style: const TextStyle(fontSize: 7)),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(5),
                           child: Text(item['type'],
-                              style: TextStyle(fontSize: 7)),
+                              style: const TextStyle(fontSize: 7)),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(5),
                           child: Text('${item['rate']} AED',
-                              style: TextStyle(fontSize: 7)),
+                              style: const TextStyle(fontSize: 7)),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(5),
                           child: Text('${item['amount']} AED',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 7)),
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 7)),
                         ),
                       ],
                     )),

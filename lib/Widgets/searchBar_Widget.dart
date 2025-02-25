@@ -26,6 +26,7 @@ class SearchBar_Widget extends StatelessWidget {
   final double? borderRadius;
   final double? iconSize;
   final double? fontSize;
+  final bool? readOnly;
 
   const SearchBar_Widget(
       {super.key,
@@ -45,7 +46,9 @@ class SearchBar_Widget extends StatelessWidget {
       this.iconSize,
       this.fontSize,
       this.onTap,
-      this.onSubmitted});
+      this.onSubmitted,
+      this.readOnly,
+      });
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +59,7 @@ class SearchBar_Widget extends StatelessWidget {
         width: length ?? width / 1,
         child: TextField(
           onSubmitted: onSubmitted,
+          readOnly: readOnly??false,
           onTap: onTap,
           controller: controller,
           onChanged: onChanged,

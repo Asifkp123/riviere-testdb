@@ -457,14 +457,9 @@ class AddStaffPage extends StatelessWidget {
                                       onChanged: (bool? value1) {
                                         value.toggleSameAsMobileTwo(value1!);
                                         if (value1) {
-                                          staffValue
-                                                  .staffWhatsappController.text =
-                                              staffValue
-                                                  .staffPhoneNumberController
-                                                  .text;
+                                          staffValue.staffWhatsappController.text = staffValue.staffPhoneNumberController.text;
                                         } else {
-                                          staffValue.staffWhatsappController
-                                              .clear();
+                                          staffValue.staffWhatsappController.clear();
                                         }
                                       },
                                       shape: RoundedRectangleBorder(
@@ -530,7 +525,8 @@ class AddStaffPage extends StatelessWidget {
                                         staffValue.staffWhatsappController.text
                                             .isEmpty ||
                                         staffValue.selectedRegion.isEmpty ||
-                                        staffValue.selectedEmployeeType.isEmpty) {
+                                        staffValue.selectedEmployeeType.isEmpty||
+                                        staffValue.selectedStaffImage == null) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(
                                           content:

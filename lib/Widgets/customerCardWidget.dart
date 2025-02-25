@@ -18,16 +18,16 @@ class CustomerCardWidget extends StatelessWidget {
     this.showContactButtons,
     this.showCustomerId = true,
   });
-  EnquiryModel? items;
+  final EnquiryModel? items;
   final bool? showContactButtons;
   final bool showCustomerId;
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<SalesmenHomescreenProvider>(context);
+    final enquiry = items ?? EnquiryModel.dummy();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<DriverProvider>(builder: (context, value, child) {
+    return Consumer<DriverProvider>(builder: (context48, value, child) {
       return Padding(
         padding: const EdgeInsets.only(top: 10.0),
         child: Row(
@@ -51,14 +51,14 @@ class CustomerCardWidget extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text:items!.customerCategory=="Residence Customer"?
+                            text:enquiry.roomNumber.isNotEmpty?
                             'Room':'Floor',
                             fontSize: font14,
                             color: whiteFFFF,
                             fontweight: wt500,
                           ),
                           Text_Widget(
-                            text: items!.customerCategory=="Residence Customer"?items!.roomNumber.toString():items!.floor.toString(),
+                            text: enquiry.roomNumber.isNotEmpty?enquiry.roomNumber.toString():enquiry.floor.toString(),
                             fontSize: 20,
                             fontweight: wt700,
                             color: whiteFFFF,
@@ -109,7 +109,7 @@ class CustomerCardWidget extends StatelessWidget {
                           ),
                           sizedBoxWT5,
                           Text_Widget(
-                            text: items!.requiredBottles.toString(),
+                            text: enquiry.requiredBottles.toString(),
                             fontSize: font16,
                             color: whiteFFFF,
                             fontweight: wt600,
@@ -156,7 +156,7 @@ class CustomerCardWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text_Widget(
-                            text: items!.customerName,
+                            text: enquiry.customerName,
                             color: black0000,
                             fontweight: wt500,
                             fontSize: font13),
@@ -169,14 +169,14 @@ class CustomerCardWidget extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text_Widget(
-                                  text: items!.customerPhone,
+                                  text: enquiry.customerPhone,
                                   fontSize: font13,
                                   color: grey5A5A,
                                 ),
-                                items!.enquiryStatus=="SALE"
+                                enquiry.enquiryStatus=="SALE"
                                     ? Text_Widget(
                                         // text: 'dummy',
-                                        text: 'customer id..',
+                                        text: enquiry.customerId,
                                         fontSize: font13,
                                         color: grey5A5A,
                                       )
@@ -191,7 +191,7 @@ class CustomerCardWidget extends StatelessWidget {
                               ],
                             ),
                             Text_Widget(
-                              text:"${items!.bottlePrize.toStringAsFixed(1)} AED" ,
+                              text:"${enquiry.bottlePrize.toStringAsFixed(1)} AED" ,
                               fontSize: 13.5,
                               fontweight: wt600,
                               color: blue3F9D,
@@ -227,7 +227,7 @@ class CustomerCardWidget extends StatelessWidget {
                                 width: 2,
                               ),
                               Text_Widget(
-                                text: items!.buildingNumber,
+                                text: enquiry.buildingNumber,
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
@@ -235,7 +235,7 @@ class CustomerCardWidget extends StatelessWidget {
                           ),
                         ),
 
-                        items!.customerCategory=="Residence Customer"?
+                       enquiry.customerCategory=="Residence Customer"?
                         Container(
                           margin: const EdgeInsets.only(left: 10),
                           padding: const EdgeInsets.symmetric(
@@ -254,7 +254,7 @@ class CustomerCardWidget extends StatelessWidget {
                                 width: 2,
                               ),
                               Text_Widget(
-                                text: items!.floor.toString(),
+                                text: enquiry.floor.toString(),
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
@@ -280,7 +280,7 @@ const SizedBox(width: 10,),
                                 width: 2,
                               ),
                               Text_Widget(
-                                text: items!.route,
+                                text: enquiry.route,
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),

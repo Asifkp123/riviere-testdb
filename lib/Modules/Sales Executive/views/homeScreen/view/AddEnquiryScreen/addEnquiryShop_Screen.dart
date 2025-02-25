@@ -31,9 +31,10 @@ import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryShop_Screen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId;
   final GlobalKey<FormState> formKey;
-   AddEnquiryShop_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
+   AddEnquiryShop_Screen({super.key,required this.formKey,required this.userId,required this.userName,
+     required this.userPhone,required this.region,required this.regionId,required this.fromWhere,required this.enquiryId});
 
   @override
   Widget build(BuildContext context) {
@@ -181,15 +182,15 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerEmailCt,
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   title: "Email",
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                      return 'Please enter a valid email';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your email';
+                    // } else if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
+                    //   return 'Please enter a valid email';
+                    // }
                     return null;
                   },
                 );
@@ -265,7 +266,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   onPressed: (){
                     provider.setSelectedLocation();
-                    showLocationBottomSheet(context,"106","1",provider.enquiryCustomerLocationCt.text);
+                    showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text);
                   },
                   readOnly: true,
                   controller:provider.enquiryCustomerLocationCt,
@@ -324,80 +325,30 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         },
                       ),
                     ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 20.0,),
-                        child: PopupMenuButton<String>(
-                          position: PopupMenuPosition.under,
-                          color: Colors.white,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(color: Colors.white),
-                              borderRadius: BorderRadius.circular(14),
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context12,provider,child) {
+                          return Expanded(
+                            flex: 1,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 15.0,),
+                              child: TextFormField2_Widget(
+                                onPressed: (){
+                                  showWeekBottomSheet(context,provider.enquiryCustomerDeliveryDayCt.text);
+                                },
+                                readOnly: true,
+                                controller:provider.enquiryCustomerDeliveryDayCt,
+                                showMandatoryIcon: true,
+                                title: "Delivery day",
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return 'Please select your Delivery day",';
+                                  }
+                                  return null;
+                                },
+                              ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  provider.selectedDay,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: "Poppins",
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                const Icon(Icons.keyboard_arrow_down), // Dropdown icon
-                              ],
-                            ),
-                          ),
-                          // Called when a menu item is selected
-                          onSelected: (String newValue) {
-                            provider.pickWeek(newValue);
-
-                          },
-                          // Build the menu items
-                          itemBuilder: (BuildContext context) {
-                            return provider.daysOfWeek.map<PopupMenuEntry<String>>((String value) {
-                              return PopupMenuItem<String>(
-                                value: value,
-                                child: Text(
-                                  value,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: "Poppins",
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              );
-                            }).toList();
-                          },
-                        ),
-                        // child: Column(
-                        //   crossAxisAlignment: CrossAxisAlignment.start,
-                        //   children: [
-                        //     Text(
-                        //       "Delivery Day",
-                        //       style: GoogleFonts.poppins(
-                        //           textStyle: TextStyle(
-                        //               color: grey5454,
-                        //               fontSize: font13,
-                        //               fontWeight: wt400)),
-                        //     ),
-                        //     sizedBoxHT10,
-                        //     Text(
-                        //       'Monday',
-                        //       style: GoogleFonts.poppins(
-                        //           textStyle: TextStyle(
-                        //               color: black0000,
-                        //               fontSize: font13,
-                        //               fontWeight: wt400)),
-                        //     ),
-                        //   ],
-                        // ),
-                      ),
+                          );
+                        }
                     ),
                   ],
                 );
@@ -423,16 +374,19 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       ),
                     ),
                     Expanded(
-                      child: TextFormField2_Widget(
-                        controller: value3.enquiryCustomerRoomNumberCt,
-                        showMandatoryIcon: true,
-                        title: "Room Number",
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your Route';
-                          }
-                          return null;
-                        },
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 15.0,),
+                        child: TextFormField2_Widget(
+                          controller: value3.enquiryCustomerRoomNumberCt,
+                          showMandatoryIcon: false,
+                          title: "Room Number",
+                          validator: (value) {
+                            // if (value == null || value.isEmpty) {
+                            //   return 'Please enter your Room Number';
+                            // }
+                            return null;
+                          },
+                        ),
                       ),
                     ),
                   ],
@@ -558,6 +512,11 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     builder: (context34,value4,child) {
                       return TextFormField2_Widget(
                         controller:value4. enquiryCustomerRequiredBottleCt,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(6)
+                        ],
                         showMandatoryIcon: true,
                         title: "Required Bottles",
                         validator: (value) {
@@ -605,17 +564,17 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
                   controller:provider.enquiryCustomerNoOfDispenserCt ,
-                  showMandatoryIcon: true,
+                  showMandatoryIcon: false,
                   title: "Number of Dispenser ",
                   keyboardType: TextInputType.phone,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(20),
+                    LengthLimitingTextInputFormatter(6),
                   ],
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Route';
-                    }
+                    // if (value == null || value.isEmpty) {
+                    //   return 'Please enter your Route';
+                    // }
                     return null;
                   },
                 );
@@ -652,15 +611,20 @@ class AddEnquiryShop_Screen extends StatelessWidget {
           const SizedBox(
             height: 2,
           ),
-          Container(
-              padding: const EdgeInsets.only(left: 12, top: 2),
-              height: height / 18.7,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: whiteFFFF,
-              ),
-              child: const CalendarTextfield_Widget()),
+          Consumer<SalesExecutiveProvider>(
+              builder: (context23,provider,child) {
+                return Container(
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.only(left: 12, top: 2),
+                    height: height / 18.7,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child:  CalendarTextfield_Widget(controller:provider.enquiryCustomerFollowUpDateCt,));
+              }
+          ),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.only(
@@ -703,9 +667,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   controller: provider.enquiryCustomerRemarkCt,
                   title: "Remarks",
                   validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Route';
-                    }
+
                     return null;
                   },
                 );
@@ -744,13 +706,10 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         title: "Current Prize",
                         keyboardType: TextInputType.phone,
                         inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(20),
+                          LengthLimitingTextInputFormatter(6),
                         ],
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Prize';
-                          }
+
                           return null;
                         },
                       );
@@ -767,9 +726,6 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           LengthLimitingTextInputFormatter(10),
                         ],
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your Route';
-                          }
                           return null;
                         },
                       );
@@ -781,27 +737,65 @@ class AddEnquiryShop_Screen extends StatelessWidget {
           sizedBoxHT10,
           Consumer<SalesExecutiveProvider>(
               builder: (context523,value3,child) {
-              return Row(
+              return value3.isEnquiryLoading?
+              const SizedBox(
+                  height: 28,
+                  width: 28,
+                  child: CircularProgressIndicator(color:blue0DED,)):
+                Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                      child: SecondaryButton_Widget(
+                      child:SecondaryButton_Widget(
                           text: 'Save as Enquiry',
                           onPressed: () {
                             if (formKey.currentState!.validate()) {
-                              String key = "EN${DateTime.now().millisecondsSinceEpoch}";
-                              value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
+                              if (value3.selectedRoute.isNotEmpty) {
+                                if (value3.selectedCustomerCategory.isNotEmpty) {
+                                  String key;
+                                  if(fromWhere=="NEW"){
+                                    key="EN${DateTime.now().millisecondsSinceEpoch}";
+                                  }else{
+                                    key=enquiryId;
+                                  }
+                                  value3.isEnquiryLoaderOn();
+                                  if(value3.isEnquiryLoading){
+                                    value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                  }
+                                } else{
+                                  value3.showSnackbar(context, "Please select customer category");
+                                }
+                              } else{
+                                value3.showSnackbar(context, "Please select route");
+                              }
                             }
-                          })),
+                          }
+                          )),
                   sizedBoxWT10,
                   Expanded(
                     child: PrimaryButton_Widget(
                       text: 'Continue',
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
-                          String key = "EN${DateTime.now().millisecondsSinceEpoch}";
-                          value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key);
-                          callNext(SalesDetailsScreen_AddEnquirySE(docId: key,), context);
+                          if (value3.selectedRoute.isNotEmpty) {
+                            if (value3.selectedCustomerCategory.isNotEmpty) {
+                              String key;
+                              if(fromWhere=="NEW"){
+                                key="EN${DateTime.now().millisecondsSinceEpoch}";
+                              }else{
+                                key=enquiryId;
+                              }
+                              value3.isEnquiryLoaderOn();
+                              if(value3.isEnquiryLoading){
+                                value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Continue',fromWhere);
+                                callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: fromWhere,), context);
+                              }
+                            }else{
+                              value3.showSnackbar(context, "Please select customer category");
+                            }
+                          }else{
+                            value3.showSnackbar(context, "Please select route");
+                          }
                         }
                       },
                     ),

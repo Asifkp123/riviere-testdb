@@ -222,73 +222,28 @@ import '../../Widgets/containerWidgets/homeContainer_Widget.dart';
 import '../../Widgets/searchBar_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 import 'controller/salesExecutiveHomeScreenProvider.dart';
+import 'controller/salesExecutiveProvider.dart';
 import 'customerDetails_Screen.dart';
 
-class CustomerNotReacheble_Screen extends StatelessWidget {
-  CustomerNotReacheble_Screen({super.key});
-  final List<String> customers = [
-    "Normal Customer",
-    "Corporate Customer",
-    "Watchman",
-    "Shop"
-  ];
+class CustomerInactive_Screen extends StatelessWidget {
+  String userId;
+  CustomerInactive_Screen({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {
-    String selectedCategory = "Customers";
-    String selectedContainer = ""; // Initialize as empty
-    TextEditingController searchController = TextEditingController();
-
-    void onContainerSelected(String container) {
-      selectedContainer = container;
-    }
-
-    void clearContainer() {
-      selectedContainer = "";
-    }
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Consumer<SalesExecutiveHomeScreenProvider>(
-        builder: (context, sePro, child) {
+    return Consumer2<SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
+        builder: (context, sePro, salesExPro,child) {
       return Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             child: SearchBar_Widget(
               label: 'Search',
-              controller: sePro.searchController,
-              containerWidget: sePro.selectedContainer.isNotEmpty
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        sizedBoxWT5,
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text_Widget(
-                            text: sePro.selectedContainer,
-                            fontSize: font14,
-                            fontweight: wt400,
-                            color: blue3F9D,
-                          ),
-                        ),
-                        IconButton(
-                          icon: Icon(Icons.close, color: blue3F9D),
-                          onPressed: () {
-                            sePro.clearContainer();
-                          },
-                          constraints: BoxConstraints(),
-                          padding: EdgeInsets.zero,
-                        ),
-                      ],
-                    )
-                  : null,
+              controller: salesExPro.searchController,
               onSubmitted: (value) {
                 sePro.isTextFieldIsActivated = false;
               },
@@ -299,124 +254,110 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
                 sePro.showSearchFilters();
                 // Handle search functionality if needed
               },
-              suffixIcon: sePro.isSearching
+              suffixIcon: salesExPro.isSearching
                   ? IconButton(
                       icon: const Icon(Icons.close, color: blue3F9D),
                       onPressed: () {
-                        sePro.searchController.clear();
+                        salesExPro.clearCustomerSearch();
                       },
                     )
                   : null,
             ),
           ),
-          if (sePro.isTextFieldIsActivated == true)
-            if (sePro.selectedContainer.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(left: 14, right: 14, bottom: 14),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => sePro.onContainerSelected('Customer'),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text_Widget(
-                            text: 'Customers',
-                            fontSize: font14,
-                            fontweight: wt400,
-                            color: blue3F9D,
-                          ),
-                        ),
-                      ),
-                    ),
-                    sizedBoxWT10,
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => sePro.onContainerSelected('Building'),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text_Widget(
-                            text: 'Buildings',
-                            fontSize: font14,
-                            fontweight: wt400,
-                            color: blue3F9D,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            else
-              SizedBox(),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              Container(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                height: height / 17.5,
-                width: width / 2.2,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const CalendarTextfield_Widget(
-                  label: 'From Date',
-                  iconColor: black0000,
+              Expanded(
+                flex: 1,
+                child: Consumer<SalesExecutiveProvider>(
+                    builder: (context32,salesExProvider,child) {
+                      return  Padding(
+                        padding: const EdgeInsets.only(right: 5,left: 10),
+                        child: CalendarDateTextFieldWidget(
+                          controller:salesExProvider.customerFromDateCt ,
+                          label:salesExProvider.customerFromDateCt.text.isEmpty?'From Date':'',
+                          iconColor: black0000, onPressed: () {
+                          salesExProvider.customerFilterDateWise(context,"FROM_DATE","Inactive",userId,salesExProvider.selectedRoute);
+                        },
+                        ),
+                      );
+                    }
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                height: height / 17.5,
-                width: width / 2.2,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
+              Expanded(
+                flex: 1,
+                child: Consumer<SalesExecutiveProvider>(
+                    builder: (context02,salesExProv,child) {
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 5,right: 10),
+                        child: CalendarDateTextFieldWidget(
+                          controller:salesExProv.customerToDateCt,
+                          label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
+                          iconColor: black0000, onPressed: () {
+                          salesExProv.customerFilterDateWise(context,"TO_DATE","Inactive",userId,salesExProv.selectedRoute);
+                        },
+                        ),
+                      );
+                    }
                 ),
-                child: const CalendarTextfield_WidgetToDate(
-                  label: 'To Date',
-                  iconColor: black0000,
-                ),
-              )
+              ),
             ],
           ),
-          ListView.builder(
-              physics: NeverScrollableScrollPhysics(),
-              itemCount: customers.length,
-              shrinkWrap: true,
-              itemBuilder: (context, index) {
-                return InkWell(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => CustomerDetailsScreen(
-                                  customerType: customers[index],
-                                )),
+          Consumer2<SalesExecutiveProvider,MainProvider>(
+              builder: (context15,salesExPro,mainPro,child) {
+                return salesExPro.isLoadingCustomers?
+                  Image.asset('assets/loading.gif', scale: 4.5,):
+                  salesExPro.filterCustomersList.isEmpty?SizedBox(
+                    height: height/2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset("assets/saleExecutive/emptyCustomerLIst.png",scale: 1.1,),
+                        Text_Widget(
+                          text: "No customers found",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.black,
+                        ),
+                      ],
+                    ),
+                  ):
+                  ListView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: salesExPro.filterCustomersList.length,
+                    shrinkWrap: true,
+                    itemBuilder: (context85, index) {
+                      var item=salesExPro.filterCustomersList[index];
+                      return InkWell(
+                        onTap: () {
+                          mainPro.toggleDismiss();
+                          salesExPro.clearPickUpControllers();
+                          salesExPro.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                            if (customerDetailsModel != null) {
+                              callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Customer details not found'))
+                              );
+                            }
+                          });
+                          },
+                        child: HomeContainer_Widget(items: item,),
                       );
                     },
-                    child:
-                        CustomerNotReachablecard(customers: customers[index]));
-              }),
+                  );
+              }
+          ),
         ],
       );
     });
   }
 }
 
-class CustomerDetailsScreen extends StatelessWidget {
+class CustomerDetailsScreen1 extends StatelessWidget {
   final String customerType;
-  CustomerDetailsScreen({super.key, required this.customerType});
+  CustomerDetailsScreen1({super.key, required this.customerType});
   int selectedindex = 0;
   @override
   Widget build(BuildContext context) {

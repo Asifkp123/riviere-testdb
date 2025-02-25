@@ -8,18 +8,48 @@ import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/enqui
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/enquiryHomeContainer.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../models/customerDetailsModel.dart';
 import '../../salesDetails_Screen.dart';
 
 class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
-  EnquiryHomeScreen_salesExecutive({super.key});
+  String userId,userName,userPhone,region,regionId;
+  EnquiryHomeScreen_salesExecutive({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
 
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
     return Consumer2<SalesExecutiveProvider,MainProvider>(
       builder: (context58,provider,mainPro,child) {
-        return ListView.builder(
+        return provider.isHomeListLoading?
+        Image.asset('assets/loading.gif', scale: 4.5,):
+        provider.filterEnquiriesList.isEmpty?SizedBox(
+          height: height/2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+              Text_Widget(
+                text: "No ${mainPro.currentTabHome} found",
+                fontSize: font14,
+                fontweight: wt500,
+                color: Colors.black,
+              ),
+              mainPro.currentTabHome!="Sales"?
+              Text_Widget(
+                text: "You haven't created any enquiries",
+                fontSize: 12,
+                fontweight: wt500,
+                color: Colors.black54,
+              ):const SizedBox.shrink(),
+            ],
+          ),
+        ):
+          ListView.builder(
             itemCount: provider.filterEnquiriesList.length,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -27,15 +57,19 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
               var item=provider.filterEnquiriesList[index];
               return InkWell(
                   onTap: () {
+                    provider.clearPickUpControllers();
                     mainPro.toggleDismiss();
+                    provider.setFollowupNotRequired(false);
                     provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
                       if (customerDetailsModel != null) {
                         if(item.enquiryStatus!="SALE"){
-                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel), context);
+                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
                         }else{
-                          provider.downloadLoaderOff();
                           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
+                          provider.downloadLoaderOff();
+
                         }
+
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(content: Text('Customer details not found'))

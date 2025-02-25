@@ -20,6 +20,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../General Manager(Web)/Views/Sales/New Customer/CustomAutoComplete_GM.dart';
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../controllers/customerDetailScreenController.dart';
 import '../views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
 
@@ -433,15 +434,19 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            Container(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                height: height / 18.7,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const CalendarTextfield_Widget()),
+            Consumer<SalesExecutiveProvider>(
+                builder: (context23,provider,child) {
+                return Container(
+                    padding: const EdgeInsets.only(left: 12, top: 2),
+                    height: height / 18.7,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child:  CalendarTextfield_Widget(controller: provider.enquiryCustomerFollowUpDateCt,));
+              }
+            ),
 
             // do not Button..............
             sizedBoxHT15,
@@ -1038,7 +1043,7 @@ class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child: const CalendarTextfield_Widget()),
+                child:  CalendarTextfield_Widget()),
 
             // do not botton
             sizedBoxHT15,
@@ -1710,7 +1715,7 @@ class EditEnquiryCorporate_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child: const CalendarTextfield_Widget()),
+                child:  CalendarTextfield_Widget()),
 
             sizedBoxHT15,
             Padding(

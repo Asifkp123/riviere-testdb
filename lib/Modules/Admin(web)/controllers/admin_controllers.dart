@@ -1149,10 +1149,12 @@ class AdminProvider with ChangeNotifier {
   TextEditingController staffWhatsappController = TextEditingController();
   TextEditingController staffEmiratesIdController = TextEditingController();
 
+bool isStaffLoading = false;
 
   Future<void> addStaffDetails(BuildContext context) async {
     try {
-
+      isStaffLoading = true;
+      notifyListeners();
       // Upload image first
       staffImageUrl = await uploadStaffImageToFirebase();
       String staffId = DateTime
@@ -1169,8 +1171,7 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      final routeValue = Provider.of<DatabaseFunctionProvider>(
-          context, listen: false);
+      final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
       // Get route ID.... and store database to list array.........
       List<String> selectedRouteIds = [];
       for (String routeNo in _selectedRoutes) {
@@ -1189,6 +1190,7 @@ class AdminProvider with ChangeNotifier {
         "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION": _selectedRegion,
+        "STAFF_REGION_UPPERCASE": _selectedRegion.toUpperCase().replaceAll(' ', '_'),
         "STAFF_NAME": staffNameController.text,
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
@@ -1200,12 +1202,12 @@ class AdminProvider with ChangeNotifier {
         "ADDED_TIME": DateTime.now(),
       };
 
-      await db.collection("STAFF_DETAILS").doc(staffId).set(
-          staffDetails, SetOptions(merge: true));
+      await db.collection("STAFF_DETAILS").doc(staffId).set(staffDetails, SetOptions(merge: true));
 
       print("Staff details added successfully");
 
       await getStaffDetails();
+      isStaffLoading = false;
       notifyListeners();
     } catch (e) {
       print("Error adding staff details: $e");
@@ -2017,19 +2019,32 @@ class AdminProvider with ChangeNotifier {
   List<ProductClass> accessoriesList = [];
   List<ProductClass> petBottlesList = [];
   List<ProductClass> fiveGallonList = [];
+  List<String> accessoriesNames = [];
+  List<String> petBottlesNames = [];
 
   Future<void> getAllProducts() async {
     try {
       accessoriesList.clear();
       petBottlesList.clear();
       fiveGallonList.clear();
+      accessoriesNames.clear();
+      petBottlesNames.clear();
 
       var productData = await db.collection("PRODUCTS").orderBy(
           'PRODUCT_ID', descending: true).get();
 
+
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
           Map<String, dynamic> productData = doc.data();
+
+          // for customerWeb......
+          if(productData['PRODUCT_CATEGORY_NAME'] == 'Accessories'){
+            accessoriesNames.add(productData['PRODUCT_NAME']??'');
+          }
+          if(productData['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles'){
+            petBottlesNames.add(productData['PRODUCT_NAME']??'');
+          }
 
           ProductClass product = ProductClass(
             productData['PRODUCT_ID'] ?? '',

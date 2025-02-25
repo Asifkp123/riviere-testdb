@@ -116,7 +116,7 @@ class ProductEditPage extends StatelessWidget {
                               )
                                   : productImage.isNotEmpty
                                   ? Image.network(
-                                productImage,
+                                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
                                 fit: BoxFit.contain,
                                 errorBuilder: (context, error, stackTrace) {
                                   return Icon(
@@ -132,6 +132,7 @@ class ProductEditPage extends StatelessWidget {
                                 color: Colors.grey,
                               ),
                             ),
+
                           ),
 
                           sizedBoxHT10,
