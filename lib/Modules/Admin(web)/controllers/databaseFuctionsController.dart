@@ -38,6 +38,8 @@ class DatabaseFunctionProvider with ChangeNotifier {
     getBuildings(); // Add this line
   }
 
+
+
   /// **Add Route to Firestore**
   void addRoute() {
     String routeId = 'Route${DateTime.now().millisecondsSinceEpoch.toString()}';
