@@ -3,14 +3,17 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
+import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../controllers/admin_controllers.dart';
 
 class CustomerDetailsForAdmin extends StatelessWidget {
-  const CustomerDetailsForAdmin({super.key});
-
+  const CustomerDetailsForAdmin({super.key, this.customer});
+  final CustomerDetails? customer;
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -53,13 +56,44 @@ class CustomerDetailsForAdmin extends StatelessWidget {
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Row(
       children: [
-        InkWell(
-            onTap: () {
-              provider.backToPreviousScreen();
-            },
-            child: Icon(Icons.arrow_back_ios_new, size: 22)),
-        sizedBoxWT5,
-        Text_Widget(text: 'Customer Details', fontSize: 22),
+        Row(
+          children: [
+            InkWell(
+                onTap: () {
+                  provider.backToPreviousScreen();
+                },
+                child: Icon(Icons.arrow_back_ios_new, size: 22)),
+            sizedBoxWT5,
+            Text_Widget(text: 'Customer Details', fontSize: 22),
+          ],
+        ),
+        Spacer(),
+        Row(
+          children: [
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => AddCustomerScreen(
+                      existingCustomer: customer,
+                      isEditing: true,
+                    ),
+                  ),
+                );
+              },
+              child: Text('Edit'),
+            ),
+            sizedBoxWT10,
+            ElevatedButton(
+              onPressed: () => _showDeleteConfirmation(context),
+              child: Text('Delete'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -74,8 +108,7 @@ class CustomerDetailsForAdmin extends StatelessWidget {
           if (isExpanded)
             _buildInfoItem(
               label: 'Remarks',
-              value:
-                  'Business customer - deliver during office hours (10 AM - 4 PM)',
+              value: customer!.remark.isEmpty ? 'No remarks' : customer!.remark,
             ),
           sizedBoxHT10,
           _buildViewToggleButton(),
@@ -89,57 +122,68 @@ class CustomerDetailsForAdmin extends StatelessWidget {
     final List<Widget> column1BaseItems = [
       _buildInfoItem(
           label: 'Customer Status',
-          value: 'Active',
+          value: customer!.status,
           valueColor: greenCB00,
           valueWeight: wt700),
-      _buildInfoItem(label: 'Phone Number 1', value: '+054 839 2339'),
-      _buildInfoItem(label: 'Phone Number 4', value: '+054 839 2339'),
+      _buildInfoItem(
+          label: 'Phone Number 1', value: customer!.mobileNumber.toString()),
+      _buildInfoItem(
+          label: 'Phone Number 4', value: customer!.mobileNumber.toString()),
     ];
 
     final List<Widget> column1ExpandedItems = [
-      _buildInfoItem(label: 'Customer ID', value: '10250'),
-      _buildInfoItem(label: 'Email', value: 'customer@gmail.com'),
-      _buildInfoItem(label: 'Street Name', value: 'Street Name'),
-      _buildInfoItem(label: 'Sales Executive', value: 'Executive Name'),
-      _buildInfoItem(label: 'Building Number', value: '80'),
-      _buildInfoItem(label: 'Previous Supplier', value: 'Rainbow Water LLC'),
+      _buildInfoItem(label: 'Customer ID', value: "${customer!.customerId}"),
+      _buildInfoItem(label: 'Email', value: customer!.email),
+      _buildInfoItem(label: 'Street Name', value: customer!.streetName),
+      _buildInfoItem(label: 'Enquiry By', value: customer!.addedAdminType),
+      _buildInfoItem(
+          label: 'Building Number', value: customer!.buildingNumber.toString()),
+      _buildInfoItem(
+          label: 'Previous Supplier', value: customer!.currentSupplier),
     ];
 
     final List<Widget> column2BaseItems = [
       _buildInfoItem(
           label: 'Weekly Average Consumption',
-          value: '14',
+          value: customer!.weeklyConsumption.toString(),
           valueColor: blue8ED0,
           valueWeight: wt700),
-      _buildInfoItem(label: 'Phone Number 2', value: '+054 839 2339'),
-      _buildInfoItem(label: 'WhatsApp Number', value: '+054 839 2339'),
+      _buildInfoItem(
+          label: 'Phone Number 2', value: customer!.mobileNumber.toString()),
+      _buildInfoItem(
+          label: 'WhatsApp Number', value: customer!.whatsappNumber.toString()),
     ];
 
     final List<Widget> column2ExpandedItems = [
-      _buildInfoItem(label: 'Service Day', value: 'Monday'),
-      _buildInfoItem(label: 'Region', value: 'Dubai'),
-      _buildInfoItem(label: 'Main Road', value: 'Main Road'),
-      _buildInfoItem(label: 'Salesman', value: 'Salesman Name'),
-      _buildInfoItem(label: 'Floor', value: '12'),
-      _buildInfoItem(label: 'Previous Weekly Consumption', value: '5'),
+      _buildInfoItem(label: 'Service Day', value: 'Not Set'),
+      _buildInfoItem(label: 'Region', value: customer!.region),
+      _buildInfoItem(label: 'Main Road', value: customer!.mainRoad),
+      _buildInfoItem(label: 'Salesman', value: 'Not Set'),
+      _buildInfoItem(label: 'Floor', value: customer!.floor),
+      _buildInfoItem(
+          label: 'Previous Weekly Consumption',
+          value: customer!.currentWeeklyConsumption.toString()),
     ];
 
     final List<Widget> column3BaseItems = [
       _buildInfoItem(
           label: 'Customer Price',
-          value: '6.5 AED',
+          value: '${customer!.bottlePrice} AED',
           valueColor: blue3F9D,
           valueWeight: wt700),
-      _buildInfoItem(label: 'Phone Number 3', value: '+054 839 2339'),
-      _buildInfoItem(label: 'Joined Date', value: '12-02-2022'),
+      _buildInfoItem(
+          label: 'Phone Number 3', value: customer!.mobileNumber.toString()),
+      _buildInfoItem(
+          label: 'Joined Date', value: customer!.addedDate.toString()),
     ];
 
     final List<Widget> column3ExpandedItems = [
-      _buildInfoItem(label: 'Next Service Date', value: '10-12-2024'),
-      _buildInfoItem(label: 'Location', value: 'Dubai', valueColor: black1111),
-      _buildInfoItem(label: 'Landmark', value: 'Landmark'),
-      _buildInfoItem(label: 'Building Name', value: 'Shadhiya STC Building'),
-      _buildInfoItem(label: 'Room Number', value: '313'),
+      _buildInfoItem(label: 'Next Service Date', value: 'Not Set'),
+      _buildInfoItem(
+          label: 'Location', value: customer!.location, valueColor: black1111),
+      _buildInfoItem(label: 'Landmark', value: customer!.landMark),
+      _buildInfoItem(label: 'Building Name', value: customer!.buildingName),
+      _buildInfoItem(label: 'Room Number', value: customer!.roomNumber),
     ];
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -238,6 +282,48 @@ class CustomerDetailsForAdmin extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  void _showDeleteConfirmation(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Delete Customer'),
+          content: Text('Are you sure you want to delete this customer?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('Cancel'),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.red,
+              ),
+              onPressed: () async {
+                try {
+                  final provider = Provider.of<DatabaseFunctionProvider>(
+                      context,
+                      listen: false);
+                  await provider.deleteCustomer(customer!.customerId);
+                  Navigator.pop(context); // Close dialog
+                  Navigator.pop(context); // Return to customer list
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Customer deleted successfully')),
+                  );
+                } catch (e) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error deleting customer: $e')),
+                  );
+                }
+              },
+              child: Text('Delete'),
+            ),
+          ],
+        );
+      },
     );
   }
 }

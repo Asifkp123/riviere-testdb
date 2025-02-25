@@ -158,7 +158,7 @@ class _AddCorparateenquirydetailscreenSalesManagerState
                                               if (value1) {
                                                 salesVal.customerWhatsappController.text =
                                                     salesVal
-                                                        .customerMobileNumber.text;
+                                                        .customerCompanyPhoneNumber.text;
                                               } else {
                                                 salesVal.customerWhatsappController.clear();
                                               }

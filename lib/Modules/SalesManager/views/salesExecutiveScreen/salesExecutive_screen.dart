@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/resigned_screen_for_executive.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/sale_executive_screen_info.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/vacation_screen_for_executive.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/widgets/customtabbar_salesexecutive.dart';
 
@@ -12,6 +14,7 @@ import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../Store Manager/views/Inventory/inventory_in.dart';
 import '../../../Store Manager/views/Inventory/inventory_out.dart';
 import '../../../Store Manager/views/Inventory/inventory_warehouse.dart';
+import '../Customers/widgets/searchWidgetWithAutoComplete.dart';
 import '../SalesManScreen/Widgets/ActiveSalesman.dart';
 import '../drivers/views/ActiveDrivers.dart';
 import '../drivers/widgets/driversTabbar.dart';
@@ -32,28 +35,49 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
         .of(context)
         .size
         .height;
-    return Scaffold(
-    backgroundColor:whiteF4F4,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 12),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              CustomtabbarSalesexecutive(
-                onCategorySelected: (category) =>
-                    mprovider.setSelectedCategoryExecutive(category),
+    return Consumer<AdminProvider>(
+      builder: (context1,admin,child) {
+        return Scaffold(
+        backgroundColor:whiteF4F4,
+          body: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 12),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  CustomtabbarSalesexecutive(
+                    onCategorySelected: (category) =>
+                        mprovider.setSelectedCategoryExecutive(category),
+                  ),
+                  sizedBoxHT15,
+                  SalesExecutiveSearchBarForSalesManagerSalesExecutives(
+                    customersListSalesExecutive: admin.salesExecutiveList,
+                    label: "Search Name EMP ID",
+                    textColor: grey9B9B,
+                    onCustomerSelected: (salseExicutive) {
+                      // Navigate to customer details page when selected
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SaleExecutiveScreenInfo(
+                            staffEMPID: salseExicutive.staffEmployeeId ?? '',
+                            staffEID: salseExicutive.staffEmiratesId??'',
+                            staffPhoneNumber: salseExicutive.staffPhoneNumber??'',
+                            staffImage: salseExicutive.staffImage??'',
+                            staffName: salseExicutive.staffName??'',
+                            staffRoutes: salseExicutive.staffRoute.join(",")??"",
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  sizedBoxHT15,
+                  _getContentForSelectedCategory(selectedCategory,context),
+                ],
               ),
-              sizedBoxHT15,
-              const SearchBar_Widget(
-                label: "Search Name, EMP ID,",
-                textColor: grey9B9B,
-              ),
-              sizedBoxHT15,
-              _getContentForSelectedCategory(selectedCategory,context),
-            ],
+            ),
           ),
-        ),
-      ),
+        );
+      }
     );
   }
   Widget _getContentForSelectedCategory(String category,BuildContext context) {

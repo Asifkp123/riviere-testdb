@@ -8,6 +8,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/CustomAutoComplete_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
@@ -19,7 +20,36 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 
 class AddCustomerScreen extends StatelessWidget {
-  AddCustomerScreen({super.key});
+  final CustomerDetails? existingCustomer; // Add this parameter
+  final bool isEditing; // Add this parameter
+
+  AddCustomerScreen({
+    super.key,
+    this.existingCustomer,
+    this.isEditing = false,
+  }) {
+    // Initialize controllers with existing data if editing
+    if (isEditing && existingCustomer != null) {
+      _customerNameController.text = existingCustomer!.customerName;
+      _mobileNumberController.text = existingCustomer!.mobileNumber;
+      _whatsappNumberController.text = existingCustomer!.whatsappNumber;
+      _emailController.text = existingCustomer!.email;
+      _streetNameController.text = existingCustomer!.streetName;
+      _mainRoadController.text = existingCustomer!.mainRoad;
+      _landMarkController.text = existingCustomer!.landMark;
+      _buildingNumberController.text = existingCustomer!.buildingNumber;
+      _floorController.text = existingCustomer!.floor;
+      _roomNumberController.text = existingCustomer!.roomNumber;
+      _weeklyConsumptionController.text =
+          existingCustomer!.weeklyConsumption.toString();
+      _currentWeeklyConsumptionController.text =
+          existingCustomer!.currentWeeklyConsumption.toString();
+      _numberOfDispenserController.text =
+          existingCustomer!.numberOfDispensers.toString();
+      _remarkController.text = existingCustomer!.remark;
+      _buildingLocationController.text = existingCustomer!.buildingLocation;
+    }
+  }
 
   // Text editing controllers
   final TextEditingController _streetNameController = TextEditingController();
@@ -91,6 +121,21 @@ class AddCustomerScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final filterProvider = Provider.of<AdminWebProvider>(context);
     final databaseProvider = Provider.of<DatabaseFunctionProvider>(context);
+    final mainProvider = Provider.of<MainProvider>(context, listen: false);
+
+    // Initialize provider values if editing
+    if (isEditing && existingCustomer != null) {
+      databaseProvider.updateRegion(existingCustomer!.region);
+      databaseProvider.updateRoute(existingCustomer!.routeNumber);
+      databaseProvider.updateLocation(existingCustomer!.location);
+      databaseProvider.updateCustomerType(existingCustomer!.customerType);
+      databaseProvider.buildingNameController.text =
+          existingCustomer!.buildingName;
+      databaseProvider.currentSupplierController.text =
+          existingCustomer!.currentSupplier;
+      mainProvider.isBachelor = existingCustomer!.isBachelor;
+      mainProvider.isExistingCustomer = existingCustomer!.isExistingCustomer;
+    }
 
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -102,7 +147,7 @@ class AddCustomerScreen extends StatelessWidget {
               Align(
                   alignment: Alignment.topCenter,
                   child: Text_Widget(
-                    text: "Add Customer",
+                    text: isEditing ? "Edit Customer" : "Add Customer",
                     fontSize: 22,
                     fontweight: wt500,
                   )),
@@ -593,7 +638,7 @@ class AddCustomerScreen extends StatelessWidget {
                   ),
                   Expanded(
                     child: PrimaryButton_Widget(
-                      text: 'Submit',
+                      text: isEditing ? 'Update' : 'Submit',
                       onPressed: () async {
                         try {
                           final mainProvider =
@@ -611,71 +656,85 @@ class AddCustomerScreen extends StatelessWidget {
                             return;
                           }
 
-                          await databaseProvider.addCustomer(
-                            customerName: _customerNameController.text,
-                            mobileNumber: _mobileNumberController.text,
-                            whatsappNumber: mainProvider.isSameAsMobile
-                                ? _mobileNumberController.text
-                                : _whatsappNumberController.text,
-                            email: _emailController.text,
-                            streetName: _streetNameController.text,
-                            mainRoad: _mainRoadController.text,
-                            landmark: _landMarkController.text,
-                            buildingName:
-                                databaseProvider.buildingNameController.text,
-                            buildingNumber: _buildingNumberController.text,
-                            floor: _floorController.text,
-                            roomNumber: _roomNumberController.text,
-                            requiredBottles: int.tryParse(
-                                    _weeklyConsumptionController.text) ??
-                                0,
-                            numberOfDispensers: int.tryParse(
-                                    _numberOfDispenserController.text) ??
-                                0,
-                            currentSupplier:
-                                databaseProvider.currentSupplierController.text,
-                            remark: _remarkController.text,
-                            isBachelor: mainProvider.isBachelor,
-                            isExistingCustomer: mainProvider.isExistingCustomer,
-                            doNotDisturb: false, // Get from switch value
-                            buildingLocation: _buildingLocationController.text,
-                            deliveryDay: '', // Add delivery day field
-                            currentPrize: double.tryParse(
-                                    _currentWeeklyConsumptionController.text) ??
-                                0.0,
-                            currentWeeklyConsumption: double.tryParse(
-                                    _weeklyConsumptionController.text) ??
-                                0.0,
-                            enquiryId:
-                                'EN${DateTime.now().millisecondsSinceEpoch}',
-                            addedByName:
-                                'Admin', // Replace with actual admin name
-                            addedByPhone: '', // Replace with actual admin phone
-                          );
+                          if (isEditing) {
+                            await databaseProvider.updateCustomer(
+                              customerId: existingCustomer!.customerId,
+                              customerName: _customerNameController.text,
+                              mobileNumber: _mobileNumberController.text,
+                              whatsappNumber: _whatsappNumberController.text,
+                              email: _emailController.text,
+                              streetName: _streetNameController.text,
+                              mainRoad: _mainRoadController.text,
+                              landmark: _landMarkController.text,
+                              buildingName:
+                                  databaseProvider.buildingNameController.text,
+                              buildingNumber: _buildingNumberController.text,
+                              floor: _floorController.text,
+                              roomNumber: _roomNumberController.text,
+                              weeklyConsumption:
+                                  int.parse(_weeklyConsumptionController.text),
+                              numberOfDispensers:
+                                  int.parse(_numberOfDispenserController.text),
+                              currentSupplier: databaseProvider
+                                  .currentSupplierController.text,
+                              remark: _remarkController.text,
+                              isBachelor: mainProvider.isBachelor,
+                              isExistingCustomer:
+                                  mainProvider.isExistingCustomer,
+                              doNotDisturb: false, // Add the actual value
+                              buildingLocation:
+                                  _buildingLocationController.text,
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content:
+                                      Text('Customer updated successfully')),
+                            );
+                          } else {
+                            await databaseProvider.addCustomer(
+                              customerName: _customerNameController.text,
+                              mobileNumber: _mobileNumberController.text,
+                              whatsappNumber: _whatsappNumberController.text,
+                              email: _emailController.text,
+                              streetName: _streetNameController.text,
+                              mainRoad: _mainRoadController.text,
+                              landmark: _landMarkController.text,
+                              buildingName:
+                                  databaseProvider.buildingNameController.text,
+                              buildingNumber: _buildingNumberController.text,
+                              floor: _floorController.text,
+                              roomNumber: _roomNumberController.text,
+                              requiredBottles:
+                                  int.parse(_weeklyConsumptionController.text),
+                              numberOfDispensers:
+                                  int.parse(_numberOfDispenserController.text),
+                              currentSupplier: databaseProvider
+                                  .currentSupplierController.text,
+                              remark: _remarkController.text,
+                              isBachelor: mainProvider.isBachelor,
+                              isExistingCustomer:
+                                  mainProvider.isExistingCustomer,
+                              doNotDisturb: false, // Add the actual value
+                              buildingLocation:
+                                  _buildingLocationController.text,
+                              deliveryDay: '', // Add the actual value
+                              currentPrize:
+                                  double.parse(_bottlePrizeController.text),
+                              currentWeeklyConsumption: double.parse(
+                                  _currentWeeklyConsumptionController.text),
+                              enquiryId: '', // Add the actual value
+                              addedByName: '', // Add the actual value
+                              addedByPhone: '', // Add the actual value
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Customer added successfully')),
+                            );
+                          }
 
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('Customer added successfully')),
-                          );
-
-                          // Clear all controllers
-                          _customerNameController.clear();
-                          _mobileNumberController.clear();
-                          _whatsappNumberController.clear();
-                          _emailController.clear();
-                          _streetNameController.clear();
-                          _mainRoadController.clear();
-                          _landMarkController.clear();
-                          databaseProvider.buildingNameController.clear();
-                          _buildingNumberController.clear();
-                          _floorController.clear();
-                          _roomNumberController.clear();
-                          _weeklyConsumptionController.clear();
-                          _numberOfDispenserController.clear();
-                          databaseProvider.currentSupplierController.clear();
-                          _remarkController.clear();
-                          _buildingLocationController.clear();
-                          _currentWeeklyConsumptionController.clear();
+                          // Clear controllers and navigate back
+                          _clearControllers();
+                          Navigator.pop(context);
                         } catch (e) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('Error: ${e.toString()}')),
@@ -691,6 +750,12 @@ class AddCustomerScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  void _clearControllers() {
+    _customerNameController.clear();
+    _mobileNumberController.clear();
+    // ... clear other controllers ...
   }
 }
 

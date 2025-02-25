@@ -23,9 +23,10 @@ class EnqueryDetailCardSalesManager extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final man = Provider.of<SalesManagerMainProvider>(context);
+    var width=MediaQuery.of(context).size.width;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15),
         color: whiteFFFF,
@@ -84,7 +85,7 @@ class EnqueryDetailCardSalesManager extends StatelessWidget {
               ),
             ],
           ),
-          sizedBoxHT5,
+          sizedBoxHT10,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -97,10 +98,17 @@ class EnqueryDetailCardSalesManager extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
-                    child: Text_Widget(
-                      text:  items.customerBuildingName.toString(),
-                      fontSize: font14,
-                      fontweight: wt500,
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: Container(
+                        width:width/1.44,
+                        child: Text_Widget(
+                          text:  items.customerBuildingName.toString(),
+                          fontSize: font14,
+                          fontweight: wt500,
+                          textOverflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ),
                   )
                 ],
@@ -108,6 +116,7 @@ class EnqueryDetailCardSalesManager extends StatelessWidget {
               Container()
             ],
           ),
+          sizedBoxHT5,
           CustomerCardWidgetSalesManager(
             showCustomerId: false,
             showContactButtons: false,
@@ -298,12 +307,6 @@ class CustomerCardWidgetSalesManager extends StatelessWidget {
                                     : SizedBox(),
                               ],
                             ),
-                            Text_Widget(
-                              text:"10.0 AED" ,
-                              fontSize: 13.5,
-                              fontweight: wt600,
-                              color: blue3F9D,
-                            ),
                           ],
                         ),
                       ],
@@ -362,13 +365,39 @@ class CustomerCardWidgetSalesManager extends StatelessWidget {
                                 width: 2,
                               ),
                               Text_Widget(
-                                text: items.customerFloorNumber.toString(),
+                                text: items.customerBuildingNumber.toString(),
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
                             ],
                           ),
                         ):const SizedBox.shrink(),
+
+                        Container(
+                          margin: const EdgeInsets.only(left: 10),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 5, horizontal: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            color: const Color.fromARGB(125, 244, 244, 245),
+                          ),
+                          child: Row(
+                            children: [
+                              Image.asset(
+                                "assets/icons/floor.png",
+                                scale: 5,
+                              ),
+                              const SizedBox(
+                                width: 2,
+                              ),
+                              Text_Widget(
+                                text: items.customerFloorNumber.toString(),
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ],
+                          ),
+                        ),
                         const SizedBox(width: 10,),
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -395,6 +424,14 @@ class CustomerCardWidgetSalesManager extends StatelessWidget {
                             ],
                           ),
                         ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text:"10.0 AED" ,
+                          fontSize: 13.5,
+                          fontweight: wt600,
+                          color: blue3F9D,
+                        ),
+
                       ],
                     ),
                   )

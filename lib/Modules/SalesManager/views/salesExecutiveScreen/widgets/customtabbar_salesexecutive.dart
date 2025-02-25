@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/myColors.dart';
@@ -12,49 +13,53 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<MainProvider>(
-      builder: (context, provider, child) {
-        String selectedCategory = provider.selectedCategoryExecutive;
+    return Consumer<AdminProvider>(
+      builder: (context1,admin,child) {
+        return Consumer<MainProvider>(
+          builder: (context, provider, child) {
+            String selectedCategory = provider.selectedCategoryExecutive;
 
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300),
-            borderRadius: BorderRadius.circular(10.91),
-            color: Colors.white,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: _buildTab(
-                  title: "Active",
-                  secondtext: "200",
-                  isSelected: selectedCategory == "Active",
-                  onTap: () {
-                    onCategorySelected("Active");
-                    provider.setSelectedCategoryExecutive("Active");
-                    provider.setPageIndex(0);
-                  },
-                ),
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey.shade300),
+                borderRadius: BorderRadius.circular(10.91),
+                color: Colors.white,
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _buildTab(
-                  title: "Vacation",
-                  secondtext: "398",
-                  isSelected: selectedCategory == "Vacation",
-                  onTap: () {
-                    onCategorySelected("Vacation");
-                    provider.setSelectedCategoryExecutive("Vacation");
-                    provider.setPageIndex(1);
-                  },
-                ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: _buildTab(
+                      title: "Active",
+                      secondtext: admin.salesExecutiveList.length.toString(),
+                      isSelected: selectedCategory == "Active",
+                      onTap: () {
+                        onCategorySelected("Active");
+                        provider.setSelectedCategoryExecutive("Active");
+                        provider.setPageIndex(0);
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _buildTab(
+                      title: "Vacation",
+                      secondtext: "398",
+                      isSelected: selectedCategory == "Vacation",
+                      onTap: () {
+                        onCategorySelected("Vacation");
+                        provider.setSelectedCategoryExecutive("Vacation");
+                        provider.setPageIndex(1);
+                      },
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         );
-      },
+      }
     );
   }
 

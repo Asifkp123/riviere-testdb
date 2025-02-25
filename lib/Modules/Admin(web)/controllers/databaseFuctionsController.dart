@@ -68,6 +68,10 @@ class DatabaseFunctionProvider with ChangeNotifier {
   }
 
   List<CustomerDetails> _customersList = [];
+  List<int> customersDetail = [
+
+  ];
+
   List<CustomerDetails> _filteredCustomers = [];
   List<CustomerDetails> get filteredCustomers => _filteredCustomers;
   bool isLoadingCustomers = false;
@@ -711,6 +715,24 @@ class DatabaseFunctionProvider with ChangeNotifier {
     }
   }
 
+  Future<void> deleteCustomer(String customerId) async {
+    try {
+      // Delete from Firestore
+      await db.collection('CUSTOMERS').doc(customerId).delete();
+
+      // Remove from local lists
+      _customersList
+          .removeWhere((customer) => customer.customerId == customerId);
+      _filteredCustomers
+          .removeWhere((customer) => customer.customerId == customerId);
+
+      notifyListeners();
+    } catch (e) {
+      print('Error deleting customer: $e');
+      rethrow;
+    }
+  }
+
   String _selectedEnquiryBy = '';
   String get selectedEnquiryBy => _selectedEnquiryBy;
 
@@ -782,5 +804,100 @@ class DatabaseFunctionProvider with ChangeNotifier {
     }
     print(
         'Filtered ${_filteredRoutes.length} routes for region $_selectedRegion');
+  }
+
+  Future<void> updateCustomer({
+    required String customerId,
+    required String customerName,
+    required String mobileNumber,
+    required String whatsappNumber,
+    required String email,
+    required String streetName,
+    required String mainRoad,
+    required String landmark,
+    required String buildingName,
+    required String buildingNumber,
+    required String floor,
+    required String roomNumber,
+    required int weeklyConsumption,
+    required int numberOfDispensers,
+    required String currentSupplier,
+    required String remark,
+    required bool isBachelor,
+    required bool isExistingCustomer,
+    required bool doNotDisturb,
+    required String buildingLocation,
+  }) async {
+    try {
+      final Map<String, dynamic> updateData = {
+        'NAME': customerName,
+        'PHONE': mobileNumber,
+        'WHATSAPP_NUMBER': whatsappNumber,
+        'EMAIL_ID': email,
+        'STREET_NAME': streetName,
+        'MAIN_ROAD': mainRoad,
+        'LAND_MARK': landmark,
+        'BUILDING_NAME': buildingName,
+        'BUILDING_NUMBER': buildingNumber,
+        'FLOOR': floor,
+        'ROOM_NUMBER': roomNumber,
+        'REQUIRED_BOTTLES': weeklyConsumption,
+        'NUMBER_OF_DISPENSER': numberOfDispensers,
+        'CURRENT_SUPPLIER': currentSupplier,
+        'REMARKS': remark,
+        'BACHELOR': isBachelor ? "YES" : "NO",
+        'EXISTING_CUSTOMER': isExistingCustomer ? "YES" : "NO",
+        'DND_STATUS': doNotDisturb ? "YES" : "NO",
+        'BUILDING_LOCATION': buildingLocation,
+        'LAST_UPDATED': DateTime.now(),
+      };
+
+      // Update in Firestore
+      await db.collection('CUSTOMERS').doc(customerId).update(updateData);
+
+      // Update in local list
+      final index =
+          _customersList.indexWhere((c) => c.customerId == customerId);
+      if (index != -1) {
+        final oldCustomer = _customersList[index];
+        _customersList[index] = CustomerDetails(
+          customerId: customerId,
+          customerName: customerName,
+          region: oldCustomer.region,
+          routeNumber: oldCustomer.routeNumber,
+          location: oldCustomer.location,
+          streetName: streetName,
+          mainRoad: mainRoad,
+          mobileNumber: mobileNumber,
+          whatsappNumber: whatsappNumber,
+          buildingName: buildingName,
+          buildingNumber: buildingNumber,
+          floor: floor,
+          roomNumber: roomNumber,
+          email: email,
+          currentSupplier: currentSupplier,
+          weeklyConsumption: weeklyConsumption,
+          currentWeeklyConsumption: oldCustomer.currentWeeklyConsumption,
+          bottlePrice: oldCustomer.bottlePrice,
+          numberOfDispensers: numberOfDispensers,
+          landMark: landmark,
+          remark: remark,
+          isBachelor: isBachelor,
+          isExistingCustomer: isExistingCustomer,
+          doNotDisturb: doNotDisturb,
+          addedDate: oldCustomer.addedDate,
+          buildingLocation: buildingLocation,
+          customerType: oldCustomer.customerType,
+          status: oldCustomer.status,
+          addedAdminType: oldCustomer.addedAdminType,
+        );
+      }
+
+      _filterCustomers();
+      notifyListeners();
+    } catch (e) {
+      print('Error updating customer: $e');
+      rethrow;
+    }
   }
 }

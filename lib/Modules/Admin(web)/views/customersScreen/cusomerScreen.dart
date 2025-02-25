@@ -8,6 +8,8 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/customersScreen/customerDetailScreenForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/customersScreen/customerDetailsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_widget.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -213,11 +215,21 @@ class CustomerScreen extends StatelessWidget {
                 itemCount: dbProvider.filteredCustomers.length,
                 itemBuilder: (context, index) {
                   final customer = dbProvider.filteredCustomers[index];
+                  //dbProvider.customersDetail[] = customer;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: InkWell(
                       onTap: () {
-                        provider.showCustomerDetailScreen();
+                        //provider.showCustomerDetailScreen();
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CustomerDetailsForAdmin(
+                              customer: customer,
+                            ),
+                          ),
+                        );
                       },
                       child: Container(
                         padding: const EdgeInsets.all(8),

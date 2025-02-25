@@ -12,6 +12,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Constants/fontWeights.dart';
 import '../../widgets/CustomCustomersTabBar.dart';
+import '../../widgets/searchWidgetWithAutoComplete.dart';
+import 'Customer Details/active_CustomerDeatails.dart';
 import 'active_Customers.dart';
 import 'inactive_Customers.dart';
 
@@ -29,80 +31,110 @@ class CustomersHomeScreen extends StatelessWidget {
               fontSize: 16,
               fontWeight: FontWeight.w500,
             ),
-            body: Consumer<MainProvider>(builder: (context, value, child) {
-              String selectedCategory = value.selectedCustomerCategory;
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      sizedBoxHT10,
-                      CustomCustomerTabBar(
-                        categories:  [
-                          "Active Customers",
-                          "Inactive Customers"
-                        ],
-                        selectedCategory: selectedCategory,
-                        onCategorySelected: (category) {
-                          value.setCustomerCategory(category);
-                        },
-                        onTabIndexChanged: (index) {
-                          value.setPageIndex;
-                        },
-                      ),
-                      sizedBoxHT15,
-                      const SearchBar_Widget(
-                        label: "Search Customer",
-                        textColor: grey9B9B,
-                      ),
-                      sizedBoxHT15,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            body: Consumer<SalesManagerMainProvider>(
+              builder: (context1,salesVal,child) {
+                return Consumer<MainProvider>(builder: (context, value, child) {
+                  String selectedCategory = value.selectedCustomerCategory;
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    child: SingleChildScrollView(
+                      child: Column(
                         children: [
-                          Text_Widget(
-                            text: "Customers",
-                            fontSize: 14,
-                            fontweight: wt500,
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              value1.resetCustomerTabSelection();
-                              callNext(CustomerAddEnquiryScreenForSalesManager(),
-                                  context);
+                          sizedBoxHT10,
+                          CustomCustomerTabBar(
+                            categories:  [
+                              "Active Customers",
+                              "Inactive Customers"
+                            ],
+                            selectedCategory: selectedCategory,
+                            onCategorySelected: (category) {
+                              value.setCustomerCategory(category);
                             },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 5),
-                              decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(30)),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.add_circle_outline_outlined,
-                                    color: whiteFFFF,
-                                    size: 16,
-                                  ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: 'Add Customer',
-                                    fontSize: 14,
-                                    fontweight: wt500,
-                                    color: whiteFFFF,
-                                  )
-                                ],
-                              ),
-                            ),
+                            onTabIndexChanged: (index) {
+                              value.setPageIndex;
+                            },
                           ),
+                          sizedBoxHT15,
+
+                       // Autocomplete................
+                          CustomerSearchBarForSalesManagerCustomers(
+                            customersList: salesVal.customersListSalesManager,
+                            label: "Search Customer",
+                            textColor: grey9B9B,
+                            onCustomerSelected: (customer) {
+                              // Navigate to customer details page when selected
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => ActiveCustomerDetails(
+                                    customerName: customer.customerName ?? '',
+                                    customerMobileNumber: customer.customerMobileNumber ?? '',
+                                    customerBuildingName: customer.customerBuildingName ?? '',
+                                    customerRoute: customer.customerRoute ?? '',
+                                    customerFloor: customer.customerFloorNumber ?? '',
+                                    customerRoomNumber: customer.customerRoomNumber ?? '',
+                                    customerWhatsAppNumber: customer.customerWhatsappNumber ?? '',
+                                    customerEmail: customer.customerEmail ?? '',
+                                    customerStreetName: customer.customerStreetName ?? '',
+                                    customerMainRoade: customer.customerMainRoad ?? '',
+                                    customerLocation: customer.customerLocation ?? '',
+                                    customerId: "",
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+
+                          sizedBoxHT15,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: "Customers",
+                                fontSize: 14,
+                                fontweight: wt500,
+                              ),
+                              GestureDetector(
+                                onTap: () {
+                                  value1.resetCustomerTabSelection();
+                                  callNext(CustomerAddEnquiryScreenForSalesManager(),
+                                      context);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 5),
+                                  decoration: BoxDecoration(
+                                      color: blue3F9D,
+                                      borderRadius: BorderRadius.circular(30)),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.add_circle_outline_outlined,
+                                        color: whiteFFFF,
+                                        size: 16,
+                                      ),
+                                      sizedBoxWT5,
+                                      Text_Widget(
+                                        text: 'Add Customer',
+                                        fontSize: 14,
+                                        fontweight: wt500,
+                                        color: whiteFFFF,
+                                      )
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT15,
+                          _getContentForSelectedCategory(selectedCategory, context),
                         ],
                       ),
-                      sizedBoxHT15,
-                      _getContentForSelectedCategory(selectedCategory, context),
-                    ],
-                  ),
-                ),
-              );
-            }));
+                    ),
+                  );
+                });
+              }
+            ));
       }
     );
   }

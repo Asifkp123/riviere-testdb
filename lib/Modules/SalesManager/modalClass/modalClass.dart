@@ -35,6 +35,11 @@ class CustomerDetailsSalesManager {
   String? authorityName;
   String? designation;
   String? shopPhoneNumber;
+  String? addedAdminType;
+  String? addedBy;
+  String? addedByPhoneNumber;
+  String? region;
+  String? regionId;
 
   CustomerDetailsSalesManager({
     this.customerId,
@@ -63,5 +68,10 @@ class CustomerDetailsSalesManager {
     this.authorityName,
     this.designation,
     this.shopPhoneNumber,
+    this.addedAdminType,
+    this.addedBy,
+    this.addedByPhoneNumber,
+    this.region,
+    this.regionId,
   });
 }

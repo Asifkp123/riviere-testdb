@@ -51,21 +51,17 @@ class HomeScreenForAdmin extends StatelessWidget {
     CompanyAdjustmentsForAdmin(),
     FOCRequestScreen(),
     ManageNotificationsScreen(),
-    Consumer<AdminProvider>(
-      builder: (context,offerValue,child) {
-        offerValue.getAllOffers();
-        return OffersScreen();
-      }
-    ),
+    Consumer<AdminProvider>(builder: (context, offerValue, child) {
+      offerValue.getAllOffers();
+      return OffersScreen();
+    }),
     ReportsDashboardScreen(),
     CustomerScreen(),
     SubscriptionPrizeScreen(),
-    Consumer<AdminProvider>(
-      builder: (context,value,child) {
-        value.getComplaintCategory();
-        return ComplaintCategoryScreen();
-      }
-    ),
+    Consumer<AdminProvider>(builder: (context, value, child) {
+      value.getComplaintCategory();
+      return ComplaintCategoryScreen();
+    }),
     RefferalScreen(),
     DispenserQRCodeScreen(),
     AddRoutesScreen(),
@@ -100,6 +96,7 @@ class HomeScreenForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+    final dbProvider = Provider.of<DatabaseFunctionProvider>(context);
     final admin = Provider.of<AdminProvider>(context);
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
@@ -132,7 +129,9 @@ class HomeScreenForAdmin extends StatelessWidget {
           return sections[5];
         case 11:
           if (sidebarProvider.showCustomerDetails == true)
-            return CustomerDetailsForAdmin();
+            return CustomerDetailsForAdmin(
+              //customer: admin.selectedCustomer,
+            );
 
           return sections[11];
 

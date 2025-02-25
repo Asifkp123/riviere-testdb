@@ -259,7 +259,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(17),
                                     child: staff.staffImage != null && staff.staffImage.isNotEmpty
                                         ? Image.network(
-                                      staff.staffImage,
+                                      "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff.staffImage}",
                                       fit: BoxFit.contain,
                                       loadingBuilder: (context, child, loadingProgress) {
                                         if (loadingProgress == null) return child;

@@ -55,10 +55,12 @@ class SalesManagerMainProvider with ChangeNotifier{
 
   // select Routes ........
   String? selectedRouteName;
+  String? selectedRouteId;
   int? selectedIndexRoutes;
 
-  void setSelectedRoute(String name, int index) {
+  void setSelectedRoute(String name, int index,String id) {
     selectedRouteName = name;
+    selectedRouteId = id;
     selectedIndexRoutes = index;
     customerRouteController.text = name;
     notifyListeners();
@@ -185,6 +187,7 @@ class SalesManagerMainProvider with ChangeNotifier{
         for (var element in data.docs) {
           Map<String, dynamic> map = element.data();
           currentCategoryId = map["CATEGORY_ID"] ?? '';
+          print("Fetched Category ID: $currentCategoryId");
 
           customerCategoryList.add(CustomerCategoryClass(
             map["CATEGORY_ID"] ?? '',
@@ -203,33 +206,42 @@ class SalesManagerMainProvider with ChangeNotifier{
   // add Customer .............
   Future<void> addCustomersBySalesManager() async {
     String customerId = DateTime.now().millisecondsSinceEpoch.toString();
-
+    await getAddCustomerCategory();
 
     Map<String, dynamic> addCustomerDetails = {
       "CUSTOMER_ID": customerId,
-      "ADDED_BY":'',
+      "ADDED_BY_NAME":'sreerag',
+      "ADDED_ADMIN_TYPE":'SalesManager',
+      "ADDED_BY_PHONE":'799123123',
+      "BOTTLE_PRICE":'6.5',
+      "REGION":'DUBAI',
+      "SAME_AS_MOBILE":isSameAsMobileTwo?"YES":"NO",
+      "REGION_ID":'',
+      "CUSTOMER_STATUS":'ACTIVE',
+      "ADDED_BY_DATE_MILLIS":customerId,
+      "DELIVERY_DAY":customerDeliveryDayNameController.text,
       "ADDED_DATE":DateTime.now(),
-      "CUSTOMER_CATEGORY_NAME": buttonName[selectedIndexCustomerTab],
-      "CUSTOMER_CATEGORY_ID":currentCategoryId,
-      "CUSTOMER_ROUTE": customerRouteController.text,
-      "CUSTOMER_NAME": customerName.text,
-      "CUSTOMER_BACHELOR": isBachelor? "YES":"NO",
+      "CUSTOMER_CATEGORY": buttonName[selectedIndexCustomerTab],
+      "ROUTE": customerRouteController.text,
+      "ROUTE_ID": selectedRouteId,
+      "NAME": customerName.text,
+      "BACHELOR": isBachelor? "YES":"NO",
       "EXISTING_CUSTOMER": isExistingCustomer? "YES":"NO",
-      "CUSTOMER_MOBILE_NUMBER": customerMobileNumber.text,
-      "CUSTOMER_WHATSAPP_NUMBER": customerWhatsappController.text,
-      "CUSTOMER_EMAIL": customerEmail.text,
-      "CUSTOMER_LOCATION": customerLocationController.text,
-      "CUSTOMER_BUILDING_NAME": customerBuildingNameController.text,
-      "CUSTOMER_BUILDING_NUMBER": customerBuildingNumber.text,
-      "CUSTOMER_DELIVERY_DATE": customerDeliveryDayNameController.text,
-      "CUSTOMER_FLOOR_NUMBER": customerFloor.text,
-      "CUSTOMER_ROOM_NUMBER": customerRoomNumber.text,
-      "CUSTOMER_BUILDING_LOCATION": customerBuildingLocationController.text,
-      "CUSTOMER_LATITUDE": enquiryBuildingLocationLatitude,
-      "CUSTOMER_LONGITUDE": enquiryBuildingLocationLongitude,
-      "CUSTOMER_STREET_NAME": customerStreetName.text,
-      "CUSTOMER_MAIN_RODE": customerMainRoad.text,
-      "CUSTOMER_LANDMARK": customerLandmark.text,
+      "PHONE": customerMobileNumber.text,
+      "WHATSAPP_NUMBER": customerWhatsappController.text,
+      "EMAIL": customerEmail.text,
+      "LOCATION": customerLocationController.text,
+      "BUILDING_NAME": customerBuildingNameController.text,
+      "BUILDING_NUMBER": customerBuildingNumber.text,
+      "DELIVERY_DATE": customerDeliveryDayNameController.text,
+      "FLOOR": customerFloor.text,
+      "ROOM": customerRoomNumber.text,
+      "LOCATION": customerBuildingLocationController.text,
+      "LATITUDE": enquiryBuildingLocationLatitude,
+      "LONGITUDE": enquiryBuildingLocationLongitude,
+      "STREET_NAME": customerStreetName.text,
+      "MAIN_RODE": customerMainRoad.text,
+      "LANDMARK": customerLandmark.text,
       "TIMESTAMP": FieldValue.serverTimestamp(),
     };
 
@@ -253,7 +265,7 @@ class SalesManagerMainProvider with ChangeNotifier{
     }
 
 
-    db.collection("CUSTOMER_ADDED_BY_SALESMANAGER").doc(customerId).set(
+    db.collection("CUSTOMERS").doc(customerId).set(
       addCustomerDetails,
       SetOptions(merge: true),
     );
@@ -267,37 +279,39 @@ class SalesManagerMainProvider with ChangeNotifier{
 
   Future<void> getCustomersDetailsSalesManager() async {
     try {
-      var snapshot = await db.collection("CUSTOMER_ADDED_BY_SALESMANAGER").orderBy("CUSTOMER_ID",descending: true).get();
+      var snapshot = await db
+          .collection("CUSTOMERS")
+          .get();
 
       if (snapshot.docs.isNotEmpty) {
         customersListSalesManager.clear();
 
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data();
-
+      FieldValue.serverTimestamp();
           customersListSalesManager.add(CustomerDetailsSalesManager(
             customerId: data["CUSTOMER_ID"],
-            customerCategoryName: data["CUSTOMER_CATEGORY_NAME"],
+            customerCategoryName: data["CUSTOMER_CATEGORY"],
             customerCategoryId: data["CUSTOMER_CATEGORY_ID"],
-            customerRoute: data["CUSTOMER_ROUTE"],
-            customerName: data["CUSTOMER_NAME"],
-            customerBachelor: data["CUSTOMER_BACHELOR"],
+            customerRoute: data["ROUTE"],
+            customerName: data["NAME"],
+            customerBachelor: data["BACHELOR"],
             existingCustomer: data["EXISTING_CUSTOMER"],
-            customerMobileNumber: data["CUSTOMER_MOBILE_NUMBER"],
-            customerWhatsappNumber: data["CUSTOMER_WHATSAPP_NUMBER"],
-            customerEmail: data["CUSTOMER_EMAIL"],
-            customerLocation: data["CUSTOMER_LOCATION"],
-            customerBuildingName: data["CUSTOMER_BUILDING_NAME"],
-            customerBuildingNumber: data["CUSTOMER_BUILDING_NUMBER"],
-            customerDeliveryDate: data["CUSTOMER_DELIVERY_DATE"],
-            customerFloorNumber: data["CUSTOMER_FLOOR_NUMBER"],
-            customerRoomNumber: data["CUSTOMER_ROOM_NUMBER"],
-            customerBuildingLocation: data["CUSTOMER_BUILDING_LOCATION"],
-            customerLatitude: data["CUSTOMER_LATITUDE"],
-            customerLongitude: data["CUSTOMER_LONGITUDE"],
-            customerStreetName: data["CUSTOMER_STREET_NAME"],
-            customerMainRoad: data["CUSTOMER_MAIN_RODE"],
-            customerLandmark: data["CUSTOMER_LANDMARK"],
+            customerMobileNumber: data["PHONE"],
+            customerWhatsappNumber: data["WHATSAPP_NUMBER"],
+            customerEmail: data["EMAIL"],
+            customerLocation: data["LOCATION"],
+            customerBuildingName: data["BUILDING_NAME"],
+            customerBuildingNumber: data["BUILDING_NUMBER"],
+            customerDeliveryDate: data["DELIVERY_DATE"],
+            customerFloorNumber: data["FLOOR"],
+            customerRoomNumber: data["ROOM"],
+            customerBuildingLocation: data["BUILDING_LOCATION"],
+            customerLatitude: data["LATITUDE"],
+            customerLongitude: data["LONGITUDE"],
+            customerStreetName: data["STREET_NAME"],
+            customerMainRoad: data["MAIN_RODE"],
+            customerLandmark: data["LANDMARK"],
             // Corporate, Shop, Customer and Shop specific fields
             companyPhoneNumber: data["COMPANY_PHONE_NUMBER"],
             authorityName: data["AUTHORITY_NAME"],
@@ -347,6 +361,7 @@ class SalesManagerMainProvider with ChangeNotifier{
   // clear tab ...
   void resetCustomerTabSelection() {
     _selectedIndexCustomerTab = 0;
+    clearAllCustomerData();
     notifyListeners();
   }
 
