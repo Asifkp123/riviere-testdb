@@ -1,5 +1,6 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 
@@ -58,6 +59,25 @@ class CustomerCareWebMainProvider with ChangeNotifier{
     notifyListeners();
   }
 
+  // Reschedule date picker...........
+
+  DateTime? selectedRescheduleDate;
+  TextEditingController rescheduleMessageController = TextEditingController();
+
+  Future<void> selectRescheduleDate(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedRescheduleDate ?? DateTime.now(),
+      firstDate: DateTime.now(),
+      lastDate: DateTime(9999),
+    );
+
+    if (picked != null && picked != selectedRescheduleDate) {
+      selectedRescheduleDate = picked;
+      notifyListeners();
+    }
+  }
+
   // Assign to check Box.......
 
   bool isSalesmanSelected = false;
@@ -113,7 +133,7 @@ class CustomerCareWebMainProvider with ChangeNotifier{
     }
   }
 
-  // customer selected Product...........
+  // customer selected Product..........
   List<SelectedProduct> selectedProducts = [];
 
   void addProductToOrder(String name, String category, AdminProvider adminProvider) {
@@ -147,7 +167,7 @@ class CustomerCareWebMainProvider with ChangeNotifier{
           SelectedProduct(
             productName: name,
             productCategory: category,
-            price: price, // Pass the original price string
+            price: price,
           )
       );
       _counters[selectedProducts.length - 1] = 1;
@@ -176,6 +196,7 @@ class CustomerCareWebMainProvider with ChangeNotifier{
         'QUANTITY': product.quantity
       };
     }
+
 
     // create assigned list..............
 
@@ -224,6 +245,7 @@ class CustomerCareWebMainProvider with ChangeNotifier{
   // get phoneOrder Details.........
 
   List<PhoneOrderDetailsClass> phoneOrderList =[];
+
   Future<void> getCustomerPhoneOrder() async {
     var datas = await FirebaseFirestore.instance.collection("PHONE_ORDER_CUSTOMER").get();
 
@@ -231,6 +253,7 @@ class CustomerCareWebMainProvider with ChangeNotifier{
       phoneOrderList.clear();
 
       for (var element in datas.docs) {
+        print("Data: $element");
         Map<String, dynamic> map = element.data();
 
         if (map.containsKey("PRODUCTS")) {

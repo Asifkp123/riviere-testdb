@@ -393,6 +393,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                       );
                                     } else {
                                       value.addCustomerPhoneOrder();
+                                      value.clearPhoneOrder();
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(content: Text("Order placed successfully"),backgroundColor: Colors.green),
                                       );

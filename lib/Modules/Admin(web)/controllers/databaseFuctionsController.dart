@@ -38,6 +38,8 @@ class DatabaseFunctionProvider with ChangeNotifier {
     getBuildings(); // Add this line
   }
 
+
+
   /// **Add Route to Firestore**
   void addRoute() {
     String routeId = 'Route${DateTime.now().millisecondsSinceEpoch.toString()}';
@@ -223,6 +225,16 @@ class DatabaseFunctionProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
+  // for SalesManager.. AddCustomer.......
+
+  void updateSelectedRoute(String newRoute) {
+    _selectedRoute = newRoute;
+    _filterLocations();
+    notifyListeners();
+  }
+
+
 
   /// **Delete Route from Firestore**
   Future<void> deleteRoute(String routeId) async {

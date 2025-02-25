@@ -362,6 +362,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               );
             }
           ),
+
 const SizedBox(height: 10,),
           Padding(
             padding: const EdgeInsets.only(left: 16.0),

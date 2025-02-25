@@ -477,20 +477,40 @@ class ActivityLogs_Widget extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  Row(
+                                  Column(
                                     children: [
-                                      Text_Widget(
-                                        text: "Delivery Time :",
-                                        fontSize: font12,
-                                        fontweight: wt400,
-                                        color: grey5454,
-                                      ),
-                                      sizedBoxWT10,
-                                      Text_Widget(
-                                        text: "03:00 PM",
-                                        fontSize: font12,
-                                        fontweight: wt500,
-                                        color: black1111,
+                                      Row(
+                                        children: [
+                                          Text_Widget(
+                                            text: "Delivery Time :",
+                                            fontSize: font12,
+                                            fontweight: wt400,
+                                            color: grey5454,
+                                          ),
+                                          sizedBoxWT10,
+                                          Text_Widget(
+                                            text: "03:00 PM",
+                                            fontSize: font12,
+                                            fontweight: wt500,
+                                            color: black1111,
+                                          ),
+                                        ],
+                                      ), Row(
+                                        children: [
+                                          Text_Widget(
+                                            text: "Delivery Date :",
+                                            fontSize: font11,
+                                            fontweight: wt400,
+                                            color: grey5454,
+                                          ),
+                                          sizedBoxWT10,
+                                          Text_Widget(
+                                            text: "1-07-2024",
+                                            fontSize: font12,
+                                            fontweight: wt500,
+                                            color: black1111,
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
@@ -620,7 +640,7 @@ class ActivityLogs_Widget extends StatelessWidget {
                                         showDialog(
                                           context: context,
                                           builder: (context) {
-                                            return Reschedule_ShowDialog();
+                                            return RescheduleShowDialog();
                                           },
                                         );
                                       },

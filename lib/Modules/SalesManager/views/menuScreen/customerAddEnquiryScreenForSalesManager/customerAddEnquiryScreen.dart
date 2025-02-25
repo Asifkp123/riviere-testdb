@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/customerAddEnquiryScreenForSalesManager/addCorparateEnquiryDetailScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/customerAddEnquiryScreenForSalesManager/addCustomerDetailScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/customerAddEnquiryScreenForSalesManager/addShopEnquiryDetailScreen.dart';
@@ -13,12 +13,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 class CustomerAddEnquiryScreenForSalesManager extends StatelessWidget {
   CustomerAddEnquiryScreenForSalesManager({super.key});
 
-  final List<String> buttonName = [
-    "Residence Customer",
-    "Watchman",
-    "Corporate Customer",
-    "Shop",
-  ];
+
 
   final List<String> demoImage = [
     'assets/icons/person.png',
@@ -47,7 +42,7 @@ class CustomerAddEnquiryScreenForSalesManager extends StatelessWidget {
           fontweight: FontWeight.w500,
         ),
       ),
-      body: Consumer<NotificationScreenProvider>(
+      body: Consumer<SalesManagerMainProvider>(
         builder: (context, provider, child) {
           return ListView(
             children: [
@@ -77,15 +72,15 @@ class CustomerAddEnquiryScreenForSalesManager extends StatelessWidget {
                                 onTap: () => provider
                                     .updateSelectedIndex(0), // Notify provider
                                 child: ButtonContainer(
-                                  IconColor: provider.selectedIndex == 0
+                                  IconColor: provider.selectedIndexCustomerTab == 0
                                       ? whiteFFFF
                                       : grey5454,
-                                  TextColor: provider.selectedIndex == 0
+                                  TextColor: provider.selectedIndexCustomerTab == 0
                                       ? whiteFFFF
                                       : grey5454,
                                   IconImage: demoImage[0],
-                                  buttonName: buttonName[0],
-                                  backgroundColor: provider.selectedIndex == 0
+                                  buttonName: provider.buttonName[0],
+                                  backgroundColor: provider.selectedIndexCustomerTab == 0
                                       ? blue8ED0
                                       : whiteFFFF,
                                 ),
@@ -96,15 +91,15 @@ class CustomerAddEnquiryScreenForSalesManager extends StatelessWidget {
                                   onTap: () => provider.updateSelectedIndex(
                                       1), // Notify provider
                                   child: ButtonContainer(
-                                    IconColor: provider.selectedIndex == 1
+                                    IconColor: provider.selectedIndexCustomerTab == 1
                                         ? whiteFFFF
                                         : grey5454,
-                                    TextColor: provider.selectedIndex == 1
+                                    TextColor: provider.selectedIndexCustomerTab == 1
                                         ? whiteFFFF
                                         : grey5454,
                                     IconImage: demoImage[1],
-                                    buttonName: buttonName[1],
-                                    backgroundColor: provider.selectedIndex == 1
+                                    buttonName: provider.buttonName[1],
+                                    backgroundColor: provider.selectedIndexCustomerTab == 1
                                         ? blue8ED0
                                         : whiteFFFF,
                                   ),
@@ -119,15 +114,15 @@ class CustomerAddEnquiryScreenForSalesManager extends StatelessWidget {
                                 onTap: () => provider
                                     .updateSelectedIndex(2), // Notify provider
                                 child: ButtonContainer(
-                                  IconColor: provider.selectedIndex == 2
+                                  IconColor: provider.selectedIndexCustomerTab == 2
                                       ? whiteFFFF
                                       : grey5454,
-                                  TextColor: provider.selectedIndex == 2
+                                  TextColor: provider.selectedIndexCustomerTab == 2
                                       ? whiteFFFF
                                       : grey5454,
                                   IconImage: demoImage[2],
-                                  buttonName: buttonName[2],
-                                  backgroundColor: provider.selectedIndex == 2
+                                  buttonName: provider.buttonName[2],
+                                  backgroundColor: provider.selectedIndexCustomerTab == 2
                                       ? blue8ED0
                                       : whiteFFFF,
                                 ),
@@ -138,15 +133,15 @@ class CustomerAddEnquiryScreenForSalesManager extends StatelessWidget {
                                   onTap: () => provider.updateSelectedIndex(
                                       3), // Notify provider
                                   child: ButtonContainer(
-                                    IconColor: provider.selectedIndex == 3
+                                    IconColor: provider.selectedIndexCustomerTab == 3
                                         ? whiteFFFF
                                         : grey5454,
-                                    TextColor: provider.selectedIndex == 3
+                                    TextColor: provider.selectedIndexCustomerTab == 3
                                         ? whiteFFFF
                                         : grey5454,
                                     IconImage: demoImage[3],
-                                    buttonName: buttonName[3],
-                                    backgroundColor: provider.selectedIndex == 3
+                                    buttonName: provider.buttonName[3],
+                                    backgroundColor: provider.selectedIndexCustomerTab == 3
                                         ? blue8ED0
                                         : whiteFFFF,
                                   ),
@@ -190,7 +185,7 @@ class CustomerAddEnquiryScreenForSalesManager extends StatelessWidget {
                   ],
                 ),
               ),
-              getContentForSelectedCategory(provider.selectedIndex),
+              getContentForSelectedCategory(provider.selectedIndexCustomerTab),
             ],
           );
         },
@@ -201,15 +196,15 @@ class CustomerAddEnquiryScreenForSalesManager extends StatelessWidget {
   Widget getContentForSelectedCategory(int index) {
     switch (index) {
       case 0:
-        return Addcustomerdetailscreen();
+        return AddResidenceCustomerDetailscreenSalesManager();
       case 1:
-        return Addwhatchmanenquirydetailscreen();
+        return AddWhatchManenquirydetailscreenSalesManager();
       case 2:
-        return Addcorparateenquirydetailscreen();
+        return AddCorparateenquirydetailscreenSalesManager();
       case 3:
-        return Addshopenquirydetailscreen();
+        return AddShopEnquiryDetailscreenSalesManager();
       default:
-        return Addcustomerdetailscreen();
+        return AddResidenceCustomerDetailscreenSalesManager();
     }
   }
 }
