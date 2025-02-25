@@ -236,6 +236,7 @@ class CustomerDetails {
   final String buildingLocation;
   final String customerType;
   final String status;
+  final String addedAdminType; // Add this property
 
   CustomerDetails({
     required this.customerType,
@@ -266,5 +267,6 @@ class CustomerDetails {
     required this.doNotDisturb,
     required this.addedDate,
     required this.buildingLocation,
+    required this.addedAdminType,
   });
 }

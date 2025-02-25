@@ -58,7 +58,7 @@ class CustomerScreen extends StatelessWidget {
             child: Row(
               children: [
                 Text_Widget(
-                  text: "Offers",
+                  text: "Customers",
                   fontSize: 22,
                   fontweight: wt500,
                 ),
@@ -154,39 +154,38 @@ class CustomerScreen extends StatelessWidget {
                           title: "",
                           hintText: "Select Routes",
                           hintTextSize: 16,
-                          // Only show routes when a specific region is selected
-                          options: dbProvider.selectedRegion == 'All'
-                              ? []
-                              : dbProvider.getRouteNumbersForRegion(
-                                  dbProvider.selectedRegion),
+                          // Show all routes regardless of selected region
+                          options: dbProvider.getRouteNumbersForRegion(
+                              dbProvider.selectedRegion),
                           onSelected: (String selection) {
                             dbProvider.updateRoute(selection);
                           },
                           // Disable when 'All' is selected
-                          //enabled: dbProvider.selectedRegion != 'All',
                           borderRadius: 30,
-                          borderColor: grey9B9B,
+                          borderColor: dbProvider.selectedRegion == 'All'
+                              ? Colors.grey.withOpacity(0.5)
+                              : grey9B9B,
                           showShadow: true,
                         ),
                       ),
                       sizedBoxWT10,
                       Expanded(
-                        child: CustomDropdownWidget(
-                          title: '',
-                          showTitle: false,
-                          borderColor: grey9B9B,
-                          borderRadius: 30,
-                          width: 200,
-                          label: 'Enquiry By',
-                          textColor: grey5454,
-                          fontSize: 16,
-                          fontWeight: wt400,
-                          items: const [
-                            'Sales Executives',
-                            'Call Center',
-                            'SalesMan',
-                          ],
-                          showShadow: true,
+                        child: Consumer<DatabaseFunctionProvider>(
+                          builder: (context, dbProvider, child) {
+                            return CustomDropdownWidget(
+                              title: '',
+                              showTitle: false,
+                              borderColor: grey9B9B,
+                              borderRadius: 30,
+                              width: 200,
+                              label: 'Enquiry By',
+                              textColor: grey5454,
+                              fontSize: 16,
+                              fontWeight: wt400,
+                              items: dbProvider.jobRoles,
+                              showShadow: true,
+                            );
+                          },
                         ),
                       ),
                     ],
@@ -208,135 +207,136 @@ class CustomerScreen extends StatelessWidget {
             ),
           ),
           SizedBox(height: 16),
-          ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: dbProvider.filteredCustomers.length,
-              itemBuilder: (context, index) {
-                final customer = dbProvider.filteredCustomers[index];
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: InkWell(
-                    onTap: () {
-                      provider.showCustomerDetailScreen();
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: whiteEBEB)),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+          Expanded(
+            child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: dbProvider.filteredCustomers.length,
+                itemBuilder: (context, index) {
+                  final customer = dbProvider.filteredCustomers[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: InkWell(
+                      onTap: () {
+                        provider.showCustomerDetailScreen();
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: whiteEBEB)),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Image.asset(
+                                          'assets/icons/personWithCircle.png',
+                                          width: 25),
+                                      sizedBoxWT10,
+                                      Text(customer.customerName,
+                                          style: GoogleFonts.poppins(
+                                              textStyle: TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w500,
+                                                  color: black0000))),
+                                    ],
+                                  ),
+                                  sizedBoxHT10,
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                              'assets/icons/buildingblackicon.png',
+                                              width: 25),
+                                          sizedBoxWT10,
+                                          Text(customer.buildingName,
+                                              style: GoogleFonts.poppins(
+                                                  textStyle: TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight: wt600,
+                                                      color: black1111))),
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                              'assets/icons/mage_building-b.png',
+                                              width: 25),
+                                          sizedBoxWT3,
+                                          Text(customer.buildingNumber,
+                                              style: GoogleFonts.poppins(
+                                                  textStyle: TextStyle(
+                                                      fontSize: 14,
+                                                      color: black1111))),
+                                          sizedBoxWT10
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT10,
+                                  Row(children: _buildDetailsRow(customer)),
+                                ],
+                              ),
+                            ),
+                            Column(
                               children: [
+                                Container(
+                                  decoration: BoxDecoration(
+                                      color: blueF3FF,
+                                      borderRadius: BorderRadius.circular(15)),
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 5, horizontal: 10),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        size: 14,
+                                        Icons.person_outline,
+                                        color: blue3F9D,
+                                      ),
+                                      Text(' ${customer.customerType}',
+                                          style: GoogleFonts.poppins(
+                                              textStyle: TextStyle(
+                                                  fontSize: 11,
+                                                  color: blue3F9D))),
+                                    ],
+                                  ),
+                                ),
+                                sizedBoxHT25,
                                 Row(
                                   children: [
                                     Image.asset(
-                                        'assets/icons/personWithCircle.png',
-                                        width: 25),
-                                    sizedBoxWT10,
-                                    Text(customer.customerName,
-                                        style: GoogleFonts.poppins(
-                                            textStyle: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w500,
-                                                color: black0000))),
-                                  ],
-                                ),
-                                sizedBoxHT10,
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                            'assets/icons/buildingblackicon.png',
-                                            width: 25),
-                                        sizedBoxWT10,
-                                        Text(customer.buildingName,
-                                            style: GoogleFonts.poppins(
-                                                textStyle: TextStyle(
-                                                    fontSize: 16,
-                                                    fontWeight: wt600,
-                                                    color: black1111))),
-                                      ],
+                                      'assets/mapButton.png',
+                                      scale: 2.5,
                                     ),
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                            'assets/icons/mage_building-b.png',
-                                            width: 25),
-                                        sizedBoxWT3,
-                                        Text(customer.buildingNumber,
-                                            style: GoogleFonts.poppins(
-                                                textStyle: TextStyle(
-                                                    fontSize: 14,
-                                                    color: black1111))),
-                                        sizedBoxWT10
-                                      ],
+                                    sizedBoxWT8,
+                                    Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.5,
+                                    ),
+                                    sizedBoxWT8,
+                                    Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.5,
                                     ),
                                   ],
                                 ),
-                                sizedBoxHT10,
-                                _buildCustomerDetails(customer),
                               ],
                             ),
-                          ),
-                          Column(
-                            children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                    color: blueF3FF,
-                                    borderRadius: BorderRadius.circular(15)),
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 5, horizontal: 10),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      size: 14,
-                                      Icons.person_outline,
-                                      color: blue3F9D,
-                                    ),
-                                    Text(' ${customer.customerType}',
-                                        style: GoogleFonts.poppins(
-                                            textStyle: TextStyle(
-                                                fontSize: 11,
-                                                color: blue3F9D))),
-                                  ],
-                                ),
-                              ),
-                              sizedBoxHT25,
-                              Row(
-                                children: [
-                                  Image.asset(
-                                    'assets/mapButton.png',
-                                    scale: 2.5,
-                                  ),
-                                  sizedBoxWT8,
-                                  Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 2.5,
-                                  ),
-                                  sizedBoxWT8,
-                                  Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 2.5,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                );
-              })
+                  );
+                }),
+          )
         ],
       ),
     );
@@ -406,28 +406,48 @@ class CustomerScreen extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildDetailsRow() {
+  List<Widget> _buildDetailsRow(CustomerDetails customer) {
     final List<Map<String, dynamic>> details = [
       {
         'icon': 'assets/icons/call.png',
-        'text': '055 748 3347',
+        'text': "${customer.mobileNumber}",
         'isBlue': false
       },
       {
         'icon': 'assets/icons/emptyGallonBottleNew.png',
-        'text': '2',
+        'text': "${customer.weeklyConsumption}",
         'isBlue': false
       },
-      {'icon': 'assets/icons/floor.png', 'text': '5', 'isBlue': false},
-      {'icon': 'assets/images/bed.png', 'text': '306', 'isBlue': false},
-      {'icon': 'assets/images/location.png', 'text': 'Ajman', 'isBlue': true},
-      {'icon': 'assets/icons/routeIcon.png', 'text': '109', 'isBlue': false},
+      {
+        'icon': 'assets/icons/floor.png',
+        'text': "${customer.floor}",
+        'isBlue': false
+      },
+      {
+        'icon': 'assets/images/bed.png',
+        'text': "${customer.roomNumber}",
+        'isBlue': false
+      },
+      {
+        'icon': 'assets/images/location.png',
+        'text': "${customer.region}",
+        'isBlue': true
+      },
+      {
+        'icon': 'assets/icons/routeIcon.png',
+        'text': "${customer.routeNumber}",
+        'isBlue': false
+      },
       {
         'icon': 'assets/icons/customer id.png',
-        'text': '987654',
+        'text': "${customer.customerId}",
         'isBlue': false
       },
-      {'icon': 'assets/icons/price.png', 'text': '6.5 AED', 'isBlue': false},
+      {
+        'icon': 'assets/icons/price.png',
+        'text': '${customer.bottlePrice} AED',
+        'isBlue': false
+      },
     ];
 
     return details

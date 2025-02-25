@@ -611,11 +611,6 @@ class AddCustomerScreen extends StatelessWidget {
                             return;
                           }
 
-                          // Print debug values
-                          print(
-                              'Selected building before submit: ${databaseProvider.selectedBuilding}');
-                          // print('Building name controller value: ${_buildingNameController.text}');
-
                           await databaseProvider.addCustomer(
                             customerName: _customerNameController.text,
                             mobileNumber: _mobileNumberController.text,
@@ -626,33 +621,38 @@ class AddCustomerScreen extends StatelessWidget {
                             streetName: _streetNameController.text,
                             mainRoad: _mainRoadController.text,
                             landmark: _landMarkController.text,
-                            buildingName: databaseProvider
-                                .selectedBuilding, // Use selected building directly
+                            buildingName:
+                                databaseProvider.buildingNameController.text,
                             buildingNumber: _buildingNumberController.text,
                             floor: _floorController.text,
                             roomNumber: _roomNumberController.text,
-                            weeklyConsumption: int.tryParse(
+                            requiredBottles: int.tryParse(
                                     _weeklyConsumptionController.text) ??
                                 0,
-                            currentWeeklyConsumption: int.tryParse(
-                                    _currentWeeklyConsumptionController.text) ??
-                                0,
-                            bottlePrice:
-                                double.tryParse(_bottlePrizeController.text) ??
-                                    0.0,
                             numberOfDispensers: int.tryParse(
                                     _numberOfDispenserController.text) ??
                                 0,
-                            currentSupplier: databaseProvider.selectedSupplier,
+                            currentSupplier:
+                                databaseProvider.currentSupplierController.text,
                             remark: _remarkController.text,
                             isBachelor: mainProvider.isBachelor,
                             isExistingCustomer: mainProvider.isExistingCustomer,
-                            doNotDisturb:
-                                false, // Add do not disturb switch value
+                            doNotDisturb: false, // Get from switch value
                             buildingLocation: _buildingLocationController.text,
+                            deliveryDay: '', // Add delivery day field
+                            currentPrize: double.tryParse(
+                                    _currentWeeklyConsumptionController.text) ??
+                                0.0,
+                            currentWeeklyConsumption: double.tryParse(
+                                    _weeklyConsumptionController.text) ??
+                                0.0,
+                            enquiryId:
+                                'EN${DateTime.now().millisecondsSinceEpoch}',
+                            addedByName:
+                                'Admin', // Replace with actual admin name
+                            addedByPhone: '', // Replace with actual admin phone
                           );
 
-                          // Show success message
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                                 content: Text('Customer added successfully')),
@@ -660,10 +660,23 @@ class AddCustomerScreen extends StatelessWidget {
 
                           // Clear all controllers
                           _customerNameController.clear();
+                          _mobileNumberController.clear();
+                          _whatsappNumberController.clear();
+                          _emailController.clear();
+                          _streetNameController.clear();
+                          _mainRoadController.clear();
+                          _landMarkController.clear();
+                          databaseProvider.buildingNameController.clear();
+                          _buildingNumberController.clear();
+                          _floorController.clear();
+                          _roomNumberController.clear();
+                          _weeklyConsumptionController.clear();
+                          _numberOfDispenserController.clear();
+                          databaseProvider.currentSupplierController.clear();
+                          _remarkController.clear();
                           _buildingLocationController.clear();
-                          // ... clear other controllers ...
+                          _currentWeeklyConsumptionController.clear();
                         } catch (e) {
-                          // Show error message
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('Error: ${e.toString()}')),
                           );
