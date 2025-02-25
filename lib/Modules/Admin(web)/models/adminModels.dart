@@ -234,8 +234,12 @@ class CustomerDetails {
   final bool doNotDisturb;
   final DateTime addedDate;
   final String buildingLocation;
+  final String customerType;
+  final String status;
 
   CustomerDetails({
+    required this.customerType,
+    required this.status,
     required this.customerId,
     required this.customerName,
     required this.region,
@@ -264,4 +268,3 @@ class CustomerDetails {
     required this.buildingLocation,
   });
 }
-
