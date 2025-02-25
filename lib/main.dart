@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
@@ -351,226 +352,25 @@ class MyApp extends StatelessWidget {
         // Use builder only if you need to use library outside ScreenUtilInit context
         builder: (context, child) {
           return MaterialApp(
-              debugShowCheckedModeBanner: false,
-              builder: (context, child) {
-                return MediaQuery(
-                  data: MediaQuery.of(context)
-                      .copyWith(textScaler: const TextScaler.linear(1.0)),
-                  child: child!,
-                );
-              },
-              // title: 'Flutter Demo',
-              theme: ThemeData(
-                colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-                useMaterial3: true,
-              ),
-
-              // home: BottomNavigationBarForSubscriberCustomer(),
-              // home: SplashScreenForDriver()
-              // home: SalesManagerNavBarScreen()
-              // home: SalesManagerNavBarScreen()
-              // home: HomeScreenForAdmin()
-              // home: SplashScreenForSE()
-              home: NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '',)
-            // home: OfferDetails(),
+            debugShowCheckedModeBanner: false,
+            builder: (context, child) {
+              return MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(1.0)),
+                child: child!,
               );
+            },
+            // title: 'Flutter Demo',
+            theme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+              useMaterial3: true,
+            ),
+
+            // home: BottomNavigationBarForSubscriberCustomer(),
+            // home: SplashScreenForDriver()
+            home: HomeScreenForAdmin(),
+            // home: OfferDetails(),
+          );
         });
   }
-}
-
-class ResponsiveScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final screenUtil = ScreenUtil(context);
-
-    return Scaffold(
-      body: Center(
-        child: Container(
-          width: screenUtil.dynamicWidth(1.0), // 50% of screen width
-          height: screenUtil.dynamicHeight(0.2), // 20% of screen height
-          color: Colors.blue,
-          child: Center(
-            child: Text(
-              'Screen Width: ${screenUtil.width}\nScreen Height: ${screenUtil.height}',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: screenUtil.dynamicWidth(0.04)),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class FolderCard extends StatelessWidget {
-  final String title;
-  final String date;
-  final double progress;
-
-  const FolderCard({
-    Key? key,
-    required this.title,
-    required this.date,
-    required this.progress,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: CustomPaint(
-        painter: FolderShapePainter(),
-        child: Container(
-          width: 250,
-          padding:
-              const EdgeInsets.only(top: 20, left: 16, right: 16, bottom: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: Colors.pink,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Icon(
-                      Icons.stop,
-                      color: Colors.white,
-                      size: 12,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    "Progress",
-                    style: TextStyle(fontSize: 14),
-                  ),
-                  Text(
-                    "${(progress * 100).toInt()}%",
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.blue,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              LinearProgressIndicator(
-                value: progress,
-                backgroundColor: Colors.grey[300],
-                color: Colors.blue,
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    date,
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                  Icon(
-                    Icons.edit,
-                    size: 18,
-                    color: Colors.blue[400],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class FolderShapePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.fill;
-
-    final path = Path();
-    const borderRadius = 8.0;
-    path.moveTo(0, 10);
-    path.arcToPoint(
-      const Offset(9, 0),
-      radius: const Radius.circular(9),
-      clockwise: true,
-    );
-    //path.lineTo(0, 0); // Tab top-left corner
-    path.lineTo(80, 0); // Tab width
-    path.lineTo(96, 20); // Tab bottom-right corner
-    path.lineTo(size.width - borderRadius, 20);
-    path.arcToPoint(
-      Offset(size.width, 20 + borderRadius),
-      radius: const Radius.circular(borderRadius),
-      clockwise: true,
-    );
-    path.lineTo(size.width, size.height - borderRadius);
-    path.arcToPoint(
-      Offset(size.width - borderRadius, size.height),
-      radius: const Radius.circular(borderRadius),
-      clockwise: true,
-    );
-    path.lineTo(borderRadius, size.height);
-    path.arcToPoint(
-      Offset(0, size.height - borderRadius),
-      radius: const Radius.circular(borderRadius),
-      clockwise: true,
-    );
-    path.lineTo(0, 20 + borderRadius);
-    path.arcToPoint(
-      const Offset(0, 10),
-      radius: const Radius.circular(0),
-      clockwise: true,
-    );
-
-    canvas.drawPath(path, paint);
-
-    // Add a border
-    final borderPaint = Paint()
-      ..color = Colors.grey[300]!
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-
-    canvas.drawPath(path, borderPaint);
-  }
-
-  @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
-}
-
-class ScreenUtil {
-  final BuildContext context;
-
-  ScreenUtil(this.context);
-
-  Size get size => MediaQuery.of(context).size;
-
-  double get width => size.width;
-
-  double get height => size.height;
-
-  double get scale => MediaQuery.of(context).devicePixelRatio;
-
-  double dynamicWidth(double value) => size.width * value;
-
-  double dynamicHeight(double value) => size.height * value;
 }

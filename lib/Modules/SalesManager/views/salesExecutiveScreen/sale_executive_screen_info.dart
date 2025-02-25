@@ -26,11 +26,24 @@ import 'customerDetailScreenForSalesExective.dart';
 import 'widgets/customtabbar_for_salesenquiries.dart';
 
 class SaleExecutiveScreenInfo extends StatelessWidget {
-  const SaleExecutiveScreenInfo({super.key});
+  final String staffName;
+  final String staffEMPID;
+  final String staffPhoneNumber;
+  final String staffEID;
+  final String staffRoutes;
+  final String staffImage;
+   SaleExecutiveScreenInfo({super.key,
+   required this.staffName,
+   required this.staffEMPID,
+   required this.staffPhoneNumber,
+   required this.staffEID,
+   required this.staffRoutes,
+   required this.staffImage,
+   });
 
   @override
   Widget build(BuildContext context) {
-    List<String> routeNumbers = ["232", "123", "345", "456"];
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<SalesExecutiveScreenProvider>(
@@ -64,18 +77,24 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                             width: width / 4,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(17),
-                              image: DecorationImage(
-                                image: AssetImage("assets/images/Ahsan.png"),
+                              image: staffImage != null && staffImage.isNotEmpty
+                                  ? DecorationImage(
+                                image: NetworkImage(staffImage),
                                 fit: BoxFit.cover,
-                              ),
+                              )
+                                  : null,
                             ),
+                            child: (staffImage == null || staffImage.isEmpty)
+                                ? Icon(Icons.account_circle, size: width / 6, color: Colors.grey)
+                                : null,
                           ),
+
                           sizedBoxWT5,
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: "Ahsan Abdullah",
+                                text: staffName,
                                 fontSize: 14,
                                 fontweight: FontWeight.w500,
                                 color: black1111,
@@ -92,7 +111,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                       ),
                                     ),
                                     TextSpan(
-                                      text: "1030",
+                                      text:staffEMPID,
                                       style: GoogleFonts.poppins(
                                         fontSize: 12,
                                         color: blue008E,
@@ -103,13 +122,13 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                 ),
                               ),
                               Text_Widget(
-                                text: "055 7483347",
+                                text: staffPhoneNumber,
                                 fontSize: 10,
                                 fontweight: FontWeight.w400,
                                 color: grey5454,
                               ),
                               Text_Widget(
-                                text: "EID 784 9876 12345671",
+                                text: staffEID,
                                 fontSize: 10,
                                 fontweight: FontWeight.w400,
                                 color: grey5454,
@@ -179,7 +198,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          routeNumbers.length > 1
+                          staffRoutes.length > 1
                               ? Container(
                                   padding: const EdgeInsets.only(
                                       top: 1, left: 6, right: 6, bottom: 1),
@@ -203,7 +222,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                         scrollDirection: Axis.horizontal,
                                         child: Row(
                                           children: [
-                                            ...routeNumbers.map((route) {
+                                            ...staffRoutes.split(",").map((route) {
                                               return Padding(
                                                 padding: const EdgeInsets.only(
                                                     left: 5),
@@ -265,7 +284,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                                         ),
                                         child: Center(
                                           child: Text_Widget(
-                                            text: routeNumbers[0],
+                                            text: staffRoutes,
                                             fontSize: 12,
                                             fontweight: FontWeight.w400,
                                             color: Colors.black,

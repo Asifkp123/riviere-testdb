@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
 import '../Constants/myColors.dart';
+import '../Modules/SalesManager/modalClass/modalClass.dart';
 import '../Modules/Salesman/controllers/customerDetailScreenController.dart';
 
 class SearchBar_Widget extends StatelessWidget {
@@ -219,3 +220,4 @@ class SearchBar_WidgetForCustomers extends StatelessWidget {
     );
   }
 }
+
