@@ -61,7 +61,6 @@ class AddProductScreen extends StatelessWidget {
                               children: [
                                 SizedBox(height: 20),
 
-                                // **Black Text: "Upload Image"**
                                 Text(
                                   "Upload Image",
                                   style: TextStyle(
@@ -73,7 +72,6 @@ class AddProductScreen extends StatelessWidget {
 
                                 SizedBox(height: 5),
 
-                                // **Gray Text: "Image should be JPEG or PNG"**
                                 Text(
                                   "Image should be JPEG or PNG",
                                   style: TextStyle(

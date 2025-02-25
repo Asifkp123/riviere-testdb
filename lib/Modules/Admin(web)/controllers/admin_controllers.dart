@@ -1149,10 +1149,12 @@ class AdminProvider with ChangeNotifier {
   TextEditingController staffWhatsappController = TextEditingController();
   TextEditingController staffEmiratesIdController = TextEditingController();
 
+bool isStaffLoading = false;
 
   Future<void> addStaffDetails(BuildContext context) async {
     try {
-
+      isStaffLoading = true;
+      notifyListeners();
       // Upload image first
       staffImageUrl = await uploadStaffImageToFirebase();
       String staffId = DateTime
@@ -1205,6 +1207,7 @@ class AdminProvider with ChangeNotifier {
       print("Staff details added successfully");
 
       await getStaffDetails();
+      isStaffLoading = false;
       notifyListeners();
     } catch (e) {
       print("Error adding staff details: $e");

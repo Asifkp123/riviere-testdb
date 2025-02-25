@@ -75,7 +75,7 @@ class StaffDetailsPage extends StatelessWidget {
                                 ClipRRect(
                                     borderRadius: BorderRadius.circular(30),
                                     child: Image.network(
-                                      staffImage,
+                                      "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$staffImage",
                                       width: 120,
                                       height: 120,
                                       fit: BoxFit.cover,

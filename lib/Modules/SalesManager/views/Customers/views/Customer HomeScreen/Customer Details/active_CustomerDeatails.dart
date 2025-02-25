@@ -21,7 +21,30 @@ import 'CustomerDetails_Activity.dart';
 import 'Phone Orders/phoneOrders_Customers.dart';
 
 class ActiveCustomerDetails extends StatelessWidget {
-  const ActiveCustomerDetails({super.key});
+  final String customerName;
+  final String customerMobileNumber;
+  final String customerBuildingName;
+  final String customerRoute;
+  final String customerFloor;
+  final String customerRoomNumber;
+  final String customerWhatsAppNumber;
+  final String customerEmail;
+  final String customerStreetName;
+  final String customerMainRoade;
+  final String customerLocation;
+   ActiveCustomerDetails({super.key,
+   required this.customerName,
+   required this.customerMobileNumber,
+   required this.customerBuildingName,
+   required this.customerRoute,
+   required this.customerFloor,
+   required this.customerRoomNumber,
+   required this.customerWhatsAppNumber,
+   required this.customerEmail,
+   required this.customerStreetName,
+   required this.customerMainRoade,
+   required this.customerLocation,
+   });
 
   @override
   Widget build(BuildContext context) {
@@ -66,12 +89,12 @@ class ActiveCustomerDetails extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text_Widget(
-                                      text: 'Muhammed Al Waris P',
+                                      text: customerName,
                                       fontSize: 14,
                                       fontweight: wt600,
                                     ),
                                     Text_Widget(
-                                      text: '+0548392361',
+                                      text: customerMobileNumber,
                                       fontSize: 14,
                                       fontweight: wt400,
                                     ),
@@ -147,7 +170,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                             ),
                             sizedBoxHT5,
                             Text_Widget(
-                              text: 'Shadhiya STC Building',
+                              text: customerBuildingName,
                               fontSize: 14,
                               fontweight: wt400,
                               color: black1111,
@@ -183,7 +206,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                                     ),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                      text: '106',
+                                      text: customerRoute,
                                       fontSize: 14,
                                       fontweight: wt400,
                                       color: black1111,
@@ -200,7 +223,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                                     ),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                      text: '1',
+                                      text: customerFloor,
                                       fontSize: 14,
                                       fontweight: wt400,
                                       color: black1111,
@@ -217,7 +240,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                                     ),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                      text: '313',
+                                      text: customerRoomNumber,
                                       fontSize: 14,
                                       fontweight: wt400,
                                       color: black1111,
@@ -226,20 +249,20 @@ class ActiveCustomerDetails extends StatelessWidget {
                                 )
                               ],
                             ),
-                            sizedBoxHT15,
-                            Text_Widget(
-                              text: 'Five Gallon Bottle Prize',
-                              fontSize: 12,
-                              fontweight: wt400,
-                              color: grey9B9B,
-                            ),
-                            sizedBoxHT5,
-                            Text_Widget(
-                              text: '6.5 AED',
-                              fontSize: 14,
-                              fontweight: wt400,
-                              color: black1111,
-                            ),
+                            // sizedBoxHT15,
+                            // Text_Widget(
+                            //   text: 'Five Gallon Bottle Prize',
+                            //   fontSize: 12,
+                            //   fontweight: wt400,
+                            //   color: grey9B9B,
+                            // ),
+                            // sizedBoxHT5,
+                            // Text_Widget(
+                            //   text: '6.5 AED',
+                            //   fontSize: 14,
+                            //   fontweight: wt400,
+                            //   color: black1111,
+                            // ),
                             if (value.isDriverExpanded)
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -312,7 +335,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: "+027741491", fontSize: font14),
+                                  Text_Widget(text: customerWhatsAppNumber, fontSize: font14),
                                   sizedBoxHT10,
                                   Text_Widget(
                                       text: "Email ID",
@@ -320,28 +343,28 @@ class ActiveCustomerDetails extends StatelessWidget {
                                       fontSize: font12),
                                   sizedBoxHT5,
                                   Text_Widget(
-                                      text: "customer@gmail.com", fontSize: font14),
+                                      text: customerEmail, fontSize: font14),
                                   sizedBoxHT10,
                                   Text_Widget(
                                       text: "Location",
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: "Location Name", fontSize: font14),
+                                  Text_Widget(text: customerLocation, fontSize: font14),
                                   sizedBoxHT10,
                                   Text_Widget(
                                       text: "Street Name",
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: "Street Name", fontSize: font14),
+                                  Text_Widget(text: customerStreetName, fontSize: font14),
                                   sizedBoxHT10,
                                   Text_Widget(
                                       text: "Main Road",
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: "Road Name", fontSize: font14),
+                                  Text_Widget(text: customerMainRoade, fontSize: font14),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [

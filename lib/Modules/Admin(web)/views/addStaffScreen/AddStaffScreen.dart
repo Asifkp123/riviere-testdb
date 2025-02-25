@@ -525,7 +525,8 @@ class AddStaffPage extends StatelessWidget {
                                         staffValue.staffWhatsappController.text
                                             .isEmpty ||
                                         staffValue.selectedRegion.isEmpty ||
-                                        staffValue.selectedEmployeeType.isEmpty) {
+                                        staffValue.selectedEmployeeType.isEmpty||
+                                        staffValue.selectedStaffImage == null) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         SnackBar(
                                           content:
