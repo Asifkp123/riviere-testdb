@@ -906,12 +906,13 @@ editFollowUpDate(DateTime followUpDate){
       "FOLLOW_UP_DATE_MILLIS":followUpDate!.millisecondsSinceEpoch,
       "FOLLOWUP_HISTORY": FieldValue.arrayUnion([newFollowUp])
     },);
-    int index = filterEnquiriesList.indexWhere((element) => element.enquiryId ==enquiryId);
+    filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryId);
+    int index = enquiriesList.indexWhere((element) => element.enquiryId == enquiryId);
     if(index!=-1){
-      filterEnquiriesList[index].followUpStatus="VIEWED";
-      filterEnquiriesList[index].followUpDate=followUpDate!;
+      enquiriesList[index].followUpStatus="VIEWED";
+      enquiriesList[index].followUpDate=followUpDate!;
     }
-
+    followedUpEnquiriesList=enquiriesList.where((element)=>element.followUpStatus=="VIEWED").toSet().toList();
     notifyListeners();
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Follow-up date added successfully'),backgroundColor: green00A82A,),
@@ -981,12 +982,13 @@ editFollowUpDate(DateTime followUpDate){
         "FOLLOW_UP_DATE_MILLIS":followUpDate!.millisecondsSinceEpoch,
         "FOLLOWUP_HISTORY": FieldValue.arrayUnion([newFollowUp])
       });
-
-      int index = filterEnquiriesList.indexWhere((element) => element.enquiryId == enquiryData.enquiryId);
+      filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
+      int index = enquiriesList.indexWhere((element) => element.enquiryId == enquiryData.enquiryId);
       if(index!=-1){
-        filterEnquiriesList[index].followUpStatus="VIEWED";
-        filterEnquiriesList[index].followUpDate=followUpDate!;
+        enquiriesList[index].followUpStatus="VIEWED";
+        enquiriesList[index].followUpDate=followUpDate!;
       }
+      followedUpEnquiriesList=enquiriesList.where((element)=>element.followUpStatus=="VIEWED").toSet().toList();
       notifyListeners();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Follow-up date added successfully'),backgroundColor: green00A82A,),
@@ -1231,6 +1233,7 @@ setSelectedCurrentSupplier(){
         salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
             ? List<dynamic>.from(map['STAFF_ROUTE'])
             : [];
+        salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
         notifyListeners();
       }
     } catch (error) {

@@ -1273,14 +1273,16 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       onPressed: () async {
 
                         bool hasValidationErrors = false;
-
                         if (provider.petBottleList.any((element) => element.isSelected && element.plans.isEmpty)) {
                           provider.showSnackbar(context, "Please select pet bottle sale type");
                           hasValidationErrors = true;
                         }
-
                         if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
                           provider.showSnackbar(context, "Please select accessories sale type");
+                          hasValidationErrors = true;
+                        }
+                        if (provider.salesPaymentType.isEmpty) {
+                          provider.showSnackbar(context, "Please select payment type");
                           hasValidationErrors = true;
                         }
                         if (!hasValidationErrors) {
@@ -1328,7 +1330,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                 double totalAmount = items.fold(0.0, (price, element) =>
                                 (price + double.parse(element['amount'])));
 
-                                pushAndRemoveUntil(
+                                callNextReplacement(
                                     AgreementReceiptScreenSE(
                                       customerData: customerDetailsModel,
                                       items: items,
