@@ -298,7 +298,7 @@ void showRoutesNameBottomSheetSalesManager(BuildContext context) {
                                         setState(() {
                                           _selectedIndex = index;
                                           provider.setSelectedRoute(
-                                              routes.routeNo, index);
+                                              routes.routeNo, index,  routes.routeId,);
                                         });
                                       },
                                       child: Container(
@@ -369,6 +369,8 @@ void showRoutesNameBottomSheetSalesManager(BuildContext context) {
                                         managerProvider.setSelectedRoute(
                                           managerProvider.selectedRouteName!,
                                           managerProvider.selectedIndexRoutes!,
+                                          managerProvider.selectedRouteId!,
+
                                         );
                                       }
                                     },

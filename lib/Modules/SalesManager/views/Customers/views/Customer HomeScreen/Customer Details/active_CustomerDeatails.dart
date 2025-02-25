@@ -32,6 +32,7 @@ class ActiveCustomerDetails extends StatelessWidget {
   final String customerStreetName;
   final String customerMainRoade;
   final String customerLocation;
+  final String customerId;
    ActiveCustomerDetails({super.key,
    required this.customerName,
    required this.customerMobileNumber,
@@ -44,6 +45,7 @@ class ActiveCustomerDetails extends StatelessWidget {
    required this.customerStreetName,
    required this.customerMainRoade,
    required this.customerLocation,
+   required this.customerId,
    });
 
   @override
@@ -283,7 +285,7 @@ class ActiveCustomerDetails extends StatelessWidget {
                                                   fontSize: font12),
                                               sizedBoxHT5,
                                               Text_Widget(
-                                                  text: "12313", fontSize: font14),
+                                                  text: customerId, fontSize: font14),
                                             ],
                                           ),
                                         ),

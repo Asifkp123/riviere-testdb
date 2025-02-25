@@ -151,7 +151,7 @@ class AddShopEnquiryDetailscreenSalesManager extends StatelessWidget {
                                               if (value1) {
                                                 salesVal.customerWhatsappController.text =
                                                     salesVal
-                                                        .customerMobileNumber.text;
+                                                        .customerCompanyPhoneNumber.text;
                                               } else {
                                                 salesVal.customerWhatsappController.clear();
                                               }
@@ -330,7 +330,7 @@ class AddShopEnquiryDetailscreenSalesManager extends StatelessWidget {
                                             child: Consumer<SalesManagerMainProvider>(
                                               builder: (context, provider, child) {
                                                 return Padding(
-                                                  padding: const EdgeInsets.only(left: 15),
+                                                  padding: const EdgeInsets.only(left: 16),
                                                   child: TextFormField_Widget(
                                                     controller: provider
                                                         .customerDeliveryDayNameController,

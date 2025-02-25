@@ -26,29 +26,30 @@ Widget activeCustomers(BuildContext context) {
             padding: const EdgeInsets.only(bottom: 10),
             child: InkWell(
               onTap: () {
-                provider.customerName.text= customer.customerName!;
-                provider.customerMobileNumber.text= customer.customerMobileNumber!;
-                provider.customerRouteController.text= customer.customerRoute!;
-                provider.customerFloor.text= customer.customerFloorNumber!;
-                provider.customerRoomNumber.text= customer.customerRoomNumber!;
-                provider.customerWhatsappController.text= customer.customerWhatsappNumber!;
-                provider.customerEmail.text= customer.customerEmail!;
-                provider.customerLocationController.text= customer.customerLocation!;
-                provider.customerStreetName.text= customer.customerStreetName!;
-                provider.customerMainRoad.text= customer.customerMainRoad!;
-                provider.customerBuildingNameController.text= customer.customerBuildingName!;
+                provider.customerName.text= customer.customerName ?? '';
+                provider.customerMobileNumber.text= customer.customerMobileNumber ?? '';
+                provider.customerRouteController.text= customer.customerRoute ?? '';
+                provider.customerFloor.text= customer.customerFloorNumber ?? '';
+                provider.customerRoomNumber.text= customer.customerRoomNumber?? '';
+                provider.customerWhatsappController.text= customer.customerWhatsappNumber ?? '';
+                provider.customerEmail.text= customer.customerEmail?? '';
+                provider.customerLocationController.text= customer.customerLocation ?? '';
+                provider.customerStreetName.text= customer.customerStreetName ?? '';
+                provider.customerMainRoad.text= customer.customerMainRoad ?? '';
+                provider.customerBuildingNameController.text= customer.customerBuildingName ?? '';
                 callNext(ActiveCustomerDetails(
-                  customerBuildingName: customer.customerBuildingName!,
-                  customerEmail: customer.customerEmail!,
-                  customerFloor: customer.customerFloorNumber!,
-                  customerLocation: customer.customerLocation!,
-                  customerMainRoade:customer.customerMainRoad!,
-                  customerMobileNumber: customer.customerMobileNumber!,
-                  customerName: customer.customerName!,
-                  customerRoomNumber: customer.customerRoomNumber!,
-                  customerRoute: customer.customerRoute!,
-                  customerStreetName: customer.customerStreetName!,
-                  customerWhatsAppNumber: customer.customerWhatsappNumber!,
+                  customerBuildingName: customer.customerBuildingName ?? '',
+                  customerEmail: customer.customerEmail ?? '',
+                  customerFloor: customer.customerFloorNumber ?? '',
+                  customerLocation: customer.customerLocation ?? '',
+                  customerMainRoade:customer.customerMainRoad ?? '',
+                  customerMobileNumber: customer.customerMobileNumber ?? '',
+                  customerName: customer.customerName ?? '',
+                  customerRoomNumber: customer.customerRoomNumber ?? '',
+                  customerRoute: customer.customerRoute ?? '',
+                  customerStreetName: customer.customerStreetName ?? '',
+                  customerWhatsAppNumber: customer.customerWhatsappNumber ?? '',
+                  customerId: customer.customerId ?? '',
 
                 ), context);
               },
