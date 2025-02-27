@@ -15,7 +15,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 class AddJobRollScreen extends StatelessWidget {
   AddJobRollScreen({
     super.key,
-  });
+  });  
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -40,6 +41,7 @@ class AddJobRollScreen extends StatelessWidget {
                         offset:
                             const Offset(0, 4), // changes position of shadow
                       ),
+                     
                     ],
                   ),
                   child: Row(

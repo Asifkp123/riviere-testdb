@@ -68,9 +68,40 @@ class DatabaseFunctionProvider with ChangeNotifier {
   }
 
   List<CustomerDetails> _customersList = [];
+  List<int> customersDetail = [
+
+  ];
+
   List<CustomerDetails> _filteredCustomers = [];
   List<CustomerDetails> get filteredCustomers => _filteredCustomers;
   bool isLoadingCustomers = false;
+
+  List<String> _jobRoles = [];
+  List<String> get jobRoles => _jobRoles;
+
+  Future<void> fetchJobRoles() async {
+    try {
+      final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
+      _jobRoles.clear();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (data['JOBROLL_TITLE'] != null) {
+            _jobRoles.add(data['JOBROLL_TITLE'].toString());
+          }
+        }
+        print('Fetched ${_jobRoles.length} job roles');
+      } else {
+        print('No job roles found in Firestore');
+      }
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching job roles: $e');
+      _jobRoles = [];
+      notifyListeners();
+    }
+  }
 
   DatabaseFunctionProvider() {
     getRouteDetails();
@@ -81,9 +112,8 @@ class DatabaseFunctionProvider with ChangeNotifier {
     getBuildings(); // Add this line
     getCustomerTypes();
     getCustomers();
+    fetchJobRoles();
   }
-
-
 
   /// **Add Route to Firestore**
   void addRoute() {
@@ -126,9 +156,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
 
   void updateRegion(String newRegion) {
     _selectedRegion = newRegion;
-    if (newRegion == 'All') {
-      _selectedRoute = ''; // Clear route selection when 'All' is selected
-    }
+    _selectedRoute = ''; // Clear route selection when region changes
     _filterRoutes();
     _filterLocations();
     _filterCustomers();
@@ -222,10 +250,16 @@ class DatabaseFunctionProvider with ChangeNotifier {
 
   // Optional: Method to get routes for a specific region
   List<String> getRouteNumbersForRegion(String region) {
-    if (region.isEmpty || region == 'All') {
+    if (region.isEmpty) return [];
+
+    if (region == 'All') {
       return routeDetailsList.map((route) => route.routeNo).toList();
     }
-    return _filteredRoutes.map((route) => route.routeNo).toList();
+
+    return routeDetailsList
+        .where((route) => route.region == region)
+        .map((route) => route.routeNo)
+        .toList();
   }
 
   List<RegionModel> regionModelList = [];
@@ -285,8 +319,6 @@ class DatabaseFunctionProvider with ChangeNotifier {
     _filterLocations();
     notifyListeners();
   }
-
-
 
   /// **Delete Route from Firestore**
   Future<void> deleteRoute(String routeId) async {
@@ -541,9 +573,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
     required String buildingNumber,
     required String floor,
     required String roomNumber,
-    required int weeklyConsumption,
-    required int currentWeeklyConsumption,
-    required double bottlePrice,
+    required int requiredBottles,
     required int numberOfDispensers,
     required String currentSupplier,
     required String remark,
@@ -551,6 +581,12 @@ class DatabaseFunctionProvider with ChangeNotifier {
     required bool isExistingCustomer,
     required bool doNotDisturb,
     required String buildingLocation,
+    required String deliveryDay,
+    required double currentPrize,
+    required double currentWeeklyConsumption,
+    required String enquiryId,
+    required String addedByName,
+    required String addedByPhone,
   }) async {
     try {
       if (_selectedRegion.isEmpty || _selectedRoute.isEmpty) {
@@ -558,45 +594,63 @@ class DatabaseFunctionProvider with ChangeNotifier {
       }
 
       final String customerId = 'CUST${DateTime.now().millisecondsSinceEpoch}';
+      final DateTime now = DateTime.now();
 
       final Map<String, dynamic> customerData = {
         'CUSTOMER_ID': customerId,
-        'CUSTOMER_NAME': customerName,
+        'NAME': customerName,
+        'PHONE': mobileNumber,
+        'EMAIL_ID': email,
+        'BACHELOR': isBachelor ? "YES" : "NO",
+        'EXISTING_CUSTOMER': isExistingCustomer ? "YES" : "NO",
+        'SAME_AS_MOBILE': whatsappNumber == mobileNumber,
+        'WHATSAPP_NUMBER': whatsappNumber,
         'REGION': _selectedRegion,
-        'ROUTE_NUMBER': _selectedRoute,
-        'LOCATION': _selectedLocation,
+        'REGION_ID': _getRegionId(_selectedRegion),
+        'ROUTE': _selectedRoute,
         'STREET_NAME': streetName,
         'MAIN_ROAD': mainRoad,
-        'MOBILE_NUMBER': mobileNumber,
-        'WHATSAPP_NUMBER': whatsappNumber,
-        'BUILDING_NAME': _selectedBuilding,
+        'LAND_MARK': landmark,
+        'BUILDING_NAME': buildingName,
         'BUILDING_NUMBER': buildingNumber,
+        'REQUIRED_BOTTLES': requiredBottles,
         'FLOOR': floor,
         'ROOM_NUMBER': roomNumber,
-        'EMAIL': email,
-        'CURRENT_SUPPLIER': _selectedSupplier,
-        'WEEKLY_CONSUMPTION': weeklyConsumption,
+        'NUMBER_OF_DISPENSER': numberOfDispensers,
+        'DND_STATUS': doNotDisturb ? "YES" : "NO",
+        'REMARKS': remark,
+        'DELIVERY_DAY': deliveryDay,
+        'LOCATION': _selectedLocation,
+        'BOTTLE_PRIZE': 6.5,
         'CURRENT_WEEKLY_CONSUMPTION': currentWeeklyConsumption,
-        'BOTTLE_PRICE': bottlePrice,
-        'NUMBER_OF_DISPENSERS': numberOfDispensers,
-        'LANDMARK': landmark,
-        'REMARK': remark,
-        'IS_BACHELOR': isBachelor,
-        'IS_EXISTING_CUSTOMER': isExistingCustomer,
-        'DO_NOT_DISTURB': doNotDisturb,
-        'ADDED_DATE': DateTime.now(),
-        'STATUS': 'ACTIVE',
-        'BUILDING_LOCATION': _selectedBuildingLocation, // Add this line
+        'CURRENT_PRIZE': currentPrize,
+        'BUILDING_LOCATION': buildingLocation,
+        'CURRENT_SUPPLIER': currentSupplier,
+        'CUSTOMER_CATEGORY': _selectedCustomerType,
+        'ADDED_DATE': now,
+        'ADDED_BY_DATE': now,
+        'ADDED_ADMIN_TYPE': "ADMIN",
+        'ADDED_BY_NAME': addedByName,
+        'ADDED_BY_PHONE': addedByPhone,
+        'CUSTOMER_STATUS': "ACTIVE",
+        'ENQUIRY_ID': enquiryId,
+        'ENQUIRY_DATE': now,
       };
 
       await db.collection('CUSTOMERS').doc(customerId).set(customerData);
-
-      // Show success message or handle response
       print('Customer added successfully');
     } catch (e) {
       print('Error adding customer: $e');
       rethrow;
     }
+  }
+
+  String _getRegionId(String regionName) {
+    final region = regionModelList.firstWhere(
+      (r) => r.regionName == regionName,
+      orElse: () => RegionModel('', ''),
+    );
+    return region.regionId;
   }
 
   Future<void> getCustomers() async {
@@ -612,35 +666,41 @@ class DatabaseFunctionProvider with ChangeNotifier {
         for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
           _customersList.add(CustomerDetails(
-            customerId: doc.id,
-            customerName: data['CUSTOMER_NAME'] ?? '',
+            customerId: doc.id, addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
+            customerName: data['NAME'] ?? '',
             region: data['REGION'] ?? '',
-            routeNumber: data['ROUTE_NUMBER'] ?? '',
+            routeNumber: data['ROUTE'] ?? '', // Changed from ROUTE_NUMBER
             location: data['LOCATION'] ?? '',
             streetName: data['STREET_NAME'] ?? '',
             mainRoad: data['MAIN_ROAD'] ?? '',
-            mobileNumber: data['MOBILE_NUMBER'] ?? '',
+            mobileNumber: data['PHONE'] ?? '', // Changed from MOBILE_NUMBER
             whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
             buildingName: data['BUILDING_NAME'] ?? '',
             buildingNumber: data['BUILDING_NUMBER'] ?? '',
             floor: data['FLOOR'] ?? '',
             roomNumber: data['ROOM_NUMBER'] ?? '',
-            email: data['EMAIL'] ?? '',
+            email: data['EMAIL_ID'] ?? '', // Changed from EMAIL
             currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
-            weeklyConsumption: data['WEEKLY_CONSUMPTION'] ?? 0,
+            weeklyConsumption: data['REQUIRED_BOTTLES'] ??
+                0, // Changed from WEEKLY_CONSUMPTION
             currentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
-            bottlePrice: (data['BOTTLE_PRICE'] ?? 0.0).toDouble(),
-            numberOfDispensers: data['NUMBER_OF_DISPENSERS'] ?? 0,
-            landMark: data['LANDMARK'] ?? '',
-            remark: data['REMARK'] ?? '',
-            isBachelor: data['IS_BACHELOR'] ?? false,
-            isExistingCustomer: data['IS_EXISTING_CUSTOMER'] ?? false,
-            doNotDisturb: data['DO_NOT_DISTURB'] ?? false,
+            bottlePrice: (data['BOTTLE_PRIZE'] ?? 0.0)
+                .toDouble(), // Changed from BOTTLE_PRICE
+            numberOfDispensers: data['NUMBER_OF_DISPENSER'] ??
+                0, // Changed from NUMBER_OF_DISPENSERS
+            landMark: data['LAND_MARK'] ?? '', // Changed from LANDMARK
+            remark: data['REMARKS'] ?? '', // Changed from REMARK
+            isBachelor: data['BACHELOR'] == 'YES', // Changed from IS_BACHELOR
+            isExistingCustomer: data['EXISTING_CUSTOMER'] ==
+                'YES', // Changed from IS_EXISTING_CUSTOMER
+            doNotDisturb:
+                data['DND_STATUS'] == 'YES', // Changed from DO_NOT_DISTURB
             addedDate:
                 (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
             buildingLocation: data['BUILDING_LOCATION'] ?? '',
-            customerType: data['CUSTOMER_TYPE'] ?? 'Residence Customer',
-            status: data['STATUS'] ?? 'ACTIVE',
+            customerType:
+                data['CUSTOMER_CATEGORY'] ?? '', // Changed from CUSTOMER_TYPE
+            status: data['CUSTOMER_STATUS'] ?? 'ACTIVE',
           ));
         }
         _filterCustomers();
@@ -655,31 +715,88 @@ class DatabaseFunctionProvider with ChangeNotifier {
     }
   }
 
+  Future<void> deleteCustomer(String customerId) async {
+    try {
+      // Delete from Firestore
+      await db.collection('CUSTOMERS').doc(customerId).delete();
+
+      // Remove from local lists
+      _customersList
+          .removeWhere((customer) => customer.customerId == customerId);
+      _filteredCustomers
+          .removeWhere((customer) => customer.customerId == customerId);
+
+      notifyListeners();
+    } catch (e) {
+      print('Error deleting customer: $e');
+      rethrow;
+    }
+  }
+
+  String _selectedEnquiryBy = '';
+  String get selectedEnquiryBy => _selectedEnquiryBy;
+
+  void updateEnquiryBy(String value) {
+    _selectedEnquiryBy = value;
+    _filterCustomers();
+    notifyListeners();
+  }
+
   void _filterCustomers() {
-    if (_selectedRegion.isEmpty || _selectedRegion == 'All') {
-      // Show all customers when 'All' is selected
-      _filteredCustomers = _customersList;
-    } else if (_selectedRoute.isNotEmpty) {
-      // Filter by both region and route when route is selected
-      _filteredCustomers = _customersList
-          .where((customer) =>
-              customer.region == _selectedRegion &&
-              customer.routeNumber == _selectedRoute)
-          .toList();
-    } else {
-      // Filter by region only when no route is selected
-      _filteredCustomers = _customersList
+    if (_selectedRegion.isEmpty) {
+      _filteredCustomers = [];
+      return;
+    }
+
+    // Start with all customers
+    var filtered = _customersList;
+
+    // Filter by region if not 'All'
+    if (_selectedRegion != 'All') {
+      filtered = filtered
           .where((customer) => customer.region == _selectedRegion)
           .toList();
     }
 
+    // Filter by route if selected
+    if (_selectedRoute.isNotEmpty) {
+      filtered = filtered
+          .where((customer) => customer.routeNumber == _selectedRoute)
+          .toList();
+    }
+
+    // Filter by ADDED_ADMIN_TYPE if selected
+    if (_selectedEnquiryBy.isNotEmpty) {
+      String adminType = '';
+      switch (_selectedEnquiryBy) {
+        case 'Sales Executives':
+          adminType = 'SALES_EXECUTIVE';
+          break;
+        case 'Call Center':
+          adminType = 'CUSTOMER_CARE';
+          break;
+        case 'SalesMan':
+          adminType = 'SALESMAN';
+          break;
+      }
+
+      if (adminType.isNotEmpty) {
+        filtered = filtered
+            .where((customer) => customer.addedAdminType == adminType)
+            .toList();
+      }
+    }
+
+    _filteredCustomers = filtered;
     print(
-        'Filtered ${_filteredCustomers.length} customers for region: $_selectedRegion, route: $_selectedRoute');
+        'Filtered ${_filteredCustomers.length} customers for region: $_selectedRegion, route: $_selectedRoute, enquiry by: $_selectedEnquiryBy');
   }
 
   void _filterRoutes() {
-    if (_selectedRegion.isEmpty || _selectedRegion == 'All') {
-      _filteredRoutes = routeDetailsList; // Show all routes
+    if (_selectedRegion.isEmpty) {
+      _filteredRoutes = [];
+    } else if (_selectedRegion == 'All') {
+      _filteredRoutes = routeDetailsList;
     } else {
       _filteredRoutes = routeDetailsList
           .where((route) => route.region == _selectedRegion)
@@ -687,5 +804,100 @@ class DatabaseFunctionProvider with ChangeNotifier {
     }
     print(
         'Filtered ${_filteredRoutes.length} routes for region $_selectedRegion');
+  }
+
+  Future<void> updateCustomer({
+    required String customerId,
+    required String customerName,
+    required String mobileNumber,
+    required String whatsappNumber,
+    required String email,
+    required String streetName,
+    required String mainRoad,
+    required String landmark,
+    required String buildingName,
+    required String buildingNumber,
+    required String floor,
+    required String roomNumber,
+    required int weeklyConsumption,
+    required int numberOfDispensers,
+    required String currentSupplier,
+    required String remark,
+    required bool isBachelor,
+    required bool isExistingCustomer,
+    required bool doNotDisturb,
+    required String buildingLocation,
+  }) async {
+    try {
+      final Map<String, dynamic> updateData = {
+        'NAME': customerName,
+        'PHONE': mobileNumber,
+        'WHATSAPP_NUMBER': whatsappNumber,
+        'EMAIL_ID': email,
+        'STREET_NAME': streetName,
+        'MAIN_ROAD': mainRoad,
+        'LAND_MARK': landmark,
+        'BUILDING_NAME': buildingName,
+        'BUILDING_NUMBER': buildingNumber,
+        'FLOOR': floor,
+        'ROOM_NUMBER': roomNumber,
+        'REQUIRED_BOTTLES': weeklyConsumption,
+        'NUMBER_OF_DISPENSER': numberOfDispensers,
+        'CURRENT_SUPPLIER': currentSupplier,
+        'REMARKS': remark,
+        'BACHELOR': isBachelor ? "YES" : "NO",
+        'EXISTING_CUSTOMER': isExistingCustomer ? "YES" : "NO",
+        'DND_STATUS': doNotDisturb ? "YES" : "NO",
+        'BUILDING_LOCATION': buildingLocation,
+        'LAST_UPDATED': DateTime.now(),
+      };
+
+      // Update in Firestore
+      await db.collection('CUSTOMERS').doc(customerId).update(updateData);
+
+      // Update in local list
+      final index =
+          _customersList.indexWhere((c) => c.customerId == customerId);
+      if (index != -1) {
+        final oldCustomer = _customersList[index];
+        _customersList[index] = CustomerDetails(
+          customerId: customerId,
+          customerName: customerName,
+          region: oldCustomer.region,
+          routeNumber: oldCustomer.routeNumber,
+          location: oldCustomer.location,
+          streetName: streetName,
+          mainRoad: mainRoad,
+          mobileNumber: mobileNumber,
+          whatsappNumber: whatsappNumber,
+          buildingName: buildingName,
+          buildingNumber: buildingNumber,
+          floor: floor,
+          roomNumber: roomNumber,
+          email: email,
+          currentSupplier: currentSupplier,
+          weeklyConsumption: weeklyConsumption,
+          currentWeeklyConsumption: oldCustomer.currentWeeklyConsumption,
+          bottlePrice: oldCustomer.bottlePrice,
+          numberOfDispensers: numberOfDispensers,
+          landMark: landmark,
+          remark: remark,
+          isBachelor: isBachelor,
+          isExistingCustomer: isExistingCustomer,
+          doNotDisturb: doNotDisturb,
+          addedDate: oldCustomer.addedDate,
+          buildingLocation: buildingLocation,
+          customerType: oldCustomer.customerType,
+          status: oldCustomer.status,
+          addedAdminType: oldCustomer.addedAdminType,
+        );
+      }
+
+      _filterCustomers();
+      notifyListeners();
+    } catch (e) {
+      print('Error updating customer: $e');
+      rethrow;
+    }
   }
 }
