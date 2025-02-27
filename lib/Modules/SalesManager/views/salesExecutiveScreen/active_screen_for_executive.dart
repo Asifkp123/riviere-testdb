@@ -10,13 +10,14 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 
 Widget activeExecutive(BuildContext context){
 
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
-  return Consumer<AdminProvider>(
+  return Consumer<SalesManagerMainProvider>(
     builder: (context1,admin,child) {
       return Column(
         children: [
@@ -36,6 +37,8 @@ Widget activeExecutive(BuildContext context){
                     staffRoutes: item.staffRoute.join(", "),
                     staffEID: item.staffEmiratesId,
                     staffEMPID: item.staffEmployeeId,
+                    staffId: item.staffId,
+                    status: item.staffId,
                   ), context);
                 },
                 child: Container(

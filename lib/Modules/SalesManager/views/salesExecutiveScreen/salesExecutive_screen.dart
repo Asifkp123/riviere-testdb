@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/resigned_screen_for_executive.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/sale_executive_screen_info.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/vacation_screen_for_executive.dart';
@@ -35,7 +36,7 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
         .of(context)
         .size
         .height;
-    return Consumer<AdminProvider>(
+    return Consumer<SalesManagerMainProvider>(
       builder: (context1,admin,child) {
         return Scaffold(
         backgroundColor:whiteF4F4,
@@ -65,6 +66,8 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
                             staffImage: salseExicutive.staffImage??'',
                             staffName: salseExicutive.staffName??'',
                             staffRoutes: salseExicutive.staffRoute.join(",")??"",
+                            staffId: salseExicutive.staffId??'',
+                            status: salseExicutive.staffPhoneNumber??"",
                           ),
                         ),
                       );

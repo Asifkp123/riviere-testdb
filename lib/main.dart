@@ -368,7 +368,7 @@ class MyApp extends StatelessWidget {
 
             // home: BottomNavigationBarForSubscriberCustomer(),
             // home: SplashScreenForDriver()
-            home: HomeScreenForAdmin(),
+            home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
           );
         });

@@ -6,6 +6,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 
 class CustomtabbarSalesexecutive extends StatelessWidget {
   final Function(String) onCategorySelected;
@@ -13,7 +14,7 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<AdminProvider>(
+    return Consumer<SalesManagerMainProvider>(
       builder: (context1,admin,child) {
         return Consumer<MainProvider>(
           builder: (context, provider, child) {

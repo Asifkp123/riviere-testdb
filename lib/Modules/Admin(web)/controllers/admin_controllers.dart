@@ -1397,8 +1397,7 @@ bool isStaffLoading = false;
 
   List<StaffDetailsClass> addStaffDetailsList = [];
   List<StaffDetailsClass> _filteredStaffList = [];
-  // for SalesManagerApp.....
-  List<StaffDetailsClass> salesExecutiveList = [];
+
 
   bool _isLoading = false;
 
@@ -1412,7 +1411,7 @@ bool isStaffLoading = false;
 
       addStaffDetailsList.clear();
       _filteredStaffList.clear();
-      salesExecutiveList.clear();
+
 
       var datas = await db.collection("STAFF_DETAILS").orderBy(
           "STAFF_ID", descending: true).get();
@@ -1456,10 +1455,7 @@ bool isStaffLoading = false;
 
           addStaffDetailsList.add(staff);
 
-          // for salesManager app .......
-          if(staff.staffJobRole == "Sales Executive"){
-            salesExecutiveList.add(staff);
-          }
+
         }
 
         // Initialize filtered list with all staff
