@@ -22,7 +22,7 @@ class BottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mainProvider = Provider.of<MainProvider>(context);
-    final List<Widget> _pages = [
+    final List<Widget> pages = [
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
       ReportScreen(),
       CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
@@ -229,7 +229,7 @@ class BottomNavigation extends StatelessWidget {
                           'assets/loading.gif',
                           scale: 10,
                         )))
-                    : _pages[mainProvider.selectedIndex];
+                    : pages[mainProvider.selectedIndex];
               },
             ),
             bottomNavigationBar: Container(

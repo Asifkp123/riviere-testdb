@@ -69,7 +69,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 DateTime day = DateTime.now();
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                saleExProvider.fetchEnquiries(userId,"SAVED",firstDate,endDate);
+                                saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,endDate);
 
                               },
                             ),
@@ -94,7 +94,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 DateTime day = DateTime.now();
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                saleExProvider.fetchEnquiries(userId,"SAVED",firstDate,endDate);
+                                saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,endDate);
 
                               },
                             ),
@@ -120,7 +120,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 DateTime day = DateTime.now();
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                saleExProvider.fetchEnquiries(userId,"SALE",firstDate,endDate);
+                                saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,endDate);
 
                               },
                             ),
@@ -144,7 +144,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 DateTime day = DateTime.now();
                                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                                 DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                saleExProvider.fetchEnquiries(userId,"SALE",firstDate,endDate);
+                                saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,endDate);
 
                               },
                             ),
@@ -171,7 +171,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 DateTime now = DateTime.now();
                                 final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
                                 final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
-                                saleExProvider.fetchEnquiries(userId,"FOLLOWUP",todayStart,tomorrowEnd);
+                                saleExProvider.fetchEnquiries(userId,"FOLLOWUP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
 
                               },
                             ),
@@ -197,7 +197,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 DateTime now = DateTime.now();
                                 final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
                                 final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
-                                saleExProvider.fetchEnquiries(userId,"FOLLOWUP",todayStart,tomorrowEnd);
+                                saleExProvider.fetchEnquiries(userId,"FOLLOWUP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
                               },
                             ),
                           ),
@@ -254,7 +254,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               return AnimatedContainer(
                                   duration: const Duration(milliseconds: 300),
                                   child:  CalenderBoxWithDate_Widget(
-                                      iconColor: blue3F9D, userId: userId, enquiryStatus: provider.enquiryStatusName(mainPro.currentTabHome),)
+                                      iconColor: blue3F9D, userId: userId,regionId:regionId, route:provider.selectedRoute ,enquiryStatus: provider.enquiryStatusName(mainPro.currentTabHome),)
                                   // Hide when text field is empty
                                   );
                             }
@@ -416,13 +416,14 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               shape: const CircleBorder(),
               backgroundColor: blue3F9D,
               onPressed: () {
+                String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
                 provider.clearAddEnquiryControllers();
-                provider.fetchPetBottlesAndAccessories(region.toUpperCase().replaceAll('-', ''));
+                provider.fetchPetBottlesAndAccessories(formattedRegion);
                 provider.fetchLocation(provider.selectedRoute,region);
                 provider.fetchBuildings();
                 provider.fetchSuppliers();
                callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
-                 regionId: regionId, fromWhere: 'NEW', enquiryId: '',), context);
+                 regionId: regionId, fromWhere: 'NEW', enquiryId: ''), context);
               },
               child: const Icon(
                 Icons.add,

@@ -4,6 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/customerAddEnquiryScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/customerScreenTabBar.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';
@@ -14,159 +15,116 @@ import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
+import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import '../../controllers/customerDetailScreenController.dart';
 import '../../controllers/customerStatusScreenController.dart';
 
 class CustomersScreen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId;
-   CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,});
+  String userId,userName,userPhone,region,regionId,route;
+   CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.route,});
 
   @override
   Widget build(BuildContext context) {
-    final custPro = Provider.of<CustomerStatusScreenProvider>(context);
-    final value = Provider.of<CustomerdetailscreenProvider>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
-            regionId: regionId, fromWhere: 'NEW', enquiryId: '',), context);
+      floatingActionButton: Consumer<SalesExecutiveProvider>(
+          builder: (context2,provider,child) {
+          return FloatingActionButton(
+            onPressed: () {
+              print("djjjjjjjjjjjjjj: $region");
+              String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
+              provider.clearAddEnquiryControllers();
+              provider.fetchPetBottlesAndAccessories(formattedRegion);
+              provider.fetchLocation(provider.selectedRoute,region);
+              provider.fetchBuildings();
+              provider.fetchSuppliers();
+              callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
+                regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route,), context);
 
-        },
-        backgroundColor: blue3F9D,
-        shape: const CircleBorder(),
-        child: const Icon(
-          Icons.add,
-          color: whiteFFFF,
-          size: 20,
-        ),
+            },
+            backgroundColor: blue3F9D,
+            shape: const CircleBorder(),
+            child: const Icon(
+              Icons.add,
+              color: whiteFFFF,
+              size: 20,
+            ),
+          );
+        }
       ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
-        child: Column(
-          children: [
-            CustomerScreenTabBar(
-              onCategorySelected: custPro.onCategorySelected,
-              CustomerCount: 3,
-              EnqiriesCount: 2,
-              Follow_UpCount: 4,
-              SalesCount: 5,
-            ),
-            sizedBoxHT10,
+        child: Consumer2<CustomerStatusScreenProvider,CustomerdetailscreenProvider>(
+          builder: (context25,custPro,value,child) {
+            return Column(
+              children: [
+              Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                builder: (context54,salesPro,salesExPro,child) {
+                  return CustomerScreenTabBar(
+                  selectedCategory: salesPro.selectedCategory,
+                  onCategorySelected: (category) {
+                    salesExPro.clearCustomerSearch();
+                   salesPro.categorySelection(category);
+                   switch(category){
+                     case 'Enquiries':
+                       DateTime day = DateTime.now();
+                       DateTime firstDate = DateTime(day.year, day.month, day.day);
+                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                       salesExPro.fetchEnquiries(userId,"SAVED",regionId,route,firstDate,endDate);
+                       break;
+                       case 'Sales':
+                         DateTime day = DateTime.now();
+                         DateTime firstDate = DateTime(day.year, day.month, day.day);
+                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                         salesExPro.fetchEnquiries(userId,"SALE",regionId,route,firstDate,endDate);
+                       break;
+                       case 'Follow-Up':
+                         DateTime now = DateTime.now();
+                         final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
+                         final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
+                         salesExPro.fetchEnquiries(userId,"FOLLOWUP",regionId,route,todayStart,tomorrowEnd);
+                       break;
+                       default:
+                       break;
 
-            SearchBar_WidgetForCustomers(
-              label: 'Search',
-              controller: custPro.searchController,
-              containerWidget: custPro.selectedContainer.isNotEmpty
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text_Widget(
-                            text: custPro.selectedContainer,
-                            fontSize: font14,
-                            fontweight: wt400,
-                            color: blue3F9D,
-                          ),
-                        ),
-                        IconButton(
-                          icon: Icon(Icons.close, color: blue3F9D),
-                          onPressed: () {
-                            custPro.clearContainer();
-                            custPro.searchController.clear();
-                          },
-                          constraints: BoxConstraints(),
-                          padding: EdgeInsets.zero,
-                        ),
-                      ],
-                    )
-                  : null,
-              onChanged: (value) {},
-              suffixIcon: custPro.searchController.text.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.close, color: blue3F9D),
-                      onPressed: () {
-                        custPro.searchController.clear();
-                      },
-                    )
-                  : null,
-            ),
-            sizedBoxHT10,
-
-            // Only show these containers if no container is selected in the search bar
-            if (custPro.selectedContainer.isEmpty && value.shouldShowContainers)
-              Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => custPro.onContainerSelected('Customer'),
-                      child: Container(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text_Widget(
-                          text: 'Customer',
-                          fontSize: font14,
-                          fontweight: wt400,
-                          color: blue3F9D,
-                        ),
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () => custPro.onContainerSelected('Building'),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text_Widget(
-                          text: 'Building',
-                          fontSize: font14,
-                          fontweight: wt400,
-                          color: blue3F9D,
-                        ),
-                      ),
-                    ),
-                  )
-                ],
+                   }
+                  },
+                  CustomerCount: salesExPro.searchAllCustomersList.length,
+                  EnqiriesCount: salesExPro.filterEnquiriesList.length,
+                  SalesCount: salesExPro.filterEnquiriesList.length,
+                  Follow_UpCount: salesExPro.filterEnquiriesList.length,);
+                }
               ),
 
-            sizedBoxHT10,
-            Expanded(
-                child: getContentForSelectedCategory(custPro.selectedCategory)),
-          ],
+                sizedBoxHT10,
+                Expanded(
+                    child: Consumer<SalesManProvider>(
+                        builder: (context54,salesPro,child) {
+                        return getContentForSelectedCategory(salesPro.selectedCategory,region,regionId,route,userId,userName,userPhone);
+                      }
+                    )),
+              ],
+            );
+          }
         ),
       ),
     );
   }
 
-  Widget getContentForSelectedCategory(String category) {
+  Widget getContentForSelectedCategory(String category,String region,String regionId,String route,String userId,String userName,String userPhone) {
     switch (category) {
       case "Customers":
-        return Salesmancustomerslist();
-      case "Enqiries":
-        return Salesmanenqirieslist();
+        return SalesmanCustomersList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,route:route,);
+      case "Enquiries":
+        return SalesmanEnquiriesList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,);
       case "Sales":
-        return Salesmansaleslist();
+        return SalesmanSalesList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,);
       case "Follow-Up":
-        return Salesmanfollowuplist();
+        return SalesmanFollowupList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,);
       default:
-        return Salesmancustomerslist();
+        return SalesmanCustomersList(userId:userId, userName:userName, userPhone:userPhone, region:region, regionId:regionId,route:route,);
     }
   }
+
 }

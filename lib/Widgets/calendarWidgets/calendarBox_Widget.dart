@@ -55,8 +55,10 @@ class CalenderBoxWithDate_Widget extends StatelessWidget {
 
   final String userId;
   final String enquiryStatus;
+  final String regionId;
+  final String route;
   final Color? iconColor;
-  const CalenderBoxWithDate_Widget({super.key,required this.userId,required this.enquiryStatus,this.iconColor});
+  const CalenderBoxWithDate_Widget({super.key,required this.userId,required this.regionId,required this.enquiryStatus,required this.route,this.iconColor});
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +81,7 @@ class CalenderBoxWithDate_Widget extends StatelessWidget {
         DateTime endDate = DateTime.now();
         startDate = pickedDate;
         endDate = startDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-        salesExecutiveProvider.fetchEnquiries(userId, enquiryStatus, startDate, endDate);
+        salesExecutiveProvider.fetchEnquiries(userId, enquiryStatus,regionId,route,startDate, endDate);
       }
     }
 

@@ -10,17 +10,18 @@ import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/roomClipper.dart';
 
-class Salesmanorderscard extends StatelessWidget {
-  const Salesmanorderscard(
-      {super.key, required this.customerType, required this.showRedGreenIcon});
-  final String customerType;
-  final bool showRedGreenIcon;
+import '../../../../Sales Executive/models/EnquiryModel.dart';
+
+class SalesmanOrderCard extends StatelessWidget {
+  EnquiryModel? enquiry;
+   SalesmanOrderCard(
+      {super.key,this.enquiry});
 
   @override
   Widget build(BuildContext context) {
+    final customerData = enquiry??EnquiryModel.dummy();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
     return Container(
       height: height / 3.6,
       width: width / 1.08,
@@ -46,20 +47,20 @@ class Salesmanorderscard extends StatelessWidget {
                   children: [
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: customerType == "Residence Customer"
-                            ? Icon(
+                        child: customerData.customerCategory == "Residence Customer"
+                            ? const Icon(
                                 CupertinoIcons.person,
                                 color: Colors
                                     .blue, // Replace with your blue3F9D color
                                 size: 13,
                               )
-                            : customerType == "Corparate Customer"
+                            : customerData.customerCategory == "Corporate Customer"
                                 ? Image.asset(
                                     "assets/icons/corporate.png",
                                     scale: 2.5,
                                     color: blue3F9D,
                                   )
-                                : customerType == "Shop"
+                                : customerData.customerCategory == "Shop"
                                     ? Image.asset(
                                         "assets/icons/shop.png",
                                         scale: 2.5,
@@ -71,10 +72,9 @@ class Salesmanorderscard extends StatelessWidget {
                                         color: blue3F9D,
                                       )),
                     Padding(
-                      padding:
-                           EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                      padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: customerType,
+                        text: customerData.customerCategory,
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -82,8 +82,8 @@ class Salesmanorderscard extends StatelessWidget {
                   ],
                 ),
               ),
-                Spacer(),
-               Row(
+                const Spacer(),
+               const Row(
                  children: [
                    Icon(
                     Icons.remove_circle,
@@ -94,7 +94,7 @@ class Salesmanorderscard extends StatelessWidget {
                ),
               // const SizedBox(width: 8),
               Visibility(
-                visible: showRedGreenIcon,
+                visible: customerData.dndStatus=="Yes",
                 child: const Stack(
                   children: [
                     SizedBox(
@@ -131,7 +131,7 @@ class Salesmanorderscard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: Text_Widget(
-                      text: 'Demo Building Name',
+                      text: customerData.buildingName,
                       fontSize: font14,
                       fontweight: wt500,
                     ),
@@ -141,7 +141,7 @@ class Salesmanorderscard extends StatelessWidget {
               Container()
             ],
           ),
-          CustomerCardWidget()
+          CustomerCardWidget(items: enquiry,)
         ],
       ),
     );

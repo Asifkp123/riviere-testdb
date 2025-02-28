@@ -492,8 +492,8 @@ fetchCustomerCategory(){
 
 
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
-      String userPhone,String docId,String addedType,String fromWhere) async {
-    print("entere to add enquiry");
+      String userPhone,String docId,String addedType,String fromWhere,String loginUserType) async {
+    print("entered to add enquiry");
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
     DateTime now = DateTime.now();
@@ -501,10 +501,9 @@ fetchCustomerCategory(){
     /// add new location
     bool containsLocation = filteredLocationList.any((location) => location.locationName ==  enquiryCustomerLocationCt.text);
     if(!containsLocation){
-      print("entere to add enquiry");
       addNewLocation(route,region,userId,userName,userPhone);
     }
-    bool containsBuildingName = filteredBuildingsList.any((location) => location.buildingName ==  enquiryCustomerBuildingNameCt.text,);
+    bool containsBuildingName = filteredBuildingsList.any((location) => location.buildingName == enquiryCustomerBuildingNameCt.text,);
     if(!containsBuildingName){
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
     }
@@ -558,7 +557,7 @@ fetchCustomerCategory(){
       enquiryMap["ADDED_BY_ID"]=userId;
       enquiryMap["ADDED_BY_NAME"]=userName;
       enquiryMap["ADDED_BY_PHONE"]=userPhone;
-      enquiryMap["ADDED_ADMIN_TYPE"]="SALES_EXECUTIVE";
+      enquiryMap["ADDED_ADMIN_TYPE"]=loginUserType;
       enquiryMap["ADDED_BY_DATE"]=now;
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
@@ -578,7 +577,7 @@ fetchCustomerCategory(){
       customerMap["ADDED_BY_ID"]=userId;
       customerMap["ADDED_BY_NAME"]=userName;
       customerMap["ADDED_BY_PHONE"]=userPhone;
-      customerMap["ADDED_ADMIN_TYPE"]="SALES_EXECUTIVE";
+      customerMap["ADDED_ADMIN_TYPE"]=loginUserType;
       customerMap["ADDED_BY_DATE"]=now;
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
 
@@ -587,7 +586,7 @@ fetchCustomerCategory(){
       enquiryMap["EDITED_BY_ID"]=userId;
       enquiryMap["EDITED_BY_NAME"]=userName;
       enquiryMap["EDITED_BY_PHONE"]=userPhone;
-      enquiryMap["EDITED_ADMIN_TYPE"]="SALES_EXECUTIVE";
+      enquiryMap["EDITED_ADMIN_TYPE"]=loginUserType;
       enquiryMap["EDITED_BY_DATE"]=now;
       enquiryMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       //// customer details
@@ -597,7 +596,7 @@ fetchCustomerCategory(){
       customerMap["EDITED_BY_ID"]=userId;
       customerMap["EDITED_BY_NAME"]=userName;
       customerMap["EDITED_BY_PHONE"]=userPhone;
-      customerMap["EDITED_ADMIN_TYPE"]="SALES_EXECUTIVE";
+      customerMap["EDITED_ADMIN_TYPE"]=loginUserType;
       customerMap["EDITED_BY_DATE"]=now;
       customerMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
 
@@ -707,8 +706,6 @@ if(fromWhere == "NEW"){
     }
 
     isEnquiryLoaderOff();
-
-    // Enquiry saved successfully
     notifyListeners();
 
   }
@@ -903,6 +900,7 @@ if(fromWhere == "NEW"){
   }
 
 editFollowUpDate(DateTime followUpDate){
+  enquiryCustomerRemarkCt.clear();
   enquiryCustomerFollowUpDateCt.text=outputDateFormat.format(followUpDate);
   notifyListeners();
 }
@@ -916,6 +914,7 @@ editFollowUpDate(DateTime followUpDate){
       "REMARKS":enquiryCustomerRemarkCt.text,
     };
     await db.collection("ENQUIRIES").doc(enquiryId).update({
+      "ENQUIRY_STATUS":"FOLLOWUP",
       "FOLLOWUP_STATUS":"VIEWED",
       "FOLLOWUP_STATUS_DATE":DateTime.now(),
       "FOLLOW_UP_DATE":followUpDate,
@@ -925,6 +924,7 @@ editFollowUpDate(DateTime followUpDate){
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryId);
     int index = enquiriesList.indexWhere((element) => element.enquiryId == enquiryId);
     if(index!=-1){
+      enquiriesList[index].enquiryStatus="FOLLOWUP";
       enquiriesList[index].followUpStatus="VIEWED";
       enquiriesList[index].followUpDate=followUpDate!;
     }
@@ -993,6 +993,7 @@ editFollowUpDate(DateTime followUpDate){
       };
       await db.collection("ENQUIRIES").doc(enquiryData.enquiryId).update({
         "FOLLOWUP_STATUS":"VIEWED",
+        "ENQUIRY_STATUS":"FOLLOWUP",
         "FOLLOWUP_STATUS_DATE":DateTime.now(),
         "FOLLOW_UP_DATE":followUpDate,
         "FOLLOW_UP_DATE_MILLIS":followUpDate!.millisecondsSinceEpoch,
@@ -1001,6 +1002,7 @@ editFollowUpDate(DateTime followUpDate){
       filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
       int index = enquiriesList.indexWhere((element) => element.enquiryId == enquiryData.enquiryId);
       if(index!=-1){
+        enquiriesList[index].enquiryStatus="FOLLOWUP";
         enquiriesList[index].followUpStatus="VIEWED";
         enquiriesList[index].followUpDate=followUpDate!;
       }
@@ -1250,7 +1252,7 @@ setSelectedCurrentSupplier(){
   List<dynamic> salesExecutiveRouteList=[];
   fetchSalesExecutiveRoutes(String staffId) async {
     salesExecutiveRouteList.clear();
-    print("ddjsnfnunfun "+staffId);
+    print("ddjsnfnunfun $staffId");
     try {
       final docSnapshot = await db.collection("STAFF_DETAILS").doc(staffId).get();
       if (docSnapshot.exists) {
@@ -1259,6 +1261,7 @@ setSelectedCurrentSupplier(){
             ? List<dynamic>.from(map['STAFF_ROUTE'])
             : [];
         salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
+        selectedRoute=salesExecutiveRouteList.first;
         notifyListeners();
       }
     } catch (error) {
@@ -1284,18 +1287,18 @@ homeListLoaderOn(){
     notifyListeners();
   }
 
-  Future<void> fetchEnquiries(String userId, String enquiryStatus,var startDate,var endDate) async {
+  Future<void> fetchEnquiries(String userId,String enquiryStatus,String regionId,String route,var startDate,var endDate) async {
     homeListLoaderOn();
+    searchController.clear();
     filterEnquiriesList.clear();
     enquiriesList.clear();
     enquiryStatusCount=0;
     QuerySnapshot querySnapshot;
-
     switch(enquiryStatus){
       case "FOLLOWUP":
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ENQUIRY_STATUS", isEqualTo: "SAVED")
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOWUP'])
             .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
             .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("FOLLOW_UP_DATE", descending: true)
@@ -1304,10 +1307,19 @@ homeListLoaderOn(){
       case "SAVED":
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ENQUIRY_STATUS", isEqualTo: 'SAVED')
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOWUP'])
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
             // .orderBy("ENQUIRY_DATE", descending: true)
+            .orderBy("ADDED_BY_DATE", descending: true)
+            .get();
+        break;
+      case "CUSTOMERS":
+        querySnapshot = await db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOWUP'])
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("ADDED_BY_DATE", descending: true)
             .get();
         break;
@@ -1549,7 +1561,13 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
     notifyListeners();
   }
   TextEditingController _searchController = TextEditingController();
+  bool isTextFieldIsActivated = false;
+  void showSearchFilters() {
+    isTextFieldIsActivated = true;
+    notifyListeners();
+  }
   void clearCustomerSearch() {
+    isTextFieldIsActivated = false;
     _selectedContainer = "";
     _searchController.clear();
     searchAllCustomersList.clear();
@@ -1567,8 +1585,10 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
   }
 
   List<EnquiryModel>searchAllCustomersList=[];
-fetchAllCustomers(String fromWhere,String userId,String route,String query) async {
+fetchAllCustomers(String fromWhere,String userId,String regionId,String route,String query) async {
   loadingCustomersOn();
+  print("region id :"+regionId);
+  print("route :"+route);
 searchAllCustomersList.clear();
   QuerySnapshot<Map<String, dynamic>> nameSnapshot;
   QuerySnapshot<Map<String, dynamic>> numberSnapshot;
@@ -1576,11 +1596,15 @@ searchAllCustomersList.clear();
     case "Customer":
       nameSnapshot= await db
           .collection('CUSTOMERS')
+          .where("REGION_ID",isEqualTo:regionId)
+          .where("ROUTE",isEqualTo:route)
           .where('NAME_SEARCH', isGreaterThanOrEqualTo: query.toLowerCase())
           .where('NAME_SEARCH', isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
           .get();
       numberSnapshot=await db
           .collection('CUSTOMERS')
+          .where("REGION_ID",isEqualTo:regionId)
+          .where("ROUTE",isEqualTo:route)
           .where('PHONE', isGreaterThanOrEqualTo: query)
           .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff')
           .get();
@@ -1607,7 +1631,6 @@ searchAllCustomersList.clear();
    customersList.clear();
 searchAllCustomersList.clear();
       for (var element in combinedResults) {
-        print("djjjjjjjjjjjjjjjjjjjjjsjs : $element");
         Map<String, dynamic> map = element.data();
         DateTime enquiryDate=DateTime.now();
         DateTime followUpDate=DateTime.now();

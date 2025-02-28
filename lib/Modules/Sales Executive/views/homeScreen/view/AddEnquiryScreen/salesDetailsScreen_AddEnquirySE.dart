@@ -24,9 +24,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../controller/serviceAgreementControllerForSE.dart';
 
 class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere;
+  String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType;
   String docId;
-   SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.fromWhere,});
+   SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,
+     required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,});
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider =
@@ -1339,7 +1340,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       userName: userName,
                                       userPhone: userPhone,
                                       region: region,
-                                      regionId: regionId,
+                                      regionId: regionId, route: route, loginUserType: loginUserType,
                                     ),
                                     context
                                 );

@@ -15,7 +15,7 @@ class AlertBoxOrderCancellation extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     Future.delayed(const Duration(seconds: 3), () {
-      callNext(NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
+      callNext(NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '', route: '',), context);
     });
 
     return AlertDialog(

@@ -103,7 +103,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         Column(
                           children: [
                             sizedBoxHT10,
-                            CircleAvatar(
+                            const CircleAvatar(
                               radius: 22,
                               backgroundColor: whiteFFFF,
                               backgroundImage:

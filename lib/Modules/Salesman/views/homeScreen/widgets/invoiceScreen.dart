@@ -113,7 +113,7 @@ class InvoiceScreen extends StatelessWidget {
                   Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '',),
+                      builder: (context) => NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '', route: '',),
                     ),
                     (Route<dynamic> route) => false,
                   );

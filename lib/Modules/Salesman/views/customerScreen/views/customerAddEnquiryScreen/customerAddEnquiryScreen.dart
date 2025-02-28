@@ -22,9 +22,9 @@ import '../../../../controllers/customerDetailScreenController.dart';
 import '../../../../widgets/AddEnquiry Lists.dart';
 
 class CustomerAddEnquiryScreen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,route;
   CustomerAddEnquiryScreen({super.key,required this.userId,required this.userName,required this.userPhone,
-    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId});
+    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.route});
 
   final formKey = GlobalKey<FormState>();
   final List<String> customerCategoryList = [
@@ -192,12 +192,12 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
               Consumer<SalesExecutiveProvider>(
                 builder: (context89, value, child) {
                   return value.currentIndexName == "Residence Customer"
-                      ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId,)
+                      ? AddEnquiryResidence_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN', route: route,)
                       : value.currentIndexName == "Watchman"
-                      ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId)
+                      ? AddEnquiryWatchman_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route)
                       : value.currentIndexName == "Corporate Customer"
-                      ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId)
-                      : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId);
+                      ?  AddEnquiryCorporate_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route)
+                      : AddEnquiryShop_Screen(formKey: formKey,userId:userId ,userName:userName ,userPhone:userPhone ,region:region ,regionId:regionId,fromWhere:fromWhere,enquiryId:enquiryId, loginUserType: 'SALESMAN',route: route);
                 },
               ),
 
