@@ -33,7 +33,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
                     decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(18)),
-                    child: Row(
+                    child: const Row(
                       children: [
                         Icon(
                           Icons.list,
@@ -44,7 +44,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
                           "100",
                           style: TextStyle(
                               color: blue3F9D,
-                              fontSize: 16,
+                              fontSize: 15,
                               fontWeight: FontWeight.w500),
                         )
                       ],
@@ -52,11 +52,11 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
                   )
                 : value.selectedCategory == 'Completed'
                     ? Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(18)),
-                        child: Row(
+                        child: const Row(
                           children: [
                             Icon(
                               Icons.list,
@@ -67,7 +67,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
                               "6",
                               style: TextStyle(
                                   color: blue3F9D,
-                                  fontSize: 16,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w500),
                             )
                           ],
@@ -78,7 +78,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(18)),
-                        child: Row(
+                        child: const Row(
                           children: [
                             Icon(
                               Icons.list,
@@ -89,7 +89,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
                               "7",
                               style: TextStyle(
                                   color: blue3F9D,
-                                  fontSize: 16,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w500),
                             )
                           ],
@@ -126,7 +126,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
                 sizedBoxWT3,
                 Text_Widget(
                   text: 'Floor',
-                  fontSize: font12,
+                  fontSize: font11,
                   color: grey8181,
                 ),
               ],
@@ -144,7 +144,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
                 sizedBoxWT3,
                 Text_Widget(
                   text: 'New',
-                  fontSize: font12,
+                  fontSize: font11,
                   color: grey8181,
                 ),
               ],
@@ -162,7 +162,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
               sizedBoxWT3,
               Text_Widget(
                 text: 'DND',
-                fontSize: font12,
+                fontSize: font11,
                 color: grey8181,
               ),
             ],
@@ -185,7 +185,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
               sizedBoxWT3,
               Text_Widget(
                 text: 'Vacation',
-                fontSize: font12,
+                fontSize: font11,
                 color: grey8181,
               ),
             ],

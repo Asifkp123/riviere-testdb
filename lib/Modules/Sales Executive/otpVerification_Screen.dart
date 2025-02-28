@@ -15,11 +15,9 @@ import '../../Constants/myColors.dart';
 class OtpVerificationScreen extends StatefulWidget {
   String phone;
   OtpVerificationScreen({super.key,required this.phone});
-
   @override
   State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
 }
-
 class _OtpVerificationScreenState extends State<OtpVerificationScreen>
     with CodeAutoFill {
   TextEditingController otpController = TextEditingController();
@@ -62,8 +60,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
-      width: 40,
-      height: 40,
+      width: 43,
+      height: 43,
       textStyle:
       TextStyle(fontSize: font16, color: black0000, fontWeight: wt400),
       decoration: BoxDecoration(

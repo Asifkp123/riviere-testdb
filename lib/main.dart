@@ -56,7 +56,7 @@ import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenControl
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
-import 'package:riviere/Modules/Salesman/views/splashScreen/splashScreenForDriver.dart';
+import 'package:riviere/Modules/Salesman/views/splashScreen/splashScreenForSalesMan.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/authProviderForServiceTechnician.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
@@ -89,6 +89,7 @@ import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart
 import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
@@ -333,13 +334,11 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => AuthProviderForCustomerCareManager(),
     ),
-    ChangeNotifierProvider(
-      create: (context) => CustomerCareWebMainProvider(),
-    ),
-    ChangeNotifierProvider(
-      create: (context) => SalesManagerMainProvider(),
-    ),
-  ], child: const MyApp()));
+    ChangeNotifierProvider(create: (context) => CustomerCareWebMainProvider(),),
+    ChangeNotifierProvider(create: (context) => SalesManagerMainProvider(),),
+    ChangeNotifierProvider(create: (context) => SalesManProvider(),),
+  ],
+      child: const MyApp()));
 }
 
 class MyApp extends StatelessWidget {
@@ -368,8 +367,9 @@ class MyApp extends StatelessWidget {
 
             // home: BottomNavigationBarForSubscriberCustomer(),
             // home: SplashScreenForDriver()
-            home: HomeScreenForAdmin(),
+            // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
+            home: SplashScreenForSalesMan(),
           );
         });
   }

@@ -1518,8 +1518,7 @@ class AdminProvider with ChangeNotifier {
 
   List<StaffDetailsClass> addStaffDetailsList = [];
   List<StaffDetailsClass> _filteredStaffList = [];
-  // for SalesManagerApp.....
-  List<StaffDetailsClass> salesExecutiveList = [];
+
 
   bool _isLoading = false;
 
@@ -1532,7 +1531,7 @@ class AdminProvider with ChangeNotifier {
 
       addStaffDetailsList.clear();
       _filteredStaffList.clear();
-      salesExecutiveList.clear();
+
 
       var datas = await db
           .collection("STAFF_DETAILS")

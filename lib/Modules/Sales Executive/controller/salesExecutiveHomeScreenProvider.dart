@@ -149,11 +149,7 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
   bool isTextFieldNotEmpty = false;
 
 
-  bool isTextFieldIsActivated = false;
-  void showSearchFilters() {
-    isTextFieldIsActivated = true;
-    notifyListeners();
-  }
+
 
 
 

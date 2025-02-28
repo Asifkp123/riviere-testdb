@@ -119,7 +119,6 @@ void showLocationBottomSheet(BuildContext context,String locationController) {
                                 selectedIndex = index;
                                 provider.setLocation(provider.filteredLocationList[index].locationName);
                               });
-                              print("Selected: ${provider.filteredLocationList[index].locationName}");
                             },
                             child: Container(
                               color: isSelected ? blueDBF3 : Colors.transparent,
@@ -268,7 +267,6 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
    searchController.text=buildingNameController;
 
   int? selectedIndex;
-
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -377,7 +375,6 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                                 selectedIndex = index;
                                 provider.setBuildingName(provider.filteredBuildingsList[index].buildingName);
                               });
-                              print("Selected: ${provider.filteredBuildingsList[index].buildingName}");
                             },
                             child: Container(
                               color: isSelected ? blueDBF3 : Colors.transparent,
@@ -633,7 +630,6 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                                 selectedIndex = index;
                                 provider.setCurrentSupplier(provider.filteredCurrentSupplierList[index].supplierName);
                               });
-                              print("Selected: ${provider.filteredCurrentSupplierList[index].supplierName}");
                             },
                             child: Container(
                               color: isSelected ? blueDBF3 : Colors.transparent,

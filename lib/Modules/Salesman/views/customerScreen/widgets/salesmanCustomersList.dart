@@ -1,30 +1,187 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomerdDetailCard.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 
-class Salesmancustomerslist extends StatelessWidget {
-  const Salesmancustomerslist({super.key});
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Constants/myColors.dart';
+import '../../../../../Widgets/searchBar_Widget.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
+import '../../../controllers/customerDetailScreenController.dart';
+import '../../../controllers/customerStatusScreenController.dart';
+
+class SalesmanCustomersList extends StatelessWidget {
+  String userId,userName,userPhone,region,regionId,route;
+  SalesmanCustomersList({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.route});
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-        shrinkWrap: true,
-        physics: const ScrollPhysics(),
-        itemBuilder: (context, index) => InkWell(
-            onTap: () {
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => CustomerDetailsScreenForSalesman(),
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return SingleChildScrollView(
+      child: Consumer4<CustomerStatusScreenProvider,CustomerdetailscreenProvider,SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
+          builder: (context25,custPro,value,salesExHomePro,saleExPro,child) {
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                child: Consumer<SalesExecutiveProvider>(
+                    builder: (context34,saleExProvider,child) {
+                      return SearchBar_Widget(
+                        label: 'Search',
+                        controller: saleExProvider.searchController,
+                        readOnly: saleExProvider.selectedContainer.isEmpty?true:false,
+                        containerWidget: saleExProvider.selectedContainer.isNotEmpty
+                            ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            sizedBoxWT5,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text_Widget(
+                                text: saleExProvider.selectedContainer,
+                                fontSize: font14,
+                                fontweight: wt400,
+                                color: blue3F9D,
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close, color: blue3F9D),
+                              onPressed: () {
+                                saleExProvider.clearCustomerSearch();
+                              },
+                              constraints: const BoxConstraints(),
+                              padding: EdgeInsets.zero,
+                            ),
+                          ],
+                        ) : null,
+                        onSubmitted: (value) {
+                          saleExProvider.isTextFieldIsActivated = false;
+                        },
+                        onTap: () {
+                          saleExProvider.showSearchFilters();
+                        },
+                        onChanged: (text) {
+                          saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,route,text);
+                        },
+                        suffixIcon: saleExProvider.isSearching
+                            ? IconButton(
+                          icon: const Icon(Icons.close, color: blue3F9D),
+                          onPressed: () {
+                            saleExProvider.clearAllCustomerSearch();
+                          },
+                        ) : null,
+                      );
+                    }
+                ),
+              ),
+              if (saleExPro.isTextFieldIsActivated == true)
+                if (saleExPro.selectedContainer.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 14, right: 14, bottom: 14),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => saleExPro.onContainerSelected('Customer'),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text_Widget(
+                                text: 'Customers',
+                                fontSize: font14,
+                                fontweight: wt400,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT10,
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => saleExPro.onContainerSelected('Building'),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text_Widget(
+                                text: 'Buildings',
+                                fontSize: font14,
+                                fontweight: wt400,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   )
-              );
-            },
-            child: SalesManCustomerDetailCard()),
-        separatorBuilder: (context, index) => SizedBox(
-              height: 14,
-            ),
-        itemCount: 5);
+                else
+                  const SizedBox(),
+              Consumer<SalesExecutiveProvider>(
+                builder: (context12,salesExPro,child) {
+                  return salesExPro.isHomeListLoading?
+                  Image.asset('assets/loading.gif', scale: 4.5,):
+                 salesExPro.searchAllCustomersList.isEmpty?SizedBox(
+                    height: height/2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+                        Image.asset("assets/saleExecutive/emptyCustomerLIst.png",scale: 1.2,),
+                        Text_Widget(
+                          text: "No Customers yet!",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.black,
+                        ),
+
+                      ],
+                    ),
+                  ):
+                    ListView.separated(
+                      shrinkWrap: true,
+                        itemCount: salesExPro.searchAllCustomersList.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context62, index) => InkWell(
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => CustomerDetailsScreenForSalesman(),
+                                )
+                            );
+                          },
+                          child: SalesManCustomerDetailCard(customerData:salesExPro.searchAllCustomersList[index],)),
+                      separatorBuilder: (context, index) => const SizedBox(
+                            height: 14,
+                          ),
+                     );
+                }
+              ),
+            ],
+          );
+        }
+      ),
+    );
   }
 }

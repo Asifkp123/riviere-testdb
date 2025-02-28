@@ -58,3 +58,13 @@ class EnquiryModel {
   }
 
 }
+
+
+class CustomerTypeModel{
+  String categoryType;
+  String categoryId;
+  CustomerTypeModel(
+      this.categoryType,
+      this.categoryId,
+      );
+}

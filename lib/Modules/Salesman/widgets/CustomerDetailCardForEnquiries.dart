@@ -220,10 +220,10 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                                   },
                                   child: Image.asset(
                                     'assets/mapButton.png',
-                                    scale: 2.40,
+                                    scale: 2.5,
                                   ),
                                 ),
-                                sizedBoxWT20,
+                                sizedBoxWT10,
                                 InkWell(
                                   onTap: () {
                                     print('whatapp Button clicked');
@@ -231,10 +231,10 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                                   },
                                   child: Image.asset(
                                     'assets/whatsAppButton.png',
-                                    scale: 2.5,
+                                    scale: 2.55,
                                   ),
                                 ),
-                                sizedBoxWT20,
+                                sizedBoxWT10,
                                 InkWell(
                                   onTap: () {
                                     print('call Button clicked');
@@ -242,7 +242,7 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                                   },
                                   child: Image.asset(
                                     'assets/callButton.png',
-                                    scale: 2.35,
+                                    scale: 2.5,
                                   ),
                                 ),
                               ],

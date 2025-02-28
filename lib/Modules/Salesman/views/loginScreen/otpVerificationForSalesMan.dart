@@ -11,9 +11,9 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 
-
 class OtpVerificationScreenSalesMan extends StatefulWidget {
-  OtpVerificationScreenSalesMan({super.key});
+  String phone;
+  OtpVerificationScreenSalesMan({super.key,required this.phone});
 
   @override
   State<OtpVerificationScreenSalesMan> createState() => _OtpVerificationScreenSalesManState();
@@ -53,28 +53,26 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
           Provider.of<AuthProviderForSalesMan>(context, listen: false);
       authProvider.updateOTP(code!);
       // Automatically verify when OTP is received
-      authProvider.login(context);
+      authProvider.verifyOtp(context,widget.phone);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
-      width: 56,
-      height: 56,
+      width: 43,
+      height: 43,
       textStyle:
-          TextStyle(fontSize: font16, color: black0000, fontWeight: wt400),
+      TextStyle(fontSize: font16, color: black0000, fontWeight: wt400),
       decoration: BoxDecoration(
         border: Border.all(color: const Color.fromRGBO(234, 239, 243, 1)),
         borderRadius: BorderRadius.circular(25),
       ),
     );
-
     final focusedPinTheme = defaultPinTheme.copyDecorationWith(
       border: Border.all(color: const Color.fromRGBO(114, 178, 238, 1)),
       borderRadius: BorderRadius.circular(25),
     );
-
     final submittedPinTheme = defaultPinTheme.copyWith(
       decoration: defaultPinTheme.decoration?.copyWith(
         color: const Color.fromRGBO(234, 239, 243, 1),
@@ -116,8 +114,6 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
               color: whiteFFFF,
               child: ListView(
                 physics: const NeverScrollableScrollPhysics(),
-
-                // crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   sizedBoxHT35,
                   Image(
@@ -126,8 +122,9 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
                   ),
                   sizedBoxHT87,
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: width / 30),
+                    padding: EdgeInsets.symmetric(horizontal: 10),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text_Widget(
                           text: "Detecting OTP (${authProvider.formattedTime})",
@@ -135,42 +132,60 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
                           fontweight: wt500,
                         ),
                         sizedBoxHT25,
-                        Text_Widget(
+                        const Text_Widget(
                           text:
-                              "We have sent 6-digit password on your mobile number",
-                          fontSize: font12,
+                          "We have sent 6-digit password on your mobile number",
+                          fontSize: 11.5,
                         ),
+                        const SizedBox(height: 5,),
                         Text_Widget(
-                          text: " ${authProvider.mobileNumber}",
+                          text: " ${widget.phone}",
                           fontSize: font12,
                         ),
                         sizedBoxHT25,
                       ],
                     ),
                   ),
-                  Pinput(
-                    length: 6,
-                    defaultPinTheme: defaultPinTheme,
-                    focusedPinTheme: focusedPinTheme,
-                    submittedPinTheme: submittedPinTheme,
-                    controller: authProvider.otpController,
-                    pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
-                    showCursor: true,
-                    onCompleted: (pin) {
-                      authProvider.updateOTP(pin);
-                      //authProvider.login(context);
-                    },
-                    onChanged: (pin) {
-                      if (pin.length == 6) {
-                        authProvider.updateOTP(pin);
-                        authProvider.login(context);
+                  Consumer<AuthProviderForSalesMan>(
+                      builder: (context23,authProvider,child) {
+                        return Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Pinput(
+                            length: 6,
+                            defaultPinTheme: defaultPinTheme,
+                            focusedPinTheme: focusedPinTheme,
+                            submittedPinTheme: submittedPinTheme,
+                            controller: authProvider.otpController,
+                            pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+                            showCursor: true,
+                            onCompleted: (pin) {
+                              if (authProvider.fixedOtpList.contains(widget.phone)) {
+                                authProvider.checkValueForKey(widget.phone,pin,context);
+                              }else{
+                                authProvider.verifyOtp(context,widget.phone);
+
+                              }
+                              authProvider.updateOTP(pin);
+                              //authProvider.login(context);
+                            },
+                            onChanged: (pin) {
+                              if (pin.length == 6) {
+                                if (authProvider.fixedOtpList.contains(widget.phone)) {
+                                  authProvider.checkValueForKey(widget.phone,pin,context);
+                                }else{
+                                  authProvider.verifyOtp(context,widget.phone);
+
+                                }
+                              }
+                            },
+                          ),
+                        );
                       }
-                    },
                   ),
-                  sizedBoxHT25,
+                  sizedBoxHT15,
                   TextButton(
                     onPressed: authProvider.canResendOtp
-                        ? () => authProvider.sendOTP(context)
+                        ? () => authProvider.sendOTP(context,widget.phone)
                         : null,
                     child: Text('Resend OTP',
                         style: GoogleFonts.poppins(
@@ -206,7 +221,7 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
           onPressed: authProvider.isLoading
               ? null
               : () {
-                  authProvider.login(context);
+                  authProvider.verifyOtp(context,widget.phone);
                 },
           child: authProvider.isLoading
               ? const SizedBox(

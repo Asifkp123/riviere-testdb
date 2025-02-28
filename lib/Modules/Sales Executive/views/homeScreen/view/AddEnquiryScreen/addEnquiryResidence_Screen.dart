@@ -26,9 +26,9 @@ import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
 class AddEnquiryResidence_Screen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route;
   AddEnquiryResidence_Screen({super.key,required this.formKey,required this.userId,required this.userName,required this.userPhone,
-    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId});
+    required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.loginUserType,required this.route});
   bool isSameAsMobile = false;
   final GlobalKey<FormState> formKey;
   @override
@@ -111,7 +111,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                           ),
                           activeColor: blue3F9D, // Color when selected
                           checkColor: Colors.white, // Color of the checkmark
-                          side: BorderSide(
+                          side: const BorderSide(
                               color:
                                   grey9F9F), // Border color when unselected
                         ),
@@ -256,7 +256,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   onPressed: (){
                     provider.setSelectedBuildingName();
-                    showBuildingNameBottomSheet(context,"106","1",provider.enquiryCustomerBuildingNameCt.text);
+                    showBuildingNameBottomSheet(context,route,region,provider.enquiryCustomerBuildingNameCt.text);
                   },
                   readOnly: true,
                   controller:provider.enquiryCustomerBuildingNameCt,
@@ -654,7 +654,7 @@ const SizedBox(height: 10,),
                       return TextFormField_Widget(
                         onPressed: (){
                           provider.setSelectedCurrentSupplier();
-                          showCurrentSupplierBottomSheet(context,"106","1",provider.enquiryCustomerCurrentSupplierCt.text);
+                          showCurrentSupplierBottomSheet(context,route,region,provider.enquiryCustomerCurrentSupplierCt.text);
                         },
                         readOnly: true,
                         controller:provider.enquiryCustomerCurrentSupplierCt,
@@ -715,25 +715,67 @@ const SizedBox(height: 10,),
                       child: SecondaryButton_Widget(
                           text: 'Save as Enquiry',
                           onPressed: () {
-                       if (formKey.currentState!.validate()) {
-                       if (value3.selectedRoute.isNotEmpty) {
-                       if (value3.selectedCustomerCategory.isNotEmpty) {
-                         String key;
-                         if(fromWhere=="NEW"){
-                           key="EN${DateTime.now().millisecondsSinceEpoch}";
-                         }else{
-                           key=enquiryId;
-                         }
-                         value3.isEnquiryLoaderOn();
-                         if(value3.isEnquiryLoading){
-                           value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
-                         }
-                       } else{
-                         value3.showSnackbar(context, "Please select customer category");
-                       }
-                       } else{
-                         value3.showSnackbar(context, "Please select route");
-                       }
+                            if (formKey.currentState!.validate()) {
+                              if (loginUserType == "SALESMAN") {
+                                if (value3.selectedCustomerCategory.isNotEmpty) {
+                                  String key;
+                                  if (fromWhere == "NEW") {
+                                    key = "EN${DateTime.now().millisecondsSinceEpoch}";
+                                  } else {
+                                    key = enquiryId;
+                                  }
+                                  value3.isEnquiryLoaderOn();
+                                  if (value3.isEnquiryLoading) {
+                                    value3.addEnquiry(
+                                        context,
+                                        route,
+                                        region,
+                                        regionId,
+                                        userName,
+                                        userId,
+                                        userPhone,
+                                        key,
+                                        'Save',
+                                        fromWhere,
+                                        loginUserType
+                                    );
+                                  }
+                                } else {
+                                  value3.showSnackbar(context, "Please select customer category");
+                                }
+                              } else {
+                                if (value3.selectedRoute.isNotEmpty) {
+                                  if (value3.selectedCustomerCategory.isNotEmpty) {
+                                    String key;
+                                    if (fromWhere == "NEW") {
+                                      key = "EN${DateTime.now().millisecondsSinceEpoch}";
+                                    } else {
+                                      key = enquiryId;
+                                    }
+                                    value3.isEnquiryLoaderOn();
+                                    if (value3.isEnquiryLoading) {
+                                      value3.addEnquiry(
+                                          context,
+                                          route,
+                                          region,
+                                          regionId,
+                                          userName,
+                                          userId,
+                                          userPhone,
+                                          key,
+                                          'Save',
+                                          fromWhere,
+                                          loginUserType
+                                      );
+                                    }
+                                  } else {
+                                    value3.showSnackbar(context, "Please select customer category");
+                                  }
+                                } else {
+                                  value3.showSnackbar(context, "Please select route");
+                                }
+                              }
+
                             }
                           }
                           )),
@@ -744,25 +786,65 @@ const SizedBox(height: 10,),
                       text: 'Continue',
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
-                          if (value3.selectedRoute.isNotEmpty) {
-                            if (value3.selectedCustomerCategory.isNotEmpty) {
-                          String key;
-                          if(fromWhere=="NEW"){
-                            key="EN${DateTime.now().millisecondsSinceEpoch}";
-                          }else{
-                            key=enquiryId;
-                          }
-                   value3.isEnquiryLoaderOn();
-                if(value3.isEnquiryLoading){
-                    value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Continue',fromWhere);
-                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: fromWhere,), context);
-                       }
-                       }else{
-                              value3.showSnackbar(context, "Please select customer category");
-                            }
-                        }else{
-                            value3.showSnackbar(context, "Please select route");
-                          }
+    if (loginUserType == "SALESMAN") {
+        if (value3.selectedCustomerCategory.isNotEmpty) {
+          String key;
+          if(fromWhere=="NEW"){
+            key="EN${DateTime.now().millisecondsSinceEpoch}";
+          }else{
+            key=enquiryId;
+          }
+          value3.isEnquiryLoaderOn();
+          if(value3.isEnquiryLoading){
+            value3.addEnquiry(context,
+                route,
+                region,
+                regionId,
+                userName,
+                userId,
+                userPhone,
+                key,
+                'Continue',
+                fromWhere,
+                loginUserType);
+            callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType,), context);
+          }
+        }else{
+          value3.showSnackbar(context, "Please select customer category");
+        }
+       }
+    else{
+      if (value3.selectedRoute.isNotEmpty) {
+        if (value3.selectedCustomerCategory.isNotEmpty) {
+          String key;
+          if(fromWhere=="NEW"){
+            key="EN${DateTime.now().millisecondsSinceEpoch}";
+          }else{
+            key=enquiryId;
+          }
+          value3.isEnquiryLoaderOn();
+          if(value3.isEnquiryLoading){
+            value3.addEnquiry(context,
+                route,
+                region,
+                regionId,
+                userName,
+                userId,
+                userPhone,
+                key,
+                'Continue',
+                fromWhere,
+                loginUserType);
+            callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere: fromWhere, loginUserType: loginUserType,), context);
+          }
+        }else{
+          value3.showSnackbar(context, "Please select customer category");
+        }
+      }else{
+        value3.showSnackbar(context, "Please select route");
+      }
+                  }
+
                         }
                       },
                     ),

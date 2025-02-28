@@ -245,13 +245,13 @@ class CustomerInactive_Screen extends StatelessWidget {
               label: 'Search',
               controller: salesExPro.searchController,
               onSubmitted: (value) {
-                sePro.isTextFieldIsActivated = false;
+                salesExPro.isTextFieldIsActivated = false;
               },
               onTap: () {
-                sePro.showSearchFilters();
+                salesExPro.showSearchFilters();
               },
               onChanged: (text) {
-                sePro.showSearchFilters();
+                salesExPro.showSearchFilters();
                 // Handle search functionality if needed
               },
               suffixIcon: salesExPro.isSearching

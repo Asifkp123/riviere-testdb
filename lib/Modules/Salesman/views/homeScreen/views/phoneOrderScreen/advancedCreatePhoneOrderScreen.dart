@@ -120,9 +120,7 @@ class _AdvancedCreatePhoneOrderScreenState
                                   ),
                                 ));
                           },
-                          child: Salesmanorderscard(
-                              showRedGreenIcon: true,
-                              customerType: widget.customerType[index]),
+                          child: SalesmanOrderCard(),
                         ),
                     separatorBuilder: (context, index) => SizedBox(
                           height: 16,

@@ -342,12 +342,12 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                 ),
               ),
               sizedBoxHT12,
-              CustomtabbarForSalesenquiries(
-                onCategorySelected: onCategorySelected,
-                EnquiriesCount: 2,
-                Follow_UpCount: 4,
-                SalesCount: 5,
-              ),
+              // CustomtabbarForSalesenquiries(
+              //   onCategorySelected: onCategorySelected,
+              //   EnquiriesCount: 2,
+              //   Follow_UpCount: 4,
+              //   SalesCount: 5,
+              // ),
               sizedBoxHT10,
               Consumer<SalesExecutiveScreenProvider>(
                   builder: (context2, value2, child) {

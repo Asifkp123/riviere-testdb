@@ -252,7 +252,7 @@ class ShareToDriverScreen extends StatelessWidget {
 
     Future.delayed(const Duration(seconds: 3), () {
       Navigator.pop(context);
-      callNext(NavBarScreen(), context);
+      callNext(NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '', route: '',), context);
     });
   }
 

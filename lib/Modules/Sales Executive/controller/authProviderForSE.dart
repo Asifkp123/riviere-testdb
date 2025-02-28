@@ -308,7 +308,7 @@ class AuthProviderForSE with ChangeNotifier {
           'DESIGNATION': "Sales Executive",
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
-userAuthorized(phoneNumber, context);
+userAuthorizedForSE(phoneNumber, context);
         // Navigator.pushReplacement(
         //   context,
         //   MaterialPageRoute(builder: (context) => BottomNavigation()),
@@ -394,7 +394,6 @@ userAuthorized(phoneNumber, context);
   }
   /// for fixed otp
   List<String> fixedOtpList = [];
-
   void fixedOtpChecking() {
     fixedOtpList.clear();
     mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
@@ -410,7 +409,6 @@ userAuthorized(phoneNumber, context);
     });
 
   }
-
   void checkValueForKey(String targetKey, String pin, BuildContext context) {
     _isLoading = true;
     notifyListeners();
@@ -426,7 +424,7 @@ userAuthorized(phoneNumber, context);
           if (keyControllerValue == targetKey) {
             if (valueControllerValue == pin) {
 
-              userAuthorized(mobileController.text, context);
+              userAuthorizedForSE(mobileController.text, context);
             }else{
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -444,14 +442,16 @@ userAuthorized(phoneNumber, context);
     });
 
   }
+
   String? packageName;
   Future<void> getPackageName() async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
     packageName = packageInfo.packageName;
+    notifyListeners();
     print("${packageName}  packagenameee");
 
   }
-  Future<void> userAuthorized(String? phoneNumber, BuildContext context) async {
+  Future<void> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
 
     debugPrint("ddddddddddd "+phoneNumber!);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
@@ -470,14 +470,18 @@ userAuthorized(phoneNumber, context);
            String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
            String staffRegion= map["STAFF_REGION"]??"";
            String staffRegionId= map["STAFF_REGION_ID"]??"";
-
+      List<dynamic> salesExecutiveRouteList=[];
+      salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
+          ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
+      salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
+      String staffRoute=salesExecutiveRouteList.first;
                   switch(packageName){
                    case "com.spine.salesexecutive":
                      salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
                      DateTime day = DateTime.now();
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                     salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",firstDate,endDate);
+                     salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                      break;
                    default:
