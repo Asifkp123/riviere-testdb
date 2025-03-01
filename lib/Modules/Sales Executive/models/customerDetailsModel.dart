@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 class CustomerDetailsModel {
   final String addedByName;
   final String enquiryId;
+  final String customerId;
   final String name;
   final String phone;
   final String classification;
@@ -47,6 +48,7 @@ class CustomerDetailsModel {
   CustomerDetailsModel({
     required this.addedByName,
     required this.enquiryId,
+    required this.customerId,
     required this.name,
     required this.phone,
     this.classification = 'Residence Customer',
@@ -136,6 +138,7 @@ class CustomerDetailsModel {
     return CustomerDetailsModel(
       addedByName: map['ADDED_BY_NAME'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
+      customerId: map['CUSTOMER_ID']?? '',
       name: map['NAME'] ?? '',
       phone: map['PHONE'] ?? id,
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
@@ -192,6 +195,7 @@ class CustomerDetailsModel {
     return {
       'ADDED_BY_NAME': addedByName,
       'ENQUIRY_ID': enquiryId,
+      'CUSTOMER_ID': customerId,
       'NAME': name,
       'PHONE': phone,
       'CUSTOMER_CATEGORY': classification,
@@ -253,11 +257,13 @@ class FiveGallonBottleModel {
   final int deposit;
   final int facility;
   final double totalPrice;
+  final double totalCount;
 
   FiveGallonBottleModel({
     required this.deposit,
     required this.facility,
     required this.totalPrice,
+    required this.totalCount,
   });
 
   factory FiveGallonBottleModel.fromMap(Map<String, dynamic> map) {
@@ -265,6 +271,7 @@ class FiveGallonBottleModel {
       deposit: (map['DEPOSIT'] ?? 0).toInt(),
       facility: (map['FACILITY'] ?? 0).toInt(),
       totalPrice: (map['TOTAL_PRICE'] ?? 0.0).toDouble(),
+      totalCount: (map['TOTAL_COUNT'] ?? 0.0).toDouble(),
     );
   }
 
@@ -273,6 +280,7 @@ class FiveGallonBottleModel {
       'DEPOSIT': deposit,
       'FACILITY': facility,
       'TOTAL_PRICE': totalPrice,
+      'TOTAL_COUNT': totalCount,
     };
   }
 }
@@ -292,20 +300,20 @@ class ProductsModel {
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
     return ProductsModel(
-      productName: map['name'] ?? '',
-      price: map['price']??'',
-      salesCount: (map['quantity'] ?? 1).toInt(),
-      plans: map['plan'] ?? '',
+      productName: map['NAME'] ?? '',
+      price: map['PRICE']??'',
+      salesCount: (map['QUANTITY'] ?? 1).toInt(),
+      plans: map['PLAN'] ?? '',
     );
   }
 
   // Convert to map for Firestore
   Map<String, dynamic> toMap() {
     return {
-      'name': productName,
-      'price': price,
-      'quantity': salesCount,
-      'plan': plans,
+      'NAME': productName,
+      'PRICE': price,
+      'QUANTITY': salesCount,
+      'PLAN': plans,
     };
   }
   }

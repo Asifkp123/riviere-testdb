@@ -18,8 +18,8 @@ import 'controller/salesExecutiveProvider.dart';
 import 'customerDetails_Screen.dart';
 
 class CustomerReferral_Screen extends StatelessWidget {
-  String userId;
-  CustomerReferral_Screen({super.key,required this.userId});
+  String userId,region,regionId;
+  CustomerReferral_Screen({super.key,required this.userId,required this.region,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +66,7 @@ class CustomerReferral_Screen extends StatelessWidget {
                           controller:salesExProvider.customerFromDateCt,
                           label:salesExProvider.customerFromDateCt.text.isEmpty?'From Date':'',
                           iconColor: black0000, onPressed: () {
-                          salesExProvider.customerFilterDateWise(context,"FROM_DATE","Referral",userId,salesExProvider.selectedRoute);
+                          salesExProvider.customerFilterDateWise(context,"FROM_DATE","Referral",userId,salesExProvider.selectedRoute,regionId,'salesExecutive');
                         },
                         ),
                       );
@@ -83,7 +83,7 @@ class CustomerReferral_Screen extends StatelessWidget {
                             controller:salesExProv.customerToDateCt,
                             label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
                             iconColor: black0000, onPressed: () {
-                            salesExProv.customerFilterDateWise(context,"TO_DATE","Referral",userId,salesExProv.selectedRoute);
+                            salesExProv.customerFilterDateWise(context,"TO_DATE","Referral",userId,salesExProv.selectedRoute,regionId,'salesExecutive');
                           },
                           ),
                         );

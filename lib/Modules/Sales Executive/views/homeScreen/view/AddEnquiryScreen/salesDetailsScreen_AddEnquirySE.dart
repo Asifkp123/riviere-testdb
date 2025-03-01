@@ -24,10 +24,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../controller/serviceAgreementControllerForSE.dart';
 
 class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType;
+  String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
   String docId;
    SalesDetailsScreen_AddEnquirySE({super.key,required this.docId,required this.userId,required this.userName,
-     required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,});
+     required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,required this.customerId,});
   @override
   Widget build(BuildContext context) {
     final salesExecutiveProvider =
@@ -1205,6 +1205,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                       builder: (context3,provider,child) {
                         return ListView.builder(
                             shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
                             itemCount:provider.accessoriesList.where((product) => product.isSelected).length,
                             itemBuilder: (BuildContext context55,int index) {
                               var item=provider.accessoriesList.where((product) => product.isSelected).toSet().toList()[index];
@@ -1289,11 +1290,10 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         if (!hasValidationErrors) {
                           provider.continueEnquiryOn();
                           if (provider.isContinueEnquiry) {
-                            await provider.addEnquiryFromContinue(docId);
+                            await provider.addEnquiryFromContinue(docId,customerId);
                             await provider.getCustomerDetails(docId).then((customerDetailsModel) {
                               if (customerDetailsModel != null) {
                                 List<Map<String, dynamic>> items = [];
-
                                 if (customerDetailsModel.fiveGallonBottle != null) {
                                   final bottle = customerDetailsModel.fiveGallonBottle!;
                                   if (bottle.deposit != 0) {
@@ -1316,7 +1316,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     });
                                   }
                                 }
-
                                 customerDetailsModel.products.forEach((key, value) {
                                   final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
                                   final amount = double.parse(value.price ?? '0') * value.salesCount;

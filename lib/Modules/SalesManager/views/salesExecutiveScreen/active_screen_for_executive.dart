@@ -21,13 +21,13 @@ Widget activeExecutive(BuildContext context){
     builder: (context1,admin,child) {
       return Column(
         children: [
-          admin.salesExecutiveList.isNotEmpty?
+          admin.salesExecutiveListAcitve.isNotEmpty?
           ListView.builder(
             shrinkWrap: true,
-            itemCount: admin.salesExecutiveList.length,
+            itemCount: admin.salesExecutiveListAcitve.length,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
-              final item = admin.salesExecutiveList[index];
+              final item = admin.salesExecutiveListAcitve[index];
               return   InkWell(
                 onTap: () {
                   callNext(SaleExecutiveScreenInfo(
