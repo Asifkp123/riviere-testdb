@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -34,11 +35,11 @@ class NewCustomersForSalesManager extends StatelessWidget {
     'Customer',
     'Joined Date',
     'Sales Executive',
-    // 'Initial Bottles',
-    // 'DSR Bottles',
-    // 'This Week',
-    // 'Last Week',
-    // '2nd Last Week'
+    'Initial Bottles',
+    'DSR Bottles',
+    'This Week',
+    'Last Week',
+    '2nd Last Week'
   ];
 
   List<String> weekOptions = ['All', 'This Week', 'Last Week', '2nd Last Week'];
@@ -72,48 +73,57 @@ class NewCustomersForSalesManager extends StatelessWidget {
                       // week dropdown............
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
-                            color: Colors.white, // Fill color white
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: DropdownButtonHideUnderline(
-                            child: Consumer<SalesManagerMainProvider>(
-                              builder: (context, weekProvider, child) {
-                                return DropdownButton<String>(
-                                  value: weekProvider.selectedWeek,
-                                  items: weekOptions.map((String week) {
-                                    return DropdownMenuItem<String>(
-                                      value: week,
-                                      child: Text(
-                                        week,
-                                        style: TextStyle(
-                                          color: grey5454, // Custom text color
-                                          fontSize: 14,
-                                          fontFamily: 'Poppins',
-                                          fontWeight: wt400,
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
-                                  onChanged: (String? newValue) {
-                                    if (newValue != null) {
-                                      weekProvider.setSelectedWeek(newValue);
-                                    }
-                                  },
-                                  icon: Icon(Icons.keyboard_arrow_down,
-                                      color: grey5454),
-                                  dropdownColor: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  elevation: 0, // Remove shadow
-                                );
-                              },
-                            ),
+                          child: Consumer<SalesManagerMainProvider>(
+                            builder: (context, provider, child) {
+                              return TextField(
+                                readOnly: true,
+                                controller: TextEditingController(
+                                  text: provider.selectedDateForCustomer != null
+                                      ? DateFormat('dd/MM/yyyy').format(provider.selectedDateForCustomer!)
+                                      : "",
+                                ),
+                                style: TextStyle(
+                                  color: grey5454, // Custom text color
+                                  fontSize: 14,
+                                  fontFamily: 'Poppins',
+                                  fontWeight: wt400,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: "Select Date",
+                                  hintStyle: TextStyle(
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontFamily: 'Poppins',
+                                    fontWeight: wt400,
+                                  ),
+                                  border: InputBorder.none,
+                                  suffixIcon: Icon(Icons.calendar_month_outlined, color: Colors.black,size: 26,),
+                                  contentPadding: EdgeInsets.only(top: 13, ),
+                                ),
+                                onTap: () async {
+                                  DateTime? pickedDate = await showDatePicker(
+                                    context: context,
+                                    initialDate: provider.selectedDateForCustomer ?? DateTime.now(),
+                                    firstDate: DateTime(2000),
+                                    lastDate: DateTime(2100),
+                                  );
+                                  if (pickedDate != null) {
+                                    provider.setSelectedDateCustomer(pickedDate);
+                                  }
+                                },
+
+                              );
+                            },
                           ),
                         ),
                       ),
+
+
                       sizedBoxWT5,
 
                       // SalesExecutive dropDown............
@@ -228,12 +238,13 @@ class NewCustomersForSalesManager extends StatelessWidget {
                         sizedBoxWT5,
                         Expanded(
                           child: Container(
-                            // padding: EdgeInsets.symmetric(horiz),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: TextField(
+                              controller: value.dsrBottles, // Use the controller from your provider
+                              keyboardType: TextInputType.number, // Set keyboard type to number
                               textAlign: TextAlign.start,
                               decoration: InputDecoration(
                                 contentPadding: EdgeInsets.only(left: 12, ),
@@ -270,28 +281,157 @@ class NewCustomersForSalesManager extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT10,
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: blue3F9D,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.search_sharp, color: whiteFFFF),
-                        sizedBoxWT5,
-                        Text(
-                          "Search",
-                          style: TextStyle(
-                              fontSize: font16,
-                              fontWeight: FontWeight.w500,
-                              color: whiteFFFF),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            // Get entered DSR bottle count (if any)
+                            int? dsrBottleCount;
+                            if (value.dsrBottles.text.isNotEmpty) {
+                              dsrBottleCount = int.tryParse(value.dsrBottles.text);
+                            }
+                        
+                            if (value.salesExecutive != "All" || value.routes != "All" || dsrBottleCount != null || value.selectedDateForCustomer != null) {
+                              // Get salesExecutive id.........
+                              String? salesExecId = value.salesExecutive != "All"
+                                  ? value.salesExecutiveMap[value.salesExecutive]
+                                  : null;
+                        
+                              // Get data by sales executive......
+                              value.getSalesExecutiveCustomerDetails(
+                                addedById: salesExecId,
+                                filterById: value.salesExecutive != "All",
+                              ).then((_) {
+                                // Apply filters......
+                                var filteredList = value.salesExecutiveCustomerDetailsList;
+                        
+                                // Route filter.....
+                                if (value.routes != "All") {
+                                  filteredList = filteredList
+                                      .where((customer) => customer.route == value.routes)
+                                      .toList();
+                                }
+                        
+                                // DSR Bottles filter.....
+                                if (dsrBottleCount != null) {
+                                  filteredList = filteredList
+                                      .where((customer) {
+                                    // Get the total count of bottles
+                                    final int totalCount = (customer.fiveGallonBottle?.totalCount ?? 0).toInt();
+                                    // Check if it matches the specified count
+                                    return totalCount == dsrBottleCount;
+                                  })
+                                      .toList();
+                                }
+                        
+                                // Date filter - fixed type handling
+                                if (value.selectedDateForCustomer != null) {
+                                  final selectedDate = value.selectedDateForCustomer!; // Non-null assertion
+                                  filteredList = filteredList
+                                      .where((customer) {
+                                    // Check if customer has a createdAt date
+                                    if (customer.createdAt == null) return false;
+                        
+                                    // Parse the customer's creation date
+                                    DateTime customerCreatedDate;
+                                    try {
+                                      if (customer.createdAt is String) {
+                                        customerCreatedDate = DateTime.parse(customer.createdAt as String);
+                                      } else if (customer.createdAt is DateTime) {
+                                        customerCreatedDate = customer.createdAt as DateTime;
+                                      } else {
+                                        return false;
+                                      }
+                        
+                                      // Compare only year, month, and day
+                                      return customerCreatedDate.year == selectedDate.year &&
+                                          customerCreatedDate.month == selectedDate.month &&
+                                          customerCreatedDate.day == selectedDate.day;
+                                    } catch (e) {
+                                      // Handle parsing errors
+                                      return false;
+                                    }
+                                  })
+                                      .toList();
+                                }
+                        
+                                // Sort the list by DSR bottle count in ascending order
+                                filteredList.sort((a, b) {
+                                  int aCount = (a.fiveGallonBottle?.totalCount ?? 0).toInt();
+                                  int bCount = (b.fiveGallonBottle?.totalCount ?? 0).toInt();
+                                  return aCount.compareTo(bCount); // This sorts in ascending order (0,1,2,3...)
+                                });
+                        
+                                // Update the list with all applied filters and sorting
+                                value.salesExecutiveCustomerDetailsList = filteredList;
+                                value.notifyListeners();
+                              });
+                            } else {
+                              // If all select all details see...
+                              value.getSalesExecutiveCustomerDetails(
+                                addedById: null,
+                                filterById: false,
+                              ).then((_) {
+                                // Sort the complete list by DSR bottle count
+                                value.salesExecutiveCustomerDetailsList.sort((a, b) {
+                                  int aCount = (a.fiveGallonBottle?.totalCount ?? 0).toInt();
+                                  int bCount = (b.fiveGallonBottle?.totalCount ?? 0).toInt();
+                                  return aCount.compareTo(bCount);
+                                });
+                                value.notifyListeners();
+                              });
+                            }
+                          },
+                          child: Container(
+                            width: width,
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.search_sharp, color: whiteFFFF),
+                                sizedBoxWT5,
+                                Text(
+                                  "Search",
+                                  style: TextStyle(
+                                      fontSize: font16,
+                                      fontWeight: FontWeight.w500,
+                                      color: whiteFFFF),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                      ],
-                    ),
+                      ),
+                      sizedBoxWT10,
+                      InkWell(
+                        onTap: () {
+                          value.clearSearchCustomer();
+                        },
+                        child: Container(
+                            height: 45,
+                            padding: EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: grey),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Icon(
+                                Icons.replay,
+                                size: 25,
+                                color: black0000,
+                              ),
+                            )),
+                      ),
+                    ],
                   ),
+
+
                   sizedBoxHT10,
                   _buildDataTable(allColumns, value.salesExecutiveCustomerDetailsList),
                 ],
@@ -305,12 +445,24 @@ class NewCustomersForSalesManager extends StatelessWidget {
 
   List<DataRow> buildDataRows(List<CustomerDetailsModel> rowData) {
     return rowData.map((customer) {
+      final int totalCount = (customer.fiveGallonBottle?.totalCount ?? 0).toInt();
+
       return DataRow(
         cells: [
           DataCell(Text_Widget(text: customer.route, fontSize: font14)),
           DataCell(Text_Widget(text: customer.name, fontSize: font14)),
-          DataCell(Text_Widget(text: customer.phone, fontSize: font14)),
-          DataCell(Text_Widget(text: customer.createdAt.toString(), fontSize: font14)),
+          DataCell(
+            Text_Widget(
+              text: customer.createdAt != null
+                  ? DateFormat('dd/MM/yy').format(customer.createdAt!)
+                  : 'N/A',
+              fontSize: font14,),),
+          DataCell(Text_Widget(text: customer.addedByName, fontSize: font14)),
+          DataCell(Text_Widget(text: totalCount.toString(), fontSize: font14)),
+          DataCell(Text_Widget(text: totalCount.toString(), fontSize: font14)),
+          DataCell(Text_Widget(text: "12", fontSize: font14)),
+          DataCell(Text_Widget(text: "10", fontSize: font14)),
+          DataCell(Text_Widget(text: "14", fontSize: font14)),
         ],
       );
     }).toList();
@@ -355,6 +507,15 @@ class NewCustomersForSalesManager extends StatelessWidget {
   }
 
   Widget _buildDataTable(List<String> columns, List<CustomerDetailsModel> rows) {
+    if (rows.isEmpty) {
+      return Center(
+        child: Text(
+          "No Report Available",
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black),
+        ),
+      );
+    }
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
@@ -367,4 +528,5 @@ class NewCustomersForSalesManager extends StatelessWidget {
       ),
     );
   }
+
 }

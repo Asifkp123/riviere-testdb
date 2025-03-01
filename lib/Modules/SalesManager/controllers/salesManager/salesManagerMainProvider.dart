@@ -897,6 +897,13 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   /// new Customer.......................
+  // select date,...
+  DateTime? selectedDateForCustomer;
+
+  void setSelectedDateCustomer(DateTime date) {
+    selectedDateForCustomer = date;
+    notifyListeners();
+  }
 
   TextEditingController dsrBottles = TextEditingController();
 
@@ -942,6 +949,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          // .orderBy("ADDED_BY_DATE", descending: true)
           .get();
 
       salesExecutives = ["All"];
@@ -1054,9 +1062,9 @@ class SalesManagerMainProvider with ChangeNotifier {
         return CustomerDetailsModel.fromMap(doc.data() as Map<String, dynamic>, addedById ?? "");
       }).toList();
 
-      print("Fetched ${salesExecutiveCustomerDetailsList.length} customers");
+      // print("Fetched ${salesExecutiveCustomerDetailsList.length} customers");
       salesExecutiveCustomerDetailsList.forEach((customer) {
-        print("Customer: ${customer.name}");
+        // print("Customer: ${customer.name}");
       });
 
       notifyListeners();
@@ -1064,7 +1072,26 @@ class SalesManagerMainProvider with ChangeNotifier {
       print("Error fetching customers: $e");
     }
   }
+  void clearSearchCustomer() {
+    _selectedWeek = "All";
+    _salesExecutive = "All";
+    _routes = "All";
+    dsrBottles.clear();
+    selectedDateForCustomer = null;
 
 
+    getSalesExecutiveCustomerDetails(
+      addedById: null,
+      filterById: false,
+    ).then((_) {
+
+      salesExecutiveCustomerDetailsList.sort((a, b) {
+        int aCount = (a.fiveGallonBottle?.totalCount ?? 0).toInt();
+        int bCount = (b.fiveGallonBottle?.totalCount ?? 0).toInt();
+        return aCount.compareTo(bCount);
+      });
+      notifyListeners();
+    });
+  }
 
 }
