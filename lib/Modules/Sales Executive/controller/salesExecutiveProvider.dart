@@ -1444,14 +1444,13 @@ homeListLoaderOn(){
     }
   }
 
-  updateNotRequiredFollowup(String enquiryId) async {
-    filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryId);
-    db.collection("ENQUIRIES").doc(enquiryId).set({"ENQUIRY_STATUS":"NOT_REQUIRED",
-     "NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
-
+  updateNotRequiredFollowup(CustomerDetailsModel enquiryData) async {
+    filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
+    db.collection("ENQUIRIES").doc(enquiryData.enquiryId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
+    db.collection("CUSTOMERS").doc(enquiryData.customerId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
     notifyListeners();
-    
   }
+
   bool isNotFollowUp=false;
   setFollowupNotRequired(bool value){
     isNotFollowUp=value;
@@ -1677,6 +1676,8 @@ searchAllCustomersList.clear();
       String customerType,
       String userId,
       String route,
+      String regionId,
+      String loginType,
       ) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -1700,7 +1701,6 @@ searchAllCustomersList.clear();
         showSnackbar(context, 'Please select a From Date first');
         return;
       }
-
       if (!pickedDate.isAfter(customerCalenderFromDate!)) {
         showSnackbar(context, 'To Date must be after From Date');
         return;
@@ -1709,7 +1709,11 @@ searchAllCustomersList.clear();
       // Valid TO_DATE selection
       customerCalenderToDate = pickedDate;
       customerToDateCt.text = outputDateFormat.format(pickedDate);
+      if(loginType=='salesMan'){
+        fetchEnquiries(userId,customerType,regionId,route,customerCalenderFromDate, customerCalenderToDate);
+      }else{
       fetchCustomers(customerCalenderFromDate, customerCalenderToDate, customerType, userId, route);
+     }
       notifyListeners();
     }
   }

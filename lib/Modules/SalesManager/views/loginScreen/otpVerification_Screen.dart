@@ -213,7 +213,7 @@ class _OtpVerificationScreenSalesManagerState
                   height: 20,
                   width: 20,
                   child: CircularProgressIndicator(
-                    color: Colors.white,
+                    color: Colors.blueAccent,
                     strokeWidth: 2,
                   ),
                 )

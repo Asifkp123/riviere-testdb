@@ -68,24 +68,28 @@ class CustomersScreen extends StatelessWidget {
                    salesPro.categorySelection(category);
                    switch(category){
                      case 'Enquiries':
+                       salesExPro.clearCalenderVariables();
                        DateTime day = DateTime.now();
                        DateTime firstDate = DateTime(day.year, day.month, day.day);
                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                        salesExPro.fetchEnquiries(userId,"SAVED",regionId,route,firstDate,endDate);
                        break;
                        case 'Sales':
+                         salesExPro.clearCalenderVariables();
                          DateTime day = DateTime.now();
                          DateTime firstDate = DateTime(day.year, day.month, day.day);
                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                          salesExPro.fetchEnquiries(userId,"SALE",regionId,route,firstDate,endDate);
                        break;
                        case 'Follow-Up':
+                         salesExPro.clearCalenderVariables();
                          DateTime now = DateTime.now();
                          final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
                          final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
                          salesExPro.fetchEnquiries(userId,"FOLLOWUP",regionId,route,todayStart,tomorrowEnd);
                        break;
                        default:
+                         salesExPro.clearCalenderVariables();
                        break;
 
                    }

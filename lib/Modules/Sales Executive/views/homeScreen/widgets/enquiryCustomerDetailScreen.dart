@@ -748,7 +748,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     //     context, MaterialPageRoute(builder: (context) => SalesDetailsScreen(),
                     //     ));
                   }else{
-                    provider.updateNotRequiredFollowup(customerData.enquiryId);
+                    provider.updateNotRequiredFollowup(customerData);
                     finish(context);
                   }
 

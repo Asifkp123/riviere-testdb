@@ -11,6 +11,7 @@ import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Sales Executive/views/homeScreen/salesDetailsScreenForHomeScreenTabSalesCustomers.dart';
 import '../../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
@@ -128,6 +129,47 @@ class SalesmanEnquiriesList extends StatelessWidget {
                 ),
               );
             }),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Expanded(
+              flex: 1,
+              child: Consumer<SalesExecutiveProvider>(
+                  builder: (context32,salesExProvider,child) {
+                    return  Padding(
+                      padding: const EdgeInsets.only(right: 0,left: 3),
+                      child: CalendarDateTextFieldWidget(
+                        controller:salesExProvider.customerFromDateCt,
+                        label:salesExProvider.customerFromDateCt.text.isEmpty?'From Date':'',
+                        iconColor: black0000,
+                        onPressed: () {
+                        salesExProvider.customerFilterDateWise(context,"FROM_DATE","SAVED",userId,salesExProvider.selectedRoute,regionId,'salesMan');
+                      },
+                      ),
+                    );
+                  }
+              ),
+            ),
+            Expanded(
+              flex: 1,
+              child: Consumer<SalesExecutiveProvider>(
+                  builder: (context02,salesExProv,child) {
+                    return Padding(
+                      padding: const EdgeInsets.only(left: 5,right: 10),
+                      child: CalendarDateTextFieldWidget(
+                        controller:salesExProv.customerToDateCt,
+                        label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
+                        iconColor: black0000, onPressed: () {
+                        salesExProv.customerFilterDateWise(context,"TO_DATE","SAVED",userId,salesExProv.selectedRoute,regionId,'salesMan');
+                      },
+                      ),
+                    );
+                  }
+              ),
+            ),
+          ],
+        ),
+        sizedBoxHT10,
         Consumer2<SalesExecutiveProvider,MainProvider>(
           builder: (context23,salesExPro,mainPro,child) {
             return salesExPro.isHomeListLoading?
