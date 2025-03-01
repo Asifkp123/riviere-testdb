@@ -9,6 +9,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../Admin(web)/models/adminModels.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
+import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/models/locationModel.dart';
 import '../../modalClass/modalClass.dart';
 
@@ -923,6 +924,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   String _salesExecutive = "All";
   List<String> salesExecutives = ["All"];
   List<String> allRoutes = ["All"];
+  Map<String, String> salesExecutiveMap = {};
+
 
   String get salesExecutive => _salesExecutive;
 
@@ -942,17 +945,23 @@ class SalesManagerMainProvider with ChangeNotifier {
           .get();
 
       salesExecutives = ["All"];
-      salesExecutives.addAll(
-        querySnapshot.docs.map((doc) =>
-        (doc.data() as Map<String,
-            dynamic>)['STAFF_NAME'] as String),
-      );
+      salesExecutiveMap.clear();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String name = data['STAFF_NAME'] as String;
+        String id = doc.id;
+
+        salesExecutives.add(name);
+        salesExecutiveMap[name] = id;
+      }
 
       notifyListeners();
     } catch (e) {
-      print("Error fetching Sales Executives Name: $e");
+      print("Error fetching Sales Executives: $e");
     }
   }
+
 
   //  Filter Routes Based on Sales Executive Selection .....
 
@@ -1026,54 +1035,26 @@ class SalesManagerMainProvider with ChangeNotifier {
   // get Customer detaila .............. For newCustomer Botton.........
 
 
-  List<CustomerDetailsSalesManager> customersList = [];
+  List<CustomerDetailsModel> salesExecutiveCustomerDetailsList = [];
 
-  Future<void> getCustomersDetails() async {
+
+  Future<void> getSalesExecutiveCustomerDetails(String addedById) async {
     try {
-      var snapshot = await db.collection("CUSTOMERS").orderBy(
-          "CUSTOMER_ID", descending: true).get();
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('ADDED_ADMIN_TYPE', isEqualTo: "SALES EXECUTIVE")
+          .where('ADDED_BY_ID', isEqualTo: addedById)
+          .get();
 
-      if (snapshot.docs.isNotEmpty) {
-        customersListSalesManager.clear();
+      salesExecutiveCustomerDetailsList = querySnapshot.docs.map((doc) {
+        return CustomerDetailsModel.fromMap(doc.data() as Map<String, dynamic>,addedById);
+      }).toList();
 
-        for (var doc in snapshot.docs) {
-          Map<String, dynamic> data = doc.data();
-          FieldValue.serverTimestamp();
-          customersListSalesManager.add(CustomerDetailsSalesManager(
-            customerId: data["CUSTOMER_ID"],
-            customerCategoryName: data["CUSTOMER_CATEGORY"],
-            customerCategoryId: data["CUSTOMER_CATEGORY_ID"],
-            customerRoute: data["ROUTE"],
-            customerName: data["NAME"],
-            customerBachelor: data["BACHELOR"],
-            existingCustomer: data["EXISTING_CUSTOMER"],
-            customerMobileNumber: data["PHONE"],
-            customerWhatsappNumber: data["WHATSAPP_NUMBER"],
-            customerEmail: data["EMAIL"],
-            customerLocation: data["LOCATION"],
-            customerBuildingName: data["BUILDING_NAME"],
-            customerBuildingNumber: data["BUILDING_NUMBER"],
-            customerDeliveryDate: data["DELIVERY_DATE"],
-            customerFloorNumber: data["FLOOR"],
-            customerRoomNumber: data["ROOM"],
-            customerBuildingLocation: data["BUILDING_LOCATION"],
-            customerLatitude: data["LATITUDE"],
-            customerLongitude: data["LONGITUDE"],
-            customerStreetName: data["STREET_NAME"],
-            customerMainRoad: data["MAIN_RODE"],
-            customerLandmark: data["LANDMARK"],
-            // Corporate, Shop, Customer and Shop specific fields
-            companyPhoneNumber: data["COMPANY_PHONE_NUMBER"],
-            authorityName: data["AUTHORITY_NAME"],
-            designation: data["DESIGNATION"],
-            shopPhoneNumber: data["SHOP_PHONE_NUMBER"],
-          ));
-        }
-        notifyListeners();
-      }
+      notifyListeners();
     } catch (e) {
       print("Error fetching customers: $e");
     }
   }
+
 
 }
