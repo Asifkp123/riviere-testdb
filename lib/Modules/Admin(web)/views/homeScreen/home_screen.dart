@@ -34,7 +34,7 @@ import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 import '../addStaffScreen/StaffListScreen.dart';
 import '../addSupplierScreen/addSupplierScreen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
-import '../customersScreen/cusomerScreen.dart';
+import '../customersScreen/customerScreen.dart';
 import '../dispenserQRcode/dispenserQRcodeScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
 import '../new enquiry/new_enquires_for_admin.dart';

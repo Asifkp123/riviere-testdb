@@ -4,6 +4,7 @@ class RegionModel {
   RegionModel(this.regionId, this.regionName);
 }
 
+// Update BuildingsDetails class to include route and location
 class BuildingsDetails {
   String buildingId;
   String buldingRegion;
@@ -13,6 +14,9 @@ class BuildingsDetails {
   double buildingLatitude;
   double buildingLongitude;
   String buildingStreetName;
+  String route;       // Add this
+  String location;    // Add this
+
   BuildingsDetails(
     this.buildingId,
     this.buldingRegion,
@@ -22,6 +26,8 @@ class BuildingsDetails {
     this.buildingLatitude,
     this.buildingLongitude,
     this.buildingStreetName,
+    this.route ,  // Make optional with default value
+    this.location, // Make optional with default value
   );
 }
 

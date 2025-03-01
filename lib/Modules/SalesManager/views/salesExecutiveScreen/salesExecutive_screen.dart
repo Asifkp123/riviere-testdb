@@ -26,6 +26,13 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final admin = Provider.of<SalesManagerMainProvider>(context,listen: false);
+
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   if (admin.salesExecutiveListAcitve.isEmpty) {
+    //     admin.getAllStaffActive("Ajman", "Sales Executive");
+    //   }
+    // });
     final mprovider = Provider.of<MainProvider>(context);
     final selectedCategory = mprovider.selectedCategoryExecutive;
     var width = MediaQuery
@@ -51,7 +58,7 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
                   ),
                   sizedBoxHT15,
                   SalesExecutiveSearchBarForSalesManagerSalesExecutives(
-                    customersListSalesExecutive: admin.salesExecutiveList,
+                    customersListSalesExecutive: admin.salesExecutiveListAcitve,
                     label: "Search Name EMP ID",
                     textColor: grey9B9B,
                     onCustomerSelected: (salseExicutive) {

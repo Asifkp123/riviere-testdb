@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
-class DriverTabBar extends StatelessWidget {
+
+// for salseMen Tab.........
+class SalesMenTabBar extends StatelessWidget {
   final List<String> categories;
   final String selectedCategory;
   final Function(String) onCategorySelected;
@@ -15,7 +18,7 @@ class DriverTabBar extends StatelessWidget {
   final Color selectedColor;
   final Color unselectedColor;
 
-  const DriverTabBar({
+  const SalesMenTabBar({
     super.key,
     required this.categories,
     required this.selectedCategory,
@@ -28,6 +31,7 @@ class DriverTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TabProvider = Provider.of<SalesExecutiveScreenProvider>(context);
+    final salesMen = Provider.of<SalesManagerMainProvider>(context);
     String selectedTab = TabProvider.driverScreenSelectedTab;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -43,7 +47,7 @@ class DriverTabBar extends StatelessWidget {
               text: "Active",
               fontSize: font14,
               fontweight: FontWeight.w400,
-              text1: '5',
+              text1: salesMen.activeCountSalesMen.toString(),
               onPressed: () {
                 TabProvider.driverScreenSelectTab("Active");
                 onCategorySelected("Active");
@@ -74,6 +78,80 @@ class DriverTabBar extends StatelessWidget {
     );
   }
 }
+
+
+// for driverTab.....
+
+
+class DriverTabBar extends StatelessWidget {
+  final List<String> categories;
+  final String selectedCategory;
+  final Function(String) onCategorySelected;
+  final Function(int) onTabIndexChanged;
+  final Color selectedColor;
+  final Color unselectedColor;
+
+  const DriverTabBar({
+    super.key,
+    required this.categories,
+    required this.selectedCategory,
+    required this.onCategorySelected,
+    required this.onTabIndexChanged,
+    this.selectedColor = blue3F9D,
+    this.unselectedColor = greyF3F3,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final TabProvider = Provider.of<SalesExecutiveScreenProvider>(context);
+    final salesMen = Provider.of<SalesManagerMainProvider>(context);
+    String selectedTab = TabProvider.driverScreenSelectedTab;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border.all(color: whiteE6E6),
+        borderRadius: BorderRadius.circular(10.91),
+        color: whiteFFFF,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: MenuScreenTab(
+              text: "Active",
+              fontSize: font14,
+              fontweight: FontWeight.w400,
+              text1: salesMen.driverList.length.toString(),
+              onPressed: () {
+                TabProvider.driverScreenSelectTab("Active");
+                onCategorySelected("Active");
+              },
+              backgroundColor: selectedCategory == "Active"
+                  ? blue3F9D
+                  : const Color.fromRGBO(243, 243, 243, 1),
+              textColor: selectedCategory == "Active" ? whiteFFFF : black0000,
+            ),
+          ),
+          sizedBoxWT10,
+          Expanded(
+            child: MenuScreenTab(
+              text: "Vacation",
+              text1: '100',
+              onPressed: () {
+                TabProvider.driverScreenSelectTab("Vacation");
+                onCategorySelected("Vacation");
+              },
+              backgroundColor: selectedCategory == "Vacation"
+                  ? blue3F9D
+                  : const Color.fromRGBO(243, 243, 243, 1),
+              textColor: selectedCategory == "Vacation" ? whiteFFFF : black0000,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 
 //
 // class CategoryTab extends StatelessWidget {

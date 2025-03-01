@@ -22,8 +22,25 @@ import '../Widgets/LinearProgressIndicator.dart';
 import 'Customer/CustomersSalesman_salesManager.dart';
 import 'VehicleStatus.dart';
 
-class SalesmanWithThreeTab extends StatelessWidget {
-  const SalesmanWithThreeTab({super.key});
+class SalesmanDetailsWithThreeTab extends StatelessWidget {
+  final String staffName;
+  final String staffEMPID;
+  final String staffPhoneNumber;
+  final String staffEID;
+  final String staffRoutes;
+  final String staffImage;
+  final String staffId;
+  final String status;
+   SalesmanDetailsWithThreeTab({super.key,
+     required this.staffName,
+     required this.staffEMPID,
+     required this.staffPhoneNumber,
+     required this.staffEID,
+     required this.staffRoutes,
+     required this.staffImage,
+     required this.staffId,
+     required this.status,
+   });
 
   @override
   Widget build(BuildContext context) {
@@ -55,24 +72,28 @@ class SalesmanWithThreeTab extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 15),
+                          horizontal: 10, vertical: 10),
                       child: Column(
                         children: [
                           Row(
                             children: [
                               Container(
-                                height: height / 11,
-                                width: width / 5,
+                                height: height / 10,
+                                width: width / 4,
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  image: DecorationImage(
-                                      image: AssetImage(
-                                        "assets/images/Rahman.png",
-                                      ),
-                                      fit: BoxFit.fill),
+                                  borderRadius: BorderRadius.circular(17),
+                                  image: staffImage != null && staffImage.isNotEmpty
+                                      ? DecorationImage(
+                                    image: NetworkImage(staffImage),
+                                    fit: BoxFit.cover,
+                                  )
+                                      : null,
                                 ),
+                                child: (staffImage == null || staffImage.isEmpty)
+                                    ? Icon(Icons.account_circle, size: width / 6, color: Colors.grey)
+                                    : null,
                               ),
-                              sizedBoxWT5,
+
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,7 +107,7 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
-                                              text: "Ahsan Abdullah",
+                                              text: staffName,
                                               fontSize: 14,
                                               fontweight: FontWeight.w500,
                                               color: black1111,
@@ -104,7 +125,7 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                                     ),
                                                   ),
                                                   TextSpan(
-                                                    text: "1030",
+                                                    text: staffEMPID,
                                                     style: GoogleFonts.poppins(
                                                       fontSize: 12,
                                                       color: blue008E,
@@ -116,13 +137,13 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                               ),
                                             ),
                                             Text_Widget(
-                                              text: "055 7483347",
+                                              text: staffPhoneNumber,
                                               fontSize: 10,
                                               fontweight: FontWeight.w400,
                                               color: grey5454,
                                             ),
                                             Text_Widget(
-                                              text: "EID 784 9876 1234567 1",
+                                              text: staffEID,
                                               fontSize: 10,
                                               fontweight: FontWeight.w400,
                                               color: grey5454,
@@ -134,17 +155,17 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.end,
                                             children: [
-                                              InkWell(
-                                                onTap: () {
-                                                  callNext(
-                                                      EditSalesManForRoute(),
-                                                      context);
-                                                },
-                                                child: Image.asset(
-                                                  "assets/images/edits.png",
-                                                  scale: 4,
-                                                ),
-                                              ),
+                                              // InkWell(
+                                              //   onTap: () {
+                                              //     callNext(
+                                              //         EditSalesManForRoute(),
+                                              //         context);
+                                              //   },
+                                              //   child: Image.asset(
+                                              //     "assets/images/edits.png",
+                                              //     scale: 4,
+                                              //   ),
+                                              // ),
                                               sizedBoxHT10,
                                               Row(
                                                 crossAxisAlignment:
@@ -219,45 +240,54 @@ class SalesmanWithThreeTab extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 15, vertical: 6),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.only(
-                                    topRight: Radius.circular(26),
-                                    bottomRight: Radius.circular(26),
+                                Container(
+                                  padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                                  decoration: const BoxDecoration(
+                                    borderRadius: BorderRadius.only(
+                                      topRight: Radius.circular(26),
+                                      bottomRight: Radius.circular(26),
+                                    ),
+                                    color: blueDBF3,
                                   ),
-                                  color: blueDBF3,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
+                                  child: Row(
+                                    children: [
+                                      const Text_Widget(
                                         text: "In charge Route",
                                         fontSize: 10,
                                         fontweight: FontWeight.w400,
-                                        color: blue2C3F),
-                                    sizedBoxWT5,
-                                    Container(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius:
-                                              BorderRadius.circular(18)),
-                                      child: Center(
-                                        child: Text_Widget(
-                                          text: "102",
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w400,
-                                          color: Colors.black,
+                                        color: blue2C3F,
+                                      ),
+                                      sizedBoxWT5,
+
+                                      SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Row(
+                                          children:staffRoutes.split(",").map((route) {
+                                            return Padding(
+                                              padding: const EdgeInsets.only(left: 5),
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                                decoration: BoxDecoration(
+                                                  color: whiteFFFF,
+                                                  borderRadius: BorderRadius.circular(18),
+                                                ),
+                                                child: Center(
+                                                  child: Text_Widget(
+                                                    text: route,
+                                                    fontSize: 12,
+                                                    fontweight: FontWeight.w400,
+                                                    color: Colors.black,
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
+                              sizedBoxWT5,
                             ],
                           ),
                         ],

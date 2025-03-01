@@ -1432,7 +1432,13 @@ homeListLoaderOn(){
       final docSnapshot = await db.collection('ENQUIRIES').doc(enquiryId).get();
       if (docSnapshot.exists) {
         debugPrint('Customer with phone $enquiryId exist');
-        return CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
+        try{
+          return CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
+
+        }
+        catch(e){
+          print(e.toString()+"wwwwwwwwwwwwwwwwwwwww");
+        }
       } else {
         debugPrint('Customer with phone $enquiryId does not exist');
         return null;

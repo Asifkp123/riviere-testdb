@@ -202,6 +202,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   int _selectedIndexSalesManger = 0;
 
   int get selectedIndexSalesManager => _selectedIndexSalesManger;
+
   void onItemTapped(int index) {
     _selectedIndexSalesManger = index;
     notifyListeners();

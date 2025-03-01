@@ -26,7 +26,7 @@ class CustomerScreen extends StatelessWidget {
     final dbProvider = Provider.of<DatabaseFunctionProvider>(context);
     dbProvider.getCustomers();
     // Update customer count based on filtered customers
-    provider.customersCount = dbProvider.filteredCustomers.length;
+    dbProvider.customersCount = dbProvider.filteredCustomers.length;
 
     return Container(
       height: double.infinity,
@@ -82,34 +82,46 @@ class CustomerScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: const TextField(
+                  child: TextField(
+                    controller: dbProvider.searchController,
+                    onChanged: (value) {
+                      dbProvider.searchCustomers(value);
+                    },
                     decoration: InputDecoration(
                       fillColor: whiteFFFF,
                       filled: true,
-                      hintText: 'Search Here',
-                      prefixIcon: Padding(
+                      hintText: 'Search customers...',
+                      prefixIcon: const Padding(
                         padding: EdgeInsets.only(left: 10.0),
                         child: Icon(Icons.search),
                       ),
-                      border: OutlineInputBorder(
+                      suffixIcon: dbProvider.searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                dbProvider.clearSearch();
+                              },
+                            )
+                          : null,
+                      border: const OutlineInputBorder(
                         borderSide: BorderSide(color: grey5454),
                         borderRadius: BorderRadius.all(
                           Radius.circular(30.0),
                         ),
                       ),
-                      enabledBorder: OutlineInputBorder(
+                      enabledBorder: const OutlineInputBorder(
                         borderSide: BorderSide(color: grey5454),
                         borderRadius: BorderRadius.all(
                           Radius.circular(30.0),
                         ),
                       ),
-                      disabledBorder: OutlineInputBorder(
+                      disabledBorder: const OutlineInputBorder(
                         borderSide: BorderSide(color: grey5454),
                         borderRadius: BorderRadius.all(
                           Radius.circular(30.0),
                         ),
                       ),
-                      focusedBorder: OutlineInputBorder(
+                      focusedBorder: const OutlineInputBorder(
                         borderRadius: BorderRadius.all(Radius.circular(30.0)),
                       ),
                     ),
@@ -221,15 +233,11 @@ class CustomerScreen extends StatelessWidget {
                     child: InkWell(
                       onTap: () {
                         //provider.showCustomerDetailScreen();
-
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => CustomerDetailsForAdmin(
+                        callNext(
+                            CustomerDetailsForAdmin(
                               customer: customer,
                             ),
-                          ),
-                        );
+                            context);
                       },
                       child: Container(
                         padding: const EdgeInsets.all(8),
@@ -524,9 +532,10 @@ class FilterButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filterProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
+    // final filterProvider =
+    //     Provider.of<DashboardScreenProviderForAdmin>(context);
     final dbProvider = Provider.of<DatabaseFunctionProvider>(context);
+    dbProvider.getCustomers();
 
     // Get regions from the database provider
     final regions = [
@@ -540,7 +549,7 @@ class FilterButtons extends StatelessWidget {
           padding: const EdgeInsets.only(right: 8),
           child: GestureDetector(
             onTap: () {
-              filterProvider.setSelectedCity(region);
+              dbProvider.setSelectedCity(region);
               dbProvider.updateRegion(region); // Remove the if-else condition
             },
             child: Container(
@@ -548,13 +557,12 @@ class FilterButtons extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(
-                    color: filterProvider.selectedCity == region
+                    color: dbProvider.selectedCity == region
                         ? blue3F9D
                         : Colors.grey,
                     width: 1),
-                color: filterProvider.selectedCity == region
-                    ? blue3F9D
-                    : Colors.white,
+                color:
+                    dbProvider.selectedCity == region ? blue3F9D : Colors.white,
               ),
               child: Center(
                 child: Row(
@@ -562,12 +570,12 @@ class FilterButtons extends StatelessWidget {
                     Text(
                       region,
                       style: TextStyle(
-                        color: filterProvider.selectedCity == region
+                        color: dbProvider.selectedCity == region
                             ? Colors.white
                             : Colors.black,
                       ),
                     ),
-                    filterProvider.selectedCity == region
+                    dbProvider.selectedCity == region
                         ? Container(
                             margin: EdgeInsets.only(left: 10),
                             decoration: BoxDecoration(
@@ -577,7 +585,7 @@ class FilterButtons extends StatelessWidget {
                                 vertical: 3, horizontal: 8),
                             child: Center(
                               child: Text(
-                                filterProvider.customersCount.toString(),
+                                dbProvider.customersCount.toString(),
                                 style: TextStyle(color: Colors.white),
                               ),
                             ),
