@@ -9,6 +9,8 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../modalClass/modalClass.dart';
 
 // ignore: must_be_immutable
 class NewCustomersForSalesManager extends StatelessWidget {
@@ -242,8 +244,15 @@ class NewCustomersForSalesManager extends StatelessWidget {
                               onChanged: (String? newValue) {
                                 if (newValue != null) {
                                   provider.setSalesExecutive(newValue);
+                                  String? selectedUserId = provider.salesExecutiveMap[newValue];
+                                  print("Selected Sales Executive ID $selectedUserId");
+
+                                  if (selectedUserId != null) {
+                                    // provider.getSalesExecutiveCustomerDetails(selectedUserId);
+                                  }
                                 }
                               },
+
                               icon: Icon(Icons.keyboard_arrow_down,
                                   color: Colors.black),
                               dropdownColor: Colors.white,
@@ -381,7 +390,7 @@ class NewCustomersForSalesManager extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
-              _buildDataTable(allColumns, allRows),
+              _buildDataTable(allColumns, allRows.cast<CustomerDetailsModel>()),
             ],
           ),
         ),
@@ -389,17 +398,16 @@ class NewCustomersForSalesManager extends StatelessWidget {
     );
   }
 
-  List<DataRow> buildDataRows(List<List<String>> rowData) {
-    return rowData.map((row) {
+  List<DataRow> buildDataRows(List<CustomerDetailsModel> rowData) {
+    return rowData.map((customer) {
       return DataRow(
-        cells: row.map((cellData) {
-          return DataCell(
-            Text_Widget(
-              text: cellData,
-              fontSize: font14,
-            ),
-          );
-        }).toList(),
+        cells: [
+          DataCell(Text_Widget(text: customer.route, fontSize: font14)),
+          DataCell(Text_Widget(text: customer.name, fontSize: font14)),
+          DataCell(Text_Widget(text: customer.createdAt.toString(), fontSize: font14)),
+          DataCell(Text_Widget(text: customer.addedByName, fontSize: font14)),
+          // DataCell(Text_Widget(text: customer.customerDeliveryDate, fontSize: font14)),
+        ],
       );
     }).toList();
   }
@@ -442,7 +450,7 @@ class NewCustomersForSalesManager extends StatelessWidget {
     }).toList();
   }
 
-  Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
+  Widget _buildDataTable(List<String> columns, List<CustomerDetailsModel> rows) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
@@ -455,4 +463,5 @@ class NewCustomersForSalesManager extends StatelessWidget {
       ),
     );
   }
+
 }
