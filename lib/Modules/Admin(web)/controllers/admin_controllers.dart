@@ -1578,7 +1578,7 @@ class AdminProvider with ChangeNotifier {
 
           // for salesManager app .......
           if (staff.staffJobRole == "Sales Executive") {
-            salesExecutiveList.add(staff);
+            // salesExecutiveList.add(staff);
           }
         }
 

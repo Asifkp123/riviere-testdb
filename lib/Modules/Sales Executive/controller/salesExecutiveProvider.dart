@@ -497,7 +497,19 @@ fetchCustomerCategory(){
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
     DateTime now = DateTime.now();
-    String key ="";
+    String enquiryId="";
+    String customerId="";
+    if(fromWhere=="NEW"){
+      enquiryId=docId;
+      String newCode = docId.replaceFirst("EN", "");
+      customerId= "CT$newCode";
+    } else{
+      enquiryId=docId;
+      String newCode = docId.replaceFirst("EN", "");
+      customerId= "CT$newCode";
+    }
+
+
     /// add new location
     bool containsLocation = filteredLocationList.any((location) => location.locationName ==  enquiryCustomerLocationCt.text);
     if(!containsLocation){
@@ -547,12 +559,11 @@ fetchCustomerCategory(){
     enquiryMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
 
     if(fromWhere=="NEW"){
-      key= "CT${DateTime.now().millisecondsSinceEpoch}";
       enquiryMap["ENQUIRY_DATE"]=now;
       enquiryMap["ENQUIRY_STATUS"]="SAVED";
       enquiryMap["FOLLOWUP_STATUS"]="NOT_VIEWED";
-      enquiryMap["ENQUIRY_ID"]=docId;
-      enquiryMap["CUSTOMER_ID"]=key;
+      enquiryMap["ENQUIRY_ID"]=enquiryId;
+      enquiryMap["CUSTOMER_ID"]=customerId;
       enquiryMap["ADDED_DATE"]=DateTime.now();
       enquiryMap["ADDED_BY_ID"]=userId;
       enquiryMap["ADDED_BY_NAME"]=userName;
@@ -569,10 +580,10 @@ fetchCustomerCategory(){
       };
       enquiryMap["FOLLOWUP_HISTORY"]= FieldValue.arrayUnion([newFollowUp]);
       //// customer details
-      customerMap["ENQUIRY_ID"]=docId;
+      customerMap["ENQUIRY_ID"]=enquiryId;
       customerMap["ENQUIRY_DATE"]=now;
       customerMap["CUSTOMER_STATUS"]="ACTIVE";
-      customerMap["CUSTOMER_ID"]=key;
+      customerMap["CUSTOMER_ID"]=customerId;
       customerMap["ADDED_DATE"]=DateTime.now();
       customerMap["ADDED_BY_ID"]=userId;
       customerMap["ADDED_BY_NAME"]=userName;
@@ -590,8 +601,8 @@ fetchCustomerCategory(){
       enquiryMap["EDITED_BY_DATE"]=now;
       enquiryMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       //// customer details
-      String newCode = docId.replaceFirst("EN", "");
-      key= "CT$newCode";
+      // String newCode = docId.replaceFirst("EN", "");
+      // key= "CT$newCode";
       customerMap["EDITED_DATE"]=DateTime.now();
       customerMap["EDITED_BY_ID"]=userId;
       customerMap["EDITED_BY_NAME"]=userName;
@@ -662,16 +673,16 @@ fetchCustomerCategory(){
     customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
     customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
 
-    await db.collection("CUSTOMERS").doc(key).set(customerMap,SetOptions(merge: true));
-    await db.collection("ENQUIRIES").doc(docId).set(enquiryMap,SetOptions(merge: true));
+    await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
+    await db.collection("ENQUIRIES").doc(enquiryId).set(enquiryMap,SetOptions(merge: true));
 
     EnquiryModel newEnquiry = EnquiryModel(
-        docId,
+        enquiryId,
         selectedCustomerCategory,
         enquiryCustomerBuildingNameCt.text,
         enquiryCustomerNameCt.text,
         enquiryCustomerPhoneCt.text,
-        key,
+        customerId,
         route,
         enquiryCustomerBuildingNumberCt.text,
         enquiryDndStatus ? "YES" : "NO",
@@ -687,7 +698,7 @@ fetchCustomerCategory(){
 if(fromWhere == "NEW"){
   filterEnquiriesList.insert(0, newEnquiry);
 }else{
-  int index = filterEnquiriesList.indexWhere((enquiry) => enquiry.enquiryId == docId);
+  int index = filterEnquiriesList.indexWhere((enquiry) => enquiry.enquiryId == enquiryId);
   filterEnquiriesList[index] = newEnquiry;
 }
 
@@ -831,7 +842,7 @@ if(fromWhere == "NEW"){
     isContinueEnquiry=false;
     notifyListeners();
   }
-  addEnquiryFromContinue(String key) async {
+  addEnquiryFromContinue(String key,String customerId) async {
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
       enquiryMap["SALE_DATE"]=DateTime.now();
@@ -842,36 +853,41 @@ if(fromWhere == "NEW"){
       enquiryMap["FIVE_GALLON_BOTTLE"]={
         "DEPOSIT":depositQuantity,
         "FACILITY":facilityQuantity,
-        "TOTAL_PRICE":totalFiveGallonPrice,};
+        "TOTAL_PRICE":totalFiveGallonPrice,
+        "TOTAL_COUNT":facilityQuantity+depositQuantity,
+      };
 
-      enquiryMap["PRODUCTS"]={
-        "DEPOSIT":depositQuantity,
-        "FACILITY":facilityQuantity,
-        "TOTAL_PRICE":fiveGallonTotalPrize,};
+      // enquiryMap["PRODUCTS"]={
+      //   "DEPOSIT":depositQuantity,
+      //   "FACILITY":facilityQuantity,
+      //   "TOTAL_PRICE":fiveGallonTotalPrize,
+      //   "TOTAL_COUNT":facilityQuantity+depositQuantity,
+      // };
 
       for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[petBottle.productName] = {
-          'name': petBottle.productName,
-          'price': petBottle.price,
-          'quantity': petBottle.salesCount,
-          'plan': petBottle.plans,
-          'category': petBottle.productCategory,
+          'NAME': petBottle.productName,
+          'PRICE': petBottle.price,
+          'QUANTITY': petBottle.salesCount,
+          'PLAN': petBottle.plans,
+          'CATEGORY': petBottle.productCategory,
         };
       }
 
       for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[accessories.productName] = {
-          'name': accessories.productName,
-          'price': accessories.price,
-          'quantity': accessories.salesCount,
-          'plan': accessories.plans,
-          'category': accessories.productCategory,
+          'NAME': accessories.productName,
+          'PRICE': accessories.price,
+          'QUANTITY': accessories.salesCount,
+          'PLAN': accessories.plans,
+          'CATEGORY': accessories.productCategory,
         };
       }
 
       enquiryMap["PRODUCTS"]=productsMap;
     filterEnquiriesList[filterEnquiriesList.indexWhere((element)=>element.enquiryId==key)].enquiryStatus="SALE";
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
+    await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     isContinueEnquiry=false;
     notifyListeners();
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
@@ -12,6 +13,7 @@ import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesRepor
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../controllers/customerStatusScreenController.dart';
+import '../../controllers/salesManProvider.dart';
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 
 class NavBarScreen extends StatelessWidget {
@@ -119,8 +121,8 @@ class NavBarScreen extends StatelessWidget {
             ),
           ],
         ),
-        child: Consumer2<SalesmenHomescreenProvider,CustomerStatusScreenProvider>(
-          builder: (context23,homeProvider,customerStatusPro,child) {
+        child: Consumer3<SalesmenHomescreenProvider,SalesExecutiveProvider,SalesManProvider>(
+          builder: (context23,homeProvider,salesExPro,salesManPro,child) {
             return BottomNavigationBar(
               currentIndex: homeProvider.selectedIndex,
               onTap: (index){
@@ -135,7 +137,8 @@ class NavBarScreen extends StatelessWidget {
                     case 3:
                     break;
                     case 4:
-                      customerStatusPro.onCategorySelected('Customers');
+                      salesManPro.categorySelection('Customers');
+                      salesExPro.clearCalenderVariables();
                     break;
                 }
               },

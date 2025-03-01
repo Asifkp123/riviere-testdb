@@ -296,20 +296,20 @@ class ProductsModel {
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
     return ProductsModel(
-      productName: map['name'] ?? '',
-      price: map['price']??'',
-      salesCount: (map['quantity'] ?? 1).toInt(),
-      plans: map['plan'] ?? '',
+      productName: map['NAME'] ?? '',
+      price: map['PRICE']??'',
+      salesCount: (map['QUANTITY'] ?? 1).toInt(),
+      plans: map['PLAN'] ?? '',
     );
   }
 
   // Convert to map for Firestore
   Map<String, dynamic> toMap() {
     return {
-      'name': productName,
-      'price': price,
-      'quantity': salesCount,
-      'plan': plans,
+      'NAME': productName,
+      'PRICE': price,
+      'QUANTITY': salesCount,
+      'PLAN': plans,
     };
   }
   }

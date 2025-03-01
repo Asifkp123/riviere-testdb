@@ -217,6 +217,7 @@ class SalesmanFollowupList extends StatelessWidget {
                 );
           }
         ),
+        const SizedBox(height: 6,),
         Consumer<SalesExecutiveProvider>(
             builder: (context58,provider,child) {
               return provider.followedUpEnquiriesList.isEmpty?
