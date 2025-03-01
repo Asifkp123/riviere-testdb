@@ -17,6 +17,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
   List<SupplierModel> get suppliersList => _suppliersList;
 
   List<BuildingsDetails> _buildingsList = [];
+
   List<BuildingsDetails> _filteredBuildings = [];
   List<BuildingsDetails> get filteredBuildings => _filteredBuildings;
   int? customersCount;
@@ -68,6 +69,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
     }
   }
 
+  int customerIndex = 0;
   String _selectedCity = 'All';
 
   String get selectedCity => _selectedCity;
@@ -198,9 +200,11 @@ class DatabaseFunctionProvider with ChangeNotifier {
 
   void updateRegion(String newRegion) {
     _selectedRegion = newRegion;
-    _selectedRoute = ''; // Clear route selection when region changes
+    _selectedRoute = '';
+    _selectedLocation = '';
     _filterRoutes();
     _filterLocations();
+    _filterBuildings();
     _filterCustomers();
     notifyListeners();
   }
@@ -209,12 +213,14 @@ class DatabaseFunctionProvider with ChangeNotifier {
     _selectedRoute = newRoute;
     _selectedLocation = '';
     _filterLocations();
-    _filterCustomers(); // Add this line to filter customers when route changes
+    _filterBuildings();
+    _filterCustomers();
     notifyListeners();
   }
 
   void updateLocation(String newLocation) {
     _selectedLocation = newLocation;
+    _filterBuildings();
     notifyListeners();
   }
 
@@ -575,16 +581,17 @@ class DatabaseFunctionProvider with ChangeNotifier {
         for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
           _buildingsList.add(BuildingsDetails(
-              doc.id,
-              data['REGION'] ?? '',
-              data['REGION_ID'] ?? '',
-              data['BUILDING_NAME'] ?? '',
-              data['BUILDING_NUMBER'] ?? '',
-              (data['LATITUDE'] ?? 0.0).toDouble(),
-              (data['LONGITUDE'] ?? 0.0).toDouble(),
-              data['STREET_NAME'] ?? '',
-              data["BUILDING_LOCATION"] ?? '',
-              data["BUILDING_ROUTE"] ?? ''));
+            doc.id,
+            data['REGION'] ?? '',
+            data['REGION_ID'] ?? '',
+            data['BUILDING_NAME'] ?? '',
+            data['BUILDING_NUMBER'] ?? '',
+            (data['LATITUDE'] ?? 0.0).toDouble(),
+            (data['LONGITUDE'] ?? 0.0).toDouble(),
+            data['STREET_NAME'] ?? '',
+            data["ROUTE"] ?? '',
+            data["LOCATION"] ?? '',
+          ));
         }
         _filterBuildings();
         print('Fetched ${_buildingsList.length} buildings');
@@ -604,13 +611,43 @@ class DatabaseFunctionProvider with ChangeNotifier {
       return;
     }
 
-    _filteredBuildings = _buildingsList
+    var buildings = _buildingsList
         .where((building) => building.buldingRegion == _selectedRegion)
         .toList();
+
+    if (_selectedRoute.isNotEmpty) {
+      buildings = buildings
+          .where((building) => building.route == _selectedRoute)
+          .toList();
+    }
+
+    if (_selectedLocation.isNotEmpty) {
+      buildings = buildings
+          .where((building) => building.location == _selectedLocation)
+          .toList();
+    }
+
+    _filteredBuildings = buildings;
   }
 
   List<String> getBuildingNames() {
     return _filteredBuildings.map((building) => building.buildingName).toList();
+  }
+
+  List<String> getBuildingNamesForSelectedLocationRouteAndRegion() {
+    if (selectedRegion.isEmpty ||
+        selectedRoute.isEmpty ||
+        selectedLocation.isEmpty) {
+      return [];
+    }
+
+    return _buildingsList
+        .where((building) =>
+            building.buldingRegion == selectedRegion &&
+            building.route == selectedRoute &&
+            building.location == selectedLocation)
+        .map((building) => building.buildingName)
+        .toList();
   }
 
   Future<void> addCustomer({

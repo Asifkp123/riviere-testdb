@@ -9,6 +9,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
+import 'package:riviere/Modules/Admin(web)/utils/customer_validator.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/CustomAutoComplete_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
@@ -526,8 +527,14 @@ class AddCustomerScreen extends StatelessWidget {
                     Expanded(
                       child: Consumer<DatabaseFunctionProvider>(
                         builder: (context, databaseProvider, child) {
-                          final buildings = databaseProvider.getBuildingNames();
-
+                          final buildings = databaseProvider
+                              .getBuildingNamesForSelectedLocationRouteAndRegion();
+                              print(
+                              'Selected Region: ${databaseProvider.selectedRegion}');print(
+                              'Selected Route: ${databaseProvider.selectedRoute}');
+                          print(
+                              'Selected Location: ${databaseProvider.selectedLocation}');
+                          print('Available Building: ${buildings}');
                           return CustomAutocompleteNew(
                             controller: databaseProvider.buildingNameController,
                             title: "Building Name",
@@ -647,11 +654,32 @@ class AddCustomerScreen extends StatelessWidget {
                               Provider.of<DatabaseFunctionProvider>(context,
                                   listen: false);
 
-                          if (databaseProvider.selectedCustomerType.isEmpty) {
+                          // Validate form
+                          final validationResult =
+                              CustomerValidator.validateCustomerForm(
+                            customerType: databaseProvider.selectedCustomerType,
+                            region: databaseProvider.selectedRegion,
+                            route: databaseProvider.selectedRoute,
+                            location: databaseProvider.selectedLocation,
+                            customerName: _customerNameController.text,
+                            mobileNumber: _mobileNumberController.text,
+                            whatsappNumber: _whatsappNumberController.text,
+                            email: _emailController.text,
+                            buildingName:
+                                databaseProvider.buildingNameController.text,
+                            buildingNumber: _buildingNumberController.text,
+                            weeklyConsumption:
+                                _weeklyConsumptionController.text,
+                            currentSupplier:
+                                databaseProvider.currentSupplierController.text,
+                          );
+
+                          if (!validationResult.isValid) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content:
-                                      Text('Please select a customer type')),
+                              SnackBar(
+                                content: Text(validationResult.message),
+                                backgroundColor: Colors.red,
+                              ),
                             );
                             return;
                           }
@@ -737,7 +765,10 @@ class AddCustomerScreen extends StatelessWidget {
                           Navigator.pop(context);
                         } catch (e) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Error: ${e.toString()}')),
+                            SnackBar(
+                              content: Text('Error: ${e.toString()}'),
+                              backgroundColor: Colors.red,
+                            ),
                           );
                         }
                       },

@@ -334,11 +334,16 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => AuthProviderForCustomerCareManager(),
     ),
-    ChangeNotifierProvider(create: (context) => CustomerCareWebMainProvider(),),
-    ChangeNotifierProvider(create: (context) => SalesManagerMainProvider(),),
-    ChangeNotifierProvider(create: (context) => SalesManProvider(),),
-  ],
-      child: const MyApp()));
+    ChangeNotifierProvider(
+      create: (context) => CustomerCareWebMainProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesManagerMainProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesManProvider(),
+    ),
+  ], child: const MyApp()));
 }
 
 class MyApp extends StatelessWidget {
@@ -369,7 +374,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            home: SplashScreenForSalesMan(),
+            home: HomeScreenForAdmin(),
           );
         });
   }
