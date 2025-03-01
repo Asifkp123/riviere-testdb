@@ -798,15 +798,19 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           if(loginUserType == "SALESMAN"){
                             if (value3.selectedCustomerCategory.isNotEmpty) {
                               String key;
+                              String customerId;
                               if(fromWhere=="NEW"){
                                 key="EN${DateTime.now().millisecondsSinceEpoch}";
+                                customerId="CT${DateTime.now().millisecondsSinceEpoch}";
                               }else{
                                 key=enquiryId;
+                                String newCode=enquiryId.replaceFirst("EN", "");
+                                customerId= "CT$newCode";
                               }
                               value3.isEnquiryLoaderOn();
                               if(value3.isEnquiryLoading){
                                 value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Continue',fromWhere,loginUserType);
-                                callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere: fromWhere, loginUserType: loginUserType,), context);
+                                callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId,), context);
                               }
                             }else{
                               value3.showSnackbar(context, "Please select customer category");
@@ -815,15 +819,19 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                             if (value3.selectedRoute.isNotEmpty) {
                               if (value3.selectedCustomerCategory.isNotEmpty) {
                                 String key;
+                                String customerId;
                                 if(fromWhere=="NEW"){
                                   key="EN${DateTime.now().millisecondsSinceEpoch}";
+                                  customerId="CT${DateTime.now().millisecondsSinceEpoch}";
                                 }else{
                                   key=enquiryId;
+                                  String newCode=enquiryId.replaceFirst("EN", "");
+                                  customerId= "CT$newCode";
                                 }
                                 value3.isEnquiryLoaderOn();
                                 if(value3.isEnquiryLoading){
                                   value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Continue',fromWhere,loginUserType);
-                                  callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere: fromWhere, loginUserType: loginUserType,), context);
+                                  callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId,), context);
                                 }
                               }else{
                                 value3.showSnackbar(context, "Please select customer category");

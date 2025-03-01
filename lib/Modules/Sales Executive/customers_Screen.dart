@@ -148,8 +148,8 @@ class CustomersScreen extends StatelessWidget {
                 value.currentCustomersScreenTabItem == 'Customers'
                   ? AllCustomersScreen(userId:userId, region: region,regionId:regionId,)
                   : value.currentCustomersScreenTabItem == 'My Referrals'
-                  ? CustomerReferral_Screen(userId: userId,)
-                  : CustomerInactive_Screen(userId: userId,);
+                  ? CustomerReferral_Screen(userId: userId,region: region,regionId:regionId)
+                  : CustomerInactive_Screen(userId: userId,region: region,regionId:regionId);
             }),
           ],
         ),

@@ -226,8 +226,8 @@ import 'controller/salesExecutiveProvider.dart';
 import 'customerDetails_Screen.dart';
 
 class CustomerInactive_Screen extends StatelessWidget {
-  String userId;
-  CustomerInactive_Screen({super.key,required this.userId});
+  String userId,region,regionId;
+  CustomerInactive_Screen({super.key,required this.userId,required this.region,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -277,7 +277,7 @@ class CustomerInactive_Screen extends StatelessWidget {
                           controller:salesExProvider.customerFromDateCt ,
                           label:salesExProvider.customerFromDateCt.text.isEmpty?'From Date':'',
                           iconColor: black0000, onPressed: () {
-                          salesExProvider.customerFilterDateWise(context,"FROM_DATE","Inactive",userId,salesExProvider.selectedRoute);
+                          salesExProvider.customerFilterDateWise(context,"FROM_DATE","Inactive",userId,salesExProvider.selectedRoute,regionId,'salesExecutive');
                         },
                         ),
                       );
@@ -294,7 +294,7 @@ class CustomerInactive_Screen extends StatelessWidget {
                           controller:salesExProv.customerToDateCt,
                           label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
                           iconColor: black0000, onPressed: () {
-                          salesExProv.customerFilterDateWise(context,"TO_DATE","Inactive",userId,salesExProv.selectedRoute);
+                          salesExProv.customerFilterDateWise(context,"TO_DATE","Inactive",userId,salesExProv.selectedRoute,regionId,'salesExecutive');
                         },
                         ),
                       );

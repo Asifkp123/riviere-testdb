@@ -742,13 +742,13 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                 onPressed: () {
                   if(!provider.isNotFollowUp){
                     provider.clearAddEnquiryControllers();
-                    callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive',), context);
+                    callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId,), context);
                     //
                     // Navigator.push(
                     //     context, MaterialPageRoute(builder: (context) => SalesDetailsScreen(),
                     //     ));
                   }else{
-                    provider.updateNotRequiredFollowup(customerData.enquiryId);
+                    provider.updateNotRequiredFollowup(customerData);
                     finish(context);
                   }
 
