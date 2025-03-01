@@ -61,6 +61,9 @@ class MenuScreen extends StatelessWidget {
                   text: "New Customers",
                   icon: "assets/icons/user-group.png",
                   onPressed: () {
+                    admin.getSalesExecutiveNames();
+                    admin.getRouteNumbers();
+                    admin.clearAllSelections();
                     callNext(NewCustomersForSalesManager(), context);
                   })
             ],

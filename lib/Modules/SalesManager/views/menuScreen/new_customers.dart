@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 
 import '../../../../Constants/fontSize.dart';
@@ -18,10 +20,13 @@ class NewCustomersForSalesManager extends StatelessWidget {
       (index) => 'Route-${101 + index}',
     );
   }
-  List<String> count(){
-    return List.generate(15, (index) => "${index}",);
-  }
 
+  List<String> count() {
+    return List.generate(
+      15,
+      (index) => "${index}",
+    );
+  }
 
   List<String> allColumns = [
     'Route',
@@ -34,6 +39,8 @@ class NewCustomersForSalesManager extends StatelessWidget {
     'Last Week',
     '2nd Last Week'
   ];
+
+  List<String> weekOptions = ['All', 'This Week', 'Last Week', '2nd Last Week'];
   List<List<String>> allRows = [
     [
       '109',
@@ -157,142 +164,97 @@ class NewCustomersForSalesManager extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Expanded(
-                      child: DropDownButton_Widget(
-                    items: [
-                      'Sunday',
-                      'Monday',
-                      'Tuesday',
-                      'Wednesday',
-                      'Thursday',
-                      'Friday',
-                      'Saturday'
-                    ],
-                    label: 'Select Week',
-                    textColor: grey5454,
-                  )),
-                  sizedBoxWT5,
-                  // const Expanded(
-                  //     child: DropDownButton_Widget(
-                  //   items: [
-                  //     'Akbhar',
-                  //     'Rahman',
-                  //     'Muneer',
-                  //     'Rajan',
-                  //   ],
-                  //   label: 'Sales Executive',
-                  //   textColor: grey5454,
-                  // )),
+                  // week dropdown............
                   Expanded(
                     child: Container(
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(14),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 12,
                       ),
-                      child: Autocomplete<String>(
-                        optionsBuilder: (TextEditingValue textEditingValue) {
-                          List<String> salesExecutives = [
-                            'Akbhar',
-                            'Rahman',
-                            'Muneer',
-                            'Rajan'
-                          ];
-                          return salesExecutives
-                              .where((String name) => name
-                              .toLowerCase()
-                              .contains(textEditingValue.text.toLowerCase()))
-                              .toList();
-                        },
-                        displayStringForOption: (String option) => option,
-                        fieldViewBuilder: (BuildContext context,
-                            TextEditingController fieldTextEditingController,
-                            FocusNode fieldFocusNode,
-                            VoidCallback onFieldSubmitted) {
-                          return TextField(
-                            textAlign: TextAlign.left,
-                            focusNode: fieldFocusNode,
-                            controller: fieldTextEditingController,
-                            decoration: InputDecoration(
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-                              border: const OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(width: 0.5, color: Colors.transparent),
-                              ),
-                              focusedBorder: const OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(width: 0.5, color: Colors.transparent),
-                              ),
-                              enabledBorder: const OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(width: 0.5, color: Colors.transparent),
-                              ),
-                              hintText: "Sales Executive",
-                              hintStyle: TextStyle(
-                                color: grey5454,
-                                fontSize: 14,
-                                fontFamily: 'Poppins',
-                                fontWeight: wt400,
-                                height: 0,
-                              ),
-                              suffixIcon: GestureDetector(
-                                onTap: () {
-                                  fieldFocusNode.requestFocus();
-                                },
-                                child: const Icon(Icons.keyboard_arrow_down, color: grey5454),
-                              ),
-                            ),
-                            style: TextStyle(
-                                fontWeight: wt400, fontSize: 14, color: grey5454),
-                          );
-                        },
-                        onSelected: (String selection) {
-                          print("Selected: $selection");
-                        },
-                        optionsViewBuilder: (BuildContext context,
-                            AutocompleteOnSelected<String> onSelected,
-                            Iterable<String> options) {
-                          return Align(
-                            alignment: Alignment.topLeft,
-                            child: Material(
-                              child: Container(
-                                width: width - 30,
-                                height: 200,
-                                color: Colors.white,
-                                child: ListView.builder(
-                                  padding: const EdgeInsets.all(10.0),
-                                  itemCount: options.length,
-                                  itemBuilder: (BuildContext context, int index) {
-                                    final String option = options.elementAt(index);
-
-                                    return GestureDetector(
-                                      onTap: () {
-                                        onSelected(option);
-                                      },
-                                      child: Container(
-                                        color: Colors.white,
-                                        height: 40,
-                                        width: width - 30,
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(option,
-                                                style: TextStyle(
-                                                    fontWeight: wt500, color: grey5454)),
-                                            const SizedBox(height: 10),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-                          );
-                        },
+                      decoration: BoxDecoration(
+                        color: Colors.white, // Fill color white
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: Consumer<SalesManagerMainProvider>(
+                          builder: (context, weekProvider, child) {
+                            return DropdownButton<String>(
+                              value: weekProvider.selectedWeek,
+                              items: weekOptions.map((String week) {
+                                return DropdownMenuItem<String>(
+                                  value: week,
+                                  child: Text(
+                                    week,
+                                    style: TextStyle(
+                                      color: grey5454, // Custom text color
+                                      fontSize: 14,
+                                      fontFamily: 'Poppins',
+                                      fontWeight: wt400,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (String? newValue) {
+                                if (newValue != null) {
+                                  weekProvider.setSelectedWeek(newValue);
+                                }
+                              },
+                              icon: Icon(Icons.keyboard_arrow_down,
+                                  color: grey5454),
+                              dropdownColor: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              elevation: 0, // Remove shadow
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
+                  sizedBoxWT5,
 
+                  // SalesExecutive dropDown............
+                  Expanded(
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: Consumer<SalesManagerMainProvider>(
+                          builder: (context, provider, child) {
+                            return DropdownButton<String>(
+                              value: provider.salesExecutive,
+                              items:
+                                  provider.salesExecutives.map((String name) {
+                                return DropdownMenuItem<String>(
+                                  value: name,
+                                  child: Text(
+                                    name,
+                                    style: TextStyle(
+                                      color: grey5454, // Custom text color
+                                      fontSize: 14,
+                                      fontFamily: 'Poppins',
+                                      fontWeight: wt400,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (String? newValue) {
+                                if (newValue != null) {
+                                  provider.setSalesExecutive(newValue);
+                                }
+                              },
+                              icon: Icon(Icons.keyboard_arrow_down,
+                                  color: Colors.black),
+                              dropdownColor: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              elevation: 0, // Remove shadow
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
               sizedBoxHT10,
@@ -300,247 +262,98 @@ class NewCustomersForSalesManager extends StatelessWidget {
                 height: 47,
                 child: Row(
                   children: [
+
+                    // Route DropDown...........
                     Expanded(
                       child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 12),
                         decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(14)),
-                        child: Autocomplete<String>(
-                          optionsBuilder: (TextEditingValue textEditingValue) {
-                            return generateRoutes()
-                                .where((String route) => route
-                                    .toLowerCase()
-                                    .contains(
-                                        textEditingValue.text.toLowerCase()))
-                                .toList();
-                          },
-                          displayStringForOption: (String option) => option,
-                          fieldViewBuilder: (BuildContext context,
-                              TextEditingController fieldTextEditingController,
-                              FocusNode fieldFocusNode,
-                              VoidCallback onFieldSubmitted) {
-                            return TextField(
-                              textAlign: TextAlign.left,
-                              focusNode: fieldFocusNode,
-                              controller: fieldTextEditingController,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                ),
-                                border: const OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(
-                                      width: 0.5,
-                                      color: Colors.transparent), // grey5454
-                                ),
-                                focusedBorder: const OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(
-                                      width: 0.5, color: Colors.transparent),
-                                ),
-                                enabledBorder: const OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(
-                                      width: 0.5, color: Colors.transparent),
-                                ),
-                                hintText: "Select Routes",
-                                hintStyle: TextStyle(
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontFamily: 'Poppins',
-                                  fontWeight: wt400,
-                                  height: 0,
-                                ),
-                                suffixIcon: GestureDetector(
-                                  onTap: () {
-                                    fieldFocusNode.requestFocus();
-                                  },
-                                  child: const Icon(Icons.keyboard_arrow_down,
-                                      color: grey5454),
-                                ),
-                              ),
-                              style: TextStyle(
-                                  fontWeight: wt400,
-                                  fontSize: 14,
-                                  color: grey5454),
-                            );
-                          },
-                          onSelected: (String selection) {},
-                          optionsViewBuilder: (BuildContext context,
-                              AutocompleteOnSelected<String> onSelected,
-                              Iterable<String> options) {
-                            return Align(
-                              alignment: Alignment.topLeft,
-                              child: Material(
-                                child: Container(
-                                  width: width - 30,
-                                  height: 200,
-                                  color: Colors.white,
-                                  child: ListView.builder(
-                                    padding: const EdgeInsets.all(10.0),
-                                    itemCount: options.length,
-                                    itemBuilder:
-                                        (BuildContext context, int index) {
-                                      final String option =
-                                          options.elementAt(index);
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: Consumer<SalesManagerMainProvider>(
+                            builder: (context, provider, child) {
+                              return DropdownButton<String>(
 
-                                      return GestureDetector(
-                                        onTap: () {
-                                          onSelected(option);
-                                        },
-                                        child: Container(
-                                          color: Colors.white,
-                                          height: 40,
-                                          width: width - 30,
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(option,
-                                                  style: TextStyle(
-                                                      fontWeight: wt500,
-                                                      color: grey5454)),
-                                              const SizedBox(height: 10),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
+                                value: provider.routeNumbers.contains(provider.routes)
+                                    ? provider.routes
+                                    : "All",
+
+                                items: provider.routeNumbers.map((String route) {
+                                  return DropdownMenuItem<String>(
+                                    value: route,
+                                    child: Text(
+                                      route,
+                                      style: TextStyle(
+                                        color: grey5454,
+                                        fontSize: 14,
+                                        fontFamily: 'Poppins',
+                                        fontWeight: wt400,
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+
+                                onChanged: (String? newValue) {
+                                  if (newValue != null) {
+                                    provider.setRoutes(newValue);
+                                  }
+                                },
+                                icon: Icon(Icons.keyboard_arrow_down,
+                                    color: Colors.black),
+                                dropdownColor: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                elevation: 1, // Remove shadow
+                              );
+                            },
+                          ),
                         ),
                       ),
                     ),
+
+                    // DsrBottles.......
                     sizedBoxWT5,
                     Expanded(
                       child: Container(
+                        // padding: EdgeInsets.symmetric(horiz),
                         decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(14)),
-                        child: Autocomplete<String>(
-                          optionsBuilder: (TextEditingValue textEditingValue) {
-                            return count()
-                                .where((String route) => route
-                                .toLowerCase()
-                                .contains(
-                                textEditingValue.text.toLowerCase()))
-                                .toList();
-                          },
-                          displayStringForOption: (String option) => option,
-                          fieldViewBuilder: (BuildContext context,
-                              TextEditingController fieldTextEditingController,
-                              FocusNode fieldFocusNode,
-                              VoidCallback onFieldSubmitted) {
-                            return TextField(
-                              textAlign: TextAlign.left,
-                              focusNode: fieldFocusNode,
-                              controller: fieldTextEditingController,
-                              decoration: InputDecoration(
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                ),
-                                border: const OutlineInputBorder(
-                                  borderRadius:
-                                  BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(
-                                      width: 0.5,
-                                      color: Colors.transparent), // grey5454
-                                ),
-                                focusedBorder: const OutlineInputBorder(
-                                  borderRadius:
-                                  BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(
-                                      width: 0.5, color: Colors.transparent),
-                                ),
-                                enabledBorder: const OutlineInputBorder(
-                                  borderRadius:
-                                  BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide(
-                                      width: 0.5, color: Colors.transparent),
-                                ),
-                                hintText: "Consumption Count",
-                                hintStyle: TextStyle(
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontFamily: 'Poppins',
-                                  fontWeight: wt400,
-                                  height: 0,
-                                ),
-                                suffixIcon: GestureDetector(
-                                  onTap: () {
-                                    fieldFocusNode.requestFocus();
-                                  },
-                                  child: const Icon(Icons.keyboard_arrow_down,
-                                      color: grey5454),
-                                ),
-                              ),
-                              style: TextStyle(
-                                  fontWeight: wt400,
-                                  fontSize: 14,
-                                  color: grey5454),
-                            );
-                          },
-                          onSelected: (String selection) {},
-                          optionsViewBuilder: (BuildContext context,
-                              AutocompleteOnSelected<String> onSelected,
-                              Iterable<String> options) {
-                            return Align(
-                              alignment: Alignment.topLeft,
-                              child: Material(
-                                child: Container(
-                                  width: width - 30,
-                                  height: 200,
-                                  color: Colors.white,
-                                  child: ListView.builder(
-                                    padding: const EdgeInsets.all(10.0),
-                                    itemCount: options.length,
-                                    itemBuilder:
-                                        (BuildContext context, int index) {
-                                      final String option =
-                                      options.elementAt(index);
-
-                                      return GestureDetector(
-                                        onTap: () {
-                                          onSelected(option);
-                                        },
-                                        child: Container(
-                                          color: Colors.white,
-                                          height: 40,
-                                          width: width - 30,
-                                          child: Column(
-                                            crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                            children: [
-                                              Text(option,
-                                                  style: TextStyle(
-                                                      fontWeight: wt500,
-                                                      color: grey5454)),
-                                              const SizedBox(height: 10),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: TextField(
+                          textAlign: TextAlign.start,
+                          decoration: InputDecoration(
+                            contentPadding: EdgeInsets.only(left: 12, ),
+                            border: const OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(8)),
+                              borderSide: BorderSide(width: 0.5, color: Colors.transparent),
+                            ),
+                            focusedBorder: const OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(8)),
+                              borderSide: BorderSide(width: 0.5, color: Colors.transparent),
+                            ),
+                            enabledBorder: const OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(8)),
+                              borderSide: BorderSide(width: 0.5, color: Colors.transparent),
+                            ),
+                            hintText: "DSR Bottles",
+                            hintStyle: TextStyle(
+                              color: grey5454,
+                              fontSize: 13,
+                              fontFamily: 'Poppins',
+                              fontWeight: wt400,
+                            ),
+                          ),
+                          style: TextStyle(
+                            fontWeight: wt400,
+                            fontSize: 14,
+                            color: grey5454,
+                          ),
                         ),
                       ),
                     ),
-                    // const Expanded(
-                    //     child: DropDownButton_Widget(
-                    //   items: ['1', '2', '3', '4', '5', '6', '7','8','9','10'],
-                    //   label: 'Consumption Count',
-                    //   textColor: grey5454,
-                    // )),
+
                   ],
                 ),
               ),
