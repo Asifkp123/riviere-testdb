@@ -18,7 +18,8 @@ import 'package:riviere/Widgets/PhoneOrdersHeaderSection_Widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  String userName,route;
+   HomeScreen({super.key,required this.userName,required this.route});
 
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =

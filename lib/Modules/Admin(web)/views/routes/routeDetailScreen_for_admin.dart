@@ -1169,7 +1169,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text_Widget(
-                          text: 'Sales Exicutive', fontSize: width / 120),
+                          text: 'Sales Executive', fontSize: width / 120),
                       Container(
                         padding: EdgeInsets.symmetric(
                             horizontal: width / 106, vertical: height / 400),

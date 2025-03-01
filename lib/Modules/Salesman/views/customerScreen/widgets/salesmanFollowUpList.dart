@@ -1,21 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Widgets/searchBar_Widget.dart';
+import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import '../../../widgets/CustomerDetailCardForEnquiries.dart';
 import 'FollowUpListCustomer.dart';
 
-class Salesmanfollowuplist extends StatelessWidget {
-  Salesmanfollowuplist({super.key});
-  final List<String> customerTypes = [
-    'Residence Customer',
-    'Corporate Customer',
-    'Shop',
-    'Watchman'
-  ];
+class SalesmanFollowupList extends StatelessWidget {
+  String userId,userName,userPhone,region,regionId;
+  SalesmanFollowupList({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
+
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return ListView(
       children: [
         Row(
@@ -102,32 +107,116 @@ class Salesmanfollowuplist extends StatelessWidget {
             )),
           ],
         ),
-        sizedBoxHT15,
-        ListView.separated(
-            shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) => InkWell(
-                  onTap: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              CustomerDetailsScreenForSalesmanForEnqiries(
-                                showEditButton: true,
-
-                                // CustomerDetailsScreenForSalesman /// previous page
-
-                              ),
-                        ));
+        Consumer<SalesExecutiveProvider>(
+            builder: (context12,salesExPro,child) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
+                child: SearchBar_Widget(
+                  label: 'Search',
+                  controller: salesExPro.homeSearchController,
+                  onChanged: (text) {
+                    salesExPro.searchEnquiriesList(text);
                   },
-              child: FollowUpHomeContainerCustomer_Widget(
-                  customerType: customerTypes[index]
-              ),
+                  suffixIcon: salesExPro.isSearching
+                      ? IconButton(
+                    icon: const Icon(Icons.close, color: blue3F9D),
+                    onPressed: () {
+                      salesExPro.clearTextField();
+                    },
+                  )
+                      : null,
                 ),
-            separatorBuilder: (context, index) => SizedBox(
-                  height: 14,
+              );
+            }),
+        Consumer2<SalesExecutiveProvider,MainProvider>(
+            builder: (context23,salesExPro,mainPro,child) {
+              return salesExPro.isHomeListLoading?
+              Image.asset('assets/loading.gif', scale: 4.5,):
+              salesExPro.filterEnquiriesList.isEmpty&&salesExPro.followedUpEnquiriesList.isEmpty?SizedBox(
+                height: height/2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+                    Text_Widget(
+                      text: "No FollowUp yet!",
+                      fontSize: font14,
+                      fontweight: wt500,
+                      color: Colors.black,
+                    ),
+                  ],
                 ),
-            itemCount: customerTypes.length),
+              ):
+             ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                 itemCount: salesExPro.filterEnquiriesList.length,
+               separatorBuilder: (context, index) => const SizedBox(height: 14,),
+                itemBuilder: (context45, index) {
+                  var item =salesExPro.filterEnquiriesList[index];
+                  return InkWell(
+                    onTap: () {
+                      salesExPro.clearPickUpControllers();
+                      mainPro.toggleDismiss();
+                      salesExPro.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                        if (customerDetailsModel != null) {
+                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Customer details not found'))
+                          );
+                        }
+                      });
+                    },
+                    child: FollowUpHomeContainerCustomer_Widget(
+                      customerData:item),
+                  );
+                }
+                );
+          }
+        ),
+        Consumer<SalesExecutiveProvider>(
+            builder: (context58,provider,child) {
+              return provider.followedUpEnquiriesList.isEmpty?
+              const SizedBox.shrink():
+              const Align(
+                  alignment:Alignment(-0.88,0),
+                  child: Text_Widget(text: 'Followed up', fontSize: 19,fontweight: FontWeight.w600,color: black4D,));
+            }
+        ),
+        sizedBoxHT10,
+        Consumer2<SalesExecutiveProvider,MainProvider>(
+            builder: (context58,provider,mainPro,child) {
+              return provider.followedUpEnquiriesList.isEmpty?
+              const SizedBox.shrink():
+              ListView.builder(
+                  itemCount: provider.followedUpEnquiriesList.length,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemBuilder: (context56, index) {
+                    var item=provider.followedUpEnquiriesList[index];
+                    return InkWell(
+                      onTap: () {
+                        provider.clearPickUpControllers();
+                        mainPro.toggleDismiss();
+                        provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                          if (customerDetailsModel != null) {
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Customer details not found'))
+                            );
+                          }
+                        });
+                      },
+                      child: FollowUpHomeContainerCustomer_Widget(
+                        customerData: item,
+                      ),
+                    );
+                  });
+            }
+        ),
       ],
     );
   }

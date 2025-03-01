@@ -15,7 +15,6 @@ class CustomerdetailscreenProvider with ChangeNotifier {
   }
 
   DateTime? _selectedToDate; // Default to current date
-
   // Getter
   DateTime? get selectedToDate => _selectedToDate;
 
@@ -144,10 +143,10 @@ class CustomerdetailscreenProvider with ChangeNotifier {
   }
 
   // Add Enquiry
-  int currentIndexEnqu = 0;
+  String currentIndexEnquiry = "";
 
-  void updateIndexCustomerEnqu(int index) {
-    currentIndexEnqu = index;
+  void updateIndexCustomerEnquiry(String  type) {
+    currentIndexEnquiry = type;
     notifyListeners();
   }
 

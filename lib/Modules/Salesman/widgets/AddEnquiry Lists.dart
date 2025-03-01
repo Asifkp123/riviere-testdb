@@ -25,28 +25,22 @@ import '../controllers/customerDetailScreenController.dart';
 import '../views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
 
 // residence
-class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
-  EditEnquiryResidence_Screen_SalseMen({super.key});
-  final TextEditingController residenceCustomerNameController =
-      TextEditingController();
+class AddEnquiryResidenceSalesMan extends StatelessWidget {
+  AddEnquiryResidenceSalesMan({super.key});
+  final TextEditingController residenceCustomerNameController = TextEditingController();
   final TextEditingController mobileNumberController = TextEditingController();
-  final TextEditingController whatsappNumberController =
-      TextEditingController();
+  final TextEditingController whatsappNumberController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController streetNameController = TextEditingController();
   final TextEditingController mainRoadController = TextEditingController();
   final TextEditingController landmarkController = TextEditingController();
   final TextEditingController buildingNameController = TextEditingController();
-  final TextEditingController deliveryDayController =
-      TextEditingController(text: 'Monday');
-  final TextEditingController buildingNumberController =
-      TextEditingController();
+  final TextEditingController deliveryDayController = TextEditingController(text: 'Monday');
+  final TextEditingController buildingNumberController = TextEditingController();
   final TextEditingController floorController = TextEditingController();
   final TextEditingController roomNumberController = TextEditingController();
-  final TextEditingController requiredBottlesController =
-      TextEditingController();
-  final TextEditingController numberOfDispenserController =
-      TextEditingController();
+  final TextEditingController requiredBottlesController = TextEditingController();
+  final TextEditingController numberOfDispenserController = TextEditingController();
   final TextEditingController remarksController = TextEditingController();
 
   @override
@@ -599,8 +593,8 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
 }
 
 //watchman
-class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
-  EditEnquiryWatchman_Screen_SalseMen({super.key});
+class AddEnquiryWatchmanSalesMan extends StatelessWidget {
+  AddEnquiryWatchmanSalesMan({super.key});
   final TextEditingController watchmanNameController = TextEditingController();
   final TextEditingController mobileNumberController = TextEditingController();
   final TextEditingController whatsappNumberController =
@@ -1197,8 +1191,8 @@ class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
 }
 
 // corporate
-class EditEnquiryCorporate_Screen_SalseMen extends StatelessWidget {
-  EditEnquiryCorporate_Screen_SalseMen({super.key});
+class AddEnquiryCorporateSalesMan extends StatelessWidget {
+  AddEnquiryCorporateSalesMan({super.key});
   final TextEditingController companyNameController = TextEditingController();
   final TextEditingController companyMobileNumberController =
       TextEditingController();
@@ -1858,10 +1852,9 @@ class EditEnquiryCorporate_Screen_SalseMen extends StatelessWidget {
     );
   }
 }
-
 // shop
-class EditEnquiryShop_Screen_SalseMen extends StatelessWidget {
-  EditEnquiryShop_Screen_SalseMen({super.key});
+class AddEnquiryShopSalesMan extends StatelessWidget {
+  AddEnquiryShopSalesMan({super.key});
   final TextEditingController shopNameController = TextEditingController();
   final TextEditingController shopMobileNumberController =
       TextEditingController();

@@ -294,64 +294,64 @@ double fiveGallonTotalPrize=0;
     notifyListeners();
   }
 
-  List<ProductModel>petBottleList=[
-    ProductModel('assets/petBottles/220ml.png',"220 ml x 1 Carton", "10", 0,false,'',"PetBottle"),
-    ProductModel('assets/petBottles/220ml.png', "330 ml x 24 Pcs", "10", 0,false,'',"PetBottle"),
-    ProductModel('assets/petBottles/220ml.png',"500 ml x 24 Pcs", "10", 0,false,'',"PetBottle"),
-    ProductModel('assets/petBottles/220ml.png',"1.5 Ltr x 12 Pcs", "10",0,false,'',"PetBottle"),
-  ];
-List<ProductModel2>petBottleList2=[];
-  fetchPetBottles() {
-    db.collection("PRODUCTS").get().then((value) {
-      if (value.docs.isNotEmpty) {
-        petBottleList2.clear(); // Clear the list before adding new items
 
-        for (var element in value.docs) {
-          Map<dynamic, dynamic> map = element.data() as Map;
+List<ProductModel>petBottleList=[];
+List<ProductModel>accessoriesList=[];
+List<ProductModel>productsList=[];
+
+  Future<void> fetchPetBottlesAndAccessories(String region) async {
+    print("Fetching products for region: $region");
+
+    try {
+      petBottleList.clear();
+      productsList.clear();
+      accessoriesList.clear();
+
+      final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
+      if (snapshot.docs.isNotEmpty) {
+        for (var document in snapshot.docs) {
+          Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
           String price = '';
           String offerPrice = '';
           String offPrice = '';
-
-          if (map["PRODUCT_PRICE"] != null && map["PRODUCT_PRICE"]["AJMAN"] != null) {
-            // Get price data directly from AJMAN region
-            var ajmanData = map["PRODUCT_PRICE"]["AJMAN"];
-            price = ajmanData['PRICE'] ?? '';
-            offerPrice = ajmanData['OFFER_PRICE'] ?? '';
-            offPrice = ajmanData['OFF_PRICE'] ?? '';
-
-            // For debugging
-            print("price ... ${price}");
-            print("OFFER_PRICE ... ${offerPrice}");
-            print("OFF_PRICE ... ${offPrice}");
+          if (map["PRODUCT_PRICE"] != null && map["PRODUCT_PRICE"][region] != null) {
+            var regionData = map["PRODUCT_PRICE"][region];
+            price = regionData['PRICE'] ?? '';
+            offerPrice = regionData['OFFER_PRICE'] ?? '';
+            offPrice = regionData['OFF_PRICE'] ?? '';
           }
-          if (price.isNotEmpty) {
-            petBottleList2.add(ProductModel2(
-                map["PRODUCT_IMAGE"] ?? "",
-                map["PRODUCT_NAME"] ?? "",
-                price,
-                1,
-                false,
-                '', // No need for the entire price map
-                map["PRODUCT_CATEGORY"] ?? "",
-                offerPrice,
-                offPrice,
-                map["PRODUCT_SUBCATEGORY"] ?? ""
-            ));
-          }
+
+            String productCategory = map["PRODUCT_CATEGORY_NAME"] ?? "";
+            productsList.add(
+                ProductModel(
+                    map["PRODUCT_IMAGE"] ?? "",
+                    map["PRODUCT_NAME"] ?? "",
+                    price,
+                    0,
+                    false,
+                    '',
+                    productCategory,
+                    offerPrice,
+                    offPrice,
+                    region
+                )
+            );
+
         }
-
+        petBottleList = productsList
+            .where((item) => item.productCategory == "Pet Bottles")
+            .toList();
+        accessoriesList = productsList
+            .where((item) => item.productCategory == "Accessories")
+            .toList();
         notifyListeners();
       }
-    });
+    } catch (error) {
+      print("Error fetching products: $error");
+    }
   }
 
-  List<ProductModel>accessoriesList=[
-    ProductModel('assets/hot&Cool Dispenser.png',"Hot & Cool Dispenser", "350",0, false,'',"Accessories"),
-    ProductModel('assets/images/bottle rak.png', "Bottle Rak", "20", 0,false,'',"Accessories"),
-    ProductModel('assets/miniwaterdispenser.png',"Mini Water Dispenser", "30",0, false,'',"Accessories"),
-    ProductModel('assets/manual pump.png',"Manual Pump", "15",0,false,'',"Accessories"),
-    ProductModel('assets/Tissue.png',"Tissue 1*5 150 double ply", "9",0,false,'',"Accessories"),
-  ];
   List<int> selectedBottles = [];
   List<int> selectedAccessories = [];
   // Add new methods for multiple selection
@@ -400,6 +400,23 @@ List<ProductModel2>petBottleList2=[];
     notifyListeners();
   }
 
+   List<CustomerTypeModel> customerCategoryList = [];
+fetchCustomerCategory(){
+  customerCategoryList.clear();
+    db.collection("CUSTOMER_TYPES").get().then((value){
+      if(value.docs.isNotEmpty){
+        customerCategoryList.clear();
+        for(var element in value.docs){
+          Map<dynamic,dynamic>map=element.data();
+          customerCategoryList.add(CustomerTypeModel(
+            map["CUSTOMER_NAME"]??'',
+            map["CUSTOMER_ID"]??'',));
+        }
+        notifyListeners();
+      }
+    });
+    
+}
 
   /// add enquiry settings
   TextEditingController enquiryCustomerNameCt = TextEditingController();
@@ -431,8 +448,8 @@ List<ProductModel2>petBottleList2=[];
   DateTime enquiryFollowUpDate=DateTime.now();
   double enquiryBuildingLocationLatitude=0;
   double enquiryBuildingLocationLongitude=0;
-  String paymentMode="Cash";
-  String paymentTerm="6 month";
+  String paymentMode="";
+  String paymentTerm="";
   bool enquiryDndStatus=false;
   String salesPaymentType = '';
   void setSelectedPaymentType(String? value) {
@@ -475,8 +492,8 @@ List<ProductModel2>petBottleList2=[];
 
 
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
-      String userPhone,String docId,String addedType,String fromWhere) async {
-    print("entere to add enquiry");
+      String userPhone,String docId,String addedType,String fromWhere,String loginUserType) async {
+    print("entered to add enquiry");
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
     DateTime now = DateTime.now();
@@ -484,10 +501,9 @@ List<ProductModel2>petBottleList2=[];
     /// add new location
     bool containsLocation = filteredLocationList.any((location) => location.locationName ==  enquiryCustomerLocationCt.text);
     if(!containsLocation){
-      print("entere to add enquiry");
       addNewLocation(route,region,userId,userName,userPhone);
     }
-    bool containsBuildingName = filteredBuildingsList.any((location) => location.buildingName ==  enquiryCustomerBuildingNameCt.text,);
+    bool containsBuildingName = filteredBuildingsList.any((location) => location.buildingName == enquiryCustomerBuildingNameCt.text,);
     if(!containsBuildingName){
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
     }
@@ -541,7 +557,7 @@ List<ProductModel2>petBottleList2=[];
       enquiryMap["ADDED_BY_ID"]=userId;
       enquiryMap["ADDED_BY_NAME"]=userName;
       enquiryMap["ADDED_BY_PHONE"]=userPhone;
-      enquiryMap["ADDED_ADMIN_TYPE"]="SALES_EXECUTIVE";
+      enquiryMap["ADDED_ADMIN_TYPE"]=loginUserType;
       enquiryMap["ADDED_BY_DATE"]=now;
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
@@ -561,7 +577,7 @@ List<ProductModel2>petBottleList2=[];
       customerMap["ADDED_BY_ID"]=userId;
       customerMap["ADDED_BY_NAME"]=userName;
       customerMap["ADDED_BY_PHONE"]=userPhone;
-      customerMap["ADDED_ADMIN_TYPE"]="SALES_EXECUTIVE";
+      customerMap["ADDED_ADMIN_TYPE"]=loginUserType;
       customerMap["ADDED_BY_DATE"]=now;
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
 
@@ -570,7 +586,7 @@ List<ProductModel2>petBottleList2=[];
       enquiryMap["EDITED_BY_ID"]=userId;
       enquiryMap["EDITED_BY_NAME"]=userName;
       enquiryMap["EDITED_BY_PHONE"]=userPhone;
-      enquiryMap["EDITED_ADMIN_TYPE"]="SALES_EXECUTIVE";
+      enquiryMap["EDITED_ADMIN_TYPE"]=loginUserType;
       enquiryMap["EDITED_BY_DATE"]=now;
       enquiryMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       //// customer details
@@ -580,7 +596,7 @@ List<ProductModel2>petBottleList2=[];
       customerMap["EDITED_BY_ID"]=userId;
       customerMap["EDITED_BY_NAME"]=userName;
       customerMap["EDITED_BY_PHONE"]=userPhone;
-      customerMap["EDITED_ADMIN_TYPE"]="SALES_EXECUTIVE";
+      customerMap["EDITED_ADMIN_TYPE"]=loginUserType;
       customerMap["EDITED_BY_DATE"]=now;
       customerMap["EDITED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
 
@@ -690,8 +706,6 @@ if(fromWhere == "NEW"){
     }
 
     isEnquiryLoaderOff();
-
-    // Enquiry saved successfully
     notifyListeners();
 
   }
@@ -755,6 +769,7 @@ if(fromWhere == "NEW"){
     }
     notifyListeners();
   }
+  
 
   clearAddEnquiryControllers(){
     isEnquiryLoading = false;
@@ -788,8 +803,8 @@ if(fromWhere == "NEW"){
      enquiryBuildingLocationLatitude=0;
      enquiryBuildingLocationLongitude=0;
     enquiryCustomerDeliveryDayCt.text="";
-     paymentMode="Cash";
-     paymentTerm="6 month";
+     paymentMode="";
+     paymentTerm="";
      enquiryDndStatus=false;
     isSameAsMobile=false;
      salesPaymentType = '';
@@ -816,7 +831,6 @@ if(fromWhere == "NEW"){
     isContinueEnquiry=false;
     notifyListeners();
   }
-
   addEnquiryFromContinue(String key) async {
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
@@ -861,7 +875,6 @@ if(fromWhere == "NEW"){
     isContinueEnquiry=false;
     notifyListeners();
   }
-
   ///update follow up history
   DateTime? followUpDate =DateTime.now();
   void followupPickDate(BuildContext context,var initialDate) async {
@@ -887,6 +900,7 @@ if(fromWhere == "NEW"){
   }
 
 editFollowUpDate(DateTime followUpDate){
+  enquiryCustomerRemarkCt.clear();
   enquiryCustomerFollowUpDateCt.text=outputDateFormat.format(followUpDate);
   notifyListeners();
 }
@@ -900,6 +914,7 @@ editFollowUpDate(DateTime followUpDate){
       "REMARKS":enquiryCustomerRemarkCt.text,
     };
     await db.collection("ENQUIRIES").doc(enquiryId).update({
+      "ENQUIRY_STATUS":"FOLLOWUP",
       "FOLLOWUP_STATUS":"VIEWED",
       "FOLLOWUP_STATUS_DATE":DateTime.now(),
       "FOLLOW_UP_DATE":followUpDate,
@@ -909,6 +924,7 @@ editFollowUpDate(DateTime followUpDate){
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryId);
     int index = enquiriesList.indexWhere((element) => element.enquiryId == enquiryId);
     if(index!=-1){
+      enquiriesList[index].enquiryStatus="FOLLOWUP";
       enquiriesList[index].followUpStatus="VIEWED";
       enquiriesList[index].followUpDate=followUpDate!;
     }
@@ -977,6 +993,7 @@ editFollowUpDate(DateTime followUpDate){
       };
       await db.collection("ENQUIRIES").doc(enquiryData.enquiryId).update({
         "FOLLOWUP_STATUS":"VIEWED",
+        "ENQUIRY_STATUS":"FOLLOWUP",
         "FOLLOWUP_STATUS_DATE":DateTime.now(),
         "FOLLOW_UP_DATE":followUpDate,
         "FOLLOW_UP_DATE_MILLIS":followUpDate!.millisecondsSinceEpoch,
@@ -985,6 +1002,7 @@ editFollowUpDate(DateTime followUpDate){
       filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
       int index = enquiriesList.indexWhere((element) => element.enquiryId == enquiryData.enquiryId);
       if(index!=-1){
+        enquiriesList[index].enquiryStatus="FOLLOWUP";
         enquiriesList[index].followUpStatus="VIEWED";
         enquiriesList[index].followUpDate=followUpDate!;
       }
@@ -1027,11 +1045,13 @@ editFollowUpDate(DateTime followUpDate){
   /// fetch location
   List<LocationModel>locationList=[];
   List<LocationModel>filteredLocationList=[];
-  fetchLocation() async {
+  fetchLocation(String route,String region) async {
     try {
       filteredLocationList.clear();
       locationList.clear();
-      final QuerySnapshot querySnapshot = await db.collection("LOCATIONS").get();
+      final QuerySnapshot querySnapshot = await db.collection("LOCATIONS")
+          // .where("LOCATION_ROUTE",isEqualTo:route).where("LOCATION_REGION",isEqualTo:region)
+          .get();
       if (querySnapshot.docs.isNotEmpty) {
         locationList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
@@ -1052,20 +1072,24 @@ editFollowUpDate(DateTime followUpDate){
 
   List<BuildingModel>buildingsList=[];
   List<BuildingModel>filteredBuildingsList=[];
+
   fetchBuildings() async {
     try {
       filteredBuildingsList.clear();
       buildingsList.clear();
-      print("ddjdjnnenn");
-      final QuerySnapshot querySnapshot = await db.collection("BUILDINGS").get();
+      final QuerySnapshot querySnapshot = await db.collection("BUILDINGS")
+          // .where("ROUTE",isEqualTo:route).where("REGION",isEqualTo:region)
+          .get();
       if (querySnapshot.docs.isNotEmpty) {
         buildingsList = querySnapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
           return BuildingModel(
-            data["BUILDING_ID"] ?? "",
-            data["BUILDING_NAME"] ?? "",
+            data["BUILDING_ID"]??"",
+            data["BUILDING_NAME"]?? "",
             data["BUILDING_NUMBER"] ?? "",
             data["ROUTE"] ?? "",
+            data["BUILDING_LOCATION"] ?? "",
+            data["DELIVERY_DAY"] ?? "",
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
             data["LATITUDE"].toDouble()??0,
@@ -1106,7 +1130,7 @@ editFollowUpDate(DateTime followUpDate){
     }
   }
 
-addNewLocation(String route,String region,String userId,String userName,String userPhone){
+addNewLocation(String route,String region,String userId,String userName,String userPhone) async {
   HashMap<String, Object> addMap = HashMap();
   String key = DateTime.now().microsecondsSinceEpoch.toString();
   locationList.add(LocationModel(key, enquiryCustomerLocationCt.text, region, route));
@@ -1122,14 +1146,14 @@ addNewLocation(String route,String region,String userId,String userName,String u
   addMap["LOCATION_NAME"] =enquiryCustomerLocationCt.text;
   addMap["LOCATION_REGION"] =region;
   addMap["LOCATION_ROUTE"] =route;
-  db.collection("LOCATIONS").doc(key).set(addMap);
+  await db.collection("LOCATIONS").doc(key).set(addMap);
 }
 
-addNewBuildingName(String route,String region,String regionId,String userId,String userName,String userPhone){
+addNewBuildingName(String route,String region,String regionId,String userId,String userName,String userPhone) async {
   HashMap<String, Object> addMap = HashMap();
   String key = DateTime.now().millisecondsSinceEpoch.toString();
   buildingsList.add(BuildingModel(key, enquiryCustomerBuildingNameCt.text,enquiryCustomerBuildingNumberCt.text,
-      route,region, regionId,enquiryBuildingLocationLatitude,enquiryBuildingLocationLongitude));
+      route,enquiryCustomerBuildingLocationCt.text,enquiryCustomerDeliveryDayCt.text,region, regionId,enquiryBuildingLocationLatitude,enquiryBuildingLocationLongitude));
   filteredBuildingsList = List.from(buildingsList);
   addMap["BUILDING_ID"] ="B$key";
   addMap["ADDED_BY"] =userName;
@@ -1147,7 +1171,10 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
   addMap["STREET_NAME"] =enquiryCustomerStreetCt.text;
   addMap["LATITUDE"] =enquiryBuildingLocationLatitude;
   addMap["LONGITUDE"] =enquiryBuildingLocationLongitude;
-  db.collection("BUILDINGS").doc(key).set(addMap);
+  addMap["BUILDING_LOCATION"] =enquiryCustomerBuildingLocationCt.text;
+  addMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
+  await db.collection("BUILDINGS").doc(key).set(addMap);
+
 }
 
 /// set location
@@ -1225,7 +1252,7 @@ setSelectedCurrentSupplier(){
   List<dynamic> salesExecutiveRouteList=[];
   fetchSalesExecutiveRoutes(String staffId) async {
     salesExecutiveRouteList.clear();
-    print("ddjsnfnunfun "+staffId);
+    print("ddjsnfnunfun $staffId");
     try {
       final docSnapshot = await db.collection("STAFF_DETAILS").doc(staffId).get();
       if (docSnapshot.exists) {
@@ -1234,6 +1261,7 @@ setSelectedCurrentSupplier(){
             ? List<dynamic>.from(map['STAFF_ROUTE'])
             : [];
         salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
+        selectedRoute=salesExecutiveRouteList.first;
         notifyListeners();
       }
     } catch (error) {
@@ -1259,18 +1287,18 @@ homeListLoaderOn(){
     notifyListeners();
   }
 
-  Future<void> fetchEnquiries(String userId, String enquiryStatus,var startDate,var endDate) async {
+  Future<void> fetchEnquiries(String userId,String enquiryStatus,String regionId,String route,var startDate,var endDate) async {
     homeListLoaderOn();
+    searchController.clear();
     filterEnquiriesList.clear();
     enquiriesList.clear();
     enquiryStatusCount=0;
     QuerySnapshot querySnapshot;
-
     switch(enquiryStatus){
       case "FOLLOWUP":
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ENQUIRY_STATUS", isEqualTo: "SAVED")
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOWUP'])
             .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
             .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("FOLLOW_UP_DATE", descending: true)
@@ -1279,10 +1307,19 @@ homeListLoaderOn(){
       case "SAVED":
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ENQUIRY_STATUS", isEqualTo: 'SAVED')
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOWUP'])
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
             // .orderBy("ENQUIRY_DATE", descending: true)
+            .orderBy("ADDED_BY_DATE", descending: true)
+            .get();
+        break;
+      case "CUSTOMERS":
+        querySnapshot = await db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOWUP'])
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("ADDED_BY_DATE", descending: true)
             .get();
         break;
@@ -1530,7 +1567,13 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
     notifyListeners();
   }
   TextEditingController _searchController = TextEditingController();
+  bool isTextFieldIsActivated = false;
+  void showSearchFilters() {
+    isTextFieldIsActivated = true;
+    notifyListeners();
+  }
   void clearCustomerSearch() {
+    isTextFieldIsActivated = false;
     _selectedContainer = "";
     _searchController.clear();
     searchAllCustomersList.clear();
@@ -1548,8 +1591,10 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
   }
 
   List<EnquiryModel>searchAllCustomersList=[];
-fetchAllCustomers(String fromWhere,String userId,String route,String query) async {
+fetchAllCustomers(String fromWhere,String userId,String regionId,String route,String query) async {
   loadingCustomersOn();
+  print("region id :"+regionId);
+  print("route :"+route);
 searchAllCustomersList.clear();
   QuerySnapshot<Map<String, dynamic>> nameSnapshot;
   QuerySnapshot<Map<String, dynamic>> numberSnapshot;
@@ -1557,11 +1602,15 @@ searchAllCustomersList.clear();
     case "Customer":
       nameSnapshot= await db
           .collection('CUSTOMERS')
+          .where("REGION_ID",isEqualTo:regionId)
+          .where("ROUTE",isEqualTo:route)
           .where('NAME_SEARCH', isGreaterThanOrEqualTo: query.toLowerCase())
           .where('NAME_SEARCH', isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
           .get();
       numberSnapshot=await db
           .collection('CUSTOMERS')
+          .where("REGION_ID",isEqualTo:regionId)
+          .where("ROUTE",isEqualTo:route)
           .where('PHONE', isGreaterThanOrEqualTo: query)
           .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff')
           .get();
@@ -1588,7 +1637,6 @@ searchAllCustomersList.clear();
    customersList.clear();
 searchAllCustomersList.clear();
       for (var element in combinedResults) {
-        print("djjjjjjjjjjjjjjjjjjjjjsjs : $element");
         Map<String, dynamic> map = element.data();
         DateTime enquiryDate=DateTime.now();
         DateTime followUpDate=DateTime.now();

@@ -28,10 +28,10 @@ import '../../../../controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 
 class AddEnquiryCorporate_Screen extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId;
+  String userId,userName,userPhone,region,regionId,fromWhere,enquiryId,loginUserType,route;
   final GlobalKey<FormState> formKey;
    AddEnquiryCorporate_Screen({super.key,required this.formKey,required this.userId,required this.userName,
-     required this.userPhone,required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,});
+     required this.userPhone,required this.region,required this.regionId,required this.fromWhere,required this.enquiryId,required this.loginUserType,required this.route,});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -959,7 +959,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                         text: 'Save as Enquiry',
                           onPressed: () {
                             if (formKey.currentState!.validate()) {
-                              if (value3.selectedRoute.isNotEmpty) {
+                              if(loginUserType =="SALESMAN"){
                                 if (value3.selectedCustomerCategory.isNotEmpty) {
                                   String key;
                                   if(fromWhere=="NEW"){
@@ -969,14 +969,33 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                   }
                                   value3.isEnquiryLoaderOn();
                                   if(value3.isEnquiryLoading){
-                                    value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                    value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,loginUserType);
                                   }
                                 } else{
                                   value3.showSnackbar(context, "Please select customer category");
                                 }
-                              } else{
-                                value3.showSnackbar(context, "Please select route");
+                              }else{
+                                if (value3.selectedRoute.isNotEmpty) {
+                                  if (value3.selectedCustomerCategory.isNotEmpty) {
+                                    String key;
+                                    if(fromWhere=="NEW"){
+                                      key="EN${DateTime.now().millisecondsSinceEpoch}";
+                                    }else{
+                                      key=enquiryId;
+                                    }
+                                    value3.isEnquiryLoaderOn();
+                                    if(value3.isEnquiryLoading){
+                                      value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere,loginUserType);
+                                    }
+                                  } else{
+                                    value3.showSnackbar(context, "Please select customer category");
+                                  }
+                                }
+                                else{
+                                  value3.showSnackbar(context, "Please select route");
+                                }
                               }
+
                             }
                           }
                       ),

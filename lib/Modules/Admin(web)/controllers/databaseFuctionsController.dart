@@ -12,13 +12,14 @@ class DatabaseFunctionProvider with ChangeNotifier {
   final TextEditingController currentSupplierController =
       TextEditingController();
   final TextEditingController buildingNameController = TextEditingController();
+  final TextEditingController searchController = TextEditingController();
   List<SupplierModel> _suppliersList = [];
   List<SupplierModel> get suppliersList => _suppliersList;
 
   List<BuildingsDetails> _buildingsList = [];
   List<BuildingsDetails> _filteredBuildings = [];
   List<BuildingsDetails> get filteredBuildings => _filteredBuildings;
-
+  int? customersCount;
   String _selectedLocation = '';
   String get selectedLocation => _selectedLocation;
 
@@ -67,10 +68,17 @@ class DatabaseFunctionProvider with ChangeNotifier {
     }
   }
 
-  List<CustomerDetails> _customersList = [];
-  List<int> customersDetail = [
+  String _selectedCity = 'All';
 
-  ];
+  String get selectedCity => _selectedCity;
+
+  void setSelectedCity(String city) {
+    _selectedCity = city;
+    notifyListeners();
+  }
+
+  List<CustomerDetails> _customersList = [];
+  List<int> customersDetail = [];
 
   List<CustomerDetails> _filteredCustomers = [];
   List<CustomerDetails> get filteredCustomers => _filteredCustomers;
@@ -103,7 +111,40 @@ class DatabaseFunctionProvider with ChangeNotifier {
     }
   }
 
+  List<RegionModel> _regionsList = [];
+  List<RegionModel> get regionsList => _regionsList;
+
+  Future<void> fetchRegions() async {
+    try {
+      final QuerySnapshot snapshot = await db
+          .collection("REGIONS")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _regionsList.clear();
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _regionsList.add(RegionModel(
+            doc.id,
+            data['REGION_NAME'] ?? '',
+          ));
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error fetching regions: $e');
+      _regionsList = [];
+      notifyListeners();
+    }
+  }
+
+  List<String> getRegionNames() {
+    return _regionsList.map((region) => region.regionName).toList();
+  }
+
   DatabaseFunctionProvider() {
+    fetchRegions();
     getRouteDetails();
     getRegionsForAdmin();
     getJobRollForAdmin();
@@ -113,6 +154,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
     getCustomerTypes();
     getCustomers();
     fetchJobRoles();
+    _filterCustomers();
   }
 
   /// **Add Route to Firestore**
@@ -141,7 +183,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String _selectedRegion = '';
+  String _selectedRegion = 'All';
   String get selectedRegion => _selectedRegion;
 
   String _selectedRoute = '';
@@ -245,7 +287,16 @@ class DatabaseFunctionProvider with ChangeNotifier {
   }
 
   List<String> getLocationNamesForSelectedRouteAndRegion() {
-    return _filteredLocations.map((loc) => loc.locationName).toList();
+    if (_selectedRegion.isEmpty || _selectedRoute.isEmpty) {
+      return [];
+    }
+
+    return _locationsList
+        .where((location) =>
+            location.regionName == _selectedRegion &&
+            location.routeNo == _selectedRoute)
+        .map((location) => location.locationName)
+        .toList();
   }
 
   // Optional: Method to get routes for a specific region
@@ -524,15 +575,16 @@ class DatabaseFunctionProvider with ChangeNotifier {
         for (var doc in snapshot.docs) {
           final data = doc.data() as Map<String, dynamic>;
           _buildingsList.add(BuildingsDetails(
-            doc.id,
-            data['REGION'] ?? '',
-            data['REGION_ID'] ?? '',
-            data['BUILDING_NAME'] ?? '',
-            data['BUILDING_NUMBER'] ?? '',
-            (data['LATITUDE'] ?? 0.0).toDouble(),
-            (data['LONGITUDE'] ?? 0.0).toDouble(),
-            data['STREET_NAME'] ?? '',
-          ));
+              doc.id,
+              data['REGION'] ?? '',
+              data['REGION_ID'] ?? '',
+              data['BUILDING_NAME'] ?? '',
+              data['BUILDING_NUMBER'] ?? '',
+              (data['LATITUDE'] ?? 0.0).toDouble(),
+              (data['LONGITUDE'] ?? 0.0).toDouble(),
+              data['STREET_NAME'] ?? '',
+              data["BUILDING_LOCATION"] ?? '',
+              data["BUILDING_ROUTE"] ?? ''));
         }
         _filterBuildings();
         print('Fetched ${_buildingsList.length} buildings');
@@ -743,8 +795,9 @@ class DatabaseFunctionProvider with ChangeNotifier {
   }
 
   void _filterCustomers() {
-    if (_selectedRegion.isEmpty) {
-      _filteredCustomers = [];
+    if (_selectedRegion.isEmpty || _selectedRegion == 'All') {
+      _filteredCustomers = List.from(
+          _customersList); // Show all customers when 'All' is selected
       return;
     }
 
@@ -899,5 +952,27 @@ class DatabaseFunctionProvider with ChangeNotifier {
       print('Error updating customer: $e');
       rethrow;
     }
+  }
+
+  void searchCustomers(String query) {
+    if (query.isEmpty) {
+      _filterCustomers(); // Reset to normal filtered list
+      return;
+    }
+
+    query = query.toLowerCase();
+    _filteredCustomers = _customersList.where((customer) {
+      return customer.customerName.toLowerCase().contains(query) ||
+          customer.customerId.toLowerCase().contains(query) ||
+          customer.mobileNumber.toLowerCase().contains(query);
+    }).toList();
+
+    notifyListeners();
+  }
+
+  void clearSearch() {
+    searchController.clear();
+    _filterCustomers(); // Reset filters
+    notifyListeners();
   }
 }

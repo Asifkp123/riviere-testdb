@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
@@ -17,14 +18,16 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../../../Constants/pdfGenerate.dart';
+import '../../../../../Salesman/views/navBarScreen/navBarScreen.dart';
 import '../../../../models/customerDetailsModel.dart';
 
 class AgreementReceiptScreenSE extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId;
+  String userId,userName,userPhone,region,regionId,route,loginUserType;
   final CustomerDetailsModel customerData;
   final List<Map<String, dynamic>> items;
   final double totalAmount;
-   AgreementReceiptScreenSE({super.key,required this.customerData,required this.items,required this.totalAmount,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,});
+   AgreementReceiptScreenSE({super.key,required this.customerData,required this.items,required this.totalAmount,required this.userId,required this.userName,
+     required this.userPhone,required this.region,required this.regionId,required this.route,required this.loginUserType,});
 
   @override
   Widget build(BuildContext context) {
@@ -183,13 +186,12 @@ class AgreementReceiptScreenSE extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: "Submit",
                 onPressed: () {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => BottomNavigation(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,),
-                    ),
-                    (Route<dynamic> route) => false,
-                  );
+                  if(loginUserType=="Sales Executive"){
+                    pushAndRemoveUntil(BottomNavigation(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                  }else{
+                    pushAndRemoveUntil(NavBarScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+
+                  }
                 },
               ),
             ),

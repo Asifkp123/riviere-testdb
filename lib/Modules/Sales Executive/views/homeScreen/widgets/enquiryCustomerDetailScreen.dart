@@ -143,7 +143,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                     provider.setProcessing(true); // Set the flag to true
                                     try {
                                       provider.clearAddEnquiryControllers();
-                                      await provider.fetchLocation();
+                                      await provider.fetchLocation(provider.selectedRoute,region);
                                       await provider.fetchBuildings();
                                       await provider.fetchSuppliers();
                                       provider.getCustomerDetails(customerData.enquiryId).then((customerDetailsModel) {
@@ -157,7 +157,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                               region: region,
                                               regionId: regionId,
                                               fromWhere: 'EDIT',
-                                              enquiryId: customerData.enquiryId,
+                                              enquiryId: customerData.enquiryId
                                             ),
                                             context,
                                           );
@@ -742,7 +742,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                 onPressed: () {
                   if(!provider.isNotFollowUp){
                     provider.clearAddEnquiryControllers();
-                    callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'NEW',), context);
+                    callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive',), context);
                     //
                     // Navigator.push(
                     //     context, MaterialPageRoute(builder: (context) => SalesDetailsScreen(),

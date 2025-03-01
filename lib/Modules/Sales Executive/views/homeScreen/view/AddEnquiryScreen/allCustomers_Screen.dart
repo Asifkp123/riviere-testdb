@@ -19,8 +19,8 @@ import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../controller/salesExecutiveHomeScreenProvider.dart';
 
 class AllCustomersScreen extends StatelessWidget {
-  String userId;
-  AllCustomersScreen({super.key,required this.userId});
+  String userId,region,regionId;
+  AllCustomersScreen({super.key,required this.userId,required this.region,required this.regionId});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -71,14 +71,13 @@ class AllCustomersScreen extends StatelessWidget {
                         )
                       : null,
                   onSubmitted: (value) {
-                    sePro.isTextFieldIsActivated = false;
+                    saleExProvider.isTextFieldIsActivated = false;
                   },
                   onTap: () {
-                    sePro.showSearchFilters();
+                    saleExProvider.showSearchFilters();
                   },
                   onChanged: (text) {
-                    saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,saleExProvider.selectedRoute,text);
-                    // Handle search functionality if needed
+                    saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,saleExProvider.selectedRoute,text);
                   },
                   suffixIcon: saleExProvider.isSearching
                       ? IconButton(
@@ -92,7 +91,7 @@ class AllCustomersScreen extends StatelessWidget {
               }
             ),
           ),
-          if (sePro.isTextFieldIsActivated == true)
+          if (salesExProvider.isTextFieldIsActivated == true)
             if (salesExProvider.selectedContainer.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(left: 14, right: 14, bottom: 14),
@@ -248,7 +247,7 @@ class AllCustomersScreen extends StatelessWidget {
                         size: 12,
                         color: greenCF08,
                       ),
-                      SizedBox(width: 2),
+                      const SizedBox(width: 2),
                       Text_Widget(
                         text: 'New',
                         fontSize: font12,

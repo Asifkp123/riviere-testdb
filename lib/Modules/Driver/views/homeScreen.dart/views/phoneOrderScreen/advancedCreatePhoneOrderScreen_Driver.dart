@@ -111,11 +111,9 @@ class _AdvancedCreatePhoneOrderScreen_DriverState
                                       PhoneOrderScreen2_Driver(),
                                 ));
                           },
-                          child: Salesmanorderscard(
-                              showRedGreenIcon: true,
-                              customerType: widget.customerType[index]),
+                          child: SalesmanOrderCard(),
                         ),
-                    separatorBuilder: (context, index) => SizedBox(
+                    separatorBuilder: (context, index) => const SizedBox(
                           height: 16,
                         ),
                     itemCount: widget.customerType.length)

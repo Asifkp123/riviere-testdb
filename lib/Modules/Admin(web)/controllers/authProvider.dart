@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 
 class AuthProviderForAdmin with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;

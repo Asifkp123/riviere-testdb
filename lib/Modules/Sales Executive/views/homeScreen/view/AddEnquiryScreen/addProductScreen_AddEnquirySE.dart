@@ -16,9 +16,6 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-
-   
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -74,6 +71,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
 
                 Consumer<SalesExecutiveProvider>(
                   builder: (context3,provider,child) {
+                    print("dddddddddddddddd : "+provider.petBottleList.length.toString());
                     return ListView.builder(
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: provider.petBottleList.length,
@@ -119,7 +117,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                                           ],
                                           color: whiteFFFF,
                                         ),
-                                        child: Image.asset( provider.petBottleList[index].productImage)),
+                                        child: Image.network( provider.petBottleList[index].productImage)),
                                     Text_Widget(
                                       text:  provider.petBottleList[index].productName,
                                       fontSize: font12,
@@ -195,7 +193,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                                           ],
                                           color: whiteFFFF,
                                         ),
-                                        child: Image.asset( provider.accessoriesList[index].productImage)),
+                                        child: Image.network( provider.accessoriesList[index].productImage)),
                                     Text_Widget(
                                       text:  provider.accessoriesList[index].productName,
                                       fontSize: font12,
@@ -212,7 +210,7 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                   }
                 ),
 
-                SizedBox(
+                const SizedBox(
                   height: 35,
                 )
               ],
