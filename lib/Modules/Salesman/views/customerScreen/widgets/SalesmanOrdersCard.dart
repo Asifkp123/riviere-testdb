@@ -130,10 +130,13 @@ class SalesmanOrderCard extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
-                    child: Text_Widget(
-                      text: customerData.buildingName,
-                      fontSize: font14,
-                      fontweight: wt500,
+                    child: SizedBox(
+                      width: width/1.3,
+                      child: Text_Widget(
+                        text: customerData.buildingName,
+                        fontSize: font14,
+                        fontweight: wt500,
+                      ),
                     ),
                   )
                 ],
