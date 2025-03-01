@@ -17,6 +17,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     getCustomersDetailsSalesManager();
     getAddCustomerCategory();
   }
+
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   // // controllers...........
@@ -24,11 +25,11 @@ class SalesManagerMainProvider with ChangeNotifier {
   TextEditingController customerWhatsappController = TextEditingController();
   TextEditingController customerNameController = TextEditingController();
   TextEditingController customerBuildingLocationController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController customerBuildingNameController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController customerDeliveryDayNameController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController customerRouteController = TextEditingController();
   TextEditingController customerLocationController = TextEditingController();
   TextEditingController customerName = TextEditingController();
@@ -115,6 +116,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   // building location picker.....
   double enquiryBuildingLocationLatitude = 0;
   double enquiryBuildingLocationLongitude = 0;
+
   pickLocationLatAndLongSalesManager(LatLng location, String address) {
     enquiryBuildingLocationLatitude = location.latitude;
     enquiryBuildingLocationLongitude = location.longitude;
@@ -132,6 +134,7 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   // Selected index for customer tab
   int _selectedIndexCustomerTab = 0;
+
   int get selectedIndexCustomerTab => _selectedIndexCustomerTab;
 
   // Category mapping
@@ -152,7 +155,10 @@ class SalesManagerMainProvider with ChangeNotifier {
   // Add Customer type..................
 
   void addCustomerCategory(int selectedIndex) {
-    String categoryId = DateTime.now().millisecondsSinceEpoch.toString();
+    String categoryId = DateTime
+        .now()
+        .millisecondsSinceEpoch
+        .toString();
     String categoryName = buttonName[selectedIndex];
 
     Map<String, dynamic> categoryData = {
@@ -178,7 +184,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       var data = await db
           .collection("CUSTOMER_CATEGORY")
           .where("CUSTOMER_CATEGORY",
-              isEqualTo: buttonName[selectedIndexCustomerTab])
+          isEqualTo: buttonName[selectedIndexCustomerTab])
           .get();
 
       if (data.docs.isNotEmpty) {
@@ -203,7 +209,10 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   // add Customer .............
   Future<void> addCustomersBySalesManager() async {
-    String customerId = DateTime.now().millisecondsSinceEpoch.toString();
+    String customerId = DateTime
+        .now()
+        .millisecondsSinceEpoch
+        .toString();
     await getAddCustomerCategory();
 
     Map<String, dynamic> addCustomerDetails = {
@@ -260,9 +269,9 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
 
     db.collection("CUSTOMERS").doc(customerId).set(
-          addCustomerDetails,
-          SetOptions(merge: true),
-        );
+      addCustomerDetails,
+      SetOptions(merge: true),
+    );
     getAddCustomerCategory();
     getCustomersDetailsSalesManager();
     notifyListeners();
@@ -273,7 +282,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   Future<void> getCustomersDetailsSalesManager() async {
     try {
-      var snapshot = await db.collection("CUSTOMERS").orderBy("CUSTOMER_ID",descending: true).get();
+      var snapshot = await db.collection("CUSTOMERS").orderBy(
+          "CUSTOMER_ID", descending: true).get();
 
       if (snapshot.docs.isNotEmpty) {
         customersListSalesManager.clear();
@@ -357,31 +367,19 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // validate and save ............
+  // validate Building ............
   void validateAndSave(BuildContext context) async {
-    if (customerName.text.isEmpty ||
-        customerMobileNumber.text.isEmpty ||
-        customerLocationController.text.isEmpty ||
-        customerBuildingLocationController.text.isEmpty ||
-        customerRouteController.text.isEmpty ||
-        customerBuildingNameController.text.isEmpty ||
-        customerStreetName.text.isEmpty ||
-        customerLandmark.text.isEmpty ||
-        customerCompanyPhoneNumber.text.isEmpty ||
-        customerAuthorityName.text.isEmpty ||
-        customerDesignation.text.isEmpty) {
+    if (
+        customerBuildingLocationController.text.isEmpty
+        ) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Please fill all the required details before saving.'),
+          content: Text("Please select a building location"),
           backgroundColor: redF0303,
         ),
       );
       return;
     }
-
-    await addCustomersBySalesManager();
-    clearAllCustomerData();
-    back(context);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -431,9 +429,10 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<StaffDetailsClass> salesExecutiveListAcitve = [];
   List<StaffDetailsClass> salesMenList = [];
   bool _isLoading = false;
+
   bool get isLoading => _isLoading;
 
-  Future<void> getAllStaffActive(String region,String jobRole) async {
+  Future<void> getAllStaffActive(String region, String jobRole) async {
     try {
       _isLoading = true;
       notifyListeners();
@@ -485,7 +484,6 @@ class SalesManagerMainProvider with ChangeNotifier {
           );
           salesExecutiveListAcitve.add(staff);
           salesMenList.add(staff);
-
         }
       } else {
         print("No staff found for the given region and job role.");
@@ -497,19 +495,21 @@ class SalesManagerMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   // get SalesMenActive...........
 
 
   // get Count For Active and vacation....
   int activeCountSalesMen = 0;
+
   Future<void> getActiveAndVacationCount() async {
     QuerySnapshot activeSalesMenCount = await FirebaseFirestore.instance
         .collection("STAFF_DETAILS")
-        .where("ACTIVE_CUSTOMER", isEqualTo: "YES").where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
+        .where("ACTIVE_CUSTOMER", isEqualTo: "YES").where(
+        "STAFF_JOB_ROLE", isEqualTo: "Salesman")
         .get();
 
     activeCountSalesMen = activeSalesMenCount.docs.length;
-
   }
 
   // get Driver Details........
@@ -517,7 +517,6 @@ class SalesManagerMainProvider with ChangeNotifier {
   bool driverDataloading = false;
 
   Future<void> getDriver(String region,) async {
-
     driverDataloading = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       notifyListeners();
@@ -527,7 +526,8 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       var datas = await db
           .collection("STAFF_DETAILS")
-          .where("STAFF_JOB_ROLE", isEqualTo: "Driver").where("STAFF_REGION",isEqualTo: region)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Driver").where(
+          "STAFF_REGION", isEqualTo: region)
           .get();
 
       if (datas.docs.isNotEmpty) {
@@ -567,7 +567,6 @@ class SalesManagerMainProvider with ChangeNotifier {
           );
 
           driverList.add(staff);
-
         }
       } else {
         print("No Driver records found in Firebase");
@@ -588,8 +587,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<EnquiryModel> salesExecutiveEnquiryList = [];
   bool isDateFilterActive = false;
 
-  Future<void> getSalesExecutiveEnquiry(String staffId, String status, {bool filterByDate = false}) async {
-
+  Future<void> getSalesExecutiveEnquiry(String staffId, String status,
+      {bool filterByDate = false}) async {
     if (!isDateFilterActive && !filterByDate) {
       await getExecutiveCounts(staffId);
     }
@@ -609,8 +608,12 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       // Date filtering logic
       DateTime selectedDateTime = DateFormat('dd-MM-yyyy').parse(selectedDate);
-      DateTime selectedDateStart = DateTime(selectedDateTime.year, selectedDateTime.month, selectedDateTime.day, 0, 0, 0);
-      DateTime selectedDateEnd = DateTime(selectedDateTime.year, selectedDateTime.month, selectedDateTime.day, 23, 59, 59);
+      DateTime selectedDateStart = DateTime(
+          selectedDateTime.year, selectedDateTime.month, selectedDateTime.day,
+          0, 0, 0);
+      DateTime selectedDateEnd = DateTime(
+          selectedDateTime.year, selectedDateTime.month, selectedDateTime.day,
+          23, 59, 59);
 
       // Today and tomorrow ranges for default filtering
       DateTime now = DateTime.now();
@@ -643,22 +646,28 @@ class SalesManagerMainProvider with ChangeNotifier {
           // When a date is selected from the calendar
           if (status == "FOLLOW_UP") {
             // For follow-ups, filter by follow-up date
-            includeRecord = followUpDate.isAfter(selectedDateStart) && followUpDate.isBefore(selectedDateEnd);
+            includeRecord = followUpDate.isAfter(selectedDateStart) &&
+                followUpDate.isBefore(selectedDateEnd);
           } else {
             // For enquiries and sales, filter by enquiry date
-            includeRecord = enquiryDate.isAfter(selectedDateStart) && enquiryDate.isBefore(selectedDateEnd);
+            includeRecord = enquiryDate.isAfter(selectedDateStart) &&
+                enquiryDate.isBefore(selectedDateEnd);
           }
         } else if (isDateFilterActive) {
           // Default filtering for today/tomorrow
           if (status == "FOLLOW_UP") {
             // For follow-ups, filter by follow-up date
-            bool isToday = followUpDate.isAfter(todayStart) && followUpDate.isBefore(todayEnd);
-            bool isTomorrow = followUpDate.isAfter(tomorrowStart) && followUpDate.isBefore(tomorrowEnd);
+            bool isToday = followUpDate.isAfter(todayStart) &&
+                followUpDate.isBefore(todayEnd);
+            bool isTomorrow = followUpDate.isAfter(tomorrowStart) &&
+                followUpDate.isBefore(tomorrowEnd);
             includeRecord = isToday || isTomorrow;
           } else {
             // For enquiries and sales, filter by enquiry date (today/tomorrow)
-            bool isToday = enquiryDate.isAfter(todayStart) && enquiryDate.isBefore(todayEnd);
-            bool isTomorrow = enquiryDate.isAfter(tomorrowStart) && enquiryDate.isBefore(tomorrowEnd);
+            bool isToday = enquiryDate.isAfter(todayStart) &&
+                enquiryDate.isBefore(todayEnd);
+            bool isTomorrow = enquiryDate.isAfter(tomorrowStart) &&
+                enquiryDate.isBefore(tomorrowEnd);
             includeRecord = isToday || isTomorrow;
           }
         }
@@ -710,8 +719,6 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
 
-
-
   // for salesExecutive expandable date picker.......
 
   bool _isDateVisible = true;
@@ -746,6 +753,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     getSalesExecutiveEnquiry("", currentStatus, filterByDate: true);
     notifyListeners();
   }
+
   // Count all tabs data (needed for initial load)
   Future<void> countAllTabsData(String staffId) async {
     await _getTabCount(staffId, "SAVED");
@@ -755,7 +763,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   // Helper method to get counts for tabs
-  Future<void> _getTabCount(String staffId, String status, {bool isFollowUp = false}) async {
+  Future<void> _getTabCount(String staffId, String status,
+      {bool isFollowUp = false}) async {
     // Create query base
     Query query = FirebaseFirestore.instance
         .collection("ENQUIRIES")
@@ -782,8 +791,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             Timestamp timestamp = map['FOLLOW_UP_DATE'];
             DateTime followUpDate = timestamp.toDate();
 
-            bool isToday = followUpDate.isAfter(todayStart) && followUpDate.isBefore(todayEnd);
-            bool isTomorrow = followUpDate.isAfter(tomorrowStart) && followUpDate.isBefore(tomorrowEnd);
+            bool isToday = followUpDate.isAfter(todayStart) &&
+                followUpDate.isBefore(todayEnd);
+            bool isTomorrow = followUpDate.isAfter(tomorrowStart) &&
+                followUpDate.isBefore(tomorrowEnd);
 
             if (isToday || isTomorrow) {
               count++;
@@ -795,8 +806,10 @@ class SalesManagerMainProvider with ChangeNotifier {
             Timestamp timestamp = map['ENQUIRY_DATE'];
             DateTime enquiryDate = timestamp.toDate();
 
-            bool isToday = enquiryDate.isAfter(todayStart) && enquiryDate.isBefore(todayEnd);
-            bool isTomorrow = enquiryDate.isAfter(tomorrowStart) && enquiryDate.isBefore(tomorrowEnd);
+            bool isToday = enquiryDate.isAfter(todayStart) &&
+                enquiryDate.isBefore(todayEnd);
+            bool isTomorrow = enquiryDate.isAfter(tomorrowStart) &&
+                enquiryDate.isBefore(tomorrowEnd);
 
             if (isToday || isTomorrow) {
               count++;
@@ -841,7 +854,8 @@ class SalesManagerMainProvider with ChangeNotifier {
   int followUpCount = 0;
   int enquiriesCount = 0;
 
-  Future<void> getExecutiveCounts(String staffId,{bool filterByFollowUpDate = false}) async {
+  Future<void> getExecutiveCounts(String staffId,
+      {bool filterByFollowUpDate = false}) async {
     String selectedDate = this.selectedDate;
     // Get SALE count
     QuerySnapshot salesSnapshot = await FirebaseFirestore.instance
@@ -873,11 +887,193 @@ class SalesManagerMainProvider with ChangeNotifier {
     enquiriesCount = enruiriesSnapShot.docs.length;
     notifyListeners();
   }
+
   void resetAllCounts() {
     salesCount = 0;
     followUpCount = 0;
     enquiriesCount = 0;
     notifyListeners();
+  }
+
+  /// new Customer.......................
+
+  TextEditingController dsrBottles = TextEditingController();
+
+// week dropdown  dropDown.....
+  void clearAllSelections() {
+    _selectedWeek = "All";
+    _salesExecutive = "All";
+    _routes = "All";
+    dsrBottles.clear();
+
+    notifyListeners();
+  }
+
+  String _selectedWeek = "All";
+
+  String get selectedWeek => _selectedWeek;
+
+  void setSelectedWeek(String newWeek) {
+    _selectedWeek = newWeek;
+    notifyListeners();
+  }
+
+  // salesExecutive dropDown......
+
+  String _salesExecutive = "All";
+  List<String> salesExecutives = ["All"];
+  List<String> allRoutes = ["All"];
+
+  String get salesExecutive => _salesExecutive;
+
+  void setSalesExecutive(String newSalesExecutive) {
+    _salesExecutive = newSalesExecutive;
+    _routes = "All";
+    filterRoutesForSalesExecutive();
+    notifyListeners();
+  }
+
+// get names.......
+  Future<void> getSalesExecutiveNames() async {
+    try {
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          .get();
+
+      salesExecutives = ["All"];
+      salesExecutives.addAll(
+        querySnapshot.docs.map((doc) =>
+        (doc.data() as Map<String,
+            dynamic>)['STAFF_NAME'] as String),
+      );
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching Sales Executives Name: $e");
+    }
+  }
+
+  //  Filter Routes Based on Sales Executive Selection .....
+
+  Future<void> filterRoutesForSalesExecutive() async {
+    try {
+      if (_salesExecutive == "All") {
+
+        await getRouteNumbers();
+      } else {
+        QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+            .collection('STAFF_DETAILS')
+            .where('STAFF_NAME', isEqualTo: _salesExecutive)
+            .get();
+
+        if (querySnapshot.docs.isNotEmpty) {
+          var staffData = querySnapshot.docs.first.data() as Map<String, dynamic>;
+          List<String> assignedRoutes = List<String>.from(staffData['STAFF_ROUTE'] ?? []);
+
+          routeNumbers = ["All"];
+          routeNumbers.addAll(assignedRoutes);
+        } else {
+          routeNumbers = ["All"]; // If no routes assigned, show "All"
+        }
+      }
+
+      // reset the current route selection to "All" when changing executives
+      _routes = "All";
+
+      notifyListeners();
+    } catch (e) {
+      print("Error filtering routes for Sales Executive: $e");
+    }
+  }
+
+  // Routes DropDown......
+
+  String _routes = "All";
+  List<String> routeNumbers = ["All"];
+
+
+  String get routes => _routes;
+
+  void setRoutes(String newRoute) {
+    _routes = newRoute;
+    notifyListeners();
+  }
+
+  // get routes......
+
+  Future<void> getRouteNumbers() async {
+    try {
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .get();
+
+      // Store all routes in allRoutes first
+      allRoutes = ["All"];
+      allRoutes.addAll(querySnapshot.docs
+          .map((doc) => (doc.data() as Map<String, dynamic>)['ROUTE_NO'] as String)
+          .toList());
+
+      // Update current routeNumbers
+      routeNumbers = List.from(allRoutes);
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching route numbers: $e");
+    }
+  }
+
+  // get Customer detaila .............. For newCustomer Botton.........
+
+
+  List<CustomerDetailsSalesManager> customersList = [];
+
+  Future<void> getCustomersDetails() async {
+    try {
+      var snapshot = await db.collection("CUSTOMERS").orderBy(
+          "CUSTOMER_ID", descending: true).get();
+
+      if (snapshot.docs.isNotEmpty) {
+        customersListSalesManager.clear();
+
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> data = doc.data();
+          FieldValue.serverTimestamp();
+          customersListSalesManager.add(CustomerDetailsSalesManager(
+            customerId: data["CUSTOMER_ID"],
+            customerCategoryName: data["CUSTOMER_CATEGORY"],
+            customerCategoryId: data["CUSTOMER_CATEGORY_ID"],
+            customerRoute: data["ROUTE"],
+            customerName: data["NAME"],
+            customerBachelor: data["BACHELOR"],
+            existingCustomer: data["EXISTING_CUSTOMER"],
+            customerMobileNumber: data["PHONE"],
+            customerWhatsappNumber: data["WHATSAPP_NUMBER"],
+            customerEmail: data["EMAIL"],
+            customerLocation: data["LOCATION"],
+            customerBuildingName: data["BUILDING_NAME"],
+            customerBuildingNumber: data["BUILDING_NUMBER"],
+            customerDeliveryDate: data["DELIVERY_DATE"],
+            customerFloorNumber: data["FLOOR"],
+            customerRoomNumber: data["ROOM"],
+            customerBuildingLocation: data["BUILDING_LOCATION"],
+            customerLatitude: data["LATITUDE"],
+            customerLongitude: data["LONGITUDE"],
+            customerStreetName: data["STREET_NAME"],
+            customerMainRoad: data["MAIN_RODE"],
+            customerLandmark: data["LANDMARK"],
+            // Corporate, Shop, Customer and Shop specific fields
+            companyPhoneNumber: data["COMPANY_PHONE_NUMBER"],
+            authorityName: data["AUTHORITY_NAME"],
+            designation: data["DESIGNATION"],
+            shopPhoneNumber: data["SHOP_PHONE_NUMBER"],
+          ));
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Error fetching customers: $e");
+    }
   }
 
 }
