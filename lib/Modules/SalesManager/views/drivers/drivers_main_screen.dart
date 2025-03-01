@@ -4,11 +4,14 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/ActiveDrivers.dart';
+import 'package:riviere/Modules/SalesManager/views/drivers/views/DriverView.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/vacationDivers.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/widgets/driversTabbar.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 
 import '../../../../Widgets/searchBar_Widget.dart';
+import '../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../Customers/widgets/searchWidgetWithAutoComplete.dart';
 
 class DriversMainScreen extends StatelessWidget {
   const DriversMainScreen({super.key});
@@ -21,36 +24,58 @@ class DriversMainScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: const Appbar_Widget(title: "Drivers"),
-      body: Consumer<SalesExecutiveScreenProvider>(
-          builder: (context, value, child) {
-        String selected = value.driverScreenSelectedTab;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                DriverTabBar(
-                  categories: const ["Active", "Vacation"],
-                  selectedCategory: selected,
-                  onCategorySelected: (category) {
-                    value.driverScreenSelectTab(category);
-                  },
-                  onTabIndexChanged: (index) {
-                    value.driverScreenSelectedTab;
-                  },
+      body: Consumer<SalesManagerMainProvider>(
+        builder: (context1,sale,child) {
+          return Consumer<SalesExecutiveScreenProvider>(
+              builder: (context, value, child) {
+            String selected = value.driverScreenSelectedTab;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    DriverTabBar(
+                      categories: const ["Active", "Vacation"],
+                      selectedCategory: selected,
+                      onCategorySelected: (category) {
+                        value.driverScreenSelectTab(category);
+                      },
+                      onTabIndexChanged: (index) {
+                        value.driverScreenSelectedTab;
+                      },
+                    ),
+                    sizedBoxHT10,
+                    DriverSearch(
+                      staffDetailPageListDriver: sale.driverList,
+                      label: "Search Name EMP ID",
+                      textColor: grey9B9B,
+                      onCustomerSelected: (driver) {
+                        // Navigate to customer details page when selected
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => Driverview(
+                              staffPhoneNumber: driver.staffPhoneNumber??'',
+                              staffImage: driver.staffImage??'',
+                              staffName: driver.staffName??'',
+                              staffEmpId: driver.staffEmployeeId??"",
+                              staffEid:driver.staffEmiratesId??'',
+                              staffRoute: driver.staffRoute != null ? driver.staffRoute.join(",") : "",
+
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    sizedBoxHT10,
+                    _getContentForSelectedCategory(selected, context)
+                  ],
                 ),
-                sizedBoxHT10,
-                const SearchBar_Widget(
-                  label: "Search Name, EMP ID,",
-                  textColor: grey9B9B,
-                ),
-                sizedBoxHT10,
-                _getContentForSelectedCategory(selected, context)
-              ],
-            ),
-          ),
-        );
-      }),
+              ),
+            );
+          });
+        }
+      ),
     );
   }
 

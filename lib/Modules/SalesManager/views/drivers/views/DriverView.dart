@@ -16,7 +16,20 @@ import 'driverInventory.dart';
 import 'driver_phone_order.dart';
 
 class Driverview extends StatelessWidget {
-  Driverview({super.key});
+  final String staffName;
+  final String staffEmpId;
+  final String staffPhoneNumber;
+  final String staffEid;
+  final String staffImage;
+  final String staffRoute;
+  Driverview({super.key,
+  required this.staffName,
+  required this.staffEmpId,
+  required this.staffPhoneNumber,
+  required this.staffEid,
+  required this.staffImage,
+  required this.staffRoute,
+  });
   List<String> petbottlesName = [
     '220 ml x 1 Carton',
     '330 ml x 24 Pcs',
@@ -70,18 +83,34 @@ class Driverview extends StatelessWidget {
                         Row(
                           children: [
                             Container(
-                              height: height / 10,
-                              width: width / 4,
+                              height: 80,
+                              width: width / 4.9,
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                image: DecorationImage(
-                                    image: AssetImage(
-                                      "assets/images/personimg.png",
-                                    ),
-                                    fit: BoxFit.fill),
+                                borderRadius: BorderRadius.circular(17),
+                                color: Colors.grey[300], // Background color
+                              ),
+                              child: staffImage != null &&staffImage!.isNotEmpty
+                                  ? ClipRRect(
+                                borderRadius: BorderRadius.circular(17),
+                                child: Image.network(
+                                  staffImage,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return const Icon(
+                                      Icons.account_circle,
+                                      size: 50,
+                                      color: Colors.grey,
+                                    );
+                                  },
+                                ),
+                              )
+                                  : const Icon(
+                                Icons.account_circle,
+                                size: 50,
+                                color: Colors.grey,
                               ),
                             ),
-                            sizedBoxWT5,
+                            sizedBoxWT10,
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,7 +120,7 @@ class Driverview extends StatelessWidget {
                                     MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                        text: "Ahsan Abdullah",
+                                        text: staffName,
                                         fontSize: 14,
                                         fontweight: FontWeight.w500,
                                         color: black1111,
@@ -119,7 +148,7 @@ class Driverview extends StatelessWidget {
                                           ),
                                         ),
                                         TextSpan(
-                                          text: "1030",
+                                          text: staffEmpId,
                                           style: GoogleFonts.poppins(
                                             fontSize: 12,
                                             color: blue008E,
@@ -131,7 +160,7 @@ class Driverview extends StatelessWidget {
                                   ),
                                   sizedBoxHT3,
                                   Text_Widget(
-                                    text: "055 7483347",
+                                    text: staffPhoneNumber,
                                     fontSize: 10,
                                     fontweight: FontWeight.w400,
                                     color: grey5454,
@@ -140,7 +169,7 @@ class Driverview extends StatelessWidget {
                                   Row( mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                        text: "EID 784 9876 1234567 1",
+                                        text: "EID ${staffEid}",
                                         fontSize: 10,
                                         fontweight: FontWeight.w400,
                                         color: grey5454,
@@ -157,15 +186,15 @@ class Driverview extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
 
-                              InkWell(
-                                  onTap: () {
-                                                      callNext(EditDriverForRoute(), context);
-                                                    },
-                                child: Image.asset(
-                                                        "assets/images/edits.png",
-                                                        scale: 4,
-                                                      ),
-                              ),
+                              // InkWell(
+                              //     onTap: () {
+                              //                         callNext(EditDriverForRoute(), context);
+                              //                       },
+                              //   child: Image.asset(
+                              //                           "assets/images/edits.png",
+                              //                           scale: 4,
+                              //                         ),
+                              // ),
                                  sizedBoxHT10,
                                   Row(
                                     crossAxisAlignment: CrossAxisAlignment.end,
@@ -197,44 +226,55 @@ class Driverview extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 15, vertical: 6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.only(
-                                  topRight: Radius.circular(26),
-                                  bottomRight: Radius.circular(26),
+                            if (staffRoute.isNotEmpty)
+                              Container(
+                                padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                                decoration: const BoxDecoration(
+                                  borderRadius: BorderRadius.only(
+                                    topRight: Radius.circular(26),
+                                    bottomRight: Radius.circular(26),
+                                  ),
+                                  color: blueDBF3,
                                 ),
-                                color: blueDBF3,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
+                                child: Row(
+                                  children: [
+                                    const Text_Widget(
                                       text: "In charge Route",
                                       fontSize: 10,
                                       fontweight: FontWeight.w400,
-                                      color: blue2C3F),
-                                  sizedBoxWT5,
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(18)),
-                                    child: Center(
-                                      child: Text_Widget(
-                                        text: "E109",
-                                        fontSize: 12,
-                                        fontweight: FontWeight.w400,
-                                        color: Colors.black,
+                                      color: blue2C3F,
+                                    ),
+                                    sizedBoxWT5,
+
+                                    SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Row(
+                                        children: staffRoute.split(",").map((route) {
+                                          return Padding(
+                                            padding: const EdgeInsets.only(left: 5),
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: whiteFFFF,
+                                                borderRadius: BorderRadius.circular(18),
+                                              ),
+                                              child: Center(
+                                                child: Text_Widget(
+                                                  text: route,
+                                                  fontSize: 12,
+                                                  fontweight: FontWeight.w400,
+                                                  color: Colors.black,
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
                                       ),
                                     ),
-                                  )
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-
+                            sizedBoxWT5,
                           ],
                         ),
                       ],
