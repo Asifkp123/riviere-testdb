@@ -1032,29 +1032,39 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
-  // get Customer detaila .............. For newCustomer Botton.........
 
+  // get Customer detaila .............. For newCustomer Botton.........
 
   List<CustomerDetailsModel> salesExecutiveCustomerDetailsList = [];
 
 
-  Future<void> getSalesExecutiveCustomerDetails(String addedById) async {
+  Future<void> getSalesExecutiveCustomerDetails({String? addedById, bool filterById = true}) async {
     try {
-      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+      Query query = FirebaseFirestore.instance
           .collection('CUSTOMERS')
-          .where('ADDED_ADMIN_TYPE', isEqualTo: "SALES EXECUTIVE")
-          .where('ADDED_BY_ID', isEqualTo: addedById)
-          .get();
+          .where('ADDED_ADMIN_TYPE', isEqualTo: "SALES EXECUTIVE");
+
+      if (filterById && addedById != null) {
+        query = query.where('ADDED_BY_ID', isEqualTo: addedById);
+      }
+
+      QuerySnapshot querySnapshot = await query.get();
 
       salesExecutiveCustomerDetailsList = querySnapshot.docs.map((doc) {
-        return CustomerDetailsModel.fromMap(doc.data() as Map<String, dynamic>,addedById);
+        return CustomerDetailsModel.fromMap(doc.data() as Map<String, dynamic>, addedById ?? "");
       }).toList();
+
+      print("Fetched ${salesExecutiveCustomerDetailsList.length} customers");
+      salesExecutiveCustomerDetailsList.forEach((customer) {
+        print("Customer: ${customer.name}");
+      });
 
       notifyListeners();
     } catch (e) {
       print("Error fetching customers: $e");
     }
   }
+
 
 
 }

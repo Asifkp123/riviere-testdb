@@ -64,6 +64,7 @@ class MenuScreen extends StatelessWidget {
                     admin.getSalesExecutiveNames();
                     admin.getRouteNumbers();
                     admin.clearAllSelections();
+                    // admin.getSalesExecutiveCustomerDetails();
                     callNext(NewCustomersForSalesManager(), context);
                   })
             ],
