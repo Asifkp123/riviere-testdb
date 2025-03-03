@@ -819,7 +819,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         }
       }
 
-      // Update the appropriate count
+      // Update the  count
       if (status == "SAVED") {
         enquiriesCount = count;
       } else if (status == "SALE") {
@@ -1041,7 +1041,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
 
-  // get Customer detaila .............. For newCustomer Botton.........
+  // get Customer details .............. For newCustomer Botton.........
 
   List<CustomerDetailsModel> salesExecutiveCustomerDetailsList = [];
 
