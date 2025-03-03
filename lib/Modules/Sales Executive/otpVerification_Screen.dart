@@ -14,10 +14,11 @@ import '../../Constants/myColors.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   String phone;
-  OtpVerificationScreen({super.key,required this.phone});
+  OtpVerificationScreen({super.key, required this.phone});
   @override
   State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
 }
+
 class _OtpVerificationScreenState extends State<OtpVerificationScreen>
     with CodeAutoFill {
   TextEditingController otpController = TextEditingController();
@@ -52,7 +53,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
           Provider.of<AuthProviderForSE>(context, listen: false);
       authProvider.updateOTP(code!);
       // Automatically verify when OTP is received
-      authProvider.verifyOtp(context,widget.phone);
+      authProvider.verifyOtp(context, widget.phone);
     }
   }
 
@@ -63,7 +64,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
       width: 43,
       height: 43,
       textStyle:
-      TextStyle(fontSize: font16, color: black0000, fontWeight: wt400),
+          TextStyle(fontSize: font16, color: black0000, fontWeight: wt400),
       decoration: BoxDecoration(
         border: Border.all(color: const Color.fromRGBO(234, 239, 243, 1)),
         borderRadius: BorderRadius.circular(25),
@@ -136,10 +137,12 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                         sizedBoxHT25,
                         const Text_Widget(
                           text:
-                          "We have sent 6-digit password on your mobile number",
+                              "We have sent 6-digit password on your mobile number",
                           fontSize: 11.5,
                         ),
-                        const SizedBox(height: 5,),
+                        const SizedBox(
+                          height: 5,
+                        ),
                         Text_Widget(
                           text: " ${widget.phone}",
                           fontSize: font12,
@@ -149,45 +152,46 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                     ),
                   ),
                   Consumer<AuthProviderForSE>(
-                    builder: (context23,authProvider,child) {
-                      return Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Pinput(
-                          length: 6,
-                          defaultPinTheme: defaultPinTheme,
-                          focusedPinTheme: focusedPinTheme,
-                          submittedPinTheme: submittedPinTheme,
-                          controller: authProvider.otpController,
-                          pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
-                          showCursor: true,
-                          onCompleted: (pin) {
-                            if (authProvider.fixedOtpList.contains(widget.phone)) {
-                              authProvider.checkValueForKey(widget.phone,pin,context);
-                            }else{
-                              authProvider.verifyOtp(context,widget.phone);
-
+                      builder: (context23, authProvider, child) {
+                    return Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Pinput(
+                        length: 6,
+                        defaultPinTheme: defaultPinTheme,
+                        focusedPinTheme: focusedPinTheme,
+                        submittedPinTheme: submittedPinTheme,
+                        controller: authProvider.otpController,
+                        pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+                        showCursor: true,
+                        onCompleted: (pin) {
+                          if (authProvider.fixedOtpList
+                              .contains(widget.phone)) {
+                            authProvider.checkValueForKey(
+                                widget.phone, pin, context);
+                          } else {
+                            authProvider.verifyOtp(context, widget.phone);
+                          }
+                          authProvider.updateOTP(pin);
+                          //authProvider.login(context);
+                        },
+                        onChanged: (pin) {
+                          if (pin.length == 6) {
+                            if (authProvider.fixedOtpList
+                                .contains(widget.phone)) {
+                              authProvider.checkValueForKey(
+                                  widget.phone, pin, context);
+                            } else {
+                              authProvider.verifyOtp(context, widget.phone);
                             }
-                            authProvider.updateOTP(pin);
-                            //authProvider.login(context);
-                          },
-                          onChanged: (pin) {
-                            if (pin.length == 6) {
-                              if (authProvider.fixedOtpList.contains(widget.phone)) {
-                                authProvider.checkValueForKey(widget.phone,pin,context);
-                              }else{
-                                authProvider.verifyOtp(context,widget.phone);
-
-                              }
-                            }
-                          },
-                        ),
-                      );
-                    }
-                  ),
+                          }
+                        },
+                      ),
+                    );
+                  }),
                   sizedBoxHT15,
                   TextButton(
                     onPressed: authProvider.canResendOtp
-                        ? () => authProvider.sendOTP(context,widget.phone)
+                        ? () => authProvider.sendOTP(context, widget.phone)
                         : null,
                     child: Text('Resend OTP',
                         style: GoogleFonts.poppins(
@@ -223,17 +227,17 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
           onPressed: authProvider.isLoading
               ? null
               : () {
-            authProvider.verifyOtp(context,widget.phone);
-          },
+                  authProvider.verifyOtp(context, widget.phone);
+                },
           child: authProvider.isLoading
               ? const SizedBox(
-            height: 20,
-            width: 20,
-            child: CircularProgressIndicator(
-              color: Colors.white,
-              strokeWidth: 2,
-            ),
-          )
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
               : null,
         ),
       ),
