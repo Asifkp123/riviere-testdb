@@ -151,8 +151,8 @@ class HomeScreen extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               hintText: "Search Customer",
-                              contentPadding: EdgeInsets.only(top: 5),
-                              hintStyle: TextStyle(
+                              contentPadding: const EdgeInsets.only(top: 5),
+                              hintStyle: const TextStyle(
                                   color: grey5454, fontWeight: FontWeight.w400),
                               fillColor: whiteFFFF,
                               filled: true,
@@ -165,8 +165,8 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8.0),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 8.0),
                     child: PhoneordersheadersectionWidgets(),
                   ),
                   getContentForSelectedCategory(homeProvider),
@@ -182,10 +182,7 @@ class HomeScreen extends StatelessWidget {
   Widget getContentForSelectedCategory(SalesmenHomescreenProvider provider) {
     switch (provider.selectedCategory) {
       case "Pending":
-        if (provider.selectedMode == "Compact") {
-          return const CompactModePendingDeliveryCardList();
-        }
-        return ExpandedModePendingDeliveryList();
+        return const CompactModePendingDeliveryCardList();
 
       case "Completed":
         if (provider.selectedMode == "Compact") {

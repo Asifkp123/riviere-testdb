@@ -197,8 +197,7 @@ class AuthProviderForSE with ChangeNotifier {
       _otp = generatedOTP;
       print("Generated OTP: $_otp"); // Debug print
 
-      String template =
-          "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
+      String template = "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
 
       final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
           '?token=140634824266559c35cb5aa4.81948085'

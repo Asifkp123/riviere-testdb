@@ -672,8 +672,8 @@ fetchCustomerCategory(){
     customerMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
     customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
     customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
-
     await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
+
     await db.collection("ENQUIRIES").doc(enquiryId).set(enquiryMap,SetOptions(merge: true));
 
     EnquiryModel newEnquiry = EnquiryModel(
@@ -720,6 +720,7 @@ if(fromWhere == "NEW"){
     notifyListeners();
 
   }
+
   bool editIsProcessing=false;
   void setProcessing(bool value) {
     editIsProcessing = value;
@@ -930,7 +931,7 @@ editFollowUpDate(DateTime followUpDate){
       "REMARKS":enquiryCustomerRemarkCt.text,
     };
     await db.collection("ENQUIRIES").doc(enquiryId).update({
-      "ENQUIRY_STATUS":"FOLLOWUP",
+      "ENQUIRY_STATUS":"FOLLOW_UP",
       "FOLLOWUP_STATUS":"VIEWED",
       "FOLLOWUP_STATUS_DATE":DateTime.now(),
       "FOLLOW_UP_DATE":followUpDate,
@@ -940,7 +941,7 @@ editFollowUpDate(DateTime followUpDate){
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryId);
     int index = enquiriesList.indexWhere((element) => element.enquiryId == enquiryId);
     if(index!=-1){
-      enquiriesList[index].enquiryStatus="FOLLOWUP";
+      enquiriesList[index].enquiryStatus="FOLLOW_UP";
       enquiriesList[index].followUpStatus="VIEWED";
       enquiriesList[index].followUpDate=followUpDate!;
     }
@@ -1009,7 +1010,7 @@ editFollowUpDate(DateTime followUpDate){
       };
       await db.collection("ENQUIRIES").doc(enquiryData.enquiryId).update({
         "FOLLOWUP_STATUS":"VIEWED",
-        "ENQUIRY_STATUS":"FOLLOWUP",
+        "ENQUIRY_STATUS":"FOLLOW_UP",
         "FOLLOWUP_STATUS_DATE":DateTime.now(),
         "FOLLOW_UP_DATE":followUpDate,
         "FOLLOW_UP_DATE_MILLIS":followUpDate!.millisecondsSinceEpoch,
@@ -1018,7 +1019,7 @@ editFollowUpDate(DateTime followUpDate){
       filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
       int index = enquiriesList.indexWhere((element) => element.enquiryId == enquiryData.enquiryId);
       if(index!=-1){
-        enquiriesList[index].enquiryStatus="FOLLOWUP";
+        enquiriesList[index].enquiryStatus="FOLLOW_UP";
         enquiriesList[index].followUpStatus="VIEWED";
         enquiriesList[index].followUpDate=followUpDate!;
       }
@@ -1311,7 +1312,7 @@ homeListLoaderOn(){
     enquiryStatusCount=0;
     QuerySnapshot querySnapshot;
     switch(enquiryStatus){
-      case "FOLLOWUP":
+      case "FOLLOW_UP":
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOWUP'])
@@ -1382,11 +1383,13 @@ homeListLoaderOn(){
           map["ROOM_NUMBER"] ?? '',
           map["FLOOR"] ?? '',
           map["REQUIRED_BOTTLES"] ?? 0,
-          map["BOTTLE_PRIZE"] ?? 0, enquiryDate,followUpDate
+          map["BOTTLE_PRIZE"] ?? 0,
+            enquiryDate,
+            followUpDate
         ));
       }
 
-      if(enquiryStatus=="FOLLOWUP"){
+      if(enquiryStatus=="FOLLOW_UP"){
         filterEnquiriesList=enquiriesList.where((element)=>element.followUpStatus=="NOT_VIEWED").toSet().toList();
         followedUpEnquiriesList=enquiriesList.where((element)=>element.followUpStatus=="VIEWED").toSet().toList();
       }else{
@@ -1436,7 +1439,7 @@ homeListLoaderOn(){
         text = "SALE";
         break;
       default:
-        text = "FOLLOWUP";
+        text = "FOLLOW_UP";
         break;
     }
     return text;

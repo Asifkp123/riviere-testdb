@@ -86,7 +86,7 @@ class CustomersScreen extends StatelessWidget {
                          DateTime now = DateTime.now();
                          final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
                          final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
-                         salesExPro.fetchEnquiries(userId,"FOLLOWUP",regionId,route,todayStart,tomorrowEnd);
+                         salesExPro.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,todayStart,tomorrowEnd);
                        break;
                        default:
                          salesExPro.clearCalenderVariables();

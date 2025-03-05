@@ -322,6 +322,10 @@ class SalesmenHomescreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void toggleModeBuildingList() {
+    _selectedMode ='Compact';
+    notifyListeners();
+  }
   int _saleCount = 5;
 
   int get saleCount => _saleCount;

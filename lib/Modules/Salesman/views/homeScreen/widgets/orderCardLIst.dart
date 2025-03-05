@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDe
 import 'package:riviere/Widgets/containerWidgets/homeContainer_Widget.dart';
 
 import '../../../../Admin(web)/views/addRegionScreen/addRegionScreen.dart';
+import '../../../../Sales Executive/models/EnquiryModel.dart';
 
 class OrderCardList extends StatelessWidget {
   OrderCardList({
@@ -24,7 +25,7 @@ class OrderCardList extends StatelessWidget {
             onTap: () {
               // callNext(AddRegionScreen(),context);
             },
-            child:  PendingOrderDetailCard(isFromSalesmanRoute: true,));
+            child:  PendingOrderDetailCard(isFromSalesmanRoute: true, items: EnquiryModel.dummy(),));
       },
     );
   }
