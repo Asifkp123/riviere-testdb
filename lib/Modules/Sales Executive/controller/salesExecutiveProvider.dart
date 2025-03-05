@@ -47,23 +47,54 @@ class SalesExecutiveProvider with ChangeNotifier {
   int salesMiniWaterDispenser = 0;
   int salesManualPamp = 0;
   int salesTissueDoublePly = 0;
-  int paidBottlesFOC = 0;
+  int numberBottlesFOC = 0;
 
   Set<int> selectedManualCoupons = {};
   Set<int> selectedDigitalCoupons = {};
+
+  TextEditingController watchmanFocRemarkCt = TextEditingController();
+clearWatchManControllers(){
+  numberBottlesFOC=0;
+  isExpanded = false;
+  isFocRequestSuccess=false;
+  watchmanFocRemarkCt.clear();
+  notifyListeners();
+}
+
+bool isFocRequestSuccess=false;
+requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,String addedPhone,String region,String regionId,String route,String customerId){
+  String key = "FR${DateTime.now().millisecondsSinceEpoch}";
+  HashMap<String, Object> focMap = HashMap();
+  focMap["REQUEST_DATE"]=DateTime.now();
+  focMap["REQUEST_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+  focMap["REMARKS"]=watchmanFocRemarkCt.text;
+  focMap["NUMBER_OF_BOTTLES"]=numberBottlesFOC;
+  focMap["REGION"]=region;
+  focMap["REGION_ID"]=regionId;
+  focMap["ROUTE"]=route;
+  focMap["CUSTOMER_ID"]=customerId;
+  focMap["ADDED_BY"]=addedId;
+  focMap["ADDED_BY_NAME"]=addedName;
+  focMap["ADDED_BY_PHONE"]=addedPhone;
+  db.collection("FOC_REQUESTS").doc(key).set(focMap);
+  showSuccessSnackBar(context, 'FOC bottle request sent successfully');
+  isFocRequestSuccess=true;
+  notifyListeners();
+
+}
 
   void showAddFOC() {
     isExpanded = true;
     notifyListeners();
   }
 
-  void incrementPaidBottlesFOC() {
-    paidBottlesFOC++;
+  void incrementBottlesFOC() {
+    numberBottlesFOC++;
     notifyListeners();
   }
 
-  void decrementPaidBottlesFOC() {
-    if (paidBottlesFOC > 0) paidBottlesFOC--;
+  void decrementBottlesFOC() {
+    if (numberBottlesFOC > 0) numberBottlesFOC--;
     notifyListeners();
   }
 
@@ -239,29 +270,64 @@ class SalesExecutiveProvider with ChangeNotifier {
     accessoriesList[index].salesCount=0;
     notifyListeners();
   }
+  double fiveGallonBottlePrice=0;
+  double waterPrice=0;
 
+  Future<void> fetchFiveGallonBottlePrice(String region) async {
+    print("WWWWWWWWWWWWWWWWW : "+region);
+    try {
+      final docSnapshot = await db
+          .collection("FIVE_GALLON_BOTTLE")
+          .doc(region)
+          .get();
+
+      if (docSnapshot.exists) {
+        Map<String, dynamic> map = docSnapshot.data() ?? {};
+
+        fiveGallonBottlePrice = (map["BOTTLE_PRICE"] as num? ?? 0).toDouble();
+        waterPrice = (map["WATER_PRICE"] as num? ?? 0).toDouble();
+print("fiveGallonBottlePrice $fiveGallonBottlePrice");
+print("waterPrice $waterPrice");
+        notifyListeners();
+      } else {
+        // Handle case where document doesn't exist
+        fiveGallonBottlePrice = 0.0;
+        waterPrice = 0.0;
+        notifyListeners();
+      }
+    } catch (e) {
+      // Error handling
+      print('Error fetching five gallon bottle price: $e');
+      fiveGallonBottlePrice = 0.0;
+      waterPrice = 0.0;
+      notifyListeners();
+    }
+  }
+  
 double fiveGallonTotalPrize=0;
   void increaseDepositQuantity() {
     depositQuantity++;
-    fiveGallonTotalPrize = depositQuantity * 26.5 + facilityQuantity * 6.5;
+    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+    print("ddddddddddddddddddd : $fiveGallonTotalPrize");
     notifyListeners();
   }
   void decreaseDepositQuantity() {
     if (depositQuantity > 0) {
       depositQuantity--;
-      fiveGallonTotalPrize = depositQuantity * 26.5 + facilityQuantity * 6.5;
+      fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
       notifyListeners();
     }
   }
   void increaseFacilityQuantity() {
     facilityQuantity++;
-    fiveGallonTotalPrize=depositQuantity*26.5+facilityQuantity*6.5;
+    fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
+
     notifyListeners();
   }
   void decreaseFacilityQuantity() {
     if (facilityQuantity > 0) {
       facilityQuantity--;
-      fiveGallonTotalPrize=depositQuantity*26.5+facilityQuantity*6.5;
+      fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
       notifyListeners();
     }
   }
@@ -1748,6 +1814,15 @@ searchAllCustomersList.clear();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         backgroundColor: Colors.red,
+        content: Text(message),
+      ),
+    );
+  }
+
+  void showSuccessSnackBar(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: Colors.green,
         content: Text(message),
       ),
     );
