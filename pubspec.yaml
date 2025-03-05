@@ -69,6 +69,7 @@ dependencies:
   dotted_border: ^2.0.0
   file_picker: ^8.3.1
   image_picker_web: ^4.0.0
+  sms_autofill: ^2.4.1
   flutter_sms_inbox: ^1.0.3
   permission_handler: ^10.4.3
   connectivity_plus: ^5.0.2
@@ -91,7 +92,7 @@ dependencies:
   flutter_screenutil: ^5.9.3
   dio: ^5.8.0+1
   shared_preferences: ^2.5.2
-  sms_autofill: ^2.4.1
+  
   android_sms_retriever: ^1.3.3
 #  flutter_inset_shadow: ^2.0.3
 

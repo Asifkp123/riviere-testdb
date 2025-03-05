@@ -1,0 +1,126 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import '../../Admin(web)/models/adminModels.dart';
+
+class DBProviderForStoreManager with ChangeNotifier {
+  DBProviderForStoreManager() {
+    getAllStoreOperators();
+    loadStoreOperators();
+  }
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  List<StaffDetailsClass> _storeOperators = [];
+  List<StaffDetailsClass> get storeOperators => _storeOperators;
+
+  // Add filtered list
+  List<StaffDetailsClass> _filteredOperators = [];
+  List<StaffDetailsClass> get filteredOperators => _filteredOperators;
+
+  bool isLoading = false;
+  TextEditingController searchController = TextEditingController();
+
+  Future<void> loadStoreOperators() async {
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      final querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Store Operator')
+          .orderBy('STAFF_NAME', descending: false)
+          .get();
+
+      _storeOperators = querySnapshot.docs.map((doc) {
+        final data = doc.data();
+        return StaffDetailsClass(
+            data['STAFF_JOB_ROLE'] ?? '',
+            doc.id,
+            data['STAFF_REGION'] ?? '',
+            data['STAFF_REGION_ID'] ?? '',
+            data['STAFF_EMPLOYEE_ID'] ?? '',
+            data['STAFF_EMIRATES_ID'] ?? '',
+            data['STAFF_NAME'] ?? '',
+            data['STAFF_IMAGE'] ?? '',
+            data['STAFF_PHONE_NUMBER']?.toString() ?? '',
+            data['STAFF_WHATSAPP_NUMBER']?.toString() ?? '',
+            List<String>.from(data['STAFF_ROUTE'] ?? []),
+            List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
+            data['ACTIVE_CUSTOMER']?.toString() ?? '0',
+            isDeactivated: data['IS_DEACTIVATED'] ?? false);
+      }).toList();
+
+      // Initialize filtered list with all operators
+      _filteredOperators = List.from(_storeOperators);
+    } catch (e) {
+      print('Error loading store operators: $e');
+      _storeOperators = [];
+      _filteredOperators = [];
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> getAllStoreOperators() async {
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      final querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Store Operator')
+          .where('STAFF_REGION', isEqualTo: 'Dubai')
+          .where('STAFF_ROUTE',
+              arrayContains: '102') // 'arrayContains' ഉപയോഗിക്കുക, ലിസ്റ്റിനായി
+          .get();
+
+      _storeOperators = querySnapshot.docs.map((doc) {
+        final data = doc.data();
+        return StaffDetailsClass(
+            data['STAFF_JOB_ROLE'] ?? '',
+            doc.id,
+            data['STAFF_REGION'] ?? '',
+            data['STAFF_REGION_ID'] ?? '',
+            data['STAFF_EMPLOYEE_ID'] ?? '',
+            data['STAFF_EMIRATES_ID'] ?? '',
+            data['STAFF_NAME'] ?? '',
+            data['STAFF_IMAGE'] ?? '',
+            data['STAFF_PHONE_NUMBER']?.toString() ?? '',
+            data['STAFF_WHATSAPP_NUMBER']?.toString() ?? '',
+            List<String>.from(data['STAFF_ROUTE'] ?? []),
+            List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
+            data['ACTIVE_CUSTOMER']?.toString() ?? '',
+            isDeactivated: data['IS_DEACTIVATED'] ?? false);
+      }).toList();
+    } catch (e) {
+      print('Error getting store operators: $e');
+      _storeOperators = [];
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void searchStoreOperators(String query) {
+    if (query.isEmpty) {
+      _filteredOperators = List.from(_storeOperators);
+    } else {
+      _filteredOperators = _storeOperators.where((operator) {
+        return operator.staffName.toLowerCase().contains(query.toLowerCase()) ||
+            operator.staffEmployeeId
+                .toLowerCase()
+                .contains(query.toLowerCase()) ||
+            operator.staffEmiratesId
+                .toLowerCase()
+                .contains(query.toLowerCase());
+      }).toList();
+    }
+    notifyListeners();
+  }
+
+  void clearSearch() {
+    searchController.clear();
+    _filteredOperators = List.from(_storeOperators);
+    notifyListeners();
+  }
+}

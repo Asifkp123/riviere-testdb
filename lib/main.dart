@@ -59,9 +59,12 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/Salesman/views/splashScreen/splashScreenForSalesMan.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/authProviderForServiceTechnician.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
+import 'package:riviere/Modules/Store%20Operator/views/loginScreen/loginScreenForStoreOperator.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/LoginScreen/loginScreenForStoreManager.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Admin(web)/views/offersScreen/offerDetails.dart';
@@ -343,6 +346,9 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => SalesManProvider(),
     ),
+    ChangeNotifierProvider(
+      create: (context) => DBProviderForStoreManager(),
+    ),
   ], child: const MyApp()));
 }
 
@@ -359,7 +365,8 @@ class MyApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
               return MediaQuery(
-                data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.0)),
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(1.0)),
                 child: child!,
               );
             },
@@ -373,7 +380,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            home: HomeScreenForAdmin(),
+            home: LoginScreenForStoreOperator(),
           );
         });
   }
