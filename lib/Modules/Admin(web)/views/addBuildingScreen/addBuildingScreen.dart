@@ -224,7 +224,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                             building
                                                                 .buildingStreetName;
 
-                                                        // അപ്ഡേറ്റ് സ്ക്രീനിലേക്ക് പോകുക
+
                                                         callNext(
                                                             UpdateBuildings(
                                                               buildingId: building
