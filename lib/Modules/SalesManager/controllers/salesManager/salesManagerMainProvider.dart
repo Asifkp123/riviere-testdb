@@ -819,7 +819,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         }
       }
 
-      // Update the appropriate count
+      // Update the  count
       if (status == "SAVED") {
         enquiriesCount = count;
       } else if (status == "SALE") {
@@ -897,6 +897,13 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   /// new Customer.......................
+  // select date,...
+  DateTime? selectedDateForCustomer;
+
+  void setSelectedDateCustomer(DateTime date) {
+    selectedDateForCustomer = date;
+    notifyListeners();
+  }
 
   TextEditingController dsrBottles = TextEditingController();
 
@@ -942,6 +949,7 @@ class SalesManagerMainProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+          // .orderBy("ADDED_BY_DATE", descending: true)
           .get();
 
       salesExecutives = ["All"];
@@ -1032,29 +1040,58 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
-  // get Customer detaila .............. For newCustomer Botton.........
 
+  // get Customer details .............. For newCustomer Botton.........
 
   List<CustomerDetailsModel> salesExecutiveCustomerDetailsList = [];
 
 
-  Future<void> getSalesExecutiveCustomerDetails(String addedById) async {
+  Future<void> getSalesExecutiveCustomerDetails({String? addedById, bool filterById = true}) async {
     try {
-      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+      Query query = FirebaseFirestore.instance
           .collection('CUSTOMERS')
-          .where('ADDED_ADMIN_TYPE', isEqualTo: "SALES EXECUTIVE")
-          .where('ADDED_BY_ID', isEqualTo: addedById)
-          .get();
+          .where('ADDED_ADMIN_TYPE', isEqualTo: "SALES EXECUTIVE");
+
+      if (filterById && addedById != null) {
+        query = query.where('ADDED_BY_ID', isEqualTo: addedById);
+      }
+
+      QuerySnapshot querySnapshot = await query.get();
 
       salesExecutiveCustomerDetailsList = querySnapshot.docs.map((doc) {
-        return CustomerDetailsModel.fromMap(doc.data() as Map<String, dynamic>,addedById);
+        return CustomerDetailsModel.fromMap(doc.data() as Map<String, dynamic>, addedById ?? "");
       }).toList();
+
+      // print("Fetched ${salesExecutiveCustomerDetailsList.length} customers");
+      salesExecutiveCustomerDetailsList.forEach((customer) {
+        // print("Customer: ${customer.name}");
+      });
 
       notifyListeners();
     } catch (e) {
       print("Error fetching customers: $e");
     }
   }
+  void clearSearchCustomer() {
+    _selectedWeek = "All";
+    _salesExecutive = "All";
+    _routes = "All";
+    dsrBottles.clear();
+    selectedDateForCustomer = null;
 
+
+    getSalesExecutiveCustomerDetails(
+      addedById: null,
+      filterById: false,
+    ).then((_) {
+
+      salesExecutiveCustomerDetailsList.sort((a, b) {
+        int aCount = (a.fiveGallonBottle?.totalCount ?? 0).toInt();
+        int bCount = (b.fiveGallonBottle?.totalCount ?? 0).toInt();
+        return aCount.compareTo(bCount);
+      });
+      notifyListeners();
+    });
+  }
 
 }

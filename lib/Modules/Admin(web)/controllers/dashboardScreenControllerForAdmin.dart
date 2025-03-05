@@ -284,8 +284,9 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     showEnquiryDetail = true;
     notifyListeners();
   }
-
-  void showCustomerDetailScreen() {
+int showCustomerIndex = 0;
+  void showCustomerDetailScreen(index) {
+    showCustomerIndex = index;
     showCustomerDetails = true;
     notifyListeners();
   }

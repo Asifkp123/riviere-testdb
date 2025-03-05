@@ -227,17 +227,17 @@ class CustomerScreen extends StatelessWidget {
                 itemCount: dbProvider.filteredCustomers.length,
                 itemBuilder: (context, index) {
                   final customer = dbProvider.filteredCustomers[index];
-                  //dbProvider.customersDetail[] = customer;
+                  
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: InkWell(
                       onTap: () {
-                        //provider.showCustomerDetailScreen();
-                        callNext(
-                            CustomerDetailsForAdmin(
-                              customer: customer,
-                            ),
-                            context);
+                        provider.showCustomerDetailScreen(index);
+                        // callNext(
+                        //     CustomerDetailsForAdmin(
+                        //       customer: customer,
+                        //     ),
+                        //     context);
                       },
                       child: Container(
                         padding: const EdgeInsets.all(8),

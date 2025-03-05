@@ -98,6 +98,7 @@ class HomeScreenForAdmin extends StatelessWidget {
         Provider.of<DashboardScreenProviderForAdmin>(context);
     final dbProvider = Provider.of<DatabaseFunctionProvider>(context);
     final admin = Provider.of<AdminProvider>(context);
+
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
         case 0:
@@ -130,7 +131,8 @@ class HomeScreenForAdmin extends StatelessWidget {
         case 11:
           if (sidebarProvider.showCustomerDetails == true)
             return CustomerDetailsForAdmin(
-              //customer: admin.selectedCustomer,
+              customer: dbProvider
+                  .filteredCustomers[sidebarProvider.showCustomerIndex],
             );
 
           return sections[11];

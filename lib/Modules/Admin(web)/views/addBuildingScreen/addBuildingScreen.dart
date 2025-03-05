@@ -189,18 +189,18 @@ class AddBuildingScreen extends StatelessWidget {
                                                             .updateBuildingRoute(
                                                                 building.route);
 
-                                                        // 2. റൂട്ട് നെ അടിസ്ഥാനമാക്കി ലൊക്കേഷനുകൾ ലോഡ് ചെയ്യാൻ കാത്തിരിക്കുക
+                                                       
                                                         await value1
                                                             .loadLocationsForRoute(
                                                                 building.route);
 
-                                                        // 3. ഇനി ലൊക്കേഷൻ സെറ്റ് ചെയ്യുക
+                                                       
                                                         value1
                                                             .updateBuildingLocation(
                                                                 building
                                                                     .location);
 
-                                                        // ബാക്കി ഫീൽഡുകൾ സെറ്റ് ചെയ്യുക
+                                                       
                                                         value1.buildingNameController
                                                                 .text =
                                                             building
