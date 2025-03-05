@@ -14,6 +14,7 @@ import '../../../Constants/myColors.dart';
 import '../../../Models/productModel.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../SalesManager/modalClass/coupenModel.dart';
 import '../models/EnquiryModel.dart';
 import '../models/buildingModel.dart';
 import '../models/customerDetailsModel.dart';
@@ -24,6 +25,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
+  SalesExecutiveProvider(){
+    fetchBuildings();
+    fetchSuppliers();
+    notifyListeners();
+  }
   bool is220mlselected = false;
   bool is300mlselected = false;
   bool is500mlselected = false;
@@ -53,9 +59,10 @@ class SalesExecutiveProvider with ChangeNotifier {
   Set<int> selectedDigitalCoupons = {};
 
   TextEditingController watchmanFocRemarkCt = TextEditingController();
-clearWatchManControllers(){
+clearSalesDetailsControllers(){
   numberBottlesFOC=0;
   isExpanded = false;
+  isDropdown = false;
   isFocRequestSuccess=false;
   watchmanFocRemarkCt.clear();
   notifyListeners();
@@ -431,6 +438,93 @@ List<ProductModel>productsList=[];
   void clearSelections() {
     selectedBottles.clear();
     selectedAccessories.clear();
+    notifyListeners();
+  }
+
+  Future<void> loopCoupon() async {
+    // Create a list of coupons
+    List<Map<String, dynamic>> coupons = [
+      {
+        "COUPON_ID": "CP${DateTime.now().millisecondsSinceEpoch}_1",
+        "NAME": "28 bottle + Cooler",
+        "PRICE": 425,
+        "SYMBOL": "AED",
+        "OFFER_PRICE": 0,
+        "OFFER": "NO",
+        "REGION": "Abu dhabi"
+      },
+      {
+        "COUPON_ID": "CP${DateTime.now().millisecondsSinceEpoch}_2",
+        "NAME": "58 bottle",
+        "PRICE": 320,
+        "SYMBOL": "AED",
+        "OFFER_PRICE": 377,
+        "OFFER": "YES",
+        "REGION": "Abu dhabi"
+      },
+      {
+        "COUPON_ID": "CP${DateTime.now().millisecondsSinceEpoch}_3",
+        "NAME": "28 bottle",
+        "PRICE": 160,
+        "SYMBOL": "AED",
+        "OFFER_PRICE": 182,
+        "OFFER": "YES",
+        "REGION": "Abu dhabi"
+      },
+      {
+        "COUPON_ID": "CP${DateTime.now().millisecondsSinceEpoch}_4",
+        "NAME": "11 bottle",
+        "PRICE": 65,
+        "SYMBOL": "AED",
+        "OFFER_PRICE": 71.5,
+        "OFFER": "YES",
+        "REGION": "Abu dhabi"
+      }
+    ];
+
+    for (var coupon in coupons) {
+      // Use the COUPON_ID as the document ID
+      await FirebaseFirestore.instance
+          .collection("COUPONS")
+          .doc(coupon['COUPON_ID'])
+          .set(coupon);
+    }
+  }
+
+  List<CouponModel>manualCouponList=[];
+
+  Future<void> fetchCouponRegionWise(String region) async {
+    try {
+      manualCouponList.clear();
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("COUPONS")
+          .where("REGION", isEqualTo: region)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        manualCouponList = querySnapshot.docs.map((doc) {
+          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+          return CouponModel(
+            couponId: map["COUPON_ID"] ?? "",
+            name: map["NAME"] ?? "",
+            price: (map["PRICE"] ?? 0).toDouble(),
+            symbol: map["SYMBOL"] ?? "",
+            offerPrice: (map["OFFER_PRICE"]?? 0).toDouble(),
+            offer: map["OFFER"] ?? "",
+            region: map["REGION"] ?? "",
+            isSelected: false
+          );
+        }).toList();
+print("manualCouponList : ${manualCouponList.length}");
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error fetching coupons by region: $e');
+
+    }
+  }
+  manualCouponSelection(int index){
+    manualCouponList[index].isSelected = !manualCouponList[index].isSelected!;
     notifyListeners();
   }
 
@@ -912,6 +1006,7 @@ if(fromWhere == "NEW"){
   addEnquiryFromContinue(String key,String customerId) async {
     HashMap<String, Object> enquiryMap = HashMap();
      Map<String, dynamic> productsMap = {};
+     Map<String, dynamic> couponMap = {};
       enquiryMap["SALE_DATE"]=DateTime.now();
       enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
       enquiryMap["ENQUIRY_STATUS"]="SALE";
@@ -950,7 +1045,15 @@ if(fromWhere == "NEW"){
           'CATEGORY': accessories.productCategory,
         };
       }
-
+    for (var coupon in manualCouponList.where((product) => product.isSelected!).toSet().toList()) {
+      couponMap[coupon.name] = {
+        'NAME': coupon.name,
+        'PRICE': coupon.price,
+        'OFFER_PRICE': coupon.offerPrice,
+        'REGION': coupon.region,
+      };
+    }
+      enquiryMap["COUPONS"]=couponMap;
       enquiryMap["PRODUCTS"]=productsMap;
     filterEnquiriesList[filterEnquiriesList.indexWhere((element)=>element.enquiryId==key)].enquiryStatus="SALE";
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
@@ -1320,8 +1423,14 @@ setSelectedCurrentSupplier(){
         .where((product) => product.isSelected)
         .map((item) => double.parse(item.price) * item.salesCount)
         .fold(0.0, (total, price) => total + price);
+    // 4. couponsTotal total
+    double couponsTotal = manualCouponList
+        .where((coupon) => coupon.isSelected!)
+        .map((item) =>item.price )
+        .fold(0.0, (total, price) => total + price);
 
-    return fiveGallonTotal + petBottleTotal + accessoriesTotal;
+
+    return fiveGallonTotal + petBottleTotal + accessoriesTotal+couponsTotal;
   }
 /// fetch sales executive routes
   int selectedRouteIndex = -1;
@@ -1345,6 +1454,7 @@ setSelectedCurrentSupplier(){
             : [];
         salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
         selectedRoute=salesExecutiveRouteList.first;
+        selectedRouteIndex=0;
         notifyListeners();
       }
     } catch (error) {
@@ -1381,7 +1491,9 @@ homeListLoaderOn(){
       case "FOLLOW_UP":
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOWUP'])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE", isEqualTo: route)
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
             .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
             .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("FOLLOW_UP_DATE", descending: true)
@@ -1390,7 +1502,9 @@ homeListLoaderOn(){
       case "SAVED":
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOWUP'])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE", isEqualTo: route)
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
             // .orderBy("ENQUIRY_DATE", descending: true)
@@ -1400,7 +1514,9 @@ homeListLoaderOn(){
       case "CUSTOMERS":
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOWUP'])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE", isEqualTo: route)
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
             .orderBy("ADDED_BY_DATE", descending: true)
@@ -1409,6 +1525,8 @@ homeListLoaderOn(){
       default:
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ROUTE", isEqualTo: route)
             .where("ENQUIRY_STATUS", isEqualTo: "SALE")
             .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
             .where("SALE_DATE", isLessThanOrEqualTo: endDate)

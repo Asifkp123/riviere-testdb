@@ -795,6 +795,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       text: 'Continue',
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
+                          value3.clearSalesDetailsControllers();
                           if(loginUserType == "SALESMAN"){
                             if (value3.selectedCustomerCategory.isNotEmpty) {
                               String key;

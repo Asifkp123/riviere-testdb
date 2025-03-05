@@ -417,13 +417,12 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               shape: const CircleBorder(),
               backgroundColor: blue3F9D,
               onPressed: () {
+                provider.clearAddEnquiryControllers();
                 String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
                 provider.fetchFiveGallonBottlePrice(region);
-                provider.clearAddEnquiryControllers();
+                provider.fetchCouponRegionWise(region);
                 provider.fetchPetBottlesAndAccessories(formattedRegion);
                 provider.fetchLocation(provider.selectedRoute,region);
-                provider.fetchBuildings();
-                provider.fetchSuppliers();
                callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
                  regionId: regionId, fromWhere: 'NEW', enquiryId: ''), context);
               },
