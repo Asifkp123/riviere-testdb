@@ -167,8 +167,8 @@ class BottomNavigation extends StatelessWidget {
                           color: Colors.white,
                           child: Padding(
                             padding: const EdgeInsets.all(8.0),
-                            child: Consumer<SalesExecutiveProvider>(
-                                builder: (context56, value, child) {
+                            child: Consumer2<MainProvider,SalesExecutiveProvider>(
+                                builder: (context56, mainPro,value, child) {
                                   return value.salesExecutiveRouteList.isNotEmpty?
                                   ListView.builder(
                                     padding: EdgeInsets.zero,
@@ -180,6 +180,13 @@ class BottomNavigation extends StatelessWidget {
                                       return GestureDetector(
                                         onTap: () {
                                           value.selectRoute(index);
+                                          if(mainProvider.selectedIndex == 0 ){
+                                            mainPro.updateTabHome('Enquiries');
+                                            DateTime day = DateTime.now();
+                                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                            value.fetchEnquiries(userId,"SAVED",regionId,value.salesExecutiveRouteList[index],firstDate,endDate);
+                                          }
                                         },
                                         child: Container(
                                           margin: const EdgeInsets.symmetric(horizontal: 6),
@@ -215,7 +222,7 @@ class BottomNavigation extends StatelessWidget {
                                 }),
                           ),
                         )
-                      : SizedBox.shrink(),
+                      : const SizedBox.shrink(),
                 ],
               ),
             ),
