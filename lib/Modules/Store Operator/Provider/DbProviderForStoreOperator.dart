@@ -299,10 +299,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-
-
-
-
   // get Five gallon name .....
 
   String getFiveGallonProductName() {

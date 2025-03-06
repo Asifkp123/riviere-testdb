@@ -13,6 +13,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
+import '../../models/adminModels.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
 import '../homeScreen/home_screen.dart';
 import 'Widget/AbuDhabiTextFieldGroup.dart';
@@ -37,51 +38,10 @@ class ProductDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      adminProvider.updateCategoryForProducts(productCategoryName);
-    });
+    final functionProvider = Provider.of<AdminProvider>(context);
 
      // pass the price the controller...........
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-
-      adminProvider.productPriceDubaiController.text = (productPrice['currentRegionPrice']['price'] ?? '').toString();
-      adminProvider.productOfferPriceDubaiController.text = (productPrice['currentRegionPrice']['offerPrice'] ?? '').toString();
-      adminProvider.productOffPriceDubaiController.text = (productPrice['currentRegionPrice']['offPrice'] ?? '').toString();
-
-      // Get all regions prices
-      final allPrices = productPrice['allRegionsPrice'] as List;
-
-      // Abu Dhabi prices
-      if (allPrices.length > 1) {
-        adminProvider.productPriceAbuDhabiController.text = (allPrices[1]['price'] ?? '').toString();
-        adminProvider.productOfferPriceAbuDhabiController.text = (allPrices[1]['offerPrice'] ?? '').toString();
-        adminProvider.productOffPriceAbuDhabiController.text = (allPrices[1]['offPrice'] ?? '').toString();
-      }
-
-      // Al Ain prices
-      if (allPrices.length > 2) {
-        adminProvider.productPriceAlAinController.text = (allPrices[2]['price'] ?? '').toString();
-        adminProvider.productOfferPriceAlAinController.text = (allPrices[2]['offerPrice'] ?? '').toString();
-        adminProvider.productOffPriceAlAinController.text = (allPrices[2]['offPrice'] ?? '').toString();
-      }
-
-      // Sharjah prices
-      if (allPrices.length > 3) {
-        adminProvider.productPriceSharjaController.text = (allPrices[3]['price'] ?? '').toString();
-        adminProvider.productOfferPriceSharjahController.text = (allPrices[3]['offerPrice'] ?? '').toString();
-        adminProvider.productOffPriceSharjahController.text = (allPrices[3]['offPrice'] ?? '').toString();
-      }
-
-      // Ajman prices
-      if (allPrices.length > 4) {
-        adminProvider.productPriceAjmanController.text = (allPrices[4]['price'] ?? '').toString();
-        adminProvider.productOfferPriceAjmanController.text = (allPrices[4]['offerPrice'] ?? '').toString();
-        adminProvider.productOffPriceAjmanController.text = (allPrices[4]['offPrice'] ?? '').toString();
-      }
-    });
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Consumer<AdminProvider>(
       builder: (context1,value,child) {
@@ -267,14 +227,52 @@ class ProductDetailsScreen extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT15,
-                  Row(
-                    children: [
-                      Expanded(child: buildTextFieldGroup_DubaiDetailPage('Dubai')),
-                      Expanded(child: buildTextFieldGroup_AbuDhabiDetailPage('Abu Dhabi')),
-                      Expanded(child: buildTextFieldGroup_AlAinDetailPage('Al Ain')),
-                      Expanded(child: buildTextFieldGroup_SharjaDetailPage('Sharjah')),
-                      Expanded(child: buildTextFieldGroup_AjmanDetailPage('Ajman')),
-                    ],
+                  // Row(
+                  //   children: [
+                  //     Expanded(child: buildTextFieldGroup_DubaiDetailPage('Dubai')),
+                  //     Expanded(child: buildTextFieldGroup_AbuDhabiDetailPage('Abu Dhabi')),
+                  //     Expanded(child: buildTextFieldGroup_AlAinDetailPage('Al Ain')),
+                  //     Expanded(child: buildTextFieldGroup_SharjaDetailPage('Sharjah')),
+                  //     Expanded(child: buildTextFieldGroup_AjmanDetailPage('Ajman')),
+                  //   ],
+                  // ),
+                  Container(
+                    height: 270,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: functionProvider.regionsList.length,
+                      itemBuilder: (context, index) {
+                        RegionModel region = functionProvider.regionsList[index];
+                        Widget textFieldGroup;
+                        switch(region.regionName.toLowerCase()) {
+                          case 'dubai':
+                            textFieldGroup = buildTextFieldGroup_Dubai(region.regionName);
+                            break;
+                          case 'abu dhabi':
+                            textFieldGroup = buildTextFieldGroup_AbuDhabi(region.regionName);
+                            break;
+                          case 'al ain':
+                            textFieldGroup = buildTextFieldGroup_AlAin(region.regionName);
+                            break;
+                          case 'sharjah':
+                            textFieldGroup = buildTextFieldGroup_Sharja(region.regionName);
+                            break;
+                          case 'ajman':
+                            textFieldGroup = buildTextFieldGroup_Ajman(region.regionName);
+                            break;
+                          default:
+                          // Fallback case if region name doesn't match any cases
+                            textFieldGroup = buildTextFieldGroup_Dubai(region.regionName);
+                            break;
+                        }
+
+                        return Container(
+                          width: 280,
+                          margin: EdgeInsets.only(right: 10),
+                          child: textFieldGroup,
+                        );
+                      },
+                    ),
                   ),
                   sizedBoxHT20,
                   // Row(

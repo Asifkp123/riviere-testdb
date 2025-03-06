@@ -9,31 +9,31 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 Widget buildTextFieldGroup_Dubai(String location) {
   return Consumer<AdminProvider>(
-    builder: (context1,value,child) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text_Widget(
-            text: location,
-            fontSize: 16,
-            fontweight: wt400,
-          ),
-          SizedBox(height: 10),
-          buildTextFieldDubai(
-            'Price', '10 AED', null, null, null,
-            value.productPriceDubaiController,
-            onChanged: (text) => value.calculateDubaiOfferPrice(),
-          ),
-          SizedBox(height: 10),
-          buildTextFieldDubai('Off %', '5', null, null, null,
+      builder: (context1,value,child) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text_Widget(
+              text: location,
+              fontSize: 16,
+              fontweight: wt400,
+            ),
+            SizedBox(height: 10),
+            buildTextFieldDubai(
+              'Price', '10 AED', null, null, null,
+              value.productPriceDubaiController,
+              onChanged: (text) => value.calculateDubaiOfferPrice(),
+            ),
+            SizedBox(height: 10),
+            buildTextFieldDubai('Off %', '5', null, null, null,
               value.productOffPriceDubaiController,
-            onChanged: (text) => value.calculateDubaiOfferPrice(),validator: true,
-          ),
-          SizedBox(height: 10),
-          buildTextFieldDubai('Offer Price', '9 AED', null, null, null,value.productOfferPriceDubaiController,readOnly: true),
-        ],
-      );
-    }
+              onChanged: (text) => value.calculateDubaiOfferPrice(),validator: true,
+            ),
+            SizedBox(height: 10),
+            buildTextFieldDubai('Offer Price', '9 AED', null, null, null,value.productOfferPriceDubaiController,readOnly: true),
+          ],
+        );
+      }
   );
 }
 
@@ -103,33 +103,33 @@ Widget buildTextFieldDubai(
 
 Widget buildTextFieldGroup_DubaiDetailPage(String location) {
   return Consumer<AdminProvider>(
-    builder: (context1,value,child) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text_Widget(
-            text: location,
-            fontSize: 16,
-            fontweight: wt400,
-          ),
-          SizedBox(height: 10),
-          buildTextFieldDubaiDetaiPage(
-            'Price', '10 AED', null, null, null,
-            value.productPriceDubaiController,
-            onChanged: (text) => value.calculateDubaiOfferPrice(),
-            readOnly: true
-          ),
-          SizedBox(height: 10),
-          buildTextFieldDubaiDetaiPage('Off %', '5', null, null, null,
-            value.productOffPriceDubaiController,
-            onChanged: (text) => value.calculateDubaiOfferPrice(),
-              readOnly: true
-          ),
-          SizedBox(height: 10),
-          buildTextFieldDubaiDetaiPage('Offer Price', '9 AED', null, null, null,value.productOfferPriceDubaiController,readOnly: true),
-        ],
-      );
-    }
+      builder: (context1,value,child) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text_Widget(
+              text: location,
+              fontSize: 16,
+              fontweight: wt400,
+            ),
+            SizedBox(height: 10),
+            buildTextFieldDubaiDetaiPage(
+                'Price', '10 AED', null, null, null,
+                value.productPriceDubaiController,
+                onChanged: (text) => value.calculateDubaiOfferPrice(),
+                readOnly: true
+            ),
+            SizedBox(height: 10),
+            buildTextFieldDubaiDetaiPage('Off %', '5', null, null, null,
+                value.productOffPriceDubaiController,
+                onChanged: (text) => value.calculateDubaiOfferPrice(),
+                readOnly: true
+            ),
+            SizedBox(height: 10),
+            buildTextFieldDubaiDetaiPage('Offer Price', '9 AED', null, null, null,value.productOfferPriceDubaiController,readOnly: true),
+          ],
+        );
+      }
   );
 }
 
@@ -172,7 +172,7 @@ Widget buildTextFieldDubaiDetaiPage(
               hintText: hint,
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
-           onChanged: onChanged,
+            onChanged: onChanged,
           ),
         )
       ],

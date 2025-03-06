@@ -112,7 +112,6 @@ class DatabaseFunctionProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   List<RegionModel> _regionsList = [];
   List<RegionModel> get regionsList => _regionsList;
 
@@ -140,6 +139,7 @@ class DatabaseFunctionProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
 
   List<String> getRegionNames() {
     return _regionsList.map((region) => region.regionName).toList();

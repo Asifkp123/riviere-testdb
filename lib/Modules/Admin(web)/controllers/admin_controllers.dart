@@ -32,6 +32,7 @@ class AdminProvider with ChangeNotifier {
     getComplaintCategory();
     getAllOffers();
     getNotification();
+    getRegion();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -1963,6 +1964,60 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
+    // Map for region-based prices
+    Map<String, dynamic> productPrices = {};
+
+    for (var region in _regionsList) {
+      String regionKey = region.regionName; // Use region name as key
+
+      // Dynamically assign values based on region name
+      switch (regionKey) {
+        case "Dubai":
+          productPrices[regionKey] = {
+            "OFF_PRICE": double.tryParse(productOffPriceDubaiController.text) ?? 0.0,
+            "PRICE": double.tryParse(productPriceDubaiController.text) ?? 0.0,
+            "OFFER_PRICE": double.tryParse(productOfferPriceDubaiController.text) ?? 0.0,
+          };
+          break;
+        case "Abu Dhabi":
+          productPrices[regionKey] = {
+            "OFF_PRICE": double.tryParse(productOffPriceAbuDhabiController.text) ?? 0.0,
+            "PRICE": double.tryParse(productPriceAbuDhabiController.text) ?? 0.0,
+            "OFFER_PRICE": double.tryParse(productOfferPriceAbuDhabiController.text) ?? 0.0,
+          };
+          break;
+        case "Al Ain":
+          productPrices[regionKey] = {
+            "OFF_PRICE": double.tryParse(productOffPriceAlAinController.text) ?? 0.0,
+            "PRICE": double.tryParse(productPriceAlAinController.text) ?? 0.0,
+            "OFFER_PRICE": double.tryParse(productOfferPriceAlAinController.text) ?? 0.0,
+          };
+          break;
+        case "Sharjah":
+          productPrices[regionKey] = {
+            "OFF_PRICE": double.tryParse(productOffPriceSharjahController.text) ?? 0.0,
+            "PRICE": double.tryParse(productPriceSharjaController.text) ?? 0.0,
+            "OFFER_PRICE": double.tryParse(productOfferPriceSharjahController.text) ?? 0.0,
+          };
+          break;
+        case "Ajman":
+          productPrices[regionKey] = {
+            "OFF_PRICE": double.tryParse(productOffPriceAjmanController.text) ?? 0.0,
+            "PRICE": double.tryParse(productPriceAjmanController.text) ?? 0.0,
+            "OFFER_PRICE": double.tryParse(productOfferPriceAjmanController.text) ?? 0.0,
+          };
+          break;
+        default:
+        // If a new region is added, set default empty values
+          productPrices[regionKey] = {
+            "OFF_PRICE": 0.0,
+            "PRICE": 0.0,
+            "OFFER_PRICE": 0.0,
+          };
+      }
+    }
+
+    // Prepare the product data
     Map<String, dynamic> addProduct = {
       "PRODUCT_ID": productId,
       "PRODUCT_NAME": productNameController.text,
@@ -1973,54 +2028,55 @@ class AdminProvider with ChangeNotifier {
       "ADDED_BY": "",
       "ADDED_BY_NAME": "",
       "ADDED_TIME": DateTime.now(),
-      "PRODUCT_PRICE": {
-        "DUBAI": {
-          "OFF_PRICE": productOffPriceDubaiController.text,
-          "PRICE": productPriceDubaiController.text,
-          "OFFER_PRICE": productOfferPriceDubaiController.text,
-        },
-        "ABU_DHABI": {
-          "OFF_PRICE": productOffPriceAbuDhabiController.text,
-          "PRICE": productPriceAbuDhabiController.text,
-          "OFFER_PRICE": productOfferPriceAbuDhabiController.text,
-        },
-        "AL_AIN": {
-          "OFF_PRICE": productOffPriceAlAinController.text,
-          "PRICE": productPriceAlAinController.text,
-          "OFFER_PRICE": productOfferPriceAlAinController.text,
-        },
-        "SHARJAH": {
-          "OFF_PRICE": productOffPriceSharjahController.text,
-          "PRICE": productPriceSharjaController.text,
-          "OFFER_PRICE": productOfferPriceSharjahController.text,
-        },
-        "AJMAN": {
-          "OFF_PRICE": productOffPriceAjmanController.text,
-          "PRICE": productPriceAjmanController.text,
-          "OFFER_PRICE": productOfferPriceAjmanController.text,
-        },
-      },
+      "PRODUCT_PRICE": productPrices,
     };
 
+    // Upload to Firebase
     Future.microtask(() {
-      db
-          .collection("PRODUCTS")
-          .doc(productId)
-          .set(addProduct, SetOptions(merge: true));
+      db.collection("PRODUCTS").doc(productId).set(addProduct, SetOptions(merge: true));
     });
 
+    // Refresh UI
     getAllProducts();
-
     getProductCategories();
-
     getProductsPriceByCategory();
 
-    // Reset the image after successful upload
+    // Reset selected image
     selectedProductImage = null;
 
     isAddProductLoading = false;
     notifyListeners();
   }
+
+
+  // get Region For Product add............
+  List<RegionModel> _regionsList = [];
+  List<RegionModel> get regionsList => _regionsList;
+
+  Future<void> getRegion() async {
+    try {
+      final QuerySnapshot snapshot = await db
+          .collection("REGIONS")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _regionsList = snapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return RegionModel(
+            doc.id,
+            data['REGION_NAME'] ?? '',
+          );
+        }).toList();
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error fetching regions: $e');
+      _regionsList = [];
+      notifyListeners();
+    }
+  }
+
 
   // product image pick Function..........
 
@@ -2200,6 +2256,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> getProductsPriceByCategory() async {
     try {
+
       accessoriesLocationPrices.clear();
       petBottlesLocationPrices.clear();
       fiveGallonLocationPrices.clear();
@@ -2229,11 +2286,11 @@ class AdminProvider with ChangeNotifier {
           }
 
           LocationPrices prices = LocationPrices(
-              dubai: getPriceForLocation('DUBAI'),
-              abuDhabi: getPriceForLocation('ABU_DHABI'),
-              alAin: getPriceForLocation('AL_AIN'),
-              sharjah: getPriceForLocation('SHARJAH'),
-              ajman: getPriceForLocation('AJMAN'));
+              dubai: getPriceForLocation('Dubai'),
+              abuDhabi: getPriceForLocation('Abu Dhabi'),
+              alAin: getPriceForLocation('Al Ain'),
+              sharjah: getPriceForLocation('Sharjah'),
+              ajman: getPriceForLocation('Ajman'));
 
           // Add to the appropriate list in the same order as products
           switch (productData['PRODUCT_CATEGORY_NAME']) {
@@ -2261,62 +2318,68 @@ class AdminProvider with ChangeNotifier {
   // Dhubai Calculate.......
 
   void calculateDubaiOfferPrice() {
-    String priceText =
-        productPriceDubaiController.text.replaceAll('AED', '').trim();
-    String offText =
-        productOffPriceDubaiController.text.replaceAll('AED', '').trim();
 
-    if (priceText.isNotEmpty && offText.isNotEmpty) {
-      double price = double.tryParse(priceText) ?? 0.0;
-      double offPercentage = double.tryParse(offText) ?? 0.0;
+    if (productOffPriceDubaiController.text.isEmpty) return;
 
+    String priceText = productPriceDubaiController.text;
+    String offText = productOffPriceDubaiController.text;
+
+    // Clean and parse values
+    String cleanedPriceText = priceText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double price = double.tryParse(cleanedPriceText) ?? 0.0;
+
+    String cleanedOffText = offText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double offPercentage = double.tryParse(cleanedOffText) ?? 0.0;
+
+    if (price > 0 && offPercentage > 0) {
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceDubaiController.text =
-          "${offerPrice.toStringAsFixed(2)} AED";
-    } else {
-      productOfferPriceDubaiController.text = "0 AED";
+      productOfferPriceDubaiController.text = offerPrice.toStringAsFixed(2);
     }
+
     notifyListeners();
   }
 
   // AbhuDhabi Calculate......
 
   void calculateAbuDhabiOfferPrice() {
-    String priceText =
-        productPriceAbuDhabiController.text.replaceAll('AED', '').trim();
-    String offText =
-        productOffPriceAbuDhabiController.text.replaceAll('AED', '').trim();
+    if (productOffPriceAbuDhabiController.text.isEmpty) return;
 
-    if (priceText.isNotEmpty && offText.isNotEmpty) {
-      double price = double.tryParse(priceText) ?? 0.0;
-      double offPercentage = double.tryParse(offText) ?? 0.0;
+    String priceText = productPriceAbuDhabiController.text;
+    String offText = productOffPriceAbuDhabiController.text;
 
+    // Clean and parse values
+    String cleanedPriceText = priceText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double price = double.tryParse(cleanedPriceText) ?? 0.0;
+
+    String cleanedOffText = offText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double offPercentage = double.tryParse(cleanedOffText) ?? 0.0;
+
+    if (price > 0 && offPercentage > 0) {
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceAbuDhabiController.text =
-          "${offerPrice.toStringAsFixed(2)} AED";
-    } else {
-      productOfferPriceAbuDhabiController.text = "0 AED";
+      productOfferPriceAbuDhabiController.text = offerPrice.toStringAsFixed(2);
     }
     notifyListeners();
+
   }
 
   // AlAin Calculate........
 
   void calculateAlAinOfferPrice() {
-    String priceText =
-        productPriceAlAinController.text.replaceAll('AED', '').trim();
-    String offText =
-        productOffPriceAlAinController.text.replaceAll('AED', '').trim();
+    if (productOffPriceAlAinController.text.isEmpty) return;
 
-    if (priceText.isNotEmpty && offText.isNotEmpty) {
-      double price = double.tryParse(priceText) ?? 0.0;
-      double offPercentage = double.tryParse(offText) ?? 0.0;
+    String priceText = productPriceAlAinController.text;
+    String offText = productOffPriceAlAinController.text;
 
+    // Clean and parse values
+    String cleanedPriceText = priceText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double price = double.tryParse(cleanedPriceText) ?? 0.0;
+
+    String cleanedOffText = offText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double offPercentage = double.tryParse(cleanedOffText) ?? 0.0;
+
+    if (price > 0 && offPercentage > 0) {
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceAlAinController.text =
-          "${offerPrice.toStringAsFixed(2)} AED";
-    } else {
-      productOfferPriceAlAinController.text = "0 AED";
+      productOfferPriceAlAinController.text = offerPrice.toStringAsFixed(2);
     }
     notifyListeners();
   }
@@ -2324,20 +2387,21 @@ class AdminProvider with ChangeNotifier {
   // Sharja Calculate.......
 
   void calculateSharjahOfferPrice() {
-    String priceText =
-        productPriceSharjaController.text.replaceAll('AED', '').trim();
-    String offText =
-        productOffPriceSharjahController.text.replaceAll('AED', '').trim();
+    if (productOffPriceSharjahController.text.isEmpty) return;
 
-    if (priceText.isNotEmpty && offText.isNotEmpty) {
-      double price = double.tryParse(priceText) ?? 0.0;
-      double offPercentage = double.tryParse(offText) ?? 0.0;
+    String priceText = productPriceSharjaController.text;
+    String offText = productOffPriceSharjahController.text;
 
+    // Clean and parse values
+    String cleanedPriceText = priceText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double price = double.tryParse(cleanedPriceText) ?? 0.0;
+
+    String cleanedOffText = offText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double offPercentage = double.tryParse(cleanedOffText) ?? 0.0;
+
+    if (price > 0 && offPercentage > 0) {
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceSharjahController.text =
-          "${offerPrice.toStringAsFixed(2)} AED";
-    } else {
-      productOfferPriceSharjahController.text = "0 AED";
+      productOfferPriceSharjahController.text = offerPrice.toStringAsFixed(2);
     }
     notifyListeners();
   }
@@ -2345,20 +2409,21 @@ class AdminProvider with ChangeNotifier {
   // Ajman Calculate......
 
   void calculateAjmanOfferPrice() {
-    String priceText =
-        productPriceAjmanController.text.replaceAll('AED', '').trim();
-    String offText =
-        productOffPriceAjmanController.text.replaceAll('AED', '').trim();
+    if (productOffPriceAjmanController.text.isEmpty) return;
 
-    if (priceText.isNotEmpty && offText.isNotEmpty) {
-      double price = double.tryParse(priceText) ?? 0.0;
-      double offPercentage = double.tryParse(offText) ?? 0.0;
+    String priceText = productPriceAjmanController.text;
+    String offText = productOffPriceAjmanController.text;
 
+    // Clean and parse values
+    String cleanedPriceText = priceText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double price = double.tryParse(cleanedPriceText) ?? 0.0;
+
+    String cleanedOffText = offText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double offPercentage = double.tryParse(cleanedOffText) ?? 0.0;
+
+    if (price > 0 && offPercentage > 0) {
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceAjmanController.text =
-          "${offerPrice.toStringAsFixed(2)} AED";
-    } else {
-      productOfferPriceAjmanController.text = "0 AED";
+      productOfferPriceAjmanController.text = offerPrice.toStringAsFixed(2);
     }
     notifyListeners();
   }
@@ -2506,6 +2571,8 @@ class AdminProvider with ChangeNotifier {
   }
 
   // Controllers................
+
+
 
   //Staff Search Controller........
   TextEditingController searchController = TextEditingController();
