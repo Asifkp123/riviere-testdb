@@ -28,70 +28,75 @@ class ReportDashboard_Screen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
-
-    value.datePickerDashBoardController.text =DateFormat('dd-MM-yyyy').format(value.selectedDate);
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              Expanded(
-                child: Container(
-                  width: width / 1.3,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: TextFormField(
-                    keyboardType: const TextInputType.numberWithOptions(),
-                    style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        fontSize: font14,
-                        color: black0000,
+        Consumer<SalesExecutiveHomeScreenProvider>(
+            builder: (context45,saleExHomePro,child) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Expanded(
+                    child: Container(
+                      width: width / 1.3,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child: TextFormField(
+                        keyboardType: const TextInputType.numberWithOptions(),
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            fontSize: font14,
+                            color: black0000,
+                          ),
+                        ),
+                        controller: saleExHomePro.datePickerDashBoardController,
+                        readOnly: true,
+                        decoration: InputDecoration(
+                          hintText: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+                          contentPadding: const EdgeInsets.only(left: 10),
+                          focusedBorder: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                        ),
                       ),
                     ),
-                    controller: value.datePickerDashBoardController,
-                    readOnly: true,
-                    decoration: InputDecoration(
-                      hintText: DateFormat('dd-MM-yyyy').format(DateTime.now()),
-                      contentPadding: const EdgeInsets.only(left: 10),
-                      focusedBorder: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
+                  ),
+                  sizedBoxWT10,
+                  Container(
+                    height: 50,
+                    width: 50,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child: IconButton(
+                      color: black0000,
+                      icon: const Icon(Icons.calendar_month_outlined, color: Colors.black),
+                      onPressed: () {
+                        saleExHomePro.toggleDashBoardContainerVisibility(true);
+                      },
                     ),
                   ),
-                ),
+                ],
               ),
-              sizedBoxWT10,
-              Container(
-                height: 50,
-                width: 50,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: IconButton(
-                  color: black0000,
-                  icon:
-                      Icon(Icons.calendar_month_outlined, color: Colors.black),
-                  onPressed: () {
-                    value.toggleDashBoardContainerVisibility();
-                  },
-                ),
-              ),
-            ],
-          ),
+            );
+          }
         ),
         sizedBoxHT5,
-        if (value.isDashBoardContainerVisible) DashBoardContainerDatePicker(),
+        Consumer<SalesExecutiveHomeScreenProvider>(
+          builder: (context45,saleExHomePro,child) {
+            return saleExHomePro.isDashBoardContainerVisible?
+              DashBoardContainerDatePicker(userId: userId,):const SizedBox.shrink();
+          }
+        ),
         sizedBoxHT5,
         // Padding(
         //   padding: const EdgeInsets.symmetric(horizontal: 15.0),

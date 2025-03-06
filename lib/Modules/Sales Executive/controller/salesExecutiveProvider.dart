@@ -2044,7 +2044,7 @@ int totalCountByCard=0;
 
   bool isFetchingSalesReport = false;
 
-  Future<void> fetchSalesReportForSalesExecutive(String userId) async {
+  Future<void> fetchSalesReportForSalesExecutive(String userId,var startDate,var endDate) async {
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
       return;
@@ -2066,6 +2066,8 @@ int totalCountByCard=0;
         db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
             .aggregate(sum('TOTAL_AMOUNT'))
             .get(),
 
@@ -2074,6 +2076,8 @@ int totalCountByCard=0;
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ENQUIRY_STATUS", isEqualTo: "SALE")
             .where("PAYMENT_TYPE", isEqualTo: "Card")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
             .aggregate(sum('TOTAL_AMOUNT'))
             .get(),
 
@@ -2082,6 +2086,8 @@ int totalCountByCard=0;
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ENQUIRY_STATUS", isEqualTo: "SALE")
             .where("PAYMENT_TYPE", isEqualTo: "Card")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
             .count()
             .get(),
 
@@ -2090,6 +2096,8 @@ int totalCountByCard=0;
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ENQUIRY_STATUS", isEqualTo: "SALE")
             .where("PAYMENT_TYPE", isEqualTo: "Cash")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
             .aggregate(sum('TOTAL_AMOUNT'))
             .get(),
 
@@ -2098,6 +2106,8 @@ int totalCountByCard=0;
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ENQUIRY_STATUS", isEqualTo: "SALE")
             .where("PAYMENT_TYPE", isEqualTo: "Cash")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
             .count()
             .get(),
 
@@ -2105,6 +2115,8 @@ int totalCountByCard=0;
         db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
             .aggregate(sum('COUPON_AMOUNT'))
             .get(),
 
@@ -2112,6 +2124,8 @@ int totalCountByCard=0;
         db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
             .aggregate(sum('COUPON_COUNT'))
             .get(),
       ]);

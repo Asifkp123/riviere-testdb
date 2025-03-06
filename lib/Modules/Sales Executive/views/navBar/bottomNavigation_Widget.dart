@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -9,11 +10,12 @@ import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/report
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
+import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../customers_Screen.dart';
 import '../homeScreen/home_Screen.dart';
 import '../notifications/notification_main_screen.dart';
 import '../vehicleStatusScreen/vehicleStatus_Screen.dart';
+
 
 class BottomNavigation extends StatelessWidget {
   String userId,userName,userPhone,region,regionId;
@@ -253,8 +255,8 @@ class BottomNavigation extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Consumer2<MainProvider,SalesExecutiveProvider>(
-                builder: (context12,mainPro,saleExPro,child) {
+              child: Consumer3<MainProvider,SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
+                builder: (context12,mainPro,saleExPro,saleExHomePro,child) {
                   return BottomNavigationBar(
                     currentIndex: mainPro.selectedIndex,
                     onTap: (index){
@@ -264,9 +266,14 @@ class BottomNavigation extends StatelessWidget {
                           break;
                           case 1:
                             mainPro.updateString("Dashboard");
-                            saleExPro.fetchSalesReportForSalesExecutive(userId);
+                            DateTime day=DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
                           break;
                           case 2:
+                            saleExHomePro.notifyDateCt();
+                            saleExHomePro.toggleDashBoardContainerVisibility(false);
                             mainPro.currentCustomersScreenTabItem = 'Customers';
                             saleExPro.searchAllCustomersList.clear();
                             // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);

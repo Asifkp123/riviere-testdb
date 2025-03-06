@@ -363,12 +363,16 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  bool _isDashBoardContainerVisible = false;
+  bool isDashBoardContainerVisible = false;
 
-  bool get isDashBoardContainerVisible => _isDashBoardContainerVisible;
+notifyDateCt(){
+  datePickerDashBoardController.clear();
+  print("notyddddddddddddd");
+  notifyListeners();
 
-  void toggleDashBoardContainerVisibility() {
-    _isDashBoardContainerVisible = !_isDashBoardContainerVisible;
+}
+  void toggleDashBoardContainerVisibility(bool value) {
+    isDashBoardContainerVisible = value;
     notifyListeners();
   }
 
