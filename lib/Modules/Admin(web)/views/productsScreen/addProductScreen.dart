@@ -1,5 +1,6 @@
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -11,6 +12,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
+import '../../models/adminModels.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
 import 'Widget/AbuDhabiTextFieldGroup.dart';
 import 'Widget/AjmanTextFieldGroup.dart';
@@ -23,6 +25,8 @@ class AddProductScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final functionProvider = Provider.of<AdminProvider>(context);
+    final regions = functionProvider.regionsList;
     return Consumer<AdminProvider>(
       builder: (context1,addValue,child) {
         return Scaffold(
@@ -187,16 +191,56 @@ class AddProductScreen extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT15,
-                  Row(
-                    children: [
-                      Expanded(child: buildTextFieldGroup_Dubai('Dubai')),
-                      Expanded(child: buildTextFieldGroup_AbuDhabi('Abu Dhabi')),
-                      Expanded(child: buildTextFieldGroup_AlAin('Al Ain')),
-                      Expanded(child: buildTextFieldGroup_Sharja('Sharjah')),
-                      Expanded(child: buildTextFieldGroup_Ajman('Ajman')),
-                    ],
+                  // Row(
+                  //   children: [
+                  //     Expanded(child: buildTextFieldGroup_Dubai('Dubai')),
+                  //     Expanded(child: buildTextFieldGroup_AbuDhabi('Abu Dhabi')),
+                  //     Expanded(child: buildTextFieldGroup_AlAin('Al Ain')),
+                  //     Expanded(child: buildTextFieldGroup_Sharja('Sharjah')),
+                  //     Expanded(child: buildTextFieldGroup_Ajman('Ajman')),
+                  //   ],
+                  // ),
+                  Container(
+                    height: 270,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: functionProvider.regionsList.length,
+                      itemBuilder: (context, index) {
+                        RegionModel region = functionProvider.regionsList[index];
+                        Widget textFieldGroup;
+                        switch(region.regionName.toLowerCase()) {
+                          case 'dubai':
+                            textFieldGroup = buildTextFieldGroup_Dubai(region.regionName);
+                            break;
+                          case 'abu dhabi':
+                            textFieldGroup = buildTextFieldGroup_AbuDhabi(region.regionName);
+                            break;
+                          case 'al ain':
+                            textFieldGroup = buildTextFieldGroup_AlAin(region.regionName);
+                            break;
+                          case 'sharjah':
+                            textFieldGroup = buildTextFieldGroup_Sharja(region.regionName);
+                            break;
+                          case 'ajman':
+                            textFieldGroup = buildTextFieldGroup_Ajman(region.regionName);
+                            break;
+                          default:
+                          // Fallback case if region name doesn't match any cases
+                            textFieldGroup = buildTextFieldGroup_Dubai(region.regionName);
+                            break;
+                        }
+
+                        return Container(
+                          width: 280,
+                          margin: EdgeInsets.only(right: 10),
+                          child: textFieldGroup,
+                        );
+                      },
+                    ),
                   ),
-                  sizedBoxHT20,
+
+
+                  // sizedBoxHT20,
                   Row(
                     children: [
                       Expanded(
@@ -377,4 +421,169 @@ class CategoryDropDown extends StatelessWidget {
       ),
     );
   }
+}
+
+
+Widget buildCityPriceWidget({
+  required String cityName,
+  required TextEditingController priceController,
+  required TextEditingController offController,
+  required TextEditingController offerPriceController,
+  required BuildContext context,
+}) {
+  final functionProvider = Provider.of<AdminProvider>(context);
+
+  // Function to calculate based on city
+  void calculateOfferPrice() {
+    String cityLower = cityName.toLowerCase();
+
+    if (cityLower.contains('dubai')) {
+      functionProvider.calculateDubaiOfferPrice();  // Use the provider
+    } else if (cityLower.contains('abu dhabi')) {
+      functionProvider.calculateAbuDhabiOfferPrice();  // Use the provider
+    } else if (cityLower.contains('al ain')) {
+      functionProvider.calculateAlAinOfferPrice();  // Use the provider
+    } else if (cityLower.contains('sharjah')) {
+      functionProvider.calculateSharjahOfferPrice();  // Use the provider
+    } else if (cityLower.contains('ajman')) {
+      functionProvider.calculateAjmanOfferPrice();  // Use the provider
+    }
+  }
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        cityName,
+        style: GoogleFonts.poppins(
+            color: Color(0xFF1D1B20),
+            fontWeight: FontWeight.w400,
+            fontSize: 17
+        ),
+      ),
+      SizedBox(height: 10),
+      Container(
+        padding: EdgeInsets.symmetric(horizontal: 12,),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade200,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Price',
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey[700],
+              ),
+            ),
+            // SizedBox(height: 5),
+            TextField(
+              controller: priceController,
+              decoration: InputDecoration(
+                hintText: '10 AED',
+                hintStyle: GoogleFonts.poppins(
+                  color: Color(0xFF1D1B20),
+                  fontWeight: FontWeight.w400,
+                ),
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+              ),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+              keyboardType: TextInputType.number,
+              onChanged: (value) {
+                // Call calculation function when price changes
+                calculateOfferPrice();
+              },
+            ),
+          ],
+        ),
+      ),
+      SizedBox(height: 10),
+      Container(
+        padding: EdgeInsets.symmetric(horizontal: 12,),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade200,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Off %',
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey[700],
+              ),
+            ),
+            // SizedBox(height: 5),
+            TextField(
+              controller: offController,
+              decoration: InputDecoration(
+                hintText: '5',
+                hintStyle: GoogleFonts.poppins(
+                  color: Color(0xFF1D1B20),
+                  fontWeight: FontWeight.w400,
+                ),
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+              ),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+              keyboardType: TextInputType.number,
+              onChanged: (value) {
+                // Call calculation function when off % changes
+                calculateOfferPrice();
+              },
+            ),
+          ],
+        ),
+      ),
+      SizedBox(height: 10),
+      Container(
+        padding: EdgeInsets.symmetric(horizontal: 12,),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade200,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Offer Price',
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey[700],
+              ),
+            ),
+            // SizedBox(height: 5),
+            TextField(
+              controller: offerPriceController,
+              decoration: InputDecoration(
+                hintText: '9 AED',
+                hintStyle: GoogleFonts.poppins(
+                  color: Color(0xFF1D1B20),
+                  fontWeight: FontWeight.w400,
+                ),
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+              ),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+              keyboardType: TextInputType.number,
+              readOnly: true, // Make offer price field read-only
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
 }
