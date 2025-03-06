@@ -544,13 +544,17 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                 fontWeight: wt400)),
                       ),
                       sizedBoxHT10,
-                      Text(
-                        '6.5 AED',
-                        style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                                color: black0000,
-                                fontSize: font13,
-                                fontWeight: wt400)),
+                      Consumer<SalesExecutiveProvider>(
+                          builder: (context55,saleExPro,child) {
+                            return Text(
+                              '${saleExPro.waterPrice} AED',
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                      color: black0000,
+                                      fontSize: font13,
+                                      fontWeight: wt400)),
+                            );
+                          }
                       )
                     ],
                   ),

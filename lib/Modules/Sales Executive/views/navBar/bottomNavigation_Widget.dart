@@ -24,7 +24,7 @@ class BottomNavigation extends StatelessWidget {
     final mainProvider = Provider.of<MainProvider>(context);
     final List<Widget> pages = [
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
-      ReportScreen(),
+      ReportScreen(userId:userId,),
       CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
       StockTransferScreen(),
       VehicleStatusScreen(),
@@ -263,6 +263,8 @@ class BottomNavigation extends StatelessWidget {
                         case 0:
                           break;
                           case 1:
+                            mainPro.updateString("Dashboard");
+                            saleExPro.fetchSalesReportForSalesExecutive(userId);
                           break;
                           case 2:
                             mainPro.currentCustomersScreenTabItem = 'Customers';

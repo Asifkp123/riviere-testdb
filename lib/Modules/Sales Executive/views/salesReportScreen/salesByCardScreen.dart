@@ -8,18 +8,23 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/container_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../Dialogs/calenderDialogue.dart';
+
 class salesByCardScreen extends StatelessWidget {
-  const salesByCardScreen({super.key});
+  String userId;
+   salesByCardScreen({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -43,49 +48,90 @@ class salesByCardScreen extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
+                     Expanded(
                       flex: 2,
-                      child: SearchBar_Widget_SalseReport(
-                        label: "Search ",
-                        // length: width / 1.3,
+                      child: Consumer<SalesExecutiveProvider>(
+                          builder: (context23,salesExPro,child) {
+                          return SearchBar_Widget_SalseReport(
+                            label: "Search ",
+                            onChanged: (String query){
+                              salesExPro.searchSaleReport(query);
+                            },
+                          );
+                        }
                       ),
                     ),
                     sizedBoxWT5,
-                    SizedBox(
-                      height: 46,
-                      child: CalenderBoxWithDate_Widget_SalesByCard(
-                        iconColor: blue3F9D,
-                      ),
+                    StatefulBuilder(
+                        builder: (BuildContext context55, StateSetter setState) {
+                          final TextEditingController dateController = TextEditingController(
+                            text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+                          );
+                          return Consumer<SalesExecutiveProvider>(
+                              builder: (context57,saleExPro,child) {
+                                return CalenderBoxWithDateSalesReport(
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) {
+                                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                    saleExPro.fetchSalesByCashOrCard(userId,"Card",firstDate,endDate);
+                                  },
+                                  controller: dateController,);
+                              }
+                          );
+                        }
                     ),
                   ],
                 ),
               ),
             ),
             sizedBoxHT5,
-            const Container_Widget(
-                backgroundColor: greenF0CC,
-                title: 'Sales By Card',
-                paymentData: '170 AED',
-                countData: '20',
-                textColor: green7100),
+            Consumer<SalesExecutiveProvider>(
+              builder: (context36,salesExPro,child) {
+                return  Container_Widget(
+                    backgroundColor: greenF0CC,
+                    title: 'Sales By Card',
+                    paymentData: '${salesExPro.amountFormat(salesExPro.salesByTypeAmount)} AED',
+                    countData: salesExPro.salesByCardTypeCount.toString(),
+                    textColor: green7100);
+              }
+            ),
             sizedBoxHT10,
-            Consumer<SaleReportScreenProvider>(
-                builder: (context, provider, child) {
-              return ListView.builder(
-                  itemCount: 10,
-                  shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
-                  itemBuilder: (context, index) {
+            Consumer<SalesExecutiveProvider>(
+                builder: (context45, provider, child) {
+              return   provider.isLoadSalesReport?
+              Image.asset('assets/loading.gif', scale: 4.5,):
+              provider.filterSalesReportListForSe.isEmpty?SizedBox(
+                height: height/2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+                    Text_Widget(
+                      text: "No Data found",
+                      fontSize: font14,
+                      fontweight: wt500,
+                      color: Colors.black,
+                    ),
+                  ],
+                ),
+              ):
+                ListView.builder(
+                    itemCount: provider.filterSalesReportListForSe.length,
+                    shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemBuilder: (context88, index) {
+                    var item=provider.filterSalesReportListForSe[index];
+
                     return InkWell(
                       onTap: () {
-                        provider.toggle(index); // Toggle the specific index
+                        provider.salesReportListExpand(index);
                       },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
-                        margin: const EdgeInsets.only(
-                            left: 16, right: 16, bottom: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        margin: const EdgeInsets.only(left: 15, right: 15, bottom: 15),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(16),
@@ -107,17 +153,16 @@ class salesByCardScreen extends StatelessWidget {
                                     text: "Customer Type", fontSize: font11),
                                 Container(
                                   padding:
-                                      const EdgeInsets.symmetric(horizontal: 6),
-                                  margin:
-                                      const EdgeInsets.symmetric(horizontal: 5),
+                                  const EdgeInsets.symmetric(horizontal: 6),
+                                  margin: const EdgeInsets.symmetric(horizontal: 5),
                                   constraints:
-                                      BoxConstraints(maxWidth: width / 1.6),
+                                  BoxConstraints(maxWidth: width / 1.6),
                                   decoration: BoxDecoration(
                                     color: greyF3F3,
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                   child: Text_Widget(
-                                    text: 'Residency Customer',
+                                    text: item.customerType,
                                     fontSize: font11,
                                     color: blue3F9D,
                                   ),
@@ -131,18 +176,16 @@ class salesByCardScreen extends StatelessWidget {
                                   Text_Widget(
                                       text: "Building Name", fontSize: font11),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 6),
-                                    margin: const EdgeInsets.symmetric(
-                                        horizontal: 5),
+                                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                                    margin: const EdgeInsets.only(left: 5),
                                     constraints:
-                                        BoxConstraints(maxWidth: width / 1.6),
+                                    BoxConstraints(maxWidth: width / 1.75),
                                     decoration: BoxDecoration(
                                       color: greyF3F3,
                                       borderRadius: BorderRadius.circular(16),
                                     ),
                                     child: Text_Widget(
-                                      text: 'Residency Customer',
+                                      text: item.buildingName,
                                       fontSize: font11,
                                       color: blue3F9D,
                                     ),
@@ -150,39 +193,38 @@ class salesByCardScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
+
                             // Expanded content
-                            if (provider.isExpanded(index))
+                            if (item.isExpandedList)
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Row(
-                                      children: [
-                                        Text_Widget(
-                                            text: "Invoice ID",
-                                            fontSize: font11),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 6),
-                                          margin: const EdgeInsets.symmetric(
-                                              horizontal: 5),
-                                          constraints: BoxConstraints(
-                                              maxWidth: width / 1.6),
-                                          decoration: BoxDecoration(
-                                            color: greyF3F3,
-                                            borderRadius:
-                                                BorderRadius.circular(16),
-                                          ),
-                                          child: Text_Widget(
-                                            text: '042023001',
-                                            fontSize: font11,
-                                            color: blue3F9D,
-                                          ),
-                                        )
-                                      ],
-                                    ),
-                                  ),
+                                  // Padding(
+                                  //   padding: const EdgeInsets.only(top: 6),
+                                  //   child: Row(
+                                  //     children: [
+                                  //       Text_Widget(
+                                  //           text: "Invoice ID", fontSize: font11),
+                                  //       Container(
+                                  //         padding: const EdgeInsets.symmetric(
+                                  //             horizontal: 6),
+                                  //         margin: const EdgeInsets.symmetric(
+                                  //             horizontal: 5),
+                                  //         constraints:
+                                  //             BoxConstraints(maxWidth: width / 1.6),
+                                  //         decoration: BoxDecoration(
+                                  //           color: greyF3F3,
+                                  //           borderRadius: BorderRadius.circular(16),
+                                  //         ),
+                                  //         child: Text_Widget(
+                                  //           text: '042023001',
+                                  //           fontSize: font11,
+                                  //           color: blue3F9D,
+                                  //         ),
+                                  //       )
+                                  //     ],
+                                  //   ),
+                                  // ),
                                   Padding(
                                     padding: const EdgeInsets.only(top: 6),
                                     child: Row(
@@ -195,15 +237,14 @@ class salesByCardScreen extends StatelessWidget {
                                               horizontal: 6),
                                           margin: const EdgeInsets.symmetric(
                                               horizontal: 5),
-                                          constraints: BoxConstraints(
-                                              maxWidth: width / 1.6),
+                                          constraints:
+                                          BoxConstraints(maxWidth: width / 1.6),
                                           decoration: BoxDecoration(
                                             color: greyF3F3,
-                                            borderRadius:
-                                                BorderRadius.circular(16),
+                                            borderRadius: BorderRadius.circular(16),
                                           ),
                                           child: Text_Widget(
-                                            text: 'Muhammed Irfan',
+                                            text: item.customerName,
                                             fontSize: font11,
                                             color: blue3F9D,
                                           ),
@@ -223,43 +264,14 @@ class salesByCardScreen extends StatelessWidget {
                                               horizontal: 6),
                                           margin: const EdgeInsets.symmetric(
                                               horizontal: 5),
-                                          constraints: BoxConstraints(
-                                              maxWidth: width / 1.6),
+                                          constraints:
+                                          BoxConstraints(maxWidth: width / 1.6),
                                           decoration: BoxDecoration(
                                             color: greyF3F3,
-                                            borderRadius:
-                                                BorderRadius.circular(16),
+                                            borderRadius: BorderRadius.circular(16),
                                           ),
                                           child: Text_Widget(
-                                            text: '055 748 3347',
-                                            fontSize: font11,
-                                            color: blue3F9D,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 6),
-                                    child: Row(
-                                      children: [
-                                        Text_Widget(
-                                            text: "Floor Number",
-                                            fontSize: font11),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 6),
-                                          margin: const EdgeInsets.symmetric(
-                                              horizontal: 5),
-                                          constraints: BoxConstraints(
-                                              maxWidth: width / 1.6),
-                                          decoration: BoxDecoration(
-                                            color: greyF3F3,
-                                            borderRadius:
-                                                BorderRadius.circular(16),
-                                          ),
-                                          child: Text_Widget(
-                                            text: '5',
+                                            text:item.phone,
                                             fontSize: font11,
                                             color: blue3F9D,
                                           ),
@@ -272,22 +284,20 @@ class salesByCardScreen extends StatelessWidget {
                                     child: Row(
                                       children: [
                                         Text_Widget(
-                                            text: "Room Number",
-                                            fontSize: font11),
+                                            text: "Floor Number", fontSize: font11),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 6),
                                           margin: const EdgeInsets.symmetric(
                                               horizontal: 5),
-                                          constraints: BoxConstraints(
-                                              maxWidth: width / 1.6),
+                                          constraints:
+                                          BoxConstraints(maxWidth: width / 1.6),
                                           decoration: BoxDecoration(
                                             color: greyF3F3,
-                                            borderRadius:
-                                                BorderRadius.circular(16),
+                                            borderRadius: BorderRadius.circular(16),
                                           ),
                                           child: Text_Widget(
-                                            text: '306',
+                                            text: item.floorNumber,
                                             fontSize: font11,
                                             color: blue3F9D,
                                           ),
@@ -300,22 +310,46 @@ class salesByCardScreen extends StatelessWidget {
                                     child: Row(
                                       children: [
                                         Text_Widget(
-                                            text: "Bottle count",
-                                            fontSize: font11),
+                                            text: "Room Number", fontSize: font11),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 6),
                                           margin: const EdgeInsets.symmetric(
                                               horizontal: 5),
-                                          constraints: BoxConstraints(
-                                              maxWidth: width / 1.6),
+                                          constraints:
+                                          BoxConstraints(maxWidth: width / 1.6),
                                           decoration: BoxDecoration(
                                             color: greyF3F3,
-                                            borderRadius:
-                                                BorderRadius.circular(16),
+                                            borderRadius: BorderRadius.circular(16),
                                           ),
                                           child: Text_Widget(
-                                            text: '15',
+                                            text: item.roomNumber,
+                                            fontSize: font11,
+                                            color: blue3F9D,
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 6),
+                                    child: Row(
+                                      children: [
+                                        Text_Widget(
+                                            text: "Bottle count", fontSize: font11),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6),
+                                          margin: const EdgeInsets.symmetric(
+                                              horizontal: 5),
+                                          constraints:
+                                          BoxConstraints(maxWidth: width / 1.6),
+                                          decoration: BoxDecoration(
+                                            color: greyF3F3,
+                                            borderRadius: BorderRadius.circular(16),
+                                          ),
+                                          child: Text_Widget(
+                                            text:item.bottleCount.toString(),
                                             fontSize: font11,
                                             color: blue3F9D,
                                           ),
@@ -326,27 +360,6 @@ class salesByCardScreen extends StatelessWidget {
                                 ],
                               ),
 
-                            // InkWell(
-                            //   onTap: () {
-                            //     value.toggle(); // Toggle function from provider
-                            //   },
-                            //   child: Container(
-                            //       margin: EdgeInsets.only(top: 8),
-                            //       padding: const EdgeInsets.all(4),
-                            //       width: width / 1.2,
-                            //       alignment: Alignment.center,
-                            //       decoration: BoxDecoration(
-                            //         borderRadius: BorderRadius.circular(16),
-                            //         color: blueF3FF,
-                            //       ),
-                            //       child: Text_Widget(
-                            //         text:
-                            //             value.isExpanded ? 'Show Less' : 'Show More',
-                            //         fontSize: font9,
-                            //         color: blue3F9D,
-                            //         fontweight: wt500,
-                            //       )),
-                            // ),
                           ],
                         ),
                       ),

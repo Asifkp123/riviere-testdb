@@ -6,6 +6,7 @@ class CouponModel {
   final double offerPrice;
   final String offer;
   final String region;
+  final String offerPercentage;
    bool? isSelected;
 
   CouponModel({
@@ -16,6 +17,7 @@ class CouponModel {
     required this.offerPrice,
     required this.offer,
     required this.region,
+    required this.offerPercentage,
      this.isSelected,
   });
 
@@ -28,6 +30,7 @@ class CouponModel {
       offerPrice: (json['OFFER_PRICE']??0).toDouble(),
       offer: json['OFFER'],
       region: json['REGION'],
+      offerPercentage: json['OFFER_PERCENTAGE'],
 
     );
   }

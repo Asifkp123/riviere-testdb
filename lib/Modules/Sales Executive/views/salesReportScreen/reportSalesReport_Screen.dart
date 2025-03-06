@@ -3,41 +3,25 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/containerWidgets/salseReportDatePicker.dart';
+import '../../Dialogs/calenderDialogue.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 
 class ReportSalesReport_Screen extends StatelessWidget {
-  const ReportSalesReport_Screen({super.key});
+  String userId;
+   ReportSalesReport_Screen({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
-    final value = Provider.of<SalesExecutiveHomeScreenProvider>(context);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      value.datePickerDashBoardController.text =
-          DateFormat('dd-MM-yyyy').format(DateTime.now());
-    });
-
-    // void onTapFunction(BuildContext context) async {
-    //   DateTime? pickedDate = await showDatePicker(
-    //     context: context,
-    //     lastDate: DateTime.now(),
-    //     firstDate: DateTime(2015),
-    //     initialDate: DateTime.now(),
-    //   );
-    //
-    //   if (pickedDate != null) {
-    //     datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
-    //   }
-    // }
 
     return Column(
       children: [
@@ -46,40 +30,80 @@ class ReportSalesReport_Screen extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
+               Expanded(
                 flex: 2,
-                child: SearchBar_Widget_SalseReport(
-                  label: "Search ",
-                  // length: width / 1.3,
+                child: Consumer<SalesExecutiveProvider>(
+                  builder: (context23,salesExPro,child) {
+                    return SearchBar_Widget_SalseReport(
+                      label: "Search ",
+                      onChanged: (String query){
+                        salesExPro.searchSaleReport(query);
+                      },
+
+                    );
+                  }
                 ),
               ),
               sizedBoxWT8,
-              SizedBox(
-                child: const CalenderBoxWithDate_Widget_SalseReport(
-                  iconColor: blue3F9D,
-                ),
+              StatefulBuilder(
+                  builder: (BuildContext context55, StateSetter setState) {
+                    final TextEditingController dateController = TextEditingController(
+                      text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+                    );
+                    return Consumer<SalesExecutiveProvider>(
+                      builder: (context57,saleExPro,child) {
+                        return CalenderBoxWithDateSalesReport(
+                        iconColor: blue3F9D,
+                        onDateSelected: (DateTime selectedDate) {
+                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          saleExPro.fetchSalesReportForSe(userId,firstDate,endDate);
+                        },
+                          controller: dateController,);
+                      }
+                    );
+                }
               ),
+
             ],
           ),
         ),
         sizedBoxHT5,
-        if (value.isSalesReportContainerVisible) SalesReportDatePicker(),
-        Consumer<SaleReportScreenProvider>(builder: (context, provider, child) {
-          return ListView.builder(
-              itemCount: 10,
+        Consumer2<SaleReportScreenProvider,SalesExecutiveProvider>(
+            builder: (context56, provider,salesExPro, child) {
+          return
+            salesExPro.isLoadSalesReport?
+          Image.asset('assets/loading.gif', scale: 4.5,):
+            salesExPro.filterSalesReportListForSe.isEmpty?SizedBox(
+            height: height/2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+                Text_Widget(
+                  text: "No Data found",
+                  fontSize: font14,
+                  fontweight: wt500,
+                  color: Colors.black,
+                ),
+              ],
+            ),
+          ):
+            ListView.builder(
+              itemCount:salesExPro.filterSalesReportListForSe.length,
               shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              itemBuilder: (context, index) {
+              physics: const NeverScrollableScrollPhysics(),
+              itemBuilder: (context59, index) {
+                var item=salesExPro.filterSalesReportListForSe[index];
                 return InkWell(
                   onTap: () {
-                    provider.toggle(index); // Toggle the specific index
+                    salesExPro.salesReportListExpand(index);
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
-                    margin:
-                        const EdgeInsets.only(left: 15, right: 15, bottom: 15),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    margin: const EdgeInsets.only(left: 15, right: 15, bottom: 15),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(16),
@@ -110,7 +134,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Text_Widget(
-                                text: 'Residency Customer',
+                                text: item.customerType,
                                 fontSize: font11,
                                 color: blue3F9D,
                               ),
@@ -124,18 +148,16 @@ class ReportSalesReport_Screen extends StatelessWidget {
                               Text_Widget(
                                   text: "Building Name", fontSize: font11),
                               Container(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 6),
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 5),
+                                padding: const EdgeInsets.symmetric(horizontal: 6),
+                                margin: const EdgeInsets.only(left: 5),
                                 constraints:
-                                    BoxConstraints(maxWidth: width / 1.6),
+                                    BoxConstraints(maxWidth: width / 1.75),
                                 decoration: BoxDecoration(
                                   color: greyF3F3,
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Text_Widget(
-                                  text: 'Residency Customer',
+                                  text: item.buildingName,
                                   fontSize: font11,
                                   color: blue3F9D,
                                 ),
@@ -145,36 +167,36 @@ class ReportSalesReport_Screen extends StatelessWidget {
                         ),
 
                         // Expanded content
-                        if (provider.isExpanded(index))
+                        if (item.isExpandedList)
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Row(
-                                  children: [
-                                    Text_Widget(
-                                        text: "Invoice ID", fontSize: font11),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 6),
-                                      margin: const EdgeInsets.symmetric(
-                                          horizontal: 5),
-                                      constraints:
-                                          BoxConstraints(maxWidth: width / 1.6),
-                                      decoration: BoxDecoration(
-                                        color: greyF3F3,
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: Text_Widget(
-                                        text: '042023001',
-                                        fontSize: font11,
-                                        color: blue3F9D,
-                                      ),
-                                    )
-                                  ],
-                                ),
-                              ),
+                              // Padding(
+                              //   padding: const EdgeInsets.only(top: 6),
+                              //   child: Row(
+                              //     children: [
+                              //       Text_Widget(
+                              //           text: "Invoice ID", fontSize: font11),
+                              //       Container(
+                              //         padding: const EdgeInsets.symmetric(
+                              //             horizontal: 6),
+                              //         margin: const EdgeInsets.symmetric(
+                              //             horizontal: 5),
+                              //         constraints:
+                              //             BoxConstraints(maxWidth: width / 1.6),
+                              //         decoration: BoxDecoration(
+                              //           color: greyF3F3,
+                              //           borderRadius: BorderRadius.circular(16),
+                              //         ),
+                              //         child: Text_Widget(
+                              //           text: '042023001',
+                              //           fontSize: font11,
+                              //           color: blue3F9D,
+                              //         ),
+                              //       )
+                              //     ],
+                              //   ),
+                              // ),
                               Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Row(
@@ -194,7 +216,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(16),
                                       ),
                                       child: Text_Widget(
-                                        text: 'Muhammed Irfan',
+                                        text: item.customerName,
                                         fontSize: font11,
                                         color: blue3F9D,
                                       ),
@@ -221,7 +243,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(16),
                                       ),
                                       child: Text_Widget(
-                                        text: '055 748 3347',
+                                        text:item.phone,
                                         fontSize: font11,
                                         color: blue3F9D,
                                       ),
@@ -247,7 +269,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(16),
                                       ),
                                       child: Text_Widget(
-                                        text: '5',
+                                        text: item.floorNumber,
                                         fontSize: font11,
                                         color: blue3F9D,
                                       ),
@@ -273,7 +295,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(16),
                                       ),
                                       child: Text_Widget(
-                                        text: '306',
+                                        text: item.roomNumber,
                                         fontSize: font11,
                                         color: blue3F9D,
                                       ),
@@ -299,7 +321,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(16),
                                       ),
                                       child: Text_Widget(
-                                        text: '15',
+                                        text:item.bottleCount.toString(),
                                         fontSize: font11,
                                         color: blue3F9D,
                                       ),
@@ -310,27 +332,6 @@ class ReportSalesReport_Screen extends StatelessWidget {
                             ],
                           ),
 
-                        // InkWell(
-                        //   onTap: () {
-                        //     value.toggle(); // Toggle function from provider
-                        //   },
-                        //   child: Container(
-                        //       margin: EdgeInsets.only(top: 8),
-                        //       padding: const EdgeInsets.all(4),
-                        //       width: width / 1.2,
-                        //       alignment: Alignment.center,
-                        //       decoration: BoxDecoration(
-                        //         borderRadius: BorderRadius.circular(16),
-                        //         color: blueF3FF,
-                        //       ),
-                        //       child: Text_Widget(
-                        //         text:
-                        //             value.isExpanded ? 'Show Less' : 'Show More',
-                        //         fontSize: font9,
-                        //         color: blue3F9D,
-                        //         fontweight: wt500,
-                        //       )),
-                        // ),
                       ],
                     ),
                   ),
@@ -342,72 +343,4 @@ class ReportSalesReport_Screen extends StatelessWidget {
   }
 }
 
-class CalenderBoxWithDate_Widget_SalseReport extends StatelessWidget {
-  final Color? iconColor;
-  const CalenderBoxWithDate_Widget_SalseReport({super.key, this.iconColor});
 
-  @override
-  Widget build(BuildContext context) {
-    final value =
-        Provider.of<CreatephoneorderscreenProvider>(context, listen: false);
-    TextEditingController datePickerController = TextEditingController(
-        text: DateFormat('dd-MM-yyyy').format(DateTime.now()));
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-
-    void onTapFunction(BuildContext context) async {
-      DateTime? pickedDate = await showDatePicker(
-        context: context,
-        lastDate: DateTime.now(),
-        firstDate: DateTime(2015),
-        initialDate: DateTime.now(),
-      );
-
-      if (pickedDate != null) {
-        value.updateDateReport(DateFormat('dd-MM-yyyy').format(pickedDate));
-      }
-    }
-
-    return Container(
-      height: 49,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        color: whiteFFFF,
-      ),
-      child: Consumer<CreatephoneorderscreenProvider>(
-          builder: (context1, value, child) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (value.isDateTextVisible)
-              Container(
-                constraints: BoxConstraints(
-                  minWidth: 80,
-                  maxWidth: 83,
-                ),
-                child: TextField(
-                  controller: TextEditingController(text: value.dateValue),
-                  readOnly: true,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontFamily: 'Poppins',
-                    package: 'google_fonts',
-                  ),
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                    contentPadding: EdgeInsets.only(left: 8),
-                  ),
-                ),
-              ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: InkWell(
-                  onTap: () => onTapFunction(context),
-                  child: Icon(Icons.calendar_month_outlined, color: iconColor)),
-            ),
-          ],
-        );
-      }),
-    );
-  }
-}

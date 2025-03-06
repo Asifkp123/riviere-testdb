@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reportDashboard_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reportSalesReport_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -13,7 +14,8 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class ReportScreen extends StatelessWidget {
-  const ReportScreen({super.key});
+  String userId;
+   ReportScreen({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {
@@ -22,10 +24,6 @@ class ReportScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteF7F7,
-
-      // appBar:Appbar_Widget(title: 'Reports',
-      // onBackPressed:(){},
-      // height: height / 12.7,),
 
       body: SingleChildScrollView(
         child: Column(
@@ -52,30 +50,38 @@ class ReportScreen extends StatelessWidget {
                         onPressed: () {
                           value.updateString('Dashboard');
                         }),
-                    PrimaryButton_Widget(
-                        text: 'Sales Reports',
-                        fontweight: wt400,
-                        shapeBorder: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
-                        height: 45,
-                        width: width / 2.2,
-                        backgroundColor: value.currentItem == 'Sales Reports'
-                            ? blue3F9D
-                            : whiteFFFF,
-                        textColor: value.currentItem == 'Sales Reports'
-                            ? whiteFFFF
-                            : grey5454,
-                        onPressed: () {
-                          value.updateString('Sales Reports');
-                        })
+                    Consumer<SalesExecutiveProvider>(
+                      builder: (context23,saleExPro,child) {
+                        return PrimaryButton_Widget(
+                            text: 'Sales Reports',
+                            fontweight: wt400,
+                            shapeBorder: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14)),
+                            height: 45,
+                            width: width / 2.2,
+                            backgroundColor: value.currentItem == 'Sales Reports'
+                                ? blue3F9D
+                                : whiteFFFF,
+                            textColor: value.currentItem == 'Sales Reports'
+                                ? whiteFFFF
+                                : grey5454,
+                            onPressed: () {
+                              value.updateString('Sales Reports');
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              saleExPro.fetchSalesReportForSe(userId,firstDate,endDate);
+                            });
+                      }
+                    )
                   ],
                 );
               }),
             ),
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<MainProvider>(builder: (context55, value, child) {
               return value.currentItem == 'Dashboard'
-                  ? const ReportDashboard_Screen()
-                  : const ReportSalesReport_Screen();
+                  ?  ReportDashboard_Screen(userId: userId,)
+                  :  ReportSalesReport_Screen(userId: userId,);
             }),
           ],
         ),

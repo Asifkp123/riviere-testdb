@@ -419,7 +419,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               onPressed: () {
                 provider.clearAddEnquiryControllers();
                 String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
-                provider.fetchFiveGallonBottlePrice(region);
                 provider.fetchCouponRegionWise(region);
                 provider.fetchPetBottlesAndAccessories(formattedRegion);
                 provider.fetchLocation(provider.selectedRoute,region);

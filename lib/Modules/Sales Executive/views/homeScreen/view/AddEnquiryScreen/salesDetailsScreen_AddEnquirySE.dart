@@ -208,7 +208,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text_Widget(
-                            text: 'Total Prize',
+                            text: 'Total Price',
                             fontSize: font14,
                             fontweight: wt600,
                           ),
@@ -1401,31 +1401,35 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     if (customerDetailsModel.fiveGallonBottle != null) {
                                       final bottle = customerDetailsModel.fiveGallonBottle!;
                                       if (bottle.deposit != 0) {
-                                        final depositAmount = bottle.deposit * 26.5;
+                                        final depositAmount = bottle.deposit *provider.fiveGallonBottlePrice;
                                         items.add({
-                                          'name': 'Five Gallon Bottle (${customerDetailsModel.fiveGallonBottle!.deposit})',
+                                          'name': 'Five Gallon Bottle',
                                           'type': 'Deposit',
-                                          'rate': '26.5',
+                                          'quantity':customerDetailsModel.fiveGallonBottle!.deposit,
+                                          'rate': provider.fiveGallonBottlePrice.toString(),
                                           'amount': depositAmount.toString(),
                                         });
                                       }
 
                                       if (bottle.facility != 0) {
-                                        final facilityAmount = bottle.facility * 6.5;
+                                        final facilityAmount = bottle.facility *provider.waterPrice;
                                         items.add({
-                                          'name': 'Five Gallon Bottle (${customerDetailsModel.fiveGallonBottle!.facility})',
+                                          'name': 'Five Gallon Bottle',
                                           'type': 'Facility',
-                                          'rate': '6.5',
+                                          'quantity':customerDetailsModel.fiveGallonBottle!.facility,
+                                          'rate': provider.waterPrice.toString(),
                                           'amount': facilityAmount.toString(),
                                         });
                                       }
                                     }
+
                                     customerDetailsModel.products.forEach((key, value) {
                                       final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
                                       final amount = double.parse(value.price ?? '0') * value.salesCount;
                                       items.add({
-                                        'name': value.productName + ' (${value.salesCount})',
+                                        'name': value.productName,
                                         'type': planType,
+                                        'quantity': value.salesCount,
                                         'rate': value.price?.toString() ?? '0.00',
                                         'amount': amount.toString(),
                                       });
