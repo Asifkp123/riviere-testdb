@@ -3656,8 +3656,8 @@ class AdminProvider with ChangeNotifier {
       _customerTypes.map((type) => type.custName).toList();
   List<String> _jobRoles = [];
   List<String> get jobRoles => _jobRoles;
-  List<RegionModel> _regionsList = [];
-  List<RegionModel> get regionsList => _regionsList;
+  // List<RegionModel> _regionsList = [];
+  // List<RegionModel> get regionsList => _regionsList;
   List<RouteDetails> routeDetailsList = [];
   List<RouteDetails> _filteredRoutes = [];
   List<RouteDetails> get filteredRoutesForSelectCustomer => _filteredRoutes;
