@@ -9,9 +9,8 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../controllers/admin_controllers.dart';
-import '../../controllers/databaseFuctionsController.dart';
 
+import '../../controllers/admin_controllers.dart';
 
 class Editnotificationscreen extends StatelessWidget {
   final String notificationId;
@@ -22,7 +21,8 @@ class Editnotificationscreen extends StatelessWidget {
   final String notificationDescription;
   final String notificationDatetime;
 
-   Editnotificationscreen({super.key,
+  Editnotificationscreen({
+    super.key,
     required this.notificationId,
     required this.notificationRegionName,
     required this.notificationRoutesName,
@@ -33,7 +33,6 @@ class Editnotificationscreen extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -42,139 +41,142 @@ class Editnotificationscreen extends StatelessWidget {
       adminProvider.setSelectedJobRoleNotification(notificationJobRole);
     });
 
-    return Consumer<AdminProvider>(
-        builder: (context1,adminValue,child) {
-          return Scaffold(
-            backgroundColor: whiteFFFF,
-            body: Center(
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  color: whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      spreadRadius: 2,
-                      blurRadius: 5,
-                      offset: Offset(0, 1),
-                    ),
-                  ],
+    return Consumer<AdminProvider>(builder: (context1, adminValue, child) {
+      return Scaffold(
+        backgroundColor: whiteFFFF,
+        body: Center(
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              color: whiteFFFF,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  spreadRadius: 2,
+                  blurRadius: 5,
+                  offset: Offset(0, 1),
                 ),
-                width: 800,
-                padding: EdgeInsets.all(16),
-                child: IntrinsicHeight(
-                  child: Column(
+              ],
+            ),
+            width: 800,
+            padding: EdgeInsets.all(16),
+            child: IntrinsicHeight(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Top Bar
+                  Appbar_Widget(
+                    title: 'Edit Notification',
+                    fontSize: 16,
+                    fontWeight: wt600,
+                  ),
+                  sizedBoxHT10,
+
+                  // Main Content Area
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Top Bar
-                      Appbar_Widget(
-                        title: 'Edit Notification',
-                        fontSize: 16,
-                        fontWeight: wt600,
-                      ),
-                      sizedBoxHT10,
-
-                      // Main Content Area
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 3),
-                              child: Column(
-                                // mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildJobRoleDropdown(), // Job Role
-                                  sizedBoxHT20,
-                                  _buildJobRegionDropdown(), // Job Region
-                                  sizedBoxHT20,
-                                  _buildJobRoutesDropdown(context), // Job Route
-                                ],
-                              ),
-                            ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 3),
+                          child: Column(
+                            // mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildJobRoleDropdown(), // Job Role
+                              sizedBoxHT20,
+                              _buildJobRegionDropdown(), // Job Region
+                              sizedBoxHT20,
+                              _buildJobRoutesDropdown(context), // Job Route
+                            ],
                           ),
-                          sizedBoxWT10,
-                          // Right Side - Title & Description
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              // mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                                  child: Text(
-                                    "Title",
-                                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                                  ),
-                                ),
-                                sizedBoxHT5,
-                                buildTextField( 'Offer', null, 32, null,adminValue.notificationTitleController),
-                                sizedBoxHT20,
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                                  child: Text(
-                                    "Description",
-                                    style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                                  ),
-                                ),
-                                sizedBoxHT5,
-                                buildTextField('Demo description', null, 120, 3,adminValue.notificationDescriptionController),
-                                SizedBox(height: 16),
-
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      sizedBoxHT20,
-                      // Save Button at Bottom
-                      SizedBox(
-                        width: double.infinity,
-                        child: PrimaryButton_Widget(
-                          text: 'Update',
-                          onPressed: () {
-                            adminValue.notifyListeners();
-                            if (adminValue.selectedJobRoleNotification.isEmpty ||
-                                adminValue.selectedNotificationRoutes.isEmpty ||
-                                adminValue.selectedNotificationRegions.isEmpty ||
-                                adminValue.notificationTitleController.text.trim().isEmpty ||
-                                adminValue.notificationDescriptionController.text.trim().isEmpty) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text("Please fill all fields"),
-                                  backgroundColor: Colors.red,
-                                ),
-                              );
-                            } else {
-                              adminValue.editNotifications(context,notificationId);
-                              // adminValue.clearNotificationFields();
-                              back(context);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text("Notification Updated successfully!"),
-                                  backgroundColor: Colors.green,
-                                ),
-                              );
-                            }
-                          },
                         ),
                       ),
-
-
+                      sizedBoxWT10,
+                      // Right Side - Title & Description
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          // mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: Text(
+                                "Title",
+                                style: TextStyle(
+                                    fontSize: 13, color: Colors.grey[600]),
+                              ),
+                            ),
+                            sizedBoxHT5,
+                            buildTextField('Offer', null, 32, null,
+                                adminValue.notificationTitleController),
+                            sizedBoxHT20,
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: Text(
+                                "Description",
+                                style: TextStyle(
+                                    fontSize: 13, color: Colors.grey[600]),
+                              ),
+                            ),
+                            sizedBoxHT5,
+                            buildTextField('Demo description', null, 120, 3,
+                                adminValue.notificationDescriptionController),
+                            SizedBox(height: 16),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
-                ),
+
+                  sizedBoxHT20,
+                  // Save Button at Bottom
+                  SizedBox(
+                    width: double.infinity,
+                    child: PrimaryButton_Widget(
+                      text: 'Update',
+                      onPressed: () {
+                        adminValue.notifyListeners();
+                        if (adminValue.selectedJobRoleNotification.isEmpty ||
+                            adminValue.selectedNotificationRoutes.isEmpty ||
+                            adminValue.selectedNotificationRegions.isEmpty ||
+                            adminValue.notificationTitleController.text
+                                .trim()
+                                .isEmpty ||
+                            adminValue.notificationDescriptionController.text
+                                .trim()
+                                .isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text("Please fill all fields"),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        } else {
+                          adminValue.editNotifications(context, notificationId);
+                          // adminValue.clearNotificationFields();
+                          back(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content:
+                                  Text("Notification Updated successfully!"),
+                              backgroundColor: Colors.green,
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
-          );
-        }
-    );
+          ),
+        ),
+      );
+    });
   }
-
-
-
 
   // JobRole Dropdown
   Widget _buildJobRoleDropdown() {
@@ -197,7 +199,7 @@ class Editnotificationscreen extends StatelessWidget {
             color: Colors.grey[200],
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Consumer<DatabaseFunctionProvider>(
+          child: Consumer<AdminProvider>(
             builder: (context1, value, child) {
               return Consumer<AdminProvider>(
                 builder: (context, adminProvider, child) {
@@ -205,22 +207,28 @@ class Editnotificationscreen extends StatelessWidget {
                     child: SizedBox(
                       width: double.infinity,
                       child: DropdownButton<String>(
-                        value: adminProvider.selectedJobRoleNotification.isNotEmpty
-                            ? adminProvider.selectedJobRoleNotification
-                            : null,
-                        hint: Text("Select JobRole", style: TextStyle(color: Colors.black)),
+                        value:
+                            adminProvider.selectedJobRoleNotification.isNotEmpty
+                                ? adminProvider.selectedJobRoleNotification
+                                : null,
+                        hint: Text("Select JobRole",
+                            style: TextStyle(color: Colors.black)),
                         items: value.jobRollModelList.map((role) {
                           return DropdownMenuItem<String>(
                             value: role.jobRollTitle,
-                            child: Text(role.jobRollTitle, style: TextStyle(fontSize: 16, color: Colors.black)),
+                            child: Text(role.jobRollTitle,
+                                style: TextStyle(
+                                    fontSize: 16, color: Colors.black)),
                           );
                         }).toList(),
                         onChanged: adminProvider.jobRoleEditable
                             ? (selectedValue) {
-                          adminProvider.updateJobRoleNotification(selectedValue!);
-                        }
+                                adminProvider
+                                    .updateJobRoleNotification(selectedValue!);
+                              }
                             : null,
-                        icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+                        icon: Icon(Icons.keyboard_arrow_down_outlined,
+                            color: Colors.black),
                       ),
                     ),
                   );
@@ -232,7 +240,6 @@ class Editnotificationscreen extends StatelessWidget {
       ],
     );
   }
-
 
   // Region..........
   Widget _buildJobRegionDropdown() {
@@ -250,43 +257,45 @@ class Editnotificationscreen extends StatelessWidget {
         Consumer<AdminProvider>(
           builder: (context, adminProvider, child) {
             return Container(
-              height: 50,
-              margin: EdgeInsets.symmetric(horizontal: 4),
-              padding: EdgeInsets.symmetric(horizontal: 5, ),
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: MultiSelectDialogField(
-                items: adminProvider.regionModelList
-                    .map((region) => MultiSelectItem<String>(region.regionName, region.regionName))
-                    .toList(),
-                initialValue: adminProvider.selectedNotificationRegions,
-                title: Text("Select Regions"),
-                buttonText: Text(
-                  adminProvider.selectedNotificationRegions.isNotEmpty
-                      ? adminProvider.selectedNotificationRegions.join(", ")
-                      : "Select Regions",
-                  style: TextStyle(color: Colors.black),
-                  overflow: TextOverflow.ellipsis,
+                height: 50,
+                margin: EdgeInsets.symmetric(horizontal: 4),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 5,
                 ),
-                onConfirm: (values) {
-                  adminProvider.updateNotificationRegions(values.cast<String>());
-                },
-                chipDisplay: MultiSelectChipDisplay.none(),
-                decoration: BoxDecoration(),
-                buttonIcon: Icon(Icons.keyboard_arrow_down_sharp, color: Colors.black),
-                dialogWidth: MediaQuery.of(context).size.width * 0.3,
-                dialogHeight: MediaQuery.of(context).size.height * 0.3,
-              )
-
-            );
+                decoration: BoxDecoration(
+                  color: Colors.grey[200],
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: MultiSelectDialogField(
+                  items: adminProvider.regionModelList
+                      .map((region) => MultiSelectItem<String>(
+                          region.regionName, region.regionName))
+                      .toList(),
+                  initialValue: adminProvider.selectedNotificationRegions,
+                  title: Text("Select Regions"),
+                  buttonText: Text(
+                    adminProvider.selectedNotificationRegions.isNotEmpty
+                        ? adminProvider.selectedNotificationRegions.join(", ")
+                        : "Select Regions",
+                    style: TextStyle(color: Colors.black),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onConfirm: (values) {
+                    adminProvider
+                        .updateNotificationRegions(values.cast<String>());
+                  },
+                  chipDisplay: MultiSelectChipDisplay.none(),
+                  decoration: BoxDecoration(),
+                  buttonIcon: Icon(Icons.keyboard_arrow_down_sharp,
+                      color: Colors.black),
+                  dialogWidth: MediaQuery.of(context).size.width * 0.3,
+                  dialogHeight: MediaQuery.of(context).size.height * 0.3,
+                ));
           },
         ),
       ],
     );
   }
-
 
   // Routes..........
   Widget _buildJobRoutesDropdown(BuildContext context) {
@@ -318,12 +327,15 @@ class Editnotificationscreen extends StatelessWidget {
             color: Colors.grey[200],
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Consumer<DatabaseFunctionProvider>(
+          child: Consumer<AdminProvider>(
             builder: (context, databaseProvider, child) {
               return Consumer<AdminProvider>(
                 builder: (context, adminProvider, child) {
-                  List<String> filteredRoutes = databaseProvider.routeDetailsList
-                      .where((route) => adminProvider.selectedNotificationRegions.contains(route.region))
+                  List<String> filteredRoutes = databaseProvider
+                      .routeDetailsList
+                      .where((route) => adminProvider
+                          .selectedNotificationRegions
+                          .contains(route.region))
                       .map((route) => route.routeNo)
                       .toList();
 
@@ -331,25 +343,27 @@ class Editnotificationscreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 2),
                     child: MultiSelectDialogField(
                       items: filteredRoutes
-                          .map((routeNo) => MultiSelectItem<String>(routeNo, routeNo))
+                          .map((routeNo) =>
+                              MultiSelectItem<String>(routeNo, routeNo))
                           .toList(),
-
                       initialValue: adminProvider.selectedNotificationRoutes,
-
                       title: Text("Select Routes"),
                       buttonText: Text(
                         adminProvider.selectedNotificationRoutes.isNotEmpty
-                            ? adminProvider.selectedNotificationRoutes.join(", ")
+                            ? adminProvider.selectedNotificationRoutes
+                                .join(", ")
                             : "Select Routes",
                         style: TextStyle(color: Colors.black, fontSize: 15),
                         overflow: TextOverflow.ellipsis,
                       ),
                       onConfirm: (values) {
-                        adminProvider.updateNotificationRoutes(values.cast<String>());
+                        adminProvider
+                            .updateNotificationRoutes(values.cast<String>());
                       },
                       chipDisplay: MultiSelectChipDisplay.none(),
                       decoration: BoxDecoration(),
-                      buttonIcon: Icon(Icons.keyboard_arrow_down_sharp, color: Colors.black),
+                      buttonIcon: Icon(Icons.keyboard_arrow_down_sharp,
+                          color: Colors.black),
                       dialogWidth: MediaQuery.of(context).size.width * 0.8,
                       dialogHeight: MediaQuery.of(context).size.height * 0.5,
                     ),
@@ -362,18 +376,15 @@ class Editnotificationscreen extends StatelessWidget {
       ],
     );
   }
-
-
 }
 
-
 Widget buildTextField(
-    String hint,
-    double? width,
-    double? height,
-    int? maxline,
-    TextEditingController controller,
-    ) {
+  String hint,
+  double? width,
+  double? height,
+  int? maxline,
+  TextEditingController controller,
+) {
   return Container(
     width: width ?? double.infinity,
     margin: EdgeInsets.symmetric(horizontal: 4),
@@ -406,4 +417,3 @@ Widget buildTextField(
     ),
   );
 }
-

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -275,9 +275,8 @@ class CustomerDetailsScreen extends StatelessWidget {
               ),
               onPressed: () async {
                 try {
-                  final provider = Provider.of<DatabaseFunctionProvider>(
-                      context,
-                      listen: false);
+                  final provider =
+                      Provider.of<AdminProvider>(context, listen: false);
                   await provider.deleteCustomer(customer.customerId);
                   Navigator.pop(context); // Close dialog
                   Navigator.pop(context); // Return to customer list

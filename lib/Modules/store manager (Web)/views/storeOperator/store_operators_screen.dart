@@ -122,7 +122,7 @@ class StoreOperatorsScreen extends StatelessWidget {
                       : dbProvider.filteredOperators.length,
                   shrinkWrap: true,
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
+                      crossAxisCount: 1,
                       crossAxisSpacing: 10,
                       mainAxisSpacing: 10,
                       mainAxisExtent: 150),
@@ -206,64 +206,7 @@ class StoreOperatorsScreen extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: blue3F9D),
-                  ),
-                  child: const Icon(
-                    Icons.edit,
-                    color: blue3F9D,
-                    size: 17,
-                  ),
-                ),
                 const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 5, vertical: 5),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(5),
-                        color: blueF3FF,
-                      ),
-                      child: const Text_Widget(
-                        text: '20',
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 5),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(5),
-                        color: greenC759,
-                      ),
-                      child: const Text_Widget(
-                        text: '18',
-                        fontSize: 14,
-                        color: whiteFFFF,
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 5),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(5),
-                        color: orange9500,
-                      ),
-                      child: const Text_Widget(
-                        text: '2',
-                        fontSize: 14,
-                        color: whiteFFFF,
-                      ),
-                    ),
-                  ],
-                ),
               ],
             ),
           ],

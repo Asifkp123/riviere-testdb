@@ -196,8 +196,17 @@ class AuthProviderForAdmin with ChangeNotifier {
     if (enteredOTP == _otp) {
       try {
         // 🔹 Save OTP and login timestamp to Firestore
-        await db.collection("LOGINS").doc(adminId).set(
+        // Get the admin document ID from the AdminUsers collection based on the mobile number
+        final QuerySnapshot adminSnapshot = await db
+            .collection("AdminUsers")
+            .where("PHONE_NUMBER", isEqualTo: _mobileNumber)
+            .where("DESIGNATION", isEqualTo: "Admin")
+            .get();
+        String adminDocId = adminSnapshot.docs.first.id;
+
+        await db.collection("LOGIN_LOGS").doc(adminId).set(
             {
+              'ADMIN_DOC_ID': adminDocId, // Save the admin document ID
               'MOBILE': _mobileNumber,
               'OTP': _otp,
               'DESIGNATION': 'Admin',

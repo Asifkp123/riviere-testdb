@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -30,8 +29,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final adminProvider =
-        Provider.of<DatabaseFunctionProvider>(context, listen: false);
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
     // Fetch route details when the screen is built
     adminProvider.getRouteDetails();
@@ -204,7 +202,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
 
 Widget abuDhabiContent(BuildContext context) {
   final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
-  final adminProvider = Provider.of<DatabaseFunctionProvider>(context);
+  final adminProvider = Provider.of<AdminProvider>(context);
 
   var width = MediaQuery.of(context).size.width;
 

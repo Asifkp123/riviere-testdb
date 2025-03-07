@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -303,9 +302,8 @@ class CustomerDetailsForAdmin extends StatelessWidget {
               ),
               onPressed: () async {
                 try {
-                  final provider = Provider.of<DatabaseFunctionProvider>(
-                      context,
-                      listen: false);
+                  final provider =
+                      Provider.of<AdminProvider>(context, listen: false);
                   await provider.deleteCustomer(customer!.customerId);
                   Navigator.pop(context); // Close dialog
                   Navigator.pop(context); // Return to customer list
