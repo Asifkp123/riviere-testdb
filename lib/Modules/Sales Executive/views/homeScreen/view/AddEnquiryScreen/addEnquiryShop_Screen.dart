@@ -266,7 +266,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   onPressed: (){
                     provider.setSelectedLocation();
-                    showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text);
+                    showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text,route,region);
                   },
                   readOnly: true,
                   controller:provider.enquiryCustomerLocationCt,

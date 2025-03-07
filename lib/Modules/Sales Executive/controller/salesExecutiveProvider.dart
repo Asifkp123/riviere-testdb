@@ -63,6 +63,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   TextEditingController watchmanFocRemarkCt = TextEditingController();
 clearSalesDetailsControllers(){
   numberBottlesFOC=0;
+  isContinueEnquiry=false;
   isExpanded = false;
   isDropdown = false;
   isFocRequestSuccess=false;
@@ -675,7 +676,12 @@ fetchCustomerCategory(){
       String newCode = docId.replaceFirst("EN", "");
       customerId= "CT$newCode";
     }
-
+    String enquiryStatus="";
+if(addedType=="Continue"){
+  enquiryStatus="SALE";
+}else {
+  enquiryStatus="SAVED";
+}
 
     /// add new location
     bool containsLocation = filteredLocationList.any((location) => location.locationName ==  enquiryCustomerLocationCt.text);
@@ -845,7 +851,7 @@ fetchCustomerCategory(){
         route,
         enquiryCustomerBuildingNumberCt.text,
         enquiryDndStatus ? "YES" : "NO",
-        "SAVED",
+        enquiryStatus,
         "NOT_VIEWED",
         enquiryCustomerRoomNumberCt.text,
         enquiryCustomerFloorCt.text,
@@ -855,7 +861,10 @@ fetchCustomerCategory(){
         enquiryFollowUpDate
     );
 if(fromWhere == "NEW"){
-  filterEnquiriesList.insert(0, newEnquiry);
+  if (filterEnquiriesList.isEmpty ||
+      filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
+    filterEnquiriesList.insert(0, newEnquiry);
+  }
 }else{
   int index = filterEnquiriesList.indexWhere((enquiry) => enquiry.enquiryId == enquiryId);
   filterEnquiriesList[index] = newEnquiry;
@@ -1041,7 +1050,6 @@ if(fromWhere == "NEW"){
           'CATEGORY': petBottle.productCategory,
         };
       }
-
       for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[accessories.productName] = {
           'NAME': accessories.productName,
@@ -1073,7 +1081,7 @@ if(fromWhere == "NEW"){
       enquiryMap["COUPON_COUNT"]=manualCouponList.where((product) => product.isSelected!).length;
       enquiryMap["COUPONS"]=couponMap;
       enquiryMap["PRODUCTS"]=productsMap;
-    filterEnquiriesList[filterEnquiriesList.indexWhere((element)=>element.enquiryId==key)].enquiryStatus="SALE";
+
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     isContinueEnquiry=false;
@@ -1382,6 +1390,14 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
 }
 
 /// set location
+  addNewLocationToList(String location,String route,String region){
+    String key = "L${DateTime.now().microsecondsSinceEpoch}";
+
+    filteredLocationList.add(LocationModel(
+        key,location,region,route
+    ));
+    notifyListeners();
+  }
 setLocation(String location){
   enquiryCustomerLocationCt.text=location;
   notifyListeners();
@@ -1452,15 +1468,23 @@ setSelectedCurrentSupplier(){
   }
 /// fetch sales executive routes
   int selectedRouteIndex = -1;
+  int selectedHomeRouteIndex = -1;
   String selectedRoute ='';
 
+  void selectRouteHome(int index) {
+    selectedHomeRouteIndex = index;
+    // selectedRoute=salesExecutiveRouteList[index];
+    notifyListeners();
+  }
   void selectRoute(int index) {
     selectedRouteIndex = index;
-    selectedRoute=salesExecutiveRouteList[index];
+    selectedRoute=addEnquiryRouteList[index];
     notifyListeners();
   }
   List<dynamic> salesExecutiveRouteList=[];
+  List<dynamic> addEnquiryRouteList=[];
   fetchSalesExecutiveRoutes(String staffId) async {
+    addEnquiryRouteList.clear();
     salesExecutiveRouteList.clear();
     print("ddjsnfnunfun $staffId");
     try {
@@ -1471,8 +1495,9 @@ setSelectedCurrentSupplier(){
             ? List<dynamic>.from(map['STAFF_ROUTE'])
             : [];
         salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
+        addEnquiryRouteList=salesExecutiveRouteList;
         selectedRoute=salesExecutiveRouteList.first;
-        selectedRouteIndex=0;
+        selectedHomeRouteIndex=0;
         notifyListeners();
       }
     } catch (error) {

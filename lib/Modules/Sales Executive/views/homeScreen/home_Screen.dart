@@ -417,6 +417,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               shape: const CircleBorder(),
               backgroundColor: blue3F9D,
               onPressed: () {
+                provider.selectRoute(0);
                 provider.clearAddEnquiryControllers();
                 provider.fetchCouponRegionWise(region);
                 provider.fetchPetBottlesAndAccessories(region);

@@ -5,7 +5,7 @@ import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvi
 
 import '../Constants/myColors.dart';
 
-void showLocationBottomSheet(BuildContext context,String locationController) {
+void showLocationBottomSheet(BuildContext context,String locationController,String route,String region) {
   TextEditingController searchController = TextEditingController();
    searchController.text=locationController;
 
@@ -179,6 +179,7 @@ void showLocationBottomSheet(BuildContext context,String locationController) {
                                   bool containsLocation = provider.filteredLocationList.any((location) => location.locationName ==  searchController.text,);
                                   if(!containsLocation){
                                     provider.setLocation(searchController.text);
+                                    print("entered to list ");
                                   }else{
                                     ScaffoldMessenger.of(context).clearSnackBars();
                                     final screenHeight = MediaQuery.of(context).size.height;
