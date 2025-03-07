@@ -40,7 +40,8 @@ class CalendarTextfield_Widget extends StatelessWidget {
               hintText: label,
               focusedBorder: InputBorder.none,
               enabledBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
+              // errorBorder: InputBorder.none,
+
               disabledBorder: InputBorder.none,
               suffixIcon:  Icon(
                 Icons.calendar_month_outlined,

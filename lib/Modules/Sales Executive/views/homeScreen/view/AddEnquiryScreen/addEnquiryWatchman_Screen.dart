@@ -764,7 +764,7 @@ const SizedBox(height: 10,),
                         onPressed: () {
                           if (formKey.currentState!.validate()) {
                             value3.clearSalesDetailsControllers();
-                            if(loginUserType == "SALESMAN"){
+                            if (loginUserType == "SALESMAN") {
                               if (value3.selectedCustomerCategory.isNotEmpty) {
                                 String key;
                                 String customerId;
@@ -776,25 +776,13 @@ const SizedBox(height: 10,),
                                   String newCode=enquiryId.replaceFirst("EN", "");
                                   customerId= "CT$newCode";
                                 }
-                                value3.isEnquiryLoaderOn();
-                                if(value3.isEnquiryLoading){
-                                  value3.addEnquiry(context,
-                                      route,
-                                      region,
-                                      regionId,
-                                      userName,
-                                      userId,
-                                      userPhone,
-                                      key,
-                                      'Continue',
-                                      fromWhere,
-                                      loginUserType);
-                                  callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere:fromWhere, loginUserType: loginUserType, customerId: customerId,), context);
-                                }
+                                callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId,), context);
+
                               }else{
                                 value3.showSnackbar(context, "Please select customer category");
                               }
-                            }else{
+                            }
+                            else{
                               if (value3.selectedRoute.isNotEmpty) {
                                 if (value3.selectedCustomerCategory.isNotEmpty) {
                                   String key;
@@ -807,21 +795,7 @@ const SizedBox(height: 10,),
                                     String newCode=enquiryId.replaceFirst("EN", "");
                                     customerId= "CT$newCode";
                                   }
-                                  value3.isEnquiryLoaderOn();
-                                  if(value3.isEnquiryLoading){
-                                    value3.addEnquiry(context,
-                                        route,
-                                        region,
-                                        regionId,
-                                        userName,
-                                        userId,
-                                        userPhone,
-                                        key,
-                                        'Continue',
-                                        fromWhere,
-                                        loginUserType);
-                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere,loginUserType: loginUserType, customerId: customerId,), context);
-                                  }
+                                  callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId,), context);
                                 }else{
                                   value3.showSnackbar(context, "Please select customer category");
                                 }
@@ -829,6 +803,7 @@ const SizedBox(height: 10,),
                                 value3.showSnackbar(context, "Please select route");
                               }
                             }
+
                           }
                         },
                       ),

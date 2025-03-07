@@ -288,10 +288,12 @@ class BottomNavigation extends StatelessWidget {
                             saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
                           break;
                           case 2:
-
                             mainPro.currentCustomersScreenTabItem = 'Customers';
                             saleExPro.searchAllCustomersList.clear();
                             // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
+                        case 3:
+                          // saleExPro.fetchStockTransfer();
+                          break;
                           break;
                         default:
                           break;

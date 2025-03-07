@@ -460,7 +460,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                               ),
                                               const Spacer(),
                                               Text_Widget(
-                                                text: "${double.parse(item.price)*item.salesCount} AED",
+                                                text: "${item.price*item.salesCount} AED",
                                                 fontSize: font16,
                                                 fontweight: wt500,
                                                 color: blue3F9D,
@@ -663,7 +663,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                               ),
                                               const Spacer(),
                                               Text_Widget(
-                                                text: '${double.parse(item.price)*item.salesCount} AED',
+                                                text: '${item.price*item.salesCount} AED',
                                                 fontSize: font16,
                                                 fontweight: wt500,
                                                 color: blue3F9D,
@@ -1262,7 +1262,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       fontSize: font14,
                                     ),
                                     Text_Widget(
-                                      text: "${double.parse(item.price)*item.salesCount} AED",
+                                      text: "${item.price*item.salesCount} AED",
                                       fontSize: font14,
                                     ),
                                   ],
@@ -1292,7 +1292,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       fontSize: font14,
                                     ),
                                     Text_Widget(
-                                      text: "${double.parse(item.price)*item.salesCount} AED",
+                                      text: "${item.price*item.salesCount} AED",
                                       fontSize: font14,
                                     ),
                                   ],
@@ -1394,6 +1394,20 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             if (!hasValidationErrors) {
                               provider.continueEnquiryOn();
                               if (provider.isContinueEnquiry) {
+                                provider.isEnquiryLoaderOn();
+                                if(provider.isEnquiryLoading){
+                                  provider.addEnquiry(context,
+                                      route,
+                                      region,
+                                      regionId,
+                                      userName,
+                                      userId,
+                                      userPhone,
+                                      docId,
+                                      'Continue',
+                                      fromWhere,
+                                      loginUserType);
+                                }
                                 await provider.addEnquiryFromContinue(docId,customerId);
                                 await provider.getCustomerDetails(docId).then((customerDetailsModel) {
                                   if (customerDetailsModel != null) {
