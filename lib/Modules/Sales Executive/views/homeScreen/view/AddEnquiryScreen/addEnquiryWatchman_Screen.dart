@@ -254,9 +254,10 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                         controller: provider.enquiryCustomerBuildingNumberCt,
                         showMandatoryIcon: true,
                         title: "Building Number",
+                        inputFormatters: [ LengthLimitingTextInputFormatter(10),],
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your Route';
+                            return 'Please enter your Building Number';
                           }
                           return null;
                         },
@@ -302,9 +303,10 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                         controller:value3.enquiryCustomerFloorCt,
                         showMandatoryIcon: true,
                         title: "Floor",
+                        inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your Region';
+                            return 'Please enter your Floor';
                           }
                           return null;
                         },
@@ -316,6 +318,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                         child: TextFormField2_Widget(
                           controller: value3.enquiryCustomerRoomNumberCt,
                           showMandatoryIcon: false,
+                          inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                           title: "Room Number",
                           validator: (value) {
                             // if (value == null || value.isEmpty) {
@@ -372,18 +375,21 @@ const SizedBox(height: 10,),
                       controller: provider.enquiryCustomerBuildingLocationCt,
                       readOnly: true,
                       onPressed:() {
-                        print("ddddddddddddd");
-                        callNext(   DetailedMapScreen (
+                        callNext(  DetailedMapScreen (
                           onLocationPicked: (LatLng location, String address) {
                             provider.pickLocationLatAndLong(location,address);
-                            print('Picked Location: $address');
-                            print('Coordinates: ${location.latitude}, ${location.longitude}');
                             Navigator.pop(context);
                           },
                         ), context);
 
-                      } ,
-                    ));
+                      }, validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please select Building Location';
+                      }
+                      return null;
+                    },
+                    )
+                );
               }
           ),
 

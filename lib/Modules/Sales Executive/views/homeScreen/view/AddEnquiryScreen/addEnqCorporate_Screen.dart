@@ -433,17 +433,19 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                       controller: provider.enquiryCustomerBuildingLocationCt,
                       readOnly: true,
                       onPressed:() {
-                        print("ddddddddddddd");
                         callNext(  DetailedMapScreen (
                           onLocationPicked: (LatLng location, String address) {
                             provider.pickLocationLatAndLong(location,address);
-                            print('Picked Location: $address');
-                            print('Coordinates: ${location.latitude}, ${location.longitude}');
                             Navigator.pop(context);
                           },
                         ), context);
 
-                      } ,
+                      }, validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please select Building Location';
+                      }
+                      return null;
+                    },
                     ));
               }
           ),

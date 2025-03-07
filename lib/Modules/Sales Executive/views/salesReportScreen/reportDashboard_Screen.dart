@@ -28,7 +28,6 @@ class ReportDashboard_Screen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -49,6 +48,7 @@ class ReportDashboard_Screen extends StatelessWidget {
                         color: whiteFFFF,
                       ),
                       child: TextFormField(
+                        controller: saleExHomePro.datePickerDashBoardController,
                         keyboardType: const TextInputType.numberWithOptions(),
                         style: GoogleFonts.poppins(
                           textStyle: TextStyle(
@@ -56,7 +56,6 @@ class ReportDashboard_Screen extends StatelessWidget {
                             color: black0000,
                           ),
                         ),
-                        controller: saleExHomePro.datePickerDashBoardController,
                         readOnly: true,
                         decoration: InputDecoration(
                           hintText: DateFormat('dd-MM-yyyy').format(DateTime.now()),
@@ -94,7 +93,8 @@ class ReportDashboard_Screen extends StatelessWidget {
         Consumer<SalesExecutiveHomeScreenProvider>(
           builder: (context45,saleExHomePro,child) {
             return saleExHomePro.isDashBoardContainerVisible?
-              DashBoardContainerDatePicker(userId: userId,):const SizedBox.shrink();
+              DashBoardContainerDatePicker(userId: userId,)
+                :const SizedBox.shrink();
           }
         ),
         sizedBoxHT5,

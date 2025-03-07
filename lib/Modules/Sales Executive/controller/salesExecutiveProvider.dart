@@ -1726,7 +1726,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
   QuerySnapshot querySnapshot;
   switch(fromWhere){
     case "Referral":
-        querySnapshot= await db.collection("CUSTOMERS").where("ADDED_BY_ID",isEqualTo: userId)
+        querySnapshot= await db.collection("CUSTOMERS").where("ADDED_BY_ID",isEqualTo: userId).where("ROUTE",isEqualTo: route)
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate).where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).
         orderBy('ADDED_BY_DATE',descending: true).get();
         break;

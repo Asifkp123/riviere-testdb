@@ -44,11 +44,16 @@ class BottomNavigation extends StatelessWidget {
 
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text('Press back again to exit'),
+                  content: const Text('Press back again to exit',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                    fontSize: 12
+                  ),),
                   duration: const Duration(seconds: 3),
                   backgroundColor: Colors.grey[800],
                   behavior: SnackBarBehavior.floating,
-                  margin: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  margin: const EdgeInsets.symmetric(horizontal: 80,vertical:10 ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -188,6 +193,14 @@ class BottomNavigation extends StatelessWidget {
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                             value.fetchEnquiries(userId,"SAVED",regionId,value.salesExecutiveRouteList[index],firstDate,endDate);
+                                          }else{
+                                            value.clearCustomerSearch();
+                                            mainPro.updateCustomersScreenTab('My Referrals');
+                                            DateTime day = DateTime.now();
+                                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                            value.clearCalenderVariables();
+                                            value.fetchCustomers(firstDate,endDate,"Referral",userId,value.salesExecutiveRouteList[index]);
                                           }
                                         },
                                         child: Container(
@@ -265,6 +278,8 @@ class BottomNavigation extends StatelessWidget {
                         case 0:
                           break;
                           case 1:
+                            saleExHomePro.notifyDateCt();
+                            saleExHomePro.toggleDashBoardContainerVisibility(false);
                             mainPro.updateString("Dashboard");
                             DateTime day=DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -272,8 +287,7 @@ class BottomNavigation extends StatelessWidget {
                             saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
                           break;
                           case 2:
-                            saleExHomePro.notifyDateCt();
-                            saleExHomePro.toggleDashBoardContainerVisibility(false);
+
                             mainPro.currentCustomersScreenTabItem = 'Customers';
                             saleExPro.searchAllCustomersList.clear();
                             // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);

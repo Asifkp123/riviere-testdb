@@ -449,6 +449,12 @@ class _AddCorparateenquirydetailscreenSalesManagerState
                                               controller:
                                               provider.customerBuildingLocationController,
                                               readOnly: true,
+                                              validator: (value) {
+                                                if (value == null || value.isEmpty) {
+                                                  return 'Please select Building Location';
+                                                }
+                                                return null;
+                                              },
                                               onPressed: () {
                                                 callNext(DetailedMapScreenSalesManager(
                                                   onLocationPicked:

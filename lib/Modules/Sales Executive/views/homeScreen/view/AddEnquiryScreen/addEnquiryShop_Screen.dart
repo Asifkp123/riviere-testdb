@@ -433,21 +433,23 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(14),
                       color: whiteFFFF,
                     ),
-                    child:  LocationTextfield_Widget(
+                    child: LocationTextfield_Widget(
                       controller: provider.enquiryCustomerBuildingLocationCt,
                       readOnly: true,
                       onPressed:() {
-                        print("ddddddddddddd");
                         callNext(  DetailedMapScreen (
                           onLocationPicked: (LatLng location, String address) {
                             provider.pickLocationLatAndLong(location,address);
-                            print('Picked Location: $address');
-                            print('Coordinates: ${location.latitude}, ${location.longitude}');
                             Navigator.pop(context);
                           },
                         ), context);
 
-                      } ,
+                      }, validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please select Building Location';
+                      }
+                      return null;
+                    },
                     ));
               }
           ),

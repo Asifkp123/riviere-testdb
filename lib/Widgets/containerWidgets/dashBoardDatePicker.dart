@@ -31,8 +31,7 @@ class DashBoardContainerDatePicker extends StatelessWidget {
               builder: (context58,salesEXHomePro,salesExPro,child) {
                 return InkWell(
                   onTap: () {
-                    print("aaaaaaaaaaa : ");
-                    salesEXHomePro.datePickerDashBoardController.text = "Current Month";
+                    salesEXHomePro.updateDateController("Current Month");
                     salesEXHomePro.toggleDashBoardContainerVisibility(false);
                     DateTime now = DateTime.now();
                     DateTime firstDate = DateTime(now.year, now.month, 1);
@@ -90,7 +89,7 @@ class DashBoardContainerDatePicker extends StatelessWidget {
                         23,
                         59,
                         59);
-                    salesEXHomePro.datePickerDashBoardController.text = "Last Month";
+                    salesEXHomePro.updateDateController("Last Month");
                     salesEXHomePro.toggleDashBoardContainerVisibility(false);
                     salesExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
 
