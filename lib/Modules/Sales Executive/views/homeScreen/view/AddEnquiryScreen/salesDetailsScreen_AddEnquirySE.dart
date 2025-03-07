@@ -1394,7 +1394,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             if (!hasValidationErrors) {
                               provider.continueEnquiryOn();
                               if (provider.isContinueEnquiry) {
-                                provider.isEnquiryLoaderOn();
                                 if(provider.isEnquiryLoading){
                                   provider.addEnquiry(context,
                                       route,
