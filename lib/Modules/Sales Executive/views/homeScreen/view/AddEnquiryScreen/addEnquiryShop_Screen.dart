@@ -320,7 +320,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         inputFormatters: [ LengthLimitingTextInputFormatter(10),],
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your Route';
+                            return 'Please enter your Building Number';
                           }
                           return null;
                         },
@@ -369,7 +369,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         title: "Floor",
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your Region';
+                            return 'Please enter your Floor';
                           }
                           return null;
                         },
