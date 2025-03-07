@@ -661,7 +661,7 @@ fetchCustomerCategory(){
 
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
       String userPhone,String docId,String addedType,String fromWhere,String loginUserType) async {
-    print("entered to add enquiry");
+    print("entered to add enquiry "+addedType);
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
     DateTime now = DateTime.now();
@@ -679,6 +679,7 @@ fetchCustomerCategory(){
     String enquiryStatus="";
 if(addedType=="Continue"){
   enquiryStatus="SALE";
+  print("added tpe "+addedType);
 }else {
   enquiryStatus="SAVED";
 }
@@ -733,7 +734,7 @@ if(addedType=="Continue"){
 
     if(fromWhere=="NEW"){
       enquiryMap["ENQUIRY_DATE"]=now;
-      enquiryMap["ENQUIRY_STATUS"]="SAVED";
+      enquiryMap["ENQUIRY_STATUS"]=enquiryStatus;
       enquiryMap["FOLLOWUP_STATUS"]="NOT_VIEWED";
       enquiryMap["ENQUIRY_ID"]=enquiryId;
       enquiryMap["CUSTOMER_ID"]=customerId;
