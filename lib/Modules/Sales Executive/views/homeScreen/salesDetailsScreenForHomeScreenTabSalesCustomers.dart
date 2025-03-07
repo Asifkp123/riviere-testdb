@@ -579,7 +579,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     address: '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
                                     phone: customerData.phone,
                                     email: customerData.email,
-                                    refNo: '1311774',
+                                    refNo:customerData.customerId.substring(customerData.customerId.length - 3),
                                     date: provider.outputDateFormat.format(customerData.createdAt!),
                                     serviceDay:customerData.serviceDay,
                                     salesExecutive:customerData.serviceDay ,

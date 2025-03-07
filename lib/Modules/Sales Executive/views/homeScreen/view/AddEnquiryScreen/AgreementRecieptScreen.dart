@@ -170,7 +170,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                             address: '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
                             phone: customerData.phone,
                             email: customerData.email,
-                            refNo: '1311774',
+                            refNo:customerData.customerId.substring(customerData.customerId.length - 3),
                             date: provider.outputDateFormat.format(customerData.createdAt!),
                             serviceDay:customerData.serviceDay,
                             salesExecutive:customerData.serviceDay ,
@@ -254,7 +254,7 @@ class AgreementContainer extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Ref.No. 1311774",
+                      "Ref.No.${customerData.customerId.substring(customerData.customerId.length - 3)}",
                       style: GoogleFonts.inter(
                         fontSize: 11,
                         color: Colors.black,

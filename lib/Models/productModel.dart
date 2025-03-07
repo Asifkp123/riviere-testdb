@@ -22,13 +22,13 @@
 class ProductModel {
   String productImage;
   String productName;
-  String price;
+  double price;
   int salesCount;
   bool isSelected;
   String plans;
   String productCategory;
-  String offerPrice;
-  String offPrice;
+  double offerPrice;
+  double offPrice;
   String region;
 
   ProductModel(

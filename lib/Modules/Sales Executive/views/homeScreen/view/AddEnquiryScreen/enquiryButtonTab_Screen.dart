@@ -70,14 +70,14 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                   color: whiteF7F7,
                   child: Consumer<SalesExecutiveProvider>(
                       builder: (context56, value, child) {
-                    return value.salesExecutiveRouteList.isNotEmpty?
+                    return value.addEnquiryRouteList.isNotEmpty?
                       ListView.builder(
                       padding: EdgeInsets.zero,
-                      itemCount: value.salesExecutiveRouteList.length,
+                      itemCount: value.addEnquiryRouteList.length,
                       shrinkWrap: true,
                       scrollDirection: Axis.horizontal,
                       itemBuilder: (BuildContext context12, int index) {
-                        var item=value.salesExecutiveRouteList[index];
+                        var item=value.addEnquiryRouteList[index];
                         return GestureDetector(
                           onTap: () {
                             value.selectRoute(index);

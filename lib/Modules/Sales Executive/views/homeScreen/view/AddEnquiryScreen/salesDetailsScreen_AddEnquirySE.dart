@@ -460,7 +460,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                               ),
                                               const Spacer(),
                                               Text_Widget(
-                                                text: "${double.parse(item.price)*item.salesCount} AED",
+                                                text: "${item.price*item.salesCount} AED",
                                                 fontSize: font16,
                                                 fontweight: wt500,
                                                 color: blue3F9D,
@@ -663,7 +663,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                               ),
                                               const Spacer(),
                                               Text_Widget(
-                                                text: '${double.parse(item.price)*item.salesCount} AED',
+                                                text: '${item.price*item.salesCount} AED',
                                                 fontSize: font16,
                                                 fontweight: wt500,
                                                 color: blue3F9D,
@@ -944,13 +944,29 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         children: [
                                           Container(
                                             height: height / 13,
+                                            width: width,
                                             decoration: BoxDecoration(
                                               borderRadius: BorderRadius.circular(15),
                                               image: const DecorationImage(
                                                 image:
-                                                    AssetImage('assets/coupen_Img.png'),
+                                                    AssetImage('assets/saleExecutive/manualCoupons.png'),
                                                 fit: BoxFit.cover,
                                               ),
+                                            ),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Padding(
+                                                  padding: const EdgeInsets.only(top: 18,left: 48),
+                                                  child: SizedBox(
+                                                    width: width*.15,
+                                                    child: Text_Widget(
+                                                        text: item.name,
+                                                        fontSize: 9,color: Colors.white,fontweight: FontWeight.w600,),
+                                                  ),
+                                                ),
+
+                                              ],
                                             ),
                                           ),
                                           sizedBoxHT3,
@@ -1262,7 +1278,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       fontSize: font14,
                                     ),
                                     Text_Widget(
-                                      text: "${double.parse(item.price)*item.salesCount} AED",
+                                      text: "${item.price*item.salesCount} AED",
                                       fontSize: font14,
                                     ),
                                   ],
@@ -1292,7 +1308,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                       fontSize: font14,
                                     ),
                                     Text_Widget(
-                                      text: "${double.parse(item.price)*item.salesCount} AED",
+                                      text: "${item.price*item.salesCount} AED",
                                       fontSize: font14,
                                     ),
                                   ],
@@ -1394,6 +1410,17 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             if (!hasValidationErrors) {
                               provider.continueEnquiryOn();
                               if (provider.isContinueEnquiry) {
+                                provider.addEnquiry(context,
+                                    route,
+                                    region,
+                                    regionId,
+                                    userName,
+                                    userId,
+                                    userPhone,
+                                    docId,
+                                    'Continue',
+                                    fromWhere,
+                                    loginUserType);
                                 await provider.addEnquiryFromContinue(docId,customerId);
                                 await provider.getCustomerDetails(docId).then((customerDetailsModel) {
                                   if (customerDetailsModel != null) {
@@ -1425,7 +1452,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
 
                                     customerDetailsModel.products.forEach((key, value) {
                                       final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
-                                      final amount = double.parse(value.price ?? '0') * value.salesCount;
+                                      final amount = value.price* value.salesCount;
                                       items.add({
                                         'name': value.productName,
                                         'type': planType,

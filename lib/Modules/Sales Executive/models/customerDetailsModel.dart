@@ -304,7 +304,7 @@ class FiveGallonBottleModel {
 
 class ProductsModel {
   final String productName;
-  final String price;
+  final double price;
   int salesCount;
   String plans;
 
@@ -318,7 +318,7 @@ class ProductsModel {
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
     return ProductsModel(
       productName: map['NAME'] ?? '',
-      price: map['PRICE']??'',
+      price: (map['PRICE']??0).toDouble(),
       salesCount: (map['QUANTITY'] ?? 1).toInt(),
       plans: map['PLAN'] ?? '',
     );
