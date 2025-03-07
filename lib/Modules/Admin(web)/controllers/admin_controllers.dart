@@ -1966,41 +1966,53 @@ class AdminProvider with ChangeNotifier {
       switch (regionKey) {
         case "Dubai":
           productPrices[regionKey] = {
-            "OFF_PRICE": double.tryParse(productOffPriceDubaiController.text) ?? 0.0,
+            "OFF_PRICE":
+                double.tryParse(productOffPriceDubaiController.text) ?? 0.0,
             "PRICE": double.tryParse(productPriceDubaiController.text) ?? 0.0,
-            "OFFER_PRICE": double.tryParse(productOfferPriceDubaiController.text) ?? 0.0,
+            "OFFER_PRICE":
+                double.tryParse(productOfferPriceDubaiController.text) ?? 0.0,
           };
           break;
         case "Abu Dhabi":
           productPrices[regionKey] = {
-            "OFF_PRICE": double.tryParse(productOffPriceAbuDhabiController.text) ?? 0.0,
-            "PRICE": double.tryParse(productPriceAbuDhabiController.text) ?? 0.0,
-            "OFFER_PRICE": double.tryParse(productOfferPriceAbuDhabiController.text) ?? 0.0,
+            "OFF_PRICE":
+                double.tryParse(productOffPriceAbuDhabiController.text) ?? 0.0,
+            "PRICE":
+                double.tryParse(productPriceAbuDhabiController.text) ?? 0.0,
+            "OFFER_PRICE":
+                double.tryParse(productOfferPriceAbuDhabiController.text) ??
+                    0.0,
           };
           break;
         case "Al Ain":
           productPrices[regionKey] = {
-            "OFF_PRICE": double.tryParse(productOffPriceAlAinController.text) ?? 0.0,
+            "OFF_PRICE":
+                double.tryParse(productOffPriceAlAinController.text) ?? 0.0,
             "PRICE": double.tryParse(productPriceAlAinController.text) ?? 0.0,
-            "OFFER_PRICE": double.tryParse(productOfferPriceAlAinController.text) ?? 0.0,
+            "OFFER_PRICE":
+                double.tryParse(productOfferPriceAlAinController.text) ?? 0.0,
           };
           break;
         case "Sharjah":
           productPrices[regionKey] = {
-            "OFF_PRICE": double.tryParse(productOffPriceSharjahController.text) ?? 0.0,
+            "OFF_PRICE":
+                double.tryParse(productOffPriceSharjahController.text) ?? 0.0,
             "PRICE": double.tryParse(productPriceSharjaController.text) ?? 0.0,
-            "OFFER_PRICE": double.tryParse(productOfferPriceSharjahController.text) ?? 0.0,
+            "OFFER_PRICE":
+                double.tryParse(productOfferPriceSharjahController.text) ?? 0.0,
           };
           break;
         case "Ajman":
           productPrices[regionKey] = {
-            "OFF_PRICE": double.tryParse(productOffPriceAjmanController.text) ?? 0.0,
+            "OFF_PRICE":
+                double.tryParse(productOffPriceAjmanController.text) ?? 0.0,
             "PRICE": double.tryParse(productPriceAjmanController.text) ?? 0.0,
-            "OFFER_PRICE": double.tryParse(productOfferPriceAjmanController.text) ?? 0.0,
+            "OFFER_PRICE":
+                double.tryParse(productOfferPriceAjmanController.text) ?? 0.0,
           };
           break;
         default:
-        // If a new region is added, set default empty values
+          // If a new region is added, set default empty values
           productPrices[regionKey] = {
             "OFF_PRICE": 0.0,
             "PRICE": 0.0,
@@ -2025,7 +2037,10 @@ class AdminProvider with ChangeNotifier {
 
     // Upload to Firebase
     Future.microtask(() {
-      db.collection("PRODUCTS").doc(productId).set(addProduct, SetOptions(merge: true));
+      db
+          .collection("PRODUCTS")
+          .doc(productId)
+          .set(addProduct, SetOptions(merge: true));
     });
 
     // Refresh UI
@@ -2039,7 +2054,6 @@ class AdminProvider with ChangeNotifier {
     isAddProductLoading = false;
     notifyListeners();
   }
-
 
   // get Region For Product add............
   List<RegionModel> _regionsList = [];
@@ -2068,7 +2082,6 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   // product image pick Function..........
 
@@ -2248,7 +2261,6 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> getProductsPriceByCategory() async {
     try {
-
       accessoriesLocationPrices.clear();
       petBottlesLocationPrices.clear();
       fiveGallonLocationPrices.clear();
@@ -2310,7 +2322,6 @@ class AdminProvider with ChangeNotifier {
   // Dhubai Calculate.......
 
   void calculateDubaiOfferPrice() {
-
     if (productOffPriceDubaiController.text.isEmpty) return;
 
     String priceText = productPriceDubaiController.text;
@@ -2351,7 +2362,6 @@ class AdminProvider with ChangeNotifier {
       productOfferPriceAbuDhabiController.text = offerPrice.toStringAsFixed(2);
     }
     notifyListeners();
-
   }
 
   // AlAin Calculate........
@@ -2563,8 +2573,6 @@ class AdminProvider with ChangeNotifier {
   }
 
   // Controllers................
-
-
 
   //Staff Search Controller........
   TextEditingController searchController = TextEditingController();

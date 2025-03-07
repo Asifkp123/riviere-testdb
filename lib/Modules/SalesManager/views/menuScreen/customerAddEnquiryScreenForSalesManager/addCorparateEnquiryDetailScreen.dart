@@ -441,11 +441,12 @@ class _AddCorparateenquirydetailscreenSalesManagerState
                                   provider.customerBuildingLocationController,
                               readOnly: true,
                               validator: (value) {
-                                                if (value == null || value.isEmpty) {
-                                                  return 'Please select Building Location';
-                                                }
-                                                return null;
-                                              },onPressed: () {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please select Building Location';
+                                }
+                                return null;
+                              },
+                              onPressed: () {
                                 callNext(DetailedMapScreenSalesManager(
                                   onLocationPicked:
                                       (LatLng location, String address) {

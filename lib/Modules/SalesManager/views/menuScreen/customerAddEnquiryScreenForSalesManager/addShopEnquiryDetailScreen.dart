@@ -430,11 +430,12 @@ class AddShopEnquiryDetailscreenSalesManager extends StatelessWidget {
                             ),
                             child: LocationTextfield_Widget(
                               validator: (value) {
-                                                if (value == null || value.isEmpty) {
-                                                  return 'Please select Building Location';
-                                                }
-                                                return null;
-                                              },controller:
+                                if (value == null || value.isEmpty) {
+                                  return 'Please select Building Location';
+                                }
+                                return null;
+                              },
+                              controller:
                                   provider.customerBuildingLocationController,
                               readOnly: true,
                               onPressed: () {
