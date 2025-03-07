@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Admin(web)/utils/customer_validator.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -17,7 +18,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/enableSwitch_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class AddCustomerScreen extends StatelessWidget {
+class AddCustomerScreen extends StatefulWidget {
   final CustomerDetails? existingCustomer; // Add this parameter
   final bool isEditing; // Add this parameter
 
@@ -25,84 +26,131 @@ class AddCustomerScreen extends StatelessWidget {
     super.key,
     this.existingCustomer,
     this.isEditing = false,
-  }) {
-    AdminProvider adminProvider = AdminProvider();
-    // Initialize controllers with existing data if editing
-    if (isEditing && existingCustomer != null) {
-      adminProvider.customerNameControllerForAddCustomer.text =
-          existingCustomer!.customerName;
-      adminProvider.mobileNumberControllerForAddCustomer.text =
-          existingCustomer!.mobileNumber;
-      adminProvider.whatsappNumberControllerForAddCustomer.text =
-          existingCustomer!.whatsappNumber;
-      adminProvider.emailControllerForAddCustomer.text =
-          existingCustomer!.email;
-      adminProvider.streetNameControllerForAddCustomer.text =
-          existingCustomer!.streetName;
-      adminProvider.mainRoadControllerForAddCustomer.text =
-          existingCustomer!.mainRoad;
-      adminProvider.landMarkControllerForAddCustomer.text =
-          existingCustomer!.landMark;
-      adminProvider.buildingNumberControllerForAddCustomer.text =
-          existingCustomer!.buildingNumber;
-      adminProvider.floorControllerForAddCustomer.text =
-          existingCustomer!.floor;
-      adminProvider.roomNumberControllerForAddCustomer.text =
-          existingCustomer!.roomNumber;
-      adminProvider.weeklyConsumptionControllerForAddCustomer.text =
-          existingCustomer!.weeklyConsumption.toString();
-      adminProvider.currentWeeklyConsumptionControllerForAddCustomer.text =
-          existingCustomer!.currentWeeklyConsumption.toString();
-      adminProvider.numberOfDispenserControllerForAddCustomer.text =
-          existingCustomer!.numberOfDispensers.toString();
-      adminProvider.remarkControllerForAddCustomer.text =
-          existingCustomer!.remark;
-      adminProvider.buildingLocationControllerForAddCustomer.text =
-          existingCustomer!.buildingLocation;
-    }
+  });
+
+  @override
+  _AddCustomerScreenState createState() => _AddCustomerScreenState();
+}
+
+class _AddCustomerScreenState extends State<AddCustomerScreen> {
+  // Add FocusNodes
+  late FocusNode customerNameFocus;
+  late FocusNode mobileNumberFocus;
+  late FocusNode whatsappNumberFocus;
+  late FocusNode emailFocus;
+  late FocusNode streetNameFocus;
+  late FocusNode mainRoadFocus;
+  late FocusNode landMarkFocus;
+  late FocusNode buildingNameFocus;
+  late FocusNode buildingNumberFocus;
+  late FocusNode floorFocus;
+  late FocusNode roomNumberFocus;
+  late FocusNode weeklyConsumptionFocus;
+  late FocusNode currentWeeklyConsumptionFocus;
+  late FocusNode numberOfDispenserFocus;
+  late FocusNode remarkFocus;
+  late FocusNode buildingLocationFocus;
+  late FocusNode bottlePrizeFocus;
+  late FocusNode routeFocusNode; // Add this line
+  late FocusNode locationFocusNode;
+  late FocusNode currentSupplierFocusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize FocusNodes
+    customerNameFocus = FocusNode();
+    mobileNumberFocus = FocusNode();
+    whatsappNumberFocus = FocusNode();
+    emailFocus = FocusNode();
+    streetNameFocus = FocusNode();
+    mainRoadFocus = FocusNode();
+    landMarkFocus = FocusNode();
+    buildingNameFocus = FocusNode();
+    buildingNumberFocus = FocusNode();
+    floorFocus = FocusNode();
+    roomNumberFocus = FocusNode();
+    weeklyConsumptionFocus = FocusNode();
+    currentWeeklyConsumptionFocus = FocusNode();
+    numberOfDispenserFocus = FocusNode();
+    remarkFocus = FocusNode();
+    buildingLocationFocus = FocusNode();
+    bottlePrizeFocus = FocusNode();
+    routeFocusNode = FocusNode();
+    locationFocusNode = FocusNode();
+    currentSupplierFocusNode = FocusNode(); // Add this line
   }
 
-  // Text editing controllers
+  @override
+  void dispose() {
+    // Dispose FocusNodes
+    customerNameFocus.dispose();
+    mobileNumberFocus.dispose();
+    whatsappNumberFocus.dispose();
+    emailFocus.dispose();
+    streetNameFocus.dispose();
+    mainRoadFocus.dispose();
+    landMarkFocus.dispose();
+    buildingNameFocus.dispose();
+    buildingNumberFocus.dispose();
+    floorFocus.dispose();
+    roomNumberFocus.dispose();
+    weeklyConsumptionFocus.dispose();
+    currentWeeklyConsumptionFocus.dispose();
+    numberOfDispenserFocus.dispose();
+    remarkFocus.dispose();
+    buildingLocationFocus.dispose();
+    bottlePrizeFocus.dispose();
+    routeFocusNode.dispose();
+    locationFocusNode.dispose(); 
+    currentSupplierFocusNode.dispose();// Add this line
+    super.dispose();
+  }
 
-  void _handleLocationSelection(
-      BuildContext context, AdminProvider databaseProvider, String selection) {
-    if (selection.isEmpty) return;
-
-    bool locationExists = databaseProvider.filteredLocations.any(
-        (loc) => loc.locationName.toLowerCase() == selection.toLowerCase());
-
-    if (!locationExists) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text('Add New Location'),
-          content: Text(
-              'Location "$selection" not found. Do you want to add it to the selected route?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () async {
-                Navigator.pop(context);
-                try {
-                  await databaseProvider.addNewLocation(selection);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Location added successfully')),
-                  );
-                } catch (e) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(e.toString())),
-                  );
+  // Update buildTextField to handle focus management
+  Widget buildTextField(TextEditingController controller, String label,
+      String hint, FocusNode focusNode, FocusNode? nextFocus) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 8.0),
+          child: Text(
+            label,
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+          ),
+        ),
+        SizedBox(
+          height: 1,
+        ),
+        Container(
+          width: double.infinity,
+          margin: EdgeInsets.symmetric(horizontal: 4),
+          padding: EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: SizedBox(
+            height: 30,
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              decoration: InputDecoration(
+                contentPadding: EdgeInsets.only(left: 0),
+                hintText: hint,
+                border: OutlineInputBorder(borderSide: BorderSide.none),
+              ),
+              onSubmitted: (_) {
+                if (nextFocus != null) {
+                  nextFocus.requestFocus();
                 }
               },
-              child: Text('Add'),
             ),
-          ],
+          ),
         ),
-      );
-    }
+      ],
+    );
   }
 
   @override
@@ -112,17 +160,20 @@ class AddCustomerScreen extends StatelessWidget {
     final mainProvider = Provider.of<MainProvider>(context, listen: false);
 
     // Initialize provider values if editing
-    if (isEditing && existingCustomer != null) {
-      databaseProvider.updateRegionForAddCustomer(existingCustomer!.region);
-      databaseProvider.updateRoute(existingCustomer!.routeNumber);
-      databaseProvider.updateLocation(existingCustomer!.location);
-      databaseProvider.updateCustomerType(existingCustomer!.customerType);
+    if (widget.isEditing && widget.existingCustomer != null) {
+      databaseProvider
+          .updateRegionForAddCustomer(widget.existingCustomer!.region);
+      databaseProvider.updateRoute(widget.existingCustomer!.routeNumber);
+      databaseProvider.updateLocation(widget.existingCustomer!.location);
+      databaseProvider
+          .updateCustomerType(widget.existingCustomer!.customerType);
       databaseProvider.buildingNameController.text =
-          existingCustomer!.buildingName;
+          widget.existingCustomer!.buildingName;
       databaseProvider.currentSupplierController.text =
-          existingCustomer!.currentSupplier;
-      mainProvider.isBachelor = existingCustomer!.isBachelor;
-      mainProvider.isExistingCustomer = existingCustomer!.isExistingCustomer;
+          widget.existingCustomer!.currentSupplier;
+      mainProvider.isBachelor = widget.existingCustomer!.isBachelor;
+      mainProvider.isExistingCustomer =
+          widget.existingCustomer!.isExistingCustomer;
     }
 
     return Scaffold(
@@ -135,7 +186,7 @@ class AddCustomerScreen extends StatelessWidget {
               Align(
                   alignment: Alignment.topCenter,
                   child: Text_Widget(
-                    text: isEditing ? "Edit Customer" : "Add Customer",
+                    text: widget.isEditing ? "Edit Customer" : "Add Customer",
                     fontSize: 22,
                     fontweight: wt500,
                   )),
@@ -205,7 +256,7 @@ class AddCustomerScreen extends StatelessWidget {
                   ),
                   Consumer<AdminProvider>(
                     builder: (context, databaseProvider, child) {
-                      return CustomDropdown(
+                      return CustomDropdownForAddCustomer(
                         width: 200,
                         title: '',
                         showTitle: false,
@@ -236,6 +287,9 @@ class AddCustomerScreen extends StatelessWidget {
                           title: "Select Route",
                           hintText: "Select Routes",
                           options: routes,
+                          focusNode: routeFocusNode, // Add focus node
+                          nextFocusNode:
+                              locationFocusNode, // Add next focus node
                           onSelected: (String selection) {
                             databaseProvider
                                 .updateRouteForAddCustomer(selection);
@@ -249,26 +303,13 @@ class AddCustomerScreen extends StatelessWidget {
                     width: 16,
                   ),
                   Expanded(
-                    child: Consumer<AdminProvider>(
-                      builder: (context, databaseProvider, child) {
-                        final locations = databaseProvider
-                            .getLocationNamesForSelectedRouteAndRegion();
-                        print(
-                            'Available locations: ${locations.length}'); // Debug log
-
-                        return CustomAutocompleteNew(
-                          title: "Location",
-                          hintText: "Select or Type New Location",
-                          options: locations,
-                          onSelected: (String selection) {
-                            databaseProvider.updateLocation(selection);
-                            databaseProvider.locatrionControllerForAddCustomer
-                                .text = selection;
-                          },
-                          borderRadius: 14,
-                        );
-                      },
-                    ),
+                    child: buildTextField(
+                        databaseProvider
+                            .buildingLocationControllerForAddCustomer,
+                        'Building Location',
+                        '',
+                        buildingLocationFocus,
+                        streetNameFocus),
                   ),
                   SizedBox(
                     width: 16,
@@ -284,6 +325,9 @@ class AddCustomerScreen extends StatelessWidget {
                           title: "Current Suppliers",
                           hintText: "Select Supplier",
                           options: suppliers,
+                           focusNode: currentSupplierFocusNode, // Add focus node
+                          nextFocusNode:
+                              currentWeeklyConsumptionFocus, 
                           onSelected: (String selection) {
                             databaseProvider.updateSupplier(selection);
                             databaseProvider.currentSupplierController.text =
@@ -379,14 +423,29 @@ class AddCustomerScreen extends StatelessWidget {
                 return Row(
                   children: [
                     Expanded(
-                      child: buildTextField(
-                          adminProvider
-                              .buildingLocationControllerForAddCustomer,
-                          'Building Location',
-                          '',
-                          null,
-                          null,
-                          null),
+                      child: Consumer<AdminProvider>(
+                        builder: (context, databaseProvider, child) {
+                          final locations = databaseProvider
+                              .getLocationNamesForSelectedRouteAndRegion();
+                          print(
+                              'Available locations: ${locations.length}'); // Debug log
+
+                          return CustomAutocompleteNew(
+                            title: "Location",
+                            hintText: "Select or Type New Location",
+                            options: locations,
+                             focusNode: locationFocusNode, // Add focus node
+                          nextFocusNode:
+                              customerNameFocus, 
+                            onSelected: (String selection) {
+                              databaseProvider.updateLocation(selection);
+                              databaseProvider.locatrionControllerForAddCustomer
+                                  .text = selection;
+                            },
+                            borderRadius: 14,
+                          );
+                        },
+                      ),
                     ),
                     SizedBox(
                       width: 16,
@@ -396,9 +455,8 @@ class AddCustomerScreen extends StatelessWidget {
                           adminProvider.streetNameControllerForAddCustomer,
                           'Street Name',
                           '',
-                          null,
-                          null,
-                          null),
+                          streetNameFocus,
+                          mainRoadFocus),
                     ),
                     SizedBox(
                       width: 16,
@@ -409,9 +467,8 @@ class AddCustomerScreen extends StatelessWidget {
                               .currentWeeklyConsumptionControllerForAddCustomer,
                           'Current Weekly Consumption',
                           '',
-                          null,
-                          null,
-                          null),
+                          currentWeeklyConsumptionFocus,
+                          weeklyConsumptionFocus),
                     ),
                   ],
                 );
@@ -427,9 +484,8 @@ class AddCustomerScreen extends StatelessWidget {
                           adminProvider.customerNameControllerForAddCustomer,
                           'Customer Name',
                           '',
-                          null,
-                          null,
-                          null),
+                          customerNameFocus,
+                          mobileNumberFocus),
                     ),
                     SizedBox(
                       width: 16,
@@ -439,9 +495,8 @@ class AddCustomerScreen extends StatelessWidget {
                           adminProvider.mainRoadControllerForAddCustomer,
                           'Main Road',
                           '',
-                          null,
-                          null,
-                          null),
+                          mainRoadFocus,
+                          landMarkFocus),
                     ),
                     SizedBox(
                       width: 16,
@@ -455,9 +510,8 @@ class AddCustomerScreen extends StatelessWidget {
                                     .weeklyConsumptionControllerForAddCustomer,
                                 'Weekly Consumption',
                                 '',
-                                null,
-                                null,
-                                null),
+                                weeklyConsumptionFocus,
+                                bottlePrizeFocus),
                           ),
                           Expanded(
                             child: buildTextField(
@@ -465,9 +519,8 @@ class AddCustomerScreen extends StatelessWidget {
                                     .bottlePrizeControllerForAddCustomer,
                                 'Bottle prize',
                                 '',
-                                null,
-                                null,
-                                null),
+                                bottlePrizeFocus,
+                                numberOfDispenserFocus),
                           ),
                         ],
                       ),
@@ -486,9 +539,8 @@ class AddCustomerScreen extends StatelessWidget {
                           adminProvider.mobileNumberControllerForAddCustomer,
                           'Mobile Number',
                           '',
-                          null,
-                          null,
-                          null),
+                          mobileNumberFocus,
+                          whatsappNumberFocus),
                     ),
                     SizedBox(
                       width: 16,
@@ -498,9 +550,8 @@ class AddCustomerScreen extends StatelessWidget {
                           adminProvider.landMarkControllerForAddCustomer,
                           'Land Mark',
                           '',
-                          null,
-                          null,
-                          null),
+                          landMarkFocus,
+                          buildingNameFocus),
                     ),
                     SizedBox(
                       width: 16,
@@ -511,8 +562,7 @@ class AddCustomerScreen extends StatelessWidget {
                               .numberOfDispenserControllerForAddCustomer,
                           'Number Of Dispenser',
                           '',
-                          null,
-                          null,
+                          numberOfDispenserFocus,
                           null),
                     ),
                   ],
@@ -569,9 +619,8 @@ class AddCustomerScreen extends StatelessWidget {
                                     .whatsappNumberControllerForAddCustomer,
                             'WhatsApp Number',
                             '',
-                            null,
-                            null,
-                            null),
+                            whatsappNumberFocus,
+                            buildingNameFocus),
                       ),
                       SizedBox(
                         width: 16,
@@ -654,9 +703,8 @@ class AddCustomerScreen extends StatelessWidget {
                           adminProvider.emailControllerForAddCustomer,
                           'Email',
                           '',
-                          null,
-                          null,
-                          null),
+                          emailFocus,
+                          buildingNumberFocus),
                     ),
                     SizedBox(
                       width: 16,
@@ -670,18 +718,16 @@ class AddCustomerScreen extends StatelessWidget {
                                     .buildingNumberControllerForAddCustomer,
                                 'Building Number',
                                 '',
-                                null,
-                                null,
-                                null),
+                                buildingNumberFocus,
+                                floorFocus),
                           ),
                           Expanded(
                             child: buildTextField(
                                 adminProvider.floorControllerForAddCustomer,
                                 'Floor',
                                 '',
-                                null,
-                                null,
-                                null),
+                                floorFocus,
+                                roomNumberFocus),
                           ),
                           Expanded(
                             child: buildTextField(
@@ -689,9 +735,8 @@ class AddCustomerScreen extends StatelessWidget {
                                     .roomNumberControllerForAddCustomer,
                                 'Room Number',
                                 '',
-                                null,
-                                null,
-                                null),
+                                roomNumberFocus,
+                                remarkFocus),
                           ),
                         ],
                       ),
@@ -704,8 +749,7 @@ class AddCustomerScreen extends StatelessWidget {
                           adminProvider.remarkControllerForAddCustomer,
                           'Remark',
                           '',
-                          null,
-                          null,
+                          remarkFocus,
                           null),
                     ),
                   ],
@@ -729,7 +773,7 @@ class AddCustomerScreen extends StatelessWidget {
                   ),
                   Expanded(
                     child: PrimaryButton_Widget(
-                      text: isEditing ? 'Update' : 'Submit',
+                      text: widget.isEditing ? 'Update' : 'Submit',
                       onPressed: () async {
                         try {
                           final mainProvider =
@@ -774,9 +818,9 @@ class AddCustomerScreen extends StatelessWidget {
                             return;
                           }
 
-                          if (isEditing) {
+                          if (widget.isEditing) {
                             await databaseProvider.updateCustomer(
-                              customerId: existingCustomer!.customerId,
+                              customerId: widget.existingCustomer!.customerId,
                               customerName: databaseProvider
                                   .customerNameControllerForAddCustomer.text,
                               mobileNumber: databaseProvider
@@ -911,50 +955,6 @@ class AddCustomerScreen extends StatelessWidget {
   }
 }
 
-Widget buildTextField(TextEditingController controller, String label,
-    String hint, double? width, double? height, int? maxline) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(left: 8.0),
-        child: Text(
-          label,
-          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-        ),
-      ),
-      SizedBox(
-        height: 1,
-      ),
-      Container(
-        width: width ?? double.infinity,
-        margin: EdgeInsets.symmetric(horizontal: 4),
-        padding: EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: SizedBox(
-          height: height ?? 30,
-          child: TextField(
-            controller: controller,
-            maxLines: maxline ?? 1,
-            decoration: InputDecoration(
-              contentPadding: EdgeInsets.only(left: 0),
-              hintText: hint,
-              border: OutlineInputBorder(borderSide: BorderSide.none),
-            ),
-            onChanged: (text) {
-              // Handle the text input
-              print('Input: $text');
-            },
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
 class CustomAutocompleteNew extends StatelessWidget {
   final String title;
   final String hintText;
@@ -974,8 +974,10 @@ class CustomAutocompleteNew extends StatelessWidget {
   final Color? backgroundColor;
   final TextEditingController? controller;
   final bool allowCustomInput;
+  final FocusNode? focusNode; // Add new focus node properties
+  final FocusNode? nextFocusNode; // Add new focus node properties
 
-  CustomAutocompleteNew({
+  const CustomAutocompleteNew({
     super.key,
     required this.title,
     required this.hintText,
@@ -995,6 +997,8 @@ class CustomAutocompleteNew extends StatelessWidget {
     this.hintTextWeight,
     this.controller,
     this.allowCustomInput = false,
+    this.focusNode, // Add this line
+    this.nextFocusNode, // Add this line
   });
 
   @override
@@ -1053,10 +1057,18 @@ class CustomAutocompleteNew extends StatelessWidget {
               FocusNode fieldFocusNode,
               VoidCallback onFieldSubmitted,
             ) {
+              // Use provided focus node if available
+              final effectiveFocusNode = focusNode ?? fieldFocusNode;
+
               return TextField(
                 textAlign: TextAlign.left,
-                focusNode: fieldFocusNode,
+                focusNode: effectiveFocusNode,
                 controller: controller,
+                onSubmitted: (_) {
+                  if (nextFocusNode != null) {
+                    nextFocusNode?.requestFocus();
+                  }
+                },
                 decoration: InputDecoration(
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -1097,7 +1109,12 @@ class CustomAutocompleteNew extends StatelessWidget {
                 ),
               );
             },
-            onSelected: onSelected,
+            onSelected: (String selection) {
+              onSelected(selection);
+              if (nextFocusNode != null) {
+                nextFocusNode?.requestFocus();
+              }
+            },
             optionsViewBuilder: (
               BuildContext context,
               AutocompleteOnSelected<String> onSelected,
