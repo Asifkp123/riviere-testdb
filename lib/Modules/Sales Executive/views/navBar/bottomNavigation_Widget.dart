@@ -183,10 +183,10 @@ class BottomNavigation extends StatelessWidget {
                                     shrinkWrap: true,
                                     scrollDirection: Axis.horizontal,
                                     itemBuilder: (BuildContext context12, int index) {
-                                      bool isSelected = value.selectedRouteIndex == index;
+                                      bool isSelected = value.selectedHomeRouteIndex == index;
                                       return GestureDetector(
                                         onTap: () {
-                                          value.selectRoute(index);
+                                          value.selectRouteHome(index);
                                           if(mainProvider.selectedIndex == 0 ){
                                             provider.datePickerController.text= DateFormat('dd-MM-yyyy').format(DateTime.now());
                                             mainPro.updateTabHome('Enquiries');
@@ -288,10 +288,12 @@ class BottomNavigation extends StatelessWidget {
                             saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
                           break;
                           case 2:
-
                             mainPro.currentCustomersScreenTabItem = 'Customers';
                             saleExPro.searchAllCustomersList.clear();
                             // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
+                        case 3:
+                          // saleExPro.fetchStockTransfer();
+                          break;
                           break;
                         default:
                           break;

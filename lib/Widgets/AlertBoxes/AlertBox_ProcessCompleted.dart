@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
+import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 
 import '../../Constants/fontSize.dart';
@@ -38,134 +40,144 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return
-      AlertDialog(
-      backgroundColor: whiteFFFF,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text_Widget(
-                text: 'Process Completed',
-                fontSize: font16,
-                fontweight: wt500,
-              ),
-              Text_Widget(
-                text:
-                    'Process successfully completed. Confirm to update inventory records.',
-                fontSize: font12,
-                fontweight: wt400,
-              ),
-            ],
+        Consumer<DbProviderForStoreOperator>(
+        builder: (context1,value,child) {
+          return AlertDialog(
+          backgroundColor: whiteFFFF,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
           ),
-          sizedBoxHT25,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // Cancel Button
-              InkWell(
-                onTap: () {
-                  Navigator.pop(context);
-                },
-                child: Container(
-                  height: height / 23,
-                  width: width / 5,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: greyF4F4,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: 'Process Completed',
+                    fontSize: font16,
+                    fontweight: wt500,
                   ),
-                  child: Center(
-                    child: Text_Widget(
-                      text: "Cancel",
-                      fontSize: font14,
-                      fontweight: wt600,
-                      color: black1111,
+                  Text_Widget(
+                    text:
+                        'Process successfully completed. Confirm to update inventory records.',
+                    fontSize: font12,
+                    fontweight: wt400,
+                  ),
+                ],
+              ),
+              sizedBoxHT25,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  // Cancel Button
+                  InkWell(
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                    child: Container(
+                      height: height / 23,
+                      width: width / 5,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: greyF4F4,
+                      ),
+                      child: Center(
+                        child: Text_Widget(
+                          text: "Cancel",
+                          fontSize: font14,
+                          fontweight: wt600,
+                          color: black1111,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-              sizedBoxWT10,
-              InkWell(
-                onTap: () {
-                  finish(context);
-                  showDialog(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (BuildContext context) {
-                      Future.delayed(Duration(seconds: 1), () {
-                        if (fromStoreManagerInventory == true ||
-                            fromStoreManagerStockTransfer == true) {
-                          callNext(NavBarStoreManager(), context);
-                        } else if (stockTransferScreenForDriver == true) {
-                          callNext(NavBarScreen_Driver(), context);
-                        } else if (stockTransfer3ForStoreOperator == true) {
-                          callNext(NavBar_storeOparator(), context);
-                        }else if (stockTransferScreenForSalesExecutive == true) {
-                          callNext(BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
-                        }else if (stockTransferScreenForStoreManagerWeb == true) {
-                          callNext(StockTransferTabStoreweb(), context);
-                        }else if (stockInventoryTransferScreenForStoreManagerWeb == true) {
-                          callNext(const InventoryTransferHomeForSMWeb(), context);
-                        }
-                        else {
-                          back(context);
-                        }
-                      });
+                  sizedBoxWT10,
+                  InkWell(
+                    onTap: () {
+                      finish(context);
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (BuildContext context) {
+                          Future.delayed(Duration(seconds: 1), () {
+                            if (fromStoreManagerInventory == true ||
+                                fromStoreManagerStockTransfer == true) {
+                              callNext(NavBarStoreManager(), context);
+                            } else if (stockTransferScreenForDriver == true) {
+                              callNext(NavBarScreen_Driver(), context);
+                            } else if (stockTransfer3ForStoreOperator == true) {
+                              callNext(NavBar_storeOparator(), context);
+                            }else if (stockTransferScreenForSalesExecutive == true) {
+                              callNext(BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
+                            }else if (stockTransferScreenForStoreManagerWeb == true) {
+                              callNext(StockTransferTabStoreweb(), context);
+                            }else if (stockInventoryTransferScreenForStoreManagerWeb == true) {
+                              callNext(const InventoryTransferHomeForSMWeb(), context);
+                            }
+                            else {
+                              back(context);
+                            }
+                          });
 
-                      return AlertDialog(
-                        backgroundColor: Colors.green,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        content: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.check_circle,
-                              color: Colors.white,
-                              size: 38,
+                          return AlertDialog(
+                            backgroundColor: Colors.green,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
                             ),
-                            sizedBoxHT8,
-                            Text_Widget(
-                              text: 'Process Completed',
-                              fontSize: font16,
-                              fontweight: wt600,
-                              color: whiteFFFF,
-                              textAlign: TextAlign.center,
+                            content: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.check_circle,
+                                  color: Colors.white,
+                                  size: 38,
+                                ),
+                                sizedBoxHT8,
+                                Text_Widget(
+                                  text: 'Process Completed',
+                                  fontSize: font16,
+                                  fontweight: wt600,
+                                  color: whiteFFFF,
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          );
+                        },
                       );
                     },
-                  );
-                },
-                child: Container(
-                  height: height / 23,
-                  width: width / 5,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: blue3F9D,
-                  ),
-                  child: Center(
-                    child: Text_Widget(
-                      text: "Confirm",
-                      fontSize: font14,
-                      fontweight: wt600,
-                      color: whiteFFFF,
+                    child: InkWell(
+                      onTap: () {
+                        value.addStockTranfer();
+                        callNextReplacement( NavBar_storeOparator(), context);
+                      },
+                      child: Container(
+                        height: height / 23,
+                        width: width / 5,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: blue3F9D,
+                        ),
+                        child: Center(
+                          child: Text_Widget(
+                            text: "Confirm",
+                            fontSize: font14,
+                            fontweight: wt600,
+                            color: whiteFFFF,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
+                ],
+              )
             ],
-          )
-        ],
-      ),
-    );
+          ),
+              );
+        }
+      );
   }
 }
 

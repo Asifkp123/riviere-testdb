@@ -1,5 +1,7 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 
+import '../../Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
+
 
 class LoadedClass {
   String productId;
@@ -30,4 +32,49 @@ class UnloadedClass {
     this.productCategory = '',
     this.quantity = 0,
   }) : controller = TextEditingController(text: "0");
+}
+
+
+class StockTransferClass {
+  String? routeNumber;
+  String? regionName;
+  String? regionId;
+  String? transferType;
+  String? transferId;
+  String? id;
+  int? fiveGallonBottle;
+  int? emptyFiveGallonBottle;
+  final Map<String, dynamic>? otherProducts;
+  String? addedBy;
+  String? addedByType;
+  String? addedDate;
+  String? transferTo;
+  String? transferStatus;
+  String? approvedDate;
+  String? approvedBy;
+  String? approvedUserType;
+  int? unloadedFiveGallonBottle;
+  int? unloadedEmptyFiveGallonBottle;
+
+  StockTransferClass({
+    this.routeNumber,
+    this.regionName,
+    this.regionId,
+    this.transferType,
+    this.transferId,
+    this.id,
+    this.fiveGallonBottle,
+    this.emptyFiveGallonBottle,
+    this.otherProducts,
+    this.addedBy,
+    this.addedByType,
+    this.addedDate,
+    this.transferTo,
+    this.transferStatus,
+    this.approvedDate,
+    this.approvedBy,
+    this.approvedUserType,
+    this.unloadedFiveGallonBottle,
+    this.unloadedEmptyFiveGallonBottle,
+  });
 }
