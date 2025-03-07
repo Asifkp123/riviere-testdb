@@ -50,6 +50,7 @@ class StockTransferScreen extends StatelessWidget {
                         },
                         child: PrimaryButtonWithIcon_Widget(
                           onPressed: () {},
+                          fontSize: 12,
                           text: 'Transfer',
                         ),
                       ),
@@ -116,7 +117,7 @@ class StockTransferScreen extends StatelessWidget {
               );
             }),
             sizedBoxHT20,
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<MainProvider>(builder: (context56, value, child) {
               return value.currentStockTransferTab == 'Pending'
                   ? const StockTransferPending_Screen()
                   : const StockTransferApproved_Screen();

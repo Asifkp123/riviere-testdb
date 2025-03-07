@@ -32,170 +32,180 @@ class AgreementReceiptScreenSE extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
-    return Scaffold(
-      backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(
-        title: "Invoice",
-        backgroundColor: whiteFFFF,
-        fontSize: 16,
-        fontWeight: wt500,
-        onBackPressed: () {
-          Navigator.pop(context);
-        },
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(15.0),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Container(
-                height: 50,
-                decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    image: DecorationImage(
-                        image: AssetImage("assets/tickgif.gif"))),
-              ),
-              sizedBoxHT10,
-              Text_Widget(
-                text: "Successfully Delivered",
-                fontSize: 13,
-                fontweight: wt500,
-              ),
-              sizedBoxHT10,
-              Text_Widget(
-                text: "Please Confirm Payment Received",
-                fontSize: 11,
-                fontweight: wt400,
-                color: grey5454,
-              ),
-              sizedBoxHT10,
-              provider.selectedIndex == 1
-                  ? AgreementContainer(customerData: customerData, items: items, totalAmount: totalAmount,)
-                  : const AgreementBackContainer(),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 15.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CustomIconButton(
-                      index: 1,
-                      onTap: () {
-                        provider.updateIndex(1);
-                      },
-                      icon: Icons.keyboard_arrow_left,
-                    ),
-                    sizedBoxWT15,
-                    CustomIconButton(
-                      index: 0,
-                      onTap: () {
-                        provider.updateIndex(0);
-                      },
-                      icon: Icons.keyboard_arrow_right,
-                    ),
-                  ],
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: whiteF7F7,
+        appBar: Appbar_Widget(
+          title: "Invoice",
+          backgroundColor: whiteFFFF,
+          fontSize: 16,
+          fontWeight: wt500,
+          onBackPressed: () {
+            if(loginUserType=="SALES_EXECUTIVE"){
+              pushAndRemoveUntil(BottomNavigation(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+            }else{
+              pushAndRemoveUntil(NavBarScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+            }
+          },
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(15.0),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                Container(
+                  height: 50,
+                  decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      image: DecorationImage(
+                          image: AssetImage("assets/tickgif.gif"))),
                 ),
-              )
-            ],
+                sizedBoxHT10,
+                Text_Widget(
+                  text: "Successfully Delivered",
+                  fontSize: 13,
+                  fontweight: wt500,
+                ),
+                sizedBoxHT10,
+                Text_Widget(
+                  text: "Please Confirm Payment Received",
+                  fontSize: 11,
+                  fontweight: wt400,
+                  color: grey5454,
+                ),
+                sizedBoxHT10,
+                provider.selectedIndex == 1
+                    ? AgreementContainer(customerData: customerData, items: items, totalAmount: totalAmount,)
+                    : const AgreementBackContainer(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 15.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CustomIconButton(
+                        index: 1,
+                        onTap: () {
+                          provider.updateIndex(1);
+                        },
+                        icon: Icons.keyboard_arrow_left,
+                      ),
+                      sizedBoxWT15,
+                      CustomIconButton(
+                        index: 0,
+                        onTap: () {
+                          provider.updateIndex(0);
+                        },
+                        icon: Icons.keyboard_arrow_right,
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
           ),
         ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(15.0),
-        child: Row(
-          children: [
-            Expanded(
-              child: Consumer<SalesExecutiveProvider>(
-                builder: (context12,provider,child) {
-                  return provider.isDownloading?Container(
-                    height: 30,
-                   alignment: Alignment.center,
-                    child: const Padding(
-                      padding: EdgeInsets.only(right: 15),
-                      child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(color: blue0DED,)),
-                    ),
-                  ): SecondaryButton_Widget(
-                    text: "Share Invoice",
-                    onPressed: () async {
-                      print("sharebutton pressed");
-                      provider.downloadLoaderOn();
-                      if(provider.isDownloading){
-                        List<Map<String, dynamic>> items = [];
-                        if (customerData.fiveGallonBottle != null) {
-                          final bottle = customerData.fiveGallonBottle!;
-                          if (bottle.deposit != 0) {
-                            final depositAmount = bottle.deposit * 26.5;
-                            items.add({
-                              'name': 'Five Gallon Bottle (${customerData.fiveGallonBottle!.deposit})',
-                              'type': 'Deposit',
-                              'rate': '26.5',
-                              'amount': depositAmount.toString(),
-                            });
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.all(15.0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Consumer<SalesExecutiveProvider>(
+                  builder: (context12,provider,child) {
+                    return provider.isDownloading?Container(
+                      height: 30,
+                     alignment: Alignment.center,
+                      child: const Padding(
+                        padding: EdgeInsets.only(right: 15),
+                        child: SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(color: blue0DED,)),
+                      ),
+                    ): SecondaryButton_Widget(
+                      text: "Share Invoice",
+                      onPressed: () async {
+                        print("sharebutton pressed");
+                        provider.downloadLoaderOn();
+                        if(provider.isDownloading){
+                          List<Map<String, dynamic>> items = [];
+                          if (customerData.fiveGallonBottle != null) {
+                            final bottle = customerData.fiveGallonBottle!;
+                            if (bottle.deposit != 0) {
+                              final depositAmount = bottle.deposit *provider.fiveGallonBottlePrice;
+                              items.add({
+                                'name': 'Five Gallon Bottle',
+                                'type': 'Deposit',
+                                'quantity':customerData.fiveGallonBottle!.deposit,
+                                'rate': provider.fiveGallonBottlePrice.toString(),
+                                'amount': depositAmount.toString(),
+                              });
+                            }
+                            if (bottle.facility != 0) {
+                              final facilityAmount = bottle.facility *provider.waterPrice;
+                              items.add({
+                                'name': 'Five Gallon Bottle ',
+                                'type': 'Facility',
+                                'quantity':customerData.fiveGallonBottle!.facility,
+                                'rate': provider.waterPrice.toString(),
+                                'amount': facilityAmount.toString(),
+                              });
+                            }
                           }
-                          if (bottle.facility != 0) {
-                            final facilityAmount = bottle.facility * 6.5;
+                          customerData.products.forEach((key, value) {
+                            final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
+                            final amount = double.parse(value.price??'0')*value.salesCount;
                             items.add({
-                              'name': 'Five Gallon Bottle (${customerData.fiveGallonBottle!.facility})',
-                              'type': 'Facility',
-                              'rate': '6.5',
-                              'amount': facilityAmount.toString(),
+                              'name':value.productName,
+                              'type': planType,
+                              'quantity': value.salesCount,
+                              'rate': value.price?.toString() ?? '0.00',
+                              'amount': amount.toString(),
                             });
-                          }
-                        }
-                        customerData.products.forEach((key, value) {
-                          final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
-                          final amount = double.parse(value.price??'0')*value.salesCount;
-                          items.add({
-                            'name':value.productName+' (${value.salesCount})' ,
-                            'type': planType,
-                            'rate': value.price?.toString() ?? '0.00',
-                            'amount': amount.toString(),
                           });
-                        });
-                        double totalAmount=items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
+                          double totalAmount=items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
 
-                        final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
-                          customerName: customerData.name,
-                          address: '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
-                          phone: customerData.phone,
-                          email: customerData.email,
-                          refNo: '1311774',
-                          date: provider.outputDateFormat.format(customerData.createdAt!),
-                          serviceDay:customerData.serviceDay,
-                          salesExecutive:customerData.serviceDay ,
-                          paymentType:customerData.paymentType ,
-                          items: items,
-                          totalAmount:totalAmount,
-                        );
-                        // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
-                        var random = Random();
-                        int randomNumber = random.nextInt(99);
-                        await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
-                        provider.downloadLoaderOff();
-                      }
+                          final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
+                            customerName: customerData.name,
+                            address: '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
+                            phone: customerData.phone,
+                            email: customerData.email,
+                            refNo: '1311774',
+                            date: provider.outputDateFormat.format(customerData.createdAt!),
+                            serviceDay:customerData.serviceDay,
+                            salesExecutive:customerData.serviceDay ,
+                            paymentType:customerData.paymentType ,
+                            items: items,
+                            totalAmount:totalAmount,
+                          );
+                          // await Printing.layoutPdf(onLayout: (_) => pdfBytes);
+                          var random = Random();
+                          int randomNumber = random.nextInt(99);
+                          await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
+                          provider.downloadLoaderOff();
+                        }
 
-                    },
-                  );
-                }
-              ),
-            ),
-            sizedBoxWT10,
-            Expanded(
-              child: PrimaryButton_Widget(
-                text: "Submit",
-                onPressed: () {
-                  if(loginUserType=="Sales Executive"){
-                    pushAndRemoveUntil(BottomNavigation(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
-                  }else{
-                    pushAndRemoveUntil(NavBarScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
-
+                      },
+                    );
                   }
-                },
+                ),
               ),
-            ),
-          ],
+              sizedBoxWT10,
+              Expanded(
+                child: PrimaryButton_Widget(
+                  text: "Submit",
+                  onPressed: () {
+                    if(loginUserType=="SALES_EXECUTIVE"){
+                      pushAndRemoveUntil(BottomNavigation(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                    }else{
+                      pushAndRemoveUntil(NavBarScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -214,7 +224,7 @@ class AgreementContainer extends StatelessWidget {
       aspectRatio: 1 / 1.41,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
         decoration: const BoxDecoration(
           color: Colors.white, // Background color of the container
           boxShadow: [
@@ -252,7 +262,7 @@ class AgreementContainer extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Return Agreement ",
+                      "New Agreement",
                       style: GoogleFonts.inter(
                         fontSize: 8,
                         color: Colors.black,
@@ -268,7 +278,7 @@ class AgreementContainer extends StatelessWidget {
                       "assets/images/Logo.png",
                       scale: 4,
                     ),
-                    SizedBox(
+                    const SizedBox(
                       height: 2,
                     ),
                     Text(
@@ -280,7 +290,15 @@ class AgreementContainer extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Tel: +97 125500280 ",
+                      "Inside (ICAD - Building #504 - Al Jazair St - 1)",
+                      style: GoogleFonts.inter(
+                        fontSize: 7,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    Text(
+                      "Toll Free 800 50005",
                       style: GoogleFonts.inter(
                         fontSize: 8,
                         color: Colors.black,
@@ -288,7 +306,7 @@ class AgreementContainer extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      "Temail: accounts@rivierewatyer.com",
+                      "email: info@rivierawater.com",
                       style: GoogleFonts.inter(
                         fontSize: 8,
                         color: Colors.black,
@@ -307,34 +325,37 @@ class AgreementContainer extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: RichText(
-                    text: TextSpan(
-                      style: GoogleFonts.inter(
-                        fontSize: 7,
-                        color: Colors.black,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      children: [
-                        const TextSpan(
-                          text:
-                              "This agreed between both parties mentioned here under on the ",
-                        ),
-                        TextSpan(
-                          text: "Date of 01/01/2025",
+                  child: Consumer<SalesExecutiveProvider>(
+                      builder: (context12,provider,child) {
+                      return RichText(
+                        text: TextSpan(
                           style: GoogleFonts.inter(
-                            fontWeight: FontWeight.bold,
+                            fontSize: 7,
                             color: Colors.black,
-                            fontSize: 8,
+                            fontWeight: FontWeight.w400,
                           ),
+                          children: [
+                            const TextSpan(
+                              text: "This agreed between both parties mentioned here under on the ",
+                            ),
+                            TextSpan(
+                              text: "Date of ${provider.outputDateFormat.format(customerData.createdAt!)}",
+                              style: GoogleFonts.inter(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                                fontSize: 8,
+                              ),
+                            ),
+                            const TextSpan(
+                              text:
+                                  " Riviere Mineral Water desalination & filling factory shall be called first party and",
+                            ),
+                          ],
                         ),
-                        const TextSpan(
-                          text:
-                              " Riviere Mineral Water desalination & filling factory shall be called first party and",
-                        ),
-                      ],
-                    ),
-                    softWrap: true,
-                    overflow: TextOverflow.visible,
+                        softWrap: true,
+                        overflow: TextOverflow.visible,
+                      );
+                    }
                   ),
                 ),
               ],
@@ -432,69 +453,82 @@ class AgreementContainer extends StatelessWidget {
               ],
             ),
             sizedBoxHT10,
-            Column(
+            Table(
+              columnWidths: const {
+                0: FixedColumnWidth(120.0),  // Column 0 width fixed to 100 pixels
+                1: FlexColumnWidth(1),       // Column 1 takes twice the space of Column 2
+                2: FlexColumnWidth(1),       // Column 2 takes normal space
+                3: FlexColumnWidth(0.75),       // Column 2 takes normal space
+                4: FlexColumnWidth(1),       // Column 2 takes normal space
+              },
+              border: TableBorder.all(color: Colors.black12),
               children: [
-                Table(
-                  columnWidths: const {
-                    0: FixedColumnWidth(120.0),  // Column 0 width fixed to 100 pixels
-                    1: FlexColumnWidth(1),       // Column 1 takes twice the space of Column 2
-                    2: FlexColumnWidth(1),       // Column 2 takes normal space
-                    3: FlexColumnWidth(1),       // Column 2 takes normal space
-                  },
-                  border: TableBorder.all(color: Colors.black12),
+                // Table header
+                const TableRow(
                   children: [
-                    // Table header
-                    const TableRow(
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.all(5),
-                          child: Text('NEW ITEM  ',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.all(5),
-                          child: Text('SALE TYPE',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.all(5),
-                          child: Text('RATE',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.all(5),
-                          child: Text('AMOUNT',
-                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
-                        ),
-                      ],
+                    Padding(
+                      padding: EdgeInsets.all(5),
+                      child: Text('NEW ITEM  ',textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
                     ),
-                    // Table rows from items list
-                    ...items.map((item) => TableRow(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Text(item['name'],
-                              style: const TextStyle(fontSize: 7)),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Text(item['type'],
-                              style: const TextStyle(fontSize: 7)),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Text('${item['rate']} AED',
-                              style: const TextStyle(fontSize: 7)),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Text('${item['amount']} AED',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 7)),
-                        ),
-                      ],
-                    )),
+                    Padding(
+                      padding: EdgeInsets.all(5),
+                      child: Text('SALE TYPE',textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.all(5),
+                      child: Text('RATE',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                    ), Padding(
+                      padding: EdgeInsets.all(5),
+                      child: Text('QTY',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.all(5),
+                      child: Text('AMOUNT',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                    ),
                   ],
-                )
+                ),
+                // Table rows from items list
+                ...items.map((item) => TableRow(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Text(item['name'],
+                          style: const TextStyle(fontSize: 7)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Text(item['type'],
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 7)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Text('${item['rate']} AED',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 7)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Text('${item['quantity']}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 7)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Text('${item['amount']} AED',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 7)),
+                    ),
+                  ],
+                )),
               ],
             ),
             sizedBoxHT16,

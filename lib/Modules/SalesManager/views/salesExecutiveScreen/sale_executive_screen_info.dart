@@ -55,11 +55,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
   Widget build(BuildContext context) {
 
     final admin = Provider.of<SalesManagerMainProvider>(context, listen: false);
-    //
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   // admin.getExecutiveCounts(staffId);
-    //   // admin.getSalesExecutiveEnquiry(staffId,"SAVED");
-    // });
+
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -410,7 +406,7 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
                         CustomTabbarForSalesExecutiveEnquiries(
                           onCategorySelected: value1.onCategorySelected,
                           EnquiriesCount:sale.enquiriesCount,
-                          Follow_UpCount: 4,
+                          followUpCount: 4,
                           SalesCount: sale.salesCount,
                          staffId: staffId,
                         ),
@@ -854,6 +850,8 @@ class SaleExecutiveScreenInfo extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
             final enquiry = saleExe.salesExecutiveEnquiryList[index];
+
+
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(

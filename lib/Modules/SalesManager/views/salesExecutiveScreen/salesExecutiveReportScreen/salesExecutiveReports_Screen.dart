@@ -81,7 +81,7 @@ class SalesExecutiveReportScreen extends StatelessWidget {
               return value.selectedTab == 'Dashboard'
                   // ? const ReportDashboard_Screen()
                   ? const ReportDashboard_ScreenForTab()
-                  : const ReportSalesReport_Screen();
+                  :  ReportSalesReport_Screen(userId: '',);
             }),
           ],
         ),

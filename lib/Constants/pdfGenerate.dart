@@ -59,7 +59,7 @@ class AgreementPDFGenerator {
                           style: pw.TextStyle(font: fontMedium, fontSize: 11),
                         ),
                         pw.Text(
-                          'Return Agreement',
+                          'New Agreement',
                           style: pw.TextStyle(font: font, fontSize: 8),
                         ),
                       ],
@@ -73,13 +73,16 @@ class AgreementPDFGenerator {
                         pw.Text(
                           'Riviere-Mineral-Water',
                           style: pw.TextStyle(font: fontMedium, fontSize: 8),
+                        ), pw.Text(
+                          'Inside (ICAD - Building #504 - Al Jazair St - 1)',
+                          style: pw.TextStyle(font: fontMedium, fontSize: 8),
                         ),
                         pw.Text(
-                          'Tel: +97 125500280',
+                          'Toll Free 800 50005',
                           style: pw.TextStyle(font: font, fontSize: 8),
                         ),
                         pw.Text(
-                          'email: accounts@rivierewatyer.com',
+                          'email: info@rivierawater.com',
                           style: pw.TextStyle(font: font, fontSize: 8),
                         ),
                       ],
@@ -155,6 +158,10 @@ class AgreementPDFGenerator {
                           padding: const pw.EdgeInsets.all(5),
                           child: pw.Text('RATE',
                               style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                        ),pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('QTY',
+                              style: pw.TextStyle(font: fontBold, fontSize: 8)),
                         ),
                         pw.Padding(
                           padding: const pw.EdgeInsets.all(5),
@@ -179,6 +186,10 @@ class AgreementPDFGenerator {
                         pw.Padding(
                           padding: const pw.EdgeInsets.all(5),
                           child: pw.Text('${item['rate']} AED',
+                              style: pw.TextStyle(font: font, fontSize: 7)),
+                        ), pw.Padding(
+                          padding: const pw.EdgeInsets.all(5),
+                          child: pw.Text('${item['quantity']}',
                               style: pw.TextStyle(font: font, fontSize: 7)),
                         ),
                         pw.Padding(

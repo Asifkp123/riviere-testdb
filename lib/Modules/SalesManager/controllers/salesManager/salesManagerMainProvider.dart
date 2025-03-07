@@ -702,8 +702,11 @@ class SalesManagerMainProvider with ChangeNotifier {
         enquiriesCount = isDateFilterActive ? filteredCount : enquiriesCount;
       } else if (status == "SALE") {
         salesCount = isDateFilterActive ? filteredCount : salesCount;
+        print("Sales Count ${salesCount}");
       } else if (status == "FOLLOW_UP") {
         followUpCount = isDateFilterActive ? filteredCount : followUpCount;
+        print("Follow Count ${followUpCount}");
+
       }
     } else {
       // If no records found, set the count to 0
@@ -740,6 +743,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   void updateSelectedDate(String date) {
     _selectedDate = date;
     isDateFilterActive = true;
+
 
     // After updating date, refresh the current tab data with the new date filter
     String currentStatus = "SAVED"; // Default to Enquiries tab
@@ -819,7 +823,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         }
       }
 
-      // Update the  count
+      // Update the appropriate count
       if (status == "SAVED") {
         enquiriesCount = count;
       } else if (status == "SALE") {
@@ -906,6 +910,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
   TextEditingController dsrBottles = TextEditingController();
+
 
 // week dropdown  dropDown.....
   void clearAllSelections() {

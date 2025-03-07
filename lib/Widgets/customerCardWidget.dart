@@ -238,7 +238,7 @@ class CustomerCardWidget extends StatelessWidget {
                           ),
                         ),
 
-                       enquiry.customerCategory=="Residence Customer"?
+                        enquiry.floor.isNotEmpty?
                         Container(
                           margin: const EdgeInsets.only(left: 10),
                           padding: const EdgeInsets.symmetric(
@@ -264,7 +264,7 @@ class CustomerCardWidget extends StatelessWidget {
                             ],
                           ),
                         ):const SizedBox.shrink(),
-const SizedBox(width: 10,),
+                         const SizedBox(width: 10,),
                         Container(
                           padding: const EdgeInsets.symmetric(
                               vertical: 4, horizontal: 8),

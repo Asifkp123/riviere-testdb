@@ -254,9 +254,10 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                         controller: provider.enquiryCustomerBuildingNumberCt,
                         showMandatoryIcon: true,
                         title: "Building Number",
+                        inputFormatters: [ LengthLimitingTextInputFormatter(10),],
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your Route';
+                            return 'Please enter your Building Number';
                           }
                           return null;
                         },
@@ -302,9 +303,10 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                         controller:value3.enquiryCustomerFloorCt,
                         showMandatoryIcon: true,
                         title: "Floor",
+                        inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your Region';
+                            return 'Please enter your Floor';
                           }
                           return null;
                         },
@@ -316,6 +318,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                         child: TextFormField2_Widget(
                           controller: value3.enquiryCustomerRoomNumberCt,
                           showMandatoryIcon: false,
+                          inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                           title: "Room Number",
                           validator: (value) {
                             // if (value == null || value.isEmpty) {
@@ -372,18 +375,21 @@ const SizedBox(height: 10,),
                       controller: provider.enquiryCustomerBuildingLocationCt,
                       readOnly: true,
                       onPressed:() {
-                        print("ddddddddddddd");
-                        callNext(   DetailedMapScreen (
+                        callNext(  DetailedMapScreen (
                           onLocationPicked: (LatLng location, String address) {
                             provider.pickLocationLatAndLong(location,address);
-                            print('Picked Location: $address');
-                            print('Coordinates: ${location.latitude}, ${location.longitude}');
                             Navigator.pop(context);
                           },
                         ), context);
 
-                      } ,
-                    ));
+                      }, validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please select Building Location';
+                      }
+                      return null;
+                    },
+                    )
+                );
               }
           ),
 
@@ -479,13 +485,17 @@ const SizedBox(height: 10,),
                                 fontWeight: wt400)),
                       ),
                       sizedBoxHT10,
-                      Text(
-                        '6.5 AED',
-                        style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                                color: black0000,
-                                fontSize: font13,
-                                fontWeight: wt400)),
+                      Consumer<SalesExecutiveProvider>(
+                          builder: (context55,saleExPro,child) {
+                            return Text(
+                                '${saleExPro.waterPrice} AED',
+                            style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                    color: black0000,
+                                    fontSize: font13,
+                                    fontWeight: wt400)),
+                          );
+                        }
                       )
                     ],
                   ),
@@ -753,6 +763,7 @@ const SizedBox(height: 10,),
                         text: 'Continue',
                         onPressed: () {
                           if (formKey.currentState!.validate()) {
+                            value3.clearSalesDetailsControllers();
                             if(loginUserType == "SALESMAN"){
                               if (value3.selectedCustomerCategory.isNotEmpty) {
                                 String key;
@@ -778,7 +789,7 @@ const SizedBox(height: 10,),
                                       'Continue',
                                       fromWhere,
                                       loginUserType);
-                                  callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere:fromWhere, loginUserType: loginUserType, customerId: customerId,), context);
+                                  callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere:fromWhere, loginUserType: loginUserType, customerId: customerId,), context);
                                 }
                               }else{
                                 value3.showSnackbar(context, "Please select customer category");
@@ -809,7 +820,7 @@ const SizedBox(height: 10,),
                                         'Continue',
                                         fromWhere,
                                         loginUserType);
-                                    callNextReplacement(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere,loginUserType: loginUserType, customerId: customerId,), context);
+                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere,loginUserType: loginUserType, customerId: customerId,), context);
                                   }
                                 }else{
                                   value3.showSnackbar(context, "Please select customer category");

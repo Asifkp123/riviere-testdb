@@ -129,6 +129,7 @@ class NavBarScreen extends StatelessWidget {
                 homeProvider.onItemTapped(index);
                 switch(index){
                   case 0:
+                    homeProvider.toggleModeBuildingList();
                     break;
                     case 1:
                     break;

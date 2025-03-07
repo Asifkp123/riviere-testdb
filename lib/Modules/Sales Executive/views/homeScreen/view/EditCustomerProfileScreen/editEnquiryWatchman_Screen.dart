@@ -255,7 +255,12 @@ class EditEnquiryWatchman_Screen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
             TextFormField_Widget(
               showMandatoryIcon: true,
               title: "Street Name ",

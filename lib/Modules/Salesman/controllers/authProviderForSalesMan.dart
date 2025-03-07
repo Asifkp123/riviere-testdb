@@ -13,6 +13,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/loginScreen/otpVerificationForSalesMan.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -191,6 +192,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
   Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
     debugPrint("ddddddddddd "+phoneNumber!);
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+    SalesmenHomescreenProvider salesmanHomeProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
 
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
@@ -222,6 +224,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
           DateTime firstDate = DateTime(day.year, day.month, day.day);
           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
           // salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",firstDate,endDate);
+          salesmanHomeProvider.toggleModeBuildingList();
+          salesManProvider.fetchRequiredBottlesForBuilding();
           callNextReplacement(NavBarScreen(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,), context);
           break;
         default:

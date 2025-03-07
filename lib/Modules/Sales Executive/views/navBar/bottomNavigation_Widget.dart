@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -9,11 +10,12 @@ import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/report
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
+import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../customers_Screen.dart';
 import '../homeScreen/home_Screen.dart';
 import '../notifications/notification_main_screen.dart';
 import '../vehicleStatusScreen/vehicleStatus_Screen.dart';
+
 
 class BottomNavigation extends StatelessWidget {
   String userId,userName,userPhone,region,regionId;
@@ -24,7 +26,7 @@ class BottomNavigation extends StatelessWidget {
     final mainProvider = Provider.of<MainProvider>(context);
     final List<Widget> pages = [
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
-      ReportScreen(),
+      ReportScreen(userId:userId,),
       CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
       StockTransferScreen(),
       VehicleStatusScreen(),
@@ -42,11 +44,16 @@ class BottomNavigation extends StatelessWidget {
 
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text('Press back again to exit'),
+                  content: const Text('Press back again to exit',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                    fontSize: 12
+                  ),),
                   duration: const Duration(seconds: 3),
                   backgroundColor: Colors.grey[800],
                   behavior: SnackBarBehavior.floating,
-                  margin: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  margin: const EdgeInsets.symmetric(horizontal: 80,vertical:10 ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -167,8 +174,8 @@ class BottomNavigation extends StatelessWidget {
                           color: Colors.white,
                           child: Padding(
                             padding: const EdgeInsets.all(8.0),
-                            child: Consumer<SalesExecutiveProvider>(
-                                builder: (context56, value, child) {
+                            child: Consumer2<MainProvider,SalesExecutiveProvider>(
+                                builder: (context56, mainPro,value, child) {
                                   return value.salesExecutiveRouteList.isNotEmpty?
                                   ListView.builder(
                                     padding: EdgeInsets.zero,
@@ -180,6 +187,22 @@ class BottomNavigation extends StatelessWidget {
                                       return GestureDetector(
                                         onTap: () {
                                           value.selectRoute(index);
+                                          if(mainProvider.selectedIndex == 0 ){
+                                            provider.datePickerController.text= DateFormat('dd-MM-yyyy').format(DateTime.now());
+                                            mainPro.updateTabHome('Enquiries');
+                                            DateTime day = DateTime.now();
+                                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                            value.fetchEnquiries(userId,"SAVED",regionId,value.salesExecutiveRouteList[index],firstDate,endDate);
+                                          }else{
+                                            value.clearCustomerSearch();
+                                            mainPro.updateCustomersScreenTab('My Referrals');
+                                            DateTime day = DateTime.now();
+                                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                            value.clearCalenderVariables();
+                                            value.fetchCustomers(firstDate,endDate,"Referral",userId,value.salesExecutiveRouteList[index]);
+                                          }
                                         },
                                         child: Container(
                                           margin: const EdgeInsets.symmetric(horizontal: 6),
@@ -215,7 +238,7 @@ class BottomNavigation extends StatelessWidget {
                                 }),
                           ),
                         )
-                      : SizedBox.shrink(),
+                      : const SizedBox.shrink(),
                 ],
               ),
             ),
@@ -246,8 +269,8 @@ class BottomNavigation extends StatelessWidget {
                   ),
                 ],
               ),
-              child: Consumer2<MainProvider,SalesExecutiveProvider>(
-                builder: (context12,mainPro,saleExPro,child) {
+              child: Consumer3<MainProvider,SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
+                builder: (context12,mainPro,saleExPro,saleExHomePro,child) {
                   return BottomNavigationBar(
                     currentIndex: mainPro.selectedIndex,
                     onTap: (index){
@@ -256,8 +279,16 @@ class BottomNavigation extends StatelessWidget {
                         case 0:
                           break;
                           case 1:
+                            saleExHomePro.notifyDateCt();
+                            saleExHomePro.toggleDashBoardContainerVisibility(false);
+                            mainPro.updateString("Dashboard");
+                            DateTime day=DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
                           break;
                           case 2:
+
                             mainPro.currentCustomersScreenTabItem = 'Customers';
                             saleExPro.searchAllCustomersList.clear();
                             // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);

@@ -385,7 +385,12 @@ class AddWhatchManenquirydetailscreenSalesManager extends StatelessWidget {
                               color: whiteFFFF,
                             ),
                             child: LocationTextfield_Widget(
-                              controller:
+                              validator: (value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Please select Building Location';
+                                          }
+                                          return null;
+                                        },controller:
                                   provider.customerBuildingLocationController,
                               readOnly: true,
                               onPressed: () {

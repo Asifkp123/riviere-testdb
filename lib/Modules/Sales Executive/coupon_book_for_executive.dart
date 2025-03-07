@@ -14,17 +14,21 @@ import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/containerWidgets/container_Widget.dart';
 import '../../Widgets/filter_Widget.dart';
 import '../../Widgets/searchBar_Widget.dart';
+import '../../Widgets/textWidget/texts_Widget.dart';
 import '../Salesman/widgets/couponBookSaleDatePicker.dart';
+import 'Dialogs/calenderDialogue.dart';
 import 'controller/salesExecutiveHomeScreenProvider.dart';
+import 'controller/salesExecutiveProvider.dart';
+import 'models/salesReportModelForSe.dart';
 
 class CouponBookForExecutive extends StatelessWidget {
-  const CouponBookForExecutive({super.key});
+  String userId;
+   CouponBookForExecutive({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
@@ -42,37 +46,89 @@ class CouponBookForExecutive extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15.0),
                 child: SizedBox(
-                  height: 45,
+                  height: 46,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         flex: 2,
-                        child: SearchBar_Widget_SalseReport(
-                          label: "Search ",
-                          // length: width / 1.3,
+                        child: Consumer<SalesExecutiveProvider>(
+                            builder: (context23,salesExPro,child) {
+                              return SearchBar_Widget_SalseReport(
+                                label: "Search ",
+                                onChanged: (String query){
+                                  salesExPro.searchSaleReport(query);
+                                },
+                              );
+                            }
                         ),
                       ),
                       sizedBoxWT5,
-                      SizedBox(
-                        height: 45,
-                        child: CalenderBoxWithDate_Widget_CouponBookSale(
-                          iconColor: blue3F9D,
-                        ),
+                      StatefulBuilder(
+                          builder: (BuildContext context55, StateSetter setState) {
+                            final TextEditingController dateController = TextEditingController(
+                              text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+                            );
+                            return Consumer<SalesExecutiveProvider>(
+                                builder: (context57,saleExPro,child) {
+                                  return CalenderBoxWithDateSalesReport(
+                                    iconColor: blue3F9D,
+                                    onDateSelected: (DateTime selectedDate) {
+                                      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                      saleExPro.fetchCouponsBookData(userId,firstDate,endDate);
+                                    },
+                                    controller: dateController,);
+                                }
+                            );
+                          }
                       ),
                     ],
                   ),
                 ),
               ),
-              const Container_Widget(
-                backgroundColor: violetC9F8,
-                title: 'Coupon Book Sale',
-                paymentData: '365 AED',
-                countData: '3',
-                textColor: violet13A2,
-              ),
+
+               Consumer<SalesExecutiveProvider>(
+                 builder: (context58,saleExPro,child) {
+                   return Container_Widget(
+                    backgroundColor: violetC9F8,
+                    title: 'Coupon Book Sale',
+                    paymentData: '${saleExPro.amountFormat(saleExPro.couponBookAmount)} AED',
+                    countData: saleExPro.couponBookCount.toStringAsFixed(0),
+                    textColor: violet13A2,);
+                 }
+               ),
               const SizedBox(height: 10),
-              _buildCouponBookSaleList(),
+              Consumer<SalesExecutiveProvider>(
+                builder: (context5, provider, child) {
+                  return  provider.isLoadSalesReport?
+                  Image.asset('assets/loading.gif', scale: 4.5,):
+                  provider.filterSalesReportListForSe.isEmpty?SizedBox(
+                    height: height/2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+                        Text_Widget(
+                          text: "No Data found",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.black,
+                        ),
+                      ],
+                    ),
+                  ): ListView.builder(
+                    itemCount:provider.filterSalesReportListForSe.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context55, index) {
+                      var item =provider.filterSalesReportListForSe[index];
+                      return _buildCouponBookSaleItem(item);
+                    },
+                  );
+                },
+              )
             ],
           ),
         ),
@@ -80,69 +136,10 @@ class CouponBookForExecutive extends StatelessWidget {
     );
   }
 
-  Widget _buildSearchAndFilterRow(double width) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          SearchBar_Widget(length: width / 1.3),
-          Filter_Widget(onPressed: () {}),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildDatePickerRow(
-      double height, double width, BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                flex: 2,
-                child: SearchBar_Widget_SalseReport(
-                  label: "Search ",
-                  // length: width / 1.3,
-                ),
-              ),
-              sizedBoxWT5,
-              SizedBox(
-                height: 50,
-                child: CalenderBoxWithDate_Widget_CouponBookSale(
-                  iconColor: blue3F9D,
-                ),
-              ),
-            ],
-          ),
-          sizedBoxHT5,
-          if (Provider.of<SalesExecutiveHomeScreenProvider>(context)
-              .isCouponsBookSaleContainerVisible)
-            CouponsBookSale_DatePicker(),
-        ],
-      ),
-    );
-  }
+}
 
-  Widget _buildCouponBookSaleList() {
-    return Consumer<MainProvider>(
-      builder: (context, provider, child) {
-        return ListView.builder(
-          itemCount: 6,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemBuilder: (context, index) {
-            return _buildCouponBookSaleItem();
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildCouponBookSaleItem() {
+  Widget _buildCouponBookSaleItem(SalesReportModelForSe item) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(16),
@@ -173,7 +170,7 @@ class CouponBookForExecutive extends StatelessWidget {
                             scale: 3.5),
                         const SizedBox(width: 5),
                         Text(
-                          'Muhammed Irfan',
+                          item.customerName,
                           style: GoogleFonts.poppins(
                             fontWeight: wt500,
                             fontSize: 13,
@@ -181,7 +178,7 @@ class CouponBookForExecutive extends StatelessWidget {
                         ),
                         const Spacer(),
                         Text(
-                          '13 AED',
+                         '${ item.couponAmount} AED',
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
@@ -191,12 +188,12 @@ class CouponBookForExecutive extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT8,
-                    _buildInfoRow('assets/icons/call.png', '055 748 3347'),
+                    _buildInfoRow('assets/icons/call.png', item.phone),
                     sizedBoxHT8,
-                    _buildInfoRow('assets/icons/buildingblackicon.png',
-                        'Shadiya Building - 101 A'),
+                    _buildInfoRow('assets/icons/buildingblackicon.png',item.buildingName),
                     sizedBoxHT8,
-                    _buildInfoRow('assets/icons/coupan.png', 'Coupon 365 AED'),
+                    buildListRow('assets/icons/coupan.png', item.coupons),
+
                   ],
                 ),
               ),
@@ -208,7 +205,7 @@ class CouponBookForExecutive extends StatelessWidget {
               Image.asset('assets/icons/Frame 15909.png', scale: 3.5),
               const SizedBox(width: 5),
               Text(
-                '5',
+                item.floorNumber,
                 style: TextStyle(
                     color: black1111, fontSize: 13, fontWeight: wt400),
               ),
@@ -216,7 +213,7 @@ class CouponBookForExecutive extends StatelessWidget {
               Image.asset('assets/images/bed.png', scale: 3.5),
               const SizedBox(width: 5),
               Text(
-                '306',
+                item.roomNumber,
                 style: TextStyle(
                     color: black1111, fontSize: 13, fontWeight: wt400),
               ),
@@ -225,12 +222,16 @@ class CouponBookForExecutive extends StatelessWidget {
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerRight,
-            child: Text(
-              '12-08-2024 12:40 PM',
-              style: GoogleFonts.poppins(
-                fontSize: 12,
-                color: Colors.grey,
-              ),
+            child: Consumer<SalesExecutiveProvider>(
+              builder: (context58,saleExPro,child) {
+                return Text(
+                  saleExPro.outputDateTimeFormat.format(item.saleDate),
+                  style: GoogleFonts.poppins(
+                    fontSize: 12,
+                    color: Colors.grey,
+                  ),
+                );
+              }
             ),
           ),
         ],
@@ -254,8 +255,29 @@ class CouponBookForExecutive extends StatelessWidget {
       ],
     );
   }
-}
 
+Widget buildListRow(String iconPath,List<String> couponNames) {
+  return Row(
+    crossAxisAlignment: CrossAxisAlignment.start, // Align items at the top
+    children: [
+      Image.asset(iconPath, scale: 3.5),
+      const SizedBox(width: 5),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start, // Align text to the left
+        children: couponNames.map((name) {
+          return Text(
+            name,
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              color: black1111,
+              fontWeight: wt400,
+            ),
+          );
+        }).toList(),
+      ),
+    ],
+  );
+}
 class CalenderBoxWithDate_Widget_CouponBookSale extends StatelessWidget {
   final Color? iconColor;
   const CalenderBoxWithDate_Widget_CouponBookSale({super.key, this.iconColor});

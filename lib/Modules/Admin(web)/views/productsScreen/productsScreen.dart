@@ -32,6 +32,10 @@ class ProductScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<AdminProvider>(context, listen: false).getAllProducts();
+      Provider.of<AdminProvider>(context, listen: false).getProductsPriceByCategory();
+    });
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Consumer<AdminProvider>(
       builder: (context1,proValue,child) {
@@ -268,7 +272,8 @@ class ProductScreen extends StatelessWidget {
                         final product = proValue.fiveGallonList[index];
                         final prices = proValue.fiveGallonLocationPrices[index];
                         return InkWell(
-                          onTap: () {
+                          onTap: ()async {
+                            await proValue.getProductsPriceByCategory();
                             proValue.updateCategory('Five Gallon Bottle');
                             proValue.productNameController.text = product.productName;
                             proValue.productDescriptionController.text=product.productDescription;

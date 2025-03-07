@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'package:riviere/Widgets/AccessoriesWidget.dart';
 import 'package:riviere/Widgets/petBottlesWidget.dart';
 
@@ -27,7 +28,7 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
       appBar: Appbar_Widget(
         title: 'Stock Transfer',
         onBackPressed: () {
-          back(context);
+          callNextReplacement(NavBar_storeOparator(), context);
         },
         height: height / 12.7,
       ),

@@ -9,18 +9,17 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/sale%20Cancel%
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/salesDetailsForShareToDriver.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../widgets/completedSalesDetails.dart';
 
 class PendingOrderDetailCard extends StatelessWidget {
-  const PendingOrderDetailCard(
-      {super.key,
-      this.ordersCount,
-      this.customerName,
-      this.isFromSalesmanRoute = false});
+  EnquiryModel items;
   final List<String>? ordersCount;
   final String? customerName;
   final bool isFromSalesmanRoute;
+   PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items});
+
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +53,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(
+                      const Icon(
                         CupertinoIcons.person,
                         color: blue3F9D,
                         size: 13,
@@ -63,7 +62,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                         padding:
                             const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
-                          text: 'Residence Customer',
+                          text:items.customerCategory,
                           fontSize: font11,
                           color: blue3F9D,
                         ),
@@ -71,7 +70,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Expanded(
+                const Expanded(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
@@ -98,36 +97,6 @@ class PendingOrderDetailCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Spacer(),
-                // if (isFromSalesmanRoute)
-                //   Container(
-                //     padding: EdgeInsets.symmetric(horizontal: 7),
-                //     height: 30,
-                //     decoration: BoxDecoration(
-                //         color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-                //     child: Row(
-                //       children: [
-                //         Image.asset("assets/icons/updateTimeIcon.png"),
-                //         sizedBoxWT5,
-                //         Center(
-                //           child: Text_Widget(
-                //             text: "12.30",
-                //             fontSize: 10,
-                //             fontweight: FontWeight.w400,
-                //           ),
-                //         )
-                //       ],
-                //     ),
-                //   )
-                // else
-                //   Consumer<SalesmenHomescreenController>(
-                //     builder: (context, ref, child) {
-                //       return ref.isUpdateDeliveryTime == true &&
-                //               customerName == 'Customer Name 1'
-                //           ? EditDeliveryTimeButton()
-                //           : UpdateDeliveryTimeButton();
-                //     },
-                //   ),
               ],
             ),
             Row(
@@ -143,7 +112,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(left: 8),
                       child: Text_Widget(
-                        text: 'Demo Building Name',
+                        text: items.buildingName,
                         fontSize: font14,
                         fontweight: wt500,
                       ),
@@ -153,8 +122,7 @@ class PendingOrderDetailCard extends StatelessWidget {
 
               ],
             ),
-            CustomerCardWidget(
-              // customereName: customerName,
+            CustomerCardWidget(items: items,
             )
           ],
         ),
