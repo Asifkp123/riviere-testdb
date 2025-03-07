@@ -188,6 +188,7 @@ class BottomNavigation extends StatelessWidget {
                                         onTap: () {
                                           value.selectRoute(index);
                                           if(mainProvider.selectedIndex == 0 ){
+                                            provider.datePickerController.text= DateFormat('dd-MM-yyyy').format(DateTime.now());
                                             mainPro.updateTabHome('Enquiries');
                                             DateTime day = DateTime.now();
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);

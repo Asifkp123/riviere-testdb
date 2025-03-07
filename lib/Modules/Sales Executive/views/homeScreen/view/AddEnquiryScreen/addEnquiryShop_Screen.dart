@@ -317,6 +317,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         controller: provider.enquiryCustomerBuildingNumberCt,
                         showMandatoryIcon: true,
                         title: "Building Number",
+                        inputFormatters: [ LengthLimitingTextInputFormatter(10),],
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter your Route';
@@ -364,6 +365,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       child: TextFormField2_Widget(
                         controller:value3.enquiryCustomerFloorCt,
                         showMandatoryIcon: true,
+                        inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                         title: "Floor",
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -380,6 +382,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           controller: value3.enquiryCustomerRoomNumberCt,
                           showMandatoryIcon: false,
                           title: "Room Number",
+                          inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                           validator: (value) {
                             // if (value == null || value.isEmpty) {
                             //   return 'Please enter your Room Number';
