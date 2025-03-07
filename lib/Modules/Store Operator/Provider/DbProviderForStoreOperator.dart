@@ -12,6 +12,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   DbProviderForStoreOperator() {
    getRoutes();
+  getAllProducts();
   }
 
 
@@ -206,8 +207,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
+  // Temporarily Store Stock Details.. then continue click time pass the data......
 
-  void addLoadedAndUnLoadedProducts() {
+  StockTransferClass _stockTransferData = StockTransferClass();
+
+  StockTransferClass get stockTransferData => _stockTransferData;
+
+  void updateStockTransferData(StockTransferClass data) {
+    _stockTransferData = data;
+    notifyListeners();
+  }
+
+
+  void addStockTranfer() {
+
     String documentId = DateTime.now().millisecondsSinceEpoch.toString();
     String loadedTransferId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
     String unloadedTransferId = DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
@@ -289,7 +302,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "OTHER_PRODUCTS": unloadedProducts,
         "ADDED BY": 'sreerag',
         "ADDED_BY TYPE": '',
-        "ADDED_DATE": DateTime.now().toIso8601String(),
+        "ADDED_DATE": DateTime.now().millisecondsSinceEpoch,
         "TRANSFER_TO": staffType,
         "TRANSFER_STATUS": "PENDING",
         "APPROVED_DATE": '',
@@ -298,6 +311,44 @@ class DbProviderForStoreOperator with ChangeNotifier {
       });
     }
   }
+
+  // getStockTranfer...
+
+  List<StockTransferClass> stockTranferList = [];
+
+  Future<void> getStockTranfer() async {
+    try {
+      var data = await db.collection("STOCK_TRANSFER").get();
+
+      stockTranferList.clear();
+      for (var doc in data.docs) {
+        stockTranferList.add(StockTransferClass(
+          routeNumber: doc["ROUTE_NUMBER"] ?? '',
+          regionName: doc["REGION_NAME"] ?? '',
+          regionId: doc["REGION_ID"] ?? '',
+          transferType: doc["TRANSFER_TYPE"] ?? '',
+          transferId: doc["TRANSFER_ID"] ?? '',
+          id: doc["ID"] ?? '',
+          fiveGallonBottle: doc["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
+          emptyFiveGallonBottle: doc["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+          otherProducts: doc["OTHER_PRODUCTS"] ?? [],
+          addedBy: doc["ADDED_BY"] ?? '',
+          addedByType: doc["ADDED_BY_TYPE"] ?? '',
+          addedDate: doc["ADDED_DATE"] ?? '',
+          transferTo: doc["TRANSFER_TO"] ?? '',
+          transferStatus: doc["TRANSFER_STATUS"] ?? '',
+          approvedDate: doc["APPROVED_DATE"] ?? '',
+          approvedBy: doc["APPROVED_BY"] ?? '',
+          approvedUserType: doc["APPROVED_USER_TYPE"] ?? '',
+        ));
+      }
+
+      print("Stock Transfer Data Loaded ${stockTranferList.length}");
+    } catch (e) {
+      print("Error get  stock transfers $e");
+    }
+  }
+
 
   // get Five gallon name .....
 
