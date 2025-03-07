@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/modal/modalClass.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -128,364 +129,590 @@ class TransferStoreWeb extends StatelessWidget {
     final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
     final size = MediaQuery.of(context).size;
     final width = MediaQuery.of(context).size.width;
+    TextEditingController routeController = TextEditingController();
 
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(15),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x14000000),
-                  blurRadius: 6.0,
-                  spreadRadius: 0.0,
-                  offset: Offset(0, 0),
+        child: Consumer<StoreManagerWebProvider>(
+          builder: (context1,value1,child) {
+            List<LoadedClassStoreManager> petBottlesLoadingList = value1.loadingList
+                .where((item) => item.productCategory == "Pet Bottles")
+                .toList();
+
+            List<LoadedClassStoreManager> accessoriesLoadingList = value1.loadingList
+                .where((item) => item.productCategory == "Accessories")
+                .toList();
+
+            List<UnloadedClassStoreManager> petBottlesUnloadedList = value1.unloadedList
+                .where((item) => item.productCategory == "Pet Bottles")
+                .toList();
+
+            List<UnloadedClassStoreManager>  accessoriesUnloadedList = value1.unloadedList
+                .where((item) => item.productCategory == "Accessories")
+                .toList();
+            return Padding(
+              padding: const EdgeInsets.all(15),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x14000000),
+                      blurRadius: 6.0,
+                      spreadRadius: 0.0,
+                      offset: Offset(0, 0),
+                    ),
+                  ],
+                  borderRadius: BorderRadius.circular(12),
                 ),
-              ],
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              children: [
-                // Header
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    border: Border.all(color: greyEBEB),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildBackButton(context),
-                      SizedBox(width: size.width / 50),
-                      const Text_Widget(
-                        text: "Transfer Status",
-                        fontSize: 18,
-                        fontweight: FontWeight.w500,
-                        color: black1111,
+                child: Column(
+                  children: [
+                    // Header
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        border: Border.all(color: greyEBEB),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildBackButton(context),
+                          SizedBox(width: size.width / 50),
+                          const Text_Widget(
+                            text: "Transfer Status",
+                            fontSize: 18,
+                            fontweight: FontWeight.w500,
+                            color: black1111,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    // Route Selection
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Container(
+                        width: size.width / 2,
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.black.withOpacity(0.15))
+                        ),
+                        child: Consumer<StoreManagerWebProvider>(
+                          builder: (context, provider, child) {
+                            return Autocomplete<String>(
+                              optionsBuilder: (TextEditingValue textEditingValue) {
+                                if (provider.routeNames.isEmpty) {
+                                  return ['Loading routes...'];
+                                }
+                                return provider.routeNames
+                                    .where((String route) => route
+                                    .toLowerCase()
+                                    .contains(textEditingValue.text.toLowerCase()))
+                                    .toList();
+                              },
+                              displayStringForOption: (String option) => option,
+                              fieldViewBuilder: (BuildContext context,
+                                  TextEditingController fieldTextEditingController,
+                                  FocusNode fieldFocusNode,
+                                  VoidCallback onFieldSubmitted) {
+                                routeController = fieldTextEditingController;
+                                return TextField(
+                                  textAlign: TextAlign.left,
+                                  focusNode: fieldFocusNode,
+                                  controller: fieldTextEditingController,
+                                  onTap: () {
+                                    if (fieldTextEditingController.text.isEmpty) {
+                                      fieldFocusNode.requestFocus();
+                                    }
+                                  },
+                                  decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: 20, vertical: 0),
+                                    border: const OutlineInputBorder(
+                                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    hintText: "Select Routes",
+                                    hintStyle: TextStyle(
+                                      color: grey5454,
+                                      fontSize: 14,
+                                      fontFamily: 'Poppins',
+                                      fontWeight: wt500,
+                                      height: 0,
+                                    ),
+                                    suffixIcon: value1.selected.isEmpty
+                                        ? GestureDetector(
+                                      onTap: () async {
+                                        //  provider.getRoutes();
+                                        // await provider.getAllProducts();
+                                        fieldFocusNode.requestFocus();
+                                      },
+                                      child: const Icon(Icons.keyboard_arrow_down,
+                                          color: grey5454),
+                                    )
+                                        : GestureDetector(
+                                      onTap: () {
+                                        provider.selectType('');
+                                        fieldTextEditingController.clear();
+                                      },
+                                      child: const Icon(Icons.clear,
+                                          size: 19, color: grey5454),
+                                    ),
+                                  ),
+                                  style: TextStyle(fontWeight: wt400, fontSize: 14),
+                                );
+                              },
+                              onSelected: (String selection) {
+                                provider.selectType(selection);
+                                FocusScope.of(context).unfocus();
+                              },
+                              optionsViewBuilder: (BuildContext context,
+                                  AutocompleteOnSelected<String> onSelected,
+                                  Iterable<String> options) {
+                                return Align(
+                                  alignment: Alignment.topLeft,
+                                  child: Material(
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(14),
+                                        color: Colors.white,
+                                      ),
+                                      width: width - 20,
+                                      height: 200,
+                                      child: ListView.builder(
+                                        padding: const EdgeInsets.all(10.0),
+                                        itemCount: options.length,
+                                        itemBuilder: (BuildContext context, int index) {
+                                          final String option = options.elementAt(index);
 
-                // Calendar Section
-                // Row(
-                //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                //   children: [
-                //     Container(
-                //       width: size.width / 1.2,
-                //       padding: const EdgeInsets.all(10),
-                //       margin: const EdgeInsets.symmetric(horizontal: 5),
-                //       decoration: BoxDecoration(
-                //         color: whiteFFFF,
-                //         borderRadius: BorderRadius.circular(22),
-                //       ),
-                //       child: const HorizontalCalendar(),
-                //     ),
-                //     Column(
-                //       children: [
-                //         Consumer<MainProvider>(
-                //           builder: (context, value, _) => _buildDateButton(
-                //             context,
-                //             "From Date",
-                //             () => value.selectCusFromDate(context),
-                //             size.width,
-                //             size.height,
-                //           ),
-                //         ),
-                //         sizedBoxHT8,
-                //         Consumer<MainProvider>(
-                //           builder: (context, value, _) => _buildDateButton(
-                //             context,
-                //             "To Date",
-                //             () => value.selectCusToDate(context),
-                //             size.width,
-                //             size.height,
-                //           ),
-                //         ),
-                //       ],
-                //     ),
-                //   ],
-                // ),
+                                          return GestureDetector(
+                                            onTap: () {
+                                              onSelected(option);
+                                            },
+                                            child: Container(
+                                              color: Colors.white,
+                                              height: 50,
+                                              width: width - 30,
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(option,
+                                                      style: TextStyle(
+                                                          fontWeight: wt500, color: grey5454)),
+                                                  const SizedBox(height: 10),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    sizedBoxHT20,
 
-                // Route Selection
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: SizedBox(
-                    width: size.width / 2,
-                    child: CustomAutocomplete(
-                      height: 40,
-                      title: "Select Route",
-                      hintText: "Select Route",
-                      options: const [
-                        'Route - 101',
-                        'Route - 102',
-                        'Route - 103',
-                        'Route - 104',
-                        'Route - 105',
-                        'Route - 106'
+                    // staff selection..............
+                if (value1.selectedRoute  != '') ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => value1.selectStaffType('SalesExecutive'),
+                            child: Container(
+                              height: 35,
+                              decoration: BoxDecoration(
+                                color: value1.staffType == 'SalesExecutive' ? Color(0xFF008ED0) : Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.12),
+                                    blurRadius: 5,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'SalesExecutive',
+                                  style: TextStyle(
+                                    color: value1.staffType == 'SalesExecutive' ? Colors.white : Color(0xFF111111),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT10,
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => value1.selectStaffType('Driver'),
+                            child: Container(
+                              height: 35,
+                              decoration: BoxDecoration(
+                                color: value1.staffType == 'Driver' ? Color(0xFF008ED0) : Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.12),
+                                    blurRadius: 5,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'Driver',
+                                  style: TextStyle(
+                                    color: value1.staffType == 'Driver' ? Colors.white : Color(0xFF111111),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
-                      onSelected: (String selection) {},
-                      borderRadius: 12,
                     ),
-                  ),
-                ),
-                sizedBoxHT20,
 
-                // Main Content
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Loading Section
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text_Widget(
-                              text: 'Loading',
-                              fontSize: font22,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                            sizedBoxHT10,
-                            const BottleInputWidget(
-                              backgroundColor: greenFFBA,
-                              bottleImagePath: 'assets/bottleFilled_Img.png',
-                              quantityBoxColor: greenFFD9,
-                              bottleText: 'Filled Five Gallon Bottle',
-                              packageImagePath:
-                                  'assets/icons/package-received.png',
-                              bottleImgScale: 2,
-                            ),
-                            sizedBoxHT10,
-                            const BottleInputWidget(
-                              backgroundColor: greenFFBA,
-                              bottleImagePath: 'assets/bottleEmpty_Img.png',
-                              quantityBoxColor: greenFFD9,
-                              bottleText: 'Empty Five Gallon Bottle',
-                              packageImagePath:
-                                  'assets/icons/package-received.png',
-                            ),
-                            sizedBoxHT10,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                   sizedBoxHT10,
+                    // Main Content..........
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Loading Section
+                        Expanded(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text_Widget(
-                                  text: "Pet Bottles",
-                                  fontSize: font16,
-                                  fontweight: wt400,
+                                  text: 'Loading',
+                                  fontSize: font22,
+                                  fontweight: wt500,
                                   color: black1111,
                                 ),
+                                sizedBoxHT10,
+                                 BottleInputWidget(
+                                  controller: value1.loadingFiveGallonBottleController,
+                                  backgroundColor: greenFFBA,
+                                  bottleImagePath: 'assets/bottleFilled_Img.png',
+                                  quantityBoxColor: greenFFD9,
+                                  bottleText: value1.fiveGallonList.isNotEmpty
+                                      ? value1.fiveGallonList.first.productName
+                                      : 'loading.....',
+                                  packageImagePath: 'assets/icons/package-received.png',
+                                ),
+                                sizedBoxHT10,
+                                 BottleInputWidget(
+                                   controller: value1.loadedEmptyFiveGallonBottleController,
+                                   backgroundColor: greenFFBA,
+                                   bottleImagePath: 'assets/bottleEmpty_Img.png',
+                                   quantityBoxColor: greenFFD9,
+                                   bottleText: 'Empty Five Gallon Bottle',
+                                   packageImagePath: 'assets/icons/package-received.png',
+                                ),
+                                  sizedBoxHT10,
                                 InkWell(
-                                  onTap: storeManagerProvider.toggleDropdown,
+                                  onTap: value1.toggleDropdown,
                                   child: Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: grey5454),
-                                    ),
-                                    child: Icon(
-                                      storeManagerProvider.isDropdownVisible
-                                          ? Icons.keyboard_arrow_up_rounded
-                                          : Icons.keyboard_arrow_down,
-                                      color: black1111,
+                                    padding: EdgeInsets.only(bottom: 10),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: "Other Products",
+                                          fontSize: font20,
+                                          fontweight: wt400,
+                                          color: black1111,
+                                        ),
+                                        InkWell(
+                                          onTap: value1.toggleDropdown,
+                                          child: CircleAvatar(
+                                            backgroundColor: whiteFFFF,
+                                            radius: 15,
+                                            child: Center(
+                                              child: Icon(
+                                                value1.isDropdownVisible
+                                                    ? Icons.keyboard_arrow_up
+                                                    : Icons.keyboard_arrow_down,
+                                                color: black1111,
+                                                weight: 2,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
+                                if (value1.isDropdownVisible)
+                                  Column(
+                                    children: [
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text_Widget(
+                                          text: "Pet Bottles",
+                                          fontSize: font16,
+                                          fontweight: wt400,
+                                          color: black1111,
+                                        ),
+                                      ),
+                                      sizedBoxHT10,
+                                      ListView.builder(
+                                        shrinkWrap: true,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        itemCount: petBottlesLoadingList.length,
+                                        itemBuilder: (context, index) {
+                                          List<LoadedClassStoreManager> petBottlesLoadingList = value1.loadingList
+                                              .where((item) => item.productCategory == "Pet Bottles")
+                                              .toList();
+                                          final item = petBottlesLoadingList[index];
+
+                                          return Padding(
+                                            padding: const EdgeInsets.only(bottom: 10),
+                                            child: ProductsWidget(
+                                              controller: item.controller,
+                                              iconData: Icons.arrow_upward_outlined,
+                                              productColor: greenFFBA,
+                                              backgroundColor: Colors.white,
+                                              quantityBoxColor: whiteF7F7,
+                                              bottleText: item.productName,
+                                              packageImagePath:
+                                              'assets/icons/package-received.png',
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text_Widget(
+                                          text: "Accessories",
+                                          fontSize: font16,
+                                          fontweight: wt400,
+                                          color: black1111,
+                                        ),
+                                      ),
+                                      sizedBoxHT10,
+                                      ListView.builder(
+                                        shrinkWrap: true,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        itemCount: accessoriesLoadingList.length,
+                                        itemBuilder: (context, index) {
+                                          final item = accessoriesLoadingList[index];
+
+                                          return Padding(
+                                            padding: const EdgeInsets.only(bottom: 10),
+                                            child: ProductsWidget(
+                                              controller: item.controller,
+                                              iconData: Icons.arrow_upward_outlined,
+                                              productColor: greenFFBA,
+                                              backgroundColor: Colors.white,
+                                              quantityBoxColor: whiteF7F7,
+                                              bottleText: item.productName,
+                                              packageImagePath:
+                                              'assets/icons/package-received.png',
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                sizedBoxHT10,
                               ],
                             ),
-                            if (storeManagerProvider.isDropdownVisible) ...[
-                              sizedBoxHT10,
-                              Column(
-                                children: petBottlesData
-                                    .map((item) => Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 10),
-                                          child:
-                                              LoadingAndUnloadingDropdownContainerSM(
-                                            isLoading: true,
-                                            data1: item['data1']!,
-                                            imageIcon_1: item['icon']!,
-                                            bgColor: greenFFBA,
-                                            productName: item['productName']!,
-                                          ),
-                                        ))
-                                    .toList(),
-                              ),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text_Widget(
-                                    text: 'Accessories',
-                                    fontSize: 16,
-                                    fontweight: wt400),
-                              ),
-                              sizedBoxHT10,
-                              Column(
-                                children: accessoriesData
-                                    .map((item) => Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 10),
-                                          child:
-                                              LoadingAndUnloadingDropdownContainerSM(
-                                            isLoading: true,
-                                            data1: item['data1']!,
-                                            imageIcon_1: item['icon']!,
-                                            bgColor: greenFFBA,
-                                            productName: item['productName']!,
-                                          ),
-                                        ))
-                                    .toList(),
-                              ),
-                            ],
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
-                    SizedBox(width: size.width * 0.02),
-                    // Unloading Section
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text_Widget(
-                              text: 'Unloading',
-                              fontSize: font22,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                            sizedBoxHT10,
-                            const BottleInputWidget(
-                              backgroundColor: redD0CA,
-                              bottleImagePath: 'assets/bottleFilled_Img.png',
-                              quantityBoxColor: redDFDB,
-                              bottleText: 'Filled Five Gallon Bottle',
-                              packageImagePath:
-                                  'assets/icons/package-received.png',
-                            ),
-                            sizedBoxHT10,
-                            const BottleInputWidget(
-                              backgroundColor: redD0CA,
-                              bottleImagePath: 'assets/bottleEmpty_Img.png',
-                              quantityBoxColor: redDFDB,
-                              bottleText: 'Empty Five Gallon Bottle',
-                              packageImagePath:
-                                  'assets/icons/package-received.png',
-                            ),
-                            sizedBoxHT10,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        SizedBox(width: size.width * 0.02),
+                        // Unloading Section.......
+                        Expanded(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text_Widget(
-                                  text: "Pet Bottles",
-                                  fontSize: font16,
-                                  fontweight: wt400,
+                                  text: 'Unloading',
+                                  fontSize: font22,
+                                  fontweight: wt500,
                                   color: black1111,
                                 ),
+                                sizedBoxHT10,
+                                 BottleInputWidget(
+                                  controller: value1.unloadedFiveGallonBottleController,
+                                  backgroundColor: greenFFBA,
+                                  bottleImagePath: 'assets/bottleFilled_Img.png',
+                                  quantityBoxColor: greenFFD9,
+                                  bottleText: value1.fiveGallonList.isNotEmpty
+                                      ? value1.fiveGallonList.first.productName
+                                      : 'loading.....',
+                                  packageImagePath: 'assets/icons/package-received.png',
+                                ),
+                                sizedBoxHT10,
+                                 BottleInputWidget(
+                                   controller: value1.unloadedEmptyFiveGallonBottleController,
+                                   backgroundColor: redD0CA,
+                                   bottleImagePath: 'assets/bottleEmpty_Img.png',
+                                   quantityBoxColor: redDFDB,
+                                   bottleText: 'Empty Five Gallon Bottle',
+                                   packageImagePath: 'assets/icons/package-received.png',
+                                ),
+                                sizedBoxHT10,
+
                                 InkWell(
-                                  onTap: storeManagerProvider.toggleDropdown2,
+                                  onTap: value1.toggleDropdown2,
                                   child: Container(
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: grey5454),
-                                    ),
-                                    child: Icon(
-                                      storeManagerProvider.isDropdownVisible2
-                                          ? Icons.keyboard_arrow_up_rounded
-                                          : Icons.keyboard_arrow_down,
-                                      color: black1111,
+                                    padding: EdgeInsets.only(bottom: 10),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: "Other Products",
+                                          fontSize: font20,
+                                          fontweight: wt400,
+                                          color: black1111,
+                                        ),
+                                        InkWell(
+                                          onTap: value1.toggleDropdown2,
+                                          child: CircleAvatar(
+                                            backgroundColor: whiteFFFF,
+                                            radius: 15,
+                                            child: Center(
+                                              child: Icon(
+                                                value1.isDropdownVisible2
+                                                    ? Icons.keyboard_arrow_up
+                                                    : Icons.keyboard_arrow_down,
+                                                color: black1111,
+                                                weight: 2,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
+                                if (value1.isDropdownVisible2)
+                                  Column(
+                                    children: [
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text_Widget(
+                                          text: "Pet Bottles",
+                                          fontSize: font16,
+                                          fontweight: wt400,
+                                          color: black1111,
+                                        ),
+                                      ),
+                                      sizedBoxHT10,
+                                      ListView.builder(
+                                        shrinkWrap: true,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        itemCount: petBottlesUnloadedList.length,
+                                        itemBuilder: (context, index) {
+                                          final item = petBottlesUnloadedList[index];
+                                          return Padding(
+                                            padding: const EdgeInsets.only(bottom: 10),
+                                            child: ProductsWidget(
+                                              controller: item.controller,
+                                              iconData: Icons.arrow_downward_sharp,
+                                              productColor: redD0CA,
+                                              backgroundColor: Colors.white,
+                                              quantityBoxColor: whiteF7F7,
+                                              bottleText: item.productName,
+                                              packageImagePath:
+                                              'assets/icons/package-received.png',
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text_Widget(
+                                          text: "Accessories",
+                                          fontSize: font16,
+                                          fontweight: wt400,
+                                          color: black1111,
+                                        ),
+                                      ),
+                                      sizedBoxHT10,
+                                      ListView.builder(
+                                        shrinkWrap: true,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        itemCount: accessoriesUnloadedList.length,
+                                        itemBuilder: (context, index) {
+                                          final item = accessoriesUnloadedList[index];
+                                          return Padding(
+                                            padding: const EdgeInsets.only(bottom: 10),
+                                            child: ProductsWidget(
+                                              controller: item.controller,
+                                              iconData: Icons.arrow_downward_sharp,
+                                              productColor: redD0CA,
+                                              backgroundColor: Colors.white,
+                                              quantityBoxColor: whiteF7F7,
+                                              bottleText:item.productName,
+                                              packageImagePath:
+                                              'assets/icons/package-received.png',
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+
                               ],
                             ),
-                            if (storeManagerProvider.isDropdownVisible2) ...[
-                              sizedBoxHT10,
-                              Column(
-                                children: petBottlesData
-                                    .map((item) => Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 10),
-                                          child:
-                                              LoadingAndUnloadingDropdownContainerSM(
-                                            isLoading: false,
-                                            data1: item['data1']!,
-                                            imageIcon_1: item['icon']!,
-                                            bgColor: redD0CA,
-                                            productName: item['productName']!,
-                                          ),
-                                        ))
-                                    .toList(),
-                              ),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text_Widget(
-                                    text: 'Accessories',
-                                    fontSize: 16,
-                                    fontweight: wt400),
-                              ),
-                              sizedBoxHT10,
-                              Column(
-                                children: accessoriesData
-                                    .map((item) => Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 10),
-                                          child:
-                                              LoadingAndUnloadingDropdownContainerSM(
-                                            isLoading: false,
-                                            data1: item['data1']!,
-                                            imageIcon_1: item['icon']!,
-                                            bgColor: redD0CA,
-                                            productName: item['productName']!,
-                                          ),
-                                        ))
-                                    .toList(),
-                              ),
-                            ],
-                          ],
+                          ),
                         ),
-                      ),
+                      ],
+                    ),
+
+                    // Continue Button
+
+                    sizedBoxHT20,
+                    // Continue Button
+                    Row(
+                      children: [
+                        Expanded(
+                            child: SecondaryButton_Widget(
+                          text: 'Clear',
+                          onPressed: () {
+                            provider.backToPreviousScreen();
+                          },
+                        )),
+                        sizedBoxWT20,
+                        Expanded(
+                          child: PrimaryButton_Widget(
+                            text: 'Continue',
+                            onPressed: () {
+                              provider.showTransferPreviewScreen();
+                            },
+                            width: width,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
+                ],
                 ),
-
-                // Continue Button
-
-                sizedBoxHT20,
-                // Continue Button
-                Row(
-                  children: [
-                    Expanded(
-                        child: SecondaryButton_Widget(
-                      text: 'Clear',
-                      onPressed: () {
-                        provider.backToPreviousScreen();
-                      },
-                    )),
-                    sizedBoxWT20,
-                    Expanded(
-                      child: PrimaryButton_Widget(
-                        text: 'Continue',
-                        onPressed: () {
-                          provider.showTransferPreviewScreen();
-                        },
-                        width: width,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          }
         ),
       ),
+
     );
   }
 }

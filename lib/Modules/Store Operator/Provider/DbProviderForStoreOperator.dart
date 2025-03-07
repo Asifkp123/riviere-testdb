@@ -215,6 +215,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   void updateStockTransferData(StockTransferClass data) {
     _stockTransferData = data;
+
     notifyListeners();
   }
 
@@ -349,6 +350,108 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
+
+  // for All product SLoaded ND unloaded calculation ................
+
+  Map<String, dynamic> calculateRemainingInventory(StockTransferClass stockDetails,
+      List<Map<String, dynamic>> loadedPetBottles,
+      List<Map<String, dynamic>> unloadedPetBottles,
+      List<Map<String, dynamic>> loadedAccessories,
+      List<Map<String, dynamic>> unloadedAccessories) {
+
+    // 1. Calculate 5-gallon bottle remaining quantities
+    int filledBottlesRemaining = (stockDetails.fiveGallonBottle ?? 0) -
+        (stockDetails.unloadedFiveGallonBottle ?? 0);
+
+    int emptyBottlesRemaining = (stockDetails.emptyFiveGallonBottle ?? 0) -
+        (stockDetails.unloadedEmptyFiveGallonBottle ?? 0);
+
+    // 2. Calculate pet bottle remaining quantities
+    List<Map<String, dynamic>> remainingPetBottles = calculateProductRemaining(
+        loadedPetBottles,
+        unloadedPetBottles
+    );
+
+    // 3. Calculate accessories remaining quantities
+    List<Map<String, dynamic>> remainingAccessories = calculateProductRemaining(
+        loadedAccessories,
+        unloadedAccessories
+    );
+
+    // Return all calculated values in a structured format
+    return {
+      'filledBottlesRemaining': filledBottlesRemaining,
+      'emptyBottlesRemaining': emptyBottlesRemaining,
+      'remainingPetBottles': remainingPetBottles,
+      'remainingAccessories': remainingAccessories
+    };
+  }
+
+// Helper function to calculate remaining products by product ID and name
+  List<Map<String, dynamic>> calculateProductRemaining(
+      List<Map<String, dynamic>> loadedProducts,
+      List<Map<String, dynamic>> unloadedProducts) {
+
+    // Create a map to track quantities by product ID
+    Map<String, Map<String, dynamic>> productMap = {};
+
+    // Process loaded products
+    for (var product in loadedProducts) {
+      String productId = product['productId'] ?? '';
+      String productName = product['productName'] ?? 'Unknown';
+      int quantity = product['quantity'] ?? 0;
+
+      productMap[productId] = {
+        'productId': productId,
+        'productName': productName,
+        'loadedQuantity': quantity,
+        'unloadedQuantity': 0,
+        'category': product['productCategory'] ?? '',
+        // Copy any other fields you need
+      };
+    }
+
+    // Process unloaded products
+    for (var product in unloadedProducts) {
+      String productId = product['productId'] ?? '';
+      int quantity = product['quantity'] ?? 0;
+
+      if (productMap.containsKey(productId)) {
+        // Update existing product
+        productMap[productId]!['unloadedQuantity'] = quantity;
+      } else {
+        // Add new product that was only unloaded (should be rare)
+        productMap[productId] = {
+          'productId': productId,
+          'productName': product['productName'] ?? 'Unknown',
+          'loadedQuantity': 0,
+          'unloadedQuantity': quantity,
+          'category': product['productCategory'] ?? '',
+        };
+      }
+    }
+
+    // Calculate remaining quantities and create result list
+    List<Map<String, dynamic>> result = [];
+
+    productMap.forEach((productId, data) {
+      int loadedQty = data['loadedQuantity'] ?? 0;
+      int unloadedQty = data['unloadedQuantity'] ?? 0;
+      int remainingQty = loadedQty - unloadedQty;
+
+      if (remainingQty > 0) {
+        result.add({
+          'productId': productId,
+          'productName': data['productName'],
+          'quantity': remainingQty,
+          'productCategory': data['category'],
+          // Add any other fields you need
+        });
+      }
+    });
+
+    return result;
+  }
 
   // get Five gallon name .....
 

@@ -186,7 +186,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     ),
                   ),
 
-                // dtaff selection...........
+                // staff selection...........
                 sizedBoxHT15,
                   if (value.selectedRoute  != '') ...[
                   Row(
