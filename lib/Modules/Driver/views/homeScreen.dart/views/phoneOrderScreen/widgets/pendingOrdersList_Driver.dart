@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 
+import '../../../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../../../Salesman/views/homeScreen/views/sales_details_screen.dart';
 
 class PendingOrdersList_Driver extends StatelessWidget {
@@ -27,7 +28,7 @@ class PendingOrdersList_Driver extends StatelessWidget {
                     ));
               },
               child: PendingOrderDetailCard(
-                customerName: customerName[index],
+                customerName: customerName[index], items: EnquiryModel.dummy(),
               ),
             ),
         separatorBuilder: (context, index) => sizedBoxHT10,

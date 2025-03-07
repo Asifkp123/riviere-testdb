@@ -351,24 +351,31 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
 
   // date Picker for sales Report DashBoard
 
-  final TextEditingController datePickerDashBoardController =
-      TextEditingController();
+  final TextEditingController datePickerDashBoardController = TextEditingController();
 
   DateTime _selectedDate = DateTime.now();
 
   DateTime get selectedDate => _selectedDate;
 
+  updateDateController(String text){
+    datePickerDashBoardController.text =text;
+
+  }
   void updateDate(DateTime newDate) {
     _selectedDate = newDate;
     notifyListeners();
   }
 
-  bool _isDashBoardContainerVisible = false;
+  bool isDashBoardContainerVisible = false;
 
-  bool get isDashBoardContainerVisible => _isDashBoardContainerVisible;
+notifyDateCt(){
+  datePickerDashBoardController.clear();
+  print("notyddddddddddddd");
+  notifyListeners();
 
-  void toggleDashBoardContainerVisibility() {
-    _isDashBoardContainerVisible = !_isDashBoardContainerVisible;
+}
+  void toggleDashBoardContainerVisibility(bool value) {
+    isDashBoardContainerVisible = value;
     notifyListeners();
   }
 

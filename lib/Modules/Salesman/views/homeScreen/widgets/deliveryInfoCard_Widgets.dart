@@ -116,7 +116,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                               )
                             ],
                           ),
-                          SizedBox(
+                          const SizedBox(
                             width: 0,
                           ),
                           Spacer(),

@@ -197,8 +197,7 @@ class AuthProviderForSE with ChangeNotifier {
       _otp = generatedOTP;
       print("Generated OTP: $_otp"); // Debug print
 
-      String template =
-          "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
+      String template = "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
 
       final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
           '?token=140634824266559c35cb5aa4.81948085'
@@ -481,6 +480,7 @@ userAuthorizedForSE(phoneNumber, context);
                      DateTime day = DateTime.now();
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                     salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                      break;

@@ -542,20 +542,22 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   if (customerData.fiveGallonBottle != null) {
                                     final bottle = customerData.fiveGallonBottle!;
                                     if (bottle.deposit != 0) {
-                                      final depositAmount = bottle.deposit * 26.5;
+                                      final depositAmount = bottle.deposit *provider.fiveGallonBottlePrice;
                                       items.add({
-                                        'name': 'Five Gallon Bottle (${customerData.fiveGallonBottle!.deposit})',
+                                        'name': 'Five Gallon Bottle',
                                         'type': 'Deposit',
-                                        'rate': '26.5',
+                                        'quantity':customerData.fiveGallonBottle!.deposit,
+                                        'rate': provider.fiveGallonBottlePrice.toString(),
                                         'amount': depositAmount.toString(),
                                       });
                                     }
                                     if (bottle.facility != 0) {
-                                      final facilityAmount = bottle.facility * 6.5;
+                                      final facilityAmount = bottle.facility *provider.waterPrice;
                                       items.add({
-                                        'name': 'Five Gallon Bottle (${customerData.fiveGallonBottle!.facility})',
+                                        'name': 'Five Gallon Bottle ',
                                         'type': 'Facility',
-                                        'rate': '6.5',
+                                        'quantity':customerData.fiveGallonBottle!.facility,
+                                        'rate': provider.waterPrice.toString(),
                                         'amount': facilityAmount.toString(),
                                       });
                                     }
@@ -564,14 +566,14 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                     final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
                                     final amount = double.parse(value.price??'0')*value.salesCount;
                                     items.add({
-                                      'name':value.productName+' (${value.salesCount})' ,
+                                      'name':value.productName,
                                       'type': planType,
+                                      'quantity': value.salesCount,
                                       'rate': value.price?.toString() ?? '0.00',
                                       'amount': amount.toString(),
                                     });
                                   });
                                   double totalAmount=items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
-
                                   final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
                                     customerName: customerData.name,
                                     address: '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',

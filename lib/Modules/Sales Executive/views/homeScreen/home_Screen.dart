@@ -171,7 +171,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 DateTime now = DateTime.now();
                                 final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
                                 final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
-                                saleExProvider.fetchEnquiries(userId,"FOLLOWUP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
+                                saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
 
                               },
                             ),
@@ -197,7 +197,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 DateTime now = DateTime.now();
                                 final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
                                 final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59);
-                                saleExProvider.fetchEnquiries(userId,"FOLLOWUP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
+                                saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
                               },
                             ),
                           ),
@@ -207,6 +207,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 );
               }),
             ),
+
             Consumer<SalesExecutiveProvider>(
               builder: (context58,salesExProvider,child) {
                 return Padding(
@@ -416,12 +417,11 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               shape: const CircleBorder(),
               backgroundColor: blue3F9D,
               onPressed: () {
-                String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
                 provider.clearAddEnquiryControllers();
+                String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
+                provider.fetchCouponRegionWise(region);
                 provider.fetchPetBottlesAndAccessories(formattedRegion);
                 provider.fetchLocation(provider.selectedRoute,region);
-                provider.fetchBuildings();
-                provider.fetchSuppliers();
                callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
                  regionId: regionId, fromWhere: 'NEW', enquiryId: ''), context);
               },

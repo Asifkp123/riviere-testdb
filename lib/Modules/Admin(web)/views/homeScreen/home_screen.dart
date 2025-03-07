@@ -4,7 +4,6 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/Admin(web)/views/ComplaintsCategory/complaintsCategoryScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/FOC%20RequestScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
@@ -78,7 +77,7 @@ class HomeScreenForAdmin extends StatelessWidget {
       custValue.getCustomerType();
       return AddCustomerTypeScreen();
     }),
-    Consumer<DatabaseFunctionProvider>(builder: (context, regValue, child) {
+    Consumer<AdminProvider>(builder: (context, regValue, child) {
       regValue.getJobRollForAdmin();
       return AddJobRollScreen(
           // from: 'NEW',
@@ -96,7 +95,7 @@ class HomeScreenForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
-    final dbProvider = Provider.of<DatabaseFunctionProvider>(context);
+    final dbProvider = Provider.of<AdminProvider>(context);
     final admin = Provider.of<AdminProvider>(context);
 
     Widget getMainContent() {

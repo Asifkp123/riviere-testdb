@@ -1,23 +1,308 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrderDetailCard.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
+
+import '../../../../../Constants/myColors.dart';
+import '../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
+import '../../../controllers/salesManProvider.dart';
+import '../views/shareToDriverScreen.dart/shareToDriverScreen.dart';
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class CompactModePendingDeliveryCardList extends StatelessWidget {
-  const CompactModePendingDeliveryCardList({super.key});
+  const CompactModePendingDeliveryCardList({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        itemBuilder: (context, index) => const DeliveryInfoCardWidgets(
-              showFloorToggleButton: true,
-              showDeliveryButton: true,
-              bottleCount: '100',
-              locationName: '109 A - SHADIYA STC BUILDING',
+    return Consumer<SalesManProvider>(
+      builder: (context56, provider, child) {
+        if (provider.isBuildingLoad) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final buildingsData = provider.buildingsData;
+        if (buildingsData == null || buildingsData.buildings.isEmpty) {
+          return const Center(child: Text('No data available'));
+        }
+
+        final buildingsList = buildingsData.buildingsList;
+
+        return ListView.builder(
+          cacheExtent: 500,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: buildingsList.length,
+          itemBuilder: (context, index) {
+            final building = buildingsList[index];
+            return BuildingTile(
+              building: building,
+              provider: provider,
+            );
+          },
+        );
+      },
+    );
+  }
+}
+class BuildingTile extends StatelessWidget {
+  final dynamic building;
+  final SalesManProvider provider;
+
+  const BuildingTile({
+    super.key,
+    required this.building,
+    required this.provider,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isExpanded = provider.isBuildingExpanded(building.name);
+
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 7),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: blue3F9D,
+        borderRadius: BorderRadius.circular(20),
+        // Pre-load this image in your app initialization
+        image: const DecorationImage(
+          image: AssetImage("assets/deliverInfoCardBgImage.png"),
+          fit: BoxFit.fill,
+        ),
+      ),
+      child: Column(
+        children: [
+          // Building header (always visible)
+          InkWell(
+            onTap: () => provider.toggleBuilding(building.name),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: [
+                  // Building icon
+                  const CircleAvatar(
+                    backgroundImage: AssetImage('assets/icons/buildingIcon.png'),
+                    radius: 15.64,
+                  ),
+                  const SizedBox(width: 12),
+
+                  // Building details
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          building.name,
+                          style: const TextStyle(color: Colors.white, fontSize: 14),
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Image.asset(
+                              'assets/icons/water_bottle.png',
+                              color: whiteFFFF,
+                              scale: 3,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              '${building.totalBottles}',
+                              style: const TextStyle(
+                                color: whiteFFFF,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Share to driver button
+                  IconTextButton_Widget(
+                    backgroundColor: whiteFFFF,
+                    borderRadius: 10,
+                    fontSize: 14,
+                    height: 31,
+                    width: 130,
+                    scale: 4,
+                    iconColor: blue3F9D,
+                    labelColor: blue3F9D,
+                    image: "assets/icons/shareDeliverIcon (2).png",
+                    label: 'Share to Driver',
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ShareToDriverScreen(),
+                        ),
+                      );
+                    },
+                  ),
+
+                  // Expand/collapse indicator
+                  const SizedBox(width: 8),
+                  Container(
+                    height: 31,
+                    width: 31,
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Center(
+                      child: Icon(
+                        isExpanded
+                            ? Icons.keyboard_arrow_up
+                            : Icons.keyboard_arrow_down,
+                        color: blue3F9D,
+                        size: 25,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-        separatorBuilder: (context, index) => sizedBoxHT10,
-        itemCount: 5);
+          ),
+
+          // Floor list (visible when expanded)
+          if (isExpanded)
+            _buildFloorsList(context, building),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFloorsList(BuildContext context, dynamic building) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(20),
+          bottomRight: Radius.circular(20),
+        ),
+      ),
+      child: ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemCount: building.floorsList.length,
+        itemBuilder: (context, index) {
+          return FloorTile(
+            building: building,
+            floor: building.floorsList[index],
+            provider: provider,
+          );
+        },
+      ),
+    );
+  }
+}
+class FloorTile extends StatelessWidget {
+  final dynamic building;
+  final dynamic floor;
+  final SalesManProvider provider;
+
+  const FloorTile({
+    Key? key,
+    required this.building,
+    required this.floor,
+    required this.provider,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final isExpanded = provider.isFloorExpanded(building.name, floor.name);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+      child: Column(
+        children: [
+          // Floor header (always visible)
+          InkWell(
+            onTap: () => provider.toggleFloor(building.name, floor.name),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(13.6),
+                // Simplified shadow - less intensive
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.1),
+                    spreadRadius: 1,
+                    blurRadius: 5,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.layers_outlined, color: blue3F9D),
+                  const SizedBox(width: 10),
+
+                  Text(
+                    'Floor: ${floor.name}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: blue3F9D,
+                    ),
+                  ),
+
+                  const SizedBox(width: 20),
+
+                  Image.asset(
+                    'assets/icons/water_bottle.png',
+                    scale: 2.5,
+                    color: blue3F9D,
+                  ),
+                  const SizedBox(width: 5),
+
+                  Text(
+                    '${floor.totalBottles}',
+                    style: const TextStyle(
+                      color: blue3F9D,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+
+                  const Spacer(),
+
+                  Icon(
+                    isExpanded
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    color: blue3F9D,
+                    size: 30,
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Enquiry list (visible when expanded)
+          if (isExpanded)
+            _buildEnquiriesList(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEnquiriesList(BuildContext context) {
+    // Use ListView.builder instead of generating all items at once
+    return ListView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: floor.enquiries.length,
+      itemBuilder: (context, index) {
+        return Padding(
+          padding: const EdgeInsets.only(top: 8.0),
+          child: PendingOrderDetailCard(items: floor.enquiries[index]),
+        );
+      },
+    );
   }
 }

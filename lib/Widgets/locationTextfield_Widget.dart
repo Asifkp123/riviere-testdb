@@ -9,11 +9,12 @@ class LocationTextfield_Widget extends StatelessWidget {
   final TextEditingController? controller;
   final VoidCallback? onPressed;
   final bool? readOnly;
-   LocationTextfield_Widget({super.key,this.controller,this.onPressed,  this.readOnly = false,});
+  final String? Function(String?) validator;
+   LocationTextfield_Widget({super.key,this.controller,this.onPressed,  this.readOnly = false,required this.validator});
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return TextFormField(
       onTap:onPressed,
       readOnly: readOnly!,
       controller: controller,
@@ -22,8 +23,6 @@ class LocationTextfield_Widget extends StatelessWidget {
         fontSize: font14,
         color:black0000,
       ),),
-
-
       decoration: InputDecoration(
         focusedBorder: InputBorder.none,
         enabledBorder: InputBorder.none,
@@ -34,7 +33,7 @@ class LocationTextfield_Widget extends StatelessWidget {
           onPressed: onPressed,
         ),
       ),
-
+      validator: validator,
     );
   }
 }

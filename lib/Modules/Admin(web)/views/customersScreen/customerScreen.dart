@@ -5,15 +5,13 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
-import 'package:riviere/Modules/Admin(web)/views/customersScreen/customerDetailScreenForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/views/customersScreen/customerDetailsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_widget.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 
@@ -23,7 +21,7 @@ class CustomerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
-    final dbProvider = Provider.of<DatabaseFunctionProvider>(context);
+    final dbProvider = Provider.of<AdminProvider>(context);
     dbProvider.getCustomers();
     // Update customer count based on filtered customers
     dbProvider.customersCount = dbProvider.filteredCustomers.length;
@@ -184,7 +182,7 @@ class CustomerScreen extends StatelessWidget {
                       ),
                       sizedBoxWT10,
                       Expanded(
-                        child: Consumer<DatabaseFunctionProvider>(
+                        child: Consumer<AdminProvider>(
                           builder: (context, dbProvider, child) {
                             return CustomDropdownWidget(
                               title: '',
@@ -227,7 +225,7 @@ class CustomerScreen extends StatelessWidget {
                 itemCount: dbProvider.filteredCustomers.length,
                 itemBuilder: (context, index) {
                   final customer = dbProvider.filteredCustomers[index];
-                  
+
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: InkWell(
@@ -534,7 +532,7 @@ class FilterButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     // final filterProvider =
     //     Provider.of<DashboardScreenProviderForAdmin>(context);
-    final dbProvider = Provider.of<DatabaseFunctionProvider>(context);
+    final dbProvider = Provider.of<AdminProvider>(context);
     dbProvider.getCustomers();
 
     // Get regions from the database provider
@@ -550,7 +548,8 @@ class FilterButtons extends StatelessWidget {
           child: GestureDetector(
             onTap: () {
               dbProvider.setSelectedCity(region);
-              dbProvider.updateRegion(region); // Remove the if-else condition
+              dbProvider.updateRegionForAddCustomer(
+                  region); // Remove the if-else condition
             },
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),

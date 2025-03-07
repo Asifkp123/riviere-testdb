@@ -11,21 +11,11 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import 'package:riviere/Widgets/calendarTextfield_Widget.dart';
-import 'package:riviere/Widgets/enableSwitch_Widget.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
-import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 
 import '../../../../../Constants/my_functions.dart';
-import '../../../../../GoogleMapLocation/locationPicker.dart';
-import '../../../../../Widgets/showBottomSheerCustom.dart';
-import '../../../../Admin(web)/controllers/databaseFuctionsController.dart';
-import '../../../../Admin(web)/models/adminModels.dart';
-import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
-import '../../../Widgets/custom_autocomplete_search.dart';
 import '../../../Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../homeScreen.dart/BuildingLocationMapScreen/BuildingMapScreen.dart';
@@ -41,8 +31,7 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
     return Consumer<SalesManagerMainProvider>(
         builder: (context3, salesVal, child) {
       return Consumer<AdminProvider>(builder: (context2, admin, child) {
-        return Consumer<DatabaseFunctionProvider>(
-            builder: (context1, provider, child) {
+        return Consumer<AdminProvider>(builder: (context1, provider, child) {
           return Form(
             key: _formKey,
             child: Column(
@@ -108,8 +97,8 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
                                       ),
                                       activeColor:
                                           blue3F9D, // Color when selected
-                                      checkColor:
-                                          Colors.white, // Color of the checkmark
+                                      checkColor: Colors
+                                          .white, // Color of the checkmark
                                       side: BorderSide(
                                           color:
                                               grey9F9F), // Border color when unselected
@@ -144,8 +133,8 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
                                       ),
                                       activeColor:
                                           blue3F9D, // Color when selected
-                                      checkColor:
-                                          Colors.white, // Color of the checkmark
+                                      checkColor: Colors
+                                          .white, // Color of the checkmark
                                       side: BorderSide(
                                           color:
                                               grey9F9F), // Border color when unselected
@@ -195,10 +184,10 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
                                     salesVal.toggleSameAsMobileTwo(value1!);
                                     if (value1) {
                                       salesVal.customerWhatsappController.text =
-                                          salesVal
-                                              .customerMobileNumber.text;
+                                          salesVal.customerMobileNumber.text;
                                     } else {
-                                      salesVal.customerWhatsappController.clear();
+                                      salesVal.customerWhatsappController
+                                          .clear();
                                     }
                                   },
                                   shape: RoundedRectangleBorder(
@@ -315,8 +304,7 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
                           children: [
                             Expanded(
                               child: TextFormField2_Widget(
-                                controller:
-                                    provider.customerBuildingNumber,
+                                controller: provider.customerBuildingNumber,
                                 showMandatoryIcon: true,
                                 title: "Building Number",
                                 validator: (value) {
@@ -437,6 +425,12 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
                               color: whiteFFFF,
                             ),
                             child: LocationTextfield_Widget(
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please select Building Location';
+                                }
+                                return null;
+                              },
                               controller:
                                   provider.customerBuildingLocationController,
                               readOnly: true,
@@ -799,7 +793,7 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
                       sizedBoxWT10,
                       Expanded(
                         child: PrimaryButton_Widget(
-                          text: 'Save',
+                            text: 'Save',
                             onPressed: () async {
                               salesVal.validateAndSave(context);
                               // Then proceed with form validation
@@ -808,8 +802,7 @@ class AddResidenceCustomerDetailscreenSalesManager extends StatelessWidget {
                                 salesVal.clearAllCustomerData();
                                 back(context);
                               }
-                            }
-                        ),
+                            }),
                       ),
                     ],
                   ),

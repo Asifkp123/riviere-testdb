@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../SalesManager/modalClass/coupenModel.dart';
+
 class CustomerDetailsModel {
   final String addedByName;
   final String enquiryId;
@@ -45,6 +47,7 @@ class CustomerDetailsModel {
   final List<FollowUpHistoryModel> followUpHistoryList;
   final FiveGallonBottleModel? fiveGallonBottle; // Added new field
   final Map<String, dynamic> products;
+  final Map<String, dynamic> coupons;
   CustomerDetailsModel({
     required this.addedByName,
     required this.enquiryId,
@@ -90,6 +93,7 @@ class CustomerDetailsModel {
     required this.followUpHistoryList,
     this.fiveGallonBottle,
     this.products = const {},
+    this.coupons = const {},
   });
 
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
@@ -123,6 +127,7 @@ class CustomerDetailsModel {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
     }
+
     Map<String, ProductsModel> products = {};
     if (map['PRODUCTS'] != null) {
       try {
@@ -134,7 +139,17 @@ class CustomerDetailsModel {
         print('Error parsing PRODUCTS: $e');
       }
     }
-
+    Map<String, CouponModel> coupons = {};
+    if (map['COUPONS'] != null) {
+      try {
+        final couponMap = map['COUPONS'] as Map<String, dynamic>;
+        couponMap.forEach((key, value) {
+          coupons[key] = CouponModel.fromJson(value as Map<String, dynamic>);
+        });
+      } catch (e) {
+        print('Error parsing COUPONS: $e');
+      }
+    }
     return CustomerDetailsModel(
       addedByName: map['ADDED_BY_NAME'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
@@ -182,6 +197,7 @@ class CustomerDetailsModel {
       followUpHistoryList: followUpHistory??[],
       fiveGallonBottle: fiveGallonBottle,
      products: products,
+      coupons: coupons,
     );
   }
 
@@ -237,6 +253,7 @@ class CustomerDetailsModel {
       'FOLLOWUP_HISTORY': followUpHistoryList,
       'FIVE_GALLON_BOTTLE': fiveGallonBottle?.toMap(),
       'PRODUCTS': products,
+      'COUPONS': coupons,
     };
   }
 }

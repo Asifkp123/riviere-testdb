@@ -10,15 +10,12 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Admin(web)/utils/customer_validator.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/CustomAutoComplete_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
-import 'package:riviere/Modules/Salesman/widgets/AddEnquiry%20Lists.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/enableSwitch_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 
 class AddCustomerScreen extends StatelessWidget {
   final CustomerDetails? existingCustomer; // Add this parameter
@@ -29,56 +26,46 @@ class AddCustomerScreen extends StatelessWidget {
     this.existingCustomer,
     this.isEditing = false,
   }) {
+    AdminProvider adminProvider = AdminProvider();
     // Initialize controllers with existing data if editing
     if (isEditing && existingCustomer != null) {
-      _customerNameController.text = existingCustomer!.customerName;
-      _mobileNumberController.text = existingCustomer!.mobileNumber;
-      _whatsappNumberController.text = existingCustomer!.whatsappNumber;
-      _emailController.text = existingCustomer!.email;
-      _streetNameController.text = existingCustomer!.streetName;
-      _mainRoadController.text = existingCustomer!.mainRoad;
-      _landMarkController.text = existingCustomer!.landMark;
-      _buildingNumberController.text = existingCustomer!.buildingNumber;
-      _floorController.text = existingCustomer!.floor;
-      _roomNumberController.text = existingCustomer!.roomNumber;
-      _weeklyConsumptionController.text =
+      adminProvider.customerNameControllerForAddCustomer.text =
+          existingCustomer!.customerName;
+      adminProvider.mobileNumberControllerForAddCustomer.text =
+          existingCustomer!.mobileNumber;
+      adminProvider.whatsappNumberControllerForAddCustomer.text =
+          existingCustomer!.whatsappNumber;
+      adminProvider.emailControllerForAddCustomer.text =
+          existingCustomer!.email;
+      adminProvider.streetNameControllerForAddCustomer.text =
+          existingCustomer!.streetName;
+      adminProvider.mainRoadControllerForAddCustomer.text =
+          existingCustomer!.mainRoad;
+      adminProvider.landMarkControllerForAddCustomer.text =
+          existingCustomer!.landMark;
+      adminProvider.buildingNumberControllerForAddCustomer.text =
+          existingCustomer!.buildingNumber;
+      adminProvider.floorControllerForAddCustomer.text =
+          existingCustomer!.floor;
+      adminProvider.roomNumberControllerForAddCustomer.text =
+          existingCustomer!.roomNumber;
+      adminProvider.weeklyConsumptionControllerForAddCustomer.text =
           existingCustomer!.weeklyConsumption.toString();
-      _currentWeeklyConsumptionController.text =
+      adminProvider.currentWeeklyConsumptionControllerForAddCustomer.text =
           existingCustomer!.currentWeeklyConsumption.toString();
-      _numberOfDispenserController.text =
+      adminProvider.numberOfDispenserControllerForAddCustomer.text =
           existingCustomer!.numberOfDispensers.toString();
-      _remarkController.text = existingCustomer!.remark;
-      _buildingLocationController.text = existingCustomer!.buildingLocation;
+      adminProvider.remarkControllerForAddCustomer.text =
+          existingCustomer!.remark;
+      adminProvider.buildingLocationControllerForAddCustomer.text =
+          existingCustomer!.buildingLocation;
     }
   }
 
   // Text editing controllers
-  final TextEditingController _streetNameController = TextEditingController();
-  final TextEditingController _currentWeeklyConsumptionController =
-      TextEditingController();
-  final TextEditingController _customerNameController = TextEditingController();
-  final TextEditingController _mainRoadController = TextEditingController();
-  final TextEditingController _weeklyConsumptionController =
-      TextEditingController();
-  final TextEditingController _bottlePrizeController = TextEditingController();
-  final TextEditingController _mobileNumberController = TextEditingController();
-  final TextEditingController _landMarkController = TextEditingController();
-  final TextEditingController _numberOfDispenserController =
-      TextEditingController();
-  final TextEditingController _whatsappNumberController =
-      TextEditingController();
 
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _buildingNumberController =
-      TextEditingController();
-  final TextEditingController _floorController = TextEditingController();
-  final TextEditingController _roomNumberController = TextEditingController();
-  final TextEditingController _remarkController = TextEditingController();
-  final TextEditingController _locatrionController = TextEditingController();
-  final TextEditingController _buildingLocationController =
-      TextEditingController();
-  void _handleLocationSelection(BuildContext context,
-      DatabaseFunctionProvider databaseProvider, String selection) {
+  void _handleLocationSelection(
+      BuildContext context, AdminProvider databaseProvider, String selection) {
     if (selection.isEmpty) return;
 
     bool locationExists = databaseProvider.filteredLocations.any(
@@ -121,12 +108,12 @@ class AddCustomerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final filterProvider = Provider.of<AdminWebProvider>(context);
-    final databaseProvider = Provider.of<DatabaseFunctionProvider>(context);
+    final databaseProvider = Provider.of<AdminProvider>(context);
     final mainProvider = Provider.of<MainProvider>(context, listen: false);
 
     // Initialize provider values if editing
     if (isEditing && existingCustomer != null) {
-      databaseProvider.updateRegion(existingCustomer!.region);
+      databaseProvider.updateRegionForAddCustomer(existingCustomer!.region);
       databaseProvider.updateRoute(existingCustomer!.routeNumber);
       databaseProvider.updateLocation(existingCustomer!.location);
       databaseProvider.updateCustomerType(existingCustomer!.customerType);
@@ -163,10 +150,9 @@ class AddCustomerScreen extends StatelessWidget {
                       height: 45,
                       child: ListView.builder(
                         scrollDirection: Axis.horizontal,
-                        itemCount: databaseProvider.regionModelList.length,
+                        itemCount: databaseProvider.regionList.length,
                         itemBuilder: (context, index) {
-                          final region =
-                              databaseProvider.regionModelList[index];
+                          final region = databaseProvider.regionList[index];
                           final isSelected = filterProvider.selectedFilter ==
                               region.regionName;
 
@@ -176,8 +162,8 @@ class AddCustomerScreen extends StatelessWidget {
                               onTap: () {
                                 filterProvider
                                     .setSelectedFilter(region.regionName);
-                                databaseProvider
-                                    .updateRegion(region.regionName);
+                                databaseProvider.updateRegionForAddCustomer(
+                                    region.regionName);
                               },
                               child: Container(
                                 width: 250,
@@ -217,7 +203,7 @@ class AddCustomerScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Consumer<DatabaseFunctionProvider>(
+                  Consumer<AdminProvider>(
                     builder: (context, databaseProvider, child) {
                       return CustomDropdown(
                         width: 200,
@@ -239,19 +225,20 @@ class AddCustomerScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Consumer<DatabaseFunctionProvider>(
+                    child: Consumer<AdminProvider>(
                       builder: (context, databaseProvider, child) {
                         // Get route numbers for selected region
                         final routes =
                             databaseProvider.getRouteNumbersForRegion(
-                                databaseProvider.selectedRegion);
+                                databaseProvider.selectedRegionForAddCustomer);
 
                         return CustomAutocompleteNew(
                           title: "Select Route",
                           hintText: "Select Routes",
                           options: routes,
                           onSelected: (String selection) {
-                            databaseProvider.updateRoute(selection);
+                            databaseProvider
+                                .updateRouteForAddCustomer(selection);
                           },
                           borderRadius: 14,
                         );
@@ -262,7 +249,7 @@ class AddCustomerScreen extends StatelessWidget {
                     width: 16,
                   ),
                   Expanded(
-                    child: Consumer<DatabaseFunctionProvider>(
+                    child: Consumer<AdminProvider>(
                       builder: (context, databaseProvider, child) {
                         final locations = databaseProvider
                             .getLocationNamesForSelectedRouteAndRegion();
@@ -275,7 +262,8 @@ class AddCustomerScreen extends StatelessWidget {
                           options: locations,
                           onSelected: (String selection) {
                             databaseProvider.updateLocation(selection);
-                            _locatrionController.text = selection;
+                            databaseProvider.locatrionControllerForAddCustomer
+                                .text = selection;
                           },
                           borderRadius: 14,
                         );
@@ -286,7 +274,7 @@ class AddCustomerScreen extends StatelessWidget {
                     width: 16,
                   ),
                   Expanded(
-                    child: Consumer<DatabaseFunctionProvider>(
+                    child: Consumer<AdminProvider>(
                       builder: (context, databaseProvider, child) {
                         final suppliers = databaseProvider.getSupplierNames();
 
@@ -387,88 +375,149 @@ class AddCustomerScreen extends StatelessWidget {
               SizedBox(
                 height: 14,
               ),
-              Row(
-                children: [
-                  Expanded(
-                    child: buildTextField(_buildingLocationController,
-                        'Building Location', '', null, null, null),
-                  ),
-                  SizedBox(
-                    width: 16,
-                  ),
-                  Expanded(
-                    child: buildTextField(_streetNameController, 'Street Name',
-                        '', null, null, null),
-                  ),
-                  SizedBox(
-                    width: 16,
-                  ),
-                  Expanded(
-                    child: buildTextField(_currentWeeklyConsumptionController,
-                        'Current Weekly Consumption', '', null, null, null),
-                  ),
-                ],
-              ),
-              SizedBox(
-                height: 14,
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: buildTextField(_customerNameController,
-                        'Customer Name', '', null, null, null),
-                  ),
-                  SizedBox(
-                    width: 16,
-                  ),
-                  Expanded(
-                    child: buildTextField(
-                        _mainRoadController, 'Main Road', '', null, null, null),
-                  ),
-                  SizedBox(
-                    width: 16,
-                  ),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: buildTextField(_weeklyConsumptionController,
-                              'Weekly Consumption', '', null, null, null),
-                        ),
-                        Expanded(
-                          child: buildTextField(_bottlePrizeController,
-                              'Bottle prize', '', null, null, null),
-                        ),
-                      ],
+              Consumer<AdminProvider>(builder: (context, adminProvider, child) {
+                return Row(
+                  children: [
+                    Expanded(
+                      child: buildTextField(
+                          adminProvider
+                              .buildingLocationControllerForAddCustomer,
+                          'Building Location',
+                          '',
+                          null,
+                          null,
+                          null),
                     ),
-                  ),
-                ],
-              ),
+                    SizedBox(
+                      width: 16,
+                    ),
+                    Expanded(
+                      child: buildTextField(
+                          adminProvider.streetNameControllerForAddCustomer,
+                          'Street Name',
+                          '',
+                          null,
+                          null,
+                          null),
+                    ),
+                    SizedBox(
+                      width: 16,
+                    ),
+                    Expanded(
+                      child: buildTextField(
+                          adminProvider
+                              .currentWeeklyConsumptionControllerForAddCustomer,
+                          'Current Weekly Consumption',
+                          '',
+                          null,
+                          null,
+                          null),
+                    ),
+                  ],
+                );
+              }),
               SizedBox(
                 height: 14,
               ),
-              Row(
-                children: [
-                  Expanded(
-                    child: buildTextField(_mobileNumberController,
-                        'Mobile Number', '', null, null, null),
-                  ),
-                  SizedBox(
-                    width: 16,
-                  ),
-                  Expanded(
-                    child: buildTextField(
-                        _landMarkController, 'Land Mark', '', null, null, null),
-                  ),
-                  SizedBox(
-                    width: 16,
-                  ),
-                  Expanded(
-                    child: buildTextField(_numberOfDispenserController,
-                        'Number Of Dispenser', '', null, null, null),
-                  ),
-                ],
+              Consumer<AdminProvider>(builder: (context, adminProvider, child) {
+                return Row(
+                  children: [
+                    Expanded(
+                      child: buildTextField(
+                          adminProvider.customerNameControllerForAddCustomer,
+                          'Customer Name',
+                          '',
+                          null,
+                          null,
+                          null),
+                    ),
+                    SizedBox(
+                      width: 16,
+                    ),
+                    Expanded(
+                      child: buildTextField(
+                          adminProvider.mainRoadControllerForAddCustomer,
+                          'Main Road',
+                          '',
+                          null,
+                          null,
+                          null),
+                    ),
+                    SizedBox(
+                      width: 16,
+                    ),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: buildTextField(
+                                adminProvider
+                                    .weeklyConsumptionControllerForAddCustomer,
+                                'Weekly Consumption',
+                                '',
+                                null,
+                                null,
+                                null),
+                          ),
+                          Expanded(
+                            child: buildTextField(
+                                adminProvider
+                                    .bottlePrizeControllerForAddCustomer,
+                                'Bottle prize',
+                                '',
+                                null,
+                                null,
+                                null),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              }),
+              SizedBox(
+                height: 14,
               ),
+              Consumer<AdminProvider>(builder: (context, adminProvider, child) {
+                return Row(
+                  children: [
+                    Expanded(
+                      child: buildTextField(
+                          adminProvider.mobileNumberControllerForAddCustomer,
+                          'Mobile Number',
+                          '',
+                          null,
+                          null,
+                          null),
+                    ),
+                    SizedBox(
+                      width: 16,
+                    ),
+                    Expanded(
+                      child: buildTextField(
+                          adminProvider.landMarkControllerForAddCustomer,
+                          'Land Mark',
+                          '',
+                          null,
+                          null,
+                          null),
+                    ),
+                    SizedBox(
+                      width: 16,
+                    ),
+                    Expanded(
+                      child: buildTextField(
+                          adminProvider
+                              .numberOfDispenserControllerForAddCustomer,
+                          'Number Of Dispenser',
+                          '',
+                          null,
+                          null,
+                          null),
+                    ),
+                  ],
+                );
+              }),
               SizedBox(
                 height: 14,
               ),
@@ -507,15 +556,103 @@ class AddCustomerScreen extends StatelessWidget {
               SizedBox(
                 height: 14,
               ),
-              Consumer<MainProvider>(builder: (context, value, child) {
+              Consumer<AdminProvider>(builder: (context, adminProvider, child) {
+                return Consumer<MainProvider>(builder: (context, value, child) {
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: buildTextField(
+                            value.isSameAsMobile
+                                ? adminProvider
+                                    .mobileNumberControllerForAddCustomer
+                                : adminProvider
+                                    .whatsappNumberControllerForAddCustomer,
+                            'WhatsApp Number',
+                            '',
+                            null,
+                            null,
+                            null),
+                      ),
+                      SizedBox(
+                        width: 16,
+                      ),
+                      Expanded(
+                        child: Consumer<AdminProvider>(
+                          builder: (context, databaseProvider, child) {
+                            final buildings = databaseProvider
+                                .getBuildingNamesForSelectedLocationRouteAndRegion();
+                            print(
+                                'Selected Region: ${databaseProvider.selectedRegionForAddCustomer}');
+                            print(
+                                'Selected Route: ${databaseProvider.selectedRouteForAddCustomer}');
+                            print(
+                                'Selected Location: ${databaseProvider.selectedLocation}');
+                            print('Available Building: ${buildings}');
+                            return CustomAutocompleteNew(
+                              controller:
+                                  databaseProvider.buildingNameController,
+                              title: "Building Name",
+                              hintText: "Select Building",
+                              options: buildings,
+                              onSelected: (String selection) {
+                                databaseProvider.updateBuilding(selection);
+                                databaseProvider.buildingNameController.text =
+                                    selection;
+                              },
+                              borderRadius: 14,
+                            );
+                          },
+                        ),
+                      ),
+                      SizedBox(
+                        width: 16,
+                      ),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.only(
+                            left: 16.0,
+                          ),
+                          height: 47,
+                          // width: width / 1,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: Row(
+                            //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.do_not_disturb_on,
+                                    color: Colors.red,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text_Widget(
+                                      text: 'Do Not Disturb', fontSize: font12)
+                                ],
+                              ),
+                              const Spacer(),
+                              EnableSwitch_Widget(),
+                            ],
+                          ),
+                        ),
+                      )
+                    ],
+                  );
+                });
+              }),
+              SizedBox(
+                height: 14,
+              ),
+              Consumer<AdminProvider>(builder: (context, adminProvider, child) {
                 return Row(
                   children: [
                     Expanded(
                       child: buildTextField(
-                          value.isSameAsMobile
-                              ? _mobileNumberController
-                              : _whatsappNumberController,
-                          'WhatsApp Number',
+                          adminProvider.emailControllerForAddCustomer,
+                          'Email',
                           '',
                           null,
                           null,
@@ -525,108 +662,55 @@ class AddCustomerScreen extends StatelessWidget {
                       width: 16,
                     ),
                     Expanded(
-                      child: Consumer<DatabaseFunctionProvider>(
-                        builder: (context, databaseProvider, child) {
-                          final buildings = databaseProvider
-                              .getBuildingNamesForSelectedLocationRouteAndRegion();
-                              print(
-                              'Selected Region: ${databaseProvider.selectedRegion}');print(
-                              'Selected Route: ${databaseProvider.selectedRoute}');
-                          print(
-                              'Selected Location: ${databaseProvider.selectedLocation}');
-                          print('Available Building: ${buildings}');
-                          return CustomAutocompleteNew(
-                            controller: databaseProvider.buildingNameController,
-                            title: "Building Name",
-                            hintText: "Select Building",
-                            options: buildings,
-                            onSelected: (String selection) {
-                              databaseProvider.updateBuilding(selection);
-                              databaseProvider.buildingNameController.text =
-                                  selection;
-                            },
-                            borderRadius: 14,
-                          );
-                        },
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: buildTextField(
+                                adminProvider
+                                    .buildingNumberControllerForAddCustomer,
+                                'Building Number',
+                                '',
+                                null,
+                                null,
+                                null),
+                          ),
+                          Expanded(
+                            child: buildTextField(
+                                adminProvider.floorControllerForAddCustomer,
+                                'Floor',
+                                '',
+                                null,
+                                null,
+                                null),
+                          ),
+                          Expanded(
+                            child: buildTextField(
+                                adminProvider
+                                    .roomNumberControllerForAddCustomer,
+                                'Room Number',
+                                '',
+                                null,
+                                null,
+                                null),
+                          ),
+                        ],
                       ),
                     ),
                     SizedBox(
                       width: 16,
                     ),
                     Expanded(
-                      child: Container(
-                        padding: const EdgeInsets.only(
-                          left: 16.0,
-                        ),
-                        height: 47,
-                        // width: width / 1,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.do_not_disturb_on,
-                                  color: Colors.red,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 5),
-                                Text_Widget(
-                                    text: 'Do Not Disturb', fontSize: font12)
-                              ],
-                            ),
-                            const Spacer(),
-                            EnableSwitch_Widget(),
-                          ],
-                        ),
-                      ),
-                    )
+                      child: buildTextField(
+                          adminProvider.remarkControllerForAddCustomer,
+                          'Remark',
+                          '',
+                          null,
+                          null,
+                          null),
+                    ),
                   ],
                 );
               }),
-              SizedBox(
-                height: 14,
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: buildTextField(
-                        _emailController, 'Email', '', null, null, null),
-                  ),
-                  SizedBox(
-                    width: 16,
-                  ),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: buildTextField(_buildingNumberController,
-                              'Building Number', '', null, null, null),
-                        ),
-                        Expanded(
-                          child: buildTextField(
-                              _floorController, 'Floor', '', null, null, null),
-                        ),
-                        Expanded(
-                          child: buildTextField(_roomNumberController,
-                              'Room Number', '', null, null, null),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    width: 16,
-                  ),
-                  Expanded(
-                    child: buildTextField(
-                        _remarkController, 'Remark', '', null, null, null),
-                  ),
-                ],
-              ),
               SizedBox(
                 height: 14,
               ),
@@ -650,26 +734,32 @@ class AddCustomerScreen extends StatelessWidget {
                         try {
                           final mainProvider =
                               Provider.of<MainProvider>(context, listen: false);
-                          final databaseProvider =
-                              Provider.of<DatabaseFunctionProvider>(context,
-                                  listen: false);
+                          final databaseProvider = Provider.of<AdminProvider>(
+                              context,
+                              listen: false);
 
                           // Validate form
                           final validationResult =
                               CustomerValidator.validateCustomerForm(
                             customerType: databaseProvider.selectedCustomerType,
-                            region: databaseProvider.selectedRegion,
-                            route: databaseProvider.selectedRoute,
+                            region:
+                                databaseProvider.selectedRegionForAddCustomer,
+                            route: databaseProvider.selectedRouteForAddCustomer,
                             location: databaseProvider.selectedLocation,
-                            customerName: _customerNameController.text,
-                            mobileNumber: _mobileNumberController.text,
-                            whatsappNumber: _whatsappNumberController.text,
-                            email: _emailController.text,
+                            customerName: databaseProvider
+                                .customerNameControllerForAddCustomer.text,
+                            mobileNumber: databaseProvider
+                                .mobileNumberControllerForAddCustomer.text,
+                            whatsappNumber: databaseProvider
+                                .whatsappNumberControllerForAddCustomer.text,
+                            email: databaseProvider
+                                .emailControllerForAddCustomer.text,
                             buildingName:
                                 databaseProvider.buildingNameController.text,
-                            buildingNumber: _buildingNumberController.text,
-                            weeklyConsumption:
-                                _weeklyConsumptionController.text,
+                            buildingNumber: databaseProvider
+                                .buildingNumberControllerForAddCustomer.text,
+                            weeklyConsumption: databaseProvider
+                                .weeklyConsumptionControllerForAddCustomer.text,
                             currentSupplier:
                                 databaseProvider.currentSupplierController.text,
                           );
@@ -687,31 +777,45 @@ class AddCustomerScreen extends StatelessWidget {
                           if (isEditing) {
                             await databaseProvider.updateCustomer(
                               customerId: existingCustomer!.customerId,
-                              customerName: _customerNameController.text,
-                              mobileNumber: _mobileNumberController.text,
-                              whatsappNumber: _whatsappNumberController.text,
-                              email: _emailController.text,
-                              streetName: _streetNameController.text,
-                              mainRoad: _mainRoadController.text,
-                              landmark: _landMarkController.text,
+                              customerName: databaseProvider
+                                  .customerNameControllerForAddCustomer.text,
+                              mobileNumber: databaseProvider
+                                  .mobileNumberControllerForAddCustomer.text,
+                              whatsappNumber: databaseProvider
+                                  .whatsappNumberControllerForAddCustomer.text,
+                              email: databaseProvider
+                                  .emailControllerForAddCustomer.text,
+                              streetName: databaseProvider
+                                  .streetNameControllerForAddCustomer.text,
+                              mainRoad: databaseProvider
+                                  .mainRoadControllerForAddCustomer.text,
+                              landmark: databaseProvider
+                                  .landMarkControllerForAddCustomer.text,
                               buildingName:
                                   databaseProvider.buildingNameController.text,
-                              buildingNumber: _buildingNumberController.text,
-                              floor: _floorController.text,
-                              roomNumber: _roomNumberController.text,
-                              weeklyConsumption:
-                                  int.parse(_weeklyConsumptionController.text),
-                              numberOfDispensers:
-                                  int.parse(_numberOfDispenserController.text),
+                              buildingNumber: databaseProvider
+                                  .buildingNumberControllerForAddCustomer.text,
+                              floor: databaseProvider
+                                  .floorControllerForAddCustomer.text,
+                              roomNumber: databaseProvider
+                                  .roomNumberControllerForAddCustomer.text,
+                              weeklyConsumption: int.parse(databaseProvider
+                                  .weeklyConsumptionControllerForAddCustomer
+                                  .text),
+                              numberOfDispensers: int.parse(databaseProvider
+                                  .numberOfDispenserControllerForAddCustomer
+                                  .text),
                               currentSupplier: databaseProvider
                                   .currentSupplierController.text,
-                              remark: _remarkController.text,
+                              remark: databaseProvider
+                                  .remarkControllerForAddCustomer.text,
                               isBachelor: mainProvider.isBachelor,
                               isExistingCustomer:
                                   mainProvider.isExistingCustomer,
                               doNotDisturb: false, // Add the actual value
-                              buildingLocation:
-                                  _buildingLocationController.text,
+                              buildingLocation: databaseProvider
+                                  .buildingLocationControllerForAddCustomer
+                                  .text,
                             );
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -720,36 +824,52 @@ class AddCustomerScreen extends StatelessWidget {
                             );
                           } else {
                             await databaseProvider.addCustomer(
-                              customerName: _customerNameController.text,
-                              mobileNumber: _mobileNumberController.text,
-                              whatsappNumber: _whatsappNumberController.text,
-                              email: _emailController.text,
-                              streetName: _streetNameController.text,
-                              mainRoad: _mainRoadController.text,
-                              landmark: _landMarkController.text,
+                              customerName: databaseProvider
+                                  .customerNameControllerForAddCustomer.text,
+                              mobileNumber: databaseProvider
+                                  .mobileNumberControllerForAddCustomer.text,
+                              whatsappNumber: databaseProvider
+                                  .whatsappNumberControllerForAddCustomer.text,
+                              email: databaseProvider
+                                  .emailControllerForAddCustomer.text,
+                              streetName: databaseProvider
+                                  .streetNameControllerForAddCustomer.text,
+                              mainRoad: databaseProvider
+                                  .mainRoadControllerForAddCustomer.text,
+                              landmark: databaseProvider
+                                  .landMarkControllerForAddCustomer.text,
                               buildingName:
                                   databaseProvider.buildingNameController.text,
-                              buildingNumber: _buildingNumberController.text,
-                              floor: _floorController.text,
-                              roomNumber: _roomNumberController.text,
-                              requiredBottles:
-                                  int.parse(_weeklyConsumptionController.text),
-                              numberOfDispensers:
-                                  int.parse(_numberOfDispenserController.text),
+                              buildingNumber: databaseProvider
+                                  .buildingNumberControllerForAddCustomer.text,
+                              floor: databaseProvider
+                                  .floorControllerForAddCustomer.text,
+                              roomNumber: databaseProvider
+                                  .roomNumberControllerForAddCustomer.text,
+                              requiredBottles: int.parse(databaseProvider
+                                  .weeklyConsumptionControllerForAddCustomer
+                                  .text),
+                              numberOfDispensers: int.parse(databaseProvider
+                                  .numberOfDispenserControllerForAddCustomer
+                                  .text),
                               currentSupplier: databaseProvider
                                   .currentSupplierController.text,
-                              remark: _remarkController.text,
+                              remark: databaseProvider
+                                  .remarkControllerForAddCustomer.text,
                               isBachelor: mainProvider.isBachelor,
                               isExistingCustomer:
                                   mainProvider.isExistingCustomer,
                               doNotDisturb: false, // Add the actual value
-                              buildingLocation:
-                                  _buildingLocationController.text,
+                              buildingLocation: databaseProvider
+                                  .buildingLocationControllerForAddCustomer
+                                  .text,
                               deliveryDay: '', // Add the actual value
-                              currentPrize:
-                                  double.parse(_bottlePrizeController.text),
+                              currentPrize: double.parse(databaseProvider
+                                  .bottlePrizeControllerForAddCustomer.text),
                               currentWeeklyConsumption: double.parse(
-                                  _currentWeeklyConsumptionController.text),
+                                  databaseProvider
+                                      .currentWeeklyConsumptionControllerForAddCustomer
+                                      .text),
                               enquiryId: '', // Add the actual value
                               addedByName: '', // Add the actual value
                               addedByPhone: '', // Add the actual value
@@ -784,8 +904,9 @@ class AddCustomerScreen extends StatelessWidget {
   }
 
   void _clearControllers() {
-    _customerNameController.clear();
-    _mobileNumberController.clear();
+    AdminProvider adminProvider = AdminProvider();
+    adminProvider.customerNameControllerForAddCustomer.clear();
+    adminProvider.mobileNumberControllerForAddCustomer.clear();
     // ... clear other controllers ...
   }
 }

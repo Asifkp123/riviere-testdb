@@ -66,7 +66,7 @@ class PrimaryButtonWithIcon_Widget extends StatelessWidget {
               ),
              sizedBoxWT5,
 
-             ImageIcon(AssetImage(image??'assets/icons/reverceArrow.png'),color: iconColor??whiteFFFF,size: 15,),
+             ImageIcon(AssetImage(image??'assets/icons/reverceArrow.png'),color: iconColor??whiteFFFF,size: 14,),
 
             ],
           ),
