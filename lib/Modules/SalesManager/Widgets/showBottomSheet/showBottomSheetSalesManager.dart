@@ -3,8 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
-import '../../../Admin(web)/controllers/databaseFuctionsController.dart';
+
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 
 void showBuildingNameBottomSheetSalesManager(BuildContext context) {
@@ -41,7 +40,8 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                       const SizedBox(width: 3),
                       const Text(
                         "Select or Add Building",
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -60,12 +60,12 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: searchController.text.isNotEmpty
                               ? IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () {
-                              searchController.clear();
-                              setState(() {}); // Refresh UI when clearing
-                            },
-                          )
+                                  icon: const Icon(Icons.close),
+                                  onPressed: () {
+                                    searchController.clear();
+                                    setState(() {}); // Refresh UI when clearing
+                                  },
+                                )
                               : null,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -85,14 +85,18 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                           builder: (context, provider, child) {
                             var filteredList = admin.buldingDetailsList
                                 .where((building) => building.buildingName
-                                .toLowerCase()
-                                .contains(searchController.text.toLowerCase()))
+                                    .toLowerCase()
+                                    .contains(
+                                        searchController.text.toLowerCase()))
                                 .toList();
 
                             return ListView.separated(
                               controller: scrollController,
                               itemCount: filteredList.length,
-                              separatorBuilder: (_, index) => const Divider(height: 7,thickness: 0.33,),
+                              separatorBuilder: (_, index) => const Divider(
+                                height: 7,
+                                thickness: 0.33,
+                              ),
                               itemBuilder: (_, index) {
                                 bool isSelected = _selectedIndex == index;
                                 var building = filteredList[index];
@@ -106,7 +110,9 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                                     });
                                   },
                                   child: Container(
-                                    color: isSelected ? Colors.blue[100] : Colors.transparent,
+                                    color: isSelected
+                                        ? Colors.blue[100]
+                                        : Colors.transparent,
                                     padding: const EdgeInsets.all(10),
                                     child: Text(
                                       "${building.buildingName} - No:${building.buildingNumber}",
@@ -125,7 +131,9 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
 
                   // Buttons
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10, ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -134,36 +142,48 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              side: const BorderSide(color: Color(0xFF2C3F9D)), // Border color
-                              padding: const EdgeInsets.symmetric(vertical: 14, ),
+                              side: const BorderSide(
+                                  color: Color(0xFF2C3F9D)), // Border color
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 14,
+                              ),
                             ),
                             onPressed: () => Navigator.pop(context),
                             child: const Text(
                               "Back",
-                              style: TextStyle(color: Color(0xFF2C3F9D), fontSize: 16, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                  color: Color(0xFF2C3F9D),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold),
                             ),
                           ),
                         ),
-                         sizedBoxWT10,
+                        sizedBoxWT10,
                         // Continue Button
                         Consumer<SalesManagerMainProvider>(
                           builder: (context, managerProvider, child) {
                             return Expanded(
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF2C3F9D), // Fill color
-                                  padding: const EdgeInsets.symmetric(vertical: 14,),
+                                  backgroundColor:
+                                      const Color(0xFF2C3F9D), // Fill color
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
                                 ),
                                 onPressed: () {
-                                  if (managerProvider.selectedBuildingName == null ||
+                                  if (managerProvider.selectedBuildingName ==
+                                          null ||
                                       managerProvider.selectedIndex == null) {
                                     back(context);
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text("Please select a buildingName!"),
+                                        content: Text(
+                                            "Please select a buildingName!"),
                                         backgroundColor: Colors.red,
                                         behavior: SnackBarBehavior.floating,
-                                        margin: EdgeInsets.only(top: 20, left: 16, right: 16),
+                                        margin: EdgeInsets.only(
+                                            top: 20, left: 16, right: 16),
                                         duration: Duration(seconds: 2),
                                       ),
                                     );
@@ -176,10 +196,12 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                                     );
                                   }
                                 },
-
                                 child: const Text(
                                   "Continue",
-                                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
                                 ),
                               ),
                             );
@@ -188,7 +210,6 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                       ],
                     ),
                   ),
-
                 ],
               ),
             ),
@@ -198,8 +219,6 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
     },
   );
 }
-
-
 
 void showRoutesNameBottomSheetSalesManager(BuildContext context) {
   TextEditingController searchController = TextEditingController();
@@ -214,192 +233,217 @@ void showRoutesNameBottomSheetSalesManager(BuildContext context) {
     builder: (context) {
       return StatefulBuilder(
         builder: (context, setState) {
-          return Consumer<DatabaseFunctionProvider>(
-            builder: (context12,database,child) {
-              return Container(
-                width: MediaQuery.of(context).size.width,
-                height: MediaQuery.of(context).size.height * 0.75,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 16, right: 16, top: 15),
-                  child: Column(
-                    children: [
-                      // Header Section
-                      Row(
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.arrow_back_ios, size: 18),
-                            onPressed: () => Navigator.pop(context),
-                          ),
-                          const SizedBox(width: 3),
-                          const Text(
-                            "Select or Add Routes",
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
+          return Consumer<AdminProvider>(builder: (context12, database, child) {
+            return Container(
+              width: MediaQuery.of(context).size.width,
+              height: MediaQuery.of(context).size.height * 0.75,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 16, right: 16, top: 15),
+                child: Column(
+                  children: [
+                    // Header Section
+                    Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.arrow_back_ios, size: 18),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                        const SizedBox(width: 3),
+                        const Text(
+                          "Select or Add Routes",
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
 
-                      // Search Field
-                      Consumer<AdminProvider>(
-                        builder: (context, provider, child) {
-                          return TextFormField(
-                            controller: searchController,
-                            onChanged: (value) {
-                              setState(() {}); // Refresh UI on search input change
-                            },
-                            decoration: InputDecoration(
-                              hintText: "Select or Add Routes",
-                              prefixIcon: const Icon(Icons.search),
-                              suffixIcon: searchController.text.isNotEmpty
-                                  ? IconButton(
-                                icon: const Icon(Icons.close),
-                                onPressed: () {
-                                  searchController.clear();
-                                  setState(() {}); // Refresh UI when clearing
-                                },
-                              )
-                                  : null,
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
+                    // Search Field
+                    Consumer<AdminProvider>(
+                      builder: (context, provider, child) {
+                        return TextFormField(
+                          controller: searchController,
+                          onChanged: (value) {
+                            setState(
+                                () {}); // Refresh UI on search input change
+                          },
+                          decoration: InputDecoration(
+                            hintText: "Select or Add Routes",
+                            prefixIcon: const Icon(Icons.search),
+                            suffixIcon: searchController.text.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.close),
+                                    onPressed: () {
+                                      searchController.clear();
+                                      setState(
+                                          () {}); // Refresh UI when clearing
+                                    },
+                                  )
+                                : null,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
                             ),
+                          ),
+                        );
+                      },
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // Building List
+                    Expanded(
+                      child: Consumer<AdminProvider>(
+                        builder: (context1, admin, child) {
+                          return Consumer<SalesManagerMainProvider>(
+                            builder: (context, provider, child) {
+                              var filteredList = database.routeDetailsList
+                                  .where((routes) => routes.routeNo
+                                      .toLowerCase()
+                                      .contains(
+                                          searchController.text.toLowerCase()))
+                                  .toList();
+
+                              return ListView.separated(
+                                controller: scrollController,
+                                itemCount: filteredList.length,
+                                separatorBuilder: (_, index) => const Divider(
+                                  height: 7,
+                                  thickness: 0.33,
+                                ),
+                                itemBuilder: (_, index) {
+                                  bool isSelected = _selectedIndex == index;
+                                  var routes = filteredList[index];
+
+                                  return InkWell(
+                                    onTap: () {
+                                      setState(() {
+                                        _selectedIndex = index;
+                                        provider.setSelectedRoute(
+                                          routes.routeNo,
+                                          index,
+                                          routes.routeId,
+                                        );
+                                      });
+                                    },
+                                    child: Container(
+                                      color: isSelected
+                                          ? Colors.blue[100]
+                                          : Colors.transparent,
+                                      padding: const EdgeInsets.all(10),
+                                      child: Text(
+                                        routes.routeNo,
+                                        style: const TextStyle(
+                                            fontSize: 15,
+                                            fontFamily: "Poppins"),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
                           );
                         },
                       ),
+                    ),
 
-                      const SizedBox(height: 10),
-
-                      // Building List
-                      Expanded(
-                        child: Consumer<AdminProvider>(
-                          builder: (context1, admin, child) {
-                            return Consumer<SalesManagerMainProvider>(
-                              builder: (context, provider, child) {
-                                var filteredList = database.routeDetailsList
-                                    .where((routes) => routes.routeNo
-                                    .toLowerCase()
-                                    .contains(searchController.text.toLowerCase()))
-                                    .toList();
-
-                                return ListView.separated(
-                                  controller: scrollController,
-                                  itemCount: filteredList.length,
-                                  separatorBuilder: (_, index) => const Divider(height: 7,thickness: 0.33,),
-                                  itemBuilder: (_, index) {
-                                    bool isSelected = _selectedIndex == index;
-                                    var routes = filteredList[index];
-
-                                    return InkWell(
-                                      onTap: () {
-                                        setState(() {
-                                          _selectedIndex = index;
-                                          provider.setSelectedRoute(
-                                              routes.routeNo, index,  routes.routeId,);
-                                        });
-                                      },
-                                      child: Container(
-                                        color: isSelected ? Colors.blue[100] : Colors.transparent,
-                                        padding: const EdgeInsets.all(10),
-                                        child: Text(
-                                          routes.routeNo,
-                                          style: const TextStyle(
-                                              fontSize: 15, fontFamily: "Poppins"),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                            );
-                          },
-                        ),
+                    // Buttons
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 10,
                       ),
-
-                      // Buttons
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 10, ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            // Back Button
-                            Expanded(
-                              child: OutlinedButton(
-                                style: OutlinedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  side: const BorderSide(color: Color(0xFF2C3F9D)), // Border color
-                                  padding: const EdgeInsets.symmetric(vertical: 14, ),
-                                ),
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text(
-                                  "Back",
-                                  style: TextStyle(color: Color(0xFF2C3F9D), fontSize: 16, fontWeight: FontWeight.bold),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          // Back Button
+                          Expanded(
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: Colors.white,
+                                side: const BorderSide(
+                                    color: Color(0xFF2C3F9D)), // Border color
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
                                 ),
                               ),
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text(
+                                "Back",
+                                style: TextStyle(
+                                    color: Color(0xFF2C3F9D),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold),
+                              ),
                             ),
-                             sizedBoxWT10,
-                            // Continue Button
-                            Consumer<SalesManagerMainProvider>(
-                              builder: (context, managerProvider, child) {
-                                return Expanded(
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF2C3F9D), // Fill color
-                                      padding: const EdgeInsets.symmetric(vertical: 14,),
-                                    ),
-                                    onPressed: () {
-                                      if (managerProvider.selectedRouteName == null ||
-                                          managerProvider.selectedIndexRoutes == null) {
-                                        back(context);
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                            content: Text("Please select a Route!"),
-                                            backgroundColor: Colors.red,
-                                            behavior: SnackBarBehavior.floating,
-                                            margin: EdgeInsets.only(top: 20, left: 16, right: 16),
-                                            duration: Duration(seconds: 2),
-                                          ),
-                                        );
-                                      } else {
-                                        // If selected, proceed
-                                        Navigator.pop(context);
-                                        managerProvider.setSelectedRoute(
-                                          managerProvider.selectedRouteName!,
-                                          managerProvider.selectedIndexRoutes!,
-                                          managerProvider.selectedRouteId!,
-
-                                        );
-                                      }
-                                    },
-
-                                    child: const Text(
-                                      "Continue",
-                                      style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                          sizedBoxWT10,
+                          // Continue Button
+                          Consumer<SalesManagerMainProvider>(
+                            builder: (context, managerProvider, child) {
+                              return Expanded(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor:
+                                        const Color(0xFF2C3F9D), // Fill color
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 14,
                                     ),
                                   ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
+                                  onPressed: () {
+                                    if (managerProvider.selectedRouteName ==
+                                            null ||
+                                        managerProvider.selectedIndexRoutes ==
+                                            null) {
+                                      back(context);
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content:
+                                              Text("Please select a Route!"),
+                                          backgroundColor: Colors.red,
+                                          behavior: SnackBarBehavior.floating,
+                                          margin: EdgeInsets.only(
+                                              top: 20, left: 16, right: 16),
+                                          duration: Duration(seconds: 2),
+                                        ),
+                                      );
+                                    } else {
+                                      // If selected, proceed
+                                      Navigator.pop(context);
+                                      managerProvider.setSelectedRoute(
+                                        managerProvider.selectedRouteName!,
+                                        managerProvider.selectedIndexRoutes!,
+                                        managerProvider.selectedRouteId!,
+                                      );
+                                    }
+                                  },
+                                  child: const Text(
+                                    "Continue",
+                                    style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       ),
-
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              );
-            }
-          );
+              ),
+            );
+          });
         },
       );
     },
   );
 }
-
-
 
 void showLocationNameBottomSheetSalesManager(BuildContext context) {
   TextEditingController searchController = TextEditingController();
@@ -435,7 +479,8 @@ void showLocationNameBottomSheetSalesManager(BuildContext context) {
                       const SizedBox(width: 3),
                       const Text(
                         "Select or Add Location",
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -454,12 +499,12 @@ void showLocationNameBottomSheetSalesManager(BuildContext context) {
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: searchController.text.isNotEmpty
                               ? IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () {
-                              searchController.clear();
-                              setState(() {}); // Refresh UI when clearing
-                            },
-                          )
+                                  icon: const Icon(Icons.close),
+                                  onPressed: () {
+                                    searchController.clear();
+                                    setState(() {}); // Refresh UI when clearing
+                                  },
+                                )
                               : null,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
@@ -479,14 +524,16 @@ void showLocationNameBottomSheetSalesManager(BuildContext context) {
                           builder: (context, provider, child) {
                             var filteredList = admin.locationsModelList
                                 .where((location) => location.locationName
-                                .toLowerCase()
-                                .contains(searchController.text.toLowerCase()))
+                                    .toLowerCase()
+                                    .contains(
+                                        searchController.text.toLowerCase()))
                                 .toList();
 
                             return ListView.separated(
                               controller: scrollController,
                               itemCount: filteredList.length,
-                              separatorBuilder: (_, index) => const Divider(height: 7,thickness: 0.33),
+                              separatorBuilder: (_, index) =>
+                                  const Divider(height: 7, thickness: 0.33),
                               itemBuilder: (_, index) {
                                 bool isSelected = _selectedIndex == index;
                                 var location = filteredList[index];
@@ -500,7 +547,9 @@ void showLocationNameBottomSheetSalesManager(BuildContext context) {
                                     });
                                   },
                                   child: Container(
-                                    color: isSelected ? Colors.blue[100] : Colors.transparent,
+                                    color: isSelected
+                                        ? Colors.blue[100]
+                                        : Colors.transparent,
                                     padding: const EdgeInsets.all(10),
                                     child: Text(
                                       "${location.locationName} - No:${location.locationName}",
@@ -519,7 +568,9 @@ void showLocationNameBottomSheetSalesManager(BuildContext context) {
 
                   // Buttons
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10, ),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 10,
+                    ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -528,38 +579,52 @@ void showLocationNameBottomSheetSalesManager(BuildContext context) {
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              side: const BorderSide(color: Color(0xFF2C3F9D)), // Border color
-                              padding: const EdgeInsets.symmetric(vertical: 14, ),
+                              side: const BorderSide(
+                                  color: Color(0xFF2C3F9D)), // Border color
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 14,
+                              ),
                             ),
                             onPressed: () => Navigator.pop(context),
                             child: const Text(
                               "Back",
-                              style: TextStyle(color: Color(0xFF2C3F9D), fontSize: 16, fontWeight: FontWeight.bold),
+                              style: TextStyle(
+                                  color: Color(0xFF2C3F9D),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold),
                             ),
                           ),
                         ),
-                         sizedBoxWT10,
+                        sizedBoxWT10,
                         // Continue Button
                         Consumer<SalesManagerMainProvider>(
                           builder: (context, managerProvider, child) {
                             return Expanded(
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF2C3F9D), // Fill color
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  backgroundColor:
+                                      const Color(0xFF2C3F9D), // Fill color
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
                                 ),
                                 onPressed: () {
-                                  if (managerProvider.selectedLocationName == null ||
-                                      managerProvider.selectedLocationIndex == null) {
+                                  if (managerProvider.selectedLocationName ==
+                                          null ||
+                                      managerProvider.selectedLocationIndex ==
+                                          null) {
                                     Navigator.pop(context);
 
-                                    Future.delayed(Duration(milliseconds: 100), () {
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                    Future.delayed(Duration(milliseconds: 100),
+                                        () {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
                                         SnackBar(
-                                          content: Text("Please select a location!"),
+                                          content:
+                                              Text("Please select a location!"),
                                           backgroundColor: Colors.red,
                                           behavior: SnackBarBehavior.floating,
-                                          margin: EdgeInsets.only(top: 20, left: 16, right: 16),
+                                          margin: EdgeInsets.only(
+                                              top: 20, left: 16, right: 16),
                                           duration: Duration(seconds: 2),
                                         ),
                                       );
@@ -573,22 +638,21 @@ void showLocationNameBottomSheetSalesManager(BuildContext context) {
                                     managerProvider.selectedLocationIndex!,
                                   );
                                   Navigator.pop(context);
-
                                 },
-
                                 child: const Text(
                                   "Continue",
-                                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
                                 ),
                               ),
                             );
                           },
                         ),
-
                       ],
                     ),
                   ),
-
                 ],
               ),
             ),
@@ -633,7 +697,8 @@ void showDayBottomSheetSalesManager(BuildContext context) {
                           const SizedBox(width: 3),
                           const Text(
                             "Select Delivery Day",
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold),
                           ),
                         ],
                       ),
@@ -655,7 +720,8 @@ void showDayBottomSheetSalesManager(BuildContext context) {
 
                             return ListView.separated(
                               itemCount: defaultDays.length,
-                              separatorBuilder: (_, index) => const Divider(height: 7, thickness: 0.33),
+                              separatorBuilder: (_, index) =>
+                                  const Divider(height: 7, thickness: 0.33),
                               itemBuilder: (_, index) {
                                 bool isSelected = _selectedIndex == index;
                                 String dayName = defaultDays[index];
@@ -664,16 +730,21 @@ void showDayBottomSheetSalesManager(BuildContext context) {
                                   onTap: () {
                                     setState(() {
                                       _selectedIndex = index;
-                                      provider.customerDeliveryDayNameController.text = dayName; // Set selected day
-                                      provider.setDeliveryDayName(dayName, index);
+                                      provider.customerDeliveryDayNameController
+                                          .text = dayName; // Set selected day
+                                      provider.setDeliveryDayName(
+                                          dayName, index);
                                     });
                                   },
                                   child: Container(
-                                    color: isSelected ? Colors.blue[100] : Colors.transparent,
+                                    color: isSelected
+                                        ? Colors.blue[100]
+                                        : Colors.transparent,
                                     padding: const EdgeInsets.all(10),
                                     child: Text(
                                       dayName,
-                                      style: const TextStyle(fontSize: 15, fontFamily: "Poppins"),
+                                      style: const TextStyle(
+                                          fontSize: 15, fontFamily: "Poppins"),
                                     ),
                                   ),
                                 );
@@ -694,13 +765,18 @@ void showDayBottomSheetSalesManager(BuildContext context) {
                               child: OutlinedButton(
                                 style: OutlinedButton.styleFrom(
                                   backgroundColor: Colors.white,
-                                  side: const BorderSide(color: Color(0xFF2C3F9D)),
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  side: const BorderSide(
+                                      color: Color(0xFF2C3F9D)),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
                                 ),
                                 onPressed: () => Navigator.pop(context),
                                 child: const Text(
                                   "Back",
-                                  style: TextStyle(color: Color(0xFF2C3F9D), fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                      color: Color(0xFF2C3F9D),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ),
@@ -710,7 +786,8 @@ void showDayBottomSheetSalesManager(BuildContext context) {
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFF2C3F9D),
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
                                 ),
                                 onPressed: () {
                                   if (_selectedIndex == null) {
@@ -720,7 +797,8 @@ void showDayBottomSheetSalesManager(BuildContext context) {
                                         content: Text("Please select a day!"),
                                         backgroundColor: Colors.red,
                                         behavior: SnackBarBehavior.floating,
-                                        margin: EdgeInsets.only(top: 20, left: 16, right: 16),
+                                        margin: EdgeInsets.only(
+                                            top: 20, left: 16, right: 16),
                                         duration: Duration(seconds: 2),
                                       ),
                                     );
@@ -730,7 +808,10 @@ void showDayBottomSheetSalesManager(BuildContext context) {
                                 },
                                 child: const Text(
                                   "Continue",
-                                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ),
@@ -748,10 +829,6 @@ void showDayBottomSheetSalesManager(BuildContext context) {
     },
   );
 }
-
-
-
-
 
 // snack bar ..........
 
