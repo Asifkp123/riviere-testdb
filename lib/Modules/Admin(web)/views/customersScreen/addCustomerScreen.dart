@@ -102,8 +102,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
     buildingLocationFocus.dispose();
     bottlePrizeFocus.dispose();
     routeFocusNode.dispose();
-    locationFocusNode.dispose(); 
-    currentSupplierFocusNode.dispose();// Add this line
+    locationFocusNode.dispose();
+    currentSupplierFocusNode.dispose(); // Add this line
     super.dispose();
   }
 
@@ -325,9 +325,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                           title: "Current Suppliers",
                           hintText: "Select Supplier",
                           options: suppliers,
-                           focusNode: currentSupplierFocusNode, // Add focus node
-                          nextFocusNode:
-                              currentWeeklyConsumptionFocus, 
+                          focusNode: currentSupplierFocusNode, // Add focus node
+                          nextFocusNode: currentWeeklyConsumptionFocus,
                           onSelected: (String selection) {
                             databaseProvider.updateSupplier(selection);
                             databaseProvider.currentSupplierController.text =
@@ -434,9 +433,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                             title: "Location",
                             hintText: "Select or Type New Location",
                             options: locations,
-                             focusNode: locationFocusNode, // Add focus node
-                          nextFocusNode:
-                              customerNameFocus, 
+                            focusNode: locationFocusNode, // Add focus node
+                            nextFocusNode: customerNameFocus,
                             onSelected: (String selection) {
                               databaseProvider.updateLocation(selection);
                               databaseProvider.locatrionControllerForAddCustomer
@@ -563,7 +561,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                           'Number Of Dispenser',
                           '',
                           numberOfDispenserFocus,
-                          null),
+                          remarkFocus),
                     ),
                   ],
                 );
@@ -620,7 +618,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                             'WhatsApp Number',
                             '',
                             whatsappNumberFocus,
-                            buildingNameFocus),
+                            emailFocus),
                       ),
                       SizedBox(
                         width: 16,
@@ -643,6 +641,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                               title: "Building Name",
                               hintText: "Select Building",
                               options: buildings,
+                              focusNode: buildingNameFocus, // Add focus node
+                              nextFocusNode: buildingNumberFocus,
                               onSelected: (String selection) {
                                 databaseProvider.updateBuilding(selection);
                                 databaseProvider.buildingNameController.text =
@@ -704,7 +704,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                           'Email',
                           '',
                           emailFocus,
-                          buildingNumberFocus),
+                          buildingLocationFocus),
                     ),
                     SizedBox(
                       width: 16,
@@ -736,7 +736,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                                 'Room Number',
                                 '',
                                 roomNumberFocus,
-                                remarkFocus),
+                                currentSupplierFocusNode),
                           ),
                         ],
                       ),

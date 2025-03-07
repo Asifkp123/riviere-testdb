@@ -363,7 +363,7 @@ class MyApp extends StatelessWidget {
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             // home: HomeScreenForAdmin(),
-            home: SplashScreenForSE(),
+            home: HomeScreenForAdmin(),
           );
         });
   }
