@@ -21,11 +21,10 @@ class CalendarTextfield_Widget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<SalesExecutiveProvider>(
-      builder: (context23,provider,child) {
-        return Center(
-          child: TextFormField(
+        builder: (context23, provider, child) {
+          return TextFormField(
             onTap: () {
-              provider.followupPickDate(context,DateTime.now());
+              provider.followupPickDate(context, DateTime.now());
             },
             keyboardType: const TextInputType.numberWithOptions(),
             style: GoogleFonts.poppins(
@@ -34,16 +33,30 @@ class CalendarTextfield_Widget extends StatelessWidget {
                 color: black0000,
               ),
             ),
-            controller: controller,
+            controller: provider.enquiryCustomerFollowUpDateCt,
             readOnly: true,
             decoration: InputDecoration(
               hintText: label,
-              focusedBorder: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              // errorBorder: InputBorder.none,
-
-              disabledBorder: InputBorder.none,
-              suffixIcon:  Icon(
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: whiteFFFF),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: whiteFFFF),
+              ),
+              disabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: whiteFFFF),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: whiteFFFF),
+              ),
+              filled: true,
+              fillColor: whiteFFFF,
+              contentPadding: const EdgeInsets.only(left: 12),
+              suffixIcon: Icon(
                 Icons.calendar_month_outlined,
                 color: iconColor ?? blue3F9D,
               ),
@@ -54,9 +67,8 @@ class CalendarTextfield_Widget extends StatelessWidget {
               }
               return null;
             },
-          ),
-        );
-      }
+          );
+        }
     );
   }
 }

@@ -75,10 +75,14 @@ import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
 import 'Modules/Store Operator/Provider/StoreOperator_provider.dart';
+import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
+import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {

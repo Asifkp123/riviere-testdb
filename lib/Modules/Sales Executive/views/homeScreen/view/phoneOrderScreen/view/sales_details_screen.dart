@@ -327,14 +327,14 @@ class SalesDetailsScreen extends StatelessWidget {
                                   Transform.scale(
                                     scale: 1.3,
                                     child: Radio<String>(
-                                      value: 'Weakly',
+                                      value: 'Weekly',
                                       activeColor: blue3F9D,
                                       groupValue: value.selectedValue,
                                       onChanged: value.setSelectedValue,
                                     ),
                                   ),
                                   Text_Widget(
-                                    text: 'Weakly',
+                                    text: 'Weekly',
                                     fontSize: font14,
                                     fontweight: wt600,
                                   ),
@@ -507,14 +507,14 @@ class SalesDetailsScreen extends StatelessWidget {
                                       Transform.scale(
                                         scale: 1.3,
                                         child: Radio<String>(
-                                          value: 'Weakly',
+                                          value: 'Weekly',
                                           activeColor: blue3F9D,
                                           groupValue: value.selectedValue,
                                           onChanged: value.setSelectedValue,
                                         ),
                                       ),
                                       Text_Widget(
-                                        text: 'Weakly',
+                                        text: 'Weekly',
                                         fontSize: font14,
                                         fontweight: wt600,
                                       ),
@@ -689,14 +689,14 @@ class SalesDetailsScreen extends StatelessWidget {
                                       Transform.scale(
                                         scale: 1.3,
                                         child: Radio<String>(
-                                          value: 'Weakly',
+                                          value: 'Weekly',
                                           activeColor: blue3F9D,
                                           groupValue: value.selectedValue,
                                           onChanged: value.setSelectedValue,
                                         ),
                                       ),
                                       Text_Widget(
-                                        text: 'Weakly',
+                                        text: 'Weekly',
                                         fontSize: font14,
                                         fontweight: wt600,
                                       ),
@@ -863,14 +863,14 @@ class SalesDetailsScreen extends StatelessWidget {
                                   Transform.scale(
                                     scale: 1.3,
                                     child: Radio<String>(
-                                      value: 'Weakly',
+                                      value: 'Weekly',
                                       activeColor: blue3F9D,
                                       groupValue: value.selectedValue,
                                       onChanged: value.setSelectedValue,
                                     ),
                                   ),
                                   Text_Widget(
-                                    text: 'Weakly',
+                                    text: 'Weekly',
                                     fontSize: font14,
                                     fontweight: wt600,
                                   ),

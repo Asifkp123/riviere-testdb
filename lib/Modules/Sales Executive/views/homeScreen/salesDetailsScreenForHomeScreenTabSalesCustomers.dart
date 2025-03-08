@@ -296,7 +296,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: customerData.roomNumber, fontSize: font14),
+                                  Text_Widget(text: customerData.roomNumber.isNotEmpty?customerData.roomNumber:'Nil', fontSize: font14),
                                 ],
                               ),
                             )
@@ -383,7 +383,8 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: "12/12/2024",
+                                            // text: "12/12/2024",
+                                            text: "--",
                                             fontSize: font14),
                                       ],
                                     ),
@@ -404,7 +405,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: customerData.email, fontSize: font14),
+                                  text: customerData.email.isNotEmpty?customerData.email:'Nil', fontSize: font14),
                               sizedBoxHT10,
                               Text_Widget(
                                   text: "Location",
@@ -432,23 +433,23 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        sizedBoxHT10,
-                                        Text_Widget(
-                                            text: "Salesman",
-                                            color: grey9B9B,
-                                            fontSize: font12),
-                                        sizedBoxHT5,
-                                        Text_Widget(
-                                            text: "Salesman Name",
-                                            fontSize: font14),
-                                      ],
-                                    ),
-                                  ),
+                                  // Expanded(
+                                  //   child: Column(
+                                  //     crossAxisAlignment:
+                                  //         CrossAxisAlignment.start,
+                                  //     children: [
+                                  //       sizedBoxHT10,
+                                  //       Text_Widget(
+                                  //           text: "Salesman",
+                                  //           color: grey9B9B,
+                                  //           fontSize: font12),
+                                  //       sizedBoxHT5,
+                                  //       Text_Widget(
+                                  //           text: "Salesman Name",
+                                  //           fontSize: font14),
+                                  //     ],
+                                  //   ),
+                                  // ),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment:
@@ -475,7 +476,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: customerData.previousSupplier, fontSize: font14),
+                                  text: customerData.previousSupplier.isNotEmpty?customerData.previousSupplier:'Nil', fontSize: font14),
                               sizedBoxHT10,
                               Text_Widget(
                                   text: "Remarks",
@@ -483,7 +484,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: customerData.remarks,
+                                  text: customerData.remarks.isNotEmpty?customerData.remarks:"Nil",
                                   fontSize: font14),
                             ],
                           ),
@@ -551,10 +552,11 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                         'amount': depositAmount.toString(),
                                       });
                                     }
+
                                     if (bottle.facility != 0) {
                                       final facilityAmount = bottle.facility *provider.waterPrice;
                                       items.add({
-                                        'name': 'Five Gallon Bottle ',
+                                        'name': 'Five Gallon Bottle',
                                         'type': 'Facility',
                                         'quantity':customerData.fiveGallonBottle!.facility,
                                         'rate': provider.waterPrice.toString(),
@@ -562,18 +564,31 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       });
                                     }
                                   }
-                                  customerData.products.forEach((key, value) {
-                                    final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
-                                    final amount = double.parse(value.price??'0')*value.salesCount;
-                                    items.add({
-                                      'name':value.productName,
-                                      'type': planType,
-                                      'quantity': value.salesCount,
-                                      'rate': value.price?.toString() ?? '0.00',
-                                      'amount': amount.toString(),
+                                  if(customerData.products.isNotEmpty){
+                                    customerData.products.forEach((key, value) {
+                                      final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
+                                      final amount = value.price* value.salesCount;
+                                      items.add({
+                                        'name': value.productName,
+                                        'type': planType,
+                                        'quantity': value.salesCount,
+                                        'rate': value.price?.toString() ?? '0.00',
+                                        'amount': amount.toString(),
+                                      });
                                     });
-                                  });
-                                  double totalAmount=items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
+                                  }
+                                  if(customerData.coupons.isNotEmpty){
+                                    customerData.coupons.forEach((key, value) {
+                                      items.add({
+                                        'name': value.name,
+                                        'type': 'Sale',
+                                        'quantity':1,
+                                        'rate': value.price?.toString() ?? '0.00',
+                                        'amount': value.price.toString(),
+                                      });
+                                    });
+                                  }
+                                  double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
                                   final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
                                     customerName: customerData.name,
                                     address: '${customerData.region},Route ${customerData.route}, ${customerData.buildingName}',
@@ -668,6 +683,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT5,
+                    customerData.fiveGallonBottle!.deposit!=0?
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -675,13 +691,18 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           text: 'Deposit Five Gallon (${customerData.fiveGallonBottle!.deposit}'')',
                           fontSize: font14,
                         ),
-                        Text_Widget(
-                          text: '${(customerData.fiveGallonBottle!.deposit*26.5).toStringAsFixed(2)} AED',
-                          fontSize: font14,
+                        Consumer<SalesExecutiveProvider>(
+                          builder: (context58,saleExPro,child) {
+                            return Text_Widget(
+                              text: '${(customerData.fiveGallonBottle!.deposit*saleExPro.fiveGallonBottlePrice).toStringAsFixed(2)} AED',
+                              fontSize: font14,
+                            );
+                          }
                         ),
                       ],
-                    ),
+                    ):const SizedBox.shrink(),
                     sizedBoxHT5,
+                    customerData.fiveGallonBottle!.facility!=0?
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -689,12 +710,16 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           text: 'Facility Five Gallon (${customerData.fiveGallonBottle!.facility}'')',
                           fontSize: font14,
                         ),
-                        Text_Widget(
-                          text: '${(customerData.fiveGallonBottle!.facility*6.5).toStringAsFixed(2)} AED',
-                          fontSize: font14,
+                        Consumer<SalesExecutiveProvider>(
+                            builder: (context58,saleExPro,child) {
+                            return Text_Widget(
+                              text: '${(customerData.fiveGallonBottle!.facility*saleExPro.waterPrice).toStringAsFixed(2)} AED',
+                              fontSize: font14,
+                            );
+                          }
                         ),
                       ],
-                    ),
+                    ):const SizedBox.shrink(),
                     sizedBoxHT5,
                     customerData.products.isNotEmpty? Row(
                       children: [
@@ -727,7 +752,32 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font14,
                                 ),
                                 Text_Widget(
-                                  text: "${double.parse(item.price)*item.salesCount} AED",
+                                  text: "${item.price*item.salesCount} AED",
+                                  fontSize: font14,
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                    ),
+                    sizedBoxHT3,
+                    ListView.builder(
+                        shrinkWrap: true,
+                        itemCount:customerData.coupons.length,
+                        itemBuilder: (BuildContext context55,int index) {
+                          var couponsList = customerData.coupons.values.toList();
+                          var item = couponsList[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: "${item.name}",
+                                  fontSize: font14,
+                                ),
+                                Text_Widget(
+                                  text: "${item.price} AED",
                                   fontSize: font14,
                                 ),
                               ],
@@ -750,7 +800,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           fontweight: wt600,
                         ),
                         Text_Widget(
-                          text: '${(customerData.fiveGallonBottle!.totalPrice+customerData.products.values.toList().fold(0.0, (price, element) => (price + double.parse(element.price)))).toStringAsFixed(2)} AED',
+                          text: "${customerData.totalAmount} AED",
                           fontSize: font14,
                           fontweight: wt600,
                         ),

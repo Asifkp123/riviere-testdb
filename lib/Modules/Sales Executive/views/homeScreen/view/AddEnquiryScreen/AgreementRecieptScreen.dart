@@ -129,6 +129,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                         provider.downloadLoaderOn();
                         if(provider.isDownloading){
                           List<Map<String, dynamic>> items = [];
+
                           if (customerData.fiveGallonBottle != null) {
                             final bottle = customerData.fiveGallonBottle!;
                             if (bottle.deposit != 0) {
@@ -141,10 +142,11 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                 'amount': depositAmount.toString(),
                               });
                             }
+
                             if (bottle.facility != 0) {
                               final facilityAmount = bottle.facility *provider.waterPrice;
                               items.add({
-                                'name': 'Five Gallon Bottle ',
+                                'name': 'Five Gallon Bottle',
                                 'type': 'Facility',
                                 'quantity':customerData.fiveGallonBottle!.facility,
                                 'rate': provider.waterPrice.toString(),
@@ -152,18 +154,31 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                               });
                             }
                           }
-                          customerData.products.forEach((key, value) {
-                            final planType = (value.plans == 'Sale' || value.plans== 'Facility') ? value.plans ?? '' : 'Sale';
-                            final amount = double.parse(value.price??'0')*value.salesCount;
-                            items.add({
-                              'name':value.productName,
-                              'type': planType,
-                              'quantity': value.salesCount,
-                              'rate': value.price?.toString() ?? '0.00',
-                              'amount': amount.toString(),
+                          if(customerData.products.isNotEmpty){
+                            customerData.products.forEach((key, value) {
+                              final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
+                              final amount = value.price* value.salesCount;
+                              items.add({
+                                'name': value.productName,
+                                'type': planType,
+                                'quantity': value.salesCount,
+                                'rate': value.price?.toString() ?? '0.00',
+                                'amount': amount.toString(),
+                              });
                             });
-                          });
-                          double totalAmount=items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
+                          }
+                          if(customerData.coupons.isNotEmpty){
+                            customerData.coupons.forEach((key, value) {
+                              items.add({
+                                'name': value.name,
+                                'type': 'Sale',
+                                'quantity':1,
+                                'rate': value.price?.toString() ?? '0.00',
+                                'amount': value.price.toString(),
+                              });
+                            });
+                          }
+                          double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
 
                           final pdfBytes = await AgreementPDFGenerator.generateAgreementPDF(
                             customerName: customerData.name,
@@ -221,7 +236,7 @@ class AgreementContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
-      aspectRatio: 1 / 1.41,
+      aspectRatio: 1 / 1.5,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
@@ -369,14 +384,6 @@ class AgreementContainer extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        "Mr",
-                        style: GoogleFonts.inter(
-                          fontSize: 7,
-                          color: Colors.black,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
                       Text(
                         customerData.name,
                         style: GoogleFonts.inter(
@@ -593,7 +600,8 @@ class AgreementContainer extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "Sales Executive Name   : ${customerData.addedByName}\nArea Salesman Mob No : 055 8745216  ",
+                  "Sales Executive Name   : ${customerData.addedByName}",
+                      // "\nArea Salesman Mob No : 055 8745216  ",
                   style: GoogleFonts.inter(
                     fontSize: 6.69,
                     color: Colors.black,

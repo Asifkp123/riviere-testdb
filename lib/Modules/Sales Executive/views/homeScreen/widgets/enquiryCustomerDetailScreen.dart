@@ -312,7 +312,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: customerData.roomNumber, fontSize: font14),
+                                Text_Widget(text: customerData.roomNumber.isNotEmpty?customerData.roomNumber:'Nil', fontSize: font14),
                               ],
                             ),
                           )
@@ -355,7 +355,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: customerData.email, fontSize: font14),
+                                text: customerData.email.isNotEmpty?customerData.email:'Nil', fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Location",
@@ -420,7 +420,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: customerData.previousSupplier, fontSize: font14),
+                                text: customerData.previousSupplier.isNotEmpty?customerData.previousSupplier:'Nil', fontSize: font14),
                             sizedBoxHT10,
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -437,7 +437,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: customerData.currentPrize.toStringAsFixed(1), fontSize: font14),
+                                          text: customerData.currentPrize!=0?customerData.currentPrize.toStringAsFixed(1):'Nil', fontSize: font14),
                                     ],
                                   ),
                                 ),
@@ -466,7 +466,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: customerData.remarks,
+                                text: customerData.remarks.isNotEmpty?customerData.remarks:'Nil',
                                 fontSize: font14),
                           ],
                         ),

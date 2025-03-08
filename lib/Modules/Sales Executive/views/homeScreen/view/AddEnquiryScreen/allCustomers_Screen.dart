@@ -35,9 +35,9 @@ class AllCustomersScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             child: Consumer<SalesExecutiveProvider>(
                 builder: (context34,saleExProvider,child) {
+                  print("ddddddddddddddd");
                 return SearchBar_Widget(
                   label: 'Search',
-
                   controller: saleExProvider.searchController,
                   readOnly: saleExProvider.selectedContainer.isEmpty?true:false,
                   containerWidget: saleExProvider.selectedContainer.isNotEmpty
@@ -77,7 +77,11 @@ class AllCustomersScreen extends StatelessWidget {
                     saleExProvider.showSearchFilters();
                   },
                   onChanged: (text) {
-                    saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,saleExProvider.selectedRoute,text);
+                    if(text.isNotEmpty){
+                      saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,saleExProvider.selectedRoute,text);
+                    }else{
+                      saleExProvider.clearAllCustomerSearch();
+                    }
                   },
                   suffixIcon: saleExProvider.isSearching
                       ? IconButton(

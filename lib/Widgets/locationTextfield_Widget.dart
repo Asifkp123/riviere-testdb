@@ -24,12 +24,27 @@ class LocationTextfield_Widget extends StatelessWidget {
         color:black0000,
       ),),
       decoration: InputDecoration(
-        focusedBorder: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        errorBorder: InputBorder.none,
-        disabledBorder: InputBorder.none,
+        filled: true,
+        fillColor: whiteFFFF,
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: whiteFFFF),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: whiteFFFF),
+        ),
+        // errorBorder:InputBorder.none,
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: whiteFFFF),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: whiteFFFF),
+        ),
         suffixIcon: IconButton(
-          icon: Image.asset('assets/mapButton.png'),
+          icon: Image.asset('assets/mapButton.png',scale: 3.5,),
           onPressed: onPressed,
         ),
       ),

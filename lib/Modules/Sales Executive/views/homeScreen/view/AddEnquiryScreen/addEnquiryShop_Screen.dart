@@ -320,7 +320,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         inputFormatters: [ LengthLimitingTextInputFormatter(10),],
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your Route';
+                            return 'Please enter your Building Number';
                           }
                           return null;
                         },
@@ -369,7 +369,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         title: "Floor",
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please enter your Region';
+                            return 'Please enter your Floor';
                           }
                           return null;
                         },
@@ -428,32 +428,24 @@ class AddEnquiryShop_Screen extends StatelessWidget {
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context12,provider,child) {
-                return Container(
-                    padding: const EdgeInsets.only(left: 12, top: 2),
-                    height: height / 18.7,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-                    child: LocationTextfield_Widget(
-                      controller: provider.enquiryCustomerBuildingLocationCt,
-                      readOnly: true,
-                      onPressed:() {
-                        callNext(  DetailedMapScreen (
-                          onLocationPicked: (LatLng location, String address) {
-                            provider.pickLocationLatAndLong(location,address);
-                            Navigator.pop(context);
-                          },
-                        ), context);
+                return   LocationTextfield_Widget(
+                  controller: provider.enquiryCustomerBuildingLocationCt,
+                  readOnly: true,
+                  onPressed:() {
+                    callNext(  DetailedMapScreen (
+                      onLocationPicked: (LatLng location, String address) {
+                        provider.pickLocationLatAndLong(location,address);
+                        Navigator.pop(context);
+                      },
+                    ), context);
 
-                      }, validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please select Building Location';
-                      }
-                      return null;
-                    },
-                    ));
+                  }, validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },
+                );
               }
           ),
 
@@ -622,16 +614,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context23,provider,child) {
-                return Container(
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.only(left: 12, top: 2),
-                    height: height / 18.7,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-                    child:  CalendarTextfield_Widget(controller:provider.enquiryCustomerFollowUpDateCt,));
+                return  CalendarTextfield_Widget(controller:provider.enquiryCustomerFollowUpDateCt,);
               }
           ),
           const SizedBox(height: 10),

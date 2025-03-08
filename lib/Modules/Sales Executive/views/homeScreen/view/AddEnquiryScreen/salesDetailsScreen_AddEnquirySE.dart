@@ -584,7 +584,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                     mainAxisAlignment: MainAxisAlignment.center,
                                                     children: [
                                                       Radio<String>(
-                                                        value: 'Weakly',
+                                                        value: 'Weekly',
                                                         activeColor: blue3F9D,
                                                         groupValue:item.plans,
                                                         onChanged:(String? value){
@@ -593,7 +593,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                                       ),
                                                       Text_Widget(
-                                                        text: 'Weakly',
+                                                        text: 'Weekly',
                                                         fontSize: 12.5,
                                                         fontweight: wt600,
                                                       ),
@@ -1393,7 +1393,6 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                           text: 'Submit',
                           width: width / 1.1,
                           onPressed: () async {
-
                             bool hasValidationErrors = false;
                             if (provider.petBottleList.any((element) => element.isSelected && element.plans.isEmpty)) {
                               provider.showSnackbar(context, "Please select pet bottle sale type");
@@ -1449,22 +1448,32 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                         });
                                       }
                                     }
-
-                                    customerDetailsModel.products.forEach((key, value) {
-                                      final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
-                                      final amount = value.price* value.salesCount;
-                                      items.add({
-                                        'name': value.productName,
-                                        'type': planType,
-                                        'quantity': value.salesCount,
-                                        'rate': value.price?.toString() ?? '0.00',
-                                        'amount': amount.toString(),
+                                    if(customerDetailsModel.products.isNotEmpty){
+                                      customerDetailsModel.products.forEach((key, value) {
+                                        final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
+                                        final amount = value.price* value.salesCount;
+                                        items.add({
+                                          'name': value.productName,
+                                          'type': planType,
+                                          'quantity': value.salesCount,
+                                          'rate': value.price?.toString() ?? '0.00',
+                                          'amount': amount.toString(),
+                                        });
                                       });
-                                    });
+                                    }
+                                    if(customerDetailsModel.coupons.isNotEmpty){
+                                      customerDetailsModel.coupons.forEach((key, value) {
+                                        items.add({
+                                          'name': value.name,
+                                          'type': 'Sale',
+                                          'quantity':1,
+                                          'rate': value.price?.toString() ?? '0.00',
+                                          'amount': value.price.toString(),
+                                        });
+                                      });
+                                    }
                                     agreementPro.updateIndex(1);
-                                    double totalAmount = items.fold(0.0, (price, element) =>
-                                    (price + double.parse(element['amount'])));
-
+                                    double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
                                     callNextReplacement(
                                         AgreementReceiptScreenSE(
                                           customerData: customerDetailsModel,
@@ -1475,8 +1484,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                           userPhone: userPhone,
                                           region: region,
                                           regionId: regionId, route: route, loginUserType: loginUserType,
-                                        ),
-                                        context
+                                        ),context
                                     );
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
