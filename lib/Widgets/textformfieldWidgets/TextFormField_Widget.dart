@@ -90,6 +90,7 @@ final bool? readOnly;
               onTap: onPressed,
               controller: controller,
               keyboardType: keyboardType ?? TextInputType.name,
+
               decoration: InputDecoration(
                 contentPadding: const EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                 hintText: hintText,

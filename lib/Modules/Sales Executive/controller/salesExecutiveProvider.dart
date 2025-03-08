@@ -661,7 +661,6 @@ fetchCustomerCategory(){
 
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
       String userPhone,String docId,String addedType,String fromWhere,String loginUserType) async {
-    print("entered to add enquiry "+addedType);
     HashMap<String, Object> enquiryMap = HashMap();
     HashMap<String, Object> customerMap = HashMap();
     DateTime now = DateTime.now();

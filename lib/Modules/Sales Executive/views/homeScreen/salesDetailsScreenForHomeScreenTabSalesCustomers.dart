@@ -296,7 +296,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                       color: grey9B9B,
                                       fontSize: font12),
                                   sizedBoxHT5,
-                                  Text_Widget(text: customerData.roomNumber, fontSize: font14),
+                                  Text_Widget(text: customerData.roomNumber.isNotEmpty?customerData.roomNumber:'Nil', fontSize: font14),
                                 ],
                               ),
                             )
@@ -405,7 +405,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: customerData.email, fontSize: font14),
+                                  text: customerData.email.isNotEmpty?customerData.email:'Nil', fontSize: font14),
                               sizedBoxHT10,
                               Text_Widget(
                                   text: "Location",
@@ -433,23 +433,23 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        sizedBoxHT10,
-                                        Text_Widget(
-                                            text: "Salesman",
-                                            color: grey9B9B,
-                                            fontSize: font12),
-                                        sizedBoxHT5,
-                                        Text_Widget(
-                                            text: "Salesman Name",
-                                            fontSize: font14),
-                                      ],
-                                    ),
-                                  ),
+                                  // Expanded(
+                                  //   child: Column(
+                                  //     crossAxisAlignment:
+                                  //         CrossAxisAlignment.start,
+                                  //     children: [
+                                  //       sizedBoxHT10,
+                                  //       Text_Widget(
+                                  //           text: "Salesman",
+                                  //           color: grey9B9B,
+                                  //           fontSize: font12),
+                                  //       sizedBoxHT5,
+                                  //       Text_Widget(
+                                  //           text: "Salesman Name",
+                                  //           fontSize: font14),
+                                  //     ],
+                                  //   ),
+                                  // ),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment:
@@ -476,7 +476,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: customerData.previousSupplier, fontSize: font14),
+                                  text: customerData.previousSupplier.isNotEmpty?customerData.previousSupplier:'Nil', fontSize: font14),
                               sizedBoxHT10,
                               Text_Widget(
                                   text: "Remarks",
@@ -484,7 +484,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: customerData.remarks,
+                                  text: customerData.remarks.isNotEmpty?customerData.remarks:"Nil",
                                   fontSize: font14),
                             ],
                           ),
@@ -683,6 +683,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT5,
+                    customerData.fiveGallonBottle!.deposit!=0?
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -699,8 +700,9 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           }
                         ),
                       ],
-                    ),
+                    ):const SizedBox.shrink(),
                     sizedBoxHT5,
+                    customerData.fiveGallonBottle!.facility!=0?
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -717,7 +719,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           }
                         ),
                       ],
-                    ),
+                    ):const SizedBox.shrink(),
                     sizedBoxHT5,
                     customerData.products.isNotEmpty? Row(
                       children: [
@@ -798,7 +800,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                           fontweight: wt600,
                         ),
                         Text_Widget(
-                          text: '${(customerData.fiveGallonBottle!.totalPrice+customerData.products.values.toList().fold(0.0, (price, element) => (price + element.price))).toStringAsFixed(2)} AED',
+                          text: "${customerData.totalAmount} AED",
                           fontSize: font14,
                           fontweight: wt600,
                         ),
