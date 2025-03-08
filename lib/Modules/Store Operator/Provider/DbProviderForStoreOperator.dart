@@ -215,6 +215,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   void updateStockTransferData(StockTransferClass data) {
     _stockTransferData = data;
+
     notifyListeners();
   }
 
@@ -350,15 +351,96 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
-  // get Five gallon name .....
+  List<Map<String, dynamic>> calculateProductRemaining(
+      List<Map<String, dynamic>> loadedProducts,
+      List<Map<String, dynamic>> unloadedProducts) {
 
-  String getFiveGallonProductName() {
-    if (fiveGallonList.isNotEmpty) {
-      return fiveGallonList.first.productName;
+    // Create a map to track products by NAME (not ID)
+    Map<String, Map<String, dynamic>> productMap = {};
+
+    // First, process all loaded products
+    for (var product in loadedProducts) {
+      // Use productName as the key instead of productId
+      String productName = product['productName'] ?? 'Unknown';
+      int quantity = product['quantity'] ?? 0;
+      String category = product['productCategory'] ?? '';
+
+      productMap[productName] = {
+        'productName': productName,
+        'quantity': quantity,
+        'productCategory': category,
+      };
     }
-    return "No product available";
+
+    // Then, subtract unloaded quantities
+    for (var product in unloadedProducts) {
+      // Use productName as the key instead of productId
+      String productName = product['productName'] ?? 'Unknown';
+      int unloadedQty = product['quantity'] ?? 0;
+
+      if (productMap.containsKey(productName)) {
+        // Product was both loaded and unloaded - update quantity
+        int currentQty = productMap[productName]!['quantity'] ?? 0;
+        productMap[productName]!['quantity'] = currentQty - unloadedQty;
+      } else {
+        // This product wasn't loaded, but somehow was unloaded
+        // Add to the map with negative quantity
+        productMap[productName] = {
+          'productName': productName,
+          'quantity': -unloadedQty,
+          'productCategory': product['productCategory'] ?? '',
+        };
+      }
+    }
+
+    // Filter out products with zero quantities
+    productMap.removeWhere((key, value) => (value['quantity'] ?? 0) <= 0);
+
+    // Convert to list
+    List<Map<String, dynamic>> result = productMap.values.toList();
+
+    // Sort the list if needed
+    result.sort((a, b) => (a['productName'] ?? '').compareTo(b['productName'] ?? ''));
+
+    return result;
   }
 
+
+  // calculateRemainingInventory moved outside of build method
+  Map<String, dynamic> calculateRemainingInventory(
+      dynamic stockDetails,
+      List<Map<String, dynamic>> loadedPetBottles,
+      List<Map<String, dynamic>> unloadedPetBottles,
+      List<Map<String, dynamic>> loadedAccessories,
+      List<Map<String, dynamic>> unloadedAccessories) {
+
+    // 1. Calculate 5-gallon bottle remaining quantities
+    int filledBottlesRemaining = (stockDetails.fiveGallonBottle ?? 0) -
+        (stockDetails.unloadedFiveGallonBottle ?? 0);
+
+    int emptyBottlesRemaining = (stockDetails.emptyFiveGallonBottle ?? 0) -
+        (stockDetails.unloadedEmptyFiveGallonBottle ?? 0);
+
+    // 2. Calculate pet bottle remaining quantities
+    List<Map<String, dynamic>> remainingPetBottles = calculateProductRemaining(
+        loadedPetBottles,
+        unloadedPetBottles
+    );
+
+    // 3. Calculate accessories remaining quantities
+    List<Map<String, dynamic>> remainingAccessories = calculateProductRemaining(
+        loadedAccessories,
+        unloadedAccessories
+    );
+
+    // Return all calculated values in a structured format
+    return {
+      'filledBottlesRemaining': filledBottlesRemaining,
+      'emptyBottlesRemaining': emptyBottlesRemaining,
+      'remainingPetBottles': remainingPetBottles,
+      'remainingAccessories': remainingAccessories
+    };
+  }
 
   TextEditingController loadingFiveGallonBottleController = TextEditingController();
   TextEditingController loadedEmptyFiveGallonBottleController = TextEditingController();

@@ -20,8 +20,9 @@ import '../../Widgets/textWidget/texts_Widget.dart';
 import 'modals/class.dart';
 
 class StockTransferDetailPage extends StatelessWidget {
-
-   StockTransferDetailPage({super.key, });
+  StockTransferDetailPage({
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +34,8 @@ class StockTransferDetailPage extends StatelessWidget {
       "assets/petBottles/petBottle.png",
       "assets/petBottles/petBottle.png",
     ];
-    final stockProvider = Provider.of<DbProviderForStoreOperator>(context);
+
+    final stockProvider = Provider.of<DbProviderForStoreOperator>(context); // Fixed generic type
     final stockDetails = stockProvider.stockTransferData;
     List<Map<String, dynamic>> loadedPetBottles = [];
     List<Map<String, dynamic>> loadedAccessories = [];
@@ -42,15 +44,15 @@ class StockTransferDetailPage extends StatelessWidget {
 
     if (stockProvider.stockTransferData?.otherProducts != null) {
       // Convert to the correct type before use
-      Map<String, dynamic> otherProducts = stockProvider.stockTransferData.otherProducts as Map<String, dynamic>;
+      Map<String, dynamic> otherProducts =
+      stockProvider.stockTransferData!.otherProducts as Map<String, dynamic>;
 
       // Safely access and cast the 'loaded' list
       if (otherProducts.containsKey('LOADED')) {
         List<dynamic> loadedProducts = otherProducts['LOADED'] as List<dynamic>;
 
         for (var product in loadedProducts) {
-          // Ensure product is a Map before accessing and has quantity > 0
-          if (product is Map && (product['quantity'] ?? 0) > 0) {
+          if (product is Map) {
             String category = product['productCategory']?.toString() ?? '';
             if (category == 'Pet Bottles') {
               loadedPetBottles.add(Map<String, dynamic>.from(product));
@@ -66,8 +68,7 @@ class StockTransferDetailPage extends StatelessWidget {
         List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<dynamic>;
 
         for (var product in unloadedProducts) {
-          // Ensure product is a Map before accessing and has quantity > 0
-          if (product is Map && (product['quantity'] ?? 0) > 0) {
+          if (product is Map) {
             String category = product['productCategory']?.toString() ?? '';
             if (category == 'Pet Bottles') {
               unloadedPetBottles.add(Map<String, dynamic>.from(product));
@@ -79,459 +80,596 @@ class StockTransferDetailPage extends StatelessWidget {
       }
     }
 
-    // Check for filled and empty 5-gallon bottles
-    bool hasFilledBottles = (stockDetails.fiveGallonBottle ?? 0) > 0;
-    bool hasEmptyBottles = (stockDetails.emptyFiveGallonBottle ?? 0) > 0;
+    bool hasLoadedItems = (stockDetails?.fiveGallonBottle ?? 0) > 0 ||
+        (stockDetails?.emptyFiveGallonBottle ?? 0) > 0 ||
+        loadedPetBottles.isNotEmpty ||
+        loadedAccessories.isNotEmpty;
 
-    // Check for unloaded filled and empty 5-gallon bottles
-    bool hasUnloadedFilledBottles = (stockDetails.unloadedFiveGallonBottle ?? 0) > 0;
-    bool hasUnloadedEmptyBottles = (stockDetails.unloadedEmptyFiveGallonBottle ?? 0) > 0;
-
-    // Check if any loaded items exist
-    bool hasLoadedItems = hasFilledBottles || hasEmptyBottles || loadedPetBottles.isNotEmpty || loadedAccessories.isNotEmpty;
-
-    // Check if any unloaded items exist
-    bool hasUnloadedItems = hasUnloadedFilledBottles || hasUnloadedEmptyBottles || unloadedPetBottles.isNotEmpty || unloadedAccessories.isNotEmpty;
+    bool hasUnloadedItems = (stockDetails?.unloadedFiveGallonBottle ?? 0) > 0 ||
+        (stockDetails?.unloadedEmptyFiveGallonBottle ?? 0) > 0 ||
+        unloadedPetBottles.isNotEmpty ||
+        unloadedAccessories.isNotEmpty;
 
 
+    List<Map<String, dynamic>> petBottlesToShow = [];
+    List<Map<String, dynamic>> accessoriesToShow = [];
 
 
+    if (hasLoadedItems && !hasUnloadedItems) {
+      petBottlesToShow = loadedPetBottles;
+      accessoriesToShow = loadedAccessories;
+    }
+
+    else if (!hasLoadedItems && hasUnloadedItems) {
+      petBottlesToShow = unloadedPetBottles;
+      accessoriesToShow = unloadedAccessories;
+    }
+
+    else if (hasLoadedItems && hasUnloadedItems) {
+      Map<String, dynamic> remainingInventory = stockProvider.calculateRemainingInventory(
+          stockDetails,
+          loadedPetBottles,
+          unloadedPetBottles,
+          loadedAccessories,
+          unloadedAccessories
+      );
+
+      petBottlesToShow = remainingInventory['remainingPetBottles'];
+      accessoriesToShow = remainingInventory['remainingAccessories'];
+      //
+      // print("Loaded Pet Bottles: $loadedPetBottles");
+      // print(" Unloaded Pet Bottles: $unloadedPetBottles");
+      // print(" Final Pet Bottles to Show: $petBottlesToShow");
+    }
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Scaffold(
-      backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(
-        title: 'Stock Transfer',
-        onBackPressed: () {
-          callNextReplacement(NavBar_storeOparator(), context);
-        },
-        height: height / 12.7,
-      ),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            child: Column(
-              children: [
-                if (hasLoadedItems)
-                  Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: StockTransferContainer_Widget_StockTranfer(
-                    title: 'Loaded',
-                    filledCount: stockDetails.fiveGallonBottle ?? 0,
-                    emptyCount: stockDetails.emptyFiveGallonBottle ?? 0,
-                    backgroundColor: green80FFBA,
-                    items: [
-                      ...loadedAccessories.map<Map<String, String>>((item) => {
-                        'label': (item['productName'] ?? 'Unknown').toString(),
-                        'count': (item['quantity'] ?? 0).toString(),
-                      }).toList(),
+    return Consumer<DbProviderForStoreOperator>(
+      builder: (context3,store,child) {
 
-                      ...loadedPetBottles.map<Map<String, String>>((item) => {
-                        'label': (item['productName'] ?? 'Unknown').toString(),
-                        'count': (item['quantity'] ?? 0).toString(),
-                      }).toList(),
-                    ],
-                    icon: CupertinoIcons.arrow_up_circle_fill,
-                    color: greenA140,
-                  ),
-                ),
-                if (hasLoadedItems)
-                sizedBoxHT10,
-
-                // if (showUnloaded || showBoth)
-                  Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: StockTransferContainer_Widget_StockTranfer(
-                      title: 'Unloaded',
-                      filledCount: stockDetails.unloadedFiveGallonBottle ?? 0,
-                      emptyCount: stockDetails.unloadedEmptyFiveGallonBottle ?? 0,
-                      backgroundColor: peechFE4E0,
-                      items: [
-                        ...unloadedAccessories.map<Map<String, String>>((item) => {
-                          'label': (item['productName'] ?? 'Unknown').toString(),
-                          'count': (item['quantity'] ?? 0).toString(),
-                        }).toList(),
-
-                        ...unloadedPetBottles.map<Map<String, String>>((item) => {
-                          'label': (item['productName'] ?? 'Unknown').toString(),
-                          'count': (item['quantity'] ?? 0).toString(),
-                        }).toList(),
-                      ],
-
-                      icon: CupertinoIcons.arrow_down_circle_fill,
-                      color: Color(0xff5D5D5D),
-                    ),
-                  ),
-                if (hasUnloadedItems)
-                sizedBoxHT5,
-                // Transfer Preview text
-                // if (showLoaded || showBoth)
-                if (hasLoadedItems)
-                  Row(
+        return Scaffold(
+          backgroundColor: whiteF7F7,
+          appBar: Appbar_Widget(
+            title: 'Stock Transfer',
+            onBackPressed: () {
+              callNextReplacement(NavBar_storeOparator(), context);
+            },
+            height: height / 12.7,
+          ),
+          body: Stack(
+            children: [
+              SingleChildScrollView(
+                child: Column(
                   children: [
+                    if (hasLoadedItems)
+                      Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: StockTransferContainer_Widget_StockTranfer(
+                          title: 'Loaded',
+                          filledCount: stockDetails.fiveGallonBottle ?? 0,
+                          emptyCount: stockDetails.emptyFiveGallonBottle ?? 0,
+                          backgroundColor: green80FFBA,
+                          items: [
+                            ...loadedAccessories
+                                .map<Map<String, String>>((item) => {
+                                      'label': (item['productName'] ?? 'Unknown')
+                                          .toString(),
+                                      'count': (item['quantity'] ?? 0).toString(),
+                                    })
+                                .toList(),
+                            ...loadedPetBottles
+                                .map<Map<String, String>>((item) => {
+                                      'label': (item['productName'] ?? 'Unknown')
+                                          .toString(),
+                                      'count': (item['quantity'] ?? 0).toString(),
+                                    })
+                                .toList(),
+                          ],
+                          icon: CupertinoIcons.arrow_up_circle_fill,
+                          color: greenA140,
+                        ),
+                      ),
+                      sizedBoxHT10,
+
+                    if (hasUnloadedItems)
                     Padding(
-                      padding: const EdgeInsets.only(left: 15, bottom: 15),
-                      child: Text_Widget(
-                        text: 'Transfer Preview',
-                        fontSize: font16,
-                        fontweight: wt600,
-                        color: black1111,
+                      padding: const EdgeInsets.all(10),
+                      child: StockTransferContainer_Widget_StockTranfer(
+                        title: 'Unloaded',
+                        filledCount: stockDetails.unloadedFiveGallonBottle ?? 0,
+                        emptyCount: stockDetails.unloadedEmptyFiveGallonBottle ?? 0,
+                        backgroundColor: peechFE4E0,
+                        items: [
+                          ...unloadedAccessories
+                              .map<Map<String, String>>((item) => {
+                                    'label': (item['productName'] ?? 'Unknown')
+                                        .toString(),
+                                    'count': (item['quantity'] ?? 0).toString(),
+                                  })
+                              .toList(),
+                          ...unloadedPetBottles
+                              .map<Map<String, String>>((item) => {
+                                    'label': (item['productName'] ?? 'Unknown')
+                                        .toString(),
+                                    'count': (item['quantity'] ?? 0).toString(),
+                                  })
+                              .toList(),
+                        ],
+                        icon: CupertinoIcons.arrow_down_circle_fill,
+                        color: Color(0xff5D5D5D),
                       ),
                     ),
-                  ],
-                ),
-                // if (showLoaded || showBoth)
-                Capacuty100_Container(
-                  backgroundColor: whiteFFFF,
-                ),
-
-
-                if (loadedPetBottles.isNotEmpty)
-                Row(
-                  children: [
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(left: 15, top: 5, bottom: 5),
-                      child: Text_Widget(
-                        text: 'Pet Bottles',
-                        fontSize: font16,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                    ),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14.0),
-                  child: Container(
-                    child: loadedPetBottles.isNotEmpty?
-                        
-                    ListView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: loadedPetBottles.length,
-                      shrinkWrap: true,
-                      itemBuilder: (BuildContext context, int index) {
-                        final petBottle = loadedPetBottles[index];
-                        return Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-                          margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
-                          width: width / 1.1,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(15),
-                            color: whiteFFFF,
+                    if (hasUnloadedItems) sizedBoxHT5,
+                    // Transfer Preview text
+                    // if (showLoaded || showBoth)
+                    if (hasLoadedItems)
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 15, bottom: 15),
+                            child: Text_Widget(
+                              text: 'Transfer Preview',
+                              fontSize: font16,
+                              fontweight: wt600,
+                              color: black1111,
+                            ),
                           ),
-                          child: Row(
+                        ],
+                      ),
+                    // if (showLoaded || showBoth)
+                    Container(
+                      height: height / 10,
+                      width: width / 1.1,
+                      margin: EdgeInsets.only(top: 5, left: 16, right: 16),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
-                              Container(
-                                height: 50,
-                                width: 50,
-                                margin: EdgeInsets.only(right: 10),
-                                padding: EdgeInsets.all(3),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(10),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: grey0D0D,
-                                      blurRadius: 1,
-                                      spreadRadius: 1,
-                                    ),
-                                  ],
-                                  color: whiteFFFF,
-                                ),
-                                child:
-                                Image.asset(PetBottlesImages[index], scale: 3),
+                              Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 8,
+                                    backgroundColor: blue8ED0,
+                                  ),
+                                  sizedBoxWT10,
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: ((int.tryParse(store.loadingFiveGallonBottleController.text) ?? 0) -
+                                            (int.tryParse(store.unloadedFiveGallonBottleController.text) ?? 0)).toString(),
+                                        color: violet3F9D,
+                                        fontSize: font14,
+                                        fontweight: wt600,
+                                      ),
+                                      Text_Widget(
+                                        text: "Filled",
+                                        color: grey5454,
+                                        fontSize: font12,
+                                        fontweight: wt400,
+                                      ),
+                                    ],
+                                  )
+                                ],
                               ),
-                              Text_Widget(
-                                text: petBottle['productName'] ?? 'Unknown',
-                                fontSize: font14,
+                              Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 8,
+                                    backgroundColor: grey7C7C,
+                                  ),
+                                  sizedBoxWT10,
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: "13",
+                                        color: violet3F9D,
+                                        fontSize: font14,
+                                        fontweight: wt600,
+                                      ),
+                                      Text_Widget(
+                                        text: "Damaged",
+                                        color: grey5454,
+                                        fontSize: font12,
+                                        fontweight: wt400,
+                                      ),
+                                    ],
+                                  )
+                                ],
                               ),
-                              const Spacer(),
-                              Text_Widget(
-                                text: '${petBottle['quantity'] ?? 0}',
-                                fontSize: font16,
-                                fontweight: wt600,
+                              Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 8,
+                                    backgroundColor: greyE9E9,
+                                  ),
+                                  sizedBoxWT10,
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: ((int.tryParse(store.loadedEmptyFiveGallonBottleController.text) ?? 0) -
+                                            (int.tryParse(store.unloadedEmptyFiveGallonBottleController.text) ?? 0)).toString(),
+                                        color: violet3F9D,
+                                        fontSize: font14,
+                                        fontweight: wt600,
+                                      ),
+                                      Text_Widget(
+                                        text: "Empty",
+                                        color: grey5454,
+                                        fontSize: font12,
+                                        fontweight: wt400,
+                                      ),
+                                    ],
+                                  )
+                                ],
                               ),
                             ],
                           ),
-                        );
-                      },
-
-                    ):Container()
-                  )
-                ),
-                if (loadedAccessories.isNotEmpty)
-                Row(
-                  children: [
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(left: 15, top: 5, bottom: 5),
-                      child: Text_Widget(
-                        text: 'Accessories',
-                        fontSize: font16,
-                        fontweight: wt600,
-                        color: black1111,
+                        ],
                       ),
                     ),
+
+
+                      Row(
+                        children: [
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                            child: Text_Widget(
+                              text: 'Pet Bottles',
+                              fontSize: font16,
+                              fontweight: wt600,
+                              color: black1111,
+                            ),
+                          ),
+                        ],
+                      ),
+                    Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                        child: Container(
+                            child:  petBottlesToShow.isNotEmpty
+                                ? ListView.builder(
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemCount:  petBottlesToShow.length,
+                                    shrinkWrap: true,
+                                    itemBuilder: (BuildContext context, int index) {
+                                      final petBottle = petBottlesToShow[index];
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 10, horizontal: 10),
+                                        margin: EdgeInsets.symmetric(
+                                            horizontal: 3, vertical: 8),
+                                        width: width / 1.1,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(15),
+                                          color: whiteFFFF,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              height: 50,
+                                              width: 50,
+                                              margin: EdgeInsets.only(right: 10),
+                                              padding: EdgeInsets.all(3),
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: grey0D0D,
+                                                    blurRadius: 1,
+                                                    spreadRadius: 1,
+                                                  ),
+                                                ],
+                                                color: whiteFFFF,
+                                              ),
+                                              child: Image.asset(
+                                                  "assets/petBottles/petBottle.png",
+                                                  scale: 3),
+                                            ),
+                                            Text_Widget(
+                                              text: petBottle['productName'] ??
+                                                  'Unknown',
+                                              fontSize: font14,
+                                            ),
+                                            const Spacer(),
+                                            Text_Widget(
+                                              text: '${petBottle['quantity'] ?? 0}',
+                                              fontSize: font16,
+                                              fontweight: wt600,
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  )
+                                : Container())),
+                      Row(
+                        children: [
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                            child: Text_Widget(
+                              text: 'Accessories',
+                              fontSize: font16,
+                              fontweight: wt600,
+                              color: black1111,
+                            ),
+                          ),
+                        ],
+                      ),
+                    Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                        child: Container(
+                            child: accessoriesToShow.isNotEmpty
+                                ? ListView.builder(
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemCount: accessoriesToShow.length,
+                                    shrinkWrap: true,
+                                    itemBuilder: (BuildContext context, int index) {
+                                      final accessories = accessoriesToShow[index];
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 10, horizontal: 10),
+                                        margin: EdgeInsets.symmetric(
+                                            horizontal: 3, vertical: 8),
+                                        width: width / 1.1,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(15),
+                                          color: whiteFFFF,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              height: 50,
+                                              width: 50,
+                                              margin: EdgeInsets.only(right: 10),
+                                              padding: EdgeInsets.all(3),
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(10),
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: grey0D0D,
+                                                    blurRadius: 1,
+                                                    spreadRadius: 1,
+                                                  ),
+                                                ],
+                                                color: whiteFFFF,
+                                              ),
+                                              child: Image.asset(
+                                                  PetBottlesImages[index],
+                                                  scale: 3),
+                                            ),
+                                            Text_Widget(
+                                              text: accessories['productName'] ??
+                                                  'Unknown',
+                                              fontSize: font14,
+                                            ),
+                                            const Spacer(),
+                                            Text_Widget(
+                                              text:
+                                                  '${accessories['quantity'] ?? 0}',
+                                              fontSize: font16,
+                                              fontweight: wt600,
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  )
+                                :Center(child: Text("No Accessories Available")),)),
+                    // sizedBoxHT15,
+
+                    // if (showUnloaded || showBoth)
+                    // Row(
+                    //   children: [
+                    //     Padding(
+                    //       padding: const EdgeInsets.only(left: 15, bottom: 15),
+                    //       child: Text_Widget(
+                    //         text: 'Transfer Preview',
+                    //         fontSize: font16,
+                    //         fontweight: wt600,
+                    //         color: black1111,
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
+                    // if (showUnloaded || showBoth)
+                    // Capacuty100_Container(
+                    //   backgroundColor: whiteFFFF,
+                    // ),
+                    //
+                    // // TransferpreviewchartWidget(),
+                    // sizedBoxHT10,
+                    // // Products
+                    // if (showUnloaded || showBoth)
+                    // Row(
+                    //   children: [
+                    //     Padding(
+                    //       padding:
+                    //       const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                    //       child: Text_Widget(
+                    //         text: 'Pet Bottles',
+                    //         fontSize: font16,
+                    //         fontweight: wt600,
+                    //         color: black1111,
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
+                    // Padding(
+                    //     padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                    //     child: Container(
+                    //         child: unloadedPetBottles.isNotEmpty?
+                    //
+                    //         ListView.builder(
+                    //           physics: const NeverScrollableScrollPhysics(),
+                    //           itemCount: unloadedPetBottles.length,
+                    //           shrinkWrap: true,
+                    //           itemBuilder: (BuildContext context, int index) {
+                    //             final petBottle = unloadedPetBottles[index];
+                    //             return Container(
+                    //               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                    //               margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                    //               width: width / 1.1,
+                    //               decoration: BoxDecoration(
+                    //                 borderRadius: BorderRadius.circular(15),
+                    //                 color: whiteFFFF,
+                    //               ),
+                    //               child: Row(
+                    //                 children: [
+                    //                   Container(
+                    //                     height: 50,
+                    //                     width: 50,
+                    //                     margin: EdgeInsets.only(right: 10),
+                    //                     padding: EdgeInsets.all(3),
+                    //                     decoration: BoxDecoration(
+                    //                       borderRadius: BorderRadius.circular(10),
+                    //                       boxShadow: const [
+                    //                         BoxShadow(
+                    //                           color: grey0D0D,
+                    //                           blurRadius: 1,
+                    //                           spreadRadius: 1,
+                    //                         ),
+                    //                       ],
+                    //                       color: whiteFFFF,
+                    //                     ),
+                    //                     child:
+                    //                     Image.asset(PetBottlesImages[index], scale: 3),
+                    //                   ),
+                    //                   Text_Widget(
+                    //                     text: petBottle['productName'] ?? 'Unknown',
+                    //                     fontSize: font14,
+                    //                   ),
+                    //                   const Spacer(),
+                    //                   Text_Widget(
+                    //                     text: '${petBottle['quantity'] ?? 0}',
+                    //                     fontSize: font16,
+                    //                     fontweight: wt600,
+                    //                   ),
+                    //                 ],
+                    //               ),
+                    //             );
+                    //           },
+                    //         ):Container()
+                    //     )
+                    // ),
+                    // if (showUnloaded || showBoth)
+                    // Row(
+                    //   children: [
+                    //     Padding(
+                    //       padding:
+                    //       const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                    //       child: Text_Widget(
+                    //         text: 'Accessories',
+                    //         fontSize: font16,
+                    //         fontweight: wt600,
+                    //         color: black1111,
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
+                    // if (showUnloaded || showBoth)
+                    // Padding(
+                    //     padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                    //     child: Container(
+                    //         child: unloadedAccessories.isNotEmpty?
+                    //
+                    //         ListView.builder(
+                    //           physics: const NeverScrollableScrollPhysics(),
+                    //           itemCount: unloadedAccessories.length,
+                    //           shrinkWrap: true,
+                    //           itemBuilder: (BuildContext context, int index) {
+                    //             final accessories = unloadedAccessories[index];
+                    //             return Container(
+                    //               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                    //               margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                    //               width: width / 1.1,
+                    //               decoration: BoxDecoration(
+                    //                 borderRadius: BorderRadius.circular(15),
+                    //                 color: whiteFFFF,
+                    //               ),
+                    //               child: Row(
+                    //                 children: [
+                    //                   Container(
+                    //                     height: 50,
+                    //                     width: 50,
+                    //                     margin: EdgeInsets.only(right: 10),
+                    //                     padding: EdgeInsets.all(3),
+                    //                     decoration: BoxDecoration(
+                    //                       borderRadius: BorderRadius.circular(10),
+                    //                       boxShadow: const [
+                    //                         BoxShadow(
+                    //                           color: grey0D0D,
+                    //                           blurRadius: 1,
+                    //                           spreadRadius: 1,
+                    //                         ),
+                    //                       ],
+                    //                       color: whiteFFFF,
+                    //                     ),
+                    //                     child:
+                    //                     Image.asset(PetBottlesImages[index], scale: 3),
+                    //                   ),
+                    //                   Text_Widget(
+                    //                     text: accessories['productName'] ?? 'Unknown',
+                    //                     fontSize: font14,
+                    //                   ),
+                    //                   const Spacer(),
+                    //                   Text_Widget(
+                    //                     text: '${accessories['quantity'] ?? 0}',
+                    //                     fontSize: font16,
+                    //                     fontweight: wt600,
+                    //                   ),
+                    //                 ],
+                    //               ),
+                    //             );
+                    //           },
+                    //         ):Container()
+                    //     )
+                    // ),
                   ],
                 ),
-                Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14.0),
-                    child: Container(
-                        child: loadedAccessories.isNotEmpty?
-                        ListView.builder(
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: loadedAccessories.length,
-                          shrinkWrap: true,
-                          itemBuilder: (BuildContext context, int index) {
-                            final accessories = loadedAccessories[index];
-                            return Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-                              margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
-                              width: width / 1.1,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(15),
-                                color: whiteFFFF,
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    height: 50,
-                                    width: 50,
-                                    margin: EdgeInsets.only(right: 10),
-                                    padding: EdgeInsets.all(3),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: grey0D0D,
-                                          blurRadius: 1,
-                                          spreadRadius: 1,
-                                        ),
-                                      ],
-                                      color: whiteFFFF,
-                                    ),
-                                    child:
-                                    Image.asset(PetBottlesImages[index], scale: 3),
-                                  ),
-                                  Text_Widget(
-                                    text: accessories['productName'] ?? 'Unknown',
-                                    fontSize: font14,
-                                  ),
-                                  const Spacer(),
-                                  Text_Widget(
-                                    text: '${accessories['quantity'] ?? 0}',
-                                    fontSize: font16,
-                                    fontweight: wt600,
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ):Container()
-                    )
-                ),
-                // sizedBoxHT15,
-
-                // if (showUnloaded || showBoth)
-                // Row(
-                //   children: [
-                //     Padding(
-                //       padding: const EdgeInsets.only(left: 15, bottom: 15),
-                //       child: Text_Widget(
-                //         text: 'Transfer Preview',
-                //         fontSize: font16,
-                //         fontweight: wt600,
-                //         color: black1111,
-                //       ),
-                //     ),
-                //   ],
-                // ),
-                // if (showUnloaded || showBoth)
-                // Capacuty100_Container(
-                //   backgroundColor: whiteFFFF,
-                // ),
-                //
-                // // TransferpreviewchartWidget(),
-                // sizedBoxHT10,
-                // // Products
-                // if (showUnloaded || showBoth)
-                // Row(
-                //   children: [
-                //     Padding(
-                //       padding:
-                //       const EdgeInsets.only(left: 15, top: 5, bottom: 5),
-                //       child: Text_Widget(
-                //         text: 'Pet Bottles',
-                //         fontSize: font16,
-                //         fontweight: wt600,
-                //         color: black1111,
-                //       ),
-                //     ),
-                //   ],
-                // ),
-                // Padding(
-                //     padding: const EdgeInsets.symmetric(horizontal: 14.0),
-                //     child: Container(
-                //         child: unloadedPetBottles.isNotEmpty?
-                //
-                //         ListView.builder(
-                //           physics: const NeverScrollableScrollPhysics(),
-                //           itemCount: unloadedPetBottles.length,
-                //           shrinkWrap: true,
-                //           itemBuilder: (BuildContext context, int index) {
-                //             final petBottle = unloadedPetBottles[index];
-                //             return Container(
-                //               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-                //               margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
-                //               width: width / 1.1,
-                //               decoration: BoxDecoration(
-                //                 borderRadius: BorderRadius.circular(15),
-                //                 color: whiteFFFF,
-                //               ),
-                //               child: Row(
-                //                 children: [
-                //                   Container(
-                //                     height: 50,
-                //                     width: 50,
-                //                     margin: EdgeInsets.only(right: 10),
-                //                     padding: EdgeInsets.all(3),
-                //                     decoration: BoxDecoration(
-                //                       borderRadius: BorderRadius.circular(10),
-                //                       boxShadow: const [
-                //                         BoxShadow(
-                //                           color: grey0D0D,
-                //                           blurRadius: 1,
-                //                           spreadRadius: 1,
-                //                         ),
-                //                       ],
-                //                       color: whiteFFFF,
-                //                     ),
-                //                     child:
-                //                     Image.asset(PetBottlesImages[index], scale: 3),
-                //                   ),
-                //                   Text_Widget(
-                //                     text: petBottle['productName'] ?? 'Unknown',
-                //                     fontSize: font14,
-                //                   ),
-                //                   const Spacer(),
-                //                   Text_Widget(
-                //                     text: '${petBottle['quantity'] ?? 0}',
-                //                     fontSize: font16,
-                //                     fontweight: wt600,
-                //                   ),
-                //                 ],
-                //               ),
-                //             );
-                //           },
-                //         ):Container()
-                //     )
-                // ),
-                // if (showUnloaded || showBoth)
-                // Row(
-                //   children: [
-                //     Padding(
-                //       padding:
-                //       const EdgeInsets.only(left: 15, top: 5, bottom: 5),
-                //       child: Text_Widget(
-                //         text: 'Accessories',
-                //         fontSize: font16,
-                //         fontweight: wt600,
-                //         color: black1111,
-                //       ),
-                //     ),
-                //   ],
-                // ),
-                // if (showUnloaded || showBoth)
-                // Padding(
-                //     padding: const EdgeInsets.symmetric(horizontal: 14.0),
-                //     child: Container(
-                //         child: unloadedAccessories.isNotEmpty?
-                //
-                //         ListView.builder(
-                //           physics: const NeverScrollableScrollPhysics(),
-                //           itemCount: unloadedAccessories.length,
-                //           shrinkWrap: true,
-                //           itemBuilder: (BuildContext context, int index) {
-                //             final accessories = unloadedAccessories[index];
-                //             return Container(
-                //               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-                //               margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
-                //               width: width / 1.1,
-                //               decoration: BoxDecoration(
-                //                 borderRadius: BorderRadius.circular(15),
-                //                 color: whiteFFFF,
-                //               ),
-                //               child: Row(
-                //                 children: [
-                //                   Container(
-                //                     height: 50,
-                //                     width: 50,
-                //                     margin: EdgeInsets.only(right: 10),
-                //                     padding: EdgeInsets.all(3),
-                //                     decoration: BoxDecoration(
-                //                       borderRadius: BorderRadius.circular(10),
-                //                       boxShadow: const [
-                //                         BoxShadow(
-                //                           color: grey0D0D,
-                //                           blurRadius: 1,
-                //                           spreadRadius: 1,
-                //                         ),
-                //                       ],
-                //                       color: whiteFFFF,
-                //                     ),
-                //                     child:
-                //                     Image.asset(PetBottlesImages[index], scale: 3),
-                //                   ),
-                //                   Text_Widget(
-                //                     text: accessories['productName'] ?? 'Unknown',
-                //                     fontSize: font14,
-                //                   ),
-                //                   const Spacer(),
-                //                   Text_Widget(
-                //                     text: '${accessories['quantity'] ?? 0}',
-                //                     fontSize: font16,
-                //                     fontweight: wt600,
-                //                   ),
-                //                 ],
-                //               ),
-                //             );
-                //           },
-                //         ):Container()
-                //     )
-                // ),
-              ],
-            ),
+              ),
+              // Positioned(
+              //   top: height / 1.38,
+              //   // top: 650,
+              //   child:
+              // ),
+            ],
           ),
-          // Positioned(
-          //   top: height / 1.38,
-          //   // top: 650,
-          //   child:
-          // ),
-        ],
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
-        child: PrimaryButton_Widget(
-            text: "Submit",
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (BuildContext context) {
-                  // return AlertBox_ProcessCompleted();
-                  return AlertBox_ProcessCompleted(
-                    stockTransfer3ForStoreOperator: true,
-                    stockTransferScreenForDriver: false,
-                    fromStoreManagerInventory: false,
-                    fromStoreManagerStockTransfer: false,
-                    stockTransferScreenForSalesExecutive: false,
-                    stockTransferScreenForStoreManagerWeb: false,
-                    stockInventoryTransferScreenForStoreManagerWeb: false,
+          bottomNavigationBar: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
+            child: PrimaryButton_Widget(
+                text: "Submit",
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      // return AlertBox_ProcessCompleted();
+                      return AlertBox_ProcessCompleted(
+                        stockTransfer3ForStoreOperator: true,
+                        stockTransferScreenForDriver: false,
+                        fromStoreManagerInventory: false,
+                        fromStoreManagerStockTransfer: false,
+                        stockTransferScreenForSalesExecutive: false,
+                        stockTransferScreenForStoreManagerWeb: false,
+                        stockInventoryTransferScreenForStoreManagerWeb: false,
+                      );
+                    },
                   );
-                },
-              );
-            }),
-        // child: AlertBox_ProcessCompleted(),
-      ),
+                }),
+            // child: AlertBox_ProcessCompleted(),
+          ),
+        );
+      }
     );
   }
 }
@@ -672,7 +810,7 @@ class StockTransferContainer_Widget_StockTranfer extends StatelessWidget {
             children: items.map((item) {
               return Container(
                 padding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   color: whiteFFFF,

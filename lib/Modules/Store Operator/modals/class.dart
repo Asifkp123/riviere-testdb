@@ -15,7 +15,7 @@ class LoadedClass {
     this.productName = '',
     this.productCategory = '',
     this.quantity = 0,
-  }) : controller = TextEditingController(text: "0");
+  }) : controller = TextEditingController();
 }
 
 
@@ -31,7 +31,7 @@ class UnloadedClass {
     this.productName = '',
     this.productCategory = '',
     this.quantity = 0,
-  }) : controller = TextEditingController(text: "0");
+  }) : controller = TextEditingController();
 }
 
 
