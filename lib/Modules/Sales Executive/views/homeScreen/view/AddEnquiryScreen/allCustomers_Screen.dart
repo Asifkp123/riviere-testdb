@@ -35,7 +35,6 @@ class AllCustomersScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
             child: Consumer<SalesExecutiveProvider>(
                 builder: (context34,saleExProvider,child) {
-                  print("ddddddddddddddd");
                 return SearchBar_Widget(
                   label: 'Search',
                   controller: saleExProvider.searchController,
@@ -80,7 +79,7 @@ class AllCustomersScreen extends StatelessWidget {
                     if(text.isNotEmpty){
                       saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,saleExProvider.selectedRoute,text);
                     }else{
-                      saleExProvider.clearAllCustomerSearch();
+                      saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,saleExProvider.selectedRoute,"");
                     }
                   },
                   suffixIcon: saleExProvider.isSearching
@@ -298,8 +297,8 @@ class AllCustomersScreen extends StatelessWidget {
           ),
           Consumer2<SalesExecutiveProvider,MainProvider>(
             builder: (context15,salesExPro,mainPro,child) {
-              return
-                salesExPro.isLoadingCustomers?
+              print("sxjjjjjjjjjj: "+salesExPro.searchAllCustomersList.length.toString());
+              return salesExPro.isLoadingCustomers?
                 Image.asset('assets/loading.gif', scale: 4.5,):
                 salesExPro.searchAllCustomersList.isEmpty?SizedBox(
                   height: height/2,

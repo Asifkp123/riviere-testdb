@@ -134,7 +134,7 @@ class SidebarForAdmin extends StatelessWidget {
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/card_membership.png",
-              label: 'Subscription Prize',
+              label: 'Subscription Price',
               selected: sidebarProvider.selectedIndex == 12,
               onTap: () => sidebarProvider.setSelectedIndex(12),
             ),

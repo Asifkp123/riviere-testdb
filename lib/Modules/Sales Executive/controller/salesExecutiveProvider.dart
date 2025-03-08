@@ -657,6 +657,12 @@ fetchCustomerCategory(){
     isEnquiryLoading=false;
     notifyListeners();
   }
+  double enquiryBottlePrice=0;
+  fetchBottlePriceCalculation(String bottleCount){
+    int requiredBottle = bottleCount.isNotEmpty ? int.tryParse(bottleCount) ?? 1 : 1; // Default to 1 if empty or invalid
+    enquiryBottlePrice=waterPrice*requiredBottle;
+    notifyListeners();
+  }
 
 
   addEnquiry(BuildContext context,String route,String region,String regionId,String userName,String userId,
@@ -982,6 +988,7 @@ if(fromWhere == "NEW"){
      enquiryFollowUpDate=DateTime.now();
      enquiryBuildingLocationLatitude=0;
      enquiryBuildingLocationLongitude=0;
+    enquiryBottlePrice=0;
     enquiryCustomerDeliveryDayCt.text="";
      paymentMode="";
      paymentTerm="";
@@ -1612,7 +1619,7 @@ homeListLoaderOn(){
           map["ROOM_NUMBER"] ?? '',
           map["FLOOR"] ?? '',
           map["REQUIRED_BOTTLES"] ?? 0,
-          map["BOTTLE_PRIZE"] ?? 0,
+          map["BOTTLE_PRICE"] ?? 0,
             enquiryDate,
             followUpDate
         ));
@@ -1838,90 +1845,107 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
   }
 
   List<EnquiryModel>searchAllCustomersList=[];
-fetchAllCustomers(String fromWhere,String userId,String regionId,String route,String query) async {
-  loadingCustomersOn();
-  customersList.clear();
-  searchAllCustomersList.clear();
-  QuerySnapshot<Map<String, dynamic>> nameSnapshot;
-  QuerySnapshot<Map<String, dynamic>> numberSnapshot;
-  switch(fromWhere){
-    case "Customer":
-      nameSnapshot= await db
-          .collection('CUSTOMERS')
-          .where("REGION_ID",isEqualTo:regionId)
-          .where("ROUTE",isEqualTo:route)
-          .where('NAME_SEARCH', isGreaterThanOrEqualTo: query.toLowerCase().trim())
-          .where('NAME_SEARCH', isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff'.trim())
-          .get();
-      numberSnapshot=await db
-          .collection('CUSTOMERS')
-          .where("REGION_ID",isEqualTo:regionId)
-          .where("ROUTE",isEqualTo:route)
-          .where('PHONE', isGreaterThanOrEqualTo: query.trim())
-          .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff'.trim())
-          .get();
-      break;
-    default:
-      nameSnapshot= await db
-          .collection('CUSTOMERS')
-          .where('BUILDING_NAME_SEARCH', isGreaterThanOrEqualTo: query.toLowerCase())
-          .where('BUILDING_NAME_SEARCH', isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
-          .get();
-      numberSnapshot=await db
-          .collection('CUSTOMERS')
-          .where('BUILDING_NUMBER', isGreaterThanOrEqualTo: query)
-          .where('BUILDING_NUMBER', isLessThanOrEqualTo: '$query\uf8ff')
-          .get();
-      break;
-  }
 
+  fetchAllCustomers(String fromWhere, String userId, String regionId, String route, String query) async {
+    loadingCustomersOn();
+    customersList.clear();
+    searchAllCustomersList.clear();
 
-  final combinedResults = [
-    ...nameSnapshot.docs,
-    ...numberSnapshot.docs,
-  ];
-   customersList.clear();
-searchAllCustomersList.clear();
-if(query.isNotEmpty){
-  for (var element in combinedResults) {
-    Map<String, dynamic> map = element.data();
-    DateTime enquiryDate=DateTime.now();
-    DateTime followUpDate=DateTime.now();
-    if (map['ENQUIRY_DATE'] != null) {
-      Timestamp timestamp = map['ENQUIRY_DATE'];
-      enquiryDate= timestamp.toDate();
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> combinedResults = [];
+
+    switch (fromWhere) {
+      case "Customer":
+        if (query.isNotEmpty) {
+          // Search with filter
+          final nameSnapshot = await db
+              .collection('CUSTOMERS')
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ROUTE", isEqualTo: route)
+              .where('NAME_SEARCH', isGreaterThanOrEqualTo: query.toLowerCase().trim())
+              .where('NAME_SEARCH', isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff'.trim())
+              .get();
+
+          final numberSnapshot = await db
+              .collection('CUSTOMERS')
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ROUTE", isEqualTo: route)
+              .where('PHONE', isGreaterThanOrEqualTo: query.trim())
+              .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff'.trim())
+              .get();
+
+          combinedResults = [
+            ...nameSnapshot.docs,
+            ...numberSnapshot.docs,
+          ];
+        }
+        break;
+
+      default:
+        if (query.isNotEmpty) {
+          // Search with filter
+          final nameSnapshot = await db
+              .collection('CUSTOMERS')
+              .where('BUILDING_NAME_SEARCH', isGreaterThanOrEqualTo: query.toLowerCase())
+              .where('BUILDING_NAME_SEARCH', isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff')
+              .get();
+
+          final numberSnapshot = await db
+              .collection('CUSTOMERS')
+              .where('BUILDING_NUMBER', isGreaterThanOrEqualTo: query)
+              .where('BUILDING_NUMBER', isLessThanOrEqualTo: '$query\uf8ff')
+              .get();
+
+          combinedResults = [
+            ...nameSnapshot.docs,
+            ...numberSnapshot.docs,
+          ];
+        }
+        break;
     }
-    if (map['FOLLOW_UP_DATE'] != null) {
-      Timestamp timestamp = map['FOLLOW_UP_DATE'];
-      followUpDate= timestamp.toDate();
+
+    // Process results
+    customersList.clear();
+    searchAllCustomersList.clear();
+
+    for (var element in combinedResults) {
+      Map<String, dynamic> map = element.data();
+      DateTime enquiryDate = DateTime.now();
+      DateTime followUpDate = DateTime.now();
+
+      if (map['ENQUIRY_DATE'] != null) {
+        Timestamp timestamp = map['ENQUIRY_DATE'];
+        enquiryDate = timestamp.toDate();
+      }
+
+      if (map['FOLLOW_UP_DATE'] != null) {
+        Timestamp timestamp = map['FOLLOW_UP_DATE'];
+        followUpDate = timestamp.toDate();
+      }
+
+      searchAllCustomersList.add(EnquiryModel(
+          map["ENQUIRY_ID"] ?? "",
+          map["CUSTOMER_CATEGORY"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["NAME"] ?? "",
+          map["PHONE"] ?? "",
+          element.id,
+          map["ROUTE"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["DND_STATUS"] ?? "",
+          map["ENQUIRY_STATUS"] ?? '',
+          map["FOLLOWUP_STATUS"] ?? '',
+          map["ROOM_NUMBER"] ?? '',
+          map["FLOOR"] ?? '',
+          map["REQUIRED_BOTTLES"] ?? 0,
+          map["BOTTLE_PRIZE"] ?? 0,
+          enquiryDate,
+          followUpDate
+      ));
     }
-    searchAllCustomersList.add(EnquiryModel(
-        map["ENQUIRY_ID"] ?? "",
-        map["CUSTOMER_CATEGORY"] ?? "",
-        map["BUILDING_NAME"] ?? "",
-        map["NAME"] ?? "",
-        map["PHONE"] ?? "",
-        element.id,
-        map["ROUTE"] ?? "",
-        map["BUILDING_NUMBER"]?? "",
-        map["DND_STATUS"] ?? "",
-        map["ENQUIRY_STATUS"] ?? '',
-        map["FOLLOWUP_STATUS"] ?? '',
-        map["ROOM_NUMBER"] ?? '',
-        map["FLOOR"] ?? '',
-        map["REQUIRED_BOTTLES"] ?? 0,
-        map["BOTTLE_PRIZE"] ?? 0,enquiryDate,followUpDate
-    ));
+
+    loadingCustomersOff();
+    notifyListeners();
   }
-}else{
-  customersList.clear();
-  searchAllCustomersList.clear();
-}
-
-      loadingCustomersOff();
-      notifyListeners();
-
-}
 
   TextEditingController customerToDateCt = TextEditingController();
   TextEditingController customerFromDateCt = TextEditingController();

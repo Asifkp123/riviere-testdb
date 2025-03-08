@@ -463,7 +463,7 @@ class AddCustomerScreen extends StatelessWidget {
                             child: buildTextField(
                                 adminProvider
                                     .bottlePrizeControllerForAddCustomer,
-                                'Bottle prize',
+                                'Bottle price',
                                 '',
                                 null,
                                 null,

@@ -508,17 +508,21 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 child: Consumer<SalesExecutiveProvider>(
                     builder: (context34,value4,child) {
                       return TextFormField2_Widget(
-                        controller:value4. enquiryCustomerRequiredBottleCt,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(6)
-                        ],
+                        controller:value4. enquiryCustomerRequiredBottleCt,
                         showMandatoryIcon: true,
                         title: "Required Bottles",
+                        onChanged: (String value){
+                          value4.fetchBottlePriceCalculation(value);
+                        },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter Bottle Count';
+                          }
+                          int? bottleCount = int.tryParse(value);
+                          if (bottleCount == null || bottleCount <= 0) {
+                            return 'Please enter a valid number greater than zero';
                           }
                           return null;
                         },
@@ -532,19 +536,23 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        "Bottle Prize",
-                        style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                                color: grey5454,
-                                fontSize: font13,
-                                fontWeight: wt400)),
+                      Consumer<SalesExecutiveProvider>(
+                          builder: (context55,saleExPro,child) {
+                            return Text(
+                              "Bottle Price (${saleExPro.waterPrice} AED)",
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                      color: grey5454,
+                                      fontSize: font13,
+                                      fontWeight: wt400)),
+                            );
+                          }
                       ),
                       sizedBoxHT10,
                       Consumer<SalesExecutiveProvider>(
                           builder: (context55,saleExPro,child) {
                             return Text(
-                              '${saleExPro.waterPrice} AED',
+                              '${saleExPro.enquiryBottlePrice==0?saleExPro.waterPrice:saleExPro.enquiryBottlePrice} AED',
                               style: GoogleFonts.poppins(
                                   textStyle: TextStyle(
                                       color: black0000,
@@ -559,8 +567,6 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               ),
             ],
           ),
-
-
           Consumer<SalesExecutiveProvider>(
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
@@ -658,6 +664,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerRemarkCt,
                   title: "Remarks",
+                  keyboardType: TextInputType.multiline,
                   validator: (value) {
 
                     return null;
@@ -667,7 +674,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
           ),
 
           const SizedBox(
-            height: 10,
+            height: 12,
           ),
           Container(
             padding: const EdgeInsets.all(14),
@@ -695,7 +702,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     builder: (context152,provider,child) {
                       return TextFormField_Widget(
                         controller:provider.enquiryCustomerCurrentPrizeCt,
-                        title: "Current Prize",
+                        title: "Current Price",
                         keyboardType: TextInputType.phone,
                         inputFormatters: [
                           LengthLimitingTextInputFormatter(6),

@@ -16,7 +16,7 @@ class SubscriptionPrizeScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text_Widget(
-            text: 'Suscription Prize',
+            text: 'Subcription Price',
             fontSize: 22,
             color: black0000,
             fontweight: wt500,

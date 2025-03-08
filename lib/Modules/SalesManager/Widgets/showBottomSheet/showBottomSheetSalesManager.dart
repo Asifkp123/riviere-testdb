@@ -139,6 +139,7 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                       children: [
                         // Back Button
                         Expanded(
+                          flex: 1,
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.white,
@@ -163,6 +164,7 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                         Consumer<SalesManagerMainProvider>(
                           builder: (context, managerProvider, child) {
                             return Expanded(
+                              flex: 1,
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor:
@@ -177,7 +179,7 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                                       managerProvider.selectedIndex == null) {
                                     back(context);
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
+                                      const SnackBar(
                                         content: Text(
                                             "Please select a buildingName!"),
                                         backgroundColor: Colors.red,
@@ -846,4 +848,75 @@ void showTopSnackbar(BuildContext context, String message) {
   );
 
   ScaffoldMessenger.of(context).showSnackBar(snackBar);
+}
+
+
+/// A reusable custom alert dialog that safely shows alerts without causing navigator lock issues.
+class CustomAlertDialogNewScreen {
+  /// Shows a custom alert dialog with the given parameters.
+  /// Uses a post-frame callback to prevent showing dialogs during build.
+  static void show({
+    required BuildContext context,
+    required String title,
+    required String message,
+    required String primaryButtonText,
+    required VoidCallback onPrimaryPressed,
+    String? secondaryButtonText,
+    VoidCallback? onSecondaryPressed,
+    IconData? icon,
+    Color iconColor = Colors.blue,
+    bool barrierDismissible = true,
+  }) {
+    // Use a post-frame callback to ensure we're not showing a dialog during build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Check if the context is still valid and mounted
+      if (context.mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: barrierDismissible,
+          builder: (BuildContext dialogContext) => AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: Row(
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, color: iconColor, size: 28),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            content: Text(message),
+            actions: [
+              if (secondaryButtonText != null)
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+                    if (onSecondaryPressed != null) {
+                      onSecondaryPressed();
+                    }
+                  },
+                  child: Text(secondaryButtonText),
+                ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  onPrimaryPressed();
+                },
+                child: Text(primaryButtonText),
+              ),
+            ],
+          ),
+        );
+      }
+    });
+  }
 }

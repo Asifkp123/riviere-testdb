@@ -201,7 +201,7 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                                text: "Five Gallon Bottle Prize",
+                                text: "Five Gallon Bottle Price",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
@@ -477,7 +477,7 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                                   children: [
                                     sizedBoxHT10,
                                     Text_Widget(
-                                        text: "Current Prize",
+                                        text: "Current Price",
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,

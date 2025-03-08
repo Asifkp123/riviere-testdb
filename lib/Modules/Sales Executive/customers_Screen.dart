@@ -14,6 +14,8 @@ import '../../Providers/MainProvider.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import '../Driver/views/specialOrderRequest.dart';
+import '../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import 'customerNotReachable_Screen.dart';
 import 'customerRefused_Screen.dart';
 
@@ -24,6 +26,23 @@ class CustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
+    CustomAlertDialogNewScreen.show(
+      context: context,
+      title: "Important Notice",
+      message: "This is an important message that requires your attention.",
+      primaryButtonText: "OK",
+      onPrimaryPressed: () {
+        // Handle OK action
+      },
+      secondaryButtonText: "Cancel",
+      onSecondaryPressed: () {
+        // Handle Cancel action
+      },
+      icon: Icons.info_outline,
+      iconColor: Colors.blue,
+    );
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
