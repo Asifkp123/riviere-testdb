@@ -2207,7 +2207,7 @@ class AdminProvider with ChangeNotifier {
 
       var productData = await db
           .collection("PRODUCTS")
-          .orderBy('PRODUCT_ID', descending: true)
+
           .get();
 
       if (productData.docs.isNotEmpty) {

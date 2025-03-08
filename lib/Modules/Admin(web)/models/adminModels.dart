@@ -118,6 +118,7 @@ class ProductClass {
   final dynamic addedTime;
   String productAddedByName;
 
+
   ProductClass(
     this.productId,
     this.productName,

@@ -267,7 +267,7 @@ class ProductDetailsScreen extends StatelessWidget {
                         }
 
                         return Container(
-                          width: 280,
+                          width: 230,
                           margin: EdgeInsets.only(right: 10),
                           child: textFieldGroup,
                         );
