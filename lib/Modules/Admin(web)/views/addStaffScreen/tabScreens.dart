@@ -195,7 +195,7 @@ class EmployeeDetailScreen extends StatelessWidget {
                 shrinkWrap: true,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
-                    mainAxisExtent: 190,
+                    mainAxisExtent: 180,
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 16),
                 itemBuilder: (context, index) {
@@ -245,8 +245,8 @@ class EmployeeDetailScreen extends StatelessWidget {
                         });
                       },
                       child: Container(
-                        padding: const EdgeInsets.all(8),
-                        margin: EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        //margin: EdgeInsets.only(bottom: 10),
                         decoration: BoxDecoration(
                           color: backgroundColor,
                           borderRadius: BorderRadius.circular(14),

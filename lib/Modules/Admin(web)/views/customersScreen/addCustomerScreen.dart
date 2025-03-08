@@ -1181,7 +1181,7 @@ class CustomAutocompleteNew extends StatelessWidget {
 
               return TextField(
                 textAlign: TextAlign.left,
-                focusNode: effectiveFocusNode,
+                focusNode: fieldFocusNode,
                 controller: controller,
                 onSubmitted: (_) {
                   if (nextFocusNode != null) {
@@ -1283,6 +1283,429 @@ class CustomAutocompleteNew extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// A reusable autocomplete text field widget with keyboard navigation
+class KeyboardAutocompleteTextField extends StatefulWidget {
+  /// List of options to show in the autocomplete dropdown
+  final List<String> options;
+
+  /// Placeholder text to show when the field is empty
+  final String hintText;
+
+  /// Icon to show at the start of the text field
+  final IconData? prefixIcon;
+
+  /// Maximum height of the dropdown
+  final double dropdownHeight;
+
+  /// Callback when an option is selected
+  final Function(String)? onOptionSelected;
+
+  /// Initial text value
+  final String? initialValue;
+
+  /// Custom item builder for dropdown items
+  final Widget Function(BuildContext, String, bool)? itemBuilder;
+
+  const KeyboardAutocompleteTextField({
+    Key? key,
+    required this.options,
+    this.hintText = 'Type to search...',
+    this.prefixIcon,
+    this.dropdownHeight = 300,
+    this.onOptionSelected,
+    this.initialValue,
+    this.itemBuilder,
+  }) : super(key: key);
+
+  @override
+  State<KeyboardAutocompleteTextField> createState() =>
+      _KeyboardAutocompleteTextFieldState();
+}
+
+class _KeyboardAutocompleteTextFieldState
+    extends State<KeyboardAutocompleteTextField> {
+  late TextEditingController _textEditingController;
+  final FocusNode _focusNode = FocusNode();
+  final LayerLink _layerLink = LayerLink();
+  OverlayEntry? _overlayEntry;
+
+  List<String> _filteredOptions = [];
+  int _selectedIndex = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    _textEditingController = TextEditingController(text: widget.initialValue);
+    _textEditingController.addListener(_onTextChanged);
+    _focusNode.addListener(() {
+      if (_focusNode.hasFocus) {
+        _updateOverlay();
+      } else {
+        _removeOverlay();
+      }
+    });
+  }
+
+  void _onTextChanged() {
+    final text = _textEditingController.text.toLowerCase();
+
+    if (text.isEmpty) {
+      _filteredOptions = [];
+      _removeOverlay();
+    } else {
+      _filteredOptions = widget.options
+          .where((option) => option.toLowerCase().contains(text))
+          .toList();
+      _selectedIndex = -1;
+
+      if (_filteredOptions.isNotEmpty) {
+        _updateOverlay();
+      } else {
+        _removeOverlay();
+      }
+    }
+  }
+
+  void _selectOption(int index) {
+    if (index >= 0 && index < _filteredOptions.length) {
+      final selectedOption = _filteredOptions[index];
+      _textEditingController.text = selectedOption;
+      _textEditingController.selection = TextSelection.fromPosition(
+        TextPosition(offset: _textEditingController.text.length),
+      );
+      _removeOverlay();
+      _selectedIndex = -1;
+
+      // Notify parent about selection
+      if (widget.onOptionSelected != null) {
+        widget.onOptionSelected!(selectedOption);
+      }
+    }
+  }
+
+  void _createOverlay() {
+    _overlayEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        width: MediaQuery.of(context).size.width - 32,
+        child: CompositedTransformFollower(
+          link: _layerLink,
+          showWhenUnlinked: false,
+          offset: const Offset(0, 60),
+          child: Material(
+            elevation: 4,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              height: widget.dropdownHeight,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                itemCount: _filteredOptions.length,
+                itemBuilder: (context, index) {
+                  final isSelected = index == _selectedIndex;
+                  final option = _filteredOptions[index];
+
+                  if (widget.itemBuilder != null) {
+                    return InkWell(
+                      onTap: () => _selectOption(index),
+                      child: widget.itemBuilder!(context, option, isSelected),
+                    );
+                  }
+
+                  return InkWell(
+                    onTap: () => _selectOption(index),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 12.0,
+                      ),
+                      color: isSelected ? Colors.blue.withOpacity(0.1) : null,
+                      child: Row(
+                        children: [
+                          Icon(
+                            widget.prefixIcon ?? Icons.search,
+                            color: isSelected ? Colors.blue : Colors.grey,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              option,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                color: isSelected ? Colors.blue : Colors.black,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  void _updateOverlay() {
+    if (_overlayEntry == null) {
+      _createOverlay();
+    } else {
+      _overlayEntry?.markNeedsBuild();
+    }
+  }
+
+  void _removeOverlay() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+  }
+
+  @override
+  void dispose() {
+    _removeOverlay();
+    _textEditingController.removeListener(_onTextChanged);
+    _textEditingController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CompositedTransformTarget(
+      link: _layerLink,
+      child: RawKeyboardListener(
+        focusNode: FocusNode(),
+        onKey: (RawKeyEvent event) {
+          if (event is RawKeyDownEvent && _overlayEntry != null) {
+            if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+              setState(() {
+                _selectedIndex = (_selectedIndex + 1) % _filteredOptions.length;
+                _updateOverlay();
+              });
+            } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+              setState(() {
+                _selectedIndex = _selectedIndex <= 0
+                    ? _filteredOptions.length - 1
+                    : _selectedIndex - 1;
+                _updateOverlay();
+              });
+            } else if (event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.numpadEnter) {
+              if (_selectedIndex >= 0) {
+                _selectOption(_selectedIndex);
+              } else if (_filteredOptions.isNotEmpty) {
+                _selectOption(0);
+              }
+            }
+          }
+        },
+        child: TextField(
+          controller: _textEditingController,
+          focusNode: _focusNode,
+          decoration: InputDecoration(
+            hintText: widget.hintText,
+            prefixIcon:
+                widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
+            suffixIcon: _textEditingController.text.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.clear),
+                    onPressed: () {
+                      _textEditingController.clear();
+                      _removeOverlay();
+                    },
+                  )
+                : null,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            filled: true,
+            fillColor: Colors.grey[100],
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 16.0,
+              horizontal: 16.0,
+            ),
+          ),
+          onSubmitted: (value) {
+            if (_selectedIndex >= 0) {
+              _selectOption(_selectedIndex);
+            } else if (_filteredOptions.isNotEmpty) {
+              _selectOption(0);
+            }
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class AutocompleteDemo extends StatefulWidget {
+  const AutocompleteDemo({Key? key}) : super(key: key);
+
+  @override
+  State<AutocompleteDemo> createState() => _AutocompleteDemoState();
+}
+
+class _AutocompleteDemoState extends State<AutocompleteDemo> {
+  String? _selectedOption;
+
+  // Sample list of options for autocomplete
+  final List<String> _options = [
+    'Apple',
+    'Banana',
+    'Cherry',
+    'Blueberry',
+    'Coconut',
+    'Dragon fruit',
+    'Elderberry',
+    'Fig',
+    'Grape',
+    'Honeydew',
+    'Kiwi',
+    'Lemon',
+    'Mango',
+    'Orange',
+    'Papaya',
+    'Peach',
+    'Pineapple',
+    'Strawberry',
+    'Watermelon',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Autocomplete Widget Demo'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Using the reusable autocomplete widget
+            Row(
+              children: [
+                Expanded(
+                  child: KeyboardAutocompleteTextField(
+                    options: _options,
+                    hintText: 'Search for a fruit...',
+                    prefixIcon: Icons.food_bank_outlined,
+                    dropdownHeight: 250,
+                    onOptionSelected: (option) {
+                      setState(() {
+                        _selectedOption = option;
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Selected: $option'),
+                          duration: const Duration(seconds: 1),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: KeyboardAutocompleteTextField(
+                    options: _options,
+                    hintText: 'Search for a fruit...',
+                    prefixIcon: Icons.food_bank_outlined,
+                    dropdownHeight: 250,
+                    onOptionSelected: (option) {
+                      setState(() {
+                        _selectedOption = option;
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Selected: $option'),
+                          duration: const Duration(seconds: 1),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Expanded(
+                  child: KeyboardAutocompleteTextField(
+                    options: _options,
+                    hintText: 'Search for a fruit...',
+                    prefixIcon: Icons.food_bank_outlined,
+                    dropdownHeight: 250,
+                    onOptionSelected: (option) {
+                      setState(() {
+                        _selectedOption = option;
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Selected: $option'),
+                          duration: const Duration(seconds: 1),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+
+            // Background containers
+            Container(
+              margin: const EdgeInsets.only(top: 32),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.blue.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Keyboard Navigation Instructions:',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text('• Type to see suggestions in overlay'),
+                  const Text('• Use ↑ Up Arrow to navigate upward'),
+                  const Text('• Use ↓ Down Arrow to navigate downward'),
+                  const Text('• Press Enter to select the highlighted option'),
+                  if (_selectedOption != null) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      'Currently selected: $_selectedOption',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.blue,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
