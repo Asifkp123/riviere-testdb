@@ -277,6 +277,7 @@ class BottomNavigation extends StatelessWidget {
                       mainPro.onItemTapped(index);
                       switch(index){
                         case 0:
+                          saleExPro.clearCalenderController();
                           break;
                           case 1:
                             saleExHomePro.notifyDateCt();

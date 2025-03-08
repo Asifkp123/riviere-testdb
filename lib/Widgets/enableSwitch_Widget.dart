@@ -28,7 +28,7 @@ class _EnableSwitch_WidgetState extends State<EnableSwitch_Widget> {
   @override
   Widget build(BuildContext context) {
     return Transform.scale(
-      scale: 0.5,
+      scale: 0.7,
       child: Consumer<SalesExecutiveProvider>(
         builder: (context23,provider,child) {
           return Switch(

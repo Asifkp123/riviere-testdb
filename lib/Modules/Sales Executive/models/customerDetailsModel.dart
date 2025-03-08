@@ -48,6 +48,7 @@ class CustomerDetailsModel {
   final FiveGallonBottleModel? fiveGallonBottle; // Added new field
   final Map<String, dynamic> products;
   final Map<String, dynamic> coupons;
+  double totalAmount;
   CustomerDetailsModel({
     required this.addedByName,
     required this.enquiryId,
@@ -94,6 +95,7 @@ class CustomerDetailsModel {
     this.fiveGallonBottle,
     this.products = const {},
     this.coupons = const {},
+    this.totalAmount=0,
   });
 
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
@@ -181,7 +183,7 @@ class CustomerDetailsModel {
       requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
       noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0).toInt(),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
-      currentPrize: (map['CURRENT_PRIZE'] ?? 0.0).toDouble(),
+      currentPrize: (map['CURRENT_PRIZE'] ?? 0).toDouble(),
       weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ??0).toInt(),
       dndStatus: map['DND_STATUS'] ??'',
       remarks: map['REMARKS'] ??'',
@@ -196,8 +198,9 @@ class CustomerDetailsModel {
       updatedAt: map['FOLLOW_UP_DATE'] != null ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate() : null,
       followUpHistoryList: followUpHistory??[],
       fiveGallonBottle: fiveGallonBottle,
-     products: products,
+      products: products,
       coupons: coupons,
+      totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
     );
   }
 
@@ -254,6 +257,8 @@ class CustomerDetailsModel {
       'FIVE_GALLON_BOTTLE': fiveGallonBottle?.toMap(),
       'PRODUCTS': products,
       'COUPONS': coupons,
+      'TOTAL_AMOUNT': totalAmount,
+
     };
   }
 }

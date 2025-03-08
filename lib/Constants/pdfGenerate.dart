@@ -109,7 +109,7 @@ class AgreementPDFGenerator {
                     pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
-                        pw.Text('Mr', style: pw.TextStyle(font: font, fontSize: 7)),
+
                         pw.Text(customerName,
                             style: pw.TextStyle(font: fontBold, fontSize: 10)),
                         pw.Text(address,
