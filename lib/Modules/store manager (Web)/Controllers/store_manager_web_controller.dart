@@ -497,7 +497,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   // add StockTranfer..............
-  void addStockTranfer() {
+  void addStockTranferStoreManager() {
 
     String documentId = DateTime.now().millisecondsSinceEpoch.toString();
     String loadedTransferId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
@@ -629,8 +629,64 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
   // for All product SLoaded ND unloaded calculation ................
+  List<Map<String, dynamic>> calculateProductRemaining(
+      List<Map<String, dynamic>> loadedProducts,
+      List<Map<String, dynamic>> unloadedProducts) {
 
-  Map<String, dynamic> calculateRemainingInventory(StockTransferClassForStoreManager stockDetails,
+    // Create a map to track products by NAME (not ID)
+    Map<String, Map<String, dynamic>> productMap = {};
+
+    // First, process all loaded products
+    for (var product in loadedProducts) {
+      // Use productName as the key instead of productId
+      String productName = product['productName'] ?? 'Unknown';
+      int quantity = product['quantity'] ?? 0;
+      String category = product['productCategory'] ?? '';
+
+      productMap[productName] = {
+        'productName': productName,
+        'quantity': quantity,
+        'productCategory': category,
+      };
+    }
+
+    // Then, subtract unloaded quantities
+    for (var product in unloadedProducts) {
+      // Use productName as the key instead of productId
+      String productName = product['productName'] ?? 'Unknown';
+      int unloadedQty = product['quantity'] ?? 0;
+
+      if (productMap.containsKey(productName)) {
+        // Product was both loaded and unloaded - update quantity
+        int currentQty = productMap[productName]!['quantity'] ?? 0;
+        productMap[productName]!['quantity'] = currentQty - unloadedQty;
+      } else {
+        // This product wasn't loaded, but somehow was unloaded
+        // Add to the map with negative quantity
+        productMap[productName] = {
+          'productName': productName,
+          'quantity': -unloadedQty,
+          'productCategory': product['productCategory'] ?? '',
+        };
+      }
+    }
+
+    // Filter out products with zero quantities
+    productMap.removeWhere((key, value) => (value['quantity'] ?? 0) <= 0);
+
+    // Convert to list
+    List<Map<String, dynamic>> result = productMap.values.toList();
+
+    // Sort the list if needed
+    result.sort((a, b) => (a['productName'] ?? '').compareTo(b['productName'] ?? ''));
+
+    return result;
+  }
+
+
+  // calculateRemainingInventory moved outside of build method
+  Map<String, dynamic> calculateRemainingInventory(
+      dynamic stockDetails,
       List<Map<String, dynamic>> loadedPetBottles,
       List<Map<String, dynamic>> unloadedPetBottles,
       List<Map<String, dynamic>> loadedAccessories,
@@ -662,72 +718,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       'remainingPetBottles': remainingPetBottles,
       'remainingAccessories': remainingAccessories
     };
-  }
-
-// Helper function to calculate remaining products by product ID and name
-  List<Map<String, dynamic>> calculateProductRemaining(
-      List<Map<String, dynamic>> loadedProducts,
-      List<Map<String, dynamic>> unloadedProducts) {
-
-    // Create a map to track quantities by product ID
-    Map<String, Map<String, dynamic>> productMap = {};
-
-    // Process loaded products
-    for (var product in loadedProducts) {
-      String productId = product['productId'] ?? '';
-      String productName = product['productName'] ?? 'Unknown';
-      int quantity = product['quantity'] ?? 0;
-
-      productMap[productId] = {
-        'productId': productId,
-        'productName': productName,
-        'loadedQuantity': quantity,
-        'unloadedQuantity': 0,
-        'category': product['productCategory'] ?? '',
-        // Copy any other fields you need
-      };
-    }
-
-    // Process unloaded products
-    for (var product in unloadedProducts) {
-      String productId = product['productId'] ?? '';
-      int quantity = product['quantity'] ?? 0;
-
-      if (productMap.containsKey(productId)) {
-        // Update existing product
-        productMap[productId]!['unloadedQuantity'] = quantity;
-      } else {
-        // Add new product that was only unloaded (should be rare)
-        productMap[productId] = {
-          'productId': productId,
-          'productName': product['productName'] ?? 'Unknown',
-          'loadedQuantity': 0,
-          'unloadedQuantity': quantity,
-          'category': product['productCategory'] ?? '',
-        };
-      }
-    }
-
-    // Calculate remaining quantities and create result list
-    List<Map<String, dynamic>> result = [];
-
-    productMap.forEach((productId, data) {
-      int loadedQty = data['loadedQuantity'] ?? 0;
-      int unloadedQty = data['unloadedQuantity'] ?? 0;
-      int remainingQty = loadedQty - unloadedQty;
-
-      if (remainingQty > 0) {
-        result.add({
-          'productId': productId,
-          'productName': data['productName'],
-          'quantity': remainingQty,
-          'productCategory': data['category'],
-          // Add any other fields you need
-        });
-      }
-    });
-
-    return result;
   }
 
   // get Five gallon name .....

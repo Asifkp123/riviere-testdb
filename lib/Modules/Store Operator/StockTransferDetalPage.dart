@@ -34,7 +34,8 @@ class StockTransferDetailPage extends StatelessWidget {
       "assets/petBottles/petBottle.png",
       "assets/petBottles/petBottle.png",
     ];
-    final stockProvider = Provider.of<DbProviderForStoreOperator>(context);
+
+    final stockProvider = Provider.of<DbProviderForStoreOperator>(context); // Fixed generic type
     final stockDetails = stockProvider.stockTransferData;
     List<Map<String, dynamic>> loadedPetBottles = [];
     List<Map<String, dynamic>> loadedAccessories = [];
@@ -44,15 +45,14 @@ class StockTransferDetailPage extends StatelessWidget {
     if (stockProvider.stockTransferData?.otherProducts != null) {
       // Convert to the correct type before use
       Map<String, dynamic> otherProducts =
-          stockProvider.stockTransferData.otherProducts as Map<String, dynamic>;
+      stockProvider.stockTransferData!.otherProducts as Map<String, dynamic>;
 
       // Safely access and cast the 'loaded' list
       if (otherProducts.containsKey('LOADED')) {
         List<dynamic> loadedProducts = otherProducts['LOADED'] as List<dynamic>;
 
         for (var product in loadedProducts) {
-          // Ensure product is a Map before accessing and has quantity > 0
-          if (product is Map && (product['quantity'] ?? 0) > 0) {
+          if (product is Map) {
             String category = product['productCategory']?.toString() ?? '';
             if (category == 'Pet Bottles') {
               loadedPetBottles.add(Map<String, dynamic>.from(product));
@@ -65,12 +65,10 @@ class StockTransferDetailPage extends StatelessWidget {
 
       // Safely access and cast the 'unloaded' list
       if (otherProducts.containsKey('UNLOADED')) {
-        List<dynamic> unloadedProducts =
-            otherProducts['UNLOADED'] as List<dynamic>;
+        List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<dynamic>;
 
         for (var product in unloadedProducts) {
-          // Ensure product is a Map before accessing and has quantity > 0
-          if (product is Map && (product['quantity'] ?? 0) > 0) {
+          if (product is Map) {
             String category = product['productCategory']?.toString() ?? '';
             if (category == 'Pet Bottles') {
               unloadedPetBottles.add(Map<String, dynamic>.from(product));
@@ -82,42 +80,47 @@ class StockTransferDetailPage extends StatelessWidget {
       }
     }
 
-    Map<String, dynamic> remainingInventory = stockProvider.calculateRemainingInventory(
-        stockDetails,
-        loadedPetBottles,
-        unloadedPetBottles,
-        loadedAccessories,
-        unloadedAccessories
-    );
-
-    // Now use the calculated values in your UI
-    int filledBottlesRemaining = remainingInventory['filledBottlesRemaining'];
-    int emptyBottlesRemaining = remainingInventory['emptyBottlesRemaining'];
-    List<Map<String, dynamic>> remainingPetBottles = remainingInventory['remainingPetBottles'];
-    List<Map<String, dynamic>> remainingAccessories = remainingInventory['remainingAccessories'];
-
-    // Check for filled and empty 5-gallon bottles
-    bool hasFilledBottles = (stockDetails.fiveGallonBottle ?? 0) > 0;
-    bool hasEmptyBottles = (stockDetails.emptyFiveGallonBottle ?? 0) > 0;
-
-    // Check for unloaded filled and empty 5-gallon bottles
-    bool hasUnloadedFilledBottles =
-        (stockDetails.unloadedFiveGallonBottle ?? 0) > 0;
-    bool hasUnloadedEmptyBottles =
-        (stockDetails.unloadedEmptyFiveGallonBottle ?? 0) > 0;
-
-    // Check if any loaded items exist
-    bool hasLoadedItems = hasFilledBottles ||
-        hasEmptyBottles ||
+    bool hasLoadedItems = (stockDetails?.fiveGallonBottle ?? 0) > 0 ||
+        (stockDetails?.emptyFiveGallonBottle ?? 0) > 0 ||
         loadedPetBottles.isNotEmpty ||
         loadedAccessories.isNotEmpty;
 
-    // Check if any unloaded items exist
-    bool hasUnloadedItems = hasUnloadedFilledBottles ||
-        hasUnloadedEmptyBottles ||
+    bool hasUnloadedItems = (stockDetails?.unloadedFiveGallonBottle ?? 0) > 0 ||
+        (stockDetails?.unloadedEmptyFiveGallonBottle ?? 0) > 0 ||
         unloadedPetBottles.isNotEmpty ||
         unloadedAccessories.isNotEmpty;
 
+
+    List<Map<String, dynamic>> petBottlesToShow = [];
+    List<Map<String, dynamic>> accessoriesToShow = [];
+
+
+    if (hasLoadedItems && !hasUnloadedItems) {
+      petBottlesToShow = loadedPetBottles;
+      accessoriesToShow = loadedAccessories;
+    }
+
+    else if (!hasLoadedItems && hasUnloadedItems) {
+      petBottlesToShow = unloadedPetBottles;
+      accessoriesToShow = unloadedAccessories;
+    }
+
+    else if (hasLoadedItems && hasUnloadedItems) {
+      Map<String, dynamic> remainingInventory = stockProvider.calculateRemainingInventory(
+          stockDetails,
+          loadedPetBottles,
+          unloadedPetBottles,
+          loadedAccessories,
+          unloadedAccessories
+      );
+
+      petBottlesToShow = remainingInventory['remainingPetBottles'];
+      accessoriesToShow = remainingInventory['remainingAccessories'];
+      //
+      // print("Loaded Pet Bottles: $loadedPetBottles");
+      // print(" Unloaded Pet Bottles: $unloadedPetBottles");
+      // print(" Final Pet Bottles to Show: $petBottlesToShow");
+    }
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<DbProviderForStoreOperator>(
@@ -165,9 +168,9 @@ class StockTransferDetailPage extends StatelessWidget {
                           color: greenA140,
                         ),
                       ),
-                    if (hasLoadedItems) sizedBoxHT10,
+                      sizedBoxHT10,
 
-                    // if (showUnloaded || showBoth)
+                    if (hasUnloadedItems)
                     Padding(
                       padding: const EdgeInsets.all(10),
                       child: StockTransferContainer_Widget_StockTranfer(
@@ -313,7 +316,7 @@ class StockTransferDetailPage extends StatelessWidget {
                       ),
                     ),
 
-                    if (loadedPetBottles.isNotEmpty)
+
                       Row(
                         children: [
                           Padding(
@@ -331,13 +334,13 @@ class StockTransferDetailPage extends StatelessWidget {
                     Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 14.0),
                         child: Container(
-                            child: remainingPetBottles.isNotEmpty
+                            child:  petBottlesToShow.isNotEmpty
                                 ? ListView.builder(
                                     physics: const NeverScrollableScrollPhysics(),
-                                    itemCount: remainingPetBottles.length,
+                                    itemCount:  petBottlesToShow.length,
                                     shrinkWrap: true,
                                     itemBuilder: (BuildContext context, int index) {
-                                      final petBottle = remainingPetBottles[index];
+                                      final petBottle = petBottlesToShow[index];
                                       return Container(
                                         padding: const EdgeInsets.symmetric(
                                             vertical: 10, horizontal: 10),
@@ -368,7 +371,7 @@ class StockTransferDetailPage extends StatelessWidget {
                                                 color: whiteFFFF,
                                               ),
                                               child: Image.asset(
-                                                  PetBottlesImages[index],
+                                                  "assets/petBottles/petBottle.png",
                                                   scale: 3),
                                             ),
                                             Text_Widget(
@@ -388,7 +391,6 @@ class StockTransferDetailPage extends StatelessWidget {
                                     },
                                   )
                                 : Container())),
-                    if (loadedAccessories.isNotEmpty)
                       Row(
                         children: [
                           Padding(
@@ -406,13 +408,13 @@ class StockTransferDetailPage extends StatelessWidget {
                     Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 14.0),
                         child: Container(
-                            child: remainingAccessories.isNotEmpty
+                            child: accessoriesToShow.isNotEmpty
                                 ? ListView.builder(
                                     physics: const NeverScrollableScrollPhysics(),
-                                    itemCount: remainingAccessories.length,
+                                    itemCount: accessoriesToShow.length,
                                     shrinkWrap: true,
                                     itemBuilder: (BuildContext context, int index) {
-                                      final accessories = remainingAccessories[index];
+                                      final accessories = accessoriesToShow[index];
                                       return Container(
                                         padding: const EdgeInsets.symmetric(
                                             vertical: 10, horizontal: 10),
@@ -463,7 +465,7 @@ class StockTransferDetailPage extends StatelessWidget {
                                       );
                                     },
                                   )
-                                : Container())),
+                                :Center(child: Text("No Accessories Available")),)),
                     // sizedBoxHT15,
 
                     // if (showUnloaded || showBoth)
