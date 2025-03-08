@@ -26,21 +26,15 @@ class CustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     CustomAlertDialogNewScreen.show(
       context: context,
-      title: "Important Notice",
-      message: "This is an important message that requires your attention.",
-      primaryButtonText: "OK",
-      onPrimaryPressed: () {
-        // Handle OK action
+      message: "Customer data will be displayed only after the successful upload of all customer records to the database, ensuring completeness and accuracy",
+      buttonColor: violet3F9D,
+      buttonText: "OK",
+      onPressed: () {
+        // Code to execute when the button is pressed
+        print("User acknowledged the message");
       },
-      secondaryButtonText: "Cancel",
-      onSecondaryPressed: () {
-        // Handle Cancel action
-      },
-      icon: Icons.info_outline,
-      iconColor: Colors.blue,
     );
 
     var height = MediaQuery.of(context).size.height;

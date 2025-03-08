@@ -578,6 +578,8 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     builder: (context23,provider,child) {
                       return TextField(
                         controller: provider.enquiryCustomerRemarkCt,
+                        keyboardType:TextInputType.multiline,
+                        maxLines: null,
                         decoration: InputDecoration(
                           fillColor: whiteF4F4,
                           filled: true,

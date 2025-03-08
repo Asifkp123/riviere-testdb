@@ -8,8 +8,14 @@ import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class Information_Screen extends StatelessWidget {
-  const Information_Screen({super.key});
+   Information_Screen({super.key});
+List<String>images=[
+  "assets/saleExecutive/list1.png",
+  "assets/saleExecutive/list2.png",
+  "assets/saleExecutive/list3.png",
+  "assets/saleExecutive/list4.png",
 
+];
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -31,22 +37,22 @@ class Information_Screen extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text_Widget(
                 text: 'Offers',
-                fontSize: font12,
+                fontSize: font13,
                 fontweight: wt600,
               ),
             ),
             Expanded(
               child: ListView.builder(
-                  itemCount: 5,
-                  itemBuilder: (context, index) {
+                  itemCount: images.length,
+                  itemBuilder: (context56, index) {
                     return Container(
                       width: width / 1.1,
                       height: height / 5.5,
                       margin: const EdgeInsets.symmetric(vertical: 8),
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(15),
-                          image: const DecorationImage(
-                            image: const AssetImage("assets/offer_Img.png"),
+                          image:  DecorationImage(
+                            image:  AssetImage(images[index]),
                             fit: BoxFit.fill,
                           )),
                     );

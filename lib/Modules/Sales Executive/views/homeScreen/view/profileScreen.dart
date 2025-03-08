@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 
+import '../../../controller/authProviderForSE.dart';
+
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({Key? key}) : super(key: key);
+  String userId,userPhone,userName;
+   ProfileScreen({Key? key,required this.userId,required this.userPhone,required this.userName,}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -36,66 +42,76 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 children: [
                   Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
+                    width: 80,
+                    height: 80,
+                    decoration: const BoxDecoration(
                       image: DecorationImage(
-                          image: AssetImage('assets/images/personImg.png'),
+                          image: AssetImage('assets/person.png'),
                           fit: BoxFit.fill),
                       color: blueF3FF,
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Muhammed Naushad Paramal',
-                    style: TextStyle(
+                   Text(
+                   userName,
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: Colors.black,
                     ),
                   ),
-                  const Text(
-                    '+91 98765 43210',
-                    style: TextStyle(
+                   Text(
+                    userPhone,
+                    style: const TextStyle(
                       fontWeight: FontWeight.w400,
                       fontSize: 16,
                       color: Colors.black,
                     ),
                   ),
-                  const Text(
-                    'Emp ID: 10252',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 16,
-                      color: Colors.black,
-                    ),
-                  ),
+                   Consumer<AuthProviderForSE>(
+                     builder: (context23,authPro,child) {
+                       return Text(
+                        'Emp ID:${authPro.staffEmployeeId}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w400,
+                          fontSize: 16,
+                          color: Colors.black,
+                        ),
+                                         );
+                     }
+                   ),
                 ],
               ),
             ),
             const Spacer(),
             SizedBox(
               width: 150,
-              child: ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.red,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    side: const BorderSide(color: Colors.red),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-                child: const Text(
-                  'Logout',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+              child: Consumer<AuthProviderForSE>(
+                builder: (context15,authProSe,child) {
+                  return ElevatedButton(
+                    onPressed: () {
+                      authProSe.logOutAlert(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Colors.red,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        side: const BorderSide(color: Colors.red),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    child: const Text(
+                      'Logout',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  );
+                }
               ),
             ),
             const SizedBox(height: 20),

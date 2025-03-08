@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 
 void showBuildingNameBottomSheetSalesManager(BuildContext context) {
@@ -851,21 +855,19 @@ void showTopSnackbar(BuildContext context, String message) {
 }
 
 
-/// A reusable custom alert dialog that safely shows alerts without causing navigator lock issues.
+
+
+/// A simple custom alert dialog that shows a message with a single OK button.
 class CustomAlertDialogNewScreen {
-  /// Shows a custom alert dialog with the given parameters.
-  /// Uses a post-frame callback to prevent showing dialogs during build.
+  /// Shows an alert dialog with a title, message, and a single OK button.
   static void show({
     required BuildContext context,
-    required String title,
     required String message,
-    required String primaryButtonText,
-    required VoidCallback onPrimaryPressed,
-    String? secondaryButtonText,
-    VoidCallback? onSecondaryPressed,
+    String buttonText = "OK",
+    VoidCallback? onPressed,
     IconData? icon,
     Color iconColor = Colors.blue,
-    bool barrierDismissible = true,
+    Color buttonColor = Colors.blue,
   }) {
     // Use a post-frame callback to ensure we're not showing a dialog during build
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -873,47 +875,54 @@ class CustomAlertDialogNewScreen {
       if (context.mounted) {
         showDialog(
           context: context,
-          barrierDismissible: barrierDismissible,
+          barrierDismissible: true,
           builder: (BuildContext dialogContext) => AlertDialog(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(16.0),
             ),
-            title: Row(
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, color: iconColor, size: 28),
-                  const SizedBox(width: 12),
-                ],
-                Expanded(
-                  child: Text(
-                    title,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            content: Text(message),
+            // title: Row(
+            //   children: [
+            //     if (icon != null) ...[
+            //       Icon(icon, color: iconColor, size: 28),
+            //       const SizedBox(width: 12),
+            //     ],
+            //     Expanded(
+            //       child: Text(
+            //         title,
+            //         style: const TextStyle(
+            //           fontWeight: FontWeight.bold,
+            //         ),
+            //       ),
+            //     ),
+            //   ],
+            // ),
+            content: Text(message,style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                    color: Colors.black,
+                    fontSize: 13,
+                    fontWeight: wt400))),
             actions: [
-              if (secondaryButtonText != null)
-                TextButton(
+              SizedBox(
+              width: 240,
+                child: ElevatedButton(
                   onPressed: () {
                     Navigator.of(dialogContext).pop();
-                    if (onSecondaryPressed != null) {
-                      onSecondaryPressed();
+                    if (onPressed != null) {
+                      onPressed();
                     }
                   },
-                  child: Text(secondaryButtonText),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: buttonColor,
+                  ),
+                  child: Text(buttonText,style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                  color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: wt600))),
                 ),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.of(dialogContext).pop();
-                  onPrimaryPressed();
-                },
-                child: Text(primaryButtonText),
               ),
             ],
+            actionsPadding: const EdgeInsets.fromLTRB(0, 0, 16, 16),
           ),
         );
       }
