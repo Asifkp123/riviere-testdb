@@ -17,6 +17,7 @@ import '../homeScreen/home_screen.dart';
 
 class InventoryInStoreMangerWeb extends StatelessWidget {
   const InventoryInStoreMangerWeb({super.key});
+
   Widget _buildInventoryDropdown(
       BuildContext context, StoreManagerWebProvider provider) {
     return Consumer<StoreManagerWebProvider>(builder: (context1, value, child) {
@@ -133,6 +134,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                   contentPadding: EdgeInsets.only(left: 10, top: 0, bottom: 0),
                   alignLabelWithHint: true,
                 ),
+                controller: value6.noonElectronics,
               ),
             ],
 
@@ -217,7 +219,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                         stockInventoryTransferScreenForStoreManagerWeb: true,
                         onConfirm: () {
                           Provider.of<StoreManagerWebProvider>(context, listen: false)
-                              .addAllToInventory();
+                              .addInventory();
                           callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
                         },
                         onCancel: () {

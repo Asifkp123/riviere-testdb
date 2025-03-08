@@ -10,6 +10,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     getRoutes();
     getAllProducts();
     getProductsForInventory();
+    getRegion();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -785,9 +786,11 @@ class StoreManagerWebProvider with ChangeNotifier {
   TextEditingController();  TextEditingController remarckController = TextEditingController();
   TextEditingController filledFiveGallonBottle = TextEditingController();
   TextEditingController emptyFiveGallonBottle = TextEditingController();
+  TextEditingController noonElectronics = TextEditingController();
 
 
-  // get products for Inventory...........
+/// inventory tranfer functions....................
+
   List<ProductClass> inventoryProducts = [];
   Map<String, TextEditingController> quantityControllers = {};
 
@@ -831,7 +834,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // Add inventory...........
 
-  Future<void> addAllToInventory() async {
+  Future<void> addInventory() async {
     try {
       String documentId = DateTime.now().millisecondsSinceEpoch.toString();
       List<Map<String, dynamic>> productList = [];
@@ -844,25 +847,25 @@ class StoreManagerWebProvider with ChangeNotifier {
           productList.add({
             "PRODUCT_ID": productId,
             "PRODUCT_NAME": product.productName,
-            "PRODUCT_QUANTITY": int.parse(quantity)
+            "PRODUCT_QUANTITY": int.parse(quantity),
+            "PRODUCT_CATEGORY":product.productCategoryName
           });
         }
       }
 
       if (productList.isNotEmpty) {
-        await db.collection("INVENTORY_STOCK_TRANSFER").doc(documentId).set({
-          "DOCUMENT_ID": documentId,
-          "ADDED_TIME": DateTime.now().toIso8601String(),
-          "ADDED_BY":"",
-          "PRODUCTS": productList,
-          "SELECTED_UNIT": selectedUnit,
-          "REGION_NAME": "",
-          "REGION_ID": "",
+        await db.collection("INVENTORY_TRANSFER").doc(documentId).set({
           "ID": documentId,
+          "ADDED_DATE": DateTime.now().toIso8601String(),
+          "ADDED_BY":"",
+          "OTHER_PRODUCTS": productList,
+          "UNIT_NAME": selectedUnit,
+          "REGION_NAME": "",
           "INVENTORY_STATUS":selectedCategory,
           "REMARKS":remarckController.text,
-          "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonBottle.text,
-          "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonBottle.text,
+          "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(filledFiveGallonBottle.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(emptyFiveGallonBottle.text) ?? 0,
+
         });
 
         Future.microtask(() {
@@ -888,5 +891,47 @@ class StoreManagerWebProvider with ChangeNotifier {
     emptyFiveGallonBottle.clear();
     notifyListeners();
   }
+
+
+  // get region Names
+
+  List<String> regionIds = [];
+  List<String> regionNames = [];
+  List<Map<String, dynamic>> regionData = [];
+
+
+  Future<List<Map<String, dynamic>>> getRegions() async {
+    List<Map<String, dynamic>> regionsList = [];
+    try {
+      QuerySnapshot querySnapshot = await db.collection("REGIONS").get();
+      if (querySnapshot.docs.isNotEmpty) {
+        regionsList = querySnapshot.docs.map((doc) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          return {
+            "REGION_ID": data["REGION_ID"]?.toString() ?? '',
+            "REGION_NAME": data["REGION_NAME"] ?? ''
+          };
+        }).where((region) => region["REGION_NAME"]!.isNotEmpty).toList();
+      }
+    } catch (e) {
+      print("Error fetching regions: $e");
+    }
+    return regionsList;
+  }
+
+
+  Future<void> getRegion() async {
+    regionData = await getRegions();
+
+    regionIds = regionData.map((region) => region["REGION_ID"].toString()).toList();
+    regionNames = regionData.map((region) => region["REGION_NAME"].toString()).toList();
+
+    // print("Region IDs: $regionIds");
+    // print("Region Names: $regionNames");
+
+    notifyListeners();
+  }
+
+
 
 }
