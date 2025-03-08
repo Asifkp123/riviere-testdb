@@ -396,32 +396,24 @@ const SizedBox(height: 10,),
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context12,provider,child) {
-              return Container(
-                  padding: const EdgeInsets.only(left: 12, top: 2),
-                  height: height / 18.7,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child:  LocationTextfield_Widget(
-                    controller: provider.enquiryCustomerBuildingLocationCt,
-                    readOnly: true,
-                    onPressed:() {
-                      callNext(  DetailedMapScreen (
-                        onLocationPicked: (LatLng location, String address) {
-                          provider.pickLocationLatAndLong(location,address);
-                          Navigator.pop(context);
-                        },
-                      ), context);
+              return   LocationTextfield_Widget(
+                controller: provider.enquiryCustomerBuildingLocationCt,
+                readOnly: true,
+                onPressed:() {
+                  callNext(  DetailedMapScreen (
+                    onLocationPicked: (LatLng location, String address) {
+                      provider.pickLocationLatAndLong(location,address);
+                      Navigator.pop(context);
+                    },
+                  ), context);
 
-                    }, validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please select Building Location';
-                    }
-                    return null;
-                  },
-                  ));
+                }, validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please select Building Location';
+                }
+                return null;
+              },
+              );
             }
           ),
 
@@ -579,25 +571,14 @@ const SizedBox(height: 10,),
             ),
           ),
           const SizedBox(
-            height: 2,
+            height: 5,
           ),
           Consumer<SalesExecutiveProvider>(
             builder: (context23,provider,child) {
-              return Container(
-                  padding: const EdgeInsets.only(
-                    left: 12,
-                  ),
-                  height: height / 18.7,
-                  width: double.infinity,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child:  CalendarTextfield_Widget(controller:provider.enquiryCustomerFollowUpDateCt,));
+              return  CalendarTextfield_Widget(controller:provider.enquiryCustomerFollowUpDateCt,);
             }
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 13),
 
           Container(
             padding: const EdgeInsets.only(

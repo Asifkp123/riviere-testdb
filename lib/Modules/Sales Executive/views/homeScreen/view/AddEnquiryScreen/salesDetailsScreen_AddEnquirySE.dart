@@ -584,7 +584,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                     mainAxisAlignment: MainAxisAlignment.center,
                                                     children: [
                                                       Radio<String>(
-                                                        value: 'Weakly',
+                                                        value: 'Weekly',
                                                         activeColor: blue3F9D,
                                                         groupValue:item.plans,
                                                         onChanged:(String? value){
@@ -593,7 +593,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                                       ),
                                                       Text_Widget(
-                                                        text: 'Weakly',
+                                                        text: 'Weekly',
                                                         fontSize: 12.5,
                                                         fontweight: wt600,
                                                       ),

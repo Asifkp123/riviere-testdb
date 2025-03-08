@@ -23,6 +23,7 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
   @override
   void initState() {
     super.initState();
+
     localDB();
 
     AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
