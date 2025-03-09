@@ -27,9 +27,10 @@ class ProductDetailsScreen extends StatelessWidget {
   final String productImage;
   final String productName;
   final String productCategoryName;
-  final Map<String,dynamic> productPrice;
-  static bool _hasLoadedValues = false;
-  const ProductDetailsScreen({super.key,
+  final Map<String, dynamic> productPrice;
+
+  const ProductDetailsScreen({
+    super.key,
     required this.productId,
     required this.productImage,
     required this.productName,
@@ -39,18 +40,38 @@ class ProductDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final functionProvider = Provider.of<AdminProvider>(context);
+    final functionProvider = Provider.of<AdminProvider>(context, listen: false);
 
-     // pass the price the controller...........
-    if (!_hasLoadedValues) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _loadControllerValues(functionProvider);
-        _hasLoadedValues = true;
-      });
-    }
+    // Initialize controllers with product price data
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (productPrice.isNotEmpty && productPrice['allRegionsPrice'] != null) {
+        List<dynamic> regionPrices = productPrice['allRegionsPrice'];
 
+        final regionNames = ["Dubai", "Abu Dhabi", "Al Ain", "Sharjah", "Ajman"];
 
-    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+        // Set values for each region's controllers
+        for (int i = 0; i < regionPrices.length && i < regionNames.length; i++) {
+          String regionId = functionProvider.getRegionIdByName(regionNames[i]);
+          if (regionId.isEmpty) regionId = regionNames[i]; // Fallback
+
+          Map<String, dynamic> priceData = regionPrices[i];
+
+          // Set price controller
+          functionProvider.getPriceController(regionId).text =
+              (priceData['price'] ?? 0.0).toString();
+
+          // Set discount percentage controller
+          functionProvider.getDiscountController(regionId).text =
+              (priceData['offPrice'] ?? 0.0).toString();
+
+          // Set offer price controller
+          functionProvider.getOfferPriceController(regionId).text =
+              (priceData['offerPrice'] ?? 0.0).toString();
+        }
+      }
+    });
+    final regions = functionProvider.regionsList;
+
     return Consumer<AdminProvider>(
       builder: (context1,value,child) {
 
@@ -235,53 +256,160 @@ class ProductDetailsScreen extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT15,
-                  // Row(
-                  //   children: [
-                  //     Expanded(child: buildTextFieldGroup_DubaiDetailPage('Dubai')),
-                  //     Expanded(child: buildTextFieldGroup_AbuDhabiDetailPage('Abu Dhabi')),
-                  //     Expanded(child: buildTextFieldGroup_AlAinDetailPage('Al Ain')),
-                  //     Expanded(child: buildTextFieldGroup_SharjaDetailPage('Sharjah')),
-                  //     Expanded(child: buildTextFieldGroup_AjmanDetailPage('Ajman')),
-                  //   ],
-                  // ),
-                  Container(
-                    height: 270,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: functionProvider.regionsList.length,
-                      itemBuilder: (context, index) {
-                        RegionModel region = functionProvider.regionsList[index];
-                        Widget textFieldGroup;
-                        switch(region.regionName.toLowerCase()) {
-                          case 'dubai':
-                            textFieldGroup = buildTextFieldGroup_Dubai(region.regionName,);
-                            break;
-                          case 'abu dhabi':
-                            textFieldGroup = buildTextFieldGroup_AbuDhabi(region.regionName);
-                            break;
-                          case 'al ain':
-                            textFieldGroup = buildTextFieldGroup_AlAin(region.regionName);
-                            break;
-                          case 'sharjah':
-                            textFieldGroup = buildTextFieldGroup_Sharja(region.regionName);
-                            break;
-                          case 'ajman':
-                            textFieldGroup = buildTextFieldGroup_Ajman(region.regionName);
-                            break;
-                          default:
-                          // Fallback case if region name doesn't match any cases
-                            textFieldGroup = buildTextFieldGroup_Dubai(region.regionName);
-                            break;
-                        }
-
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: regions.map((region) {
                         return Container(
-                          width: 230,
-                          margin: EdgeInsets.only(right: 10),
-                          child: textFieldGroup,
+                          width: 200,
+                          margin: EdgeInsets.only(right: 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Region name header
+                              Padding(
+                                padding: const EdgeInsets.all(12.0),
+                                child: Text(
+                                  region.regionName,
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+
+                              // Off % field
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: Color(0xffF4F4F4),
+                                ),
+                                padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Off %', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                    TextFormField(
+                                      controller: functionProvider.getDiscountController(region.regionId),
+                                      keyboardType: TextInputType.number,
+                                      decoration: InputDecoration(
+                                        contentPadding: EdgeInsets.only(left: 0),
+                                        hintText: "5 ",
+                                        border: OutlineInputBorder(borderSide: BorderSide.none),
+                                      ),
+                                      style: TextStyle(fontSize: 16),
+                                      onChanged: (value) {
+                                        functionProvider.calculateOfferPrice(region.regionId);
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              sizedBoxHT15,
+
+                              // Price field
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: Color(0xffF4F4F4),
+                                ),
+
+                                padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                    TextFormField(
+                                      controller: functionProvider.getPriceController(region.regionId),
+                                      keyboardType: TextInputType.number,
+                                      decoration: InputDecoration(
+                                        contentPadding: EdgeInsets.only(left: 0),
+                                        hintText: "10 AED",
+                                        border: OutlineInputBorder(borderSide: BorderSide.none),
+                                      ),
+                                      style: TextStyle(fontSize: 16),
+                                      onChanged: (value) {
+                                        functionProvider.calculateOfferPrice(region.regionId);
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              // this my detail page map.............
+
+                              sizedBoxHT15,
+
+                              Container(
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: Color(0xffF4F4F4),
+                                ),
+
+                                padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Offer Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                    TextField(
+                                      controller: functionProvider.getOfferPriceController(region.regionId),
+                                      keyboardType: TextInputType.number,
+                                      decoration: InputDecoration(
+                                        contentPadding: EdgeInsets.only(left: 0),
+                                        hintText: "9 AED",
+                                        border: OutlineInputBorder(borderSide: BorderSide.none),
+                                      ),
+                                      style: TextStyle(fontSize: 16,color: Colors.black),
+                                      enabled: false, // Read-only since it's calculated
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         );
-                      },
+                      }).toList(),
                     ),
                   ),
+                  // Container(
+                  //   height: 270,
+                  //   child: ListView.builder(
+                  //     scrollDirection: Axis.horizontal,
+                  //     itemCount: functionProvider.regionsList.length,
+                  //     itemBuilder: (context, index) {
+                  //       RegionModel region = functionProvider.regionsList[index];
+                  //       Widget textFieldGroup;
+                  //       switch(region.regionName.toLowerCase()) {
+                  //         case 'dubai':
+                  //           textFieldGroup = buildTextFieldGroup_Dubai(region.regionName,);
+                  //           break;
+                  //         case 'abu dhabi':
+                  //           textFieldGroup = buildTextFieldGroup_AbuDhabi(region.regionName);
+                  //           break;
+                  //         case 'al ain':
+                  //           textFieldGroup = buildTextFieldGroup_AlAin(region.regionName);
+                  //           break;
+                  //         case 'sharjah':
+                  //           textFieldGroup = buildTextFieldGroup_Sharja(region.regionName);
+                  //           break;
+                  //         case 'ajman':
+                  //           textFieldGroup = buildTextFieldGroup_Ajman(region.regionName);
+                  //           break;
+                  //         default:
+                  //         // Fallback case if region name doesn't match any cases
+                  //           textFieldGroup = buildTextFieldGroup_Dubai(region.regionName);
+                  //           break;
+                  //       }
+                  //
+                  //       return Container(
+                  //         width: 230,
+                  //         margin: EdgeInsets.only(right: 10),
+                  //         child: textFieldGroup,
+                  //       );
+                  //     },
+                  //   ),
+                  // ),
                   sizedBoxHT20,
                   // Row(
                   //   children: [
@@ -302,71 +430,6 @@ class ProductDetailsScreen extends StatelessWidget {
     );
   }
 
-  void _loadControllerValues(AdminProvider provider) {
-    if (productPrice != null) {
-      try {
-        // Set category if available - with proper validation
-        if (productCategoryName != null && provider.selectedCategory.contains(productCategoryName)) {
-          provider.updateCategoryForProducts(productCategoryName);
-        } else {
-          // If category is invalid, set default
-          provider.updateCategoryForProducts('Select Category');
-          print("Warning: Category '$productCategoryName' not found in available categories");
-        }
-
-        // Set name and description
-        provider.productNameController.text = productName;
-
-        // Load Dubai values
-        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 1) {
-          var dubaiPrices = productPrice['allRegionsPrice'][0];
-          provider.productPriceDubaiController.text = dubaiPrices['price'].toString();
-          provider.productOfferPriceDubaiController.text = dubaiPrices['offerPrice'].toString();
-          provider.productOffPriceDubaiController.text = dubaiPrices['offPrice'].toString();
-        }
-
-        // Load Abu Dhabi values
-        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 2) {
-          var abuDhabiPrices = productPrice['allRegionsPrice'][1];
-          provider.productPriceAbuDhabiController.text = abuDhabiPrices['price'].toString();
-          provider.productOfferPriceAbuDhabiController.text = abuDhabiPrices['offerPrice'].toString();
-          provider.productOffPriceAbuDhabiController.text = abuDhabiPrices['offPrice'].toString();
-        }
-
-        // Load Al Ain values
-        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 3) {
-          var alAinPrices = productPrice['allRegionsPrice'][2];
-          provider.productPriceAlAinController.text = alAinPrices['price'].toString();
-          provider.productOfferPriceAlAinController.text = alAinPrices['offerPrice'].toString();
-          provider.productOffPriceAlAinController.text = alAinPrices['offPrice'].toString();
-        }
-
-        // Load Sharjah values
-        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 4) {
-          var sharjahPrices = productPrice['allRegionsPrice'][3];
-          provider.productPriceSharjaController.text = sharjahPrices['price'].toString();
-          provider.productOfferPriceSharjahController.text = sharjahPrices['offerPrice'].toString();
-          provider.productOffPriceSharjahController.text = sharjahPrices['offPrice'].toString();
-        }
-
-        // Load Ajman values
-        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 5) {
-          var ajmanPrices = productPrice['allRegionsPrice'][4];
-          provider.productPriceAjmanController.text = ajmanPrices['price'].toString();
-          provider.productOfferPriceAjmanController.text = ajmanPrices['offerPrice'].toString();
-          provider.productOffPriceAjmanController.text = ajmanPrices['offPrice'].toString();
-        }
-
-        // Add debug print to confirm loading is complete
-        print("Controller values loaded successfully: ${provider.selectedCategoryForProducts}");
-
-      } catch (e) {
-        print("Error loading controller values: $e");
-      }
-    } else {
-      print("Warning: productPrice is null, unable to load values");
-    }
-  }
 }
 
 // Widget buildTextFieldGroup(String location) {

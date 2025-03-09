@@ -20,12 +20,12 @@ import 'dashboardScreenControllerForAdmin.dart';
 
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
+    getAllProducts();
     getBuildingDetails();
     getRegionsForAdmin();
     getCustomerType();
     getStaffDetails();
     getProductCategories();
-    getAllProducts();
     getProductsPriceByCategory();
     getComplaintCategory();
     getAllOffers();
@@ -1938,150 +1938,51 @@ class AdminProvider with ChangeNotifier {
   // Add Products...........
   bool isAddProductLoading = false;
 
-  void addProduct(BuildContext context) async {
-    isAddProductLoading = true;
-    notifyListeners();
-
-    // Upload image first
-    productImageUrl = await uploadProductImageToFirebase();
-
-    await getProductCategories();
-    String productId = DateTime.now().millisecondsSinceEpoch.toString();
-
-    String selectedCategoryId = '';
-    for (ProductCategoriesClass category in productCategoriesList) {
-      if (category.productCategoryName == _selectedCategoryForProducts) {
-        selectedCategoryId = category.productCategoryId;
-        break;
-      }
-    }
-
-    // Map for region-based prices
-    Map<String, dynamic> productPrices = {};
-
-    for (var region in _regionsList) {
-      String regionKey = region.regionName; // Use region name as key
-
-      // Dynamically assign values based on region name
-      switch (regionKey) {
-        case "Dubai":
-          productPrices[regionKey] = {
-            "OFF_PRICE":
-                double.tryParse(productOffPriceDubaiController.text) ?? 0.0,
-            "PRICE": double.tryParse(productPriceDubaiController.text) ?? 0.0,
-            "OFFER_PRICE":
-                double.tryParse(productOfferPriceDubaiController.text) ?? 0.0,
-          };
-          break;
-        case "Abu Dhabi":
-          productPrices[regionKey] = {
-            "OFF_PRICE":
-                double.tryParse(productOffPriceAbuDhabiController.text) ?? 0.0,
-            "PRICE":
-                double.tryParse(productPriceAbuDhabiController.text) ?? 0.0,
-            "OFFER_PRICE":
-                double.tryParse(productOfferPriceAbuDhabiController.text) ??
-                    0.0,
-          };
-          break;
-        case "Al Ain":
-          productPrices[regionKey] = {
-            "OFF_PRICE":
-                double.tryParse(productOffPriceAlAinController.text) ?? 0.0,
-            "PRICE": double.tryParse(productPriceAlAinController.text) ?? 0.0,
-            "OFFER_PRICE":
-                double.tryParse(productOfferPriceAlAinController.text) ?? 0.0,
-          };
-          break;
-        case "Sharjah":
-          productPrices[regionKey] = {
-            "OFF_PRICE":
-                double.tryParse(productOffPriceSharjahController.text) ?? 0.0,
-            "PRICE": double.tryParse(productPriceSharjaController.text) ?? 0.0,
-            "OFFER_PRICE":
-                double.tryParse(productOfferPriceSharjahController.text) ?? 0.0,
-          };
-          break;
-        case "Ajman":
-          productPrices[regionKey] = {
-            "OFF_PRICE":
-                double.tryParse(productOffPriceAjmanController.text) ?? 0.0,
-            "PRICE": double.tryParse(productPriceAjmanController.text) ?? 0.0,
-            "OFFER_PRICE":
-                double.tryParse(productOfferPriceAjmanController.text) ?? 0.0,
-          };
-          break;
-        default:
-          // If a new region is added, set default empty values
-          productPrices[regionKey] = {
-            "OFF_PRICE": 0.0,
-            "PRICE": 0.0,
-            "OFFER_PRICE": 0.0,
-          };
-      }
-    }
-
-    // Prepare the product data
-    Map<String, dynamic> addProduct = {
-      "PRODUCT_ID": productId,
-      "PRODUCT_NAME": productNameController.text,
-      "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-      "PRODUCT_CATEGORY_ID": selectedCategoryId,
-      "PRODUCT_IMAGE": productImageUrl,
-      "PRODUCT_DESCRIPTION": productDescriptionController.text,
-      "ADDED_BY": "",
-      "ADDED_BY_NAME": "",
-      "ADDED_TIME": DateTime.now(),
-      "PRODUCT_PRICE": productPrices,
-    };
-
-    // Upload to Firebase
-    Future.microtask(() {
-      db
-          .collection("PRODUCTS")
-          .doc(productId)
-          .set(addProduct, SetOptions(merge: true));
-    });
-
-    // Refresh UI
-    getAllProducts();
-    getProductCategories();
-    getProductsPriceByCategory();
-
-    // Reset selected image
-    selectedProductImage = null;
-
-    isAddProductLoading = false;
-    notifyListeners();
-  }
-
-  // get Region For Product add............
-  List<RegionModel> _regionsList = [];
-  List<RegionModel> get regionsList => _regionsList;
-
-  Future<void> getRegion() async {
+  Future<void> addProduct() async {
     try {
-      final QuerySnapshot snapshot = await db
-          .collection("REGIONS")
-          .orderBy("ADDED_DATE", descending: true)
-          .get();
+      String productId = DateTime.now().millisecondsSinceEpoch.toString();
 
-      if (snapshot.docs.isNotEmpty) {
-        _regionsList = snapshot.docs.map((doc) {
-          final data = doc.data() as Map<String, dynamic>;
-          return RegionModel(
-            doc.id,
-            data['REGION_NAME'] ?? '',
-          );
-        }).toList();
-        notifyListeners();
+      Map<String, dynamic> regionsMap = {};
+
+      String selectedCategoryId = '';
+      for (ProductCategoriesClass category in productCategoriesList) {
+        if (category.productCategoryName == _selectedCategoryForProducts) {
+          selectedCategoryId = category.productCategoryId;
+          break;
+        }
       }
+
+      for (var region in _regionsList) {
+        String regionName = region.regionName;
+        regionsMap[regionName] = {
+          'PRICE': double.tryParse(getPriceController(region.regionId).text) ?? 0.0,
+          'OFF_PRICE': double.tryParse(getDiscountController(region.regionId).text) ?? 0.0,
+          'OFFER_PRICE': double.tryParse(getOfferPriceController(region.regionId).text) ?? 0.0,
+        };
+      }
+
+      // Create the product document with the specified ID
+      await db.collection("PRODUCTS").doc(productId).set({
+
+        "PRODUCT_ID": productId,
+        "PRODUCT_NAME": productNameController.text,
+        "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+        "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        "PRODUCT_IMAGE": productImageUrl,
+        "PRODUCT_DESCRIPTION": productDescriptionController.text,
+        "ADDED_BY": "",
+        "ADDED_BY_NAME": "",
+        "ADDED_TIME": DateTime.now(),
+        'PRODUCTS': regionsMap
+      });
+
     } catch (e) {
-      print('Error fetching regions: $e');
-      _regionsList = [];
-      notifyListeners();
+      print('Error saving product: $e');
     }
+    notifyListeners();
   }
+
+
 
   // product image pick Function..........
 
@@ -2190,67 +2091,181 @@ class AdminProvider with ChangeNotifier {
   }
 
 // get Product Details................
-
-  List<ProductClass> accessoriesList = [];
-  List<ProductClass> petBottlesList = [];
-  List<ProductClass> fiveGallonList = [];
-  List<String> accessoriesNames = [];
-  List<String> petBottlesNames = [];
-
+  List<ProductClass> fiveGallonList =[];
+  List<ProductClass> petBottlesList =[];
+  List<ProductClass> accessoriesList =[];
   Future<void> getAllProducts() async {
     try {
-      accessoriesList.clear();
-      petBottlesList.clear();
+      // Clear existing lists
       fiveGallonList.clear();
-      accessoriesNames.clear();
-      petBottlesNames.clear();
+      petBottlesList.clear();
+      accessoriesList.clear();
 
-      var productData = await db
-          .collection("PRODUCTS")
+      // Fetch products from Firestore
+      QuerySnapshot querySnapshot = await db.collection("PRODUCTS").get();
 
+      // Process each document
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        // Create ProductClass object using factory constructor
+        ProductClass product = ProductClass.fromFirestore(data);
+
+        // Add product to appropriate category list
+        if (product.productCategoryName == "Five Gallon Bottle") {
+          fiveGallonList.add(product);
+        } else if (product.productCategoryName == "Pet Bottles") {
+          petBottlesList.add(product);
+          print('Pet Bottle products ${petBottlesList.length}');
+        } else if (product.productCategoryName == "Accessories") {
+          accessoriesList.add(product);
+        }
+      }
+    } catch (e) {
+      print('Error fetching products: $e');
+      // print('Total products: ${querySnapshot.docs.length}');
+
+    }
+    notifyListeners();
+  }
+
+  // Region list for dropdown
+  List<RegionModel> _regionsList = [];
+  List<RegionModel> get regionsList => _regionsList;
+
+  // Controllers for each region
+  final Map<String, Map<String, TextEditingController>> _regionalControllers = {};
+
+  // Get region data from Firebase
+  Future<void> getRegion() async {
+    try {
+      final QuerySnapshot snapshot = await db
+          .collection("REGIONS")
+          .orderBy("ADDED_DATE", descending: true)
           .get();
 
-      if (productData.docs.isNotEmpty) {
-        for (var doc in productData.docs) {
-          Map<String, dynamic> productData = doc.data();
-
-          // for customerWeb......
-          if (productData['PRODUCT_CATEGORY_NAME'] == 'Accessories') {
-            accessoriesNames.add(productData['PRODUCT_NAME'] ?? '');
-          }
-          if (productData['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
-            petBottlesNames.add(productData['PRODUCT_NAME'] ?? '');
-          }
-
-          ProductClass product = ProductClass(
-            productData['PRODUCT_ID'] ?? '',
-            productData['PRODUCT_NAME'] ?? '',
-            productData['PRODUCT_CATEGORY_NAME'] ?? '',
-            productData['PRODUCT_CATEGORY_ID'] ?? '',
-            productData['PRODUCT_IMAGE'] ?? '',
-            productData['PRODUCT_DESCRIPTION'] ?? '',
-            productData['ADDED_BY'] ?? '',
-            productData['ADDED_BY_NAME'] ?? '',
-            productData['ADDED_TIME']?.toString() ?? '',
+      if (snapshot.docs.isNotEmpty) {
+        _regionsList = snapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return RegionModel(
+            doc.id,
+            data['REGION_NAME'] ?? '',
           );
+        }).toList();
 
-          switch (productData['PRODUCT_CATEGORY_NAME']) {
-            case 'Accessories':
-              accessoriesList.add(product);
-              break;
-            case 'Pet Bottles':
-              petBottlesList.add(product);
-              break;
-            case 'Five Gallon Bottle':
-              fiveGallonList.add(product);
-              break;
+        // Initialize controllers for each region
+        for (var region in _regionsList) {
+          if (!_regionalControllers.containsKey(region.regionId)) {
+            _regionalControllers[region.regionId] = {
+              'price': TextEditingController(),
+              'discount': TextEditingController(),
+              'offerPrice': TextEditingController(),
+            };
           }
         }
+
         notifyListeners();
       }
-    } catch (error) {
-      print("Error fetching products: $error");
+    } catch (e) {
+      print('Error fetching regions: $e');
+      _regionsList = [];
+      notifyListeners();
     }
+  }
+
+
+  // Get controller functions
+  TextEditingController getPriceController(String regionId) {
+    if (!_regionalControllers.containsKey(regionId)) {
+      _regionalControllers[regionId] = {
+        'price': TextEditingController(),
+        'discount': TextEditingController(),
+        'offerPrice': TextEditingController(),
+      };
+    }
+    return _regionalControllers[regionId]!['price']!;
+  }
+
+  TextEditingController getDiscountController(String regionId) {
+    if (!_regionalControllers.containsKey(regionId)) {
+      _regionalControllers[regionId] = {
+        'price': TextEditingController(),
+        'discount': TextEditingController(),
+        'offerPrice': TextEditingController(),
+      };
+    }
+    return _regionalControllers[regionId]!['discount']!;
+  }
+
+  TextEditingController getOfferPriceController(String regionId) {
+    if (!_regionalControllers.containsKey(regionId)) {
+      _regionalControllers[regionId] = {
+        'price': TextEditingController(),
+        'discount': TextEditingController(),
+        'offerPrice': TextEditingController(),
+      };
+    }
+    return _regionalControllers[regionId]!['offerPrice']!;
+  }
+
+  // Calculate offer price based on price and discount
+  void calculateOfferPrice(String regionId) {
+    try {
+      final price = double.parse(getPriceController(regionId).text);
+      final discount = double.parse(getDiscountController(regionId).text);
+      final offerPrice = price - (price * discount / 100);
+      getOfferPriceController(regionId).text = offerPrice.toStringAsFixed(2);
+    } catch (e) {
+      print('Error calculating offer price: $e');
+    }
+  }
+  String getRegionIdByName(String regionName) {
+    for (var region in regionsList) {
+      if (region.regionName == regionName) {
+        return region.regionId;
+      }
+    }
+    return '';
+  }
+
+  // edit products........
+  Future<void> editProductDetails(String productId) async {
+    try {
+      // Update category ID based on selected category name
+      String selectedCategoryId = '';
+      for (ProductCategoriesClass category in productCategoriesList) {
+        if (category.productCategoryName == _selectedCategoryForProducts) {
+          selectedCategoryId = category.productCategoryId;
+          break;
+        }
+      }
+
+      // Regional price update map
+      Map<String, dynamic> regionsMap = {};
+      for (var region in _regionsList) {
+        String regionName = region.regionName;
+        regionsMap[regionName] = {
+          'PRICE': double.tryParse(getPriceController(region.regionId).text) ?? 0.0,
+          'OFF_PRICE': double.tryParse(getDiscountController(region.regionId).text) ?? 0.0,
+          'OFFER_PRICE': double.tryParse(getOfferPriceController(region.regionId).text) ?? 0.0,
+        };
+      }
+
+      // Update product document in Firestore
+      await db.collection("PRODUCTS").doc(productId).update({
+        "PRODUCT_NAME": productNameController.text,
+        "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+        "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        "PRODUCT_IMAGE": productImageUrl,
+        "PRODUCT_DESCRIPTION": productDescriptionController.text,
+        "PRODUCTS": regionsMap
+      });
+
+      print("Product updated successfully!");
+    } catch (e) {
+      print('Error updating product: $e');
+    }
+    notifyListeners();
   }
 
   // get Location based Price List.................
@@ -2430,78 +2445,6 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Edit Product ...................
-
-  void editProductDetails(String productId) {
-    String selectedCategoryId = '';
-    for (ProductCategoriesClass category in productCategoriesList) {
-      if (category.productCategoryName == _selectedCategoryForProducts) {
-        selectedCategoryId = category.productCategoryId;
-        break;
-      }
-    }
-
-    Map<String, dynamic> editProduct = {
-      "PRODUCT_ID": productId,
-      "PRODUCT_NAME": productNameController.text,
-      "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-      "PRODUCT_CATEGORY_ID": selectedCategoryId,
-      "PRODUCT_IMAGE": productImageUrl,
-      "PRODUCT_DESCRIPTION": productDescriptionController.text,
-      "ADDED_BY": "",
-      "ADDED_BY_NAME": "",
-      "ADDED_TIME": DateTime.now(),
-      "PRODUCT_PRICE": {
-        "DUBAI": {
-          "OFF_PRICE": productOffPriceDubaiController.text,
-          "PRICE": productPriceDubaiController.text,
-          "OFFER_PRICE": productOfferPriceDubaiController.text,
-        },
-        "ABU_DHABI": {
-          "OFF_PRICE": productOffPriceAbuDhabiController.text,
-          "PRICE": productPriceAbuDhabiController.text,
-          "OFFER_PRICE": productOfferPriceAbuDhabiController.text,
-        },
-        "AL_AIN": {
-          "OFF_PRICE": productOffPriceAlAinController.text,
-          "PRICE": productPriceAlAinController.text,
-          "OFFER_PRICE": productOfferPriceAlAinController.text,
-        },
-        "SHARJAH": {
-          "OFF_PRICE": productOffPriceSharjahController.text,
-          "PRICE": productPriceSharjaController.text,
-          "OFFER_PRICE": productOfferPriceSharjahController.text,
-        },
-        "AJMAN": {
-          "OFF_PRICE": productOffPriceAjmanController.text,
-          "PRICE": productPriceAjmanController.text,
-          "OFFER_PRICE": productOfferPriceAjmanController.text,
-        },
-      },
-    };
-
-    Future.microtask(() {
-      db
-          .collection("PRODUCTS")
-          .doc(productId)
-          .set(editProduct, SetOptions(merge: true));
-    });
-
-    String logIdForProductEdit =
-        DateTime.now().millisecondsSinceEpoch.toString();
-    db
-        .collection("PRODUCTS")
-        .doc(productId)
-        .collection("LOGS")
-        .doc(logIdForProductEdit)
-        .set({
-      "EDITED_BY": '',
-      "EDITED_TIME": DateTime.now(),
-    });
-
-    getAllProducts();
-    notifyListeners();
-  }
 
   // Deleted Product ..........
 
@@ -2531,6 +2474,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
 
   // clear product clear
   bool showAddProduct = false;
@@ -4620,4 +4564,9 @@ class AdminProvider with ChangeNotifier {
     _filterLocations();
     notifyListeners();
   }
+
+
+
+
 }
+

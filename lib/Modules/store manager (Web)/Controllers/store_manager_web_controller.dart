@@ -450,7 +450,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             quantity: 0,
           );
-
+          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(productMap);
           // Check product category
           switch (productMap['PRODUCT_CATEGORY_NAME']) {
             case 'Accessories':
@@ -464,6 +464,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 productMap['ADDED_BY'] ?? '',
                 productMap['ADDED_TIME']?.toString() ?? '',
                 productMap['ADDED_BY_NAME'] ?? '',
+                regionalPrices
               );
               accessoriesList.add(accessoryProduct);
               loadingList.add(loadedProduct);
@@ -485,6 +486,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 productMap['ADDED_BY'] ?? '',
                 productMap['ADDED_TIME']?.toString() ?? '',
                 productMap['ADDED_BY_NAME'] ?? '',
+                regionalPrices
               );
               petBottlesList.add(petBottleProduct);
               loadingList.add(loadedProduct);
@@ -506,6 +508,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 productMap['ADDED_BY'] ?? '',
                 productMap['ADDED_TIME']?.toString() ?? '',
                 productMap['ADDED_BY_NAME'] ?? '',
+                regionalPrices
               );
               fiveGallonList.add(fiveGallonProduct);
               loadingList.add(loadedProduct);
@@ -804,10 +807,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       var productData = await db.collection("PRODUCTS").get();
 
+
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
           Map<String, dynamic> productMap = doc.data();
-
+          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(productMap);
           // Check if the product belongs to 'Pet Bottles' category
           if (productMap['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
             ProductClass petBottleProduct = ProductClass(
@@ -820,6 +824,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               productMap['ADDED_BY'] ?? '',
               productMap['ADDED_TIME']?.toString() ?? '',
               productMap['ADDED_BY_NAME'] ?? '',
+              regionalPrices
             );
 
             inventoryProducts.add(petBottleProduct);
@@ -833,6 +838,34 @@ class StoreManagerWebProvider with ChangeNotifier {
     } catch (error) {
       print("Error fetching pet bottle products: $error");
     }
+  }
+  Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
+    Map<String, dynamic> regionsMap = data["REGIONAL_PRICES"] ?? {};
+    Map<String, RegionPrice> regionalPrices = {};
+
+    for (String regionName in regionsMap.keys) {
+      var regionData = regionsMap[regionName];
+      if (regionData is Map) {
+        regionalPrices[regionName] = RegionPrice(
+          price: _extractDouble(regionData, "PRICE"),
+          offerPrice: _extractDouble(regionData, "OFFER_PRICE"),
+          offPrice: _extractDouble(regionData, "OFF_PRICE"),
+        );
+      }
+    }
+    return regionalPrices;
+  }
+
+  double _extractDouble(Map<dynamic, dynamic> data, String key) {
+    var value = data[key];
+    if (value is double) {
+      return value;
+    } else if (value is num) {
+      return value.toDouble();
+    } else if (value is String) {
+      return double.tryParse(value) ?? 0.0;
+    }
+    return 0.0;
   }
 
   // Add inventory...........
