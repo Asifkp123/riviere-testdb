@@ -244,7 +244,7 @@ class AddProductScreen extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                          child: SecondaryButton_Widget(
+                          child:  SecondaryButton_Widget(
                               text: 'Cancel', onPressed: () {
                                 back(context);
                           })),
