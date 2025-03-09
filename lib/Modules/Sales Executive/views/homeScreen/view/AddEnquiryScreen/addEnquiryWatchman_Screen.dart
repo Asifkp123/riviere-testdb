@@ -670,8 +670,8 @@ const SizedBox(height: 10,),
             ),
           ),
           sizedBoxHT10,
-          Consumer<SalesExecutiveProvider>(
-              builder: (context523,value3,child) {
+          Consumer2<SalesExecutiveProvider,MainProvider>(
+              builder: (context523,value3,mainPro,child) {
                 return value3.isEnquiryLoading?
                 Container(
                     height: 30,
@@ -715,6 +715,7 @@ const SizedBox(height: 10,),
                                 }else{
                                   if (value3.selectedRoute.isNotEmpty) {
                                     if (value3.selectedCustomerCategory.isNotEmpty) {
+                                      mainPro.updateTabHome('Enquiries');
                                       String key;
                                       if(fromWhere=="NEW"){
                                         key="EN${DateTime.now().millisecondsSinceEpoch}";

@@ -941,8 +941,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             ),
           ),
           sizedBoxHT12,
-          Consumer<SalesExecutiveProvider>(
-              builder: (context523,value3,child) {
+          Consumer2<SalesExecutiveProvider,MainProvider>(
+              builder: (context523,value3,mainPro,child) {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -959,6 +959,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                         text: 'Save as Enquiry',
                           onPressed: () {
                             if (formKey.currentState!.validate()) {
+
                               if(loginUserType =="SALESMAN"){
                                 if (value3.selectedCustomerCategory.isNotEmpty) {
                                   String key;
@@ -977,6 +978,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                               }else{
                                 if (value3.selectedRoute.isNotEmpty) {
                                   if (value3.selectedCustomerCategory.isNotEmpty) {
+                                    mainPro.updateTabHome('Enquiries');
                                     String key;
                                     if(fromWhere=="NEW"){
                                       key="EN${DateTime.now().millisecondsSinceEpoch}";

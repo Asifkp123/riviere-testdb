@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
@@ -115,6 +116,23 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
+            Consumer<AuthProviderForSE>(
+                builder: (context12,value2,child) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Text(
+                      "App version ${value2.currentVersion}",
+                      style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          height: 2,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black87
+                      ),
+                    ),
+                  );
+                }
+            ),
+            const SizedBox(height: 15),
           ],
         ),
       ),

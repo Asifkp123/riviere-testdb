@@ -16,6 +16,7 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/containerWidgets/homeContainer_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../../../controller/salesExecutiveHomeScreenProvider.dart';
 
 class AllCustomersScreen extends StatelessWidget {
@@ -277,21 +278,21 @@ class AllCustomersScreen extends StatelessWidget {
                   ),
                 ),
                 sizedBoxWT5,
-                IconTextButton_Widget(
-                  image: 'assets/icons/order.png',
-                  label: 'Phone Orders',
-                  height: height / 24.7,
-                  width: width / 2.9,
-                  backgroundColor: blue8ED0,
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => PhoneOrder2Screen(),
-                      ),
-                    );
-                  },
-                ),
+                // IconTextButton_Widget(
+                //   image: 'assets/icons/order.png',
+                //   label: 'Phone Orders',
+                //   height: height / 24.7,
+                //   width: width / 2.9,
+                //   backgroundColor: blue8ED0,
+                //   onPressed: () {
+                //     Navigator.push(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (context) => PhoneOrder2Screen(),
+                //       ),
+                //     );
+                //   },
+                // ),
               ],
             ),
           ),

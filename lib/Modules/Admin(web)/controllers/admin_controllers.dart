@@ -4104,7 +4104,7 @@ class AdminProvider with ChangeNotifier {
             weeklyConsumption: data['REQUIRED_BOTTLES'] ??
                 0, // Changed from WEEKLY_CONSUMPTION
             currentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
-            bottlePrice: (data['BOTTLE_PRIZE'] ?? 0.0)
+            bottlePrice: (data['BOTTLE_PRICE'] ?? 0.0)
                 .toDouble(), // Changed from BOTTLE_PRICE
             numberOfDispensers: data['NUMBER_OF_DISPENSER'] ??
                 0, // Changed from NUMBER_OF_DISPENSERS
@@ -4253,7 +4253,7 @@ class AdminProvider with ChangeNotifier {
         'REMARKS': remark,
         'DELIVERY_DAY': deliveryDay,
         'LOCATION': _selectedLocation,
-        'BOTTLE_PRIZE': 6.5,
+        'BOTTLE_PRICE': 6.5,
         'CURRENT_WEEKLY_CONSUMPTION': currentWeeklyConsumption,
         'CURRENT_PRIZE': currentPrize,
         'BUILDING_LOCATION': buildingLocation,

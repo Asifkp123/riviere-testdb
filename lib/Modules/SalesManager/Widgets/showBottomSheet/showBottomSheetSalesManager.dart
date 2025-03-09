@@ -857,75 +857,60 @@ void showTopSnackbar(BuildContext context, String message) {
 
 
 
-/// A simple custom alert dialog that shows a message with a single OK button.
+
+
 class CustomAlertDialogNewScreen {
-  /// Shows an alert dialog with a title, message, and a single OK button.
-  static void show({
+  void show({
     required BuildContext context,
     required String message,
     String buttonText = "OK",
     VoidCallback? onPressed,
     IconData? icon,
     Color iconColor = Colors.blue,
-    Color buttonColor = Colors.blue,
+    Color buttonColor = violet3F9D,
   }) {
-    // Use a post-frame callback to ensure we're not showing a dialog during build
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Check if the context is still valid and mounted
-      if (context.mounted) {
-        showDialog(
-          context: context,
-          barrierDismissible: true,
-          builder: (BuildContext dialogContext) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16.0),
+      if (!context.mounted) return; // Ensure context is valid
+      showDialog(
+        context: context,
+        barrierDismissible: true,
+        builder: (BuildContext dialogContext) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+          content: Text(
+            message,
+            style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
             ),
-            // title: Row(
-            //   children: [
-            //     if (icon != null) ...[
-            //       Icon(icon, color: iconColor, size: 28),
-            //       const SizedBox(width: 12),
-            //     ],
-            //     Expanded(
-            //       child: Text(
-            //         title,
-            //         style: const TextStyle(
-            //           fontWeight: FontWeight.bold,
-            //         ),
-            //       ),
-            //     ),
-            //   ],
-            // ),
-            content: Text(message,style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                    color: Colors.black,
-                    fontSize: 13,
-                    fontWeight: wt400))),
-            actions: [
-              SizedBox(
+          ),
+          actions: [
+            SizedBox(
               width: 240,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(dialogContext).pop();
-                    if (onPressed != null) {
-                      onPressed();
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: buttonColor,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  if (onPressed != null) onPressed();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: buttonColor,
+                ),
+                child: Text(
+                  buttonText,
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
                   ),
-                  child: Text(buttonText,style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                  color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: wt600))),
                 ),
               ),
-            ],
-            actionsPadding: const EdgeInsets.fromLTRB(0, 0, 16, 16),
-          ),
-        );
-      }
+            ),
+          ],
+          actionsPadding: const EdgeInsets.fromLTRB(0, 0, 16, 16),
+        ),
+      );
     });
   }
 }

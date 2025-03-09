@@ -26,17 +26,6 @@ class CustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    CustomAlertDialogNewScreen.show(
-      context: context,
-      message: "Customer data will be displayed only after the successful upload of all customer records to the database, ensuring completeness and accuracy",
-      buttonColor: violet3F9D,
-      buttonText: "OK",
-      onPressed: () {
-        // Code to execute when the button is pressed
-        print("User acknowledged the message");
-      },
-    );
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(

@@ -726,7 +726,7 @@ if(addedType=="Continue"){
     enquiryMap["REMARKS"]=enquiryCustomerRemarkCt.text;
     enquiryMap["DELIVERY_DAY"]=enquiryCustomerDeliveryDayCt.text;
     enquiryMap["LOCATION"]=enquiryCustomerLocationCt.text;
-    enquiryMap["BOTTLE_PRIZE"]=waterPrice;
+    enquiryMap["BOTTLE_PRICE"]=waterPrice;
     enquiryMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
     enquiryMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
     enquiryMap["LATITUDE"]=enquiryBuildingLocationLatitude;
@@ -743,7 +743,7 @@ if(addedType=="Continue"){
       enquiryMap["FOLLOWUP_STATUS"]="NOT_VIEWED";
       enquiryMap["ENQUIRY_ID"]=enquiryId;
       enquiryMap["CUSTOMER_ID"]=customerId;
-      enquiryMap["ADDED_DATE"]=DateTime.now();
+      enquiryMap["ADDED_DATE"]=now;
       enquiryMap["ADDED_BY_ID"]=userId;
       enquiryMap["ADDED_BY_NAME"]=userName;
       enquiryMap["ADDED_BY_PHONE"]=userPhone;
@@ -752,7 +752,7 @@ if(addedType=="Continue"){
       enquiryMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
       Map<String, dynamic> newFollowUp = {
         "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
-        "ADDED_DATE": DateTime.now(),
+        "ADDED_DATE": now,
         "DATE": enquiryFollowUpDate,
         "DATE_MILLI": enquiryFollowUpDate.millisecondsSinceEpoch,
         "REMARKS": enquiryCustomerRemarkCt.text,
@@ -832,7 +832,7 @@ if(addedType=="Continue"){
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
       customerMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
-      customerMap["BOTTLE_PRIZE"] =waterPrice;
+      customerMap["BOTTLE_PRICE"] =waterPrice;
       customerMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
       customerMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
       customerMap["LATITUDE"] = enquiryBuildingLocationLatitude;
@@ -1559,8 +1559,7 @@ homeListLoaderOn(){
             .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
-            // .orderBy("ENQUIRY_DATE", descending: true)
-            .orderBy("ADDED_BY_DATE", descending: true)
+            .orderBy("ENQUIRY_DATE", descending: true)
             .get();
         break;
       case "CUSTOMERS":
@@ -1571,7 +1570,7 @@ homeListLoaderOn(){
             .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
-            .orderBy("ADDED_BY_DATE", descending: true)
+            .orderBy("ENQUIRY_DATE", descending: true)
             .get();
         break;
       default:
@@ -1792,7 +1791,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
             map["ROOM_NUMBER"] ?? '',
             map["FLOOR"] ?? '',
             map["REQUIRED_BOTTLES"] ?? 0,
-            map["BOTTLE_PRIZE"] ?? 0, enquiryDate,followUpDate
+            map["BOTTLE_PRICE"] ?? 0, enquiryDate,followUpDate
         ));
       }
       filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -1937,7 +1936,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["ROOM_NUMBER"] ?? '',
           map["FLOOR"] ?? '',
           map["REQUIRED_BOTTLES"] ?? 0,
-          map["BOTTLE_PRIZE"] ?? 0,
+          map["BOTTLE_PRICE"] ?? 0,
           enquiryDate,
           followUpDate
       ));
