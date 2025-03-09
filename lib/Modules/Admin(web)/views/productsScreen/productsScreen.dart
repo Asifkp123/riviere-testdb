@@ -16,20 +16,7 @@ import 'addProductScreen.dart';
 class ProductScreen extends StatelessWidget {
   ProductScreen({super.key});
 
-  List<String> petBottles = [
-    'assets/adminImages/petbottle.png',
-    'assets/adminImages/petbottle.png',
-    'assets/adminImages/petbottle.png',
-    'assets/adminImages/petbottle.png',
-  ];
 
-  List<String> products = [
-    'assets/adminImages/hot&cooldispenser.png',
-    'assets/adminImages/miniwaterdispensere.png',
-    'assets/adminImages/manualpump.png',
-    'assets/adminImages/bottlerack.png',
-    'assets/adminImages/tissue.png',
-  ];
   @override
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) {

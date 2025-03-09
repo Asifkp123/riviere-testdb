@@ -39,6 +39,8 @@ class ProductEditPage extends StatelessWidget {
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
     final functionProvider = Provider.of<AdminProvider>(context);
 
+
+
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     return Consumer<AdminProvider>(
       builder: (context1,value,child) {
@@ -262,6 +264,71 @@ class ProductEditPage extends StatelessWidget {
         );
       }
     );
+  }
+  void _loadControllerValues(AdminProvider provider) {
+    if (productPrice != null) {
+      try {
+        // Set category if available - with proper validation
+        if (productCategoryName != null && provider.selectedCategory.contains(productCategoryName)) {
+          provider.updateCategoryForProducts(productCategoryName);
+        } else {
+          // If category is invalid, set default
+          provider.updateCategoryForProducts('Select Category');
+          print("Warning: Category '$productCategoryName' not found in available categories");
+        }
+
+        // Set name and description
+        provider.productNameController.text = productName;
+
+        // Load Dubai values
+        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 1) {
+          var dubaiPrices = productPrice['allRegionsPrice'][0];
+          provider.productPriceDubaiController.text = dubaiPrices['price'].toString();
+          provider.productOfferPriceDubaiController.text = dubaiPrices['offerPrice'].toString();
+          provider.productOffPriceDubaiController.text = dubaiPrices['offPrice'].toString();
+        }
+
+        // Load Abu Dhabi values
+        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 2) {
+          var abuDhabiPrices = productPrice['allRegionsPrice'][1];
+          provider.productPriceAbuDhabiController.text = abuDhabiPrices['price'].toString();
+          provider.productOfferPriceAbuDhabiController.text = abuDhabiPrices['offerPrice'].toString();
+          provider.productOffPriceAbuDhabiController.text = abuDhabiPrices['offPrice'].toString();
+        }
+
+        // Load Al Ain values
+        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 3) {
+          var alAinPrices = productPrice['allRegionsPrice'][2];
+          provider.productPriceAlAinController.text = alAinPrices['price'].toString();
+          provider.productOfferPriceAlAinController.text = alAinPrices['offerPrice'].toString();
+          provider.productOffPriceAlAinController.text = alAinPrices['offPrice'].toString();
+        }
+
+        // Load Sharjah values
+        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 4) {
+          var sharjahPrices = productPrice['allRegionsPrice'][3];
+          provider.productPriceSharjaController.text = sharjahPrices['price'].toString();
+          provider.productOfferPriceSharjahController.text = sharjahPrices['offerPrice'].toString();
+          provider.productOffPriceSharjahController.text = sharjahPrices['offPrice'].toString();
+        }
+
+        // Load Ajman values
+        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 5) {
+          var ajmanPrices = productPrice['allRegionsPrice'][4];
+          provider.productPriceAjmanController.text = ajmanPrices['price'].toString();
+          provider.productOfferPriceAjmanController.text = ajmanPrices['offerPrice'].toString();
+          provider.productOffPriceAjmanController.text = ajmanPrices['offPrice'].toString();
+        }
+
+        // Add debug print to confirm loading is complete
+        print("Controller values loaded successfully: ${provider.selectedCategoryForProducts}");
+
+      } catch (e) {
+        print("Error loading controller values: $e");
+      }
+    } else {
+      print("Warning: productPrice is null, unable to load values");
+    }
   }
 }
 

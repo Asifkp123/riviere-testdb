@@ -34,9 +34,9 @@ class AdminProvider with ChangeNotifier {
     fetchRegions();
     getRouteDetails();
     getRegionsForAddRoute();
-    getLocations(); // Add this line to fetch locations when provider is initialized
-    getSuppliers(); // Add this line
-    getBuildings(); // Add this line
+    getLocations();
+    getSuppliers();
+    getBuildings();
     getCustomerTypes();
     getCustomers();
     fetchJobRoles();
@@ -2501,10 +2501,6 @@ class AdminProvider with ChangeNotifier {
 
     getAllProducts();
     notifyListeners();
-    getProductCategories();
-    notifyListeners();
-    getProductsPriceByCategory();
-    notifyListeners();
   }
 
   // Deleted Product ..........
@@ -2617,6 +2613,10 @@ class AdminProvider with ChangeNotifier {
   TextEditingController productPriceAjmanController = TextEditingController();
   TextEditingController productOfferPriceAjmanController =
       TextEditingController();
+
+
+
+
 
   ///-----------ADD COMPLAINT CATEGORY--------------------------------------------------
 
