@@ -1049,7 +1049,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
 
-    // Create document(s) in Firebase
+
     if (loadedProductsWithQuantity.isNotEmpty) {
       db.collection("STOCK_TRANSFER_WARE_HOUSE").doc(documentId).set({
         "ROUTE_NUMBER": selectedRoute,

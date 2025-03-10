@@ -1879,6 +1879,14 @@ class AdminProvider with ChangeNotifier {
     _selectedCategoryForProducts = newCategory;
     notifyListeners();
   }
+  void setSelectedCategory(String category) {
+    _selectedCategoryForProducts = category;
+    notifyListeners();
+  }
+  set selectedCategoryForProducts(String value) {
+    _selectedCategoryForProducts = value;
+    notifyListeners();
+  }
 
   //  Add Product Category Map............
 
@@ -1945,7 +1953,7 @@ class AdminProvider with ChangeNotifier {
     }
 
     selectedProductImage = null;
-    // _selectedCategoryForProducts = null;
+    _selectedCategoryForProducts = 'Select Category';
     notifyListeners();
   }
 
@@ -2096,6 +2104,7 @@ class AdminProvider with ChangeNotifier {
       });
 
       selectedProductImage = null;
+      await getAllProducts();
       notifyListeners();
 
       print("Product image updated successfully!");
@@ -2271,8 +2280,17 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      // Regional price update map
+      DocumentSnapshot productSnapshot = await db.collection("PRODUCTS").doc(productId).get();
+      String existingImageUrl = productSnapshot.get("PRODUCT_IMAGE") ?? '';
+
+      String updatedImageUrl = (productImageUrl != null && productImageUrl!.isNotEmpty)
+          ? productImageUrl!
+          : existingImageUrl;
+
+
+      // Regional price update map....
       Map<String, dynamic> regionsMap = {};
+
       for (var region in _regionsList) {
         String regionName = region.regionName;
         regionsMap[regionName] = {
@@ -2287,10 +2305,12 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_NAME": productNameController.text,
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
         "PRODUCT_CATEGORY_ID": selectedCategoryId,
-        "PRODUCT_IMAGE": productImageUrl,
+        "PRODUCT_IMAGE": updatedImageUrl,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "PRODUCTS": regionsMap
       });
+
+      await getAllProducts();
 
       print("Product updated successfully!");
     } catch (e) {
@@ -2510,28 +2530,6 @@ class AdminProvider with ChangeNotifier {
   // clear product clear
   bool showAddProduct = false;
 
-  void clearAddProductField() {
-    productNameController.clear();
-    productDescriptionController.clear();
-    productOffPriceDubaiController.clear();
-    productPriceDubaiController.clear();
-    productOfferPriceDubaiController.clear();
-    productOffPriceAbuDhabiController.clear();
-    productPriceAbuDhabiController.clear();
-    productOfferPriceAbuDhabiController.clear();
-    productOffPriceAlAinController.clear();
-    productPriceAlAinController.clear();
-    productOfferPriceAlAinController.clear();
-    productOffPriceSharjahController.clear();
-    productPriceSharjaController.clear();
-    productOfferPriceSharjahController.clear();
-    productOffPriceAjmanController.clear();
-    productPriceAjmanController.clear();
-    productOfferPriceAjmanController.clear();
-    _selectedCategoryForProducts = 'Select Category';
-    showAddProduct = true;
-    notifyListeners();
-  }
 
   void showAddProductScreen() {
     showAddProduct = true;
