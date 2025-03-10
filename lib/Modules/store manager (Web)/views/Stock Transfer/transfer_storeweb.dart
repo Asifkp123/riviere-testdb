@@ -324,68 +324,68 @@ class TransferStoreWeb extends StatelessWidget {
 
                     // staff selection..............
                 if (value1.selectedRoute  != '') ...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => value1.selectStaffType('SalesExecutive'),
-                            child: Container(
-                              height: 35,
-                              decoration: BoxDecoration(
-                                color: value1.staffType == 'SalesExecutive' ? Color(0xFF008ED0) : Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.12),
-                                    blurRadius: 5,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                child: Text(
-                                  'SalesExecutive',
-                                  style: TextStyle(
-                                    color: value1.staffType == 'SalesExecutive' ? Colors.white : Color(0xFF111111),
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => value1.selectStaffType('Driver'),
-                            child: Container(
-                              height: 35,
-                              decoration: BoxDecoration(
-                                color: value1.staffType == 'Driver' ? Color(0xFF008ED0) : Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.12),
-                                    blurRadius: 5,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                child: Text(
-                                  'Driver',
-                                  style: TextStyle(
-                                    color: value1.staffType == 'Driver' ? Colors.white : Color(0xFF111111),
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    // Row(
+                    //   mainAxisAlignment: MainAxisAlignment.start,
+                    //   children: [
+                    //     Expanded(
+                    //       child: GestureDetector(
+                    //         onTap: () => value1.selectStaffType('SalesExecutive'),
+                    //         child: Container(
+                    //           height: 35,
+                    //           decoration: BoxDecoration(
+                    //             color: value1.staffType == 'SalesExecutive' ? Color(0xFF008ED0) : Colors.white,
+                    //             borderRadius: BorderRadius.circular(12),
+                    //             boxShadow: [
+                    //               BoxShadow(
+                    //                 color: Colors.black.withOpacity(0.12),
+                    //                 blurRadius: 5,
+                    //                 offset: Offset(0, 2),
+                    //               ),
+                    //             ],
+                    //           ),
+                    //           child: Center(
+                    //             child: Text(
+                    //               'SalesExecutive',
+                    //               style: TextStyle(
+                    //                 color: value1.staffType == 'SalesExecutive' ? Colors.white : Color(0xFF111111),
+                    //                 fontWeight: FontWeight.w600,
+                    //               ),
+                    //             ),
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //     sizedBoxWT10,
+                    //     Expanded(
+                    //       child: GestureDetector(
+                    //         onTap: () => value1.selectStaffType('Driver'),
+                    //         child: Container(
+                    //           height: 35,
+                    //           decoration: BoxDecoration(
+                    //             color: value1.staffType == 'Driver' ? Color(0xFF008ED0) : Colors.white,
+                    //             borderRadius: BorderRadius.circular(12),
+                    //             boxShadow: [
+                    //               BoxShadow(
+                    //                 color: Colors.black.withOpacity(0.12),
+                    //                 blurRadius: 5,
+                    //                 offset: Offset(0, 2),
+                    //               ),
+                    //             ],
+                    //           ),
+                    //           child: Center(
+                    //             child: Text(
+                    //               'Driver',
+                    //               style: TextStyle(
+                    //                 color: value1.staffType == 'Driver' ? Colors.white : Color(0xFF111111),
+                    //                 fontWeight: FontWeight.w600,
+                    //               ),
+                    //             ),
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
 
                    sizedBoxHT10,
                     // Main Content..........
