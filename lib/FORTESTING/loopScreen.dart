@@ -43,7 +43,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "ROOM_NUMBER": "$i" + "01",
         "ENQUIRY_STATUS": 'SAVED',
         "FOLLOWUP_STATUS": 'NOT_VIEWED',
-        "BOTTLE_PRIZE": 6.5,
+        "BOTTLE_PRICE": 6.5,
         "LOCATION": i % 2 == 0 ? "Downtown" : "Uptown",
         "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
         "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"][i % 5],

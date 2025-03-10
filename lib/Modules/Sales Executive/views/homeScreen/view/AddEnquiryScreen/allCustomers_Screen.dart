@@ -16,6 +16,7 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/containerWidgets/homeContainer_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../../../controller/salesExecutiveHomeScreenProvider.dart';
 
 class AllCustomersScreen extends StatelessWidget {
@@ -37,7 +38,6 @@ class AllCustomersScreen extends StatelessWidget {
                 builder: (context34,saleExProvider,child) {
                 return SearchBar_Widget(
                   label: 'Search',
-
                   controller: saleExProvider.searchController,
                   readOnly: saleExProvider.selectedContainer.isEmpty?true:false,
                   containerWidget: saleExProvider.selectedContainer.isNotEmpty
@@ -77,7 +77,11 @@ class AllCustomersScreen extends StatelessWidget {
                     saleExProvider.showSearchFilters();
                   },
                   onChanged: (text) {
-                    saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,saleExProvider.selectedRoute,text);
+                    if(text.isNotEmpty){
+                      saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,saleExProvider.selectedRoute,text);
+                    }else{
+                      saleExProvider.fetchAllCustomers(saleExProvider.selectedContainer,userId,regionId,saleExProvider.selectedRoute,"");
+                    }
                   },
                   suffixIcon: saleExProvider.isSearching
                       ? IconButton(
@@ -274,28 +278,28 @@ class AllCustomersScreen extends StatelessWidget {
                   ),
                 ),
                 sizedBoxWT5,
-                IconTextButton_Widget(
-                  image: 'assets/icons/order.png',
-                  label: 'Phone Orders',
-                  height: height / 24.7,
-                  width: width / 2.9,
-                  backgroundColor: blue8ED0,
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => PhoneOrder2Screen(),
-                      ),
-                    );
-                  },
-                ),
+                // IconTextButton_Widget(
+                //   image: 'assets/icons/order.png',
+                //   label: 'Phone Orders',
+                //   height: height / 24.7,
+                //   width: width / 2.9,
+                //   backgroundColor: blue8ED0,
+                //   onPressed: () {
+                //     Navigator.push(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (context) => PhoneOrder2Screen(),
+                //       ),
+                //     );
+                //   },
+                // ),
               ],
             ),
           ),
           Consumer2<SalesExecutiveProvider,MainProvider>(
             builder: (context15,salesExPro,mainPro,child) {
-              return
-                salesExPro.isLoadingCustomers?
+              print("sxjjjjjjjjjj: "+salesExPro.searchAllCustomersList.length.toString());
+              return salesExPro.isLoadingCustomers?
                 Image.asset('assets/loading.gif', scale: 4.5,):
                 salesExPro.searchAllCustomersList.isEmpty?SizedBox(
                   height: height/2,

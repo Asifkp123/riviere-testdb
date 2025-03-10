@@ -221,6 +221,8 @@ class CustomDropdown extends StatelessWidget {
   final bool showShadow;
   final Color? backgroundColor;
   final String? value;
+  final FocusNode? focusNode;
+  final FocusNode? nextFocusNode;
 
   const CustomDropdown({
     super.key,
@@ -240,7 +242,7 @@ class CustomDropdown extends StatelessWidget {
     this.hintTextSize,
     this.hintTextColor,
     this.hintTextWeight,
-    this.value
+    this.value, this.focusNode, this.nextFocusNode
   });
 
   @override
@@ -319,6 +321,9 @@ class CustomDropdown extends StatelessWidget {
               );
             }).toList(),
             onChanged: onSelected,
+            focusNode: focusNode,
+            
+            
           ),
         ),
       ],

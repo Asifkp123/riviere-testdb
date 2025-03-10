@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 
 void showBuildingNameBottomSheetSalesManager(BuildContext context) {
@@ -139,6 +143,7 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                       children: [
                         // Back Button
                         Expanded(
+                          flex: 1,
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.white,
@@ -163,6 +168,7 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                         Consumer<SalesManagerMainProvider>(
                           builder: (context, managerProvider, child) {
                             return Expanded(
+                              flex: 1,
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor:
@@ -177,7 +183,7 @@ void showBuildingNameBottomSheetSalesManager(BuildContext context) {
                                       managerProvider.selectedIndex == null) {
                                     back(context);
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
+                                      const SnackBar(
                                         content: Text(
                                             "Please select a buildingName!"),
                                         backgroundColor: Colors.red,
@@ -846,4 +852,65 @@ void showTopSnackbar(BuildContext context, String message) {
   );
 
   ScaffoldMessenger.of(context).showSnackBar(snackBar);
+}
+
+
+
+
+
+
+class CustomAlertDialogNewScreen {
+  void show({
+    required BuildContext context,
+    required String message,
+    String buttonText = "OK",
+    VoidCallback? onPressed,
+    IconData? icon,
+    Color iconColor = Colors.blue,
+    Color buttonColor = violet3F9D,
+  }) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!context.mounted) return; // Ensure context is valid
+      showDialog(
+        context: context,
+        barrierDismissible: true,
+        builder: (BuildContext dialogContext) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+          content: Text(
+            message,
+            style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+          actions: [
+            SizedBox(
+              width: 240,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  if (onPressed != null) onPressed();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: buttonColor,
+                ),
+                child: Text(
+                  buttonText,
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+          actionsPadding: const EdgeInsets.fromLTRB(0, 0, 16, 16),
+        ),
+      );
+    });
+  }
 }

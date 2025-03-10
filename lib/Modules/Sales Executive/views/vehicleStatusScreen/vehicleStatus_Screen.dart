@@ -10,6 +10,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../Inventory_Screen.dart';
 
 class VehicleStatusScreen extends StatelessWidget {
@@ -43,6 +44,12 @@ class VehicleStatusScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
+
+    CustomAlertDialogNewScreen alertDialog = CustomAlertDialogNewScreen();
+    alertDialog.show(
+      context: context,
+      message: "This section will commence only after the successful completion of all tasks and functionalities related to the Store module, ensuring that all required processes are fully implemented and operational",
+    );
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(

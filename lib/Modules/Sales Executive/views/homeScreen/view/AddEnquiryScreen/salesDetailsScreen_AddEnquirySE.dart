@@ -584,7 +584,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                     mainAxisAlignment: MainAxisAlignment.center,
                                                     children: [
                                                       Radio<String>(
-                                                        value: 'Weakly',
+                                                        value: 'Weekly',
                                                         activeColor: blue3F9D,
                                                         groupValue:item.plans,
                                                         onChanged:(String? value){
@@ -593,7 +593,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                                       ),
                                                       Text_Widget(
-                                                        text: 'Weakly',
+                                                        text: 'Weekly',
                                                         fontSize: 12.5,
                                                         fontweight: wt600,
                                                       ),
@@ -1379,8 +1379,8 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT20,
-                Consumer2<SalesExecutiveProvider,ServiceAgreementProviderForSE>(
-                  builder: (context23,provider,agreementPro,child) {
+                Consumer3<SalesExecutiveProvider,ServiceAgreementProviderForSE,MainProvider>(
+                  builder: (context23,provider,agreementPro,mainPro,child) {
                     return provider.petBottleList.where((product) => product.isSelected).isNotEmpty||
                         provider.accessoriesList.where((product) => product.isSelected).isNotEmpty|| provider.fiveGallonTotalPrize!=0?
                       Padding(
@@ -1409,6 +1409,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                             if (!hasValidationErrors) {
                               provider.continueEnquiryOn();
                               if (provider.isContinueEnquiry) {
+                                mainPro.updateTabHome('Sales');
                                 provider.addEnquiry(context,
                                     route,
                                     region,
@@ -1427,16 +1428,15 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     if (customerDetailsModel.fiveGallonBottle != null) {
                                       final bottle = customerDetailsModel.fiveGallonBottle!;
                                       if (bottle.deposit != 0) {
-                                        final depositAmount = bottle.deposit *provider.fiveGallonBottlePrice;
+                                        final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice+provider.waterPrice);
                                         items.add({
                                           'name': 'Five Gallon Bottle',
                                           'type': 'Deposit',
                                           'quantity':customerDetailsModel.fiveGallonBottle!.deposit,
-                                          'rate': provider.fiveGallonBottlePrice.toString(),
+                                          'rate': (provider.fiveGallonBottlePrice+provider.waterPrice).toString(),
                                           'amount': depositAmount.toString(),
                                         });
                                       }
-
                                       if (bottle.facility != 0) {
                                         final facilityAmount = bottle.facility *provider.waterPrice;
                                         items.add({
@@ -1474,6 +1474,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     }
                                     agreementPro.updateIndex(1);
                                     double totalAmount = items.fold(0.0, (price, element) => (price + double.parse(element['amount'])));
+                                    print("ggggggggggggggggggg  $totalAmount");
                                     callNextReplacement(
                                         AgreementReceiptScreenSE(
                                           customerData: customerDetailsModel,

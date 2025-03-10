@@ -349,48 +349,48 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       )),
                     ],
                   ),
-                  Row(
-                    children: [
-                      Stack(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.only(
-                              top: 5,
-                            ),
-                            child: IconTextButton_Widget(
-                                image: 'assets/icons/order.png',
-                                label: 'Phone Orders',
-                                height: height / 24.7,
-                                width: width / 3.5,
-                                backgroundColor: blue8ED0,
-                                onPressed: () {
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (context) =>
-                                              PhoneOrder2Screen()));
-                                }),
-                          ),
-                          showPhoneOrderCount == true
-                              ? Positioned(
-                                  right: 0,
-                                  top: 0,
-                                  child: CircleAvatar(
-                                    backgroundColor:
-                                        const Color.fromARGB(255, 250, 78, 78),
-                                    radius: 8.5,
-                                    child: Text(
-                                      phoneOrderCount.toString(),
-                                      style: const TextStyle(
-                                          color: whiteFFFF, fontSize: 10),
-                                    ),
-                                  ),
-                                )
-                              : SizedBox()
-                        ],
-                      ),
-                    ],
-                  )
+                  // Row(
+                  //   children: [
+                  //     Stack(
+                  //       children: [
+                  //         Container(
+                  //           padding: const EdgeInsets.only(
+                  //             top: 5,
+                  //           ),
+                  //           child: IconTextButton_Widget(
+                  //               image: 'assets/icons/order.png',
+                  //               label: 'Phone Orders',
+                  //               height: height / 24.7,
+                  //               width: width / 3.5,
+                  //               backgroundColor: blue8ED0,
+                  //               onPressed: () {
+                  //                 Navigator.push(
+                  //                     context,
+                  //                     MaterialPageRoute(
+                  //                         builder: (context) =>
+                  //                             PhoneOrder2Screen()));
+                  //               }),
+                  //         ),
+                  //         showPhoneOrderCount == true
+                  //             ? Positioned(
+                  //                 right: 0,
+                  //                 top: 0,
+                  //                 child: CircleAvatar(
+                  //                   backgroundColor:
+                  //                       const Color.fromARGB(255, 250, 78, 78),
+                  //                   radius: 8.5,
+                  //                   child: Text(
+                  //                     phoneOrderCount.toString(),
+                  //                     style: const TextStyle(
+                  //                         color: whiteFFFF, fontSize: 10),
+                  //                   ),
+                  //                 ),
+                  //               )
+                  //             : SizedBox()
+                  //       ],
+                  //     ),
+                  //   ],
+                  // )
                 ],
               ),
             ),

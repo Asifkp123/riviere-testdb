@@ -463,7 +463,7 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                   },
                 ),
                 TextFormField2_Widget(
-                  title: "Bottle Prize",
+                  title: "Bottle Price",
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter Price';
@@ -643,7 +643,7 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                 ),
               ),
               TextFormField_Widget(
-                title: "Current Prize",
+                title: "Current Price",
                 keyboardType: TextInputType.phone,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
@@ -651,7 +651,7 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                 ],
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter Prize';
+                    return 'Please enter Price';
                   }
                   return null;
                 },

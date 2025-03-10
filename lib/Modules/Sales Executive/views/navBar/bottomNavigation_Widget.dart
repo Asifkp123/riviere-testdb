@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/profileScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reports_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -37,7 +39,6 @@ class BottomNavigation extends StatelessWidget {
         return WillPopScope(
           onWillPop: () async {
             final now = DateTime.now();
-
             if (provider.lastPressed == null ||
                 now.difference(provider.lastPressed!) > const Duration(seconds: 3)) {
               provider.lastPressed = now;
@@ -66,6 +67,7 @@ class BottomNavigation extends StatelessWidget {
             return result ?? false;
           },
           child: Scaffold(
+
             appBar: PreferredSize(
               preferredSize:
                   mainProvider.selectedIndex == 0 || mainProvider.selectedIndex == 2
@@ -78,13 +80,18 @@ class BottomNavigation extends StatelessWidget {
                     backgroundColor: whiteFFFF,
                     toolbarHeight: 50,
                     elevation: 0,
-                    leading: const CircleAvatar(
-                      radius: 0.1,
-                      backgroundColor: whiteFFFF,
-                      child: CircleAvatar(
-                        radius: 15,
+                    leading: InkWell(
+                      onTap: (){
+                        callNext(ProfileScreen(userId: userId, userPhone: userPhone, userName: userName,), context);
+                      },
+                      child: const CircleAvatar(
+                        radius: 0.1,
                         backgroundColor: whiteFFFF,
-                        backgroundImage: AssetImage('assets/person.png'),
+                        child: CircleAvatar(
+                          radius: 15,
+                          backgroundColor: whiteFFFF,
+                          backgroundImage: AssetImage('assets/person.png'),
+                        ),
                       ),
                     ),
                     title: Column(
@@ -156,7 +163,7 @@ class BottomNavigation extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => const Information_Screen()),
+                                builder: (context) =>  Information_Screen()),
                           );
                         },
                         icon: const Icon(

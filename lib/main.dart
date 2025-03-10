@@ -335,7 +335,6 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => DBProviderForStoreManager(),
     ),
-
   ], child: const MyApp()));
 }
 

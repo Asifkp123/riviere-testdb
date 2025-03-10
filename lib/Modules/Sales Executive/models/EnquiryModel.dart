@@ -79,7 +79,7 @@ class EnquiryModel {
       map["ROOM_NUMBER"] ?? "",
       map["FLOOR"] ?? "",
       (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
-      (map["BOTTLE_PRIZE"] ?? 0.0).toDouble(),
+      (map["BOTTLE_PRICE"] ?? 0.0).toDouble(),
       (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
       (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
@@ -102,7 +102,7 @@ class EnquiryModel {
       "ROOM_NUMBER": roomNumber,
       "FLOOR": floor,
       "REQUIRED_BOTTLES": requiredBottles,
-      "BOTTLE_PRIZE": bottlePrize,
+      "BOTTLE_PRICE": bottlePrize,
       "ENQUIRY_DATE": enquiryDate,
       "FOLLOWUP_DATE": followUpDate,
     };

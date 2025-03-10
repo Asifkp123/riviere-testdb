@@ -473,7 +473,7 @@ class EditEnquiryResidence_Screen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Bottle Prize",
+                          "Bottle Price",
                           style: GoogleFonts.poppins(
                               textStyle: TextStyle(
                                   color: grey5454,

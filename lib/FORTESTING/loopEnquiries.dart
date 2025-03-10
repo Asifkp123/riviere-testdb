@@ -245,7 +245,7 @@ Future<void> addSingleEnquiry(
   enquiryMap["REMARKS"] = enquiryData["remarks"] ?? "";
   enquiryMap["DELIVERY_DAY"] = enquiryData["delivery_day"] ?? "";
   enquiryMap["LOCATION"] = enquiryData["location"] ?? "";
-  enquiryMap["BOTTLE_PRIZE"] = double.tryParse(enquiryData["bottle_price"]?.toString() ?? "6.5") ?? 6.5;
+  enquiryMap["BOTTLE_PRICE"] = double.tryParse(enquiryData["bottle_price"]?.toString() ?? "6.5") ?? 6.5;
 
   enquiryMap["CURRENT_WEEKLY_CONSUMPTION"] = double.tryParse(enquiryData["current_weekly_consumption"]?.toString() ?? "0") ?? 0;
   enquiryMap["CURRENT_PRIZE"] = double.tryParse(enquiryData["current_price"]?.toString() ?? "0") ?? 0;
@@ -349,7 +349,7 @@ Future<void> addSingleEnquiry(
   customerMap["REMARKS"] = enquiryData["remarks"] ?? "";
   customerMap["DELIVERY_DAY"] = enquiryData["delivery_day"] ?? "";
   customerMap["LOCATION"] = enquiryData["location"] ?? "";
-  customerMap["BOTTLE_PRIZE"] = double.tryParse(enquiryData["bottle_price"]?.toString() ?? "6.5") ?? 6.5;
+  customerMap["BOTTLE_PRICE"] = double.tryParse(enquiryData["bottle_price"]?.toString() ?? "6.5") ?? 6.5;
   customerMap["CURRENT_WEEKLY_CONSUMPTION"] = double.tryParse(enquiryData["current_weekly_consumption"]?.toString() ?? "0") ?? 0;
   customerMap["CURRENT_PRIZE"] = double.tryParse(enquiryData["current_price"]?.toString() ?? "0") ?? 0;
   customerMap["LATITUDE"] = double.tryParse(enquiryData["latitude"]?.toString() ?? "0") ?? 0;

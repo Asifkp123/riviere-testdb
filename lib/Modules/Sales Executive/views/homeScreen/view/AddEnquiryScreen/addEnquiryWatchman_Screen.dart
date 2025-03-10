@@ -363,32 +363,23 @@ const SizedBox(height: 10,),
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context12,provider,child) {
-                return Container(
-                    padding: const EdgeInsets.only(left: 12, top: 2),
-                    height: height / 18.7,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-                    child:  LocationTextfield_Widget(
-                      controller: provider.enquiryCustomerBuildingLocationCt,
-                      readOnly: true,
-                      onPressed:() {
-                        callNext(  DetailedMapScreen (
-                          onLocationPicked: (LatLng location, String address) {
-                            provider.pickLocationLatAndLong(location,address);
-                            Navigator.pop(context);
-                          },
-                        ), context);
+                return   LocationTextfield_Widget(
+                  controller: provider.enquiryCustomerBuildingLocationCt,
+                  readOnly: true,
+                  onPressed:() {
+                    callNext(  DetailedMapScreen (
+                      onLocationPicked: (LatLng location, String address) {
+                        provider.pickLocationLatAndLong(location,address);
+                        Navigator.pop(context);
+                      },
+                    ), context);
 
-                      }, validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please select Building Location';
-                      }
-                      return null;
-                    },
-                    )
+                  }, validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },
                 );
               }
           ),
@@ -452,17 +443,21 @@ const SizedBox(height: 10,),
                 child: Consumer<SalesExecutiveProvider>(
                     builder: (context34,value4,child) {
                       return TextFormField2_Widget(
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         keyboardType: TextInputType.number,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(6)
-                        ],
                         controller:value4. enquiryCustomerRequiredBottleCt,
                         showMandatoryIcon: true,
                         title: "Required Bottles",
+                        onChanged: (String value){
+                          value4.fetchBottlePriceCalculation(value);
+                        },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter Bottle Count';
+                          }
+                          int? bottleCount = int.tryParse(value);
+                          if (bottleCount == null || bottleCount <= 0) {
+                            return 'Please enter a valid number greater than zero';
                           }
                           return null;
                         },
@@ -476,26 +471,30 @@ const SizedBox(height: 10,),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        "Bottle Prize",
-                        style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                                color: grey5454,
-                                fontSize: font13,
-                                fontWeight: wt400)),
+                      Consumer<SalesExecutiveProvider>(
+                          builder: (context55,saleExPro,child) {
+                            return Text(
+                              "Bottle Price (${saleExPro.waterPrice} AED)",
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                      color: grey5454,
+                                      fontSize: font13,
+                                      fontWeight: wt400)),
+                            );
+                          }
                       ),
                       sizedBoxHT10,
                       Consumer<SalesExecutiveProvider>(
                           builder: (context55,saleExPro,child) {
                             return Text(
-                                '${saleExPro.waterPrice} AED',
-                            style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                    color: black0000,
-                                    fontSize: font13,
-                                    fontWeight: wt400)),
-                          );
-                        }
+                              '${saleExPro.enquiryBottlePrice==0?saleExPro.waterPrice:saleExPro.enquiryBottlePrice} AED',
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                      color: black0000,
+                                      fontSize: font13,
+                                      fontWeight: wt400)),
+                            );
+                          }
                       )
                     ],
                   ),
@@ -554,19 +553,8 @@ const SizedBox(height: 10,),
           ),
           Consumer<SalesExecutiveProvider>(
               builder: (context23,provider,child) {
-              return Container(
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.only(
-                    left: 12,
-                  ),
-                  height: height / 18.7,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child:  CalendarTextfield_Widget(controller:provider.enquiryCustomerFollowUpDateCt,));
-            }
+                return  CalendarTextfield_Widget(controller:provider.enquiryCustomerFollowUpDateCt,);
+              }
           ),
           const SizedBox(height: 10),
 
@@ -614,6 +602,7 @@ const SizedBox(height: 10,),
               builder: (context12,provider,child) {
                 return TextFormField_Widget(
                   controller: provider.enquiryCustomerRemarkCt,
+                  keyboardType: TextInputType.multiline,
                   title: "Remarks",
                   validator: (value) {
                     return null;
@@ -622,7 +611,7 @@ const SizedBox(height: 10,),
               }
           ),
           const SizedBox(
-            height: 10,
+            height: 12,
           ),
           Container(
             padding: const EdgeInsets.all(14),
@@ -650,7 +639,7 @@ const SizedBox(height: 10,),
                     builder: (context152,provider,child) {
                       return TextFormField_Widget(
                         controller:provider.enquiryCustomerCurrentPrizeCt,
-                        title: "Current Prize",
+                        title: "Current Price",
                         keyboardType: TextInputType.phone,
                         inputFormatters: [
                           LengthLimitingTextInputFormatter(6),
@@ -681,8 +670,8 @@ const SizedBox(height: 10,),
             ),
           ),
           sizedBoxHT10,
-          Consumer<SalesExecutiveProvider>(
-              builder: (context523,value3,child) {
+          Consumer2<SalesExecutiveProvider,MainProvider>(
+              builder: (context523,value3,mainPro,child) {
                 return value3.isEnquiryLoading?
                 Container(
                     height: 30,
@@ -726,6 +715,7 @@ const SizedBox(height: 10,),
                                 }else{
                                   if (value3.selectedRoute.isNotEmpty) {
                                     if (value3.selectedCustomerCategory.isNotEmpty) {
+                                      mainPro.updateTabHome('Enquiries');
                                       String key;
                                       if(fromWhere=="NEW"){
                                         key="EN${DateTime.now().millisecondsSinceEpoch}";

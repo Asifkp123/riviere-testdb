@@ -132,7 +132,15 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                           const Spacer(),
                           Consumer<SalesExecutiveProvider>(
                               builder: (context2,provider,child) {
-                              return IconTextButton_Widget(
+                              return provider.editIsProcessing?
+                              const Padding(
+                                padding: EdgeInsets.all(10),
+                                child: SizedBox(
+                                    height: 16,
+                                    width: 16,
+                                    child: CircularProgressIndicator(color:blue0DED,)),
+                              ):
+                                IconTextButton_Widget(
                                 image: 'assets/icons/edit_Icon.png',
                                 label: 'Edit',
                                 onPressed: () async{
@@ -570,6 +578,8 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     builder: (context23,provider,child) {
                       return TextField(
                         controller: provider.enquiryCustomerRemarkCt,
+                        keyboardType:TextInputType.multiline,
+                        maxLines: null,
                         decoration: InputDecoration(
                           fillColor: whiteF4F4,
                           filled: true,
@@ -737,7 +747,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.all(16),
             child: PrimaryButton_Widget(
-                text: 'Continue',
+                text: !provider.isNotFollowUp?'Continue':'Cancel',
                 width: width / 1.1,
                 onPressed: () {
                   if(!provider.isNotFollowUp){
@@ -774,7 +784,7 @@ class _EnableSwitch_Widget1State extends State<EnableSwitch_Widget1> {
       builder: (context23,provider,child) {
         print("isNotFollowUp ${provider.isNotFollowUp}");
         return Transform.scale(
-          scale: 0.5,
+          scale: 0.6,
           child: Switch(
             value:provider.isNotFollowUp,
             onChanged: (value){
