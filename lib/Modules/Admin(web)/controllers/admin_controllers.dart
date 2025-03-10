@@ -1934,6 +1934,21 @@ class AdminProvider with ChangeNotifier {
       }
     }
   }
+  void clearProductForm() {
+    productNameController.clear();
+    productDescriptionController.clear();
+
+    for (var region in _regionsList) {
+      getPriceController(region.regionId).clear();
+      getDiscountController(region.regionId).clear();
+      getOfferPriceController(region.regionId).clear();
+    }
+
+    selectedProductImage = null;
+    // _selectedCategoryForProducts = null;
+    notifyListeners();
+  }
+
 
   // Add Products...........
   bool isAddProductLoading = false;
@@ -1943,6 +1958,7 @@ class AdminProvider with ChangeNotifier {
       String productId = DateTime.now().millisecondsSinceEpoch.toString();
 
       Map<String, dynamic> regionsMap = {};
+      productImageUrl = await uploadProductImageToFirebase();
 
       String selectedCategoryId = '';
       for (ProductCategoriesClass category in productCategoriesList) {
@@ -1979,6 +1995,9 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       print('Error saving product: $e');
     }
+    selectedProductImage = null;
+    getAllProducts();
+    clearProductForm();
     notifyListeners();
   }
 
@@ -2094,19 +2113,31 @@ class AdminProvider with ChangeNotifier {
   List<ProductClass> fiveGallonList =[];
   List<ProductClass> petBottlesList =[];
   List<ProductClass> accessoriesList =[];
+  List<String> accessoriesNames = [];
+  List<String> petBottlesNames = [];
   Future<void> getAllProducts() async {
     try {
       // Clear existing lists
       fiveGallonList.clear();
       petBottlesList.clear();
       accessoriesList.clear();
+      accessoriesNames.clear();
+      petBottlesNames.clear();
 
       // Fetch products from Firestore
       QuerySnapshot querySnapshot = await db.collection("PRODUCTS").get();
 
+
       // Process each document
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        // for customerWeb......
+        if (data['PRODUCT_CATEGORY_NAME'] == 'Accessories') {
+          accessoriesNames.add(data['PRODUCT_NAME'] ?? '');
+        }
+        if (data['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
+          petBottlesNames.add(data['PRODUCT_NAME'] ?? '');
+        }
 
         // Create ProductClass object using factory constructor
         ProductClass product = ProductClass.fromFirestore(data);

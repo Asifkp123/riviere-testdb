@@ -374,8 +374,16 @@ class AddProductScreen extends StatelessWidget {
                             : PrimaryButton_Widget(
                           text: 'Add',
                           onPressed: () {
-                            // addValue.backToPreviousPage();
+                            addValue.backToPreviousPage();
                             addValue. addProduct();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Product added successfully!'),
+                                backgroundColor: Colors.green,
+                                behavior: SnackBarBehavior.floating,
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
 
                           }
                         ),

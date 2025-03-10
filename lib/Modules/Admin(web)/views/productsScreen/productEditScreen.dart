@@ -349,6 +349,12 @@ class ProductEditPage extends StatelessWidget {
                             value.editProductDetails(productId);
                             value.getAllProducts();
                             callNextReplacement(HomeScreenForAdmin(), context);
+                            SnackBar(
+                              content: Text('Product edited successfully!'),
+                              backgroundColor: Colors.green,
+                              behavior: SnackBarBehavior.floating,
+                              duration: Duration(seconds: 2),
+                            );
                           },
                         ),
                       ),
