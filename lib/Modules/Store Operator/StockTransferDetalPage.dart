@@ -35,7 +35,7 @@ class StockTransferDetailPage extends StatelessWidget {
       "assets/petBottles/petBottle.png",
     ];
 
-    final stockProvider = Provider.of<DbProviderForStoreOperator>(context); // Fixed generic type
+    final stockProvider = Provider.of<DbProviderForStoreOperator>(context);
     final stockDetails = stockProvider.stockTransferData;
     List<Map<String, dynamic>> loadedPetBottles = [];
     List<Map<String, dynamic>> loadedAccessories = [];
@@ -114,8 +114,6 @@ class StockTransferDetailPage extends StatelessWidget {
           unloadedAccessories
       );
 
-      petBottlesToShow = remainingInventory['remainingPetBottles'];
-      accessoriesToShow = remainingInventory['remainingAccessories'];
       //
       // print("Loaded Pet Bottles: $loadedPetBottles");
       // print(" Unloaded Pet Bottles: $unloadedPetBottles");

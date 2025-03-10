@@ -3,9 +3,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 import 'package:riviere/Modules/Store%20Operator/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+
+import 'DbProviderForStoreOperator.dart';
 
 class AuthProviderForStoreOperator with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -127,6 +130,26 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     }
 
     try {
+    // check operator exist.............
+      final storeOperatorProvider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+      await storeOperatorProvider.getAllStaffDetails();
+
+      bool isExists = storeOperatorProvider.loginStoreOperatorList.any((staff) =>
+      staff.staffPhoneNumber == _mobileNumber &&
+          staff.staffJobRole == "Store Operator"
+      );
+      if (!isExists) {
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   const SnackBar(
+        //     content: Text("Mobile number not found or You are not a Store Operator"),
+        //     backgroundColor: Colors.red,
+        //   ),
+        // );
+
+        _isLoading = false;
+        notifyListeners();
+        return;
+      }
       String generatedOTP = _generateOTP();
       _otp = generatedOTP;
       print("Generated OTP: $_otp");
@@ -276,4 +299,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     SmsAutoFill().unregisterListener();
     super.dispose();
   }
+
+
+
 }
