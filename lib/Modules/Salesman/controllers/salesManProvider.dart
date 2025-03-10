@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -37,8 +39,6 @@ class SalesManProvider extends ChangeNotifier{
     // Only notify listeners once
     notifyListeners();
   }
-
-
   bool isFloorExpanded(String buildingName, String floorName) {
 
     return buildingsData?.buildings[buildingName]?.floors[floorName]?.floorExpanded ?? false;
@@ -198,6 +198,74 @@ class SalesManProvider extends ChangeNotifier{
     }
     return null;
   }
+
+  /// create phone order functions
+
+  int saleCount=0;
+  void incrementSale() {
+    saleCount++;
+    notifyListeners();
+  }
+
+  void decrementSale() {
+    if (saleCount > 0) {
+      saleCount--;
+      notifyListeners();
+    }
+  }
+
+  deliveryTimeSelection(String time){
+    selectedDeliveryTime=time;
+    notifyListeners();
+  }
+
+  String selectedDeliveryTime='';
+  final List<String> timeOptions = [
+    '9:00 AM - 11:00 AM',
+    '11:00 AM - 1:00 PM',
+    '2:00 PM - 4:00 PM',
+    '4:00 PM - 6:00 PM'
+  ];
+  String phoneOrderSelectDate="";
+  DateTime? phoneOrderSelectDatetime;
+  TextEditingController phoneOrderRemarkCt = TextEditingController();
+
+  phoneDateSelected(String pickedDate){
+    phoneOrderSelectDate=pickedDate;
+    notifyListeners();
+  }
+
+
+createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
+
+  HashMap<String, Object> phoneMap = HashMap();
+  String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
+
+  phoneMap["ADDED_DATE"]=DateTime.now();
+  phoneMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+  phoneMap["CUSTOMER_NAME"]=customerData.name;
+  phoneMap["CUSTOMER_PHONE"]=customerData.phone;
+  phoneMap["CUSTOMER_ID"]=customerData.customerId;
+  phoneMap["CUSTOMER_CATEGORY"]=customerData.classification;
+  phoneMap["DSR_BOTTLE"]=customerData.requiredBottles;
+  phoneMap["BUILDING_NAME"]=customerData.buildingName;
+  phoneMap["BUILDING_NUMBER"]=customerData.buildingNumber;
+  phoneMap["FLOOR_NUMBER"]=customerData.floor;
+  phoneMap["ROOM_NUMBER"]=customerData.roomNumber;
+  phoneMap["REGION"]=customerData.region;
+  phoneMap["ROUTE"]=customerData.route;
+  phoneMap["DELIVERY_TIME"]=phoneOrderSelectDate;
+  phoneMap["ORDER_BY_DATE"]=phoneOrderSelectDatetime!;
+  phoneMap["ORDER_BY_DATE_MILLI"]=phoneOrderSelectDatetime!.millisecondsSinceEpoch;
+  phoneMap["ORDER_BY_NAME"]=addedByName;
+  phoneMap["ORDER_BY_ID"]=addedById;
+  phoneMap["ORDER_BY_PHONE"]=addedByPhone;
+  phoneMap["ORDER_BY_DESIGNATION"]='SALES_MAN';
+  phoneMap["FIVE_GALLON_BOTTLE"]=saleCount;
+
+db.collection("PHONE_ORDERS").doc(key).set(phoneMap);
+notifyListeners();
+}
 
 
 }

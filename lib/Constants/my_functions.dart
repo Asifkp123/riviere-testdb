@@ -36,3 +36,11 @@ void launchMaps(double latitude, double longitude) async {
     throw 'Could not open the map.';
   }
 }
+void showSnackbar(BuildContext context, String message) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      backgroundColor: Colors.red,
+      content: Text(message),
+    ),
+  );
+}
