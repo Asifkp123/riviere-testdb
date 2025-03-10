@@ -1,6 +1,8 @@
-import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../models/buildingDataModel.dart';
 
 class SalesManProvider extends ChangeNotifier{
@@ -105,28 +107,98 @@ class SalesManProvider extends ChangeNotifier{
   }
 
   bool isBuildingLoad = false;
-  Future<void> fetchRequiredBottlesForBuilding () async {
-    isBuildingLoad = true;
-    notifyListeners();
-
-    buildingsData = await fetchBuildingFloorEnquiry();
+  Future<void> fetchRequiredBottlesForBuilding (var startDate,var endDate) async {
+    buildingsData = await fetchBuildingFloorEnquiry(startDate,endDate);
     print("dddddddddddddddddd "+buildingsData!.buildings.length.toString());
 
-    isBuildingLoad = false;
-    notifyListeners();
   }
 
-  Future<BuildingsData> fetchBuildingFloorEnquiry() async {
-    final querySnapshot = await db.collection('enquiries_test').get();
+  Future<BuildingsData> fetchBuildingFloorEnquiry(var startDate,var endDate) async {
+    isBuildingLoad = true;
+    notifyListeners();
+    final querySnapshot = await db.collection('enquiries_test')
+        .where("timestamp", isGreaterThanOrEqualTo: startDate)
+        .where("timestamp", isLessThanOrEqualTo: endDate).orderBy("timestamp",descending: true).get();
     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
       Map<String, dynamic> data = doc.data();
       data['id'] = doc.id; // Add the document ID
       return data;
     }).toList();
+    isBuildingLoad = false;
+    notifyListeners();
     return BuildingsData.fromEnquiries(rawData);
+
   }
-  Future<void> refreshData() async {
-    await fetchBuildingFloorEnquiry();
+
+   TextEditingController dateController = TextEditingController(text: DateFormat('dd-MM-yyyy').format(DateTime.now()),);
+
+  Future<void> selectDateDialogue({
+    required BuildContext context,
+    Color? iconColor,
+    Function(DateTime)? onDateSelected,
+  }) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      lastDate: DateTime.now(),
+      firstDate: DateTime(2015),
+      initialDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: iconColor != null
+                ? ColorScheme.light(primary: iconColor)
+                : Theme.of(context).colorScheme,
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (pickedDate != null) {
+      String formattedDate = DateFormat('dd-MM-yyyy').format(pickedDate);
+      dateController.text = formattedDate;
+        notifyListeners();
+      if (onDateSelected != null) {
+        onDateSelected(pickedDate);
+      }
+    }
+    return;
   }
+
+  TextEditingController searchController = TextEditingController();
+  Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
+    print("pppppppppppppppppp : "+route);
+    print("wwwwwwwwwwwwww : "+regionId);
+    print("cccccccccccccccc : "+query);
+    try {
+      final phoneSnapshot = await db
+          .collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE", isEqualTo: route)
+          .where('PHONE', isEqualTo: query.trim())
+          // .where('PHONE', isGreaterThanOrEqualTo: query.trim())
+          // .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff'.trim())
+          .get();
+      if (phoneSnapshot.docs.first.exists) {
+        debugPrint('Customer with phone  exist');
+        try{
+          return CustomerDetailsModel.fromMap(phoneSnapshot.docs.first.data(), phoneSnapshot.docs.first.id);
+        }
+        catch(e){
+          print(e.toString()+"wwwwwwwwwwwwwwwwwwwww");
+        }
+      } else {
+        debugPrint('Customer with phone does not exist');
+        return null;
+      }
+
+    } catch (e) {
+      debugPrint('Error getting customer profile: $e');
+      return null;
+    }
+    return null;
+  }
+
+
 }
 

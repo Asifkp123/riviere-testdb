@@ -391,14 +391,15 @@ List<ProductModel>productsList=[];
           double price = 0;
           double offerPrice = 0;
           double offPrice = 0;
-          if (map["PRODUCT_PRICE"] != null && map["PRODUCT_PRICE"][region] != null) {
-            var regionData = map["PRODUCT_PRICE"][region];
+          if (map["PRODUCTS"] != null && map["PRODUCTS"][region] != null) {
+            var regionData = map["PRODUCTS"][region];
             price =(regionData['PRICE'] ??0).toDouble();
             offerPrice = (regionData['OFFER_PRICE']?? 0).toDouble();
             offPrice = (regionData['OFF_PRICE'] ??0).toDouble();
           }
 
             String productCategory = map["PRODUCT_CATEGORY_NAME"] ?? "";
+
             productsList.add(
                 ProductModel(
                     map["PRODUCT_IMAGE"] ?? "",
@@ -421,10 +422,12 @@ List<ProductModel>productsList=[];
         accessoriesList = productsList
             .where((item) => item.productCategory == "Accessories")
             .toList();
+        print("wwwwwwwwwwwww fetching products : ${productsList.length}");
+
         notifyListeners();
       }
     } catch (error) {
-      print("Error fetching products: $error");
+      print("Error fetching products: ${productsList.length}");
     }
   }
 
@@ -1039,6 +1042,8 @@ if(fromWhere == "NEW"){
         "FACILITY":facilityQuantity,
         "TOTAL_PRICE":totalFiveGallonPrice,
         "TOTAL_COUNT":facilityQuantity+depositQuantity,
+        "DEPOSIT_PRICE":fiveGallonBottlePrice,
+        "FACILITY_PRICE":waterPrice,
       };
 
       // enquiryMap["PRODUCTS"]={
@@ -1702,6 +1707,7 @@ homeListLoaderOn(){
       debugPrint('Error getting customer profile: $e');
       return null;
     }
+    return null;
   }
 
   updateNotRequiredFollowup(CustomerDetailsModel enquiryData) async {

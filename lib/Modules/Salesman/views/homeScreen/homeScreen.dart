@@ -16,31 +16,19 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/expandedModePe
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/modeSection.dart';
 import 'package:riviere/Widgets/PhoneOrdersHeaderSection_Widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../controllers/salesManProvider.dart';
 
 class HomeScreen extends StatelessWidget {
   String userName,route;
    HomeScreen({super.key,required this.userName,required this.route});
 
-  Future<void> _selectDate(BuildContext context) async {
-    final dateProvider =
-        Provider.of<SalesmenHomescreenProvider>(context, listen: false);
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: dateProvider.selectedDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(9999),
-    );
-    if (picked != null && picked != dateProvider.selectedDate) {
-      dateProvider.updateDate(picked);
-    }
-  }
+
 
   @override
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     int phoneOrderCount = 1;
     bool showPhoneOrderCount = phoneOrderCount == 0 ? false : true;
-
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Padding(
@@ -54,27 +42,45 @@ class HomeScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: InkWell(
-                          onTap: () => _selectDate(context),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                Text(DateFormat('dd/MM/yyyy')
-                                    .format(homeProvider.selectedDate)),
-                                const SizedBox(width: 8),
-                                const Icon(
-                                  Icons.calendar_month,
-                                  color: grey5454,
+                        child: Consumer<SalesManProvider>(
+                          builder: (context23,salesManPro,child) {
+
+                            return InkWell(
+                              onTap: () {
+                                salesManPro.selectDateDialogue(
+                                  context: context,
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) async {
+                                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                    await salesManPro.fetchRequiredBottlesForBuilding(firstDate, endDate);
+                                    if(salesManPro.buildingsData!.buildings.isNotEmpty){
+                                      print("list data is not empty ");
+                                      salesManPro.expandAllBuildings();
+                                    }
+                                  },
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
-                              ],
-                            ),
-                          ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    Text(salesManPro.dateController.text.isEmpty?DateFormat('dd-MM-yyyy').format(DateTime.now()):salesManPro.dateController.text),
+                                    const SizedBox(width: 8),
+                                    const Icon(
+                                      Icons.calendar_month,
+                                      color: grey5454,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
                         ),
                       ),
                       const SizedBox(
@@ -161,7 +167,8 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         sizedBoxWT10,
-                        Modesection(),
+                       Modesection(),
+
                       ],
                     ),
                   ),

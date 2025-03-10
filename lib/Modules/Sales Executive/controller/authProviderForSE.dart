@@ -449,7 +449,7 @@ userAuthorizedForSE(phoneNumber, context);
   }
 
   String? packageName;
-  String staffEmployeeId="";
+
   Future<void> getPackageName() async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
     packageName = packageInfo.packageName;
@@ -457,8 +457,21 @@ userAuthorizedForSE(phoneNumber, context);
     print("${packageName}  packagenameee");
 
   }
+
+  String staffEmployeeId="";
+  String staffId= "";
+  String staffName="";
+  String staffPhone= "";
+  String staffRegion= "";
+  String staffRegionId= "";
+
   Future<void> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
-    staffEmployeeId="";
+     staffEmployeeId="";
+     staffId= "";
+     staffName="";
+     staffPhone= "";
+     staffRegion= "";
+     staffRegionId= "";
     debugPrint("ddddddddddd "+phoneNumber!);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
 
@@ -470,7 +483,7 @@ userAuthorizedForSE(phoneNumber, context);
     if (staffSnapshot.docs.isNotEmpty) {
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      prefs.setString('phoneNumber', phoneNumber);
+
            String staffId= map["STAFF_ID"]??"";
            String staffName= map["STAFF_NAME"]??"";
            String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
@@ -478,6 +491,10 @@ userAuthorizedForSE(phoneNumber, context);
            String staffRegionId= map["STAFF_REGION_ID"]??"";
             staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
       prefs.setString('employeeId', staffEmployeeId);
+      prefs.setString('phoneNumber', phoneNumber);
+      prefs.setString('region', staffRegion);
+      prefs.setString('regionId', staffRegionId);
+
       List<dynamic> salesExecutiveRouteList=[];
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];

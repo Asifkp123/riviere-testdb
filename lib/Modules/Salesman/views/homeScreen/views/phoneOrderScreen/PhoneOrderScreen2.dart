@@ -21,12 +21,14 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
 import '../../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
+import '../../../../../Sales Executive/models/customerDetailsModel.dart';
 // import 'provider/phone_order_provider.dart';
 
 class PhoneOrderScreen2 extends StatefulWidget {
   final String customerType;
+  final CustomerDetailsModel customerData;
 
-  const PhoneOrderScreen2({super.key, required this.customerType});
+  const PhoneOrderScreen2({super.key, required this.customerType,required this.customerData});
 
   @override
   State<PhoneOrderScreen2> createState() => _PhoneOrderScreen2State();
@@ -58,7 +60,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
         padding: const EdgeInsets.all(11.0),
         child: ListView(
           children: [
-            SalesDetailsContainer_Widget(),
+             SalesDetailsContainer_Widget(customerData: widget.customerData,),
             const SizedBox(height: 20),
             Row(
               children: [
@@ -179,7 +181,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                         color: blue3F9D,
                       ),
                       Text_Widget(
-                        text: '50 AED / Bottle',
+                        text: '${widget.customerData.fiveGallonBottle!.facilityPrice} AED / Bottle',
                         fontSize: font16,
                         fontweight: FontWeight.w500,
                         color: blue3F9D,
@@ -359,7 +361,8 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
               PrimaryButton_Widget(
                 text: "Continue",
                 onPressed: () {
-                  callNext(PhoneOrderScreen(), context);
+                  // callNext(PhoneOrderScreen(), context);
+                  callNextReplacement(PhoneOrderScreen(), context);
                 },
               ),
             ],

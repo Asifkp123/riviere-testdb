@@ -74,7 +74,7 @@ class ProfileScreen extends StatelessWidget {
                      builder: (context23,authPro,child) {
                        return Text(
                         'Emp ID:${authPro.staffEmployeeId}',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontWeight: FontWeight.w400,
                           fontSize: 16,
                           color: Colors.black,
