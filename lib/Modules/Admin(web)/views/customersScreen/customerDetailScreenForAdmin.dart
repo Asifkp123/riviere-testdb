@@ -288,6 +288,9 @@ class CustomerDetailsForAdmin extends StatelessWidget {
     showDialog(
       context: context,
       builder: (BuildContext context) {
+        DashboardScreenProviderForAdmin dashboardProvider =
+            DashboardScreenProviderForAdmin();
+
         return AlertDialog(
           title: Text('Delete Customer'),
           content: Text('Are you sure you want to delete this customer?'),
@@ -304,9 +307,13 @@ class CustomerDetailsForAdmin extends StatelessWidget {
                 try {
                   final provider =
                       Provider.of<AdminProvider>(context, listen: false);
+                  final dashboardProvider =
+                      Provider.of<DashboardScreenProviderForAdmin>(context,
+                          listen: false);
                   await provider.deleteCustomer(customer!.customerId);
                   Navigator.pop(context); // Close dialog
-                  Navigator.pop(context); // Return to customer list
+                  dashboardProvider
+                      .backToPreviousScreen(); // Return to customer list
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Customer deleted successfully')),
                   );

@@ -43,6 +43,31 @@ class AdminProvider with ChangeNotifier {
     _filterCustomers();
     getBuildingNamesForSelectedLocationRouteAndRegion();
     getRegion();
+
+    // Initialize FocusNodes
+    customerNameFocus = FocusNode();
+    mobileNumberFocus = FocusNode();
+    whatsappNumberFocus = FocusNode();
+    emailFocus = FocusNode();
+    streetNameFocus = FocusNode();
+    mainRoadFocus = FocusNode();
+    landMarkFocus = FocusNode();
+    buildingNameFocus = FocusNode();
+    buildingNumberFocus = FocusNode();
+    floorFocus = FocusNode();
+    roomNumberFocus = FocusNode();
+    weeklyConsumptionFocus = FocusNode();
+    currentWeeklyConsumptionFocus = FocusNode();
+    numberOfDispenserFocus = FocusNode();
+    remarkFocus = FocusNode();
+    buildingLocationFocus = FocusNode();
+    bottlePrizeFocus = FocusNode();
+    routeFocusNode = FocusNode();
+    locationFocusNode = FocusNode();
+    currentSupplierFocusNode = FocusNode();
+    enterButtonFocusNode = FocusNode();
+    customerTypeFocusNode = FocusNode();
+    homeFocusNode = FocusNode();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -4619,5 +4644,63 @@ class AdminProvider with ChangeNotifier {
     _selectedRoute = newRoute;
     _filterLocations();
     notifyListeners();
+  }
+
+  // Add FocusNodes
+  late FocusNode customerNameFocus;
+  late FocusNode mobileNumberFocus;
+  late FocusNode whatsappNumberFocus;
+  late FocusNode emailFocus;
+  late FocusNode streetNameFocus;
+  late FocusNode mainRoadFocus;
+  late FocusNode landMarkFocus;
+  late FocusNode buildingNameFocus;
+  late FocusNode buildingNumberFocus;
+  late FocusNode floorFocus;
+  late FocusNode roomNumberFocus;
+  late FocusNode weeklyConsumptionFocus;
+  late FocusNode currentWeeklyConsumptionFocus;
+  late FocusNode numberOfDispenserFocus;
+  late FocusNode remarkFocus;
+  late FocusNode buildingLocationFocus;
+  late FocusNode bottlePrizeFocus;
+  late FocusNode routeFocusNode;
+  late FocusNode locationFocusNode;
+  late FocusNode currentSupplierFocusNode;
+  late FocusNode enterButtonFocusNode;
+  late FocusNode customerTypeFocusNode;
+  late FocusNode homeFocusNode;
+
+  // Add keyboard shortcut combinations
+  bool isAltPressed = false;
+  bool isCtrlPressed = false;
+
+  @override
+  void dispose() {
+    // Dispose FocusNodes
+    customerNameFocus.dispose();
+    mobileNumberFocus.dispose();
+    whatsappNumberFocus.dispose();
+    emailFocus.dispose();
+    streetNameFocus.dispose();
+    mainRoadFocus.dispose();
+    landMarkFocus.dispose();
+    buildingNameFocus.dispose();
+    buildingNumberFocus.dispose();
+    floorFocus.dispose();
+    roomNumberFocus.dispose();
+    weeklyConsumptionFocus.dispose();
+    currentWeeklyConsumptionFocus.dispose();
+    numberOfDispenserFocus.dispose();
+    remarkFocus.dispose();
+    buildingLocationFocus.dispose();
+    bottlePrizeFocus.dispose();
+    routeFocusNode.dispose();
+    locationFocusNode.dispose();
+    currentSupplierFocusNode.dispose();
+    enterButtonFocusNode.dispose();
+    customerTypeFocusNode.dispose();
+    homeFocusNode.dispose();
+    super.dispose();
   }
 }

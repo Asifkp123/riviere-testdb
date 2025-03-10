@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Admin(web)/utils/customer_validator.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/keyboardAutoCompleteTextField.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -19,9 +20,9 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/enableSwitch_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class AddCustomerScreen extends StatefulWidget {
-  final CustomerDetails? existingCustomer; // Add this parameter
-  final bool isEditing; // Add this parameter
+class AddCustomerScreen extends StatelessWidget {
+  final CustomerDetails? existingCustomer;
+  final bool isEditing;
 
   AddCustomerScreen({
     super.key,
@@ -30,158 +31,23 @@ class AddCustomerScreen extends StatefulWidget {
   });
 
   @override
-  _AddCustomerScreenState createState() => _AddCustomerScreenState();
-}
-
-class _AddCustomerScreenState extends State<AddCustomerScreen> {
-  // Add FocusNodes
-  late FocusNode customerNameFocus;
-  late FocusNode mobileNumberFocus;
-  late FocusNode whatsappNumberFocus;
-  late FocusNode emailFocus;
-  late FocusNode streetNameFocus;
-  late FocusNode mainRoadFocus;
-  late FocusNode landMarkFocus;
-  late FocusNode buildingNameFocus;
-  late FocusNode buildingNumberFocus;
-  late FocusNode floorFocus;
-  late FocusNode roomNumberFocus;
-  late FocusNode weeklyConsumptionFocus;
-  late FocusNode currentWeeklyConsumptionFocus;
-  late FocusNode numberOfDispenserFocus;
-  late FocusNode remarkFocus;
-  late FocusNode buildingLocationFocus;
-  late FocusNode bottlePrizeFocus;
-  late FocusNode routeFocusNode; // Add this line
-  late FocusNode locationFocusNode;
-  late FocusNode currentSupplierFocusNode;
-  late FocusNode enterButtonFocusNode;
-
-  // Add keyboard shortcut combinations
-  bool _isAltPressed = false;
-  bool _isCtrlPressed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    // Initialize FocusNodes
-    customerNameFocus = FocusNode();
-    mobileNumberFocus = FocusNode();
-    whatsappNumberFocus = FocusNode();
-    emailFocus = FocusNode();
-    streetNameFocus = FocusNode();
-    mainRoadFocus = FocusNode();
-    landMarkFocus = FocusNode();
-    buildingNameFocus = FocusNode();
-    buildingNumberFocus = FocusNode();
-    floorFocus = FocusNode();
-    roomNumberFocus = FocusNode();
-    weeklyConsumptionFocus = FocusNode();
-    currentWeeklyConsumptionFocus = FocusNode();
-    numberOfDispenserFocus = FocusNode();
-    remarkFocus = FocusNode();
-    buildingLocationFocus = FocusNode();
-    bottlePrizeFocus = FocusNode();
-    routeFocusNode = FocusNode();
-    locationFocusNode = FocusNode();
-    currentSupplierFocusNode = FocusNode();
-    enterButtonFocusNode = FocusNode(); // Add this line
-  }
-
-  @override
-  void dispose() {
-    // Dispose FocusNodes
-    customerNameFocus.dispose();
-    mobileNumberFocus.dispose();
-    whatsappNumberFocus.dispose();
-    emailFocus.dispose();
-    streetNameFocus.dispose();
-    mainRoadFocus.dispose();
-    landMarkFocus.dispose();
-    buildingNameFocus.dispose();
-    buildingNumberFocus.dispose();
-    floorFocus.dispose();
-    roomNumberFocus.dispose();
-    weeklyConsumptionFocus.dispose();
-    currentWeeklyConsumptionFocus.dispose();
-    numberOfDispenserFocus.dispose();
-    remarkFocus.dispose();
-    buildingLocationFocus.dispose();
-    bottlePrizeFocus.dispose();
-    routeFocusNode.dispose();
-    locationFocusNode.dispose();
-    currentSupplierFocusNode.dispose();
-    enterButtonFocusNode.dispose(); // Add this line
-    super.dispose();
-  }
-
-  // Update buildTextField to handle focus management
-  Widget buildTextField(TextEditingController controller, String label,
-      String hint, FocusNode focusNode, FocusNode? nextFocus) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 8.0),
-          child: Text(
-            label,
-            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-          ),
-        ),
-        SizedBox(
-          height: 1,
-        ),
-        Container(
-          width: double.infinity,
-          margin: EdgeInsets.symmetric(horizontal: 4),
-          padding: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: SizedBox(
-            height: 30,
-            child: TextField(
-              controller: controller,
-              focusNode: focusNode,
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.only(left: 0),
-                hintText: hint,
-                border: OutlineInputBorder(borderSide: BorderSide.none),
-              ),
-              onSubmitted: (_) {
-                if (nextFocus != null) {
-                  nextFocus.requestFocus();
-                }
-              },
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
     final filterProvider = Provider.of<AdminWebProvider>(context);
     final databaseProvider = Provider.of<AdminProvider>(context);
     final mainProvider = Provider.of<MainProvider>(context, listen: false);
 
     // Initialize provider values if editing
-    if (widget.isEditing && widget.existingCustomer != null) {
-      databaseProvider
-          .updateRegionForAddCustomer(widget.existingCustomer!.region);
-      databaseProvider.updateRoute(widget.existingCustomer!.routeNumber);
-      databaseProvider.updateLocation(widget.existingCustomer!.location);
-      databaseProvider
-          .updateCustomerType(widget.existingCustomer!.customerType);
+    if (isEditing && existingCustomer != null) {
+      databaseProvider.updateRegionForAddCustomer(existingCustomer!.region);
+      databaseProvider.updateRoute(existingCustomer!.routeNumber);
+      databaseProvider.updateLocation(existingCustomer!.location);
+      databaseProvider.updateCustomerType(existingCustomer!.customerType);
       databaseProvider.buildingNameController.text =
-          widget.existingCustomer!.buildingName;
+          existingCustomer!.buildingName;
       databaseProvider.currentSupplierController.text =
-          widget.existingCustomer!.currentSupplier;
-      mainProvider.isBachelor = widget.existingCustomer!.isBachelor;
-      mainProvider.isExistingCustomer =
-          widget.existingCustomer!.isExistingCustomer;
+          existingCustomer!.currentSupplier;
+      mainProvider.isBachelor = existingCustomer!.isBachelor;
+      mainProvider.isExistingCustomer = existingCustomer!.isExistingCustomer;
     }
 
     // Create a focus node for the entire form
@@ -192,47 +58,23 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
       focusNode: formFocusNode,
       onKeyEvent: (KeyEvent event) {
         if (event is KeyDownEvent) {
-          if (event.logicalKey == LogicalKeyboardKey.altLeft ||
-              event.logicalKey == LogicalKeyboardKey.altRight) {
-            _isAltPressed = true;
-          } else if (event.logicalKey == LogicalKeyboardKey.controlLeft ||
-              event.logicalKey == LogicalKeyboardKey.controlRight) {
-            _isCtrlPressed = true;
+          if (event.logicalKey == LogicalKeyboardKey.altLeft) {
+            databaseProvider.isAltPressed = true;
+          } else if (event.logicalKey == LogicalKeyboardKey.controlLeft) {
+            databaseProvider.isCtrlPressed = true;
           }
 
           // Define keyboard shortcuts
-          if (_isAltPressed) {
-            switch (event.logicalKey) {
-              case LogicalKeyboardKey.keyS:
-                _submitForm(context); // Alt + S to submit
-                break;
-              case LogicalKeyboardKey.keyC:
-                _clearControllers(); // Alt + C to clear
-                break;
-              case LogicalKeyboardKey.keyX:
-                Navigator.pop(context); // Alt + X to exit
-                break;
-              case LogicalKeyboardKey.keyR:
-                customerNameFocus
-                    .requestFocus(); // Alt + R to focus customer name
-                break;
-              // Add more shortcuts as needed
-            }
-          } else if (_isCtrlPressed) {
-            switch (event.logicalKey) {
-              case LogicalKeyboardKey.keyS:
-                _submitForm(context); // Ctrl + S to submit
-                break;
-              // Add more Ctrl combinations
-            }
+          if (databaseProvider.isAltPressed) {
+            // Handle Alt key shortcuts
+          } else if (databaseProvider.isCtrlPressed) {
+            // Handle Ctrl key shortcuts
           }
         } else if (event is KeyUpEvent) {
-          if (event.logicalKey == LogicalKeyboardKey.altLeft ||
-              event.logicalKey == LogicalKeyboardKey.altRight) {
-            _isAltPressed = false;
-          } else if (event.logicalKey == LogicalKeyboardKey.controlLeft ||
-              event.logicalKey == LogicalKeyboardKey.controlRight) {
-            _isCtrlPressed = false;
+          if (event.logicalKey == LogicalKeyboardKey.altLeft) {
+            databaseProvider.isAltPressed = false;
+          } else if (event.logicalKey == LogicalKeyboardKey.controlLeft) {
+            databaseProvider.isCtrlPressed = false;
           }
         }
       },
@@ -246,7 +88,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                 Align(
                     alignment: Alignment.topCenter,
                     child: Text_Widget(
-                      text: widget.isEditing ? "Edit Customer" : "Add Customer",
+                      text: isEditing ? "Edit Customer" : "Add Customer",
                       fontSize: 22,
                       fontweight: wt500,
                     )),
@@ -322,6 +164,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                           title: '',
                           showTitle: false,
                           hintText: 'Customer Type',
+                          focusNode: databaseProvider.customerTypeFocusNode,
+                          nextFocusNode: databaseProvider.routeFocusNode,
                           options: databaseProvider
                               .customerTypeNames, // Changed this line
                           onSelected: (String? selected) {
@@ -338,27 +182,26 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                   children: [
                     Expanded(
                       child: Consumer<AdminProvider>(
-                        builder: (context, databaseProvider, child) {
-                          // Get route numbers for selected region
-                          final routes = databaseProvider
-                              .getRouteNumbersForRegion(databaseProvider
-                                  .selectedRegionForAddCustomer);
+                          builder: (context, adminProvider, child) {
+                        final routes =
+                            databaseProvider.getRouteNumbersForRegion(
+                                databaseProvider.selectedRegionForAddCustomer);
+                        return KeyboardAutocompleteTextField(
+                          width: MediaQuery.of(context).size.width / 3,
+                          options: routes,
+                          title: 'Route',
+                          hintText: 'Select Routes',
 
-                          return CustomAutocompleteNew(
-                            title: "Select Route",
-                            hintText: "Select Routes",
-                            options: routes,
-                            focusNode: routeFocusNode, // Add focus node
-                            nextFocusNode:
-                                locationFocusNode, // Add next focus node
-                            onSelected: (String selection) {
-                              databaseProvider
-                                  .updateRouteForAddCustomer(selection);
-                            },
-                            borderRadius: 14,
-                          );
-                        },
-                      ),
+                          dropdownHeight: 250,
+                          focusNode: databaseProvider.routeFocusNode,
+                          nextFocusNode: databaseProvider.locationFocusNode,
+                          autofocus: true, // First field gets autofocus
+                          onOptionSelected: (String selection) {
+                            databaseProvider
+                                .updateRouteForAddCustomer(selection);
+                          },
+                        );
+                      }),
                     ),
                     SizedBox(
                       width: 16,
@@ -369,35 +212,34 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                               .buildingLocationControllerForAddCustomer,
                           'Building Location',
                           '',
-                          buildingLocationFocus,
-                          streetNameFocus),
+                          databaseProvider.buildingLocationFocus,
+                          databaseProvider.streetNameFocus),
                     ),
                     SizedBox(
                       width: 16,
                     ),
                     Expanded(
                       child: Consumer<AdminProvider>(
-                        builder: (context, databaseProvider, child) {
-                          final suppliers = databaseProvider.getSupplierNames();
+                          builder: (context, adminProvider, child) {
+                        final suppliers = databaseProvider.getSupplierNames();
+                        return KeyboardAutocompleteTextField(
+                          title: 'Current Suppliers',
+                          width: MediaQuery.of(context).size.width / 3,
+                          options: suppliers,
+                          hintText: "Select Supplier",
 
-                          return CustomAutocompleteNew(
-                            controller:
-                                databaseProvider.currentSupplierController,
-                            title: "Current Suppliers",
-                            hintText: "Select Supplier",
-                            options: suppliers,
-                            focusNode:
-                                currentSupplierFocusNode, // Add focus node
-                            nextFocusNode: currentWeeklyConsumptionFocus,
-                            onSelected: (String selection) {
-                              databaseProvider.updateSupplier(selection);
-                              databaseProvider.currentSupplierController.text =
-                                  selection;
-                            },
-                            borderRadius: 14,
-                          );
-                        },
-                      ),
+                          dropdownHeight: 250,
+                          focusNode: databaseProvider.currentSupplierFocusNode,
+                          nextFocusNode:
+                              databaseProvider.currentWeeklyConsumptionFocus,
+                          autofocus: true, // First field gets autofocus
+                          onOptionSelected: (String selection) {
+                            databaseProvider.updateSupplier(selection);
+                            databaseProvider.currentSupplierController.text =
+                                selection;
+                          },
+                        );
+                      }),
                     ),
                   ],
                 ),
@@ -486,28 +328,26 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                     children: [
                       Expanded(
                         child: Consumer<AdminProvider>(
-                          builder: (context, databaseProvider, child) {
-                            final locations = databaseProvider
-                                .getLocationNamesForSelectedRouteAndRegion();
-                            print(
-                                'Available locations: ${locations.length}'); // Debug log
+                            builder: (context, adminProvider, child) {
+                          final locations = databaseProvider
+                              .getLocationNamesForSelectedRouteAndRegion();
+                          return KeyboardAutocompleteTextField(
+                            title: 'Location',
+                            width: MediaQuery.of(context).size.width / 3,
+                            options: locations,
+                            hintText: 'Select Location',
 
-                            return CustomAutocompleteNew(
-                              title: "Location",
-                              hintText: "Select or Type New Location",
-                              options: locations,
-                              focusNode: locationFocusNode, // Add focus node
-                              nextFocusNode: customerNameFocus,
-                              onSelected: (String selection) {
-                                databaseProvider.updateLocation(selection);
-                                databaseProvider
-                                    .locatrionControllerForAddCustomer
-                                    .text = selection;
-                              },
-                              borderRadius: 14,
-                            );
-                          },
-                        ),
+                            dropdownHeight: 250,
+                            focusNode: databaseProvider.locationFocusNode,
+                            nextFocusNode: databaseProvider.customerNameFocus,
+                            autofocus: true, // First field gets autofocus
+                            onOptionSelected: (String selection) {
+                              databaseProvider.updateLocation(selection);
+                              databaseProvider.locatrionControllerForAddCustomer
+                                  .text = selection;
+                            },
+                          );
+                        }),
                       ),
                       SizedBox(
                         width: 16,
@@ -517,8 +357,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                             adminProvider.streetNameControllerForAddCustomer,
                             'Street Name',
                             '',
-                            streetNameFocus,
-                            mainRoadFocus),
+                            databaseProvider.streetNameFocus,
+                            databaseProvider.mainRoadFocus),
                       ),
                       SizedBox(
                         width: 16,
@@ -529,8 +369,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                                 .currentWeeklyConsumptionControllerForAddCustomer,
                             'Current Weekly Consumption',
                             '',
-                            currentWeeklyConsumptionFocus,
-                            weeklyConsumptionFocus),
+                            databaseProvider.currentWeeklyConsumptionFocus,
+                            databaseProvider.weeklyConsumptionFocus),
                       ),
                     ],
                   );
@@ -547,8 +387,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                             adminProvider.customerNameControllerForAddCustomer,
                             'Customer Name',
                             '',
-                            customerNameFocus,
-                            mobileNumberFocus),
+                            databaseProvider.customerNameFocus,
+                            databaseProvider.mobileNumberFocus),
                       ),
                       SizedBox(
                         width: 16,
@@ -558,8 +398,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                             adminProvider.mainRoadControllerForAddCustomer,
                             'Main Road',
                             '',
-                            mainRoadFocus,
-                            landMarkFocus),
+                            databaseProvider.mainRoadFocus,
+                            databaseProvider.landMarkFocus),
                       ),
                       SizedBox(
                         width: 16,
@@ -573,8 +413,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                                       .weeklyConsumptionControllerForAddCustomer,
                                   'Weekly Consumption',
                                   '',
-                                  weeklyConsumptionFocus,
-                                  bottlePrizeFocus),
+                                  databaseProvider.weeklyConsumptionFocus,
+                                  databaseProvider.bottlePrizeFocus),
                             ),
                             Expanded(
                               child: buildTextField(
@@ -582,8 +422,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                                       .bottlePrizeControllerForAddCustomer,
                                   'Bottle prize',
                                   '',
-                                  bottlePrizeFocus,
-                                  numberOfDispenserFocus),
+                                  databaseProvider.bottlePrizeFocus,
+                                  databaseProvider.numberOfDispenserFocus),
                             ),
                           ],
                         ),
@@ -603,8 +443,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                             adminProvider.mobileNumberControllerForAddCustomer,
                             'Mobile Number',
                             '',
-                            mobileNumberFocus,
-                            whatsappNumberFocus),
+                            databaseProvider.mobileNumberFocus,
+                            databaseProvider.whatsappNumberFocus),
                       ),
                       SizedBox(
                         width: 16,
@@ -614,8 +454,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                             adminProvider.landMarkControllerForAddCustomer,
                             'Land Mark',
                             '',
-                            landMarkFocus,
-                            buildingNameFocus),
+                            databaseProvider.landMarkFocus,
+                            databaseProvider.buildingNameFocus),
                       ),
                       SizedBox(
                         width: 16,
@@ -626,8 +466,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                                 .numberOfDispenserControllerForAddCustomer,
                             'Number Of Dispenser',
                             '',
-                            numberOfDispenserFocus,
-                            remarkFocus),
+                            databaseProvider.numberOfDispenserFocus,
+                            databaseProvider.remarkFocus),
                       ),
                     ],
                   );
@@ -686,41 +526,42 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                                       .whatsappNumberControllerForAddCustomer,
                               'WhatsApp Number',
                               '',
-                              whatsappNumberFocus,
-                              emailFocus),
+                              databaseProvider.whatsappNumberFocus,
+                              databaseProvider.emailFocus),
                         ),
                         SizedBox(
                           width: 16,
                         ),
                         Expanded(
                           child: Consumer<AdminProvider>(
-                            builder: (context, databaseProvider, child) {
-                              final buildings = databaseProvider
-                                  .getBuildingNamesForSelectedLocationRouteAndRegion();
-                              print(
-                                  'Selected Region: ${databaseProvider.selectedRegionForAddCustomer}');
-                              print(
-                                  'Selected Route: ${databaseProvider.selectedRouteForAddCustomer}');
-                              print(
-                                  'Selected Location: ${databaseProvider.selectedLocation}');
-                              print('Available Building: ${buildings}');
-                              return CustomAutocompleteNew(
-                                controller:
-                                    databaseProvider.buildingNameController,
-                                title: "Building Name",
-                                hintText: "Select Building",
-                                options: buildings,
-                                focusNode: buildingNameFocus, // Add focus node
-                                nextFocusNode: buildingNumberFocus,
-                                onSelected: (String selection) {
-                                  databaseProvider.updateBuilding(selection);
-                                  databaseProvider.buildingNameController.text =
-                                      selection;
-                                },
-                                borderRadius: 14,
-                              );
-                            },
-                          ),
+                              builder: (context, adminProvider, child) {
+                            final buildings = databaseProvider
+                                .getBuildingNamesForSelectedLocationRouteAndRegion();
+                            print(
+                                'Selected Region: ${databaseProvider.selectedRegionForAddCustomer}');
+                            print(
+                                'Selected Route: ${databaseProvider.selectedRouteForAddCustomer}');
+                            print(
+                                'Selected Location: ${databaseProvider.selectedLocation}');
+                            print('Available Building: ${buildings}');
+                            return KeyboardAutocompleteTextField(
+                              width: MediaQuery.of(context).size.width / 3,
+                              options: buildings,
+                              title: "Building Name",
+                              hintText: "Select Building",
+
+                              dropdownHeight: 250,
+                              focusNode: databaseProvider.buildingNameFocus,
+                              nextFocusNode:
+                                  databaseProvider.buildingNumberFocus,
+                              autofocus: true, // First field gets autofocus
+                              onOptionSelected: (String selection) {
+                                databaseProvider.updateBuilding(selection);
+                                databaseProvider.buildingNameController.text =
+                                    selection;
+                              },
+                            );
+                          }),
                         ),
                         SizedBox(
                           width: 16,
@@ -774,8 +615,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                             adminProvider.emailControllerForAddCustomer,
                             'Email',
                             '',
-                            emailFocus,
-                            buildingLocationFocus),
+                            databaseProvider.emailFocus,
+                            databaseProvider.buildingLocationFocus),
                       ),
                       SizedBox(
                         width: 16,
@@ -789,16 +630,16 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                                       .buildingNumberControllerForAddCustomer,
                                   'Building Number',
                                   '',
-                                  buildingNumberFocus,
-                                  floorFocus),
+                                  databaseProvider.buildingNumberFocus,
+                                  databaseProvider.floorFocus),
                             ),
                             Expanded(
                               child: buildTextField(
                                   adminProvider.floorControllerForAddCustomer,
                                   'Floor',
                                   '',
-                                  floorFocus,
-                                  roomNumberFocus),
+                                  databaseProvider.floorFocus,
+                                  databaseProvider.roomNumberFocus),
                             ),
                             Expanded(
                               child: buildTextField(
@@ -806,8 +647,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                                       .roomNumberControllerForAddCustomer,
                                   'Room Number',
                                   '',
-                                  roomNumberFocus,
-                                  currentSupplierFocusNode),
+                                  databaseProvider.roomNumberFocus,
+                                  databaseProvider.currentSupplierFocusNode),
                             ),
                           ],
                         ),
@@ -820,8 +661,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                             adminProvider.remarkControllerForAddCustomer,
                             'Remark',
                             '',
-                            remarkFocus,
-                            enterButtonFocusNode),
+                            databaseProvider.remarkFocus,
+                            databaseProvider.enterButtonFocusNode),
                       ),
                     ],
                   );
@@ -844,8 +685,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                     ),
                     Expanded(
                       child: PrimaryButton_Widget(
-                        focusNode: enterButtonFocusNode,
-                        text: widget.isEditing ? 'Update' : 'Submit',
+                        focusNode: databaseProvider.enterButtonFocusNode,
+                        text: isEditing ? 'Update' : 'Submit',
                         onPressed: () {
                           _submitForm(context);
                         },
@@ -856,25 +697,6 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                 SizedBox(
                   height: 14,
                 ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: _clearControllers,
-                        child: Text('Clear'),
-                        style: ElevatedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          backgroundColor: Colors.red,
-                          padding: EdgeInsets.symmetric(vertical: 16),
-                          textStyle: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
               ],
             ),
           ),
@@ -884,7 +706,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
   }
 
   // Add helper method to show keyboard shortcuts in UI
-  void _showKeyboardShortcuts() {
+  void _showKeyboardShortcuts(BuildContext context) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -893,17 +715,13 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Alt + S: Submit form'),
-            Text('Alt + C: Clear form'),
-            Text('Alt + X: Exit form'),
-            Text('Alt + R: Focus customer name'),
             Text('Ctrl + S: Submit form'),
           ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
             child: Text('Close'),
+            onPressed: () => Navigator.of(context).pop(),
           ),
         ],
       ),
@@ -940,16 +758,16 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
       if (!validationResult.isValid) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(validationResult.message),
             backgroundColor: Colors.red,
+            content: Text(validationResult.errorMessage ?? 'Invalid form data'),
           ),
         );
         return;
       }
 
-      if (widget.isEditing) {
+      if (isEditing) {
         await databaseProvider.updateCustomer(
-          customerId: widget.existingCustomer!.customerId,
+          customerId: existingCustomer!.customerId,
           customerName:
               databaseProvider.customerNameControllerForAddCustomer.text,
           mobileNumber:
@@ -973,12 +791,15 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
           remark: databaseProvider.remarkControllerForAddCustomer.text,
           isBachelor: mainProvider.isBachelor,
           isExistingCustomer: mainProvider.isExistingCustomer,
-          doNotDisturb: false, // Add the actual value
+          doNotDisturb: false,
           buildingLocation:
               databaseProvider.buildingLocationControllerForAddCustomer.text,
         );
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Customer updated successfully')),
+          SnackBar(
+            content: Text('Customer updated successfully'),
+            backgroundColor: Colors.green,
+          ),
         );
       } else {
         await databaseProvider.addCustomer(
@@ -1005,37 +826,39 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
           remark: databaseProvider.remarkControllerForAddCustomer.text,
           isBachelor: mainProvider.isBachelor,
           isExistingCustomer: mainProvider.isExistingCustomer,
-          doNotDisturb: false, // Add the actual value
+          doNotDisturb: false,
           buildingLocation:
               databaseProvider.buildingLocationControllerForAddCustomer.text,
-          deliveryDay: '', // Add the actual value
-          currentPrize: double.parse(
-              databaseProvider.bottlePrizeControllerForAddCustomer.text),
+          deliveryDay: '',
+          currentPrize: 0.0,
           currentWeeklyConsumption: double.parse(databaseProvider
               .currentWeeklyConsumptionControllerForAddCustomer.text),
-          enquiryId: '', // Add the actual value
-          addedByName: '', // Add the actual value
-          addedByPhone: '', // Add the actual value
+          enquiryId: '',
+          addedByName: '',
+          addedByPhone: '',
         );
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Customer added successfully')),
+          SnackBar(
+            content: Text('Customer added successfully'),
+            backgroundColor: Colors.green,
+          ),
         );
       }
 
       // Clear controllers and navigate back
-      _clearControllers();
+      _clearControllers(context);
       Navigator.pop(context);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error: ${e.toString()}'),
+          content: Text('Error: $e'),
           backgroundColor: Colors.red,
         ),
       );
     }
   }
 
-  void _clearControllers() {
+  void _clearControllers(BuildContext context) {
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
     final mainProvider = Provider.of<MainProvider>(context, listen: false);
 
@@ -1065,8 +888,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
     mainProvider.isSameAsMobile = false;
 
     // Reset selected values
-    adminProvider.customerNameController.clear;
-    adminProvider.locatrionControllerForAddCustomer.clear;
+    adminProvider.customerNameController.clear();
+    adminProvider.locatrionControllerForAddCustomer.clear();
 
     // Notify listeners to rebuild UI
     adminProvider.notifyListeners();
@@ -1283,429 +1106,6 @@ class CustomAutocompleteNew extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// A reusable autocomplete text field widget with keyboard navigation
-class KeyboardAutocompleteTextField extends StatefulWidget {
-  /// List of options to show in the autocomplete dropdown
-  final List<String> options;
-
-  /// Placeholder text to show when the field is empty
-  final String hintText;
-
-  /// Icon to show at the start of the text field
-  final IconData? prefixIcon;
-
-  /// Maximum height of the dropdown
-  final double dropdownHeight;
-
-  /// Callback when an option is selected
-  final Function(String)? onOptionSelected;
-
-  /// Initial text value
-  final String? initialValue;
-
-  /// Custom item builder for dropdown items
-  final Widget Function(BuildContext, String, bool)? itemBuilder;
-
-  const KeyboardAutocompleteTextField({
-    Key? key,
-    required this.options,
-    this.hintText = 'Type to search...',
-    this.prefixIcon,
-    this.dropdownHeight = 300,
-    this.onOptionSelected,
-    this.initialValue,
-    this.itemBuilder,
-  }) : super(key: key);
-
-  @override
-  State<KeyboardAutocompleteTextField> createState() =>
-      _KeyboardAutocompleteTextFieldState();
-}
-
-class _KeyboardAutocompleteTextFieldState
-    extends State<KeyboardAutocompleteTextField> {
-  late TextEditingController _textEditingController;
-  final FocusNode _focusNode = FocusNode();
-  final LayerLink _layerLink = LayerLink();
-  OverlayEntry? _overlayEntry;
-
-  List<String> _filteredOptions = [];
-  int _selectedIndex = -1;
-
-  @override
-  void initState() {
-    super.initState();
-    _textEditingController = TextEditingController(text: widget.initialValue);
-    _textEditingController.addListener(_onTextChanged);
-    _focusNode.addListener(() {
-      if (_focusNode.hasFocus) {
-        _updateOverlay();
-      } else {
-        _removeOverlay();
-      }
-    });
-  }
-
-  void _onTextChanged() {
-    final text = _textEditingController.text.toLowerCase();
-
-    if (text.isEmpty) {
-      _filteredOptions = [];
-      _removeOverlay();
-    } else {
-      _filteredOptions = widget.options
-          .where((option) => option.toLowerCase().contains(text))
-          .toList();
-      _selectedIndex = -1;
-
-      if (_filteredOptions.isNotEmpty) {
-        _updateOverlay();
-      } else {
-        _removeOverlay();
-      }
-    }
-  }
-
-  void _selectOption(int index) {
-    if (index >= 0 && index < _filteredOptions.length) {
-      final selectedOption = _filteredOptions[index];
-      _textEditingController.text = selectedOption;
-      _textEditingController.selection = TextSelection.fromPosition(
-        TextPosition(offset: _textEditingController.text.length),
-      );
-      _removeOverlay();
-      _selectedIndex = -1;
-
-      // Notify parent about selection
-      if (widget.onOptionSelected != null) {
-        widget.onOptionSelected!(selectedOption);
-      }
-    }
-  }
-
-  void _createOverlay() {
-    _overlayEntry = OverlayEntry(
-      builder: (context) => Positioned(
-        width: MediaQuery.of(context).size.width - 32,
-        child: CompositedTransformFollower(
-          link: _layerLink,
-          showWhenUnlinked: false,
-          offset: const Offset(0, 60),
-          child: Material(
-            elevation: 4,
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              height: widget.dropdownHeight,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: ListView.builder(
-                padding: EdgeInsets.zero,
-                shrinkWrap: true,
-                itemCount: _filteredOptions.length,
-                itemBuilder: (context, index) {
-                  final isSelected = index == _selectedIndex;
-                  final option = _filteredOptions[index];
-
-                  if (widget.itemBuilder != null) {
-                    return InkWell(
-                      onTap: () => _selectOption(index),
-                      child: widget.itemBuilder!(context, option, isSelected),
-                    );
-                  }
-
-                  return InkWell(
-                    onTap: () => _selectOption(index),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0,
-                        vertical: 12.0,
-                      ),
-                      color: isSelected ? Colors.blue.withOpacity(0.1) : null,
-                      child: Row(
-                        children: [
-                          Icon(
-                            widget.prefixIcon ?? Icons.search,
-                            color: isSelected ? Colors.blue : Colors.grey,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              option,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: isSelected
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                                color: isSelected ? Colors.blue : Colors.black,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    Overlay.of(context).insert(_overlayEntry!);
-  }
-
-  void _updateOverlay() {
-    if (_overlayEntry == null) {
-      _createOverlay();
-    } else {
-      _overlayEntry?.markNeedsBuild();
-    }
-  }
-
-  void _removeOverlay() {
-    _overlayEntry?.remove();
-    _overlayEntry = null;
-  }
-
-  @override
-  void dispose() {
-    _removeOverlay();
-    _textEditingController.removeListener(_onTextChanged);
-    _textEditingController.dispose();
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CompositedTransformTarget(
-      link: _layerLink,
-      child: RawKeyboardListener(
-        focusNode: FocusNode(),
-        onKey: (RawKeyEvent event) {
-          if (event is RawKeyDownEvent && _overlayEntry != null) {
-            if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
-              setState(() {
-                _selectedIndex = (_selectedIndex + 1) % _filteredOptions.length;
-                _updateOverlay();
-              });
-            } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
-              setState(() {
-                _selectedIndex = _selectedIndex <= 0
-                    ? _filteredOptions.length - 1
-                    : _selectedIndex - 1;
-                _updateOverlay();
-              });
-            } else if (event.logicalKey == LogicalKeyboardKey.enter ||
-                event.logicalKey == LogicalKeyboardKey.numpadEnter) {
-              if (_selectedIndex >= 0) {
-                _selectOption(_selectedIndex);
-              } else if (_filteredOptions.isNotEmpty) {
-                _selectOption(0);
-              }
-            }
-          }
-        },
-        child: TextField(
-          controller: _textEditingController,
-          focusNode: _focusNode,
-          decoration: InputDecoration(
-            hintText: widget.hintText,
-            prefixIcon:
-                widget.prefixIcon != null ? Icon(widget.prefixIcon) : null,
-            suffixIcon: _textEditingController.text.isNotEmpty
-                ? IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: () {
-                      _textEditingController.clear();
-                      _removeOverlay();
-                    },
-                  )
-                : null,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            filled: true,
-            fillColor: Colors.grey[100],
-            contentPadding: const EdgeInsets.symmetric(
-              vertical: 16.0,
-              horizontal: 16.0,
-            ),
-          ),
-          onSubmitted: (value) {
-            if (_selectedIndex >= 0) {
-              _selectOption(_selectedIndex);
-            } else if (_filteredOptions.isNotEmpty) {
-              _selectOption(0);
-            }
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class AutocompleteDemo extends StatefulWidget {
-  const AutocompleteDemo({Key? key}) : super(key: key);
-
-  @override
-  State<AutocompleteDemo> createState() => _AutocompleteDemoState();
-}
-
-class _AutocompleteDemoState extends State<AutocompleteDemo> {
-  String? _selectedOption;
-
-  // Sample list of options for autocomplete
-  final List<String> _options = [
-    'Apple',
-    'Banana',
-    'Cherry',
-    'Blueberry',
-    'Coconut',
-    'Dragon fruit',
-    'Elderberry',
-    'Fig',
-    'Grape',
-    'Honeydew',
-    'Kiwi',
-    'Lemon',
-    'Mango',
-    'Orange',
-    'Papaya',
-    'Peach',
-    'Pineapple',
-    'Strawberry',
-    'Watermelon',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Autocomplete Widget Demo'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Using the reusable autocomplete widget
-            Row(
-              children: [
-                Expanded(
-                  child: KeyboardAutocompleteTextField(
-                    options: _options,
-                    hintText: 'Search for a fruit...',
-                    prefixIcon: Icons.food_bank_outlined,
-                    dropdownHeight: 250,
-                    onOptionSelected: (option) {
-                      setState(() {
-                        _selectedOption = option;
-                      });
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Selected: $option'),
-                          duration: const Duration(seconds: 1),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: KeyboardAutocompleteTextField(
-                    options: _options,
-                    hintText: 'Search for a fruit...',
-                    prefixIcon: Icons.food_bank_outlined,
-                    dropdownHeight: 250,
-                    onOptionSelected: (option) {
-                      setState(() {
-                        _selectedOption = option;
-                      });
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Selected: $option'),
-                          duration: const Duration(seconds: 1),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                Expanded(
-                  child: KeyboardAutocompleteTextField(
-                    options: _options,
-                    hintText: 'Search for a fruit...',
-                    prefixIcon: Icons.food_bank_outlined,
-                    dropdownHeight: 250,
-                    onOptionSelected: (option) {
-                      setState(() {
-                        _selectedOption = option;
-                      });
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Selected: $option'),
-                          duration: const Duration(seconds: 1),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-
-            // Background containers
-            Container(
-              margin: const EdgeInsets.only(top: 32),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Keyboard Navigation Instructions:',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text('• Type to see suggestions in overlay'),
-                  const Text('• Use ↑ Up Arrow to navigate upward'),
-                  const Text('• Use ↓ Down Arrow to navigate downward'),
-                  const Text('• Press Enter to select the highlighted option'),
-                  if (_selectedOption != null) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      'Currently selected: $_selectedOption',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.blue,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
