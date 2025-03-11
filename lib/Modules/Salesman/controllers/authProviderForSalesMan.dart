@@ -18,6 +18,8 @@ import 'package:riviere/Modules/Salesman/views/loginScreen/otpVerificationForSal
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
+
 class AuthProviderForSalesMan with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
@@ -156,13 +158,13 @@ class AuthProviderForSalesMan with ChangeNotifier {
         Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
 
         map.forEach((key, value) {
-          debugPrint("entered to collection");
+          debugPrint("entered to collection sales man");
           String keyControllerValue = key.toString();
           String valueControllerValue = value.toString();
 
           if (keyControllerValue == targetKey) {
+            debugPrint("entered to targetKey");
             if (valueControllerValue == pin) {
-
               userAuthorizedForSalesMan(mobileController.text, context);
             }else{
               ScaffoldMessenger.of(context).showSnackBar(
@@ -189,10 +191,24 @@ class AuthProviderForSalesMan with ChangeNotifier {
     print("${packageName}  packagenameee");
 
   }
+
+  String staffId="";
+  String staffName="";
+  String staffPhone= "";
+  String staffRegion= "";
+  String staffRegionId="";
+  String staffRoute = "";
   Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
-    debugPrint("ddddddddddd "+phoneNumber!);
+    print("salesman phone "+phoneNumber!);
+     staffId="";
+     staffName="";
+     staffPhone= "";
+     staffRegion= "";
+     staffRegionId="";
+     staffRoute = "";
     SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
     SalesmenHomescreenProvider salesmanHomeProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
+    SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
 
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
@@ -200,15 +216,16 @@ class AuthProviderForSalesMan with ChangeNotifier {
         .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
+      debugPrint("exist data "+phoneNumber);
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
       SharedPreferences prefs = await SharedPreferences.getInstance();
       prefs.setString('phoneNumber', phoneNumber);
-      String staffId= map["STAFF_ID"]??"";
-      String staffName= map["STAFF_NAME"]??"";
-      String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
-      String staffRegion= map["STAFF_REGION"]??"";
-      String staffRegionId= map["STAFF_REGION_ID"]??"";
-      String staffRoute = "";
+       staffId= map["STAFF_ID"]??"";
+       staffName= map["STAFF_NAME"]??"";
+       staffPhone= map["STAFF_PHONE_NUMBER"]??"";
+       staffRegion= map["STAFF_REGION"]??"";
+       staffRegionId= map["STAFF_REGION_ID"]??"";
+
       if (map.containsKey('STAFF_ROUTE')) {
         List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
         if (staffRouteList.isNotEmpty) {
@@ -224,8 +241,9 @@ class AuthProviderForSalesMan with ChangeNotifier {
           DateTime firstDate = DateTime(day.year, day.month, day.day);
           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
           // salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",firstDate,endDate);
+          salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
           salesmanHomeProvider.toggleModeBuildingList();
-          salesManProvider.fetchRequiredBottlesForBuilding();
+          salesManProvider.fetchRequiredBottlesForBuilding(firstDate,endDate);
           callNextReplacement(NavBarScreen(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,), context);
           break;
         default:
@@ -233,6 +251,9 @@ class AuthProviderForSalesMan with ChangeNotifier {
       }
 
 
+
+    }else{
+      debugPrint("not exist  "+phoneNumber);
 
     }
 

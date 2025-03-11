@@ -13,13 +13,12 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 import 'otpVerificationForSalesMan.dart';
 
-
-
 class LoginScreenForSalesMan extends StatelessWidget {
   const LoginScreenForSalesMan({super.key});
 
   @override
   Widget build(BuildContext context) {
+
     final authProvider = Provider.of<AuthProviderForSalesMan>(context);
 
     var height = MediaQuery.of(context).size.height;

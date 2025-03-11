@@ -28,7 +28,7 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
   @override
   void initState() {
     super.initState();
-    _listenOtp();
+    // _listenOtp();
   }
 
   void _listenOtp() async {
@@ -42,7 +42,7 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
 
   @override
   void dispose() {
-    SmsAutoFill().unregisterListener();
+    // SmsAutoFill().unregisterListener();
     super.dispose();
   }
 
@@ -51,14 +51,15 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
     if (code != null) {
       final authProvider =
           Provider.of<AuthProviderForSalesMan>(context, listen: false);
-      authProvider.updateOTP(code!);
+      // authProvider.updateOTP(code!);
       // Automatically verify when OTP is received
-      authProvider.verifyOtp(context,widget.phone);
+      // authProvider.verifyOtp(context,widget.phone);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    print("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm");
     final defaultPinTheme = PinTheme(
       width: 43,
       height: 43,
@@ -222,6 +223,7 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
               ? null
               : () {
                   authProvider.verifyOtp(context,widget.phone);
+
                 },
           child: authProvider.isLoading
               ? const SizedBox(

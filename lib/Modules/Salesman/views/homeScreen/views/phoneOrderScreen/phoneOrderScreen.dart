@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.d
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
+import '../../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/advancedCreatePhoneOrderScreen.dart';
 import '../../widgets/service_request_orderlist.dart';
 
 class PhoneOrderScreen extends StatelessWidget {
@@ -24,11 +25,12 @@ class PhoneOrderScreen extends StatelessWidget {
       floatingActionButton: phoneOrderProvider.currentTabPhoneOrder == "Pending"
           ? FloatingActionButton(
               onPressed: () {
-                back(context);
+                callNext(CreatePhoneOrderScreen(), context);
+                // back(context);
               },
               backgroundColor: blue3F9D,
               shape: const CircleBorder(),
-              child: Icon(
+              child: const Icon(
                 Icons.add,
                 color: whiteFFFF,
               ),

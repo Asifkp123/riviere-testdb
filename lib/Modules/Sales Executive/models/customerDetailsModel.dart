@@ -13,6 +13,7 @@ class CustomerDetailsModel {
   final String isExistingCustomer;
   final double bottlePrice;
   final String buildingName;
+  final String buildingNumber;
   final String location;
   final String region;
   final String route;
@@ -60,6 +61,7 @@ class CustomerDetailsModel {
     this.isExistingCustomer = 'NO',
     this.bottlePrice = 0.0,
     this.buildingName = '',
+    this.buildingNumber = '',
     this.location = '',
     this.region = '',
     this.route = '',
@@ -163,6 +165,7 @@ class CustomerDetailsModel {
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
       bottlePrice: (map['BOTTLE_PRICE'] ?? 0.0).toDouble(),
       buildingName: map['BUILDING_NAME'] ?? '',
+      buildingNumber: map['BUILDING_NUMBER'] ?? '',
       location: map['LOCATION'] ?? '',
       region: map['REGION'] ?? '',
       route: map['ROUTE'] ?? '',
@@ -222,6 +225,7 @@ class CustomerDetailsModel {
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
       'BOTTLE_PRICE': bottlePrice,
       'BUILDING_NAME': buildingName,
+      'BUILDING_NUMBER': buildingNumber,
       'LOCATION': location,
       'REGION': region,
       'ROUTE': route,
@@ -280,12 +284,16 @@ class FiveGallonBottleModel {
   final int facility;
   final double totalPrice;
   final double totalCount;
+  final double depositPrice;
+  final double facilityPrice;
 
   FiveGallonBottleModel({
     required this.deposit,
     required this.facility,
     required this.totalPrice,
     required this.totalCount,
+    required this.depositPrice,
+    required this.facilityPrice,
   });
 
   factory FiveGallonBottleModel.fromMap(Map<String, dynamic> map) {
@@ -294,6 +302,8 @@ class FiveGallonBottleModel {
       facility: (map['FACILITY'] ?? 0).toInt(),
       totalPrice: (map['TOTAL_PRICE'] ?? 0.0).toDouble(),
       totalCount: (map['TOTAL_COUNT'] ?? 0.0).toDouble(),
+      depositPrice: (map['DEPOSIT_PRICE'] ?? 0.0).toDouble(),
+      facilityPrice: (map['FACILITY_PRICE'] ?? 0.0).toDouble(),
     );
   }
 
@@ -303,6 +313,8 @@ class FiveGallonBottleModel {
       'FACILITY': facility,
       'TOTAL_PRICE': totalPrice,
       'TOTAL_COUNT': totalCount,
+      'DEPOSIT_PRICE': totalCount,
+      'FACILITY_PRICE': totalCount,
     };
   }
 }

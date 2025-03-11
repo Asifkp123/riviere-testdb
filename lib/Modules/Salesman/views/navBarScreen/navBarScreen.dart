@@ -130,6 +130,11 @@ class NavBarScreen extends StatelessWidget {
                 switch(index){
                   case 0:
                     homeProvider.toggleModeBuildingList();
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    homeProvider.toggleModeBuildingList();
+                    salesManPro.fetchRequiredBottlesForBuilding(firstDate,endDate);
                     break;
                     case 1:
                     break;

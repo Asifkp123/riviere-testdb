@@ -421,7 +421,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 provider.selectRoute(0);
                 provider.clearAddEnquiryControllers();
                 provider.fetchCouponRegionWise(region);
-                provider.fetchPetBottlesAndAccessories(region);
+                // provider.fetchPetBottlesAndAccessories(region);
+                provider.fetchPetBottlesAndAccessories('Ajman');
                 provider.fetchLocation(provider.selectedRoute,region);
                callNext(EnquiryButtonTabScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
                  regionId: regionId, fromWhere: 'NEW', enquiryId: ''), context);

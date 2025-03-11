@@ -35,7 +35,7 @@ class OrderCancelCompletedSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              const SalesDetailsContainer_Widget(),
+               SalesDetailsContainer_Widget(),
               sizedBoxHT10,
               Column(
                 children: [
