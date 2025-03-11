@@ -493,37 +493,102 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   StaffDetailsClass? currentStaffDetails;
   List<StaffDetailsClass> loginStoreOperatorList = [];
+  Map<String, List<StaffDetailsClass>> regionSalesExecutives = {};
+
+// Helper function to safely convert to List<String>
+
+  List<String> getStringList(dynamic value) {
+    if (value == null) {
+      return [];
+    } else if (value is String) {
+
+      return [value];
+    } else if (value is Iterable) {
+
+      return List<String>.from(value);
+    }
+    return [];
+  }
 
   Future<void> getAllStaffDetails() async {
     try {
-
-      final querySnapshot = await FirebaseFirestore.instance
+      // First get all Store Operators
+      final operatorsSnapshot = await FirebaseFirestore.instance
           .collection("STAFF_DETAILS")
-          .where('STAFF_JOB_ROLE',isEqualTo: 'Store Operator')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Store Operator')
           .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
           .get();
 
       loginStoreOperatorList = [];
-      for (var doc in querySnapshot.docs) {
+      Set<String> regions = {};
+
+      for (var doc in operatorsSnapshot.docs) {
         Map<String, dynamic> data = doc.data();
 
-        loginStoreOperatorList.add(
-            StaffDetailsClass(
-              data['STAFF_JOB_ROLE'] ?? '',
-              data['STAFF_ID'] ?? '',
-              data['STAFF_REGION'] ?? '',
-              data['STAFF_REGION_ID'] ?? '',
-              data['STAFF_EMPLOYEE_ID'] ?? '',
-              data['STAFF_EMIRATES_ID'] ?? '',
-              data['STAFF_NAME'] ?? '',
-              data['STAFF_IMAGE'] ?? '',
-              data['STAFF_PHONE_NUMBER'] ?? '',
-              data['STAFF_WHATSAPP_NUMBER'] ?? '',
-              List<String>.from(data['STAFF_ROUTE'] ?? []),
-              List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
-              data['ACTIVE_CUSTOMER'] ?? 'NO',
-            )
+        StaffDetailsClass operator = StaffDetailsClass(
+          data['STAFF_JOB_ROLE'] ?? '',
+          data['STAFF_ID'] ?? '',
+          data['STAFF_REGION'] ?? '',
+          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_EMPLOYEE_ID'] ?? '',
+          data['STAFF_EMIRATES_ID'] ?? '',
+          data['STAFF_NAME'] ?? '',
+          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_PHONE_NUMBER'] ?? '',
+          data['STAFF_WHATSAPP_NUMBER'] ?? '',
+          getStringList(data['STAFF_ROUTE']),
+          getStringList(data['STAFF_ROUTE_ID']),
+          data['ACTIVE_CUSTOMER'] ?? 'NO',
         );
+
+        loginStoreOperatorList.add(operator);
+
+        if (operator.staffRegion.isNotEmpty) {
+          regions.add(operator.staffRegion);
+        }
+      }
+
+      // Debug print to check regions
+      print("Found regions: $regions");
+
+      // Now fetch all Sales Executives for these regions
+      for (String region in regions) {
+        final salesExecSnapshot = await FirebaseFirestore.instance
+            .collection("STAFF_DETAILS")
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+            .where('STAFF_REGION', isEqualTo: region)
+            .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
+            .get();
+
+
+        print("Found ${salesExecSnapshot.docs.length} executives for region $region");
+
+        List<StaffDetailsClass> salesExecs = [];
+
+        for (var doc in salesExecSnapshot.docs) {
+          Map<String, dynamic> data = doc.data();
+
+          salesExecs.add(
+              StaffDetailsClass(
+                data['STAFF_JOB_ROLE'] ?? '',
+                data['STAFF_ID'] ?? '',
+                data['STAFF_REGION'] ?? '',
+                data['STAFF_REGION_ID'] ?? '',
+                data['STAFF_EMPLOYEE_ID'] ?? '',
+                data['STAFF_EMIRATES_ID'] ?? '',
+                data['STAFF_NAME'] ?? '',
+                data['STAFF_IMAGE'] ?? '',
+                data['STAFF_PHONE_NUMBER'] ?? '',
+                data['STAFF_WHATSAPP_NUMBER'] ?? '',
+                getStringList(data['STAFF_ROUTE']),  // Fixed
+                getStringList(data['STAFF_ROUTE_ID']),  // Fixed
+                data['ACTIVE_CUSTOMER'] ?? 'NO',
+              )
+          );
+        }
+
+        // Store the sales executives for this region
+        regionSalesExecutives[region] = salesExecs;
       }
 
       notifyListeners();
@@ -531,6 +596,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("Error fetching staff details: $e");
     }
   }
+
 
   // check id user exist.......
   Future<void> checkStoreOperatorLogin(BuildContext context) async {
@@ -599,6 +665,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
   TextEditingController unloadedManualPumpController = TextEditingController();
   TextEditingController unloadedMiniWaterDispenserController = TextEditingController();
   TextEditingController unloadedRivieraTissueController = TextEditingController();
+
+  TextEditingController searchControllerForSalesExecutive = TextEditingController();
+  TextEditingController searchControllerForRoutes = TextEditingController();
 
 
 }
