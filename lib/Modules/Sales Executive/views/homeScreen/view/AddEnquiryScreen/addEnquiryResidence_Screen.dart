@@ -22,6 +22,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../GoogleMapLocation/locationPicker.dart';
+import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../../controller/salesExecutiveProvider.dart';
 
@@ -481,9 +482,16 @@ const SizedBox(height: 10,),
                       controller:value4. enquiryCustomerRequiredBottleCt,
                       showMandatoryIcon: true,
                       title: "Required Bottles",
+                      onChanged: (String value){
+                        value4.fetchBottlePriceCalculation(value);
+                      },
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter Bottle Count';
+                        }
+                        int? bottleCount = int.tryParse(value);
+                        if (bottleCount == null || bottleCount <= 0) {
+                          return 'Please enter a valid number greater than zero';
                         }
                         return null;
                       },
@@ -497,19 +505,23 @@ const SizedBox(height: 10,),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        "Bottle Prize",
-                        style: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                                color: grey5454,
-                                fontSize: font13,
-                                fontWeight: wt400)),
+                      Consumer<SalesExecutiveProvider>(
+                          builder: (context55,saleExPro,child) {
+                          return Text(
+                            "Bottle Price (${saleExPro.waterPrice} AED)",
+                            style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                    color: grey5454,
+                                    fontSize: font13,
+                                    fontWeight: wt400)),
+                          );
+                        }
                       ),
                       sizedBoxHT10,
                       Consumer<SalesExecutiveProvider>(
                         builder: (context55,saleExPro,child) {
                           return Text(
-                            '${saleExPro.waterPrice} AED',
+                            '${saleExPro.enquiryBottlePrice==0?saleExPro.waterPrice:saleExPro.enquiryBottlePrice} AED',
                             style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
                                     color: black0000,
@@ -624,6 +636,7 @@ const SizedBox(height: 10,),
               builder: (context12,provider,child) {
               return TextFormField_Widget(
                 controller: provider.enquiryCustomerRemarkCt,
+                keyboardType: TextInputType.multiline,
                 title: "Remarks",
                 validator: (value) {
                   return null;
@@ -632,7 +645,7 @@ const SizedBox(height: 10,),
             }
           ),
           const SizedBox(
-            height: 10,
+            height: 12,
           ),
           Container(
             padding: const EdgeInsets.all(14),
@@ -660,7 +673,7 @@ const SizedBox(height: 10,),
                     builder: (context152,provider,child) {
                     return TextFormField_Widget(
                       controller:provider.enquiryCustomerCurrentPrizeCt,
-                      title: "Current Prize",
+                      title: "Current Price",
                       keyboardType: TextInputType.phone,
                       inputFormatters: [
                         LengthLimitingTextInputFormatter(6),
@@ -691,8 +704,8 @@ const SizedBox(height: 10,),
             ),
           ),
           sizedBoxHT10,
-          Consumer<SalesExecutiveProvider>(
-              builder: (context523,value3,child) {
+          Consumer2<SalesExecutiveProvider,MainProvider>(
+              builder: (context523,value3,mainPro,child) {
               return value3.isEnquiryLoading?
               const SizedBox(
                   height: 28,
@@ -736,6 +749,7 @@ const SizedBox(height: 10,),
                               } else {
                                 if (value3.selectedRoute.isNotEmpty) {
                                   if (value3.selectedCustomerCategory.isNotEmpty) {
+                                    mainPro.updateTabHome('Enquiries');
                                     String key;
                                     if (fromWhere == "NEW") {
                                       key = "EN${DateTime.now().millisecondsSinceEpoch}";

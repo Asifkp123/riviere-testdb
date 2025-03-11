@@ -141,7 +141,7 @@ class AuthProviderForStoreManager with ChangeNotifier {
             backgroundColor: Colors.green,
           ),
         );
-        print("OTP Sent: $generatedOTP"); // Debugging
+        print("OTP Sent: $generatedOTP");
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

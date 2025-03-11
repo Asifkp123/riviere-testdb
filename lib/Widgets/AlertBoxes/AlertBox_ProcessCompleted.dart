@@ -222,3 +222,115 @@ class AlertBox_SuccessfullyAssigned extends StatelessWidget {
     );
   }
 }
+
+
+// For StoreMnager Inventory ...........
+class AlertBox_ProcessCompletedStoreMnager extends StatelessWidget {
+  final bool fromStoreManagerInventory;
+  final bool fromStoreManagerStockTransfer;
+  final bool stockTransfer3ForStoreOperator;
+  final bool stockTransferScreenForDriver;
+  final bool stockTransferScreenForSalesExecutive;
+  final bool stockTransferScreenForStoreManagerWeb;
+  final bool stockInventoryTransferScreenForStoreManagerWeb;
+  final VoidCallback onConfirm; // 🔥 Parameter for Confirm Button
+  final VoidCallback onCancel;  // 🔥 Parameter for Cancel Button
+
+  AlertBox_ProcessCompletedStoreMnager({
+    super.key,
+    required this.fromStoreManagerInventory,
+    required this.fromStoreManagerStockTransfer,
+    required this.stockTransfer3ForStoreOperator,
+    required this.stockTransferScreenForDriver,
+    required this.stockTransferScreenForSalesExecutive,
+    required this.stockTransferScreenForStoreManagerWeb,
+    required this.stockInventoryTransferScreenForStoreManagerWeb,
+    required this.onConfirm, // ✅ Pass a function when using the widget
+    required this.onCancel,  // ✅ Pass a function when using the widget
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Consumer<DbProviderForStoreOperator>(
+      builder: (context1, value, child) {
+        return AlertDialog(
+          backgroundColor: whiteFFFF,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: 'Process Completed',
+                    fontSize: font16,
+                    fontweight: wt500,
+                  ),
+                  Text_Widget(
+                    text: 'Process successfully completed. Confirm to update inventory records.',
+                    fontSize: font12,
+                    fontweight: wt400,
+                  ),
+                ],
+              ),
+              sizedBoxHT25,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  // Cancel Button
+                  InkWell(
+                    onTap: onCancel, // 🔥 Call the passed cancel function
+                    child: Container(
+                      height: height / 23,
+                      width: width / 5,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: greyF4F4,
+                      ),
+                      child: Center(
+                        child: Text_Widget(
+                          text: "Cancel",
+                          fontSize: font14,
+                          fontweight: wt600,
+                          color: black1111,
+                        ),
+                      ),
+                    ),
+                  ),
+                  sizedBoxWT10,
+                  // Confirm Button
+                  InkWell(
+                    onTap: onConfirm, // 🔥 Call the passed confirm function
+                    child: Container(
+                      height: height / 23,
+                      width: width / 5,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: blue3F9D,
+                      ),
+                      child: Center(
+                        child: Text_Widget(
+                          text: "Confirm",
+                          fontSize: font14,
+                          fontweight: wt600,
+                          color: whiteFFFF,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+

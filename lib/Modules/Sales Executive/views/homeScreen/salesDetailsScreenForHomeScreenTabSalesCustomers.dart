@@ -543,12 +543,12 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   if (customerData.fiveGallonBottle != null) {
                                     final bottle = customerData.fiveGallonBottle!;
                                     if (bottle.deposit != 0) {
-                                      final depositAmount = bottle.deposit *provider.fiveGallonBottlePrice;
+                                      final depositAmount = bottle.deposit *(provider.fiveGallonBottlePrice+provider.waterPrice);
                                       items.add({
                                         'name': 'Five Gallon Bottle',
                                         'type': 'Deposit',
                                         'quantity':customerData.fiveGallonBottle!.deposit,
-                                        'rate': provider.fiveGallonBottlePrice.toString(),
+                                        'rate': (provider.fiveGallonBottlePrice+provider.waterPrice).toString(),
                                         'amount': depositAmount.toString(),
                                       });
                                     }

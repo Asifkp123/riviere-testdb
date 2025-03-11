@@ -10,12 +10,15 @@ import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOp
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../Provider/DbProviderForStoreOperator.dart';
+
 class LoginScreenForStoreOperator extends StatelessWidget {
   const LoginScreenForStoreOperator({super.key});
 
   @override
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProviderForStoreOperator>(context);
+    final value = Provider.of<DbProviderForStoreOperator>(context);
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -116,8 +119,8 @@ class LoginScreenForStoreOperator extends StatelessWidget {
           onPressed: authProvider.isLoading
               ? null
               : () {
-                  authProvider
-                      .updateMobileNumber(authProvider.mobileController.text);
+            value.checkStoreOperatorLogin(context);
+                  authProvider.updateMobileNumber(authProvider.mobileController.text);
                   authProvider.sendOTP(context);
                 },
           child: authProvider.isLoading

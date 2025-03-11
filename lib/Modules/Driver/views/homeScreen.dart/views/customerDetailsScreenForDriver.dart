@@ -214,7 +214,7 @@ class CustomerDetailsScreenForDriver extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                                text: "Bottle Prize",
+                                text: "Bottle Price",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,

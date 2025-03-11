@@ -13,6 +13,7 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../homeScreen/view/informationScreen/information_Screen.dart';
 
 class StockTransferScreen extends StatelessWidget {
@@ -20,6 +21,11 @@ class StockTransferScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    CustomAlertDialogNewScreen alertDialog = CustomAlertDialogNewScreen();
+    alertDialog.show(
+      context: context,
+      message: "This section will commence only after the successful completion of all tasks and functionalities related to the Store module, ensuring that all required processes are fully implemented and operational",
+    );
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(

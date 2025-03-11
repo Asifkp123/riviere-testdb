@@ -241,7 +241,7 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text_Widget(
-                            text: 'Total Prize',
+                            text: 'Total Price',
                             fontSize: font14,
                             fontweight: wt600,
                           ),

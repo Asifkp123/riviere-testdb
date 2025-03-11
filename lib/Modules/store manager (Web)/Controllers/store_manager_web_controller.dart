@@ -6,10 +6,11 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../modal/modalClass.dart';
 
 class StoreManagerWebProvider with ChangeNotifier {
-
   StoreManagerWebProvider() {
     getRoutes();
     getAllProducts();
+    getProductsForInventory();
+    getRegion();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -71,55 +72,57 @@ class StoreManagerWebProvider with ChangeNotifier {
     "Purchase",
   ];
 
-  final Map<String, List<Map<String, dynamic>>> inventoryItems = {
-    'Production Unit DXB': [
-      {
-        'bgColor': greenFFBA,
-        'bottleImgPath': 'assets/bottleFilled_Img.png',
-        'insideContainerColor': greenFFD9,
-        'bottleText': 'Filled Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'dxb_five_gallon',
-      },
-      {
-        'bgColor': greenFFBA,
-        'bottleImgPath': 'assets/bottleEmpty_Img.png',
-        'insideContainerColor': greenFFD9,
-        'bottleText': 'Empty Two Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'dxb_two_gallon',
-      },
-    ],
-    'Production Unit AUH': [
-      {
-        'bgColor': greenFFBA,
-        'bottleImgPath': 'assets/bottleFilled_Img.png',
-        'insideContainerColor': greenFFD9,
-        'bottleText': 'Filled Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'auh_five_gallon',
-      },
-      {
-        'bgColor': greenFFBA,
-        'bottleImgPath': 'assets/bottleEmpty_Img.png',
-        'insideContainerColor': greenFFD9,
-        'bottleText': 'Empty Two Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'auh_two_gallon',
-      },
-    ],
-    'Bottle Manufacturing Unit': [
-      {
-        'bgColor': greenFFBA,
-        'bottleImgPath': 'assets/bottleEmpty_Img.png',
-        'insideContainerColor': greenFFD9,
-        'bottleText': 'Empty Two Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'auh_two_gallon',
-      },
-    ],
-    'Purchase': [],
-  };
+  Map<String, List<Map<String, dynamic>>> get inventoryItems {
+    return {
+      'Production Unit DXB': [
+        {
+          'bgColor': greenFFBA,
+          'bottleImgPath': 'assets/bottleFilled_Img.png',
+          'insideContainerColor': greenFFD9,
+          'bottleText':  getFiveGallonProductName(),
+          'packageImg': 'assets/icons/package-received.png',
+          'controllerId': 'dxb_five_gallon',
+        },
+        {
+          'bgColor': greenFFBA,
+          'bottleImgPath': 'assets/bottleEmpty_Img.png',
+          'insideContainerColor': greenFFD9,
+          'bottleText': 'Empty Five Gallon Bottle',
+          'packageImg': 'assets/icons/package-received.png',
+          'controllerId': 'dxb_two_gallon',
+        },
+      ],
+      'Production Unit AUH': [
+        {
+          'bgColor': greenFFBA,
+          'bottleImgPath': 'assets/bottleFilled_Img.png',
+          'insideContainerColor': greenFFD9,
+          'bottleText':  getFiveGallonProductName(),
+          'packageImg': 'assets/icons/package-received.png',
+          'controllerId': 'auh_five_gallon',
+        },
+        {
+          'bgColor': greenFFBA,
+          'bottleImgPath': 'assets/bottleEmpty_Img.png',
+          'insideContainerColor': greenFFD9,
+          'bottleText': 'Empty Five Gallon Bottle',
+          'packageImg': 'assets/icons/package-received.png',
+          'controllerId': 'auh_two_gallon',
+        },
+      ],
+      'Bottle Manufacturing Unit': [
+        {
+          'bgColor': greenFFBA,
+          'bottleImgPath': 'assets/bottleEmpty_Img.png',
+          'insideContainerColor': greenFFD9,
+          'bottleText': 'Empty Five Gallon Bottle',
+          'packageImg': 'assets/icons/package-received.png',
+          'controllerId': 'auh_two_gallon',
+        },
+      ],
+      'Purchase': [],
+    };
+  }
 
   /// Inventory Out Management
   String? _selectedOutUnit;
@@ -133,66 +136,66 @@ class StoreManagerWebProvider with ChangeNotifier {
     "Bottle Manufacturing Unit",
     "Scrap",
   ];
-
-  final Map<String, List<Map<String, dynamic>>> outInventoryItems = {
-    'Production Unit DXB': [
-      {
-        'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/filledGallonBottle.png',
-        'insideContainerColor': redDFDB,
-        'bottleText': 'Filled Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'dxb_five_gallon_out',
-      },
-      {
-        'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
-        'insideContainerColor': redDFDB,
-        'bottleText': 'Empty Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'dxb_two_gallon_out',
-      },
-    ],
-    'Production Unit AUH': [
-      {
-        'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/filledGallonBottle.png',
-        'insideContainerColor': redDFDB,
-        'bottleText': 'Filled Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'auh_five_gallon_out',
-      },
-      {
-        'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
-        'insideContainerColor': redDFDB,
-        'bottleText': 'Empty Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'auh_two_gallon_out',
-      },
-    ],
-    'Bottle Manufacturing Unit': [
-      {
-        'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
-        'insideContainerColor': redDFDB,
-        'bottleText': 'Empty Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'auh_two_gallon_out',
-      },
-    ],
-    'Scrap': [
-      {
-        'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
-        'insideContainerColor': redDFDB,
-        'bottleText': 'Empty Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'auh_two_gallon_out',
-      },
-    ],
-  };
-
+  Map<String, List<Map<String, dynamic>>> get outInventoryItems {
+    return {
+      'Production Unit DXB': [
+        {
+          'bgColor': redD0CA,
+          'bottleImgPath': 'assets/icons/filledGallonBottle.png',
+          'insideContainerColor': redDFDB,
+          'bottleText': 'Filled Five Gallon Bottle',
+          'packageImg': 'assets/icons/package-received.png',
+          'controllerId': 'dxb_five_gallon_out',
+        },
+        {
+          'bgColor': redD0CA,
+          'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+          'insideContainerColor': redDFDB,
+          'bottleText': 'Empty Five Gallon Bottle',
+          'packageImg': 'assets/icons/package-received.png',
+          'controllerId': 'dxb_two_gallon_out',
+        },
+      ],
+      'Production Unit AUH': [
+        {
+          'bgColor': redD0CA,
+          'bottleImgPath': 'assets/icons/filledGallonBottle.png',
+          'insideContainerColor': redDFDB,
+          'bottleText': getFiveGallonProductName(),
+          'packageImg': 'assets/icons/package-received.png',
+          'controllerId': 'auh_five_gallon_out',
+        },
+        {
+          'bgColor': redD0CA,
+          'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+          'insideContainerColor': redDFDB,
+          'bottleText': 'Empty Five Gallon Bottle',
+          'packageImg': 'assets/icons/package-received.png',
+          'controllerId': 'auh_two_gallon_out',
+        },
+      ],
+      'Bottle Manufacturing Unit': [
+        {
+          'bgColor': redD0CA,
+          'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+          'insideContainerColor': redDFDB,
+          'bottleText': 'Empty Five Gallon Bottle',
+          'packageImg': 'assets/icons/package-received.png',
+          'controllerId': 'auh_two_gallon_out',
+        },
+      ],
+      'Scrap': [
+        {
+          'bgColor': redD0CA,
+          'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+          'insideContainerColor': redDFDB,
+          'bottleText': 'Empty Five Gallon Bottle',
+          'packageImg': 'assets/icons/package-received.png',
+          'controllerId': 'auh_two_gallon_out',
+        },
+      ],
+    };
+  }
 
   void _initControllers() {
     inventoryItems.forEach((unit, items) {
@@ -238,6 +241,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     _outControllers.forEach((_, controller) => controller.dispose());
     super.dispose();
   }
+
+
 
   /// filter chip for store manager
   String _selectedFilter = 'All';
@@ -317,10 +322,10 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
   // Temporarily Store Stock Details.. then continue click time pass the data......
 
-  StockTransferClassForStoreManager _stockTransferData = StockTransferClassForStoreManager();
+  StockTransferClassForStoreManager _stockTransferData =
+      StockTransferClassForStoreManager();
 
   StockTransferClassForStoreManager get stockTransferData => _stockTransferData;
 
@@ -334,30 +339,31 @@ class StoreManagerWebProvider with ChangeNotifier {
   ///
   ///   // get Routes.............
 
-    Future<List<String>> getRoutesNames() async {
-      List<String> routeNames = [];
-      try {
-        QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
-        if (querySnapshot.docs.isNotEmpty) {
-          routeNames = querySnapshot.docs
-              .map((doc) => (doc.data() as Map<String, dynamic>)["ROUTE_NO"] ?? '')
-              .where((name) => name.isNotEmpty)
-              .cast<String>()
-              .toList();
-        }
-      } catch (e) {
-        print("Error fetching route names: $e");
-      }
-      return routeNames;
-    }
-
+  Future<List<String>> getRoutesNames() async {
     List<String> routeNames = [];
-
-    Future<void> getRoutes() async {
-      routeNames = await getRoutesNames();
-      print("Routes Fetched: $routeNames");
-      notifyListeners();
+    try {
+      QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
+      if (querySnapshot.docs.isNotEmpty) {
+        routeNames = querySnapshot.docs
+            .map(
+                (doc) => (doc.data() as Map<String, dynamic>)["ROUTE_NO"] ?? '')
+            .where((name) => name.isNotEmpty)
+            .cast<String>()
+            .toList();
+      }
+    } catch (e) {
+      print("Error fetching route names: $e");
     }
+    return routeNames;
+  }
+
+  List<String> routeNames = [];
+
+  Future<void> getRoutes() async {
+    routeNames = await getRoutesNames();
+    print("Routes Fetched: $routeNames");
+    notifyListeners();
+  }
 
   // selection staff type..........
 
@@ -369,6 +375,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     _staffType = value;
     notifyListeners();
   }
+
   String _selected = '';
   String get selected => _selected;
 
@@ -391,6 +398,12 @@ class StoreManagerWebProvider with ChangeNotifier {
     _isRouteSelected = true;
     notifyListeners();
   }
+  void clearSelection() {
+    _selected = '';
+    _selectedRoute = '';
+    _isRouteSelected = false;
+    notifyListeners();
+  }
 
   // get All pRoducts.......
 
@@ -401,14 +414,18 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<LoadedClassStoreManager> loadingList = [];
   List<UnloadedClassStoreManager> unloadedList = [];
 
+  List<ProductClass> warehouseAccessoriesList = [];
+  List<ProductClass> warehousePetBottlesList = [];
+  List<ProductClass> warehouseFiveGallonList = [];
+
+  List<LoadedClassStoreManager> warehouseLoadedList = [];
+  List<UnloadedClassStoreManager> warehouseUnloadedList = [];
 
   Future<void> getAllProducts() async {
     try {
-
       accessoriesList.clear();
       petBottlesList.clear();
       fiveGallonList.clear();
-
 
       var productData = await db.collection("PRODUCTS").get();
 
@@ -433,8 +450,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
             quantity: 0,
           );
-
-
+          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(productMap);
           // Check product category
           switch (productMap['PRODUCT_CATEGORY_NAME']) {
             case 'Accessories':
@@ -446,12 +462,19 @@ class StoreManagerWebProvider with ChangeNotifier {
                 productMap['PRODUCT_IMAGE'] ?? '',
                 productMap['PRODUCT_DESCRIPTION'] ?? '',
                 productMap['ADDED_BY'] ?? '',
-                productMap['ADDED_TIME']?.toString() ?? '',
                 productMap['ADDED_BY_NAME'] ?? '',
+                  productMap['ADDED_TIME'] != null
+                      ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                      : DateTime.now(),
+                regionalPrices
               );
               accessoriesList.add(accessoryProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
+
+              warehouseAccessoriesList.add(accessoryProduct);
+              warehouseUnloadedList.add(unloadedProduct);
+              warehouseLoadedList.add(loadedProduct);
               break;
 
             case 'Pet Bottles':
@@ -463,12 +486,19 @@ class StoreManagerWebProvider with ChangeNotifier {
                 productMap['PRODUCT_IMAGE'] ?? '',
                 productMap['PRODUCT_DESCRIPTION'] ?? '',
                 productMap['ADDED_BY'] ?? '',
-                productMap['ADDED_TIME']?.toString() ?? '',
                 productMap['ADDED_BY_NAME'] ?? '',
+                  productMap['ADDED_TIME'] != null
+                      ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                      : DateTime.now(),
+                regionalPrices
               );
               petBottlesList.add(petBottleProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
+
+              warehousePetBottlesList.add(petBottleProduct);
+              warehouseUnloadedList.add(unloadedProduct);
+              warehouseLoadedList.add(loadedProduct);
               break;
 
             case 'Five Gallon Bottle':
@@ -480,17 +510,25 @@ class StoreManagerWebProvider with ChangeNotifier {
                 productMap['PRODUCT_IMAGE'] ?? '',
                 productMap['PRODUCT_DESCRIPTION'] ?? '',
                 productMap['ADDED_BY'] ?? '',
-                productMap['ADDED_TIME']?.toString() ?? '',
                 productMap['ADDED_BY_NAME'] ?? '',
+                  productMap['ADDED_TIME'] != null
+                      ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                      : DateTime.now(),
+                regionalPrices
               );
               fiveGallonList.add(fiveGallonProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
+
+              warehouseFiveGallonList.add(fiveGallonProduct);
+              warehouseUnloadedList.add(unloadedProduct);
+              warehouseLoadedList.add(loadedProduct);
               break;
           }
         }
-
       }
+      getFiveGallonProductName();
+      notifyListeners();
     } catch (error) {
       print("Error fetching products: $error");
     }
@@ -498,23 +536,37 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // add StockTranfer..............
   void addStockTranferStoreManager() {
-
     String documentId = DateTime.now().millisecondsSinceEpoch.toString();
-    String loadedTransferId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
-    String unloadedTransferId = DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
-    String commonId = DateTime.now().add(Duration(milliseconds: 3)).millisecondsSinceEpoch.toString();
+    String loadedTransferId = DateTime.now()
+        .add(Duration(milliseconds: 1))
+        .millisecondsSinceEpoch
+        .toString();
+    String unloadedTransferId = DateTime.now()
+        .add(Duration(milliseconds: 2))
+        .millisecondsSinceEpoch
+        .toString();
+    String commonId = DateTime.now()
+        .add(Duration(milliseconds: 3))
+        .millisecondsSinceEpoch
+        .toString();
 
     // Initialize OTHER PRODUCTS array
     List<Map<String, dynamic>> loadedProducts = [];
     List<Map<String, dynamic>> unloadedProducts = [];
 
     // Check loaded products
-    List<LoadedClassStoreManager> loadedProductsWithQuantity = loadingList.where((product) =>
-    product.controller.text.isNotEmpty && int.parse(product.controller.text) > 0).toList();
+    List<LoadedClassStoreManager> loadedProductsWithQuantity = loadingList
+        .where((product) =>
+            product.controller.text.isNotEmpty &&
+            int.parse(product.controller.text) > 0)
+        .toList();
 
     // Check unloaded products
-    List<UnloadedClassStoreManager> unloadedProductsWithQuantity = unloadedList.where((product) =>
-    product.controller.text.isNotEmpty && int.parse(product.controller.text) > 0).toList();
+    List<UnloadedClassStoreManager> unloadedProductsWithQuantity = unloadedList
+        .where((product) =>
+            product.controller.text.isNotEmpty &&
+            int.parse(product.controller.text) > 0)
+        .toList();
 
     // Add loaded products
     if (loadedProductsWithQuantity.isNotEmpty) {
@@ -525,9 +577,13 @@ class StoreManagerWebProvider with ChangeNotifier {
           'productId': product.productId,
           'quantity': int.parse(product.controller.text),
           'transferType': 'LOADED',
-          'transferId': (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedTransferId,
+          'transferId': (unloadedProductsWithQuantity.isNotEmpty)
+              ? commonId
+              : loadedTransferId,
         });
       }
+      clearSelection();
+      notifyListeners();
     }
 
     // Add unloaded products
@@ -539,7 +595,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           'productId': product.productId,
           'quantity': int.parse(product.controller.text),
           'transferType': 'UNLOADED',
-          'transferId': (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedTransferId,
+          'transferId': (loadedProductsWithQuantity.isNotEmpty)
+              ? commonId
+              : unloadedTransferId,
         });
       }
     }
@@ -551,14 +609,18 @@ class StoreManagerWebProvider with ChangeNotifier {
         "REGION_NAME": '',
         "REGION_ID": '',
         "TRANSFER_TYPE": "LOADED",
-        "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedTransferId,
+        "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty)
+            ? commonId
+            : loadedTransferId,
         "ID": documentId,
-        "LOADED_FIVE_GALLON_BOTTLE": int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+        "LOADED_FIVE_GALLON_BOTTLE":
+            int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
+        "EMPTY_FIVE_GALLON_BOTTLE":
+            int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
         "OTHER_PRODUCTS": loadedProducts,
         "ADDED_BY": 'sreerag',
         "ADDED_BY_TYPE": '',
-        "ADDED_DATE": DateTime.now().toIso8601String(),
+        "ADDED_DATE": DateTime.now().millisecondsSinceEpoch.toString(),
         "TRANSFER_TO": staffType,
         "TRANSFER_STATUS": "PENDING",
         "APPROVED_DATE": '',
@@ -568,15 +630,22 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
     if (unloadedProductsWithQuantity.isNotEmpty) {
-      db.collection("STOCK_TRANSFER_STORE_MANAGER").doc(DateTime.now().millisecondsSinceEpoch.toString()).set({
+      db
+          .collection("STOCK_TRANSFER_STORE_MANAGER")
+          .doc(DateTime.now().millisecondsSinceEpoch.toString())
+          .set({
         "ROUTE_NUMBER": selectedRoute,
         "REGION_NAME": '',
         "REGION_ID": '',
         "TRANSFER_TYPE": "UNLOADED",
-        "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedTransferId,
+        "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty)
+            ? commonId
+            : unloadedTransferId,
         "ID": DateTime.now().millisecondsSinceEpoch.toString(),
-        "LOADED_FIVE_GALLON_BOTTLE": int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
+        "LOADED_FIVE_GALLON_BOTTLE":
+            int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
+        "EMPTY_FIVE_GALLON_BOTTLE":
+            int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
         "OTHER_PRODUCTS": unloadedProducts,
         "ADDED BY": 'sreerag',
         "ADDED_BY TYPE": '',
@@ -589,8 +658,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       });
     }
   }
-
-
 
   List<StockTransferClassForStoreManager> stockTranferList = [];
 
@@ -627,12 +694,10 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
   // for All product SLoaded ND unloaded calculation ................
   List<Map<String, dynamic>> calculateProductRemaining(
       List<Map<String, dynamic>> loadedProducts,
       List<Map<String, dynamic>> unloadedProducts) {
-
     // Create a map to track products by NAME (not ID)
     Map<String, Map<String, dynamic>> productMap = {};
 
@@ -678,11 +743,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     List<Map<String, dynamic>> result = productMap.values.toList();
 
     // Sort the list if needed
-    result.sort((a, b) => (a['productName'] ?? '').compareTo(b['productName'] ?? ''));
+    result.sort(
+        (a, b) => (a['productName'] ?? '').compareTo(b['productName'] ?? ''));
 
     return result;
   }
-
 
   // calculateRemainingInventory moved outside of build method
   Map<String, dynamic> calculateRemainingInventory(
@@ -691,7 +756,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<Map<String, dynamic>> unloadedPetBottles,
       List<Map<String, dynamic>> loadedAccessories,
       List<Map<String, dynamic>> unloadedAccessories) {
-
     // 1. Calculate 5-gallon bottle remaining quantities
     int filledBottlesRemaining = (stockDetails.fiveGallonBottle ?? 0) -
         (stockDetails.unloadedFiveGallonBottle ?? 0);
@@ -700,16 +764,12 @@ class StoreManagerWebProvider with ChangeNotifier {
         (stockDetails.unloadedEmptyFiveGallonBottle ?? 0);
 
     // 2. Calculate pet bottle remaining quantities
-    List<Map<String, dynamic>> remainingPetBottles = calculateProductRemaining(
-        loadedPetBottles,
-        unloadedPetBottles
-    );
+    List<Map<String, dynamic>> remainingPetBottles =
+        calculateProductRemaining(loadedPetBottles, unloadedPetBottles);
 
     // 3. Calculate accessories remaining quantities
-    List<Map<String, dynamic>> remainingAccessories = calculateProductRemaining(
-        loadedAccessories,
-        unloadedAccessories
-    );
+    List<Map<String, dynamic>> remainingAccessories =
+        calculateProductRemaining(loadedAccessories, unloadedAccessories);
 
     // Return all calculated values in a structured format
     return {
@@ -725,34 +785,346 @@ class StoreManagerWebProvider with ChangeNotifier {
   String getFiveGallonProductName() {
     if (fiveGallonList.isNotEmpty) {
       return fiveGallonList.first.productName;
+    } else {
+      return "No product available";
     }
-    return "No product available";
   }
-
 
   TextEditingController loadingFiveGallonBottleController = TextEditingController();
   TextEditingController loadedEmptyFiveGallonBottleController = TextEditingController();
-  TextEditingController loadingMl200x1CartonController = TextEditingController();
-  TextEditingController loadingMl330x24PcsController = TextEditingController();
-  TextEditingController loadingMl500x24PcsController = TextEditingController();
-  TextEditingController loadingHotCoolDispenserController = TextEditingController();
-  TextEditingController loadingManualPumpController = TextEditingController();
-  TextEditingController loadingMiniWaterDispenserController = TextEditingController();
-  TextEditingController loadingRivieraTissueController = TextEditingController();
-
 
 // Unloaded Controllers
   TextEditingController unloadedFiveGallonBottleController = TextEditingController();
   TextEditingController unloadedEmptyFiveGallonBottleController = TextEditingController();
-  TextEditingController unloadedMl200x1CartonController = TextEditingController();
-  TextEditingController unloadedMl330x24PcsController = TextEditingController();
-  TextEditingController unloadedMl500x24PcsController = TextEditingController();
-  TextEditingController unloadedHotCoolDispenserController = TextEditingController();
-  TextEditingController unloadedManualPumpController = TextEditingController();
-  TextEditingController unloadedMiniWaterDispenserController = TextEditingController();
-  TextEditingController unloadedRivieraTissueController = TextEditingController();
 
 
+  TextEditingController remarckController = TextEditingController();
+  TextEditingController filledFiveGallonBottle = TextEditingController();
+  TextEditingController emptyFiveGallonBottle = TextEditingController();
+  TextEditingController noonElectronics = TextEditingController();
 
+
+/// inventory tranfer functions....................
+
+  List<ProductClass> inventoryProducts = [];
+  Map<String, TextEditingController> quantityControllers = {};
+
+  Future<void> getProductsForInventory() async {
+    try {
+      inventoryProducts.clear();
+      quantityControllers.clear();
+
+      var productData = await db.collection("PRODUCTS").get();
+
+
+      if (productData.docs.isNotEmpty) {
+        for (var doc in productData.docs) {
+          Map<String, dynamic> productMap = doc.data();
+          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(productMap);
+          // Check if the product belongs to 'Pet Bottles' category
+          if (productMap['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
+            ProductClass petBottleProduct = ProductClass(
+              productMap['PRODUCT_ID'] ?? '',
+              productMap['PRODUCT_NAME'] ?? '',
+              productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+              productMap['PRODUCT_CATEGORY_ID'] ?? '',
+              productMap['PRODUCT_IMAGE'] ?? '',
+              productMap['PRODUCT_DESCRIPTION'] ?? '',
+              productMap['ADDED_BY'] ?? '',
+              productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
+              regionalPrices
+            );
+
+            inventoryProducts.add(petBottleProduct);
+            if (!quantityControllers.containsKey(petBottleProduct.productId)) {
+              quantityControllers[petBottleProduct.productId] =
+                  TextEditingController();
+            }
+          }
+        }
+      }
+    } catch (error) {
+      print("Error fetching pet bottle products: $error");
+    }
+  }
+  Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
+    Map<String, dynamic> regionsMap = data["REGIONAL_PRICES"] ?? {};
+    Map<String, RegionPrice> regionalPrices = {};
+
+    for (String regionName in regionsMap.keys) {
+      var regionData = regionsMap[regionName];
+      if (regionData is Map) {
+        regionalPrices[regionName] = RegionPrice(
+          price: _extractDouble(regionData, "PRICE"),
+          offerPrice: _extractDouble(regionData, "OFFER_PRICE"),
+          offPrice: _extractDouble(regionData, "OFF_PRICE"),
+        );
+      }
+    }
+    return regionalPrices;
+  }
+
+  double _extractDouble(Map<dynamic, dynamic> data, String key) {
+    var value = data[key];
+    if (value is double) {
+      return value;
+    } else if (value is num) {
+      return value.toDouble();
+    } else if (value is String) {
+      return double.tryParse(value) ?? 0.0;
+    }
+    return 0.0;
+  }
+
+  // Add inventory...........
+
+  Future<void> addInventory() async {
+    try {
+      String documentId = DateTime.now().millisecondsSinceEpoch.toString();
+      List<Map<String, dynamic>> productList = [];
+
+      for (var product in inventoryProducts) {
+        String productId = product.productId;
+        String quantity = quantityControllers[productId]?.text ?? "";
+
+        if (quantity.isNotEmpty) {
+          productList.add({
+            "PRODUCT_ID": productId,
+            "PRODUCT_NAME": product.productName,
+            "PRODUCT_QUANTITY": int.parse(quantity),
+            "PRODUCT_CATEGORY":product.productCategoryName
+          });
+        }
+      }
+
+      if (productList.isNotEmpty) {
+        await db.collection("INVENTORY_TRANSFER").doc(documentId).set({
+          "ID": documentId,
+          "ADDED_DATE": DateTime.now().millisecondsSinceEpoch.toString(),
+          "ADDED_BY":"",
+          "OTHER_PRODUCTS": productList,
+          "UNIT_NAME": selectedUnit,
+          "REGION_NAME": "",
+          "INVENTORY_STATUS":selectedCategory,
+          "REMARKS":remarckController.text,
+          "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(filledFiveGallonBottle.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(emptyFiveGallonBottle.text) ?? 0,
+
+        });
+
+        Future.microtask(() {
+          for (var product in inventoryProducts) {
+            quantityControllers[product.productId]?.clear();
+            clearRemark();
+            clearGallonBottle();
+          }
+          notifyListeners();
+        });
+      }
+    } catch (e) {
+      print("Error adding to inventory: $e");
+    }
+  }
+  void clearRemark(){
+    remarckController.clear();
+    notifyListeners();
+  }
+
+  void clearGallonBottle(){
+    filledFiveGallonBottle.clear();
+    emptyFiveGallonBottle.clear();
+    notifyListeners();
+  }
+
+
+  // get region Names
+
+  List<String> regionIds = [];
+  List<String> regionNames = [];
+  List<Map<String, dynamic>> regionData = [];
+  String selectedRegion = '';
+  String selectedRegionId = '';
+
+  Future<List<Map<String, dynamic>>> getRegions() async {
+    List<Map<String, dynamic>> regionsList = [];
+    try {
+      QuerySnapshot querySnapshot = await db.collection("REGIONS").get();
+      if (querySnapshot.docs.isNotEmpty) {
+        regionsList = querySnapshot.docs.map((doc) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          return {
+            "REGION_ID": data["REGION_ID"]?.toString() ?? '',
+            "REGION_NAME": data["REGION_NAME"] ?? ''
+          };
+        }).where((region) => region["REGION_NAME"]!.isNotEmpty).toList();
+      }
+    } catch (e) {
+      print("Error fetching regions: $e");
+    }
+    return regionsList;
+  }
+
+  Future<void> getRegion() async {
+    regionData = await getRegions();
+    regionIds = regionData.map((region) => region["REGION_ID"].toString()).toList();
+    regionNames = regionData.map((region) => region["REGION_NAME"].toString()).toList();
+    notifyListeners();
+  }
+
+
+  void selectTypee(String regionName) {
+    selectedRegion = regionName;
+
+    if (regionName.isEmpty) {
+      selectedRegionId = '';
+    } else {
+      // Find the index of the selected region name
+      int index = regionNames.indexOf(regionName);
+      if (index != -1) {
+        // Get the corresponding ID
+        selectedRegionId = regionIds[index];
+      } else {
+        selectedRegionId = '';
+      }
+    }
+
+    notifyListeners();
+  }
+
+// add StcockTranfer WareHouse.....
+
+  void addStockTranferStoreManagerWareHouse() {
+    String documentId = DateTime.now().millisecondsSinceEpoch.toString();
+    String loadedTransferIdWareHouse = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
+    String unloadedTransferIdWareHouse = DateTime.now()
+        .add(Duration(milliseconds: 2))
+        .millisecondsSinceEpoch
+        .toString();
+    String commonIdWareHouse = DateTime.now()
+        .add(Duration(milliseconds: 3))
+        .millisecondsSinceEpoch
+        .toString();
+
+    // Initialize OTHER PRODUCTS array
+    List<Map<String, dynamic>> loadedProductsWareHouse = [];
+    List<Map<String, dynamic>> unloadedProductsWareHouse = [];
+
+    // Check loaded products
+    List<LoadedClassStoreManager> loadedProductsWithQuantity = warehouseLoadedList
+        .where((product) =>
+    product.controller.text.isNotEmpty &&
+        int.parse(product.controller.text) > 0)
+        .toList();
+
+    // Check unloaded products
+    List<UnloadedClassStoreManager> unloadedProductsWithQuantity = warehouseUnloadedList
+        .where((product) =>
+    product.controller.text.isNotEmpty &&
+        int.parse(product.controller.text) > 0)
+        .toList();
+
+    // Add loaded products
+    if (loadedProductsWithQuantity.isNotEmpty) {
+      for (var product in loadedProductsWithQuantity) {
+        loadedProductsWareHouse.add({
+          'productName': product.productName,
+          'productCategory': product.productCategory,
+          'productId': product.productId,
+          'quantity': int.parse(product.controller.text),
+          'transferType': 'LOADED',
+          'transferId': (unloadedProductsWithQuantity.isNotEmpty)
+              ? commonIdWareHouse
+              : loadedTransferIdWareHouse,
+        });
+      }
+      clearSelection();
+      notifyListeners();
+    }
+
+    // Add unloaded products
+    if (unloadedProductsWithQuantity.isNotEmpty) {
+      for (var product in unloadedProductsWithQuantity) {
+        unloadedProductsWareHouse.add({
+          'productName': product.productName,
+          'productCategory': product.productCategory,
+          'productId': product.productId,
+          'quantity': int.parse(product.controller.text),
+          'transferType': 'UNLOADED',
+          'transferId': (loadedProductsWithQuantity.isNotEmpty)
+              ? commonIdWareHouse
+              : unloadedTransferIdWareHouse,
+        });
+      }
+    }
+
+
+    if (loadedProductsWithQuantity.isNotEmpty) {
+      db.collection("STOCK_TRANSFER_WARE_HOUSE").doc(documentId).set({
+        "ROUTE_NUMBER": selectedRoute,
+        "REGION_NAME": '',
+        "REGION_ID": '',
+        "TRANSFER_TYPE": "LOADED",
+        "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty)
+            ? commonIdWareHouse
+            : loadedTransferIdWareHouse,
+        "ID": documentId,
+        "LOADED_FIVE_GALLON_BOTTLE":
+        int.tryParse(loadedFiveGallonBottleWareHouseController.text) ?? 0,
+        "EMPTY_FIVE_GALLON_BOTTLE":
+        int.tryParse(loadedEmptyFiveGallonBottleWareHouseController.text) ?? 0,
+        "OTHER_PRODUCTS": loadedProductsWareHouse,
+        "ADDED_BY": 'sreerag',
+        "ADDED_BY_TYPE": '',
+        "ADDED_DATE": DateTime.now().millisecondsSinceEpoch.toString(),
+        "TRANSFER_TO":"",
+        "TRANSFER_STATUS": "PENDING",
+        "APPROVED_DATE": '',
+        "APPROVED_BY": '',
+        "APPROVED_USER_TYPE": '',
+        "REGION_ID":selectedRegionId,
+        "REGION_NAME":selectedRegion,
+      });
+    }
+
+    if (unloadedProductsWithQuantity.isNotEmpty) {
+      db
+          .collection("STOCK_TRANSFER_WARE_HOUSE")
+          .doc(DateTime.now().millisecondsSinceEpoch.toString())
+          .set({
+        "ROUTE_NUMBER": selectedRoute,
+        "REGION_NAME": '',
+        "REGION_ID": '',
+        "TRANSFER_TYPE": "UNLOADED",
+        "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty)
+            ? commonIdWareHouse
+            : unloadedTransferIdWareHouse,
+        "ID": DateTime.now().millisecondsSinceEpoch.toString(),
+        "LOADED_FIVE_GALLON_BOTTLE":
+        int.tryParse(unloadedFiveGallonBottleWareHouseController.text) ?? 0,
+        "EMPTY_FIVE_GALLON_BOTTLE":
+        int.tryParse(unloadedEmptyFiveGallonBottleWareHouseController.text) ?? 0,
+        "OTHER_PRODUCTS": unloadedProductsWareHouse,
+        "ADDED BY": 'sreerag',
+        "ADDED_BY TYPE": '',
+        "ADDED_DATE": DateTime.now().millisecondsSinceEpoch,
+        "TRANSFER_TO":"",
+        "TRANSFER_STATUS": "PENDING",
+        "APPROVED_DATE": '',
+        "APPROVED_BY": '',
+        "APPROVED_USER TYPE": '',
+      });
+    }
+    clearSelection();
+    notifyListeners();
+  }
+
+
+  TextEditingController loadedFiveGallonBottleWareHouseController = TextEditingController();
+  TextEditingController unloadedFiveGallonBottleWareHouseController = TextEditingController();
+  TextEditingController unloadedEmptyFiveGallonBottleWareHouseController = TextEditingController();
+  TextEditingController loadedEmptyFiveGallonBottleWareHouseController = TextEditingController();
 
 }

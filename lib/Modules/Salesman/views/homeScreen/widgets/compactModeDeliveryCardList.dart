@@ -5,9 +5,13 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrder
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/salesManProvider.dart';
+import '../../../controllers/salesmanHomeScreenController.dart';
 import '../views/shareToDriverScreen.dart/shareToDriverScreen.dart';
 
 import 'package:flutter/material.dart';
@@ -18,20 +22,34 @@ class CompactModePendingDeliveryCardList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SalesManProvider>(
-      builder: (context56, provider, child) {
-        if (provider.isBuildingLoad) {
-          return const Center(child: CircularProgressIndicator());
-        }
+    var height = MediaQuery.of(context).size.height;
 
+    return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+      builder: (context56, provider,salesHomePro, child) {
+            if (provider.isBuildingLoad) {
+         return Image.asset('assets/loading.gif', scale: 4.5,);
+        }
         final buildingsData = provider.buildingsData;
         if (buildingsData == null || buildingsData.buildings.isEmpty) {
-          return const Center(child: Text('No data available'));
+          return SizedBox(
+            height: height/2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+                Text_Widget(
+                  text: "No data found",
+                  fontSize: font14,
+                  fontweight: wt500,
+                  color: Colors.black,
+                ),
+              ],
+            ),
+          );
         }
-
         final buildingsList = buildingsData.buildingsList;
-
-        return ListView.builder(
+         return ListView.builder(
           cacheExtent: 500,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),

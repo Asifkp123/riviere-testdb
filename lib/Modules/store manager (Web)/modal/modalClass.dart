@@ -78,3 +78,17 @@ class StockTransferClassForStoreManager {
     this.unloadedEmptyFiveGallonBottle,
   });
 }
+
+class InventoryProductsClass{
+  String productId;
+  String productName;
+  TextEditingController controller;
+  String productCategory;
+  int quantity;
+  InventoryProductsClass({
+    this.productId = '',
+    this.productName = '',
+    this.productCategory = '',
+    this.quantity = 0,
+  }) : controller = TextEditingController();
+}

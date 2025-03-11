@@ -164,10 +164,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
                         pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                         showCursor: true,
                         onCompleted: (pin) {
-                          if (authProvider.fixedOtpList
-                              .contains(widget.phone)) {
-                            authProvider.checkValueForKey(
-                                widget.phone, pin, context);
+                          if (authProvider.fixedOtpList.contains(widget.phone)) {
+                            authProvider.checkValueForKey(widget.phone, pin, context);
                           } else {
                             authProvider.verifyOtp(context, widget.phone);
                           }

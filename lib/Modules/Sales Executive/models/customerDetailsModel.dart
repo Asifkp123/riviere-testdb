@@ -13,6 +13,7 @@ class CustomerDetailsModel {
   final String isExistingCustomer;
   final double bottlePrice;
   final String buildingName;
+  final String buildingNumber;
   final String location;
   final String region;
   final String route;
@@ -60,6 +61,7 @@ class CustomerDetailsModel {
     this.isExistingCustomer = 'NO',
     this.bottlePrice = 0.0,
     this.buildingName = '',
+    this.buildingNumber = '',
     this.location = '',
     this.region = '',
     this.route = '',
@@ -161,8 +163,9 @@ class CustomerDetailsModel {
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
-      bottlePrice: (map['BOTTLE_PRIZE'] ?? 0.0).toDouble(),
+      bottlePrice: (map['BOTTLE_PRICE'] ?? 0.0).toDouble(),
       buildingName: map['BUILDING_NAME'] ?? '',
+      buildingNumber: map['BUILDING_NUMBER'] ?? '',
       location: map['LOCATION'] ?? '',
       region: map['REGION'] ?? '',
       route: map['ROUTE'] ?? '',
@@ -183,7 +186,7 @@ class CustomerDetailsModel {
       requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
       noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0).toInt(),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
-      currentPrize: (map['CURRENT_PRIZE'] ?? 0).toDouble(),
+      currentPrize: (map['CURRENT_PRICE'] ?? 0).toDouble(),
       weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ??0).toInt(),
       dndStatus: map['DND_STATUS'] ??'',
       remarks: map['REMARKS'] ??'',
@@ -220,8 +223,9 @@ class CustomerDetailsModel {
       'CUSTOMER_CATEGORY': classification,
       'CUSTOMER_BACHELOR': isBachelor,
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
-      'BOTTLE_PRIZE': bottlePrice,
+      'BOTTLE_PRICE': bottlePrice,
       'BUILDING_NAME': buildingName,
+      'BUILDING_NUMBER': buildingNumber,
       'LOCATION': location,
       'REGION': region,
       'ROUTE': route,
@@ -240,7 +244,7 @@ class CustomerDetailsModel {
       'REQUIRED_BOTTLES': requiredBottles,
       'NUMBER_OF_DISPENSER': noOfDispensers,
       'CURRENT_SUPPLIER': previousSupplier,
-      'CURRENT_PRIZE': currentPrize,
+      'CURRENT_PRICE': currentPrize,
       'CURRENT_WEEKLY_CONSUMPTION': weeklyConsumption,
       'DND_STATUS': dndStatus,
       'REMARKS': remarks,
@@ -280,12 +284,16 @@ class FiveGallonBottleModel {
   final int facility;
   final double totalPrice;
   final double totalCount;
+  final double depositPrice;
+  final double facilityPrice;
 
   FiveGallonBottleModel({
     required this.deposit,
     required this.facility,
     required this.totalPrice,
     required this.totalCount,
+    required this.depositPrice,
+    required this.facilityPrice,
   });
 
   factory FiveGallonBottleModel.fromMap(Map<String, dynamic> map) {
@@ -294,6 +302,8 @@ class FiveGallonBottleModel {
       facility: (map['FACILITY'] ?? 0).toInt(),
       totalPrice: (map['TOTAL_PRICE'] ?? 0.0).toDouble(),
       totalCount: (map['TOTAL_COUNT'] ?? 0.0).toDouble(),
+      depositPrice: (map['DEPOSIT_PRICE'] ?? 0.0).toDouble(),
+      facilityPrice: (map['FACILITY_PRICE'] ?? 0.0).toDouble(),
     );
   }
 
@@ -303,6 +313,8 @@ class FiveGallonBottleModel {
       'FACILITY': facility,
       'TOTAL_PRICE': totalPrice,
       'TOTAL_COUNT': totalCount,
+      'DEPOSIT_PRICE': totalCount,
+      'FACILITY_PRICE': totalCount,
     };
   }
 }

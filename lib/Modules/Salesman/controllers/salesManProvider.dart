@@ -1,6 +1,10 @@
-import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'dart:collection';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../models/buildingDataModel.dart';
 
 class SalesManProvider extends ChangeNotifier{
@@ -35,8 +39,6 @@ class SalesManProvider extends ChangeNotifier{
     // Only notify listeners once
     notifyListeners();
   }
-
-
   bool isFloorExpanded(String buildingName, String floorName) {
 
     return buildingsData?.buildings[buildingName]?.floors[floorName]?.floorExpanded ?? false;
@@ -105,28 +107,166 @@ class SalesManProvider extends ChangeNotifier{
   }
 
   bool isBuildingLoad = false;
-  Future<void> fetchRequiredBottlesForBuilding () async {
-    isBuildingLoad = true;
-    notifyListeners();
-
-    buildingsData = await fetchBuildingFloorEnquiry();
+  Future<void> fetchRequiredBottlesForBuilding (var startDate,var endDate) async {
+    buildingsData = await fetchBuildingFloorEnquiry(startDate,endDate);
     print("dddddddddddddddddd "+buildingsData!.buildings.length.toString());
 
-    isBuildingLoad = false;
-    notifyListeners();
   }
 
-  Future<BuildingsData> fetchBuildingFloorEnquiry() async {
-    final querySnapshot = await db.collection('enquiries_test').get();
+  Future<BuildingsData> fetchBuildingFloorEnquiry(var startDate,var endDate) async {
+    isBuildingLoad = true;
+    notifyListeners();
+    final querySnapshot = await db.collection('enquiries_test')
+        .where("timestamp", isGreaterThanOrEqualTo: startDate)
+        .where("timestamp", isLessThanOrEqualTo: endDate).orderBy("timestamp",descending: true).get();
     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
       Map<String, dynamic> data = doc.data();
       data['id'] = doc.id; // Add the document ID
       return data;
     }).toList();
+    isBuildingLoad = false;
+    notifyListeners();
     return BuildingsData.fromEnquiries(rawData);
+
   }
-  Future<void> refreshData() async {
-    await fetchBuildingFloorEnquiry();
+
+   TextEditingController dateController = TextEditingController(text: DateFormat('dd-MM-yyyy').format(DateTime.now()),);
+
+  Future<void> selectDateDialogue({
+    required BuildContext context,
+    Color? iconColor,
+    Function(DateTime)? onDateSelected,
+  }) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      lastDate: DateTime.now(),
+      firstDate: DateTime(2015),
+      initialDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: iconColor != null
+                ? ColorScheme.light(primary: iconColor)
+                : Theme.of(context).colorScheme,
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (pickedDate != null) {
+      String formattedDate = DateFormat('dd-MM-yyyy').format(pickedDate);
+      dateController.text = formattedDate;
+        notifyListeners();
+      if (onDateSelected != null) {
+        onDateSelected(pickedDate);
+      }
+    }
+    return;
   }
+
+  TextEditingController searchController = TextEditingController();
+  Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
+    print("pppppppppppppppppp : "+route);
+    print("wwwwwwwwwwwwww : "+regionId);
+    print("cccccccccccccccc : "+query);
+    try {
+      final phoneSnapshot = await db
+          .collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE", isEqualTo: route)
+          .where('PHONE', isEqualTo: query.trim())
+          // .where('PHONE', isGreaterThanOrEqualTo: query.trim())
+          // .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff'.trim())
+          .get();
+      if (phoneSnapshot.docs.first.exists) {
+        debugPrint('Customer with phone  exist');
+        try{
+          return CustomerDetailsModel.fromMap(phoneSnapshot.docs.first.data(), phoneSnapshot.docs.first.id);
+        }
+        catch(e){
+          print(e.toString()+"wwwwwwwwwwwwwwwwwwwww");
+        }
+      } else {
+        debugPrint('Customer with phone does not exist');
+        return null;
+      }
+
+    } catch (e) {
+      debugPrint('Error getting customer profile: $e');
+      return null;
+    }
+    return null;
+  }
+
+  /// create phone order functions
+
+  int saleCount=0;
+  void incrementSale() {
+    saleCount++;
+    notifyListeners();
+  }
+
+  void decrementSale() {
+    if (saleCount > 0) {
+      saleCount--;
+      notifyListeners();
+    }
+  }
+
+  deliveryTimeSelection(String time){
+    selectedDeliveryTime=time;
+    notifyListeners();
+  }
+
+  String selectedDeliveryTime='';
+  final List<String> timeOptions = [
+    '9:00 AM - 11:00 AM',
+    '11:00 AM - 1:00 PM',
+    '2:00 PM - 4:00 PM',
+    '4:00 PM - 6:00 PM'
+  ];
+  String phoneOrderSelectDate="";
+  DateTime? phoneOrderSelectDatetime;
+  TextEditingController phoneOrderRemarkCt = TextEditingController();
+
+  phoneDateSelected(String pickedDate){
+    phoneOrderSelectDate=pickedDate;
+    notifyListeners();
+  }
+
+
+createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
+
+  HashMap<String, Object> phoneMap = HashMap();
+  String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
+
+  phoneMap["ADDED_DATE"]=DateTime.now();
+  phoneMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+  phoneMap["CUSTOMER_NAME"]=customerData.name;
+  phoneMap["CUSTOMER_PHONE"]=customerData.phone;
+  phoneMap["CUSTOMER_ID"]=customerData.customerId;
+  phoneMap["CUSTOMER_CATEGORY"]=customerData.classification;
+  phoneMap["DSR_BOTTLE"]=customerData.requiredBottles;
+  phoneMap["BUILDING_NAME"]=customerData.buildingName;
+  phoneMap["BUILDING_NUMBER"]=customerData.buildingNumber;
+  phoneMap["FLOOR_NUMBER"]=customerData.floor;
+  phoneMap["ROOM_NUMBER"]=customerData.roomNumber;
+  phoneMap["REGION"]=customerData.region;
+  phoneMap["ROUTE"]=customerData.route;
+  phoneMap["DELIVERY_TIME"]=phoneOrderSelectDate;
+  phoneMap["ORDER_BY_DATE"]=phoneOrderSelectDatetime!;
+  phoneMap["ORDER_BY_DATE_MILLI"]=phoneOrderSelectDatetime!.millisecondsSinceEpoch;
+  phoneMap["ORDER_BY_NAME"]=addedByName;
+  phoneMap["ORDER_BY_ID"]=addedById;
+  phoneMap["ORDER_BY_PHONE"]=addedByPhone;
+  phoneMap["ORDER_BY_DESIGNATION"]='SALES_MAN';
+  phoneMap["FIVE_GALLON_BOTTLE"]=saleCount;
+
+db.collection("PHONE_ORDERS").doc(key).set(phoneMap);
+notifyListeners();
+}
+
+
 }
 

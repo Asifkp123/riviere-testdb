@@ -266,33 +266,33 @@ class ReportDashboard_Screen extends StatelessWidget {
         //       textColor: violet2E9E),
         // ),
 
-        SizedBox(
-          width: width / 1.11,
-          child: Row(
-            children: [
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(right: 10),
-                  height: 1,
-                  color: greyB2B2,
-                ),
-              ),
-              Text_Widget(
-                text: 'Cash Payments',
-                fontSize: font14,
-                fontweight: wt600,
-                color: black0000,
-              ),
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(left: 10),
-                  height: 1,
-                  color: greyB2B2,
-                ),
-              ),
-            ],
-          ),
-        ),
+        // SizedBox(
+        //   width: width / 1.11,
+        //   child: Row(
+        //     children: [
+        //       Expanded(
+        //         child: Container(
+        //           margin: const EdgeInsets.only(right: 10),
+        //           height: 1,
+        //           color: greyB2B2,
+        //         ),
+        //       ),
+        //       Text_Widget(
+        //         text: 'Cash Payments',
+        //         fontSize: font14,
+        //         fontweight: wt600,
+        //         color: black0000,
+        //       ),
+        //       Expanded(
+        //         child: Container(
+        //           margin: const EdgeInsets.only(left: 10),
+        //           height: 1,
+        //           color: greyB2B2,
+        //         ),
+        //       ),
+        //     ],
+        //   ),
+        // ),
 
         Consumer<SalesExecutiveProvider>(
             builder: (context58,salesExPro,child) {
