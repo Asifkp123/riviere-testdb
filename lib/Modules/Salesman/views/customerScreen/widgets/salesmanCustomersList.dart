@@ -13,6 +13,7 @@ import '../../../../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dar
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../controllers/customerDetailScreenController.dart';
 import '../../../controllers/customerStatusScreenController.dart';
 
@@ -169,7 +170,7 @@ class SalesmanCustomersList extends StatelessWidget {
                             Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => CustomerDetailsScreenForSalesman(),
+                                  builder: (context) => CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),),
                                 )
                             );
                           },

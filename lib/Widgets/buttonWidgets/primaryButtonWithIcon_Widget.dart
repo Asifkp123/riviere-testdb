@@ -49,7 +49,7 @@ class PrimaryButtonWithIcon_Widget extends StatelessWidget {
       InkWell(
         child: Container(
           width: width??118,
-          padding: EdgeInsets.symmetric(horizontal: 16,vertical: 13),
+          padding: EdgeInsets.symmetric(horizontal: 13,vertical: 13),
           decoration: BoxDecoration(
             color: backgroundColor??blue3F9D,
              borderRadius: BorderRadius.circular(radius??49)
@@ -64,9 +64,9 @@ class PrimaryButtonWithIcon_Widget extends StatelessWidget {
                     fontWeight: fontweight??wt600,
                     fontSize: fontSize??14),)
               ),
-             sizedBoxWT5,
+             sizedBoxWT3,
 
-             ImageIcon(AssetImage(image??'assets/icons/reverceArrow.png'),color: iconColor??whiteFFFF,size: 14,),
+             ImageIcon(AssetImage(image??'assets/icons/reverceArrow.png'),color: iconColor??whiteFFFF,size: 13,),
 
             ],
           ),

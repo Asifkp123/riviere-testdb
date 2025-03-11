@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/compactModeCompletedDeliveryCard.dart';
@@ -49,6 +50,9 @@ class HomeScreen extends StatelessWidget {
                               onTap: () {
                                 salesManPro.selectDateDialogue(
                                   context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2015),
+                                  initialDate:DateTime.now() ,
                                   iconColor: blue3F9D,
                                   onDateSelected: (DateTime selectedDate) async {
                                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
@@ -88,10 +92,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: InkWell(
-                          onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) => PhoneOrderScreen())),
+                          onTap: () => callNext(const PhoneOrderScreen(), context),
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(

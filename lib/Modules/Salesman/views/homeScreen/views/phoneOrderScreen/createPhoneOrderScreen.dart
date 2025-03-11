@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -63,6 +64,9 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                             return SizedBox(
                               height: 45,
                               child: TextFormField(
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(10)
+                                ],
                                 controller: salesManPro.searchController,
                                 decoration: InputDecoration(
                                   hintText: "Search Mobile Number or Customer ID",
@@ -85,16 +89,20 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                         builder: (context12,salesManPro,authPro,child) {
                           return FloatingActionButton(
                             onPressed: () {
-                              salesManPro.searchPhoneOrCustomerIdForDetails(authPro.staffRoute,authPro.staffRegionId,salesManPro.searchController.text).then((customerDetailsModel) {
-                                if (customerDetailsModel != null) {
-                                  callNext(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,), context);
-                                  // callNext(PhoneOrderScreen2(data: customerDetailsModel, customerType: '',), context);
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Customer details not found'))
-                                  );
-                                }
-                              });
+                              if(salesManPro.searchController.text.isNotEmpty){
+                                salesManPro.searchPhoneOrCustomerIdForDetails(authPro.staffRoute,authPro.staffRegionId,salesManPro.searchController.text).then((customerDetailsModel) {
+                                  if (customerDetailsModel != null) {
+                                    callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,), context);
+                                    // callNext(PhoneOrderScreen2(data: customerDetailsModel, customerType: '',), context);
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Customer details not found'))
+                                    );
+                                  }
+                                });
+                              }else{
+                                showSnackbar(context, "Please enter mobile number or customer id");
+                              }
 
                             },
                             backgroundColor: blue3F9D,

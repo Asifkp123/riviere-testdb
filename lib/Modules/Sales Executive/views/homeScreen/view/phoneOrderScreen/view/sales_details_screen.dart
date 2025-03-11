@@ -22,6 +22,8 @@ import 'package:riviere/Widgets/coupenRedeemedContainer_widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../models/customerDetailsModel.dart';
+
 class SalesDetailsScreen extends StatelessWidget {
   SalesDetailsScreen({super.key});
 
@@ -48,7 +50,7 @@ class SalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
               sizedBoxHT10,
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -941,9 +943,10 @@ class SalesDetailsScreen extends StatelessWidget {
                             text: 'Service Agreements',
                             image: 'assets/icons/serviceAgreement_Icon.png',
                             backgroundColor: blue8ED0,
-                            fontSize: font13,
+                            fontSize: font12,
                             fontweight: wt400,
-                            width: width / 2.15,
+                            width: width / 2.5,
+                            height: 50,
                             onPressed: () {}),
                       ),
                     ),

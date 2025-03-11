@@ -26,15 +26,10 @@ import '../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../controllers/authProviderForSalesMan.dart';
 // import 'provider/phone_order_provider.dart';
 
-class PhoneOrderScreen2 extends StatefulWidget {
+class PhoneOrderScreen2 extends StatelessWidget {
   final String customerType;
   final CustomerDetailsModel customerData;
   const PhoneOrderScreen2({super.key, required this.customerType,required this.customerData});
-  @override
-  State<PhoneOrderScreen2> createState() => _PhoneOrderScreen2State();
-}
-class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
-
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -51,7 +46,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
         padding: const EdgeInsets.all(11.0),
         child: ListView(
           children: [
-             SalesDetailsContainer_Widget(customerData: widget.customerData,),
+             SalesDetailsContainer_Widget(customerData: customerData,),
             const SizedBox(height: 20),
             Row(
               children: [
@@ -61,6 +56,9 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                       return InkWell(
                         onTap: () async {
                           salesManPro.selectDateDialogue(context: context,
+                           lastDate: DateTime(2100),
+                           firstDate: DateTime.now(),
+                           initialDate: DateTime.now(),
                            onDateSelected: (DateTime selectedDate) {
                              salesManPro.phoneOrderSelectDatetime=selectedDate;
                              String dateFormat= DateFormat('dd-MM-yyyy').format(selectedDate);
@@ -78,7 +76,12 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                       Text(salesManPro.phoneOrderSelectDate.isEmpty?
-                      'Select Date':salesManPro.phoneOrderSelectDate),
+                      'Select Date':salesManPro.phoneOrderSelectDate,style: TextStyle(
+                        color: salesManPro.phoneOrderSelectDate.isEmpty
+                            ? Colors.grey
+                            : Colors.black, fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),),
                       const SizedBox(width: 8),
                       const Icon(
                       Icons.calendar_month_outlined,
@@ -173,7 +176,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                         color: blue3F9D,
                       ),
                       Text_Widget(
-                        text: '${widget.customerData.fiveGallonBottle!.facilityPrice} AED / Bottle',
+                        text: '${customerData.fiveGallonBottle!.facilityPrice} AED / Bottle',
                         fontSize: font16,
                         fontweight: FontWeight.w500,
                         color: blue3F9D,
@@ -296,43 +299,38 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 10, left: 10, right: 10),
+        padding: const EdgeInsets.only(bottom: 10, left: 13, right: 13),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Expanded(
-              child: SecondaryButton_Widget(
-                text: 'Cancel',
-                onPressed: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => orderCancellation_ForSalesman(),
-                      ));
-                },
-              ),
-            ),
-            sizedBoxWT10,
+
             Expanded(
               child: Consumer2<SalesManProvider,AuthProviderForSalesMan>(
                 builder: (context23,salesManPro,authPro,child) {
                   return PrimaryButton_Widget(
                     text: "Create Order",
                     onPressed: () {
-                      if(salesManPro.selectedDeliveryTime.isNotEmpty){
-                      if(salesManPro.phoneOrderSelectDatetime!=null){
-                        salesManPro.createPhoneOrderBySalesMan(widget.customerData,authPro.staffId,authPro.staffName,authPro.staffPhone);
-                        showConfirmationDialog(context);
-                      }else{
+                      if (salesManPro.phoneOrderSelectDatetime != null) {
+                        if (salesManPro.selectedDeliveryTime.isNotEmpty) {
+                          if (salesManPro.saleCount > 0) {
+                            salesManPro.createPhoneOrderBySalesMan(
+                              customerData,
+                              authPro.staffId,
+                              authPro.staffName,
+                              authPro.staffPhone,
+                            );
+                            showConfirmationDialog(context);
+                          } else {
+                            showSnackbar(context, "Please select sales count");
+                          }
+                        } else {
+                          showSnackbar(context, "Please select delivery time");
+                        }
+                      } else {
                         showSnackbar(context, "Please select date");
-
-                      }  }else{
-                        showSnackbar(context, "Please select delivery time");
-
                       }
-
-                      //Navigator.pop(context);
                     },
+
                   );
                 }
               ),
@@ -343,12 +341,17 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
     );
   }
 
-  void showConfirmationDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
+
+}
+
+void showConfirmationDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return PopScope(
+        canPop:false,
+        child: AlertDialog(
           insetPadding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
@@ -368,14 +371,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                 ),
               ),
               const SizedBox(height: 10),
-              // Text_Widget(
-              //   text: 'Please Confirm Your Phone Order',
-              //   fontSize: 11,
-              //   fontweight: FontWeight.w400,
-              //   color: grey5454,
-              //   textAlign: TextAlign.center,
-              // ),
-              // const SizedBox(height: 7),
+
               PrimaryButton_Widget(
                 text: "Continue",
                 onPressed: () {
@@ -386,12 +382,11 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
             ],
           ),
           backgroundColor: whiteFFFF,
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
 }
-// For date formatting
 
 class SelectDateTimeContainer extends StatefulWidget {
   const SelectDateTimeContainer({
