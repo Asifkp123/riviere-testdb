@@ -35,6 +35,7 @@ class ProductEditPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final functionProvider = Provider.of<AdminProvider>(context, listen: false);
+    final _formKey = GlobalKey<FormState>();
 
     // Initialize controllers with product price data
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -67,118 +68,133 @@ class ProductEditPage extends StatelessWidget {
     final regions = functionProvider.regionsList;
     return Consumer<AdminProvider>(
       builder: (context1,value,child) {
-        return Scaffold(
-          backgroundColor: whiteFFFF,
-          appBar: Appbar_Widget(
-            title: 'Edit Product',
-            onBackPressed: () {
-              back(context);
-            },
-            fontSize: 16,
-            fontWeight: wt600,
-          ),
-          body: Container(
-            padding: EdgeInsets.all(16),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          GestureDetector(
-                            onTap: () {
-                              value.pickProductImage(context);
-                            },
-                            child: Container(
-                              padding: EdgeInsets.symmetric(vertical: 10),
+        return Form(
+          key: _formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Scaffold(
+            backgroundColor: whiteFFFF,
+            appBar: Appbar_Widget(
+              title: 'Edit Product',
+              onBackPressed: () {
+                back(context);
+              },
+              fontSize: 16,
+              fontWeight: wt600,
+            ),
+            body: Container(
+              padding: EdgeInsets.all(16),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                value.pickProductImage(context);
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                height: 250,
+                                width: 250,
+                                decoration: BoxDecoration(
+                                  color: whiteF4F4,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: value.selectedProductImage != null
+                                    ? Image.memory(
+                                  value.selectedProductImage!,
+                                  fit: BoxFit.contain,
+                                )
+                                    : productImage.isNotEmpty
+                                    ? Image.network(
+                                  "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Icon(
+                                      Icons.image_not_supported,
+                                      size: 50,
+                                      color: Colors.grey,
+                                    );
+                                  },
+                                )
+                                    : Icon(
+                                  Icons.image_not_supported,
+                                  size: 50,
+                                  color: Colors.grey,
+                                ),
+                              ),
+
+                            ),
+
+                            sizedBoxHT10,
+                            Text_Widget(
+                              text: '  • Dimensions: 1200px × 800px ',
+                              fontSize: 12,
+                              fontweight: wt400,
+                              color: grey5454,
+                            ),
+                            Text_Widget(
+                              text: '  • Maximum File Size: 2 MB',
+                              fontSize: 12,
+                              fontweight: wt400,
+                              color: grey5454,
+                            )
+                          ],
+                        ),
+                        sizedBoxWT15,
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
                               height: 250,
-                              width: 250,
-                              decoration: BoxDecoration(
-                                color: whiteF4F4,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: value.selectedProductImage != null
-                                  ? Image.memory(
-                                value.selectedProductImage!,
-                                fit: BoxFit.contain,
-                              )
-                                  : productImage.isNotEmpty
-                                  ? Image.network(
-                                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return Icon(
-                                    Icons.image_not_supported,
-                                    size: 50,
-                                    color: Colors.grey,
-                                  );
-                                },
-                              )
-                                  : Icon(
-                                Icons.image_not_supported,
-                                size: 50,
-                                color: Colors.grey,
+                              child: Column(
+                                children: [
+                                  CategoryDropDown(),
+                                  sizedBoxHT10,
+                                  buildTextField('Product Name', 'Riviere 500ml Bottle',
+                                      270, null, null,value.productNameController,
+                                    validator: (value) {
+                                      if (value == null || value.trim().isEmpty) {
+                                        return 'Please enter a product name';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                  sizedBoxHT10,
+                                  buildTextField('Description', 'Riviere 500ml Bottle',
+                                      270, 73, 3,value.productDescriptionController,
+                                    validator: (value) {
+                                      if (value == null || value.trim().isEmpty) {
+                                        return 'Please enter a product description';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ],
                               ),
                             ),
-
-                          ),
-
-                          sizedBoxHT10,
-                          Text_Widget(
-                            text: '  • Dimensions: 1200px × 800px ',
-                            fontSize: 12,
-                            fontweight: wt400,
-                            color: grey5454,
-                          ),
-                          Text_Widget(
-                            text: '  • Maximum File Size: 2 MB',
-                            fontSize: 12,
-                            fontweight: wt400,
-                            color: grey5454,
-                          )
-                        ],
-                      ),
-                      sizedBoxWT15,
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            height: 250,
-                            child: Column(
-                              children: [
-                                CategoryDropDown(),
-                                sizedBoxHT10,
-                                buildTextField('Product Name', 'Riviere 500ml Bottle',
-                                    270, null, null,value.productNameController),
-                                sizedBoxHT10,
-                                buildTextField('Description', 'Riviere 500ml Bottle',
-                                    270, 73, 3,value.productDescriptionController),
-                              ],
+                            sizedBoxHT10,
+                            Text_Widget(
+                              text: '  • Minimum Size: 800px × 800px ',
+                              fontSize: 12,
+                              fontweight: wt400,
+                              color: grey5454,
                             ),
-                          ),
-                          sizedBoxHT10,
-                          Text_Widget(
-                            text: '  • Minimum Size: 800px × 800px ',
-                            fontSize: 12,
-                            fontweight: wt400,
-                            color: grey5454,
-                          ),
-                          Text_Widget(
-                            text: '  • Format: JPG, PNG',
-                            fontSize: 12,
-                            fontweight: wt400,
-                            color: grey5454,
-                          )
-                        ],
-                      )
-                    ],
-                  ),
-                  sizedBoxHT15,
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
+                            Text_Widget(
+                              text: '  • Format: JPG, PNG',
+                              fontSize: 12,
+                              fontweight: wt400,
+                              color: grey5454,
+                            )
+                          ],
+                        )
+                      ],
+                    ),
+                    sizedBoxHT15,
+                    Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: regions.map((region) {
                         return Container(
@@ -222,6 +238,12 @@ class ProductEditPage extends StatelessWidget {
                                       onChanged: (value) {
                                         functionProvider.calculateOfferPrice(region.regionId);
                                       },
+                                      validator: (value) {
+                                        if (value == null || value.trim().isEmpty) {
+                                          return 'Please enter a offPrice';
+                                        }
+                                        return null;
+                                      },
                                     ),
                                   ],
                                 ),
@@ -253,6 +275,12 @@ class ProductEditPage extends StatelessWidget {
                                       onChanged: (value) {
                                         functionProvider.calculateOfferPrice(region.regionId);
                                       },
+                                      validator: (value) {
+                                        if (value == null || value.trim().isEmpty) {
+                                          return 'Please enter a price';
+                                        }
+                                        return null;
+                                      },
                                     ),
                                   ],
                                 ),
@@ -272,7 +300,7 @@ class ProductEditPage extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text('Offer Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                    TextField(
+                                    TextFormField(
                                       controller: functionProvider.getOfferPriceController(region.regionId),
                                       keyboardType: TextInputType.number,
                                       decoration: InputDecoration(
@@ -281,7 +309,13 @@ class ProductEditPage extends StatelessWidget {
                                         border: OutlineInputBorder(borderSide: BorderSide.none),
                                       ),
                                       style: TextStyle(fontSize: 16,color: Colors.black),
-                                      enabled: false, // Read-only since it's calculated
+                                      enabled: false,
+                                      validator: (value) {
+                                        if (value == null || value.trim().isEmpty) {
+                                          return 'Please enter a offerPrice';
+                                        }
+                                        return null;
+                                      },
                                     ),
                                   ],
                                 ),
@@ -291,76 +325,92 @@ class ProductEditPage extends StatelessWidget {
                         );
                       }).toList(),
                     ),
-                  ),
-                  // Container(
-                  //   height: 270,
-                  //   child: ListView.builder(
-                  //     scrollDirection: Axis.horizontal,
-                  //     itemCount: functionProvider.regionsList.length,
-                  //     itemBuilder: (context, index) {
-                  //       RegionModel region = functionProvider.regionsList[index];
-                  //       Widget textFieldGroup;
-                  //       switch(region.regionName.toLowerCase()) {
-                  //         case 'dubai':
-                  //           textFieldGroup = buildTextFieldGroup_Dubai(region.regionName);
-                  //           break;
-                  //         case 'abu dhabi':
-                  //           textFieldGroup = buildTextFieldGroup_AbuDhabi(region.regionName);
-                  //           break;
-                  //         case 'al ain':
-                  //           textFieldGroup = buildTextFieldGroup_AlAin(region.regionName);
-                  //           break;
-                  //         case 'sharjah':
-                  //           textFieldGroup = buildTextFieldGroup_Sharja(region.regionName);
-                  //           break;
-                  //         case 'ajman':
-                  //           textFieldGroup = buildTextFieldGroup_Ajman(region.regionName);
-                  //           break;
-                  //         default:
-                  //         // Fallback case if region name doesn't match any cases
-                  //           textFieldGroup = buildTextFieldGroup_Dubai(region.regionName);
-                  //           break;
-                  //       }
-                  //
-                  //       return Container(
-                  //         width: 230,
-                  //         margin: EdgeInsets.only(right: 10),
-                  //         child: textFieldGroup,
-                  //       );
-                  //     },
-                  //   ),
-                  // ),
-                  sizedBoxHT20,
-                  Row(
-                    children: [
-                      Expanded(
-                          child: SecondaryButton_Widget(
-                              text: 'Cancel', onPressed: () {
-                                back(context);
-                          })),
-                      sizedBoxWT15,
-                      Expanded(
-                        child: value.isAddProductLoading
-                            ? Center(child: CircularProgressIndicator(color: blue3F9D,))
-                            : PrimaryButton_Widget(
-                          text: 'Update',
-                          onPressed: () {
-                            value.updateProductImage(productId);
-                            value.editProductDetails(productId);
-                            value.getAllProducts();
-                            callNextReplacement(HomeScreenForAdmin(), context);
-                            SnackBar(
-                              content: Text('Product edited successfully!'),
-                              backgroundColor: Colors.green,
-                              behavior: SnackBarBehavior.floating,
-                              duration: Duration(seconds: 2),
-                            );
-                          },
+                    // Container(
+                    //   height: 270,
+                    //   child: ListView.builder(
+                    //     scrollDirection: Axis.horizontal,
+                    //     itemCount: functionProvider.regionsList.length,
+                    //     itemBuilder: (context, index) {
+                    //       RegionModel region = functionProvider.regionsList[index];
+                    //       Widget textFieldGroup;
+                    //       switch(region.regionName.toLowerCase()) {
+                    //         case 'dubai':
+                    //           textFieldGroup = buildTextFieldGroup_Dubai(region.regionName);
+                    //           break;
+                    //         case 'abu dhabi':
+                    //           textFieldGroup = buildTextFieldGroup_AbuDhabi(region.regionName);
+                    //           break;
+                    //         case 'al ain':
+                    //           textFieldGroup = buildTextFieldGroup_AlAin(region.regionName);
+                    //           break;
+                    //         case 'sharjah':
+                    //           textFieldGroup = buildTextFieldGroup_Sharja(region.regionName);
+                    //           break;
+                    //         case 'ajman':
+                    //           textFieldGroup = buildTextFieldGroup_Ajman(region.regionName);
+                    //           break;
+                    //         default:
+                    //         // Fallback case if region name doesn't match any cases
+                    //           textFieldGroup = buildTextFieldGroup_Dubai(region.regionName);
+                    //           break;
+                    //       }
+                    //
+                    //       return Container(
+                    //         width: 230,
+                    //         margin: EdgeInsets.only(right: 10),
+                    //         child: textFieldGroup,
+                    //       );
+                    //     },
+                    //   ),
+                    // ),
+                    sizedBoxHT20,
+                    Row(
+                      children: [
+                        Expanded(
+                            child: SecondaryButton_Widget(
+                                text: 'Cancel', onPressed: () {
+                                  back(context);
+                            })),
+                        sizedBoxWT15,
+                        Expanded(
+                          child: PrimaryButton_Widget(
+                            text: 'Update',
+                            onPressed: () {
+                              if (!_formKey.currentState!.validate()) {
+                                return;
+                              }
+
+                              if (functionProvider.selectedCategoryForProducts == 'Select Category') {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Please select a category!'),
+                                    backgroundColor: Colors.red,
+                                    behavior: SnackBarBehavior.floating,
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              value.updateProductImage(productId);
+                              value.editProductDetails(productId);
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Product edited successfully!'),
+                                  backgroundColor: Colors.green,
+                                  behavior: SnackBarBehavior.floating,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            },
+                          ),
                         ),
-                      ),
-                    ],
-                  )
-                ],
+
+                      ],
+                    )
+                  ],
+                ),
               ),
             ),
           ),
@@ -368,71 +418,7 @@ class ProductEditPage extends StatelessWidget {
       }
     );
   }
-  void _loadControllerValues(AdminProvider provider) {
-    if (productPrice != null) {
-      try {
-        // Set category if available - with proper validation
-        if (productCategoryName != null && provider.selectedCategory.contains(productCategoryName)) {
-          provider.updateCategoryForProducts(productCategoryName);
-        } else {
-          // If category is invalid, set default
-          provider.updateCategoryForProducts('Select Category');
-          print("Warning: Category '$productCategoryName' not found in available categories");
-        }
 
-        // Set name and description
-        provider.productNameController.text = productName;
-
-        // Load Dubai values
-        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 1) {
-          var dubaiPrices = productPrice['allRegionsPrice'][0];
-          provider.productPriceDubaiController.text = dubaiPrices['price'].toString();
-          provider.productOfferPriceDubaiController.text = dubaiPrices['offerPrice'].toString();
-          provider.productOffPriceDubaiController.text = dubaiPrices['offPrice'].toString();
-        }
-
-        // Load Abu Dhabi values
-        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 2) {
-          var abuDhabiPrices = productPrice['allRegionsPrice'][1];
-          provider.productPriceAbuDhabiController.text = abuDhabiPrices['price'].toString();
-          provider.productOfferPriceAbuDhabiController.text = abuDhabiPrices['offerPrice'].toString();
-          provider.productOffPriceAbuDhabiController.text = abuDhabiPrices['offPrice'].toString();
-        }
-
-        // Load Al Ain values
-        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 3) {
-          var alAinPrices = productPrice['allRegionsPrice'][2];
-          provider.productPriceAlAinController.text = alAinPrices['price'].toString();
-          provider.productOfferPriceAlAinController.text = alAinPrices['offerPrice'].toString();
-          provider.productOffPriceAlAinController.text = alAinPrices['offPrice'].toString();
-        }
-
-        // Load Sharjah values
-        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 4) {
-          var sharjahPrices = productPrice['allRegionsPrice'][3];
-          provider.productPriceSharjaController.text = sharjahPrices['price'].toString();
-          provider.productOfferPriceSharjahController.text = sharjahPrices['offerPrice'].toString();
-          provider.productOffPriceSharjahController.text = sharjahPrices['offPrice'].toString();
-        }
-
-        // Load Ajman values
-        if (productPrice['allRegionsPrice'] != null && productPrice['allRegionsPrice'].length >= 5) {
-          var ajmanPrices = productPrice['allRegionsPrice'][4];
-          provider.productPriceAjmanController.text = ajmanPrices['price'].toString();
-          provider.productOfferPriceAjmanController.text = ajmanPrices['offerPrice'].toString();
-          provider.productOffPriceAjmanController.text = ajmanPrices['offPrice'].toString();
-        }
-
-        // Add debug print to confirm loading is complete
-        print("Controller values loaded successfully: ${provider.selectedCategoryForProducts}");
-
-      } catch (e) {
-        print("Error loading controller values: $e");
-      }
-    } else {
-      print("Warning: productPrice is null, unable to load values");
-    }
-  }
 }
 
 // Widget buildTextFieldGroup(String location) {
@@ -461,7 +447,7 @@ Widget buildTextField(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool redOnly=false}) {
+    {bool redOnly=false,String? Function(String?)? validator,}) {
   return Container(
     width: width ?? double.infinity,
     margin: EdgeInsets.symmetric(horizontal: 4),

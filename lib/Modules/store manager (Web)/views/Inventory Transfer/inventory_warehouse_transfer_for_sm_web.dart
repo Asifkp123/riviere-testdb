@@ -172,13 +172,14 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                                         height: 0,
                                       ),
                                     ),
-                                    value: provider.selected.isEmpty ? null : provider.selected,
+                                    value: provider.regionNames.contains(provider.selected) ? provider.selected : null,
                                     onChanged: (String? newValue) {
                                       if (newValue != null) {
                                         provider.selectType(newValue);
                                       }
                                     },
-                                    items: provider.regionNames.map<DropdownMenuItem<String>>((String value) {
+                                    items: provider.regionNames
+                                        .map<DropdownMenuItem<String>>((String value) {
                                       return DropdownMenuItem<String>(
                                         value: value,
                                         child: Text(
@@ -201,6 +202,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                               );
                             },
                           ),
+
                         ),
                       ),
                       sizedBoxHT20,

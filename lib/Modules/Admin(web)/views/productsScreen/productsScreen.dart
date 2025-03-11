@@ -110,8 +110,6 @@ class ProductScreen extends StatelessWidget {
               },
 
                 onSelected: (ProductClass selectedProduct) {
-                  // clear old selected item.......
-                  proValue.clearAddProductField();
 
                   // Update the category based on selected product
                   proValue.updateCategory(selectedProduct.productCategoryName);
@@ -222,16 +220,14 @@ class ProductScreen extends StatelessWidget {
               },
             ),
 
-
-
             sizedBoxWT15,
                       PrimaryButton_Widget(
                         text: 'Add Product',
                         fontSize: 19,
                         fontweight: wt500,
                         onPressed: () {
-                          proValue.clearAddProductField();
                           proValue.showAddProductScreen();
+                          proValue. clearProductForm();
                           // callNext(AddProductScreen(), context);
 
                         },

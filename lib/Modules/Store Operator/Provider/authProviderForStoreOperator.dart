@@ -74,7 +74,8 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     if (!_isConnected) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("No internet connection. Please check your connection and try again."),
+          content: Text(
+              "No internet connection. Please check your connection and try again."),
           backgroundColor: Colors.orange,
         ),
       );
@@ -87,7 +88,8 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     if (!_canResendOtp) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Please wait $_otpValidity seconds before requesting new OTP"),
+          content: Text(
+              "Please wait $_otpValidity seconds before requesting new OTP"),
           backgroundColor: Colors.orange,
         ),
       );
@@ -117,7 +119,8 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     if (adminSnapshot.docs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Mobile number not found or You are not a Store Operator"),
+          content:
+              Text("Mobile number not found or You are not a Store Operator"),
           backgroundColor: Colors.red,
         ),
       );
@@ -131,7 +134,8 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       _otp = generatedOTP;
       print("Generated OTP: $_otp");
 
-      String template = "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
+      String template =
+          "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
 
       final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
           '?token=140634824266559c35cb5aa4.81948085'
@@ -165,7 +169,8 @@ class AuthProviderForStoreOperator with ChangeNotifier {
 
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const OtpVerificationScreenStoreOperator()),
+          MaterialPageRoute(
+              builder: (context) => const OtpVerificationScreenStoreOperator()),
         );
       } else {
         throw Exception('HTTP Error: ${response.statusCode}');
@@ -190,7 +195,8 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     if (!_isConnected) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("No internet connection. Please check your connection and try again."),
+          content: Text(
+              "No internet connection. Please check your connection and try again."),
           backgroundColor: Colors.orange,
         ),
       );

@@ -302,7 +302,7 @@ class CashierSearchscreen extends StatelessWidget {
                           crossAxisCount: 3, // Number of items per row
                           crossAxisSpacing: 15,
                           mainAxisSpacing: 20,
-                          mainAxisExtent: 50,
+                          mainAxisExtent: 70,
                           childAspectRatio: 5, // Adjust the height/width ratio
                         ),
                         itemCount: val.items.length,

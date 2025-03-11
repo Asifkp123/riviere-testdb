@@ -1,11 +1,17 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
+import '../../../Constants/myColors.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../modals/class.dart';
+import '../views/navBar_StoreOperator/navBar_storeOperator.dart';
+import '../views/routeHomeScreen/routeHomeScreen_storeOperator.dart';
+import 'authProviderForStoreOperator.dart';
 
 class DbProviderForStoreOperator with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -13,11 +19,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
   DbProviderForStoreOperator() {
    getRoutes();
   getAllProducts();
+   getAllStaffDetails();
   }
 
 
 
-  // get Routes.............
+  // pppppppppppppppppppppppp-
 
   Future<List<String>> getRoutesNames() async {
     List<String> routeNames = [];
@@ -159,8 +166,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 productMap['PRODUCT_IMAGE'] ?? '',
                 productMap['PRODUCT_DESCRIPTION'] ?? '',
                 productMap['ADDED_BY'] ?? '',
-                productMap['ADDED_TIME']?.toString() ?? '',
                 productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
                 regionalPrices,
               );
               accessoriesList.add(accessoryProduct);
@@ -177,8 +186,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 productMap['PRODUCT_IMAGE'] ?? '',
                 productMap['PRODUCT_DESCRIPTION'] ?? '',
                 productMap['ADDED_BY'] ?? '',
-                productMap['ADDED_TIME']?.toString() ?? '',
                 productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
                 regionalPrices,
 
               );
@@ -196,8 +207,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 productMap['PRODUCT_IMAGE'] ?? '',
                 productMap['PRODUCT_DESCRIPTION'] ?? '',
                 productMap['ADDED_BY'] ?? '',
-                productMap['ADDED_TIME']?.toString() ?? '',
                 productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
                 regionalPrices,
               );
               fiveGallonList.add(fiveGallonProduct);
@@ -384,6 +397,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
+// just show for user selected procudt calculation...........
 
   List<Map<String, dynamic>> calculateProductRemaining(
       List<Map<String, dynamic>> loadedProducts,
@@ -440,7 +454,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
-  // calculateRemainingInventory moved outside of build method
   Map<String, dynamic> calculateRemainingInventory(
       dynamic stockDetails,
       List<Map<String, dynamic>> loadedPetBottles,
@@ -476,6 +489,161 @@ class DbProviderForStoreOperator with ChangeNotifier {
     };
   }
 
+  /// Store operator checking function.....................
+
+  StaffDetailsClass? currentStaffDetails;
+  List<StaffDetailsClass> loginStoreOperatorList = [];
+  Map<String, List<StaffDetailsClass>> regionSalesExecutives = {};
+
+// Helper function to safely convert to List<String>
+
+  List<String> getStringList(dynamic value) {
+    if (value == null) {
+      return [];
+    } else if (value is String) {
+
+      return [value];
+    } else if (value is Iterable) {
+
+      return List<String>.from(value);
+    }
+    return [];
+  }
+
+  Future<void> getAllStaffDetails() async {
+    try {
+      // First get all Store Operators
+      final operatorsSnapshot = await FirebaseFirestore.instance
+          .collection("STAFF_DETAILS")
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Store Operator')
+          .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
+          .get();
+
+      loginStoreOperatorList = [];
+      Set<String> regions = {};
+
+      for (var doc in operatorsSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+
+        StaffDetailsClass operator = StaffDetailsClass(
+          data['STAFF_JOB_ROLE'] ?? '',
+          data['STAFF_ID'] ?? '',
+          data['STAFF_REGION'] ?? '',
+          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_EMPLOYEE_ID'] ?? '',
+          data['STAFF_EMIRATES_ID'] ?? '',
+          data['STAFF_NAME'] ?? '',
+          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_PHONE_NUMBER'] ?? '',
+          data['STAFF_WHATSAPP_NUMBER'] ?? '',
+          getStringList(data['STAFF_ROUTE']),
+          getStringList(data['STAFF_ROUTE_ID']),
+          data['ACTIVE_CUSTOMER'] ?? 'NO',
+        );
+
+        loginStoreOperatorList.add(operator);
+
+        if (operator.staffRegion.isNotEmpty) {
+          regions.add(operator.staffRegion);
+        }
+      }
+
+      // Debug print to check regions
+      print("Found regions: $regions");
+
+      // Now fetch all Sales Executives for these regions
+      for (String region in regions) {
+        final salesExecSnapshot = await FirebaseFirestore.instance
+            .collection("STAFF_DETAILS")
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+            .where('STAFF_REGION', isEqualTo: region)
+            .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
+            .get();
+
+
+        print("Found ${salesExecSnapshot.docs.length} executives for region $region");
+
+        List<StaffDetailsClass> salesExecs = [];
+
+        for (var doc in salesExecSnapshot.docs) {
+          Map<String, dynamic> data = doc.data();
+
+          salesExecs.add(
+              StaffDetailsClass(
+                data['STAFF_JOB_ROLE'] ?? '',
+                data['STAFF_ID'] ?? '',
+                data['STAFF_REGION'] ?? '',
+                data['STAFF_REGION_ID'] ?? '',
+                data['STAFF_EMPLOYEE_ID'] ?? '',
+                data['STAFF_EMIRATES_ID'] ?? '',
+                data['STAFF_NAME'] ?? '',
+                data['STAFF_IMAGE'] ?? '',
+                data['STAFF_PHONE_NUMBER'] ?? '',
+                data['STAFF_WHATSAPP_NUMBER'] ?? '',
+                getStringList(data['STAFF_ROUTE']),  // Fixed
+                getStringList(data['STAFF_ROUTE_ID']),  // Fixed
+                data['ACTIVE_CUSTOMER'] ?? 'NO',
+              )
+          );
+        }
+
+        // Store the sales executives for this region
+        regionSalesExecutives[region] = salesExecs;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching staff details: $e");
+    }
+  }
+
+
+  // check id user exist.......
+  Future<void> checkStoreOperatorLogin(BuildContext context) async {
+    final authValue = Provider.of<AuthProviderForStoreOperator>(context, listen: false);
+    String enteredPhoneNumber = authValue.mobileController.text.trim();
+
+    try {
+      if (loginStoreOperatorList.isEmpty) {
+        await getAllStaffDetails();
+      }
+
+      bool isExists = false;
+
+      for (StaffDetailsClass staff in loginStoreOperatorList) {
+        if (staff.staffPhoneNumber == enteredPhoneNumber &&
+            staff.staffJobRole == "Store Operator") {
+          currentStaffDetails = staff;
+          isExists = true;
+           notifyListeners();
+          break;
+        }
+      }
+
+      if (isExists) {
+        print("Store Operator Found ${currentStaffDetails?.staffName}");
+
+
+       callNextReplacement(NavBar_storeOparator(), context);
+      } else {
+
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   SnackBar(
+        //     content: Text("Store Operator not found!"),
+        //     backgroundColor: redFF0000,
+        //   ),
+        // );
+      }
+    } catch (e) {
+      print("Error checking store operator: $e");
+    }
+  }
+
+  // tab bar for Home screen ....
+
+
+
+
   TextEditingController loadingFiveGallonBottleController = TextEditingController();
   TextEditingController loadedEmptyFiveGallonBottleController = TextEditingController();
   TextEditingController loadingMl200x1CartonController = TextEditingController();
@@ -497,6 +665,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
   TextEditingController unloadedManualPumpController = TextEditingController();
   TextEditingController unloadedMiniWaterDispenserController = TextEditingController();
   TextEditingController unloadedRivieraTissueController = TextEditingController();
+
+  TextEditingController searchControllerForSalesExecutive = TextEditingController();
+  TextEditingController searchControllerForRoutes = TextEditingController();
 
 
 }

@@ -43,6 +43,31 @@ class AdminProvider with ChangeNotifier {
     _filterCustomers();
     getBuildingNamesForSelectedLocationRouteAndRegion();
     getRegion();
+
+    // Initialize FocusNodes
+    customerNameFocus = FocusNode();
+    mobileNumberFocus = FocusNode();
+    whatsappNumberFocus = FocusNode();
+    emailFocus = FocusNode();
+    streetNameFocus = FocusNode();
+    mainRoadFocus = FocusNode();
+    landMarkFocus = FocusNode();
+    buildingNameFocus = FocusNode();
+    buildingNumberFocus = FocusNode();
+    floorFocus = FocusNode();
+    roomNumberFocus = FocusNode();
+    weeklyConsumptionFocus = FocusNode();
+    currentWeeklyConsumptionFocus = FocusNode();
+    numberOfDispenserFocus = FocusNode();
+    remarkFocus = FocusNode();
+    buildingLocationFocus = FocusNode();
+    bottlePrizeFocus = FocusNode();
+    routeFocusNode = FocusNode();
+    locationFocusNode = FocusNode();
+    currentSupplierFocusNode = FocusNode();
+    enterButtonFocusNode = FocusNode();
+    customerTypeFocusNode = FocusNode();
+    homeFocusNode = FocusNode();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -1880,6 +1905,16 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void setSelectedCategory(String category) {
+    _selectedCategoryForProducts = category;
+    notifyListeners();
+  }
+
+  set selectedCategoryForProducts(String value) {
+    _selectedCategoryForProducts = value;
+    notifyListeners();
+  }
+
   //  Add Product Category Map............
 
   void addProductCategory() {
@@ -1934,6 +1969,7 @@ class AdminProvider with ChangeNotifier {
       }
     }
   }
+
   void clearProductForm() {
     productNameController.clear();
     productDescriptionController.clear();
@@ -1945,10 +1981,9 @@ class AdminProvider with ChangeNotifier {
     }
 
     selectedProductImage = null;
-    // _selectedCategoryForProducts = null;
+    _selectedCategoryForProducts = 'Select Category';
     notifyListeners();
   }
-
 
   // Add Products...........
   bool isAddProductLoading = false;
@@ -1971,15 +2006,19 @@ class AdminProvider with ChangeNotifier {
       for (var region in _regionsList) {
         String regionName = region.regionName;
         regionsMap[regionName] = {
-          'PRICE': double.tryParse(getPriceController(region.regionId).text) ?? 0.0,
-          'OFF_PRICE': double.tryParse(getDiscountController(region.regionId).text) ?? 0.0,
-          'OFFER_PRICE': double.tryParse(getOfferPriceController(region.regionId).text) ?? 0.0,
+          'PRICE':
+              double.tryParse(getPriceController(region.regionId).text) ?? 0.0,
+          'OFF_PRICE':
+              double.tryParse(getDiscountController(region.regionId).text) ??
+                  0.0,
+          'OFFER_PRICE':
+              double.tryParse(getOfferPriceController(region.regionId).text) ??
+                  0.0,
         };
       }
 
       // Create the product document with the specified ID
       await db.collection("PRODUCTS").doc(productId).set({
-
         "PRODUCT_ID": productId,
         "PRODUCT_NAME": productNameController.text,
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
@@ -1991,7 +2030,6 @@ class AdminProvider with ChangeNotifier {
         "ADDED_TIME": DateTime.now(),
         'PRODUCTS': regionsMap
       });
-
     } catch (e) {
       print('Error saving product: $e');
     }
@@ -2000,8 +2038,6 @@ class AdminProvider with ChangeNotifier {
     clearProductForm();
     notifyListeners();
   }
-
-
 
   // product image pick Function..........
 
@@ -2096,6 +2132,7 @@ class AdminProvider with ChangeNotifier {
       });
 
       selectedProductImage = null;
+      await getAllProducts();
       notifyListeners();
 
       print("Product image updated successfully!");
@@ -2110,9 +2147,9 @@ class AdminProvider with ChangeNotifier {
   }
 
 // get Product Details................
-  List<ProductClass> fiveGallonList =[];
-  List<ProductClass> petBottlesList =[];
-  List<ProductClass> accessoriesList =[];
+  List<ProductClass> fiveGallonList = [];
+  List<ProductClass> petBottlesList = [];
+  List<ProductClass> accessoriesList = [];
   List<String> accessoriesNames = [];
   List<String> petBottlesNames = [];
   Future<void> getAllProducts() async {
@@ -2126,7 +2163,6 @@ class AdminProvider with ChangeNotifier {
 
       // Fetch products from Firestore
       QuerySnapshot querySnapshot = await db.collection("PRODUCTS").get();
-
 
       // Process each document
       for (var doc in querySnapshot.docs) {
@@ -2155,7 +2191,6 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       print('Error fetching products: $e');
       // print('Total products: ${querySnapshot.docs.length}');
-
     }
     notifyListeners();
   }
@@ -2165,7 +2200,8 @@ class AdminProvider with ChangeNotifier {
   List<RegionModel> get regionsList => _regionsList;
 
   // Controllers for each region
-  final Map<String, Map<String, TextEditingController>> _regionalControllers = {};
+  final Map<String, Map<String, TextEditingController>> _regionalControllers =
+      {};
 
   // Get region data from Firebase
   Future<void> getRegion() async {
@@ -2203,7 +2239,6 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   // Get controller functions
   TextEditingController getPriceController(String regionId) {
@@ -2250,6 +2285,7 @@ class AdminProvider with ChangeNotifier {
       print('Error calculating offer price: $e');
     }
   }
+
   String getRegionIdByName(String regionName) {
     for (var region in regionsList) {
       if (region.regionName == regionName) {
@@ -2271,14 +2307,29 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      // Regional price update map
+      DocumentSnapshot productSnapshot =
+          await db.collection("PRODUCTS").doc(productId).get();
+      String existingImageUrl = productSnapshot.get("PRODUCT_IMAGE") ?? '';
+
+      String updatedImageUrl =
+          (productImageUrl != null && productImageUrl!.isNotEmpty)
+              ? productImageUrl!
+              : existingImageUrl;
+
+      // Regional price update map....
       Map<String, dynamic> regionsMap = {};
+
       for (var region in _regionsList) {
         String regionName = region.regionName;
         regionsMap[regionName] = {
-          'PRICE': double.tryParse(getPriceController(region.regionId).text) ?? 0.0,
-          'OFF_PRICE': double.tryParse(getDiscountController(region.regionId).text) ?? 0.0,
-          'OFFER_PRICE': double.tryParse(getOfferPriceController(region.regionId).text) ?? 0.0,
+          'PRICE':
+              double.tryParse(getPriceController(region.regionId).text) ?? 0.0,
+          'OFF_PRICE':
+              double.tryParse(getDiscountController(region.regionId).text) ??
+                  0.0,
+          'OFFER_PRICE':
+              double.tryParse(getOfferPriceController(region.regionId).text) ??
+                  0.0,
         };
       }
 
@@ -2287,10 +2338,12 @@ class AdminProvider with ChangeNotifier {
         "PRODUCT_NAME": productNameController.text,
         "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
         "PRODUCT_CATEGORY_ID": selectedCategoryId,
-        "PRODUCT_IMAGE": productImageUrl,
+        "PRODUCT_IMAGE": updatedImageUrl,
         "PRODUCT_DESCRIPTION": productDescriptionController.text,
         "PRODUCTS": regionsMap
       });
+
+      await getAllProducts();
 
       print("Product updated successfully!");
     } catch (e) {
@@ -2476,7 +2529,6 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   // Deleted Product ..........
 
   Future<void> deletedProducts(String productId, BuildContext context) async {
@@ -2506,32 +2558,8 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
   // clear product clear
   bool showAddProduct = false;
-
-  void clearAddProductField() {
-    productNameController.clear();
-    productDescriptionController.clear();
-    productOffPriceDubaiController.clear();
-    productPriceDubaiController.clear();
-    productOfferPriceDubaiController.clear();
-    productOffPriceAbuDhabiController.clear();
-    productPriceAbuDhabiController.clear();
-    productOfferPriceAbuDhabiController.clear();
-    productOffPriceAlAinController.clear();
-    productPriceAlAinController.clear();
-    productOfferPriceAlAinController.clear();
-    productOffPriceSharjahController.clear();
-    productPriceSharjaController.clear();
-    productOfferPriceSharjahController.clear();
-    productOffPriceAjmanController.clear();
-    productPriceAjmanController.clear();
-    productOfferPriceAjmanController.clear();
-    _selectedCategoryForProducts = 'Select Category';
-    showAddProduct = true;
-    notifyListeners();
-  }
 
   void showAddProductScreen() {
     showAddProduct = true;
@@ -2588,10 +2616,6 @@ class AdminProvider with ChangeNotifier {
   TextEditingController productPriceAjmanController = TextEditingController();
   TextEditingController productOfferPriceAjmanController =
       TextEditingController();
-
-
-
-
 
   ///-----------ADD COMPLAINT CATEGORY--------------------------------------------------
 
@@ -4596,8 +4620,61 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Add FocusNodes
+  late FocusNode customerNameFocus;
+  late FocusNode mobileNumberFocus;
+  late FocusNode whatsappNumberFocus;
+  late FocusNode emailFocus;
+  late FocusNode streetNameFocus;
+  late FocusNode mainRoadFocus;
+  late FocusNode landMarkFocus;
+  late FocusNode buildingNameFocus;
+  late FocusNode buildingNumberFocus;
+  late FocusNode floorFocus;
+  late FocusNode roomNumberFocus;
+  late FocusNode weeklyConsumptionFocus;
+  late FocusNode currentWeeklyConsumptionFocus;
+  late FocusNode numberOfDispenserFocus;
+  late FocusNode remarkFocus;
+  late FocusNode buildingLocationFocus;
+  late FocusNode bottlePrizeFocus;
+  late FocusNode routeFocusNode;
+  late FocusNode locationFocusNode;
+  late FocusNode currentSupplierFocusNode;
+  late FocusNode enterButtonFocusNode;
+  late FocusNode customerTypeFocusNode;
+  late FocusNode homeFocusNode;
 
+  // Add keyboard shortcut combinations
+  bool isAltPressed = false;
+  bool isCtrlPressed = false;
 
-
+  @override
+  void dispose() {
+    // Dispose FocusNodes
+    customerNameFocus.dispose();
+    mobileNumberFocus.dispose();
+    whatsappNumberFocus.dispose();
+    emailFocus.dispose();
+    streetNameFocus.dispose();
+    mainRoadFocus.dispose();
+    landMarkFocus.dispose();
+    buildingNameFocus.dispose();
+    buildingNumberFocus.dispose();
+    floorFocus.dispose();
+    roomNumberFocus.dispose();
+    weeklyConsumptionFocus.dispose();
+    currentWeeklyConsumptionFocus.dispose();
+    numberOfDispenserFocus.dispose();
+    remarkFocus.dispose();
+    buildingLocationFocus.dispose();
+    bottlePrizeFocus.dispose();
+    routeFocusNode.dispose();
+    locationFocusNode.dispose();
+    currentSupplierFocusNode.dispose();
+    enterButtonFocusNode.dispose();
+    customerTypeFocusNode.dispose();
+    homeFocusNode.dispose();
+    super.dispose();
+  }
 }
-

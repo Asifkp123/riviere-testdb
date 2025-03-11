@@ -65,7 +65,7 @@ class BottleInputWidget extends StatelessWidget {
           ),
           Container(
             margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(5),
               color: quantityBoxColor,
@@ -183,7 +183,7 @@ class ProductsWidget extends StatelessWidget {
           ),
           Container(
             margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(5),
               color: quantityBoxColor,

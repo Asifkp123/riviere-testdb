@@ -184,36 +184,41 @@ class TransferPreviewStoreweb extends StatelessWidget {
                   SizedBox(
                     height: 20,
                   ),
-                  if (hasLoadedItems)
-                    Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: StockTransferContainer_Widget_StockTranfer(
-                        title: 'Loaded',
-                        filledCount: stockDetails.fiveGallonBottle ?? 0,
-                        emptyCount: stockDetails.emptyFiveGallonBottle ?? 0,
-                        backgroundColor: green80FFBA,
-                        items: [
-                          ...loadedAccessories
-                              .map<Map<String, String>>((item) => {
-                            'label': (item['productName'] ?? 'Unknown')
-                                .toString(),
-                            'count': (item['quantity'] ?? 0).toString(),
-                          })
-                              .toList(),
-                          ...loadedPetBottles
-                              .map<Map<String, String>>((item) => {
-                            'label': (item['productName'] ?? 'Unknown')
-                                .toString(),
-                            'count': (item['quantity'] ?? 0).toString(),
-                          })
-                              .toList(),
-                        ],
-                        icon: CupertinoIcons.arrow_up_circle_fill,
-                        color: greenA140,
+                
+                    Visibility(
+                      visible: hasLoadedItems,
+                      child: Padding(
+                        padding: const EdgeInsets.all(10),
+                        child: StockTransferContainer_Widget_StockTranfer(
+                          title: 'Loaded',
+                          filledCount: stockDetails.fiveGallonBottle ?? 0,
+                          emptyCount: stockDetails.emptyFiveGallonBottle ?? 0,
+                          backgroundColor: green80FFBA,
+                          items: [
+                            ...loadedAccessories
+                                .map<Map<String, String>>((item) => {
+                              'label': (item['productName'] ?? 'Unknown')
+                                  .toString(),
+                              'count': (item['quantity'] ?? 0).toString(),
+                            })
+                                .toList(),
+                            ...loadedPetBottles
+                                .map<Map<String, String>>((item) => {
+                              'label': (item['productName'] ?? 'Unknown')
+                                  .toString(),
+                              'count': (item['quantity'] ?? 0).toString(),
+                            })
+                                .toList(),
+                          ],
+                          icon: CupertinoIcons.arrow_up_circle_fill,
+                          color: greenA140,
+                        ),
                       ),
                     ),
+
+                  if (hasUnloadedItems) sizedBoxHT10,
+
                   if (hasUnloadedItems)
-                    sizedBoxHT10,
                   Padding(
                     padding: const EdgeInsets.all(10),
                     child: StockTransferContainer_Widget_StockTranfer(

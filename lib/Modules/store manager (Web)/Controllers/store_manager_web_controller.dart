@@ -462,8 +462,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                 productMap['PRODUCT_IMAGE'] ?? '',
                 productMap['PRODUCT_DESCRIPTION'] ?? '',
                 productMap['ADDED_BY'] ?? '',
-                productMap['ADDED_TIME']?.toString() ?? '',
                 productMap['ADDED_BY_NAME'] ?? '',
+                  productMap['ADDED_TIME'] != null
+                      ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                      : DateTime.now(),
                 regionalPrices
               );
               accessoriesList.add(accessoryProduct);
@@ -484,8 +486,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                 productMap['PRODUCT_IMAGE'] ?? '',
                 productMap['PRODUCT_DESCRIPTION'] ?? '',
                 productMap['ADDED_BY'] ?? '',
-                productMap['ADDED_TIME']?.toString() ?? '',
                 productMap['ADDED_BY_NAME'] ?? '',
+                  productMap['ADDED_TIME'] != null
+                      ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                      : DateTime.now(),
                 regionalPrices
               );
               petBottlesList.add(petBottleProduct);
@@ -506,8 +510,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                 productMap['PRODUCT_IMAGE'] ?? '',
                 productMap['PRODUCT_DESCRIPTION'] ?? '',
                 productMap['ADDED_BY'] ?? '',
-                productMap['ADDED_TIME']?.toString() ?? '',
                 productMap['ADDED_BY_NAME'] ?? '',
+                  productMap['ADDED_TIME'] != null
+                      ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                      : DateTime.now(),
                 regionalPrices
               );
               fiveGallonList.add(fiveGallonProduct);
@@ -521,6 +527,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
       }
+      getFiveGallonProductName();
+      notifyListeners();
     } catch (error) {
       print("Error fetching products: $error");
     }
@@ -777,8 +785,9 @@ class StoreManagerWebProvider with ChangeNotifier {
   String getFiveGallonProductName() {
     if (fiveGallonList.isNotEmpty) {
       return fiveGallonList.first.productName;
+    } else {
+      return "No product available";
     }
-    return "No product available";
   }
 
   TextEditingController loadingFiveGallonBottleController = TextEditingController();
@@ -822,8 +831,10 @@ class StoreManagerWebProvider with ChangeNotifier {
               productMap['PRODUCT_IMAGE'] ?? '',
               productMap['PRODUCT_DESCRIPTION'] ?? '',
               productMap['ADDED_BY'] ?? '',
-              productMap['ADDED_TIME']?.toString() ?? '',
               productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
               regionalPrices
             );
 
@@ -1049,7 +1060,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
 
-    // Create document(s) in Firebase
+
     if (loadedProductsWithQuantity.isNotEmpty) {
       db.collection("STOCK_TRANSFER_WARE_HOUSE").doc(documentId).set({
         "ROUTE_NUMBER": selectedRoute,

@@ -3,6 +3,7 @@
         "Buttoncontainer",
         "Customerstatusscreencontroller",
         "Salesmanhomescreencontroller",
+        "Searchscreen",
         "Ticketoverview"
     ],
     "cmake.sourceDirectory": "D:/spine/Riviere/linux"
