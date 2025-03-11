@@ -29,6 +29,50 @@ class AddCustomerScreen extends StatelessWidget {
     this.existingCustomer,
     this.isEditing = false,
   });
+  Widget buildTextField(TextEditingController controller, String label,
+      String hint, FocusNode focusNode, FocusNode? nextFocus) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 8.0),
+          child: Text(
+            label,
+            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+          ),
+        ),
+        SizedBox(
+          height: 1,
+        ),
+        Container(
+          width: double.infinity,
+          margin: EdgeInsets.symmetric(horizontal: 4),
+          padding: EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: SizedBox(
+            height: 30,
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              decoration: InputDecoration(
+                contentPadding: EdgeInsets.only(left: 0),
+                hintText: hint,
+                border: OutlineInputBorder(borderSide: BorderSide.none),
+              ),
+              onSubmitted: (_) {
+                if (nextFocus != null) {
+                  nextFocus.requestFocus();
+                }
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,22 +102,46 @@ class AddCustomerScreen extends StatelessWidget {
       focusNode: formFocusNode,
       onKeyEvent: (KeyEvent event) {
         if (event is KeyDownEvent) {
-          if (event.logicalKey == LogicalKeyboardKey.altLeft) {
+          if (event.logicalKey == LogicalKeyboardKey.altLeft ||
+              event.logicalKey == LogicalKeyboardKey.altRight) {
             databaseProvider.isAltPressed = true;
-          } else if (event.logicalKey == LogicalKeyboardKey.controlLeft) {
+          } else if (event.logicalKey == LogicalKeyboardKey.controlLeft ||
+              event.logicalKey == LogicalKeyboardKey.controlRight) {
             databaseProvider.isCtrlPressed = true;
           }
 
           // Define keyboard shortcuts
           if (databaseProvider.isAltPressed) {
-            // Handle Alt key shortcuts
+            switch (event.logicalKey) {
+              case LogicalKeyboardKey.keyS:
+                _submitForm(context); // Alt + S to submit
+                break;
+              case LogicalKeyboardKey.keyC:
+                _clearControllers(context); // Alt + C to clear
+                break;
+              case LogicalKeyboardKey.keyX:
+                Navigator.pop(context); // Alt + X to exit
+                break;
+              case LogicalKeyboardKey.keyR:
+                databaseProvider.customerNameFocus
+                    .requestFocus(); // Alt + R to focus customer name
+                break;
+              // Add more shortcuts as needed
+            }
           } else if (databaseProvider.isCtrlPressed) {
-            // Handle Ctrl key shortcuts
+            switch (event.logicalKey) {
+              case LogicalKeyboardKey.keyS:
+                _submitForm(context); // Ctrl + S to submit
+                break;
+              // Add more Ctrl combinations
+            }
           }
         } else if (event is KeyUpEvent) {
-          if (event.logicalKey == LogicalKeyboardKey.altLeft) {
+          if (event.logicalKey == LogicalKeyboardKey.altLeft ||
+              event.logicalKey == LogicalKeyboardKey.altRight) {
             databaseProvider.isAltPressed = false;
-          } else if (event.logicalKey == LogicalKeyboardKey.controlLeft) {
+          } else if (event.logicalKey == LogicalKeyboardKey.controlLeft ||
+              event.logicalKey == LogicalKeyboardKey.controlRight) {
             databaseProvider.isCtrlPressed = false;
           }
         }
@@ -759,7 +827,7 @@ class AddCustomerScreen extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: Colors.red,
-            content: Text(validationResult.errorMessage ?? 'Invalid form data'),
+            content: Text(validationResult.message ?? 'Invalid form data'),
           ),
         );
         return;
@@ -892,8 +960,6 @@ class AddCustomerScreen extends StatelessWidget {
     adminProvider.locatrionControllerForAddCustomer.clear();
 
     // Notify listeners to rebuild UI
-    adminProvider.notifyListeners();
-    mainProvider.notifyListeners();
   }
 }
 
@@ -1108,4 +1174,6 @@ class CustomAutocompleteNew extends StatelessWidget {
       ],
     );
   }
+
+  // Update buildTextField to handle focus management
 }
