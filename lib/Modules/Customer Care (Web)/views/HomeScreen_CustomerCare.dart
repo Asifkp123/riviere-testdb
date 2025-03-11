@@ -518,8 +518,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                   sizedBoxWT10,
                                   InkWell(
                                     onTap: () {
-                                      callNext(
-                                          NewCustomer_showDialog(), context);
+                                      callNext(AddNewCustomerScreen(), context);
                                     },
                                     child: Container(
                                       width: width / 7.1,
