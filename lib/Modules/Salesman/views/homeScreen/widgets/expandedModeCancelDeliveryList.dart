@@ -13,6 +13,8 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/sale%20Cancel%
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
+
 class ExpandedModeCancelDeliveryList extends StatelessWidget {
   ExpandedModeCancelDeliveryList({
     super.key,
@@ -81,7 +83,7 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      CustomerDetailsScreenForSalesman(),
+                                      CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),),
                                 ));
                           },
                           child: CancelledOrderDetailCard2(

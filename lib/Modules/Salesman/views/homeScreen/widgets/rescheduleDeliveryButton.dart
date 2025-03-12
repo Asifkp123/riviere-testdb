@@ -54,7 +54,7 @@ class RescheduleDeliveryButton extends StatelessWidget {
                 child: const Center(
                   child: Text_Widget(
                     text: "Reschedule Delivery",
-                    fontSize: 10,
+                    fontSize: 9.5,
                     fontweight: FontWeight.w400,
                     color: whiteFFFF,
                   ),

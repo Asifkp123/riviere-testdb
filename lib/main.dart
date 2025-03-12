@@ -17,9 +17,12 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inv
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementProvider.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProviderForCustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/LoginScreen/loginScreenForCustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
@@ -53,6 +56,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderFo
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
@@ -367,7 +371,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            home: SplashScreenForStoreOperator(),
+            home: HomeScreen_CustomerCare(),
           );
         });
   }

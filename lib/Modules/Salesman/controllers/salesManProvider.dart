@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../models/SalesManPhoneOrderModel.dart';
 import '../models/buildingDataModel.dart';
 
 class SalesManProvider extends ChangeNotifier{
@@ -134,14 +135,17 @@ class SalesManProvider extends ChangeNotifier{
 
   Future<void> selectDateDialogue({
     required BuildContext context,
+    required DateTime initialDate,
+    required DateTime firstDate,
+    required DateTime lastDate,
     Color? iconColor,
     Function(DateTime)? onDateSelected,
   }) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
-      lastDate: DateTime.now(),
-      firstDate: DateTime(2015),
-      initialDate: DateTime.now(),
+      lastDate:lastDate,
+      firstDate:firstDate,
+      initialDate: initialDate,
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
@@ -229,7 +233,24 @@ class SalesManProvider extends ChangeNotifier{
   String phoneOrderSelectDate="";
   DateTime? phoneOrderSelectDatetime;
   TextEditingController phoneOrderRemarkCt = TextEditingController();
-
+  bool isExpandedCustomerDetails = false;
+  void toggle() {
+    isExpandedCustomerDetails = true;
+    notifyListeners();
+  }
+  void toggleDismiss() {
+    isExpandedCustomerDetails =false;
+    notifyListeners();
+  }
+  clearPhoneOrderControllers(){
+    phoneOrderSelectDate="";
+    phoneOrderSelectDatetime=null;
+    phoneOrderRemarkCt.clear();
+    searchController.clear();
+    isExpandedCustomerDetails =false;
+    saleCount=0;
+    notifyListeners();
+  }
   phoneDateSelected(String pickedDate){
     phoneOrderSelectDate=pickedDate;
     notifyListeners();
@@ -240,7 +261,7 @@ createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,St
 
   HashMap<String, Object> phoneMap = HashMap();
   String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
-
+  phoneMap["PHONE_ORDER_ID"]=key;
   phoneMap["ADDED_DATE"]=DateTime.now();
   phoneMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
   phoneMap["CUSTOMER_NAME"]=customerData.name;
@@ -254,7 +275,7 @@ createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,St
   phoneMap["ROOM_NUMBER"]=customerData.roomNumber;
   phoneMap["REGION"]=customerData.region;
   phoneMap["ROUTE"]=customerData.route;
-  phoneMap["DELIVERY_TIME"]=phoneOrderSelectDate;
+  phoneMap["DELIVERY_TIME"]=selectedDeliveryTime;
   phoneMap["ORDER_BY_DATE"]=phoneOrderSelectDatetime!;
   phoneMap["ORDER_BY_DATE_MILLI"]=phoneOrderSelectDatetime!.millisecondsSinceEpoch;
   phoneMap["ORDER_BY_NAME"]=addedByName;
@@ -262,11 +283,50 @@ createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,St
   phoneMap["ORDER_BY_PHONE"]=addedByPhone;
   phoneMap["ORDER_BY_DESIGNATION"]='SALES_MAN';
   phoneMap["FIVE_GALLON_BOTTLE"]=saleCount;
+  phoneMap["CUSTOMER_LATITUDE"]=customerData.latitude;
+  phoneMap["CUSTOMER_LONGITUDE"]=customerData.longitude;
+  phoneMap["PHONE_ORDER_STATUS"]="PENDING";
 
 db.collection("PHONE_ORDERS").doc(key).set(phoneMap);
 notifyListeners();
 }
 
+List<SalesManPhoneOrderModel>saleManPhoneOrdersList=[];
+fetchPhoneOrders(String addedById){
+  saleManPhoneOrdersList.clear();
+    db.collection("PHONE_ORDERS").where("ORDER_BY_ID",isEqualTo:addedById).get().then((value){
+      if(value.docs.isNotEmpty){
+        saleManPhoneOrdersList.clear();
+        for(var element in value.docs){
+          Map<dynamic,dynamic>map=element.data();
+          DateTime orderDate = DateTime.now();
+          if (map['ORDER_BY_DATE'] != null) {
+            Timestamp timestamp = map['ORDER_BY_DATE'];
+            orderDate = timestamp.toDate();
+          }
+          saleManPhoneOrdersList.add(SalesManPhoneOrderModel(
+              map["PHONE_ORDER_ID"]??"",
+              map["CUSTOMER_ID"]??"",
+              map["CUSTOMER_NAME"]??"",
+              map["CUSTOMER_PHONE"]??"",
+              map["PHONE_ORDER_STATUS"]??"",
+              map["REGION"]??"",
+              map["ROOM_NUMBER"]??"",
+              map["ROUTE"]??"",
+              map["FLOOR_NUMBER"]??"",
+              map["DELIVERY_TIME"]??"",
+            orderDate,
+              map["FIVE_GALLON_BOTTLE"]??0,
+          ));
+          notifyListeners();
+
+        }
+
+      }
+
+    });
+    
+}
 
 }
 

@@ -9,6 +9,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
 
 class CancelSalesDetailsScreen extends StatelessWidget {
   CancelSalesDetailsScreen({super.key});
@@ -34,7 +35,7 @@ class CancelSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
               sizedBoxHT5,
               Container(
                 margin: EdgeInsets.only(top: 16),
@@ -155,7 +156,7 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
               sizedBoxHT5,
               Container(
                 margin: EdgeInsets.only(top: 16),
@@ -276,7 +277,7 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
               sizedBoxHT5,
               Container(
                 margin: EdgeInsets.only(top: 16),

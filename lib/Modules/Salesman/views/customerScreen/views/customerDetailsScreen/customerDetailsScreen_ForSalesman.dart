@@ -5,6 +5,7 @@ import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/EditCustomerProfileScreen/editCustomerDetails.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
@@ -16,6 +17,7 @@ import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
+import '../../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../Dialogs/deactiveCustomer_ForSM.dart';
 import '../../../../Dialogs/markVacation.dart';
 import '../../../../Dialogs/shiftCustomerLocation.dart';
@@ -24,7 +26,8 @@ import '../PhoneOrderFroCustomer/ServiceAgreementForCustomerDetails/ServiceAgree
 import 'in_hand_product_for_salesman.dart';
 
 class CustomerDetailsScreenForSalesman extends StatelessWidget {
-  CustomerDetailsScreenForSalesman({super.key, this.showEditButton = false});
+  final CustomerDetailsModel customerData;
+  CustomerDetailsScreenForSalesman({super.key, this.showEditButton = false,required this.customerData});
   final bool? showEditButton;
   @override
   Widget build(BuildContext context) {
@@ -56,7 +59,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
             }
             //  => showMarkVacationDialog(context)
             ,
-            icon: Icon(
+            icon: const Icon(
               Icons.navigate_next_outlined,
             ),
           ),
@@ -116,12 +119,12 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: 'Muhammed Al Waris P ',
+                              text: customerData.name,
                               fontSize: font14,
                               fontweight: wt500,
                             ),
                             Text_Widget(
-                              text: '+0548392361',
+                              text: customerData.phone,
                               fontSize: font14,
                             ),
                             Container(
@@ -140,7 +143,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   Padding(
                                     padding: const EdgeInsets.only(left: 2),
                                     child: Text_Widget(
-                                      text: 'Residence Customer',
+                                      text: customerData.classification,
                                       fontSize: font10,
                                       color: blue3F9D,
                                     ),
@@ -186,7 +189,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                     text: 'Customer Status', fontSize: font10),
                                 sizedBoxHT3,
                                 Text_Widget(
-                                  text: 'Active',
+                                  text: customerData!.customerStatus,
                                   fontSize: font16,
                                   fontweight: wt700,
                                   color: greenCB00,
@@ -212,7 +215,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                     fontSize: font10),
                                 sizedBoxHT3,
                                 Text_Widget(
-                                  text: '2',
+                                  text: customerData.weeklyConsumption.toString(),
                                   fontSize: font16,
                                   fontweight: wt700,
                                   color: blue8ED0,
@@ -230,54 +233,52 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                                text: "Five Gallon Bottle Price",
+                                text: "Customer Price",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: "6.5 AED", fontSize: font14),
+                            Text_Widget(text: "${customerData.bottlePrice.toStringAsFixed(2)} AED", fontSize: font14),
                           ],
                         ),
                         Expanded(
-                          child: Consumer<DriverProvider>(
-                              builder: (context1, value1, child) {
-                            return Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    value1.launchGoogleMaps();
-                                  },
-                                  child: Image.asset(
-                                    'assets/mapButton.png',
-                                    scale: 2.40,
-                                  ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  print('map Button clicked');
+                                  launchMaps(customerData.latitude,customerData.longitude);
+
+                                },
+                                child: Image.asset(
+                                  'assets/mapButton.png',
+                                  scale: 2.5,
                                 ),
-                                sizedBoxWT20,
-                                InkWell(
-                                  onTap: () {
-                                    print('whatapp Button clicked');
-                                    value1.launchWhatsApp();
-                                  },
-                                  child: Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 2.5,
-                                  ),
+                              ),
+                              sizedBoxWT20,
+                              InkWell(
+                                onTap: () {
+                                  whatsappLaunch(number: customerData.phone, message: '');
+                                },
+                                child: Image.asset(
+                                  'assets/whatsAppButton.png',
+                                  scale: 2.5,
                                 ),
-                                sizedBoxWT20,
-                                InkWell(
-                                  onTap: () {
-                                    print('call Button clicked');
-                                    value1.launchPhoneDialer();
-                                  },
-                                  child: Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 2.35,
-                                  ),
+                              ),
+                              sizedBoxWT20,
+                              InkWell(
+                                onTap: () {
+                                  launchUrl(Uri.parse("tel://${customerData.phone}"));
+                                },
+                                child: Image.asset(
+                                  'assets/callButton.png',
+                                  scale: 2.3,
                                 ),
-                              ],
-                            );
-                          }),
+                              ),
+                            ],
+                          ),
                         ),
+
                       ],
                     ),
 
@@ -289,7 +290,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     sizedBoxHT5,
 
                     Text_Widget(
-                        text: "Shadhiya STC Building", fontSize: font14),
+                        text:customerData.buildingName, fontSize: font14),
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -304,7 +305,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "Dubai", fontSize: font14),
+                              Text_Widget(text: customerData.region, fontSize: font14),
                             ],
                           ),
                         ),
@@ -318,7 +319,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "105", fontSize: font14),
+                              Text_Widget(text: customerData.route, fontSize: font14),
                             ],
                           ),
                         ),
@@ -332,7 +333,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "12", fontSize: font14),
+                              Text_Widget(text: customerData.floor, fontSize: font14),
                             ],
                           ),
                         ),
@@ -346,7 +347,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: "313", fontSize: font14),
+                              Text_Widget(text: customerData.roomNumber, fontSize: font14),
                             ],
                           ),
                         )
@@ -373,7 +374,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "6.5 AED", fontSize: font14),
+                                        text: "${customerData.bottlePrice} AED", fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -392,7 +393,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "12313", fontSize: font14),
+                                        text: customerData.customerId, fontSize: font14),
                                   ],
                                 ),
                               )
@@ -412,7 +413,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "Monday", fontSize: font14),
+                                        text: customerData.serviceDay, fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -442,7 +443,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text: "+027741491", fontSize: font14),
+                          Text_Widget(text: customerData.whatsappNumber, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Email ID",
@@ -450,28 +451,28 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: "customer@gmail.com", fontSize: font14),
+                              text:customerData.email.isEmpty?"Nil":customerData.email, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Location",
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text: "Location Name", fontSize: font14),
+                          Text_Widget(text:customerData.location, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Street Name",
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text: "Street Name", fontSize: font14),
+                          Text_Widget(text: customerData.streetName, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Main Road",
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text: "Road Name", fontSize: font14),
+                          Text_Widget(text: customerData.mainRoad, fontSize: font14),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -516,7 +517,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: "Rainbow Water LLC", fontSize: font14),
+                              text: customerData.previousSupplier, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Remarks",
@@ -524,7 +525,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: "Proffered deliver time 8 AM- 12 PM",
+                              text: customerData.remarks,
                               fontSize: font14),
                         ],
                       ),
@@ -559,92 +560,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               );
             }),
-            // Padding(
-            //   padding: const EdgeInsets.symmetric(horizontal: 16),
-            //   child: Row(
-            //     children: [
-            //       Expanded(
-            //         child: InkWell(
-            //           onTap: () {
-            //             Navigator.push(
-            //               context,
-            //               MaterialPageRoute(
-            //                   builder: (context) => ActivityScreen()),
-            //             );
-            //           },
-            //           child: Container(
-            //             padding: const EdgeInsets.only(left: 15),
-            //             decoration: BoxDecoration(
-            //               borderRadius: BorderRadius.circular(14),
-            //               color: whiteFFFF,
-            //             ),
-            //             child: Row(
-            //               children: [
-            //                 Text_Widget(
-            //                   text: "Activity",
-            //                   fontSize: font14,
-            //                 ),
-            //                 const Spacer(),
-            //                 IconButton(
-            //                   onPressed: () {
-            //                     Navigator.push(
-            //                       context,
-            //                       MaterialPageRoute(
-            //                           builder: (context) => ActivityScreen()),
-            //                     );
-            //                   },
-            //                   icon: Icon(
-            //                     Icons.navigate_next_outlined,
-            //                   ),
-            //                 ),
-            //               ],
-            //             ),
-            //           ),
-            //         ),
-            //       ),
-            //       sizedBoxWT5,
-            //       Expanded(
-            //         child: InkWell(
-            //           onTap: () {
-            //             Navigator.push(
-            //               context,
-            //               MaterialPageRoute(
-            //                   builder: (context) => SalesScreen()),
-            //             );
-            //           },
-            //           child: Container(
-            //             padding: const EdgeInsets.only(left: 15),
-            //             decoration: BoxDecoration(
-            //               borderRadius: BorderRadius.circular(14),
-            //               color: whiteFFFF,
-            //             ),
-            //             child: Row(
-            //               children: [
-            //                 Text_Widget(
-            //                   text: "Sales",
-            //                   fontSize: font14,
-            //                 ),
-            //                 const Spacer(),
-            //                 IconButton(
-            //                   onPressed: () {
-            //                     Navigator.push(
-            //                       context,
-            //                       MaterialPageRoute(
-            //                           builder: (context) => SalesScreen()),
-            //                     );
-            //                   },
-            //                   icon: Icon(
-            //                     Icons.navigate_next_outlined,
-            //                   ),
-            //                 ),
-            //               ],
-            //             ),
-            //           ),
-            //         ),
-            //       ),
-            //     ],
-            //   ),
-            // ),
             Consumer<MainProvider>(builder: (context, value, child) {
               return InkWell(
                 onTap: () {
@@ -681,14 +596,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       const Spacer(),
                       IconButton(
                         onPressed: () {
+
                           Navigator.push(
                             context,
-                            MaterialPageRoute(
-                                builder: (context) =>
-                                    ServiceAgreementsScreenCustomerDetails()),
+                            MaterialPageRoute(builder: (context) => ServiceAgreementsScreenCustomerDetails()),
                           );
                         },
-                        icon: Icon(
+                        icon: const Icon(
                           Icons.navigate_next_outlined,
                         ),
                       ),

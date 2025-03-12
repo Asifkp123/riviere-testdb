@@ -11,6 +11,7 @@ import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 
 class CompletedSalesDetailsScreen extends StatelessWidget {
   CompletedSalesDetailsScreen({super.key});
@@ -36,7 +37,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
               sizedBoxHT10,
               Container(
                 margin: EdgeInsets.only(top: 16),
@@ -225,7 +226,7 @@ class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
               sizedBoxHT10,
               Container(
                 margin: EdgeInsets.only(top: 16),

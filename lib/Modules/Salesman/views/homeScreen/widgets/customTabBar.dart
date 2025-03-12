@@ -136,21 +136,21 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
                   selectedCategory == "Pending" ? Colors.white : Colors.black,
             ),
             sizedBoxWT10,
-            if (showServiceTab == true)
-              BasicButton_Widget_PhoneOrder(
-                text: "Service Requests",
-                text1: '1',
-                onPressed: () {
-                  phoneOrderValue.selectCategoryPhoneOrder("Service Requests");
-                  onCategorySelected("Service Requests");
-                },
-                backgroundColor: selectedCategory == "Service Requests"
-                    ? blue3F9D
-                    : const Color.fromRGBO(243, 243, 243, 1),
-                textColor: selectedCategory == "Service Requests"
-                    ? Colors.white
-                    : Colors.black,
-              ),
+            // if (showServiceTab == true)
+            //   BasicButton_Widget_PhoneOrder(
+            //     text: "Service Requests",
+            //     text1: '1',
+            //     onPressed: () {
+            //       phoneOrderValue.selectCategoryPhoneOrder("Service Requests");
+            //       onCategorySelected("Service Requests");
+            //     },
+            //     backgroundColor: selectedCategory == "Service Requests"
+            //         ? blue3F9D
+            //         : const Color.fromRGBO(243, 243, 243, 1),
+            //     textColor: selectedCategory == "Service Requests"
+            //         ? Colors.white
+            //         : Colors.black,
+            //   ),
             sizedBoxWT10,
             BasicButton_Widget_PhoneOrder(
               text: "Completed",
