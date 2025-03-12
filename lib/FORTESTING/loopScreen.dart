@@ -19,7 +19,7 @@ class _LoopScreenState extends State<LoopScreen> {
   @override
   void initState() {
     super.initState();
-    enquiriesData = generateBulkData(100); // Initialize here
+    enquiriesData = generateBulkData(30); // Initialize here
   }
 
   List<Map<String, dynamic>> generateBulkData(int count) {
@@ -32,21 +32,24 @@ class _LoopScreenState extends State<LoopScreen> {
         "NAME": "User $i",
         "PHONE": "12345678${i.toString().padLeft(2, '0')}",
         "EMAIL": "user$i@example.com",
-        "is_bachelor": i % 2 == 0 ? "YES" : "NO",
-        "is_existing_customer": i % 3 == 0 ? "YES" : "NO",
+        "BACHELOR": i % 2 == 0 ? "YES" : "NO",
+        "EXISTING_CUSTOMER": i % 3 == 0 ? "YES" : "NO",
         "SAME_AS_MOBILE": i % 2 == 0 ? "YES" : "NO",
         "DND_STATUS": i % 2 == 0 ? "YES" : "NO",
         "BUILDING_NAME": "Building ${["A", "B", "C", "D", "E","F","G","H","I"][i % 5]}",
+        // "BUILDING_NAME": "Building ${["C",]}",
         "BUILDING_NUMBER": "$i" + "01",
         "REQUIRED_BOTTLES": i % 5 + 1,  // Store as integer
-        "FLOOR": (i % 5 + 1).toString(),
+        "FLOOR": (i % 2 + 1).toString(),
         "ROOM_NUMBER": "$i" + "01",
         "ENQUIRY_STATUS": 'SAVED',
         "FOLLOWUP_STATUS": 'NOT_VIEWED',
+          "RECENTLY_ADDED": 'YES',
+          "VACATION_STATUS": 'YES',
         "BOTTLE_PRICE": 6.5,
         "LOCATION": i % 2 == 0 ? "Downtown" : "Uptown",
         "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-        "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"][i % 5],
+        "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Thursday", "Saturday","Sunday"][i % 5],
         "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4], // Fixed index
       });
     }

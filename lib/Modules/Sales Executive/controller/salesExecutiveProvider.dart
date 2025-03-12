@@ -284,7 +284,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
   double waterPrice=0;
 
   Future<void> fetchFiveGallonBottlePrice(String region) async {
-    print("WWWWWWWWWWWWWWWWW : "+region);
+    debugPrint("WWWWWWWWWWWWWWWWW : "+region);
     try {
       final docSnapshot = await db
           .collection("FIVE_GALLON_BOTTLE")
@@ -296,8 +296,8 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
 
         fiveGallonBottlePrice = (map["BOTTLE_PRICE"] as num? ?? 0).toDouble();
         waterPrice = (map["WATER_PRICE"] as num? ?? 0).toDouble();
-print("fiveGallonBottlePrice $fiveGallonBottlePrice");
-print("waterPrice $waterPrice");
+debugPrint("fiveGallonBottlePrice $fiveGallonBottlePrice");
+debugPrint("waterPrice $waterPrice");
         notifyListeners();
       } else {
         // Handle case where document doesn't exist
@@ -307,7 +307,7 @@ print("waterPrice $waterPrice");
       }
     } catch (e) {
       // Error handling
-      print('Error fetching five gallon bottle price: $e');
+      debugPrint('Error fetching five gallon bottle price: $e');
       fiveGallonBottlePrice = 0.0;
       waterPrice = 0.0;
       notifyListeners();
@@ -318,7 +318,7 @@ double fiveGallonTotalPrize=0;
   void increaseDepositQuantity() {
     depositQuantity++;
     fiveGallonTotalPrize = depositQuantity * (fiveGallonBottlePrice+waterPrice)+ facilityQuantity*waterPrice;
-    print("ddddddddddddddddddd : $fiveGallonTotalPrize");
+    debugPrint("ddddddddddddddddddd : $fiveGallonTotalPrize");
     notifyListeners();
   }
   void decreaseDepositQuantity() {
@@ -376,7 +376,7 @@ List<ProductModel>accessoriesList=[];
 List<ProductModel>productsList=[];
 
   Future<void> fetchPetBottlesAndAccessories(String region) async {
-    print("Fetching products for region: $region");
+    debugPrint("Fetching products for region: $region");
 
     try {
       petBottleList.clear();
@@ -422,12 +422,12 @@ List<ProductModel>productsList=[];
         accessoriesList = productsList
             .where((item) => item.productCategory == "Accessories")
             .toList();
-        print("wwwwwwwwwwwww fetching products : ${productsList.length}");
+        debugPrint("wwwwwwwwwwwww fetching products : ${productsList.length}");
 
         notifyListeners();
       }
     } catch (error) {
-      print("Error fetching products: ${productsList.length}");
+      debugPrint("Error fetching products: ${productsList.length}");
     }
   }
 
@@ -526,11 +526,11 @@ List<ProductModel>productsList=[];
             isSelected: false
           );
         }).toList();
-print("manualCouponList : ${manualCouponList.length}");
+debugPrint("manualCouponList : ${manualCouponList.length}");
         notifyListeners();
       }
     } catch (e) {
-      print('Error fetching coupons by region: $e');
+      debugPrint('Error fetching coupons by region: $e');
 
     }
   }
@@ -674,12 +674,14 @@ fetchCustomerCategory(){
     HashMap<String, Object> customerMap = HashMap();
     DateTime now = DateTime.now();
     String enquiryId="";
+    String recentlyAdded="NO";
     String customerId="";
     if(fromWhere=="NEW"){
       enquiryId=docId;
       String newCode = docId.replaceFirst("EN", "");
       customerId= "CT$newCode";
-    } else{
+    }
+    else{
       enquiryId=docId;
       String newCode = docId.replaceFirst("EN", "");
       customerId= "CT$newCode";
@@ -687,7 +689,7 @@ fetchCustomerCategory(){
     String enquiryStatus="";
 if(addedType=="Continue"){
   enquiryStatus="SALE";
-  print("added tpe "+addedType);
+  debugPrint("added tpe $addedType");
 }else {
   enquiryStatus="SAVED";
 }
@@ -726,6 +728,7 @@ if(addedType=="Continue"){
     enquiryMap["ROOM_NUMBER"]=enquiryCustomerRoomNumberCt.text;
     enquiryMap["NUMBER_OF_DISPENSER"]=enquiryCustomerNoOfDispenserCt.text.isNotEmpty?int.parse(enquiryCustomerNoOfDispenserCt.text):0;
     enquiryMap["DND_STATUS"]=enquiryDndStatus?"YES":"NO";
+    enquiryMap["VACATION_STATUS"]="NO";
     enquiryMap["REMARKS"]=enquiryCustomerRemarkCt.text;
     enquiryMap["DELIVERY_DAY"]=enquiryCustomerDeliveryDayCt.text;
     enquiryMap["LOCATION"]=enquiryCustomerLocationCt.text;
@@ -794,6 +797,7 @@ if(addedType=="Continue"){
     }
 
     if(addedType=="Continue"){
+      recentlyAdded="YES";
       customerMap["ENQUIRY_ID"]=enquiryId;
       customerMap["ENQUIRY_DATE"]=now;
       customerMap["CUSTOMER_STATUS"]="ACTIVE";
@@ -832,6 +836,7 @@ if(addedType=="Continue"){
       customerMap["NUMBER_OF_DISPENSER"] = enquiryCustomerNoOfDispenserCt.text.isNotEmpty ?
       int.parse(enquiryCustomerNoOfDispenserCt.text) : 0;
       customerMap["DND_STATUS"] = enquiryDndStatus ? "YES" : "NO";
+      enquiryMap["VACATION_STATUS"]="NO";
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
       customerMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
@@ -845,6 +850,7 @@ if(addedType=="Continue"){
       customerMap["FOLLOW_UP_DATE"] = enquiryFollowUpDate;
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
+      customerMap["RECENTLY_ADDED"]="YES";
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }
 
@@ -861,6 +867,8 @@ if(addedType=="Continue"){
         enquiryCustomerBuildingNumberCt.text,
         enquiryDndStatus ? "YES" : "NO",
         enquiryStatus,
+        recentlyAdded,
+        'NO',
         "NOT_VIEWED",
         enquiryCustomerRoomNumberCt.text,
         enquiryCustomerFloorCt.text,
@@ -1115,7 +1123,7 @@ if(fromWhere == "NEW"){
     }
   }
   clearPickUpControllers(){
-    print("lkkkkkkkkkkkkkkkkkklc");
+    debugPrint("lkkkkkkkkkkkkkkkkkklc");
     enquiryCustomerRemarkCt.clear();
     enquiryCustomerFollowUpDateCt.clear();
     followUpDate=null;
@@ -1239,7 +1247,7 @@ editFollowUpDate(DateTime followUpDate){
       );
       clearPickUpControllers();
     } catch (e) {
-      print("Error updating follow-up history: $e");
+      debugPrint("Error updating follow-up history: $e");
     }
   }
 
@@ -1292,7 +1300,7 @@ editFollowUpDate(DateTime followUpDate){
         notifyListeners();
       }
     } catch (error) {
-      print("Error fetching locations: $error");
+      debugPrint("Error fetching locations: $error");
     }
   }
 
@@ -1323,12 +1331,12 @@ editFollowUpDate(DateTime followUpDate){
           );
         }).toList();
         filteredBuildingsList=buildingsList;
-        print("fetching buildings length: ${filteredBuildingsList.length}");
+        debugPrint("fetching buildings length: ${filteredBuildingsList.length}");
 
         notifyListeners();
       }
     } catch (error) {
-      print("Error fetching buildings: $error");
+      debugPrint("Error fetching buildings: $error");
     }
   }
 
@@ -1352,7 +1360,7 @@ editFollowUpDate(DateTime followUpDate){
         notifyListeners();
       }
     } catch (error) {
-      print("Error fetching : $error");
+      debugPrint("Error fetching : $error");
     }
   }
 
@@ -1428,7 +1436,7 @@ setLocation(String location){
   }
 
 setSelectedLocation(){
-    print("dddddddddddddd "+enquiryCustomerLocationCt.text);
+    debugPrint("dddddddddddddd "+enquiryCustomerLocationCt.text);
   filteredLocationList =locationList
       .where((location) => location.locationName.toLowerCase()
       .contains(enquiryCustomerLocationCt.text.toLowerCase()))
@@ -1436,7 +1444,7 @@ setSelectedLocation(){
   notifyListeners();
 }
 setSelectedBuildingName(){
-    print("dddddddddddddd ${enquiryCustomerBuildingNameCt.text}");
+    debugPrint("dddddddddddddd ${enquiryCustomerBuildingNameCt.text}");
     filteredBuildingsList =buildingsList
       .where((location) => location.buildingName.toLowerCase()
       .contains(enquiryCustomerBuildingNameCt.text.toLowerCase()))
@@ -1500,7 +1508,7 @@ setSelectedCurrentSupplier(){
   fetchSalesExecutiveRoutes(String staffId) async {
     addEnquiryRouteList.clear();
     salesExecutiveRouteList.clear();
-    print("ddjsnfnunfun $staffId");
+    debugPrint("ddjsnfnunfun $staffId");
     try {
       final docSnapshot = await db.collection("STAFF_DETAILS").doc(staffId).get();
       if (docSnapshot.exists) {
@@ -1515,7 +1523,7 @@ setSelectedCurrentSupplier(){
         notifyListeners();
       }
     } catch (error) {
-      print("Error fetching sales executive routes: $error");
+      debugPrint("Error fetching sales executive routes: $error");
     }
   }
   var outputDateFormat = DateFormat('dd-MM-yyyy');
@@ -1618,6 +1626,8 @@ homeListLoaderOn(){
           map["ROUTE"] ?? "",
           map["BUILDING_NUMBER"] ?? "",
           map["DND_STATUS"] ?? "",
+          map["RECENTLY_ADDED"] ?? "",
+            map["VACATION_STATUS"] ?? "",
           map["ENQUIRY_STATUS"] ?? '',
           map["FOLLOWUP_STATUS"] ?? '',
           map["ROOM_NUMBER"] ?? '',
@@ -1754,7 +1764,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
   customersList.clear();
   filterCustomersList.clear();
   searchAllCustomersList.clear();
-  print("iiiiiiiiiiii "+userId);
+  debugPrint("iiiiiiiiiiii "+userId);
   QuerySnapshot querySnapshot;
   switch(fromWhere){
     case "Referral":
@@ -1792,6 +1802,8 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
             map["ROUTE"] ?? "",
             map["BUILDING_NUMBER"] ?? "",
             map["DND_STATUS"] ?? "",
+            map["RECENTLY_ADDED"] ?? "",
+            map["VACATION_STATUS"] ?? "",
             map["ENQUIRY_STATUS"] ?? '',
             map["FOLLOWUP_STATUS"] ?? '',
             map["ROOM_NUMBER"] ?? '',
@@ -1937,6 +1949,8 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["ROUTE"] ?? "",
           map["BUILDING_NUMBER"] ?? "",
           map["DND_STATUS"] ?? "",
+          map["RECENTLY_ADDED"] ?? "",
+          map["VACATION_STATUS"] ?? "",
           map["ENQUIRY_STATUS"] ?? '',
           map["FOLLOWUP_STATUS"] ?? '',
           map["ROOM_NUMBER"] ?? '',
@@ -1976,7 +1990,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
 
     if (pickedDate == null) return; // If user cancels, do nothing.
     if (fromWhere == "FROM_DATE") {
-      print("entered to from");
+      debugPrint("entered to from");
       customerCalenderFromDate = pickedDate;
       customerFromDateCt.text = outputDateFormat.format(pickedDate);
       customerToDateCt.clear();
@@ -2239,7 +2253,7 @@ loadSalesReport(bool value){
               Map<String, dynamic> couponMap = map['COUPONS'];
               couponNames = couponMap.values.map<String>((coupon) => coupon["NAME"].toString()).toList();
             } else {
-              print("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
+              debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
             }
           }
 
@@ -2343,7 +2357,7 @@ loadSalesReport(bool value){
             Map<String, dynamic> couponMap = map['COUPONS'];
             couponNames = couponMap.values.map<String>((coupon) => coupon["NAME"].toString()).toList();
           } else {
-            print("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
+            debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
           }
         }
         salesReportListForSe.add(SalesReportModelForSe(
@@ -2427,7 +2441,7 @@ loadSalesReport(bool value){
              Map<String, dynamic> couponMap = map['COUPONS'];
              couponNames = couponMap.values.map<String>((coupon) => coupon["NAME"].toString()).toList();
            } else {
-             print("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
+             debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
            }
          }
          salesReportListForSe.add(SalesReportModelForSe(

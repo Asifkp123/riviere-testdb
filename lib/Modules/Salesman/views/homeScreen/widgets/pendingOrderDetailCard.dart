@@ -28,7 +28,8 @@ class PendingOrderDetailCard extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        callNext(SalesDetailsScreenShareToDriver(), context);
+        // callNext(SalesDetailsScreenShareToDriver(), context);
+        callNext(SalesDetailsScreen(), context);
       },
       child: Container(
         width: double.infinity,
@@ -41,12 +42,13 @@ class PendingOrderDetailCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
+                // Left Section: Customer Category
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  //  constraints: BoxConstraints(maxWidth: width/1.8,),
                   decoration: BoxDecoration(
                     color: blueF3FF,
                     borderRadius: BorderRadius.circular(16),
@@ -59,10 +61,9 @@ class PendingOrderDetailCard extends StatelessWidget {
                         size: 13,
                       ),
                       Padding(
-                        padding:
-                            const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                        padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
-                          text:items.customerCategory,
+                          text: items.customerCategory,
                           fontSize: font11,
                           color: blue3F9D,
                         ),
@@ -70,35 +71,45 @@ class PendingOrderDetailCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Expanded(
+
+                // Right Section: Icons Row
+                Expanded(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Stack(
-                        children: [
-                          SizedBox(
-                            width: 30,
-                            child: Icon(
-                              Icons.circle,
-                              size: 14,
-                              color: greenCF08,
+
+                      if (items.recentlyAdded == "YES")
+                        const Icon(
+                          Icons.circle,
+                          size: 13.5,
+                          color: greenCF08,
+                        ),
+                      if (items.dndStatus == "YES")
+                        const Icon(
+                          Icons.remove_circle,
+                          size: 13.5,
+                          color: red30000,
+                        ),
+
+                      if (items.vacationStatus == "YES")
+                        CircleAvatar(
+                          radius: 6,
+                          backgroundColor: yellowD200,
+                          child: Center(
+                            child: Image.asset(
+                              'assets/icons/markVacation_Img.png',
+                              color: whiteFFFF,
+                              fit: BoxFit.cover,
+                              scale: 6,
                             ),
                           ),
-                          Positioned(
-                            right: 0,
-                            child: Icon(
-                              Icons.remove_circle,
-                              size: 14,
-                              color: red30000,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
                     ],
                   ),
                 ),
               ],
             ),
+
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -149,139 +160,134 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        // callNext(AddRegionScreen(),context);
+        callNext(SalesDetailsScreen(), context);
       },
-      child: InkWell(
-        onTap: () {
-          callNext(SalesDetailsScreen(), context);
-        },
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            color: whiteFFFF,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                    decoration: BoxDecoration(
-                      color: blueF3FF,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          CupertinoIcons.person,
-                          color: blue3F9D,
-                          size: 13,
-                        ),
-                        Padding(
-                          padding:
-                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
-                          child: Text_Widget(
-                            text: 'Residence Customer',
-                            fontSize: font11,
-                            color: blue3F9D,
-                          ),
-                        ),
-                      ],
-                    ),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(15),
+          color: whiteFFFF,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Stack(
-                          children: [
-                            SizedBox(
-                              width: 30,
-                              child: Icon(
-                                Icons.circle,
-                                size: 14,
-                                color: greenCF08,
-                              ),
-                            ),
-                            Positioned(
-                              right: 0,
-                              child: Icon(
-                                Icons.remove_circle,
-                                size: 14,
-                                color: red30000,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Spacer(),
-                  // if (isFromSalesmanRoute)
-                  //   Container(
-                  //     padding: EdgeInsets.symmetric(horizontal: 7),
-                  //     height: 30,
-                  //     decoration: BoxDecoration(
-                  //         color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-                  //     child: Row(
-                  //       children: [
-                  //         Image.asset("assets/icons/updateTimeIcon.png"),
-                  //         sizedBoxWT5,
-                  //         Center(
-                  //           child: Text_Widget(
-                  //             text: "12.30",
-                  //             fontSize: 10,
-                  //             fontweight: FontWeight.w400,
-                  //           ),
-                  //         )
-                  //       ],
-                  //     ),
-                  //   )
-                  // else
-                  //   Consumer<SalesmenHomescreenController>(
-                  //     builder: (context, ref, child) {
-                  //       return ref.isUpdateDeliveryTime == true &&
-                  //               customerName == 'Customer Name 1'
-                  //           ? EditDeliveryTimeButton()
-                  //           : UpdateDeliveryTimeButton();
-                  //     },
-                  //   ),
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
+                  child: Row(
                     children: [
-                      const Icon(
-                        Icons.corporate_fare_outlined,
-                        color: black0000,
-                        size: 24,
+                      Icon(
+                        CupertinoIcons.person,
+                        color: blue3F9D,
+                        size: 13,
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(left: 8),
+                        padding:
+                        const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
-                          text: 'Demo Building Name',
-                          fontSize: font14,
-                          fontweight: wt500,
+                          text: 'Residence Customer',
+                          fontSize: font11,
+                          color: blue3F9D,
                         ),
-                      )
+                      ),
                     ],
                   ),
+                ),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Stack(
+                        children: [
+                          SizedBox(
+                            width: 30,
+                            child: Icon(
+                              Icons.circle,
+                              size: 14,
+                              color: greenCF08,
+                            ),
+                          ),
+                          Positioned(
+                            right: 0,
+                            child: Icon(
+                              Icons.remove_circle,
+                              size: 14,
+                              color: red30000,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                // Spacer(),
+                // if (isFromSalesmanRoute)
+                //   Container(
+                //     padding: EdgeInsets.symmetric(horizontal: 7),
+                //     height: 30,
+                //     decoration: BoxDecoration(
+                //         color: blueF3FF, borderRadius: BorderRadius.circular(13)),
+                //     child: Row(
+                //       children: [
+                //         Image.asset("assets/icons/updateTimeIcon.png"),
+                //         sizedBoxWT5,
+                //         Center(
+                //           child: Text_Widget(
+                //             text: "12.30",
+                //             fontSize: 10,
+                //             fontweight: FontWeight.w400,
+                //           ),
+                //         )
+                //       ],
+                //     ),
+                //   )
+                // else
+                //   Consumer<SalesmenHomescreenController>(
+                //     builder: (context, ref, child) {
+                //       return ref.isUpdateDeliveryTime == true &&
+                //               customerName == 'Customer Name 1'
+                //           ? EditDeliveryTimeButton()
+                //           : UpdateDeliveryTimeButton();
+                //     },
+                //   ),
+              ],
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.corporate_fare_outlined,
+                      color: black0000,
+                      size: 24,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: Text_Widget(
+                        text: 'Demo Building Name',
+                        fontSize: font14,
+                        fontweight: wt500,
+                      ),
+                    )
+                  ],
+                ),
 
-                ],
-              ),
-              CustomerCardWidget(
-                // customereName: customerName,
-              )
-            ],
-          ),
+              ],
+            ),
+            CustomerCardWidget(
+              // customereName: customerName,
+            )
+          ],
         ),
       ),
     );

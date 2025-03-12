@@ -10,6 +10,8 @@ class EnquiryModel {
   String route;
   String buildingNumber;
   String dndStatus;
+  String recentlyAdded;
+  String vacationStatus;
   String enquiryStatus;
   String followUpStatus;
   String roomNumber;
@@ -29,6 +31,8 @@ class EnquiryModel {
       this.route,
       this.buildingNumber,
       this.dndStatus,
+      this.recentlyAdded,
+      this.vacationStatus,
       this.enquiryStatus,
       this.followUpStatus,
       this.roomNumber,
@@ -50,9 +54,11 @@ class EnquiryModel {
       "CT1740056145380",
       "188",
       "101",
-      "Active",
+      "NO",
+      "NO",
+      "NO",
+      "SAVED",
       "NOT_VIEWED",
-      "New",
       "201",
       "2",
       5,
@@ -74,6 +80,8 @@ class EnquiryModel {
       map["ROUTE"] ?? "",
       map["BUILDING_NUMBER"] ?? "",
       map["DND_STATUS"] ?? "",
+      map["RECENTLY_ADDED"] ?? "",
+      map["VACATION_STATUS"] ?? "",
       map["ENQUIRY_STATUS"] ?? "",
       map["FOLLOWUP_STATUS"] ?? "",
       map["ROOM_NUMBER"] ?? "",
@@ -97,6 +105,8 @@ class EnquiryModel {
       "ROUTE": route,
       "BUILDING_NUMBER": buildingNumber,
       "DND_STATUS": dndStatus,
+      "RECENTLY_ADDED": recentlyAdded,
+      "VACATION_STATUS": vacationStatus,
       "ENQUIRY_STATUS": enquiryStatus,
       "FOLLOWUP_STATUS": followUpStatus,
       "ROOM_NUMBER": roomNumber,

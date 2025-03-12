@@ -37,13 +37,16 @@ class CompactModePendingDeliveryCardList extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
-                Text_Widget(
-                  text: "No data found",
-                  fontSize: font14,
-                  fontweight: wt500,
-                  color: Colors.black,
+                CircleAvatar(
+                  backgroundColor: Colors.white,
+                  radius: 32,
+                  child: Image.asset("assets/images/Vector (5).png",scale: 4,),
                 ),
+                sizedBoxHT10,
+                const Text_Widget(text: "No Orders Pending!", fontSize: 13,fontweight: FontWeight.w500,),
+                sizedBoxHT5,
+                const Text_Widget(text: "All orders have been successfully completed", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
+                sizedBoxHT15,
               ],
             ),
           );
@@ -207,7 +210,7 @@ class BuildingTile extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         shrinkWrap: true,
         itemCount: building.floorsList.length,
-        itemBuilder: (context, index) {
+        itemBuilder: (context56, index) {
           return FloorTile(
             building: building,
             floor: building.floorsList[index],
@@ -315,7 +318,7 @@ class FloorTile extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       itemCount: floor.enquiries.length,
-      itemBuilder: (context, index) {
+      itemBuilder: (context56, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
           child: PendingOrderDetailCard(items: floor.enquiries[index]),
