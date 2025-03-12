@@ -20,6 +20,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
    getRoutes();
   getAllProducts();
    getAllStaffDetails();
+   getStockTranfer();
   }
 
 
@@ -339,7 +340,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     if (unloadedProductsWithQuantity.isNotEmpty) {
       db.collection("STOCK_TRANSFER").doc(DateTime.now().millisecondsSinceEpoch.toString()).set({
-        "ROUTE_NUMBER": selectedRoute,
+        "ROUTE_NUMBER": assignedRoutes,
         "REGION_NAME": '',
         "REGION_ID": '',
         "TRANSFER_TYPE": "UNLOADED",
@@ -358,6 +359,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "APPROVED_USER TYPE": '',
       });
     }
+    // Clear controllers after submission
+    for (var product in loadedProductsWithQuantity) {
+      product.controller.clear();
+    }
+
+    for (var product in unloadedProductsWithQuantity) {
+      product.controller.clear();
+    }
+
+    // Clear gallon and bottle controllers
+    loadingFiveGallonBottleController.clear();
+    loadedEmptyFiveGallonBottleController.clear();
+    unloadedFiveGallonBottleController.clear();
+    unloadedEmptyFiveGallonBottleController.clear();
   }
 
   // getStockTranfer...
@@ -494,6 +509,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
   StaffDetailsClass? currentStaffDetails;
   List<StaffDetailsClass> loginStoreOperatorList = [];
   Map<String, List<StaffDetailsClass>> regionSalesExecutives = {};
+
+  List<String> get assignedRoutes {
+    return currentStaffDetails?.staffRoute ?? [];
+  }
 
 // Helper function to safely convert to List<String>
 
@@ -669,5 +688,159 @@ class DbProviderForStoreOperator with ChangeNotifier {
   TextEditingController searchControllerForSalesExecutive = TextEditingController();
   TextEditingController searchControllerForRoutes = TextEditingController();
 
+  Future<void> getStockTransferForRoute(String routeName) async {
+    try {
 
+      loadingList.clear();
+
+      // Query Firestore for documents matching the route number
+      var data = await db.collection("STOCK_TRANSFER")
+          .where("ROUTE_NUMBER", isEqualTo: routeName)
+          .where("TRANSFER_TYPE", isEqualTo: "LOADED")
+          .get();
+
+      if (data.docs.isEmpty) {
+        print("No stock transfer data found for route: $routeName");
+        notifyListeners(); // Notify even if empty to update UI
+        return;
+      }
+
+      // Process the documents
+      for (var doc in data.docs) {
+        // Process "OTHER_PRODUCTS" array from Firebase
+        List<dynamic> otherProducts = doc["OTHER_PRODUCTS"] ?? [];
+
+        for (var product in otherProducts) {
+          // Create LoadedClass objects and add them to loadingList
+          var loadedItem = LoadedClass(
+            productName: product['productName'] ?? '',
+            productCategory: product['productCategory'] ?? '', // This includes "Pet Bottles" or "Accessories"
+            productId: product['productId'] ?? '',
+            quantity: product['quantity'] ?? 0,
+          );
+
+          // Set the controller text to the quantity value from Firebase
+          loadedItem.controller.text = loadedItem.quantity.toString();
+
+          // Add to the loading list
+          loadingList.add(loadedItem);
+        }
+
+        // Notify listeners that data has changed
+        notifyListeners();
+        print("Loaded ${loadingList.length} products for route $routeName");
+      }
+    } catch (e) {
+      print("Error getting stock transfers for route $routeName: $e");
+      notifyListeners(); // Notify even on error to update UI
+    }
+  }
+
+  void calculateAndUpdateRemainingStock() {
+    if (stockTransferData == null) return;
+
+    // ലോഡഡ് പെറ്റ് ബോട്ടിലുകളും ആക്സസറീസും ശേഖരിക്കുക
+    List<Map<String, dynamic>> loadedPetBottles = [];
+    List<Map<String, dynamic>> loadedAccessories = [];
+
+    // അൺലോഡഡ് പെറ്റ് ബോട്ടിലുകളും ആക്സസറീസും ശേഖരിക്കുക
+    List<Map<String, dynamic>> unloadedPetBottles = [];
+    List<Map<String, dynamic>> unloadedAccessories = [];
+
+    if (stockTransferData?.otherProducts != null) {
+      Map<String, dynamic> otherProducts =
+      stockTransferData!.otherProducts as Map<String, dynamic>;
+
+      // ലോഡഡ് ലിസ്റ്റ് പ്രോസസ് ചെയ്യുക
+      if (otherProducts.containsKey('LOADED')) {
+        List<dynamic> loadedProducts = otherProducts['LOADED'] as List<dynamic>;
+
+        for (var product in loadedProducts) {
+          if (product is Map) {
+            String category = product['productCategory']?.toString() ?? '';
+            if (category == 'Pet Bottles') {
+              loadedPetBottles.add(Map<String, dynamic>.from(product));
+            } else if (category == 'Accessories') {
+              loadedAccessories.add(Map<String, dynamic>.from(product));
+            }
+          }
+        }
+      }
+
+      // അൺലോഡഡ് ലിസ്റ്റ് പ്രോസസ് ചെയ്യുക
+      if (otherProducts.containsKey('UNLOADED')) {
+        List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<dynamic>;
+
+        for (var product in unloadedProducts) {
+          if (product is Map) {
+            String category = product['productCategory']?.toString() ?? '';
+            if (category == 'Pet Bottles') {
+              unloadedPetBottles.add(Map<String, dynamic>.from(product));
+            } else if (category == 'Accessories') {
+              unloadedAccessories.add(Map<String, dynamic>.from(product));
+            }
+          }
+        }
+      }
+    }
+
+    // ബാക്കിയുള്ള ഇൻവെന്ററി കണക്കാക്കുക
+    Map<String, dynamic> remainingInventory = calculateRemainingInventory(
+        stockTransferData!,
+        loadedPetBottles,
+        unloadedPetBottles,
+        loadedAccessories,
+        unloadedAccessories
+    );
+
+    // loadingList അപ്ഡേറ്റ് ചെയ്യുക (ഇത് RouteScreen_StoreOperator-ൽ ഉപയോഗിക്കുന്നു)
+    // ആദ്യം പെറ്റ് ബോട്ടിലുകൾ അപ്ഡേറ്റ് ചെയ്യുക
+    List<Map<String, dynamic>> remainingPetBottles =
+    remainingInventory['remainingPetBottles'] as List<Map<String, dynamic>>;
+
+    // ആദ്യം നിലവിലുള്ള പെറ്റ് ബോട്ടിലുകൾ loadingList-ൽ നിന്നും നീക്കം ചെയ്യുക
+    loadingList.removeWhere((item) => item.productCategory == "Pet Bottles");
+
+    // പുതിയ ബാക്കിയുള്ള പെറ്റ് ബോട്ടിലുകൾ ചേർക്കുക
+    for (var bottle in remainingPetBottles) {
+      LoadedClass newItem = LoadedClass(
+        productName: bottle['productName'] ?? '',
+        productCategory: 'Pet Bottles',
+        productId: bottle['productId'] ?? '',
+        quantity: bottle['quantity'] ?? 0,
+      );
+
+      // ക്വാണ്ടിറ്റി controller-ലേക്ക് സെറ്റ് ചെയ്യുക
+      newItem.controller.text = newItem.quantity.toString();
+
+      // loadingList-ലേക്ക് ചേർക്കുക
+      loadingList.add(newItem);
+    }
+
+    // ആക്സസറീസ് അപ്ഡേറ്റ് ചെയ്യുക
+    List<Map<String, dynamic>> remainingAccessories =
+    remainingInventory['remainingAccessories'] as List<Map<String, dynamic>>;
+
+    // നിലവിലുള്ള ആക്സസറീസ് നീക്കം ചെയ്യുക
+    loadingList.removeWhere((item) => item.productCategory == "Accessories");
+
+    // പുതിയ ബാക്കിയുള്ള ആക്സസറീസ് ചേർക്കുക
+    for (var accessory in remainingAccessories) {
+      LoadedClass newItem = LoadedClass(
+        productName: accessory['productName'] ?? '',
+        productCategory: 'Accessories',
+        productId: accessory['productId'] ?? '',
+        quantity: accessory['quantity'] ?? 0,
+      );
+
+      // ക്വാണ്ടിറ്റി controller-ലേക്ക് സെറ്റ് ചെയ്യുക
+      newItem.controller.text = newItem.quantity.toString();
+
+      // loadingList-ലേക്ക് ചേർക്കുക
+      loadingList.add(newItem);
+    }
+
+    // UI അപ്ഡേറ്റ് ചെയ്യാൻ notifyListeners വിളിക്കുക
+    notifyListeners();
+  }
 }

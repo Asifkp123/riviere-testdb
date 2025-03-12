@@ -1015,9 +1015,12 @@ class RouteListWidget extends StatelessWidget {
     filteredRoutesNotifier.value = userRoutes;
   }
 
-  void _navigateToScreen(BuildContext context, String status) {
+  void _navigateToScreen(BuildContext context, String routeName, String status) {
     if (status == "Pending") {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => RouteScreen_StoreOperator()));
+        Navigator.push(context, MaterialPageRoute(
+          builder: (context) => RouteScreen_StoreOperator(),
+          settings: RouteSettings(arguments:routeName ),
+        ));
     } else if (status == "Approval Pending") {
       Navigator.push(context, MaterialPageRoute(builder: (context) => RouteScreen_StoreOperator()));
     } else if (status == "Closed") {
@@ -1139,7 +1142,8 @@ class RouteListWidget extends StatelessWidget {
                               ),
                               InkWell(
                                 onTap: () {
-                                  _navigateToScreen(context, status);
+                                  // value.getStockTranfer();
+                                  _navigateToScreen(context, routeName, status);
                                 },
                                 child: FittedBox(
                                   child: Text_Widget(
@@ -1165,11 +1169,6 @@ class RouteListWidget extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
 
 class SalesExecutiveList extends StatelessWidget {
   final TextEditingController _searchController = TextEditingController();
@@ -1307,6 +1306,7 @@ class SalesExecutiveList extends StatelessWidget {
                               InkWell(
                                 onTap: () {
                                   _navigateToScreen(context, status);
+
                                 },
                                 child: FittedBox(
                                   child: Text_Widget(

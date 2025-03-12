@@ -21,6 +21,10 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
   @override
 
   Widget build(BuildContext context) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<DbProviderForStoreOperator>(context, listen: false)
+          .getAllProducts();
+    });
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
 
@@ -72,15 +76,14 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       builder: (context, provider, child) {
                         return Autocomplete<String>(
                           optionsBuilder: (TextEditingValue textEditingValue) {
-                            if (provider.routeNames.isEmpty) {
-                              return ['Loading routes...'];
+                            if (provider.assignedRoutes.isEmpty) {
+                              return ['No assigned routes'];
                             }
-                            return provider.routeNames
-                                .where((String route) => route
-                                .toLowerCase()
-                                .contains(textEditingValue.text.toLowerCase()))
+                            return provider.assignedRoutes.where((String route) =>
+                                route.toLowerCase().contains(textEditingValue.text.toLowerCase()))
                                 .toList();
                           },
+
                           displayStringForOption: (String option) => option,
                           fieldViewBuilder: (BuildContext context,
                               TextEditingController fieldTextEditingController,
@@ -260,9 +263,14 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   // ),
                   Row(
                     children: [
-                      Icon(
-                        CupertinoIcons.arrow_up_circle_fill,
-                        color: Colors.green,
+                      InkWell(
+                        child: Icon(
+                          CupertinoIcons.arrow_up_circle_fill,
+                          color: Colors.green,
+                        ),
+                        onTap: () {
+                          // value. getAllProducts();
+                        },
                       ),
                       sizedBoxWT10,
                       Text_Widget(
@@ -637,6 +645,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   unloadedEmptyFiveGallonBottle: int.tryParse(value.unloadedEmptyFiveGallonBottleController.text) ?? 0, 
                   otherProducts: otherProducts,
                 ));
+                provider.calculateAndUpdateRemainingStock();
 
                 Navigator.pushReplacement(
                     context,

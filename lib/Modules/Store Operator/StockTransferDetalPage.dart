@@ -114,10 +114,9 @@ class StockTransferDetailPage extends StatelessWidget {
           unloadedAccessories
       );
 
-      //
-      // print("Loaded Pet Bottles: $loadedPetBottles");
-      // print(" Unloaded Pet Bottles: $unloadedPetBottles");
-      // print(" Final Pet Bottles to Show: $petBottlesToShow");
+
+      petBottlesToShow = remainingInventory['remainingPetBottles'] as List<Map<String, dynamic>>;
+      accessoriesToShow = remainingInventory['remainingAccessories'] as List<Map<String, dynamic>>;
     }
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
