@@ -379,7 +379,6 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                 ],
               ),
             ),
-
             sizedBoxHT15,
             if (value.isExpandedCustomerDetails)
               Column(
@@ -483,9 +482,14 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                   ),
                 ],
               ),
+
             InkWell(
               onTap: () {
-                value.toggle(); // Toggle function from provider
+               if(value.isExpandedCustomerDetails){
+                 value.toggleDismiss();
+               }else{
+                 value.toggle();
+               }
               },
               child: Container(
                   margin: const EdgeInsets.only(top: 8),

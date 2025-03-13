@@ -1703,7 +1703,6 @@ homeListLoaderOn(){
         debugPrint('Customer with phone $enquiryId exist');
         try{
           return CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
-
         }
         catch(e){
           print(e.toString()+"wwwwwwwwwwwwwwwwwwwww");

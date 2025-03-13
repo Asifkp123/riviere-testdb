@@ -53,7 +53,7 @@ class SalesDetailsScreen extends StatelessWidget {
               SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
               sizedBoxHT10,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(24),
@@ -80,7 +80,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           width: width / 3.7,
                           child: Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 CupertinoIcons.tag,
                                 size: 24,
                                 color: black0000,

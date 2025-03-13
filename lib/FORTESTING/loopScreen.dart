@@ -144,6 +144,8 @@ Future<void> bulkAddEnquiriesToFirestore(
 
       // Create a new document reference with an auto-generated ID
       final docRef = firestore.collection('enquiries_test').doc();
+      final customerRef = firestore.collection('CUSTOMERS').doc(enquiry['CUSTOMER_ID']);
+
 
       // Add data to the batch
       batch.set(docRef, {
@@ -157,6 +159,21 @@ Future<void> bulkAddEnquiriesToFirestore(
         'loggedInUserType': loggedInUserType,
         'timestamp': FieldValue.serverTimestamp(), // Add a timestamp
       });
+
+      batch.set(customerRef, {
+        ...enquiry, // Spread the enquiry data
+        'ROUTE': currentRoute,
+        'REGION': currentRegion,
+        'REGION_ID': currentRegionId,
+        'loggedInUserName': loggedInUserName,
+        'loggedInUserId': loggedInUserId,
+        'loggedInUserPhone': loggedInUserPhone,
+        'loggedInUserType': loggedInUserType,
+        'timestamp': FieldValue.serverTimestamp(), // Add a timestamp
+      });
+
+
+
     }
 
     // Commit the batch

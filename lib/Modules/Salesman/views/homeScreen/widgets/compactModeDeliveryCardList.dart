@@ -236,7 +236,6 @@ class FloorTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isExpanded = provider.isFloorExpanded(building.name, floor.name);
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
       child: Column(
