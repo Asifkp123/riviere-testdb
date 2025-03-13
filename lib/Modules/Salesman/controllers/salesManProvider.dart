@@ -268,7 +268,7 @@ class SalesManProvider extends ChangeNotifier{
   Future<CustomerDetailsModel?> getCustomerDetails(String customerId) async {
     debugPrint('Customer id $customerId');
     try {
-      final docSnapshot = await db.collection('CUSTOMERS').doc(customerId).get();
+      final docSnapshot = await db.collection('customers_test').doc(customerId).get();
       if (docSnapshot.exists) {
         debugPrint('Customer with phone $customerId exist');
         try{
@@ -358,6 +358,33 @@ fetchPhoneOrders(String addedById){
 
     });
     
+}
+
+/// daily sales for sales man
+
+  String selectedPaymentType = '';
+  void setSelectedValue(String? value) {
+    selectedPaymentType = value ?? '';
+    notifyListeners();
+  }
+
+addDailySales(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,String addedByDesignation,){
+  HashMap<String, Object> salesMap = HashMap();
+  String key = DateTime.now().microsecondsSinceEpoch.toString();
+  salesMap["ADDED_BY_ID"]=addedById;
+  salesMap["ADDED_BY_NAME"]=addedByName;
+  salesMap["ADDED_BY_PHONE"]=addedByPhone;
+  salesMap["ADDED_BY_DESIGNATION"]=addedByDesignation;
+  salesMap["CURRENT_BOTTLES"]=customerData.requiredBottles;
+  salesMap["RETURN_BOTTLES"]=saleCount;
+  salesMap["TOTAL_FIVE_GALLON_BOTTLE_PRICE"]=customerData.customerPrice*saleCount;
+  salesMap["PAYMENT_TYPE"]=selectedPaymentType;
+  salesMap["CUSTOMER_ID"]=customerData.customerId;
+  salesMap["CUSTOMER_PHONE"]=customerData.phone;
+  salesMap["CUSTOMER_NAME"]=customerData.name;
+db.collection("SALES").doc("SL$key").set(salesMap);
+
+
 }
 
 }

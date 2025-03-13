@@ -18,6 +18,7 @@ import 'package:riviere/Widgets/customerUnavailable_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../../Constants/SizedBox.dart';
+import '../../../../../models/customerDetailsModel.dart';
 
 class PendingOrdersList_salesExecutive extends StatelessWidget {
   const PendingOrdersList_salesExecutive({super.key});
@@ -39,7 +40,7 @@ class PendingOrdersList_salesExecutive extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => SalesDetailsScreen(),
+                    builder: (context) => SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),),
                   ));
             },
             child: PendingOrderCard_salesExecutive(

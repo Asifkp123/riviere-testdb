@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/salesDetailsFo
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import '../../../widgets/completedSalesDetails.dart';
 
@@ -36,8 +37,7 @@ class PendingOrderDetailCard extends StatelessWidget {
             // callNext(SalesDetailsScreenShareToDriver(), context);
             salesmanPro.getCustomerDetails(items.customerId).then((customerDetailsModel) {
               if (customerDetailsModel != null) {
-                // callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
-                callNext(SalesDetailsScreen(), context);
+                callNext(SalesDetailsScreen(customerData: customerDetailsModel,), context);
               } else {
                 ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Customer details not found'))
@@ -177,7 +177,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        callNext(SalesDetailsScreen(), context);
+        callNext(SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),), context);
       },
       child: Container(
         width: double.infinity,

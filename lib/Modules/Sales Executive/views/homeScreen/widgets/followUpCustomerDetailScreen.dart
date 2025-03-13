@@ -160,7 +160,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "${customerData.bottlePrice.toStringAsFixed(1)} AED", fontSize: font14),
+                                        text: "${customerData.customerPrice.toStringAsFixed(1)} AED", fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -394,7 +394,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "${customerData.currentPrize.toStringAsFixed(2)} AED", fontSize: font14),
+                                          text: "${customerData.currentPrice.toStringAsFixed(2)} AED", fontSize: font14),
                                     ],
                                   ),
                                 ),
@@ -656,7 +656,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => SalesDetailsScreen(),
+                    builder: (context) => SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),),
                   ));
             }),
       ),

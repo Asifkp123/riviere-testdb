@@ -325,7 +325,7 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                               fontSize: font12),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                              text: "${customerData.bottlePrice} AED",
+                                              text: "${customerData.customerPrice} AED",
                                               fontSize: font14),
                                         ],
                                       ),

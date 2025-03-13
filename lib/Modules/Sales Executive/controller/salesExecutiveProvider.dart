@@ -732,7 +732,7 @@ if(addedType=="Continue"){
     enquiryMap["REMARKS"]=enquiryCustomerRemarkCt.text;
     enquiryMap["DELIVERY_DAY"]=enquiryCustomerDeliveryDayCt.text;
     enquiryMap["LOCATION"]=enquiryCustomerLocationCt.text;
-    enquiryMap["BOTTLE_PRICE"]=waterPrice;
+    enquiryMap["CUSTOMER_PRICE"]=waterPrice;
     enquiryMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
     enquiryMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
     enquiryMap["LATITUDE"]=enquiryBuildingLocationLatitude;
@@ -840,7 +840,7 @@ if(addedType=="Continue"){
       customerMap["REMARKS"] = enquiryCustomerRemarkCt.text;
       customerMap["DELIVERY_DAY"] = enquiryCustomerDeliveryDayCt.text;
       customerMap["LOCATION"] = enquiryCustomerLocationCt.text;
-      customerMap["BOTTLE_PRICE"] =waterPrice;
+      customerMap["CUSTOMER_PRICE"] =waterPrice;
       customerMap["CURRENT_WEEKLY_CONSUMPTION"]=enquiryCustomerCurrentWeeklyConsumptionCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentWeeklyConsumptionCt.text):0;
       customerMap["CURRENT_PRIZE"]=enquiryCustomerCurrentPrizeCt.text.isNotEmpty?double.parse(enquiryCustomerCurrentPrizeCt.text):0;
       customerMap["LATITUDE"] = enquiryBuildingLocationLatitude;
@@ -928,7 +928,7 @@ if(fromWhere == "NEW"){
     enquiryCustomerRequiredBottleCt.text = customerDetails.requiredBottles.toString();
     enquiryCustomerNoOfDispenserCt.text = customerDetails.noOfDispensers.toString();
     enquiryCustomerCurrentWeeklyConsumptionCt.text = customerDetails.weeklyConsumption.toString();
-    enquiryCustomerCurrentPrizeCt.text = customerDetails.currentPrize.toString();
+    enquiryCustomerCurrentPrizeCt.text = customerDetails.currentPrice.toString();
     enquiryCustomerCurrentSupplierCt.text = customerDetails.previousSupplier;
     enquiryCustomerRemarkCt.text = customerDetails.remarks;
     enquiryDndStatus = customerDetails.dndStatus=="YES";
@@ -1044,6 +1044,7 @@ if(fromWhere == "NEW"){
       enquiryMap["ENQUIRY_STATUS"]="SALE";
       enquiryMap["TOTAL_AMOUNT"]=calculateOrderTotal();
       enquiryMap["PAYMENT_TYPE"]=salesPaymentType.isEmpty?"CASH":salesPaymentType;
+      enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
       double totalFiveGallonPrice=depositQuantity*fiveGallonBottlePrice+facilityQuantity*waterPrice;
       enquiryMap["FIVE_GALLON_BOTTLE"]={
         "DEPOSIT":depositQuantity,
@@ -1633,7 +1634,7 @@ homeListLoaderOn(){
           map["ROOM_NUMBER"] ?? '',
           map["FLOOR"] ?? '',
           map["REQUIRED_BOTTLES"] ?? 0,
-          map["BOTTLE_PRICE"] ?? 0,
+          map["CUSTOMER_PRICE"] ?? 0,
             enquiryDate,
             followUpDate
         ));
@@ -1808,7 +1809,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
             map["ROOM_NUMBER"] ?? '',
             map["FLOOR"] ?? '',
             map["REQUIRED_BOTTLES"] ?? 0,
-            map["BOTTLE_PRICE"] ?? 0, enquiryDate,followUpDate
+            map["CUSTOMER_PRICE"] ?? 0, enquiryDate,followUpDate
         ));
       }
       filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -1955,7 +1956,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["ROOM_NUMBER"] ?? '',
           map["FLOOR"] ?? '',
           map["REQUIRED_BOTTLES"] ?? 0,
-          map["BOTTLE_PRICE"] ?? 0,
+          map["CUSTOMER_PRICE"] ?? 0,
           enquiryDate,
           followUpDate
       ));

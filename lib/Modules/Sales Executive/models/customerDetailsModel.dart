@@ -11,7 +11,7 @@ class CustomerDetailsModel {
   final String classification;
   final String isBachelor;
   final String isExistingCustomer;
-  final double bottlePrice;
+  final double customerPrice;
   final String buildingName;
   final String buildingNumber;
   final String location;
@@ -32,7 +32,7 @@ class CustomerDetailsModel {
   final int requiredBottles;
   final int noOfDispensers;
   final String previousSupplier;
-  final double currentPrize;
+  final double currentPrice;
   final int weeklyConsumption;
   final String dndStatus;
   final String remarks;
@@ -51,6 +51,7 @@ class CustomerDetailsModel {
   final Map<String, dynamic> products;
   final Map<String, dynamic> coupons;
   double totalAmount;
+  double dsrBottles;
   CustomerDetailsModel({
     required this.addedByName,
     required this.enquiryId,
@@ -60,7 +61,7 @@ class CustomerDetailsModel {
     this.classification = 'Residence Customer',
     this.isBachelor = 'NO',
     this.isExistingCustomer = 'NO',
-    this.bottlePrice = 0.0,
+    this.customerPrice = 0.0,
     this.buildingName = '',
     this.buildingNumber = '',
     this.location = '',
@@ -81,7 +82,7 @@ class CustomerDetailsModel {
     this.requiredBottles = 0,
     this.noOfDispensers = 0,
     this.previousSupplier = '',
-    this.currentPrize = 0,
+    this.currentPrice = 0,
     this.weeklyConsumption = 0,
     this.dndStatus = '',
     this.remarks = '',
@@ -100,6 +101,7 @@ class CustomerDetailsModel {
     this.products = const {},
     this.coupons = const {},
     this.totalAmount=0,
+    this.dsrBottles=0,
   });
 // Factory method to create a dummy CustomerDetailsModel for testing
   factory CustomerDetailsModel.dummy() {
@@ -112,7 +114,7 @@ class CustomerDetailsModel {
       classification: 'Residence Customer',
       isBachelor: 'NO',
       isExistingCustomer: 'NO',
-      bottlePrice: 15.5,
+      customerPrice: 15.5,
       buildingName: 'Al Fattan Tower',
       buildingNumber: 'B-123',
       location: 'Dubai Marina',
@@ -133,7 +135,7 @@ class CustomerDetailsModel {
       requiredBottles: 8,
       noOfDispensers: 2,
       previousSupplier: 'Aqua Fresh',
-      currentPrize: 16.0,
+      currentPrice: 16.0,
       weeklyConsumption: 10,
       dndStatus: 'NO',
       remarks: 'Customer prefers delivery before 10 AM',
@@ -184,6 +186,7 @@ class CustomerDetailsModel {
         ),
       },
       totalAmount: 124.0,
+      dsrBottles: 100.0,
     );
   }
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
@@ -249,7 +252,7 @@ class CustomerDetailsModel {
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
-      bottlePrice: (map['BOTTLE_PRICE'] ?? 0.0).toDouble(),
+      customerPrice: (map['CUSTOMER_PRICE'] ?? 0.0).toDouble(),
       buildingName: map['BUILDING_NAME'] ?? '',
       buildingNumber: map['BUILDING_NUMBER'] ?? '',
       location: map['LOCATION'] ?? '',
@@ -272,7 +275,7 @@ class CustomerDetailsModel {
       requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
       noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0).toInt(),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
-      currentPrize: (map['CURRENT_PRICE'] ?? 0).toDouble(),
+      currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
       weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ??0).toInt(),
       dndStatus: map['DND_STATUS'] ??'',
       remarks: map['REMARKS'] ??'',
@@ -291,9 +294,9 @@ class CustomerDetailsModel {
       products: products,
       coupons: coupons,
       totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
+      dsrBottles:(map["DSR_BOTTLES"]??0).toDouble(),
     );
   }
-
 
   // Convert CustomerModel to a map for storing in Firestore
   Map<String, dynamic> toMap() {
@@ -310,7 +313,7 @@ class CustomerDetailsModel {
       'CUSTOMER_CATEGORY': classification,
       'CUSTOMER_BACHELOR': isBachelor,
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
-      'BOTTLE_PRICE': bottlePrice,
+      'CUSTOMER_PRICE': customerPrice,
       'BUILDING_NAME': buildingName,
       'BUILDING_NUMBER': buildingNumber,
       'LOCATION': location,
@@ -331,7 +334,7 @@ class CustomerDetailsModel {
       'REQUIRED_BOTTLES': requiredBottles,
       'NUMBER_OF_DISPENSER': noOfDispensers,
       'CURRENT_SUPPLIER': previousSupplier,
-      'CURRENT_PRICE': currentPrize,
+      'CURRENT_PRICE': currentPrice,
       'CURRENT_WEEKLY_CONSUMPTION': weeklyConsumption,
       'DND_STATUS': dndStatus,
       'REMARKS': remarks,
@@ -350,12 +353,10 @@ class CustomerDetailsModel {
       'PRODUCTS': products,
       'COUPONS': coupons,
       'TOTAL_AMOUNT': totalAmount,
-
+      'DSR_BOTTLES': dsrBottles,
     };
   }
 }
-
-
 
 class FollowUpHistoryModel {
   String remark;
@@ -367,7 +368,6 @@ this.remark,
 this.followUpDate,
 this.addedDate,);
 }
-
 class FiveGallonBottleModel {
   final int deposit;
   final int facility;
@@ -407,7 +407,6 @@ class FiveGallonBottleModel {
     };
   }
 }
-
 class ProductsModel {
   final String productName;
   final double price;

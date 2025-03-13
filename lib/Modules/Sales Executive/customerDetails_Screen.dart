@@ -279,7 +279,7 @@ int selectedindex =0;
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "${data!.bottlePrice} AED", fontSize: font14),
+                                        text: "${data!.customerPrice} AED", fontSize: font14),
                                   ],
                                 ),
                               ),
