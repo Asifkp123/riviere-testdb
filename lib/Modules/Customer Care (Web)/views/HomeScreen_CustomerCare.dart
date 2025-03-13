@@ -8,7 +8,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Inform
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Offers_TransparentContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/waterCombinations_TransparentContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ExistingCustomer_showDialog.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/NewCustomer_showDialog.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addNewCustomer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/AdvancedSearch.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/ExistingCustomer_Details.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTasksHomeFor_CustomerCare.dart';
