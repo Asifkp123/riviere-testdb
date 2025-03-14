@@ -401,6 +401,7 @@ List<ProductModel>productsList=[];
 
             productsList.add(
                 ProductModel(
+                    map["PRODUCT_ID"] ?? "",
                     map["PRODUCT_IMAGE"] ?? "",
                     map["PRODUCT_NAME"] ?? "",
                     price,
@@ -1063,6 +1064,7 @@ if(fromWhere == "NEW"){
 
       for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[petBottle.productName] = {
+          'PRODUCT_ID': petBottle.productId,
           'NAME': petBottle.productName,
           'PRICE': petBottle.price,
           'QUANTITY': petBottle.salesCount,

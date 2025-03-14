@@ -20,6 +20,7 @@
 //       );
 // }
 class ProductModel {
+  String productId;
   String productImage;
   String productName;
   double price;
@@ -32,6 +33,7 @@ class ProductModel {
   String region;
 
   ProductModel(
+      this.productId,
       this.productImage,
       this.productName,
       this.price,

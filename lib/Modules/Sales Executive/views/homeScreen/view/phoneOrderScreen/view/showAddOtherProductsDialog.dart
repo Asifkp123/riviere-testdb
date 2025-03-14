@@ -307,10 +307,10 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                   builder: (context33,salesExPro,child) {
                     return ListView.builder(
                         physics: const NeverScrollableScrollPhysics(),
-                        itemCount: salesExPro.accessoriesList.length,
+                        itemCount: salesExPro.accessoriesList.where((e) => e.productName != "Riviere Tissue").length,
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context25, int index) {
-                          var item =salesExPro.accessoriesList[index];
+                          var item =salesExPro.accessoriesList.where((e) => e.productName != "Riviere Tissue").toSet().toList()[index];
                           return InkWell(
                             onTap: () {
                               if(item.isSelected){
@@ -337,8 +337,8 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                                     Container(
                                         height: height / 19,
                                         width: width / 8,
-                                        margin: EdgeInsets.only(right: 10),
-                                        padding: EdgeInsets.all(6),
+                                        margin: const EdgeInsets.only(right: 10),
+                                        padding: const EdgeInsets.all(6),
                                         decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(10),
                                           boxShadow: const [
@@ -350,7 +350,7 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                                           ],
                                           color: whiteFFFF,
                                         ),
-                                        child: Image.asset(item.productImage)),
+                                        child: Image.network(item.productImage)),
                                     Text_Widget(
                                       text: item.productName,
                                       fontSize: font12,
