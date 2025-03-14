@@ -332,9 +332,12 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => SalesManagerMainProvider(),
     ),
-    ChangeNotifierProvider(
-      create: (context) => SalesManProvider(),
+    ChangeNotifierProxyProvider<SalesExecutiveProvider, SalesManProvider>(
+      create: (context) => SalesManProvider(context.read<SalesExecutiveProvider>()),
+      update: (context, salesExecutiveProvider, previous) =>
+      previous!..update(salesExecutiveProvider),
     ),
+
     ChangeNotifierProvider(
       create: (context) => DbProviderForStoreOperator(),
     ),

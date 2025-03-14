@@ -3,12 +3,20 @@ import 'dart:collection';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/buildingDataModel.dart';
 
 class SalesManProvider extends ChangeNotifier{
+   SalesExecutiveProvider salesExecutiveProvider;
+  SalesManProvider(this.salesExecutiveProvider);
+
+  void update(SalesExecutiveProvider newProvider) {
+    salesExecutiveProvider = newProvider;
+    notifyListeners();
+  }
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   BuildingsData? buildingsData;
@@ -386,6 +394,43 @@ db.collection("SALES").doc("SL$key").set(salesMap);
 
 
 }
+
+/// service agreements
+
+int extraFiveGallonDepositQty=0;
+int extraFiveGallonFacilityQty=0;
+double extraFiveGallonTotalPrice=0;
+
+  void incrementFiveGallonDeposit() {
+    extraFiveGallonDepositQty++;
+    calculateFiveGallonTotalPrice();
+    notifyListeners();
+  }
+
+  void decrementFiveGallonDeposit() {
+    if (extraFiveGallonDepositQty > 0) {
+      extraFiveGallonDepositQty--;
+      calculateFiveGallonTotalPrice();
+      notifyListeners();
+    }
+  }
+
+  void incrementFiveGallonFacility() {
+    extraFiveGallonFacilityQty++;
+    notifyListeners();
+  }
+
+  void decrementFiveGallonFacility() {
+    if (extraFiveGallonFacilityQty > 0) {
+      extraFiveGallonFacilityQty--;
+      notifyListeners();
+    }
+  }
+
+  void calculateFiveGallonTotalPrice() {
+    extraFiveGallonTotalPrice = extraFiveGallonDepositQty * salesExecutiveProvider.fiveGallonBottlePrice;
+    notifyListeners();
+  }
 
 }
 

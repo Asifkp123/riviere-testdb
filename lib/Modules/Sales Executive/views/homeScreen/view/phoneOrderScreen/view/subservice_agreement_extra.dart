@@ -8,12 +8,16 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showAddOtherProductsDialog.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../models/customerDetailsModel.dart';
+
 class SubserviceAgreementExtra extends StatelessWidget {
-  SubserviceAgreementExtra({super.key});
+  final CustomerDetailsModel customerData;
+  SubserviceAgreementExtra({super.key,required this.customerData});
 
   List<String> serviceimage = [
     'assets/hot&Cool Dispenser.png',
@@ -93,7 +97,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                   padding: const EdgeInsets.only(
                                       top: 3, bottom: 3, left: 5),
                                   child: Text_Widget(
-                                    text: 'Residence Customer',
+                                    text: customerData.classification,
                                     fontSize: font10,
                                     color: blue3F9D,
                                   ),
@@ -113,7 +117,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Text_Widget(
-                              text: 'Deposit 3',
+                              text: 'Deposit ${customerData.fiveGallonBottle!.deposit}',
                               fontSize: font12,
                               color: Colors.black,
                             ),
@@ -127,7 +131,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Text_Widget(
-                              text: 'Facility 2',
+                              text: 'Facility ${customerData.fiveGallonBottle!.deposit}',
                               fontSize: font12,
                               color: Colors.black,
                             ),
@@ -174,11 +178,11 @@ class SubserviceAgreementExtra extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Consumer<MainProvider>(
-                                builder: (context, value, child) {
+                            Consumer<SalesManProvider>(
+                                builder: (context56, salesmanPro, child) {
                               return InkWell(
-                                onTap: value.decrementDeposit,
-                                child: CircleAvatar(
+                                onTap: salesmanPro.decrementFiveGallonDeposit,
+                                child: const CircleAvatar(
                                   radius: 15,
                                   backgroundColor: blueF3FF,
                                   child: Icon(
@@ -189,18 +193,18 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                 ),
                               );
                             }),
-                            Consumer<MainProvider>(
-                                builder: (context, value, child) {
+                            Consumer<SalesManProvider>(
+                                builder: (context16, salesmanPro, child) {
                               return Text_Widget(
-                                text: value.depositQuantity.toString(),
+                                text: salesmanPro.extraFiveGallonDepositQty.toString(),
                                 fontSize: font22,
                                 fontweight: wt500,
                               );
                             }),
-                            Consumer<MainProvider>(
-                                builder: (context, value, child) {
+                            Consumer<SalesManProvider>(
+                                builder: (context56, salesmanPro, child) {
                               return InkWell(
-                                onTap: value.incrementDeposit,
+                                onTap: salesmanPro.incrementFiveGallonDeposit,
                                 child: const CircleAvatar(
                                   radius: 15,
                                   backgroundColor: blueF3FF,
@@ -244,12 +248,10 @@ class SubserviceAgreementExtra extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Consumer<MainProvider>(
-                                builder: (context, value, child) {
-                              print("dj soubin sahir" +
-                                  value.facilityQuantity.toString());
+                            Consumer<SalesManProvider>(
+                                builder: (context76, salesmanPro, child) {
                               return InkWell(
-                                onTap: value.decrementFacility,
+                                onTap: salesmanPro.decrementFiveGallonFacility,
                                 child: const CircleAvatar(
                                   radius: 15,
                                   backgroundColor: blueF3FF,
@@ -261,18 +263,18 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                 ),
                               );
                             }),
-                            Consumer<MainProvider>(
-                                builder: (context, value, child) {
+                            Consumer<SalesManProvider>(
+                                builder: (context52, salesmanPro, child) {
                               return Text_Widget(
-                                text: value.facilityQuantity.toString(),
+                                text: salesmanPro.extraFiveGallonFacilityQty.toString(),
                                 fontSize: font22,
                                 fontweight: wt500,
                               );
                             }),
-                            Consumer<MainProvider>(
-                                builder: (context, value, child) {
+                            Consumer<SalesManProvider>(
+                                builder: (context56, salesmanPro, child) {
                               return InkWell(
-                                onTap: value.incrementFacility,
+                                onTap: salesmanPro.incrementFiveGallonFacility,
                                 child: const CircleAvatar(
                                   radius: 15,
                                   backgroundColor: blueF3FF,
@@ -302,10 +304,10 @@ class SubserviceAgreementExtra extends StatelessWidget {
                         fontSize: font14,
                         fontweight: wt600,
                       ),
-                      Consumer<MainProvider>(
-                        builder: (context, value, child) {
+                      Consumer<SalesManProvider>(
+                        builder: (context57, salesmanPro, child) {
                           return Text_Widget(
-                            text: '${value.totalPrice.toStringAsFixed(2)} AED',
+                            text: '${salesmanPro.extraFiveGallonTotalPrice.toStringAsFixed(2)} AED',
                             fontSize: font16,
                             fontweight: wt600,
                             color: blue3F9D,
@@ -1150,10 +1152,10 @@ class SubserviceAgreementExtra extends StatelessWidget {
                           ),
                         ),
                       )
-                    : SizedBox(),
+                    : const SizedBox(),
               ],
             ),
-            SizedBox.shrink(),
+            const SizedBox.shrink(),
 
             PrimaryButton_Widget(
               text: 'Add Products +',
@@ -1166,8 +1168,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                     context: context,
                     builder: (BuildContext context) {
                       return Dialog(
-                          insetPadding: EdgeInsets.symmetric(horizontal: 15),
-                          // backgroundColor: whiteF7F7,
+                          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20.0),
                           ),
@@ -1196,36 +1197,40 @@ class SubserviceAgreementExtra extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text_Widget(
-                        text: 'Five Gallon - Deposit',
-                        fontSize: font14,
-                      ),
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return Text_Widget(
-                          text: '26.50 AED',
-                          fontSize: font14,
-                        );
-                      }),
-                    ],
+                  Consumer<SalesManProvider>(
+                    builder: (context23,salesManPro,child) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: 'Five Gallon - Deposit (${salesManPro.extraFiveGallonDepositQty})',
+                            fontSize: font14,
+                          ),
+                          Text_Widget(
+                            text: '${salesManPro.extraFiveGallonTotalPrice} AED',
+                            fontSize: font14,
+                          )
+                        ],
+                      );
+                    }
                   ),
                   sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text_Widget(
-                        text: 'Five Gallon - Facility',
-                        fontSize: font14,
-                      ),
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return Text_Widget(
-                          text: '6.50 AED',
-                          fontSize: font14,
-                        );
-                      }),
-                    ],
+                  Consumer<SalesManProvider>(
+                      builder: (context23,salesManPro,child) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: 'Five Gallon - Facility (${salesManPro.extraFiveGallonFacilityQty})',
+                            fontSize: font14,
+                          ),
+                          Text_Widget(
+                            text: '0 AED',
+                            fontSize: font14,
+                          )
+                        ],
+                      );
+                    }
                   ),
                   sizedBoxHT10,
                   Row(

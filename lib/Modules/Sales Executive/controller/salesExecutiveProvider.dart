@@ -377,7 +377,6 @@ List<ProductModel>productsList=[];
 
   Future<void> fetchPetBottlesAndAccessories(String region) async {
     debugPrint("Fetching products for region: $region");
-
     try {
       petBottleList.clear();
       productsList.clear();
