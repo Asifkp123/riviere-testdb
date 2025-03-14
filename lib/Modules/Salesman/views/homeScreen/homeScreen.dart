@@ -27,161 +27,164 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     int phoneOrderCount = 1;
     bool showPhoneOrderCount = phoneOrderCount == 0 ? false : true;
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Column(
-          children: [
-            Stack(
+        child: Consumer2<SalesmenHomescreenProvider,SalesManProvider>(
+          builder: (context15,salesHomePro,salesManPro,child) {
+            return Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.only(top: 5, right: 5),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Consumer<SalesManProvider>(
-                          builder: (context23,salesManPro,child) {
+                Stack(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.only(top: 5, right: 5),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Consumer<SalesManProvider>(
+                              builder: (context23,salesManPro,child) {
 
-                            return InkWell(
-                              onTap: () {
-                                salesManPro.selectDateDialogue(
-                                  context: context,
-                                  lastDate: DateTime.now(),
-                                  firstDate: DateTime(2015),
-                                  initialDate:DateTime.now() ,
-                                  iconColor: blue3F9D,
-                                  onDateSelected: (DateTime selectedDate) async {
-                                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                    await salesManPro.fetchRequiredBottlesForBuilding(firstDate, endDate);
-                                    if(salesManPro.buildingsData!.buildings.isNotEmpty){
-                                      print("list data is not empty ");
-                                      salesManPro.expandAllBuildings();
-                                    }
+                                return InkWell(
+                                  onTap: () {
+                                    salesManPro.selectDateDialogue(
+                                      context: context,
+                                      lastDate: DateTime.now(),
+                                      firstDate: DateTime(2015),
+                                      initialDate:DateTime.now() ,
+                                      iconColor: blue3F9D,
+                                      onDateSelected: (DateTime selectedDate) async {
+                                        DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                        await salesManPro.fetchRequiredBottlesForBuilding(firstDate, endDate);
+                                        if(salesManPro.buildingsData!.buildings.isNotEmpty){
+                                          print("list data is not empty ");
+                                          salesManPro.expandAllBuildings();
+                                        }
+                                      },
+                                    );
                                   },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                      children: [
+                                        Text(salesManPro.dateController.text.isEmpty?DateFormat('E,dd MMM').format(DateTime.now()):salesManPro.dateController.text),
+                                        const SizedBox(width: 8),
+                                        const Icon(
+                                          Icons.calendar_month,
+                                          color: grey5454,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 );
-                              },
+                              }
+                            ),
+                          ),
+                          const SizedBox(
+                            width: 10,
+                          ),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => callNext(const PhoneOrderScreen(), context),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(
-                                  color: whiteFFFF,
+                                  color: blue8ED0,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Text(salesManPro.dateController.text.isEmpty?DateFormat('dd-MM-yyyy').format(DateTime.now()):salesManPro.dateController.text),
-                                    const SizedBox(width: 8),
-                                    const Icon(
-                                      Icons.calendar_month,
-                                      color: grey5454,
+                                    Image.asset(
+                                      'assets/icons/order.png',
+                                      scale: 1.5,
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text_Widget(
+                                      text: "Phone Orders",
+                                      fontSize: 14,
+                                      fontweight: wt400,
+                                      color: whiteFFFF,
                                     ),
                                   ],
                                 ),
                               ),
-                            );
-                          }
-                        ),
-                      ),
-                      const SizedBox(
-                        width: 10,
-                      ),
-                      Expanded(
-                        child: InkWell(
-                          onTap: () => callNext(const PhoneOrderScreen(), context),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: blue8ED0,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/icons/order.png',
-                                  scale: 1.5,
-                                ),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: "Phone Orders",
-                                  fontSize: 14,
-                                  fontweight: wt400,
-                                  color: whiteFFFF,
-                                ),
-                              ],
                             ),
                           ),
+                        ],
+                      ),
+                    ),
+                    showPhoneOrderCount == true
+                        ? Positioned(
+                            right: 1,
+                            top: 1,
+                            child: CircleAvatar(
+                              backgroundColor:
+                                  const Color.fromARGB(255, 250, 78, 78),
+                              radius: 9,
+                              child: Text(
+                                phoneOrderCount.toString(),
+                                style:
+                                    const TextStyle(color: whiteFFFF, fontSize: 10),
+                              ),
+                            ),
+                          )
+                        : SizedBox(),
+                  ],
+                ),
+                sizedBoxHT10,
+                CustomTabBar(onCategorySelected: salesHomePro.selectCategory, listLength:salesManPro.buildingCustomersCount.toString(),),
+                Expanded(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      sizedBoxHT10,
+                      SizedBox(
+                        height: 43,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextFormField(
+                                decoration: InputDecoration(
+                                  border: OutlineInputBorder(
+                                    borderSide: BorderSide.none,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  hintText: "Search Customer",
+                                  contentPadding: const EdgeInsets.only(top: 5),
+                                  hintStyle: const TextStyle(
+                                      color: grey5454, fontWeight: FontWeight.w400),
+                                  fillColor: whiteFFFF,
+                                  filled: true,
+                                  prefixIcon: const Icon(Icons.search),
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT10,
+                           Modesection(),
+
+                          ],
                         ),
                       ),
+                      const Padding(
+                        padding: EdgeInsets.only(left: 8.0),
+                        child: PhoneordersheadersectionWidgets(),
+                      ),
+                      getContentForSelectedCategory(salesHomePro),
                     ],
                   ),
                 ),
-                showPhoneOrderCount == true
-                    ? Positioned(
-                        right: 1,
-                        top: 1,
-                        child: CircleAvatar(
-                          backgroundColor:
-                              const Color.fromARGB(255, 250, 78, 78),
-                          radius: 9,
-                          child: Text(
-                            phoneOrderCount.toString(),
-                            style:
-                                const TextStyle(color: whiteFFFF, fontSize: 10),
-                          ),
-                        ),
-                      )
-                    : SizedBox(),
               ],
-            ),
-            sizedBoxHT10,
-            CustomTabBar(onCategorySelected: homeProvider.selectCategory),
-            Expanded(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  sizedBoxHT10,
-                  SizedBox(
-                    height: 43,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextFormField(
-                            decoration: InputDecoration(
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide.none,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              hintText: "Search Customer",
-                              contentPadding: const EdgeInsets.only(top: 5),
-                              hintStyle: const TextStyle(
-                                  color: grey5454, fontWeight: FontWeight.w400),
-                              fillColor: whiteFFFF,
-                              filled: true,
-                              prefixIcon: const Icon(Icons.search),
-                            ),
-                          ),
-                        ),
-                        sizedBoxWT10,
-                       Modesection(),
-
-                      ],
-                    ),
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.only(left: 8.0),
-                    child: PhoneordersheadersectionWidgets(),
-                  ),
-                  getContentForSelectedCategory(homeProvider),
-                ],
-              ),
-            ),
-          ],
+            );
+          }
         ),
       ),
     );

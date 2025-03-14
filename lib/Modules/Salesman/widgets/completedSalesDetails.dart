@@ -40,8 +40,8 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
               SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
               sizedBoxHT10,
               Container(
-                margin: EdgeInsets.only(top: 16),
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                margin: const EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(24),
@@ -52,7 +52,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
-                          text: 'Order Summery ',
+                          text: 'Order Summary ',
                           fontSize: font14,
                           fontweight: wt500,
                         ),
@@ -73,7 +73,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT5,
-                    Divider(
+                    const Divider(
                       color: grey9B9B,
                       thickness: 1,
                     ),

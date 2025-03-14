@@ -29,9 +29,9 @@ class PendingOrdesConfirmationScreen extends StatelessWidget {
                   child: Image.asset("assets/images/Vector (5).png",scale: 4,),
                 ),
                 sizedBoxHT10,
-                Text_Widget(text: "No Orders Pending!", fontSize: 13,fontweight: FontWeight.w500,),
+                const Text_Widget(text: "No Orders Pending!", fontSize: 13,fontweight: FontWeight.w500,),
                 sizedBoxHT5,
-                Text_Widget(text: "All orders have been successfully completed", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
+                const Text_Widget(text: "All orders have been successfully completed", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
                 sizedBoxHT15,
                 ElevatedButton(
                   onPressed: () {},

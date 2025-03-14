@@ -108,30 +108,39 @@ class SalesManProvider extends ChangeNotifier{
   }
 
   bool isBuildingLoad = false;
+  int buildingCustomersCount=0;
   Future<void> fetchRequiredBottlesForBuilding (var startDate,var endDate) async {
+    buildingCustomersCount=0;
     buildingsData = await fetchBuildingFloorEnquiry(startDate,endDate);
-    print("dddddddddddddddddd "+buildingsData!.buildings.length.toString());
+     buildingCustomersCount=buildingsData?.buildings.values.fold<int>(0, (total, building) {
+      return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+        return floorTotal + floor.enquiries.length;});})?? 0;
+     notifyListeners();
+    debugPrint("buildingCustomersCount : $buildingCustomersCount");
 
   }
 
   Future<BuildingsData> fetchBuildingFloorEnquiry(var startDate,var endDate) async {
     isBuildingLoad = true;
     notifyListeners();
+    String today = DateFormat('EEEE').format(startDate);
     final querySnapshot = await db.collection('enquiries_test')
-        .where("timestamp", isGreaterThanOrEqualTo: startDate)
-        .where("timestamp", isLessThanOrEqualTo: endDate).orderBy("timestamp",descending: true).get();
+        .where("DELIVERY_DAY", isEqualTo: today)
+       // .orderBy("timestamp",descending: true)
+        .get();
     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
       Map<String, dynamic> data = doc.data();
       data['id'] = doc.id; // Add the document ID
       return data;
     }).toList();
     isBuildingLoad = false;
+
     notifyListeners();
     return BuildingsData.fromEnquiries(rawData);
 
   }
 
-   TextEditingController dateController = TextEditingController(text: DateFormat('dd-MM-yyyy').format(DateTime.now()),);
+   TextEditingController dateController = TextEditingController(text: DateFormat('E,dd MMM').format(DateTime.now()),);
 
   Future<void> selectDateDialogue({
     required BuildContext context,
@@ -159,7 +168,7 @@ class SalesManProvider extends ChangeNotifier{
     );
 
     if (pickedDate != null) {
-      String formattedDate = DateFormat('dd-MM-yyyy').format(pickedDate);
+      String formattedDate = DateFormat('E,dd MMM').format(pickedDate);
       dateController.text = formattedDate;
         notifyListeners();
       if (onDateSelected != null) {
@@ -256,6 +265,29 @@ class SalesManProvider extends ChangeNotifier{
     notifyListeners();
   }
 
+  Future<CustomerDetailsModel?> getCustomerDetails(String customerId) async {
+    debugPrint('Customer id $customerId');
+    try {
+      final docSnapshot = await db.collection('customers_test').doc(customerId).get();
+      if (docSnapshot.exists) {
+        debugPrint('Customer with phone $customerId exist');
+        try{
+          return CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
+        }
+        catch(e){
+          print(e.toString()+"wwwwwwwwwwwwwwwwwwwww");
+        }
+      } else {
+        debugPrint('Customer with phone $customerId does not exist');
+        return null;
+      }
+
+    } catch (e) {
+      debugPrint('Error getting customer profile: $e');
+      return null;
+    }
+    return null;
+  }
 
 createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
 
@@ -326,6 +358,33 @@ fetchPhoneOrders(String addedById){
 
     });
     
+}
+
+/// daily sales for sales man
+
+  String selectedPaymentType = '';
+  void setSelectedValue(String? value) {
+    selectedPaymentType = value ?? '';
+    notifyListeners();
+  }
+
+addDailySales(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,String addedByDesignation,){
+  HashMap<String, Object> salesMap = HashMap();
+  String key = DateTime.now().microsecondsSinceEpoch.toString();
+  salesMap["ADDED_BY_ID"]=addedById;
+  salesMap["ADDED_BY_NAME"]=addedByName;
+  salesMap["ADDED_BY_PHONE"]=addedByPhone;
+  salesMap["ADDED_BY_DESIGNATION"]=addedByDesignation;
+  salesMap["CURRENT_BOTTLES"]=customerData.requiredBottles;
+  salesMap["RETURN_BOTTLES"]=saleCount;
+  salesMap["TOTAL_FIVE_GALLON_BOTTLE_PRICE"]=customerData.customerPrice*saleCount;
+  salesMap["PAYMENT_TYPE"]=selectedPaymentType;
+  salesMap["CUSTOMER_ID"]=customerData.customerId;
+  salesMap["CUSTOMER_PHONE"]=customerData.phone;
+  salesMap["CUSTOMER_NAME"]=customerData.name;
+db.collection("SALES").doc("SL$key").set(salesMap);
+
+
 }
 
 }

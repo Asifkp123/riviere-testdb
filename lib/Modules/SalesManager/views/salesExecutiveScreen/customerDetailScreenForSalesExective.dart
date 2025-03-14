@@ -1118,7 +1118,7 @@ class CustomerDetailScreenForSalesExecutive3TabInfo extends StatelessWidget {
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text:customer.bottlePrice.toString(), fontSize: font14),
+                            Text_Widget(text:customer.customerPrice.toString(), fontSize: font14),
                           ],
                         ),
                         Consumer<SalesExecutiveScreenProvider>(

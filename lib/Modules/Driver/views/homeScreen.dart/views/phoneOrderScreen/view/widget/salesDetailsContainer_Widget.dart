@@ -274,7 +274,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                   ),
 
                                   Text_Widget(
-                                    text:"${customerData.bottlePrice.toStringAsFixed(1)} AED" ,
+                                    text:"${customerData.customerPrice.toStringAsFixed(1)} AED" ,
                                     fontSize: 13.5,
                                     fontweight: wt600,
                                     color: blue3F9D,
@@ -379,7 +379,6 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                 ],
               ),
             ),
-
             sizedBoxHT15,
             if (value.isExpandedCustomerDetails)
               Column(
@@ -440,52 +439,62 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT10,
-                  InkWell(
-                    onTap: () {
-                    callNext(CustomerDetailsScreenForSalesman(customerData: customerData,), context);
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                      width: width / 1,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: blue3F9D),
-                        borderRadius: BorderRadius.circular(15),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.2),
-                            spreadRadius: 1,
-                            blurRadius: 8,
-                            offset: Offset(0, 4),
+                  Consumer<MainProvider>(
+                    builder: (context33,mainPro,child) {
+                      return InkWell(
+                        onTap: () {
+                          mainPro.toggleDismiss();
+                        callNext(CustomerDetailsScreenForSalesman(customerData: customerData,), context);
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          width: width / 1,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(color: blue3F9D),
+                            borderRadius: BorderRadius.circular(15),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.2),
+                                spreadRadius: 1,
+                                blurRadius: 8,
+                                offset: Offset(0, 4),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text("Customer Details",
-                                    style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: wt500,
-                                        color: blue3F9D)),
-                                const Icon(
-                                  Icons.keyboard_arrow_right,
-                                  color: blue3F9D,
-                                )
-                              ],
-                            ),
-                          ]),
-                    ),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text("Customer Details",
+                                        style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: wt500,
+                                            color: blue3F9D)),
+                                    const Icon(
+                                      Icons.keyboard_arrow_right,
+                                      color: blue3F9D,
+                                    )
+                                  ],
+                                ),
+                              ]),
+                        ),
+                      );
+                    }
                   ),
                 ],
               ),
+
             InkWell(
               onTap: () {
-                value.toggle(); // Toggle function from provider
+               if(value.isExpandedCustomerDetails){
+                 value.toggleDismiss();
+               }else{
+                 value.toggle();
+               }
               },
               child: Container(
                   margin: const EdgeInsets.only(top: 8),

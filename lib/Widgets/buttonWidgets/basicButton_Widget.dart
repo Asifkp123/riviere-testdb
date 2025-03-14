@@ -89,6 +89,89 @@ class BasicButton_Widget extends StatelessWidget {
     );
   }
 }
+class SalesManHomeButton extends StatelessWidget {
+  final String currentItem;
+  final String text;
+  final String text1;
+  final String? numberText;
+  final VoidCallback onPressed;
+  final Color? backgroundColor;
+  //final OutlinedBorder? shapeBorder;
+  final FontWeight? fontweight;
+  final Color? textColor;
+
+  double? width;
+  double? height;
+  double? fontSize;
+  double? radius;
+
+  SalesManHomeButton({
+    super.key,
+    required this.currentItem,
+    required this.text,
+    required this.text1,
+    this.numberText,
+    required this.onPressed,
+    this.backgroundColor,
+    // this.shapeBorder,
+    this.fontweight,
+    this.textColor,
+    this.width,
+    this.height,
+    this.fontSize,
+    this.radius,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onPressed,
+      child: Container(
+        padding: const EdgeInsets.only(left: 10,right: 5),
+        height: height ?? 30,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: backgroundColor,
+        ),
+        child:Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            currentItem == text
+                ? Row(
+              children: [
+                Text_Widget(
+                  text: text,
+                  fontSize: fontSize ?? font13,
+                  fontweight: fontweight,
+                  color: textColor,
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: CircleAvatar(
+                    backgroundColor: white24,
+                    radius: radius,
+                    child: Text_Widget(
+                      text: text1,
+                      fontSize: fontSize ?? font12,
+                      color: textColor,
+                    ),
+                  ),
+                )
+              ],
+            )
+                : Text_Widget(
+              text: text,
+              fontSize: fontSize ?? font13,
+              fontweight: fontweight,
+              color: textColor,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class BasicButton_WidgetWithIcon extends StatelessWidget {
   final String text;
   final String text1;

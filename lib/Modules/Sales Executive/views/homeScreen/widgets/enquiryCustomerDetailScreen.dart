@@ -210,7 +210,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "${customerData.bottlePrice.toStringAsFixed(1)} AED", fontSize: font14),
+                                        text: "${customerData.customerPrice.toStringAsFixed(1)} AED", fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -445,7 +445,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: customerData.currentPrize!=0?customerData.currentPrize.toStringAsFixed(1):'Nil', fontSize: font14),
+                                          text: customerData.currentPrice!=0?customerData.currentPrice.toStringAsFixed(1):'Nil', fontSize: font14),
                                     ],
                                   ),
                                 ),

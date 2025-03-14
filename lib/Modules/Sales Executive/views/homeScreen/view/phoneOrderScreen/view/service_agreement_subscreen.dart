@@ -23,6 +23,8 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../models/customerDetailsModel.dart';
+
 class ServiceAgreementSubscreen extends StatelessWidget {
   const ServiceAgreementSubscreen({super.key});
 
@@ -306,7 +308,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
         MaterialPageRoute(
           builder: (_) => category == 'Cancel'
               ? OrderCancelCompletedSalesDetailsScreen()
-              : SalesDetailsScreen(),
+              : SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),),
         ),
       );
     });

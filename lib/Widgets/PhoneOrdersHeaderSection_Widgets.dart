@@ -25,77 +25,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Consumer<SalesmenHomescreenProvider>(
-              builder: (context, value, child) {
-            return value.selectedCategory == 'Pending'
-                ? Container(
-                    padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(18)),
-                    child: const Row(
-                      children: [
-                        Icon(
-                          Icons.list,
-                          color: blue3F9D,
-                          size: 20,
-                        ),
-                        Text(
-                          "100",
-                          style: TextStyle(
-                              color: blue3F9D,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500),
-                        )
-                      ],
-                    ),
-                  )
-                : value.selectedCategory == 'Completed'
-                    ? Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(18)),
-                        child: const Row(
-                          children: [
-                            Icon(
-                              Icons.list,
-                              color: blue3F9D,
-                              size: 20,
-                            ),
-                            Text(
-                              "6",
-                              style: TextStyle(
-                                  color: blue3F9D,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500),
-                            )
-                          ],
-                        ),
-                      )
-                    : Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(18)),
-                        child: const Row(
-                          children: [
-                            Icon(
-                              Icons.list,
-                              color: blue3F9D,
-                              size: 20,
-                            ),
-                            Text(
-                              "7",
-                              style: TextStyle(
-                                  color: blue3F9D,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500),
-                            )
-                          ],
-                        ),
-                      );
-          }),
+       
           sizedBoxWT5,
           SizedBox(
             child: Row(

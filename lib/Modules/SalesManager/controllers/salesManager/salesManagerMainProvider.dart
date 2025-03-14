@@ -685,6 +685,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             map["ROUTE"] ?? "",
             map["BUILDING_NUMBER"] ?? "",
             map["DND_STATUS"] ?? "",
+            map["RECENTLY_ADDED"] ?? "",
+            map["VACATION_STATUS"] ?? "",
             map["ENQUIRY_STATUS"] ?? '',
             map["FOLLOWUP_STATUS"] ?? '',
             map["ROOM_NUMBER"] ?? '',

@@ -10,12 +10,14 @@ class EnquiryModel {
   String route;
   String buildingNumber;
   String dndStatus;
+  String recentlyAdded;
+  String vacationStatus;
   String enquiryStatus;
   String followUpStatus;
   String roomNumber;
   String floor;
   int requiredBottles;
-  double bottlePrize;
+  double customerPrice;
   DateTime enquiryDate;
   DateTime followUpDate;
 
@@ -29,12 +31,14 @@ class EnquiryModel {
       this.route,
       this.buildingNumber,
       this.dndStatus,
+      this.recentlyAdded,
+      this.vacationStatus,
       this.enquiryStatus,
       this.followUpStatus,
       this.roomNumber,
       this.floor,
       this.requiredBottles,
-      this.bottlePrize,
+      this.customerPrice,
       this.enquiryDate,
       this.followUpDate,
       );
@@ -50,9 +54,11 @@ class EnquiryModel {
       "CT1740056145380",
       "188",
       "101",
-      "Active",
+      "NO",
+      "NO",
+      "NO",
+      "SAVED",
       "NOT_VIEWED",
-      "New",
       "201",
       "2",
       5,
@@ -74,12 +80,14 @@ class EnquiryModel {
       map["ROUTE"] ?? "",
       map["BUILDING_NUMBER"] ?? "",
       map["DND_STATUS"] ?? "",
+      map["RECENTLY_ADDED"] ?? "",
+      map["VACATION_STATUS"] ?? "",
       map["ENQUIRY_STATUS"] ?? "",
       map["FOLLOWUP_STATUS"] ?? "",
       map["ROOM_NUMBER"] ?? "",
       map["FLOOR"] ?? "",
       (map["REQUIRED_BOTTLES"] ?? 0).toInt(),
-      (map["BOTTLE_PRICE"] ?? 0.0).toDouble(),
+      (map["CUSTOMER_PRICE"] ?? 0.0).toDouble(),
       (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
       (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
@@ -97,12 +105,14 @@ class EnquiryModel {
       "ROUTE": route,
       "BUILDING_NUMBER": buildingNumber,
       "DND_STATUS": dndStatus,
+      "RECENTLY_ADDED": recentlyAdded,
+      "VACATION_STATUS": vacationStatus,
       "ENQUIRY_STATUS": enquiryStatus,
       "FOLLOWUP_STATUS": followUpStatus,
       "ROOM_NUMBER": roomNumber,
       "FLOOR": floor,
       "REQUIRED_BOTTLES": requiredBottles,
-      "BOTTLE_PRICE": bottlePrize,
+      "CUSTOMER_PRICE": customerPrice,
       "ENQUIRY_DATE": enquiryDate,
       "FOLLOWUP_DATE": followUpDate,
     };
