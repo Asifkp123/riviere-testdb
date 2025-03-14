@@ -537,6 +537,7 @@
 
 // RouteScreen_StoreOperator(),   ClosedScreen(),
 //routeHomeScreen_storeOperator
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -556,6 +557,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/models/adminModels.dart';
 import '../../../SalesManager/views/Customers/widgets/searchWidgetWithAutoComplete.dart';
 import '../../Provider/DbProviderForStoreOperator.dart';
+import '../../Widgets/dailyFinalClosingScreen.dart';
 
 class routeHomeScreen_storeOperator extends StatelessWidget {
   const routeHomeScreen_storeOperator({super.key});
@@ -1004,7 +1006,6 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
 }
 
 
-
 class RouteListWidget extends StatelessWidget {
   final StaffDetailsClass? currentStaffDetails;
   final TextEditingController searchController = TextEditingController();
@@ -1015,19 +1016,71 @@ class RouteListWidget extends StatelessWidget {
     filteredRoutesNotifier.value = userRoutes;
   }
 
-  void _navigateToScreen(BuildContext context, String routeName, String status) {
-    if (status == "Pending") {
-        Navigator.push(context, MaterialPageRoute(
-          builder: (context) => RouteScreen_StoreOperator(),
-          settings: RouteSettings(arguments:routeName ),
-        ));
-    } else if (status == "Approval Pending") {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => RouteScreen_StoreOperator()));
-    } else if (status == "Closed") {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => ClosedScreen(),));
+  // New method to get route status from Firebase
+  Future<String> getRouteStatus(String routeName) async {
+    try {
+      // Query all transfers for this route
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("ROUTE_NUMBER", isEqualTo: routeName)
+          .get();
+
+      // Default status if no documents or mixed statuses
+      String status = "Pending";
+
+      // Check if all documents have the same status
+      if (querySnapshot.docs.isNotEmpty) {
+        // Get status of first document
+        String firstStatus = (querySnapshot.docs.first.data()
+        as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
+
+        // Check if all documents have the same status
+        bool allSameStatus = querySnapshot.docs.every((doc) {
+          String docStatus = (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
+          return docStatus == firstStatus;
+        });
+
+        if (allSameStatus) {
+          status = firstStatus;
+        }
+      }
+
+      return status;
+    } catch (e) {
+      print("Error getting route status: $e");
+      return "Pending"; // Default fallback
     }
   }
-
+  void _navigateToScreen(BuildContext context, String routeName, String status) {
+    if (status == "Pending") {
+      // Pending status => RouteScreen_StoreOperator
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RouteScreen_StoreOperator(),
+          settings: RouteSettings(arguments: routeName),
+        ),
+      );
+    } else if (status == "Approval Pending") {
+      // Approval Pending status => DialyClosingScreen
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => Dailyfinalclosingscreen(routeName: routeName,),
+          settings: RouteSettings(arguments: routeName),
+        ),
+      );
+    } else if (status == "Closed") {
+      // Closed status => ClosedScreen
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => ClosedScreen(),
+          settings: RouteSettings(arguments: routeName),
+        ),
+      );
+    }
+  }
 
 
   @override
@@ -1096,67 +1149,83 @@ class RouteListWidget extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     itemBuilder: (context, index) {
                       final routeName = filteredRoutes[index];
-                      String status = "Pending"; // Default Status (Change dynamically if needed)
 
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: 10),
-                        child: Container(
-                          margin: EdgeInsets.symmetric(horizontal: 12),
-                          width: double.infinity,
-                          height: 53,
-                          padding: EdgeInsets.symmetric(horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.10),
-                                blurRadius: 2,
-                                offset: Offset(2, 4),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 14,
-                                    backgroundColor: const Color(0x26008ED0),
-                                    child: Image.asset(
-                                      "assets/icons/route-03New.png",
-                                      scale: 4,
-                                      color: black0000,
+                      // Use FutureBuilder to get and display the route status
+                      return FutureBuilder<String>(
+                          future: getRouteStatus(routeName),
+                          builder: (context, snapshot) {
+                            // Default to Pending if we don't have data yet
+                            String status = snapshot.data ?? "Pending";
+
+                            // Apply different colors based on status
+                            Color statusColor = Colors.red;
+                            if (status == "Approval Pending") {
+                              statusColor = Colors.orange;
+                            } else if (status == "Closed") {
+                              statusColor = Colors.green;
+                            }
+
+                            return Padding(
+                              padding: EdgeInsets.only(bottom: 10),
+                              child: Container(
+                                margin: EdgeInsets.symmetric(horizontal: 12),
+                                width: double.infinity,
+                                height: 53,
+                                padding: EdgeInsets.symmetric(horizontal: 16),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.10),
+                                      blurRadius: 2,
+                                      offset: Offset(2, 4),
                                     ),
-                                  ),
-                                  SizedBox(width: 8),
-                                  FittedBox(
-                                    child: Text_Widget(
-                                      text: routeName,
-                                      fontSize: font14,
-                                      fontweight: FontWeight.w500,
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 14,
+                                          backgroundColor: const Color(0x26008ED0),
+                                          child: Image.asset(
+                                            "assets/icons/route-03New.png",
+                                            scale: 4,
+                                            color: black0000,
+                                          ),
+                                        ),
+                                        SizedBox(width: 8),
+                                        FittedBox(
+                                          child: Text_Widget(
+                                            text: routeName,
+                                            fontSize: font14,
+                                            fontweight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                ],
-                              ),
-                              InkWell(
-                                onTap: () {
-                                  // value.getStockTranfer();
-                                  _navigateToScreen(context, routeName, status);
-                                },
-                                child: FittedBox(
-                                  child: Text_Widget(
-                                    text: status,
-                                    fontSize: font14,
-                                    fontweight: FontWeight.w600,
-                                    color: Colors.red,
-                                  ),
+                                    InkWell(
+                                      onTap: () {
+
+                                        _navigateToScreen(context, routeName, status);
+                                      },
+                                      child: FittedBox(
+                                        child: Text_Widget(
+                                          text: status,
+                                          fontSize: font14,
+                                          fontweight: FontWeight.w600,
+                                          color: statusColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
+                            );
+                          }
                       );
                     },
                   );
@@ -1169,6 +1238,10 @@ class RouteListWidget extends StatelessWidget {
     );
   }
 }
+
+
+
+
 
 class SalesExecutiveList extends StatelessWidget {
   final TextEditingController _searchController = TextEditingController();

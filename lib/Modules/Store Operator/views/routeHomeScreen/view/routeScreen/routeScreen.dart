@@ -28,17 +28,20 @@ class RouteScreen_StoreOperator extends StatelessWidget {
   Widget build(BuildContext context) {
     final routeName = ModalRoute.of(context)?.settings.arguments as String? ?? "";
 
-    // Load data when the screen is first built
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<DbProviderForStoreOperator>(context, listen: false)
-          .getStockTransferForRoute(routeName);
+      if (routeName.isNotEmpty) {
+
+        final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+        provider.getStockTransferForRoute(routeName);
+        print("Loading data for route: $routeName");
+      }
     });
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1, value, child) {
-
 
           List<LoadedClass> petBottlesLoadingList = value.loadingList
               .where((item) => item.productCategory == "Pet Bottles")
@@ -47,305 +50,314 @@ class RouteScreen_StoreOperator extends StatelessWidget {
           List<LoadedClass> accessoriesLoadingList = value.loadingList
               .where((item) => item.productCategory == "Accessories")
               .toList();
-      return Scaffold(
+
+          print("Building UI - stockTransferData: ${value.stockTransferData != null}");
+          print("5 Gallon: ${value.stockTransferData?.fiveGallonBottle}, Empty: ${value.stockTransferData?.emptyFiveGallonBottle}");
+
+
+          return Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
-            title: "Route -108",
+            title: "Route -${routeName}",
             onBackPressed: () {
               Navigator.pop(context);
             },
             height: height / 12.7),
-        body: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  margin: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: whiteFFFF,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Image.asset(
-                            "assets/icons/driverNew.png",
-                            scale: 4,
-                          ),
-                          Text_Widget(
-                            text: 'Driver Name',
-                            fontSize: font14,
-                            fontweight: wt600,
-                          ),
-                        ],
+        body: Consumer<DbProviderForStoreOperator>(
+          builder: (context2,value,child) {
+            int loadedFiveGallon = value.stockTransferData?.fiveGallonBottle ?? 0;
+            int loadedEmptyFiveGallon = value.stockTransferData?.emptyFiveGallonBottle ?? 0;
+            return SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      margin: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: whiteFFFF,
                       ),
-                      sizedBoxHT10,
-                      Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.phone_outlined, size: 15),
-                          Text_Widget(
-                            text: '+971 2-8765432',
-                            fontSize: font14,
-                            fontweight: wt600,
-                          ),
-                        ],
-                      ),
-                      sizedBoxHT5,
-                      Divider(),
-                      sizedBoxHT5,
-                      Row(
-                        children: [
-                          Image.asset(
-                            "assets/icons/storeOperators.png",
-                            scale: 4,
-                          ),
-                          Text_Widget(
-                            text: 'Sales Name',
-                            fontSize: font14,
-                            fontweight: wt600,
-                          ),
-                        ],
-                      ),
-                      sizedBoxHT10,
-                      Row(
-                        children: [
-                          Icon(Icons.phone_outlined, size: 15),
-                          Text_Widget(
-                            text: '+971 2-8765432',
-                            fontSize: font14,
-                            fontweight: wt600,
-                          ),
-                        ],
-                      ),
-                      sizedBoxHT5,
-                      Divider(),
-                      sizedBoxHT5,
-                      Row(
-                        children: [
-                          Image.asset(
-                            "assets/icons/storeOperators.png",
-                            scale: 4,
-                          ),
-                          Text_Widget(
-                            text: 'SalesMan Name',
-                            fontSize: font14,
-                            fontweight: wt600,
-                          ),
-                        ],
-                      ),
-                      sizedBoxHT10,
-                      Row(
-                        children: [
-                          Icon(Icons.phone_outlined, size: 15),
-                          Text_Widget(
-                            text: '+971 2-8765432',
-                            fontSize: font14,
-                            fontweight: wt600,
-                          ),
-                        ],
-                      ),
-                      sizedBoxHT5,
-                      Divider(),
-                      //sizedBoxHT5,
-                    ],
-                  ),
-                ),
-                sizedBoxHT10,
-
-                // SpecialOrderRequestForStoreOperator(),
-
-                const Bottlestatus_Widget(
-                    showDamagedSection: true,
-                    title: '5 Gallon Bottles - 100',
-                    filledCount: '60',
-                    emptyCount: '27',
-                    damagedCount: '13'),
-                sizedBoxHT15,
-                Text_Widget(
-                  text: 'Pet Bottles',
-                  fontSize: font14,
-                  fontweight: wt600,
-                ),
-                Container(
-                    child: petBottlesLoadingList.isNotEmpty
-                        ? ListView.builder(
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: petBottlesLoadingList.length,
-                            shrinkWrap: true,
-                            itemBuilder: (context, index) {
-                              final item = petBottlesLoadingList[index];
-                              print("Item: ${item.productName}, Quantity: ${item.quantity}");
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 10, horizontal: 10),
-                                margin: EdgeInsets.symmetric(
-                                    horizontal: 3, vertical: 8),
-                                width: width / 1.1,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(15),
-                                  color: whiteFFFF,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      height: 50,
-                                      width: 50,
-                                      margin: EdgeInsets.only(right: 10),
-                                      padding: EdgeInsets.all(3),
-                                      decoration: BoxDecoration(
-                                        borderRadius:
-                                            BorderRadius.circular(10),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                            color: grey0D0D,
-                                            blurRadius: 1,
-                                            spreadRadius: 1,
-                                          ),
-                                        ],
-                                        color: whiteFFFF,
-                                      ),
-                                      child: Image.asset(
-                                          "assets/petBottles/petBottle.png",
-                                          scale: 3),
-                                    ),
-                                    Text_Widget(
-                                      text: item.productName,
-                                      fontSize: font14,
-                                    ),
-                                    const Spacer(),
-                                    Text_Widget(
-                                      text: item.controller.text.isNotEmpty
-                                          ? item.controller.text
-                                          : "no......",
-                                      fontSize: font16,
-                                      fontweight: wt600,
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          )
-                        : Text("no stock")),
-                Text_Widget(
-                  text: 'Accessories',
-                  fontSize: font14,
-                  fontweight: wt600,
-                ),
-                sizedBoxHT5,
-                Container(
-                    child: accessoriesLoadingList.isNotEmpty
-                        ? ListView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: accessoriesLoadingList.length,
-                      shrinkWrap: true,
-                      itemBuilder: (context, index) {
-                        final item = accessoriesLoadingList[index];
-                        print("Item: ${item.productName}, Quantity: ${item.quantity}");
-                        return Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 10, horizontal: 10),
-                          margin: EdgeInsets.symmetric(
-                              horizontal: 3, vertical: 8),
-                          width: width / 1.1,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(15),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
+                          Row(
                             children: [
-                              Container(
-                                height: 50,
-                                width: 50,
-                                margin: EdgeInsets.only(right: 10),
-                                padding: EdgeInsets.all(3),
-                                decoration: BoxDecoration(
-                                  borderRadius:
-                                  BorderRadius.circular(10),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: grey0D0D,
-                                      blurRadius: 1,
-                                      spreadRadius: 1,
-                                    ),
-                                  ],
-                                  color: whiteFFFF,
-                                ),
-                                child: Image.asset(
-                                    "assets/petBottles/petBottle.png",
-                                    scale: 3),
+                              Image.asset(
+                                "assets/icons/driverNew.png",
+                                scale: 4,
                               ),
                               Text_Widget(
-                                text: item.productName,
+                                text: 'Driver Name',
                                 fontSize: font14,
-                              ),
-                              const Spacer(),
-                              Text_Widget(
-                                text: item.controller.text.isNotEmpty
-                                    ? item.controller.text
-                                    : "no......",
-                                fontSize: font16,
                                 fontweight: wt600,
                               ),
                             ],
                           ),
-                        );
-                      },
-                    )
-                        : Text("no stock")),
-                Shortagelistsection(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: SecondaryButton_Widget(
-                      text: 'Stock Transfer',
-                      width: width / 1.1,
-                      height: height / 16,
-                      onPressed: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => Route_ForStoreOperator(
-                                routeName: "Route -108",
+                          sizedBoxHT10,
+                          Row(
+                            children: [
+                              Icon(Icons.phone_outlined, size: 15),
+                              Text_Widget(
+                                text: '+971 2-8765432',
+                                fontSize: font14,
+                                fontweight: wt600,
                               ),
-                            ));
-                      }),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: PrimaryButton_Widget(
-                      text: 'Daily Final Closing',
-                      width: width / 1.1,
-                      height: height / 16,
-                      onPressed: () {
-                        Navigator.push(
+                            ],
+                          ),
+                          sizedBoxHT5,
+                          Divider(),
+                          sizedBoxHT5,
+                          Row(
+                            children: [
+                              Image.asset(
+                                "assets/icons/storeOperators.png",
+                                scale: 4,
+                              ),
+                              Text_Widget(
+                                text: 'Sales Name',
+                                fontSize: font14,
+                                fontweight: wt600,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT10,
+                          Row(
+                            children: [
+                              Icon(Icons.phone_outlined, size: 15),
+                              Text_Widget(
+                                text: '+971 2-8765432',
+                                fontSize: font14,
+                                fontweight: wt600,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT5,
+                          Divider(),
+                          sizedBoxHT5,
+                          Row(
+                            children: [
+                              Image.asset(
+                                "assets/icons/storeOperators.png",
+                                scale: 4,
+                              ),
+                              Text_Widget(
+                                text: 'SalesMan Name',
+                                fontSize: font14,
+                                fontweight: wt600,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT10,
+                          Row(
+                            children: [
+                              Icon(Icons.phone_outlined, size: 15),
+                              Text_Widget(
+                                text: '+971 2-8765432',
+                                fontSize: font14,
+                                fontweight: wt600,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT5,
+                          Divider(),
+                          //sizedBoxHT5,
+                        ],
+                      ),
+                    ),
+                    sizedBoxHT10,
+
+                    // SpecialOrderRequestForStoreOperator(),
+
+                     Bottlestatus_Widget(
+                        showDamagedSection: true,
+                        title: '5 Gallon Bottles - 34',
+                         filledCount: '$loadedFiveGallon',
+                         emptyCount: '$loadedEmptyFiveGallon',
+                        damagedCount: '13'
+                    ),
+
+                    sizedBoxHT15,
+                    Text_Widget(
+                      text: 'Pet Bottles',
+                      fontSize: font14,
+                      fontweight: wt600,
+                    ),
+                    Container(
+                        child: petBottlesLoadingList.isNotEmpty
+                            ? ListView.builder(
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: petBottlesLoadingList.length,
+                                shrinkWrap: true,
+                                itemBuilder: (context, index) {
+                                  final item = petBottlesLoadingList[index];
+                                  // print("Item: ${item.productName}, Quantity: ${item.quantity}");
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 10, horizontal: 10),
+                                    margin: EdgeInsets.symmetric(
+                                        horizontal: 3, vertical: 8),
+                                    width: width / 1.1,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      color: whiteFFFF,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          height: 50,
+                                          width: 50,
+                                          margin: EdgeInsets.only(right: 10),
+                                          padding: EdgeInsets.all(3),
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                color: grey0D0D,
+                                                blurRadius: 1,
+                                                spreadRadius: 1,
+                                              ),
+                                            ],
+                                            color: whiteFFFF,
+                                          ),
+                                          child: Image.asset(
+                                              "assets/petBottles/petBottle.png",
+                                              scale: 3),
+                                        ),
+                                        Text_Widget(
+                                          text: item.productName,
+                                          fontSize: font14,
+                                        ),
+                                        const Spacer(),
+                                        Text_Widget(
+                                          text: item.controller.text.isNotEmpty
+                                              ? item.controller.text
+                                              : "no......",
+                                          fontSize: font16,
+                                          fontweight: wt600,
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              )
+                            : Text("no stock")),
+                    Text_Widget(
+                      text: 'Accessories',
+                      fontSize: font14,
+                      fontweight: wt600,
+                    ),
+                    sizedBoxHT5,
+                    Container(
+                        child: accessoriesLoadingList.isNotEmpty
+                            ? ListView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: accessoriesLoadingList.length,
+                          shrinkWrap: true,
+                          itemBuilder: (context, index) {
+                            final item = accessoriesLoadingList[index];
+                            // print("Item: ${item.productName}, Quantity: ${item.quantity}");
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 10, horizontal: 10),
+                              margin: EdgeInsets.symmetric(
+                                  horizontal: 3, vertical: 8),
+                              width: width / 1.1,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(15),
+                                color: whiteFFFF,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    height: 50,
+                                    width: 50,
+                                    margin: EdgeInsets.only(right: 10),
+                                    padding: EdgeInsets.all(3),
+                                    decoration: BoxDecoration(
+                                      borderRadius:
+                                      BorderRadius.circular(10),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: grey0D0D,
+                                          blurRadius: 1,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                      color: whiteFFFF,
+                                    ),
+                                    child: Image.asset(
+                                        "assets/petBottles/petBottle.png",
+                                        scale: 3),
+                                  ),
+                                  Text_Widget(
+                                    text: item.productName,
+                                    fontSize: font14,
+                                  ),
+                                  const Spacer(),
+                                  Text_Widget(
+                                    text: item.controller.text.isNotEmpty
+                                        ? item.controller.text
+                                        : "no......",
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        )
+                            : Text("no stock")),
+                    Shortagelistsection(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: SecondaryButton_Widget(
+                          text: 'Stock Transfer',
+                          width: width / 1.1,
+                          height: height / 16,
+                          onPressed: () {
+                            Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => Dailyfinalclosingscreen(
+                                  builder: (context) => Route_ForStoreOperator(
                                     routeName: "Route -108",
                                   ),
-                                ))
-                            // showDialog(
-                            //   context: context,
-                            //   builder: (BuildContext context) {
-                            //     // return AlertBox_ProcessCompleted();
-                            //     return AlertBox_ClosingCompleted(
-                            //       fromRouteScreen: false,
-                            //     );
-                            //   },
-                            // )
-                            ;
-                      }),
+                                ));
+                          }),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: PrimaryButton_Widget(
+                          text: 'Daily Final Closing',
+                          width: width / 1.1,
+                          height: height / 16,
+                        onPressed: () async {
+                          await value.getDailyClosingData(routeName); // Ensure data is loaded
+                          Future.delayed(Duration(milliseconds: 500), () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => Dailyfinalclosingscreen(
+                                  routeName: routeName,
+                                ),
+                              ),
+                            );
+                          });
+                        },
+
+                      ),
+                    ),
+                    // sizedBoxHT20,
+                  ],
                 ),
-                // sizedBoxHT20,
-              ],
-            ),
-          ),
+              ),
+            );
+          }
         ),
       );
     });
