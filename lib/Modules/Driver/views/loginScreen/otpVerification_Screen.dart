@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/Provider/authProviderForDriver.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -196,29 +197,34 @@ class _OtpVerificationScreenDriverState
           ),
         ],
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
-        child: PrimaryButton_Widget_AddProduct(
-          text: "Verify",
-          fontSize: 16,
-          width: double.infinity,
-          height: 50,
-          onPressed: authProvider.isLoading
-              ? null
-              : () {
-                  authProvider.login(context);
-                },
-          child: authProvider.isLoading
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                )
-              : null,
-        ),
+      bottomNavigationBar: Consumer<DriverProvider>(
+        builder: (context2,value2,child) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
+            child: PrimaryButton_Widget_AddProduct(
+              text: "Verify",
+              fontSize: 16,
+              width: double.infinity,
+              height: 50,
+              onPressed: authProvider.isLoading
+                  ? null
+                  : () async{
+                await authProvider.login(context);
+                      await value2.checkDriverLogin(context);
+                    },
+              child: authProvider.isLoading
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : null,
+            ),
+          );
+        }
       ),
     );
   }

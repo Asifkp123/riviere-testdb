@@ -1,9 +1,30 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../Constants/my_functions.dart';
+import '../../Admin(web)/models/adminModels.dart';
+import '../../Store Operator/modals/class.dart';
+import '../../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import '../views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import 'authProviderForDriver.dart';
+
 class DriverProvider with ChangeNotifier {
+  bool _isLoading = true;
+  bool get isLoading => _isLoading;
+
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  DriverProvider() {
+    getAllDriverDetails().then((_) {
+      _isLoading = false;
+      notifyListeners();
+    });
+    getAllProducts();
+  }
   ///navigation
   ///
 
@@ -95,22 +116,22 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String _selectedRoute = 'Select Route';
-
-  String get selectedRoute => _selectedRoute;
-
-  void setSelectedRoute(String route) {
-    _selectedRoute = route;
-    notifyListeners();
-  }
-
-  bool _isRouteSelected = false;
-  bool get isRouteSelected => _isRouteSelected;
-
-  void setRouteSelection(bool isSelected) {
-    _isRouteSelected = isSelected;
-    notifyListeners();
-  }
+  // String _selectedRoute = 'Select Route';
+  //
+  // String get selectedRoute => _selectedRoute;
+  //
+  // void setSelectedRoute(String route) {
+  //   _selectedRoute = route;
+  //   notifyListeners();
+  // }
+  //
+  // bool _isRouteSelected = false;
+  // bool get isRouteSelected => _isRouteSelected;
+  //
+  // void setRouteSelection(bool isSelected) {
+  //   _isRouteSelected = isSelected;
+  //   notifyListeners();
+  // }
 
   ///stock transfer
   int currentTabIndex = 0;
@@ -294,4 +315,348 @@ class DriverProvider with ChangeNotifier {
     _selectedToDateforSales = date;
     notifyListeners();
   }
+
+  /// Driver StockTransfer...................
+  // dropDown region
+  String _selectedRoute = '';
+  bool _isRouteSelected = false;
+
+  String get selectedRoute => _selectedRoute;
+  bool get isRouteSelected => _isRouteSelected;
+
+  void setSelectedRoute(String route) {
+    _selectedRoute = route;
+    _isRouteSelected = true;
+    notifyListeners();
+  }
+
+  // select staff...
+  String _staffType = '';
+
+  String get staffType => _staffType;
+
+  void selectStaffType(String value) {
+    _staffType = value;
+    notifyListeners();
+  }
+  String _selected = '';
+  String get selected => _selected;
+
+  void selectType(String value) {
+    _selected = value;
+    _isRouteSelected = true;
+    _selectedRoute = value;
+    notifyListeners();
+  }
+
+  StaffDetailsClass? currentStaffDetails;
+  List<StaffDetailsClass> loginStoreDriverList = [];
+  Map<String, List<StaffDetailsClass>> regionDriver = {};
+
+  List<String> get assignedRoutes {
+    return currentStaffDetails?.staffRoute ?? [];
+  }
+
+// Helper function to safely convert to List<String>
+
+  List<String> getStringList(dynamic value) {
+    if (value == null) {
+      return [];
+    } else if (value is String) {
+
+      return [value];
+    } else if (value is Iterable) {
+
+      return List<String>.from(value);
+    }
+    return [];
+  }
+
+
+  Future<void> getAllDriverDetails() async {
+    try {
+      // Get all active drivers in one query
+      final operatorsSnapshot = await FirebaseFirestore.instance
+          .collection("STAFF_DETAILS")
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+          .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
+          .get();
+
+      loginStoreDriverList = [];
+      Set<String> regions = {};
+
+      for (var doc in operatorsSnapshot.docs) {
+        Map<String, dynamic> data = doc.data();
+
+        StaffDetailsClass driver = StaffDetailsClass(
+          data['STAFF_JOB_ROLE'] ?? '',
+          data['STAFF_ID'] ?? '',
+          data['STAFF_REGION'] ?? '',
+          data['STAFF_REGION_ID'] ?? '',
+          data['STAFF_EMPLOYEE_ID'] ?? '',
+          data['STAFF_EMIRATES_ID'] ?? '',
+          data['STAFF_NAME'] ?? '',
+          data['STAFF_IMAGE'] ?? '',
+          data['STAFF_PHONE_NUMBER'] ?? '',
+          data['STAFF_WHATSAPP_NUMBER'] ?? '',
+          getStringList(data['STAFF_ROUTE']),
+          getStringList(data['STAFF_ROUTE_ID']),
+          data['ACTIVE_CUSTOMER'] ?? 'NO',
+        );
+        loginStoreDriverList.add(driver);
+
+        if (driver.staffRegion.isNotEmpty) {
+          regions.add(driver.staffRegion);
+        }
+      }
+
+
+      // Now fetch all Sales Executives for these regions
+      for (String region in regions) {
+        final salesExecSnapshot = await FirebaseFirestore.instance
+            .collection("STAFF_DETAILS")
+            .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
+            .where('STAFF_REGION', isEqualTo: region)
+            .where("ACTIVE_CUSTOMER", isEqualTo: "YES")
+            .get();
+
+
+        print("Found ${salesExecSnapshot.docs.length} executives for region $region");
+
+        List<StaffDetailsClass> salesExecs = [];
+
+        for (var doc in salesExecSnapshot.docs) {
+          Map<String, dynamic> data = doc.data();
+
+          salesExecs.add(
+              StaffDetailsClass(
+                data['STAFF_JOB_ROLE'] ?? '',
+                data['STAFF_ID'] ?? '',
+                data['STAFF_REGION'] ?? '',
+                data['STAFF_REGION_ID'] ?? '',
+                data['STAFF_EMPLOYEE_ID'] ?? '',
+                data['STAFF_EMIRATES_ID'] ?? '',
+                data['STAFF_NAME'] ?? '',
+                data['STAFF_IMAGE'] ?? '',
+                data['STAFF_PHONE_NUMBER'] ?? '',
+                data['STAFF_WHATSAPP_NUMBER'] ?? '',
+                getStringList(data['STAFF_ROUTE']),  // Fixed
+                getStringList(data['STAFF_ROUTE_ID']),  // Fixed
+                data['ACTIVE_CUSTOMER'] ?? 'NO',
+              )
+          );
+        }
+
+        // Store the sales executives for this region
+        regionDriver[region] = salesExecs;
+      }
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching staff details: $e");
+    }
+  }
+
+// get alll products......
+  List<ProductClass> accessoriesList = [];
+  List<ProductClass> petBottlesList = [];
+  List<ProductClass> fiveGallonList = [];
+
+  List<LoadedClass> loadingList = [];
+  List<UnloadedClass> unloadedList = [];
+
+
+  Future<void> getAllProducts() async {
+    try {
+
+      accessoriesList.clear();
+      petBottlesList.clear();
+      fiveGallonList.clear();
+
+
+      var productData = await db.collection("PRODUCTS").get();
+
+      // Check if there are any documents
+      if (productData.docs.isNotEmpty) {
+        for (var doc in productData.docs) {
+          // Convert document to map....
+          Map<String, dynamic> productMap = doc.data();
+
+          // add loadedList inside all product......
+
+          LoadedClass loadedProduct = LoadedClass(
+            productId: productMap['PRODUCT_ID'] ?? '',
+            productName: productMap['PRODUCT_NAME'] ?? '',
+            productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+            quantity: 0,
+          );
+
+          UnloadedClass unloadedProduct = UnloadedClass(
+            productId: productMap['PRODUCT_ID'] ?? '',
+            productName: productMap['PRODUCT_NAME'] ?? '',
+            productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+            quantity: 0,
+          );
+
+          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(productMap);
+
+
+          // Check product category
+          switch (productMap['PRODUCT_CATEGORY_NAME']) {
+            case 'Accessories':
+              ProductClass accessoryProduct = ProductClass(
+                productMap['PRODUCT_ID'] ?? '',
+                productMap['PRODUCT_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                productMap['PRODUCT_IMAGE'] ?? '',
+                productMap['PRODUCT_DESCRIPTION'] ?? '',
+                productMap['ADDED_BY'] ?? '',
+                productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
+                regionalPrices,
+              );
+              accessoriesList.add(accessoryProduct);
+              loadingList.add(loadedProduct);
+              unloadedList.add(unloadedProduct);
+              break;
+
+            case 'Pet Bottles':
+              ProductClass petBottleProduct = ProductClass(
+                productMap['PRODUCT_ID'] ?? '',
+                productMap['PRODUCT_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                productMap['PRODUCT_IMAGE'] ?? '',
+                productMap['PRODUCT_DESCRIPTION'] ?? '',
+                productMap['ADDED_BY'] ?? '',
+                productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
+                regionalPrices,
+
+              );
+              petBottlesList.add(petBottleProduct);
+              loadingList.add(loadedProduct);
+              unloadedList.add(unloadedProduct);
+              break;
+
+            case 'Five Gallon Bottle':
+              ProductClass fiveGallonProduct = ProductClass(
+                productMap['PRODUCT_ID'] ?? '',
+                productMap['PRODUCT_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                productMap['PRODUCT_IMAGE'] ?? '',
+                productMap['PRODUCT_DESCRIPTION'] ?? '',
+                productMap['ADDED_BY'] ?? '',
+                productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
+                regionalPrices,
+              );
+              fiveGallonList.add(fiveGallonProduct);
+              loadingList.add(loadedProduct);
+              unloadedList.add(unloadedProduct);
+              break;
+          }
+        }
+        notifyListeners();
+      }
+    } catch (error) {
+      print("Error fetching products: $error");
+    }
+  }
+
+
+  // check id user exist.......
+  Future<bool> checkDriverLogin(BuildContext context) async {
+    final authValue = Provider.of<AuthProviderForDriver>(context, listen: false);
+    String enteredPhoneNumber = authValue.mobileController.text.trim();
+
+    try {
+      if (loginStoreDriverList.isEmpty) {
+        await getAllDriverDetails();
+      }
+
+      bool isExists = false;
+
+      // Debug print to verify the phone number you're looking for
+      print("Looking for driver with phone number: $enteredPhoneNumber");
+
+      // Debug print to check all available drivers
+      for (var driver in loginStoreDriverList) {
+        print("Available driver: ${driver.staffName} - ${driver.staffPhoneNumber}");
+      }
+
+      for (StaffDetailsClass staff in loginStoreDriverList) {
+        if (staff.staffPhoneNumber == enteredPhoneNumber &&
+            staff.staffJobRole == "Driver") {
+          currentStaffDetails = staff;
+          isExists = true;
+          notifyListeners();
+          print("Found driver: ${staff.staffName}");
+          break;
+        }
+      }
+
+      if (isExists) {
+        print("Driver Found: ${currentStaffDetails?.staffName}");
+        return true;
+      } else {
+        print("Driver not found with phone number: $enteredPhoneNumber");
+        return false;
+      }
+    } catch (e) {
+      print("Error checking driver: $e");
+      return false;
+    }
+  }
+
+
+
+  Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
+    Map<String, dynamic> regionsMap = data["REGIONAL_PRICES"] ?? {};
+    Map<String, RegionPrice> regionalPrices = {};
+
+    for (String regionName in regionsMap.keys) {
+      var regionData = regionsMap[regionName];
+      if (regionData is Map) {
+        regionalPrices[regionName] = RegionPrice(
+          price: _extractDouble(regionData, "PRICE"),
+          offerPrice: _extractDouble(regionData, "OFFER_PRICE"),
+          offPrice: _extractDouble(regionData, "OFF_PRICE"),
+        );
+      }
+    }
+    return regionalPrices;
+  }
+
+  double _extractDouble(Map<dynamic, dynamic> data, String key) {
+    var value = data[key];
+    if (value is double) {
+      return value;
+    } else if (value is num) {
+      return value.toDouble();
+    } else if (value is String) {
+      return double.tryParse(value) ?? 0.0;
+    }
+    return 0.0;
+  }
+
+  //controller........
+
+// controllers ........
+  TextEditingController loadingFiveGallonBottleController = TextEditingController();
+  TextEditingController loadedEmptyFiveGallonBottleController = TextEditingController();
+
+
+
+// Unloaded Controllers
+  TextEditingController unloadedFiveGallonBottleController = TextEditingController();
+  TextEditingController unloadedEmptyFiveGallonBottleController = TextEditingController();
+
 }

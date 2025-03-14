@@ -15,7 +15,9 @@ class NavBarScreen_Driver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final driverProvider = Provider.of<DriverProvider>(context);
+
+
+    final driverProvider = Provider.of<DriverProvider>(context, listen: false);
 
     final List<Widget> _pages = [
       HomeScreen_Driver(),
@@ -24,106 +26,115 @@ class NavBarScreen_Driver extends StatelessWidget {
       InventoryReport_driver(),
     ];
 
-    return Scaffold(
-      appBar: DriverAppbar_WidgetNew(
-        title: 'Muhammed Naushad Para...',
-        subtitle: '+971 2-8765432',
-        height: 66,
-      ),
-      body: _pages[driverProvider.selectedIndex],
-      bottomNavigationBar: Container(
-        height: 87,
-        decoration: BoxDecoration(
-          color: whiteFFFF,
-          boxShadow: [
-            BoxShadow(
-              color: black0000.withOpacity(0.2),
-              spreadRadius: 1,
-              blurRadius: 10,
-              offset: const Offset(0, 0.75),
+    return Consumer<DriverProvider>(
+      builder: (context1,value,child) {
+        print("Current driver: ${value.currentStaffDetails?.staffName}");
+        print("Routes: ${value.assignedRoutes}");
+
+        return Scaffold(
+          appBar: DriverAppbar_WidgetNew(
+            title: driverProvider.currentStaffDetails?.staffName ?? "User Name",
+            subtitle: driverProvider.currentStaffDetails?.staffPhoneNumber ?? "Phone Number",
+
+            height: 66,
+          ),
+
+          body: _pages[driverProvider.selectedIndex],
+          bottomNavigationBar: Container(
+            height: 87,
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              boxShadow: [
+                BoxShadow(
+                  color: black0000.withOpacity(0.2),
+                  spreadRadius: 1,
+                  blurRadius: 10,
+                  offset: const Offset(0, 0.75),
+                ),
+              ],
             ),
-          ],
-        ),
-        child: BottomNavigationBar(
-          currentIndex: driverProvider.selectedIndex,
-          onTap: driverProvider.setSelectedIndex,
-          backgroundColor: whiteFFFF,
-          selectedLabelStyle: TextStyle(
-              color: whiteFFFF, fontSize: font10, fontWeight: FontWeight.w400),
-          unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-          unselectedItemColor: black0000,
-          unselectedFontSize: 10,
-          selectedItemColor: black0000,
-          showUnselectedLabels: true,
-          type: BottomNavigationBarType.fixed,
-          items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: driverProvider.selectedIndex == 0 ? blue3F9D : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    color: driverProvider.selectedIndex == 0
-                        ? whiteFFFF
-                        : black0000,
-                    scale: 2.5,
-                    'assets/icons/vehicleStatus_icon.png'),
-              ),
-              label: 'Current Status',
+            child: BottomNavigationBar(
+              currentIndex: driverProvider.selectedIndex,
+              onTap: driverProvider.setSelectedIndex,
+              backgroundColor: whiteFFFF,
+              selectedLabelStyle: TextStyle(
+                  color: whiteFFFF, fontSize: font10, fontWeight: FontWeight.w400),
+              unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+              unselectedItemColor: black0000,
+              unselectedFontSize: 10,
+              selectedItemColor: black0000,
+              showUnselectedLabels: true,
+              type: BottomNavigationBarType.fixed,
+              items: <BottomNavigationBarItem>[
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: driverProvider.selectedIndex == 0 ? blue3F9D : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                        color: driverProvider.selectedIndex == 0
+                            ? whiteFFFF
+                            : black0000,
+                        scale: 2.5,
+                        'assets/icons/vehicleStatus_icon.png'),
+                  ),
+                  label: 'Current Status',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: driverProvider.selectedIndex == 1 ? blue3F9D : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                        color: driverProvider.selectedIndex == 1
+                            ? whiteFFFF
+                            : black0000,
+                        scale: 2.5,
+                        'assets/icons/stockTransfer_Icon.png'),
+                  ),
+                  label: 'Stock Transfer',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: driverProvider.selectedIndex == 2 ? blue3F9D : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                        color: driverProvider.selectedIndex == 2
+                            ? whiteFFFF
+                            : black0000,
+                        scale: 4,
+                        'assets/icons/salesAssigedNew.png'),
+                  ),
+                  label: 'Assigned',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: driverProvider.selectedIndex == 3 ? blue3F9D : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                        color: driverProvider.selectedIndex == 3
+                            ? whiteFFFF
+                            : black0000,
+                        scale: 2.2,
+                        'assets/icons/inventory_Icon.png'),
+                  ),
+                  label: 'Inventory',
+                ),
+              ],
             ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: driverProvider.selectedIndex == 1 ? blue3F9D : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    color: driverProvider.selectedIndex == 1
-                        ? whiteFFFF
-                        : black0000,
-                    scale: 2.5,
-                    'assets/icons/stockTransfer_Icon.png'),
-              ),
-              label: 'Stock Transfer',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: driverProvider.selectedIndex == 2 ? blue3F9D : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    color: driverProvider.selectedIndex == 2
-                        ? whiteFFFF
-                        : black0000,
-                    scale: 4,
-                    'assets/icons/salesAssigedNew.png'),
-              ),
-              label: 'Assigned',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: driverProvider.selectedIndex == 3 ? blue3F9D : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    color: driverProvider.selectedIndex == 3
-                        ? whiteFFFF
-                        : black0000,
-                    scale: 2.2,
-                    'assets/icons/inventory_Icon.png'),
-              ),
-              label: 'Inventory',
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      }
     );
   }
 }

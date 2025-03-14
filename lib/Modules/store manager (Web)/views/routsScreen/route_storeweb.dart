@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -15,12 +16,6 @@ import '../../Controllers/store_manager_web_controller.dart';
 class RouteStoreweb extends StatelessWidget {
   RouteStoreweb({super.key});
 
-  List<String> generateRoutes() {
-    return List.generate(
-      55,
-      (index) => 'Route-${101 + index}',
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -396,16 +391,15 @@ class RouteStoreweb extends StatelessWidget {
                       final String status = item.transferStatus ?? "";
 
                       return Padding(
-                        padding:  EdgeInsets.only(bottom: 10),
+                        padding: EdgeInsets.only(bottom: 10),
                         child: InkWell(
                           onTap: () {
-                            if (status == "Pending") {
-                              // provider.showPendingPage();
-                            } else if (status == "Approval Pending") {
-                              value.setSelectedRouteee(item as StockTransferClass);
-                              provider.showRouteBottleStoreWebScreen();
+                            value.setSelectedRouteee(item);
+                            value.getStoreManagerApprovalPending();
+                            if (status == "Closed") {
+                              provider.showDailyClosingPage();
                             } else {
-                              value.setSelectedRouteee(item as StockTransferClass);
+                              value.setSelectedRouteee(item);
                               provider.showRouteBottleStoreWebScreen();
                             }
                           },
@@ -451,14 +445,14 @@ class RouteStoreweb extends StatelessWidget {
                                       ? Color(0xFF00B315)
                                       : Color(0xFFFF9500),
                                 ),
-
                               ],
                             ),
                           ),
                         ),
                       );
                     },
-                  ):Text("No Routes"),
+                  )
+                      :Text("No Routes"),
 
 
                 ],

@@ -48,13 +48,27 @@ class Dailyfinalclosingscreen extends StatelessWidget {
 
           'Empty Five Gallon',
     ];
+    final List<Map<String, dynamic>> accessoriesData = [
+      {
+        "image": 'assets/hot&Cool Dispenser.png',
+      },
+      {"image": 'assets/bottleRak.png', "text": 'Bottle Rak', "count": '20'},
+      {
+        "image": 'assets/icons/miniwaterdispenser.png',
+
+      },
+      {"image": 'assets/manual pump.png', "text": 'Manual Pump', "count": '15'},
+      {
+        "image": 'assets/Tissue.png',
+
+      },
+    ];
 
 
     final List<String> petBottleImg = [
       "assets/petBottles/220ml.png",
       "assets/petBottles/b330ml.png",
       "assets/petBottles/b500ml.png",
-      //"assets/petBottles/b1.5l.png",
       'assets/petBottles/petBottle.png'
     ];
 
@@ -760,7 +774,7 @@ class ProductCard extends StatelessWidget {
                 Container(
                   height: height / 19,
                   width: width / 8,
-                  margin: EdgeInsets.only(right: 10),
+                  margin: EdgeInsets.only(right: 4),
                   padding: EdgeInsets.all(6),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),

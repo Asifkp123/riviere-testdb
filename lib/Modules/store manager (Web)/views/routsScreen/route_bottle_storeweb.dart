@@ -20,43 +20,36 @@ class RouteBottleStoreweb extends StatelessWidget {
   final List<Map<String, dynamic>> petBottlesData = [
     {
       "image": 'assets/petBottles/petBottle.png',
-      "text": '220 ml x 1 Carton',
-      "count": '80'
+
     },
     {
       "image": 'assets/petBottles/petBottle.png',
-      "text": '330 ml x 24 Pcs',
-      "count": '60'
+
     },
     {
       "image": 'assets/petBottles/petBottle.png',
-      "text": '500 ml x 24 Pcs',
-      "count": '40'
+
     },
     {
       "image": 'assets/petBottles/petBottle.png',
-      "text": '1.5 Ltr x 12 Pcs',
-      "count": '40'
+
     },
   ];
 
   final List<Map<String, dynamic>> accessoriesData = [
     {
       "image": 'assets/hot&Cool Dispenser.png',
-      "text": 'Hot & Cool Dispenser',
-      "count": '350'
+
     },
-    {"image": 'assets/bottleRak.png', "text": 'Bottle Rak', "count": '20'},
+    {"image": 'assets/bottleRak.png',  },
     {
       "image": 'assets/icons/miniwaterdispenser.png',
-      "text": 'Mini Water Dispenser',
-      "count": '30'
+
     },
-    {"image": 'assets/manual pump.png', "text": 'Manual Pump', "count": '15'},
+    {"image": 'assets/manual pump.png', },
     {
       "image": 'assets/Tissue.png',
-      "text": 'Tissue 1*5 150 double ply',
-      "count": '9'
+
     },
   ];
 
@@ -67,24 +60,27 @@ class RouteBottleStoreweb extends StatelessWidget {
       var width = MediaQuery.of(context).size.width;
       return Consumer<StoreManagerWebProvider>(
         builder: (context1,value,child) {
-          List<Map<String, dynamic>> allProducts = [];
+          List<Map<String, dynamic>> petBottlesList = [];
+          List<Map<String, dynamic>> accessoriesList = [];
 
-
-          if (value.selectedRoutee?.otherProducts != null &&
+          if (value.selectedRoutee != null &&
+              value.selectedRoutee!.otherProducts != null &&
               value.selectedRoutee!.otherProducts!.containsKey('items') &&
               value.selectedRoutee!.otherProducts!['items'] is List) {
 
-            allProducts = List<Map<String, dynamic>>.from(
-                value.selectedRoutee!.otherProducts!['items']);
+            List<dynamic> allProducts = value.selectedRoutee!.otherProducts!['items'];
+
+            for (var product in allProducts) {
+              if (product is Map<String, dynamic>) {
+                String category = product['productCategory']?.toString() ?? '';
+                if (category == 'Pet Bottles') {
+                  petBottlesList.add(Map<String, dynamic>.from(product));
+                } else if (category == 'Accessories') {
+                  accessoriesList.add(Map<String, dynamic>.from(product));
+                }
+              }
+            }
           }
-
-          List<Map<String, dynamic>> petBottlesList = allProducts
-              .where((item) => item['productCategory'] == 'Pet Bottles')
-              .toList();
-
-          List<Map<String, dynamic>> accessoriesList = allProducts
-              .where((item) => item['productCategory'] == 'Accessories')
-              .toList();
 
 
           return Scaffold(

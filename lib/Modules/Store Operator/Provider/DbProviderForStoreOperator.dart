@@ -226,6 +226,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("Error fetching products: $error");
     }
   }
+
+
   Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
     Map<String, dynamic> regionsMap = data["REGIONAL_PRICES"] ?? {};
     Map<String, RegionPrice> regionalPrices = {};
@@ -268,7 +270,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
-  void addStockTranfer() {
+  void addStockTranfer(String transferBy) {
 
     String documentId = DateTime.now().millisecondsSinceEpoch.toString();
     String loadedTransferId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
@@ -276,8 +278,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
     String commonId = DateTime.now().add(Duration(milliseconds: 3)).millisecondsSinceEpoch.toString();
 
 
-    String regionName = currentStaffDetails!.staffRegion;
-    String regionId = currentStaffDetails!.staffRegionId;
+    String regionName = currentStaffDetails?.staffRegion ?? "Unknown Region";
+    String regionId = currentStaffDetails?.staffRegionId ?? "Unknown Region ID";
+
+    if (currentStaffDetails == null) {
+      debugPrint("Error: currentStaffDetails is null");
+      return;
+    }
+
+    String collectionName = transferBy == "driver"
+        ? "DRIVER_STOCK_TRANSFER"
+        : transferBy == "storeOperator"
+        ? "STORE_OPERATOR_STOCK_TRANSFER"
+        : "STOCK_TRANSFER"; // Default to STOCK_TRANSFER if no match
+
 
     // Initialize OTHER PRODUCTS array
     List<Map<String, dynamic>> loadedProducts = [];
@@ -290,6 +304,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     // Check unloaded products
     List<UnloadedClass> unloadedProductsWithQuantity = unloadedList.where((product) =>
     product.controller.text.isNotEmpty && int.parse(product.controller.text) > 0).toList();
+
 
     // Add loaded products
     if (loadedProductsWithQuantity.isNotEmpty) {
@@ -321,7 +336,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     // Create document(s) in Firebase
     if (loadedProductsWithQuantity.isNotEmpty) {
-      db.collection("STOCK_TRANSFER").doc(documentId).set({
+      db.collection(collectionName).doc(documentId).set({
         "ROUTE_NUMBER": selectedRoute,
         "REGION_NAME": regionName,
         "REGION_ID": regionId,
@@ -333,7 +348,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "OTHER_PRODUCTS": loadedProducts,
         "ADDED_BY": 'sreerag',
         "ADDED_BY_TYPE": '',
-        "ADDED_DATE": DateTime.now().toIso8601String(),
+        "ADDED_DATE": DateTime.now().millisecondsSinceEpoch.toString(),
         "TRANSFER_TO": staffType,
         "TRANSFER_STATUS": "Pending",
         "APPROVED_DATE": '',
@@ -343,7 +358,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
 
     if (unloadedProductsWithQuantity.isNotEmpty) {
-      db.collection("STOCK_TRANSFER").doc(DateTime.now().millisecondsSinceEpoch.toString()).set({
+      db.collection(collectionName).doc(DateTime.now().millisecondsSinceEpoch.toString()).set({
         "ROUTE_NUMBER": selectedRoute,
         "REGION_NAME": regionName,
         "REGION_ID": regionId,
