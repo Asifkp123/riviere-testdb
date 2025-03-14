@@ -174,14 +174,14 @@ Future<void> bulkAddEnquiriesToFirestore(
       // Create products map with sample data
       Map<String, dynamic> productsMap = {};
 
-      // Add some PET bottles (simulating the selected ones)
+      // Add some Pet Bottles  (simulating the selected ones)
       if (Random().nextBool()) {
         productsMap["500ml Water Bottle"] = {
           'NAME': "500ml Water Bottle",
           'PRICE': 1.5,
           'QUANTITY': Random().nextInt(10) + 1,
           'PLAN': "Regular",
-          'CATEGORY': "PET",
+          'CATEGORY': "Pet Bottles",
         };
       }
 
@@ -191,31 +191,42 @@ Future<void> bulkAddEnquiriesToFirestore(
           'PRICE': 2.5,
           'QUANTITY': Random().nextInt(8) + 1,
           'PLAN': "Regular",
-          'CATEGORY': "PET",
+          'CATEGORY': "Pet Bottles",
         };
       }
 
       // Add some accessories (simulating the selected ones)
       if (Random().nextBool()) {
-        productsMap["Water Dispenser"] = {
-          'NAME': "Water Dispenser",
+        productsMap["Mini Water Dispenser"] = {
+          'NAME': "Mini Water Dispenser",
+          'PRODUCT_ID': "1741511666858",
           'PRICE': 75.0,
           'QUANTITY': 1,
           'PLAN': "Sale",
-          'CATEGORY': "Accessory",
+          'CATEGORY': "Accessories",
         };
       }
 
       if (Random().nextBool()) {
-        productsMap["Bottle Stand"] = {
-          'NAME': "Bottle Stand",
+        productsMap["Manual Pump"] = {
+          'NAME': "Manual Pump",
+          'PRODUCT_ID': "1741511612486",
           'PRICE': 15.0,
           'QUANTITY': Random().nextInt(2) + 1,
           'PLAN': "Sale",
-          'CATEGORY': "Accessory",
+          'CATEGORY': "Accessories",
         };
       }
-
+      if (Random().nextBool()) {
+        productsMap["Hot & Cool Dispenser"] = {
+          'NAME': "Hot & Cool Dispenser",
+          'PRODUCT_ID': "1739006945144",
+          'PRICE': 15.0,
+          'QUANTITY': Random().nextInt(2) + 1,
+          'PLAN': "Sale",
+          'CATEGORY': "Accessories",
+        };
+      }
       // Create coupons map with sample data
       Map<String, dynamic> couponMap = {};
       List<Map<String, dynamic>> simulatedCoupons = [];

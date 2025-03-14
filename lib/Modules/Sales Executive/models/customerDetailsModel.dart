@@ -166,6 +166,7 @@ class CustomerDetailsModel {
       ),
       products: {
         'product1': ProductsModel(
+          productId: '123456789',
           productName: '5 Gallon Water Bottle',
           price: 15.5,
           salesCount: 8,
@@ -408,12 +409,14 @@ class FiveGallonBottleModel {
   }
 }
 class ProductsModel {
+  final String productId;
   final String productName;
   final double price;
   int salesCount;
   String plans;
 
   ProductsModel({
+    required this.productId,
     required this.productName,
     required this.price,
     this.salesCount = 0,
@@ -422,6 +425,7 @@ class ProductsModel {
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
     return ProductsModel(
+      productId: map['PRODUCT_ID'] ?? '',
       productName: map['NAME'] ?? '',
       price: (map['PRICE']??0).toDouble(),
       salesCount: (map['QUANTITY'] ?? 1).toInt(),
@@ -432,6 +436,7 @@ class ProductsModel {
   // Convert to map for Firestore
   Map<String, dynamic> toMap() {
     return {
+      'PRODUCT_ID': productId,
       'NAME': productName,
       'PRICE': price,
       'QUANTITY': salesCount,
