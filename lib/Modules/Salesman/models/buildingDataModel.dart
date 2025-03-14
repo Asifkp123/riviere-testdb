@@ -13,7 +13,6 @@ class BuildingsData {
   factory BuildingsData.fromEnquiries(List<Map<String, dynamic>> rawEnquiries) {
     // Convert raw data to Enquiry objects
     List<EnquiryModel> enquiries = rawEnquiries.map((data) => EnquiryModel.fromMap(data)).toList();
-
     // Organize into buildings and floors
     Map<String, Map<String, List<EnquiryModel>>> organizedData = {};
 
@@ -98,8 +97,6 @@ class Building {
     );
   }
 }
-
-
 class Floor {
   final String name;
   final bool floorExpanded;

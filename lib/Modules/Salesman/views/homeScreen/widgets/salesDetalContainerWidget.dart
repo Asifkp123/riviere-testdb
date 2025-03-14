@@ -11,6 +11,7 @@ import '../../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
 
 class SalesDetailsContainerShareToDriver_Widget extends StatefulWidget {
   final VoidCallback? onPressed;
@@ -221,7 +222,7 @@ class _SalesDetailsContainer_WidgetState
                           context,
                           MaterialPageRoute(
                             builder: (context) =>
-                                CustomerDetailsScreenForSalesman(),
+                                CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),),
                           ));
                     },
                     child: AnimatedContainer(

@@ -194,7 +194,7 @@ class CustomerCardWidget extends StatelessWidget {
                               ],
                             ),
                             Text_Widget(
-                              text:"${enquiry.bottlePrize.toStringAsFixed(1)} AED" ,
+                              text:"${enquiry.customerPrice.toStringAsFixed(1)} AED" ,
                               fontSize: 13.5,
                               fontweight: wt600,
                               color: blue3F9D,
@@ -603,7 +603,7 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
                         ),
                         sizedBoxWT10,
                         Text_Widget(
-                          text:items.bottlePrize.toString() ,
+                          text:items.customerPrice.toString() ,
                           fontSize: 13.5,
                           fontweight: wt600,
                           color: blue3F9D,

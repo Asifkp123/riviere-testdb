@@ -58,7 +58,7 @@ class IssueListScreen extends StatelessWidget {
       physics: ScrollPhysics(),
       shrinkWrap: true,
       itemCount: issues.length,
-      itemBuilder: (context, index) {
+      itemBuilder: (context56, index) {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
@@ -71,13 +71,15 @@ class IssueListScreen extends StatelessWidget {
                       builder: (context) =>
                           const ServiceScreenForPhoneOrders()),
                 );
-              } else if (issue['status'] == 'Serviced') {
+              }
+              else if (issue['status'] == 'Serviced') {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
                       builder: (context) => const ServicedForServicedList()),
                 );
-              } else if (issue['status'] == 'Returned From Store') {
+              }
+              else if (issue['status'] == 'Returned From Store') {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -146,7 +148,7 @@ class IssueCard extends StatelessWidget {
                         size: 24,
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(left: 8),
+                        padding: const EdgeInsets.only(left: 8,right: 2),
                         child: Text_Widget(
                           text: 'Demo Building Name',
                           fontSize: font14,

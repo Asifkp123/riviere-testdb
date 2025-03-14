@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/CustomerDetails_Sales.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -16,17 +18,16 @@ import '../../../../../../../Sales Executive/models/customerDetailsModel.dart';
 
 class SalesDetailsContainer_Widget extends StatelessWidget {
   final VoidCallback? onPressed;
-  final CustomerDetailsModel? customerData;
-   SalesDetailsContainer_Widget({super.key, this.onPressed,this.customerData});
+  final CustomerDetailsModel customerData;
+   SalesDetailsContainer_Widget({super.key, this.onPressed,required this.customerData});
 
   bool isExpanded = false;
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<MainProvider>(builder: (context, value, child) {
+    return Consumer<SalesManProvider>(builder: (context25, value, child) {
       return AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -67,7 +68,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                         padding:
                             const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
-                          text: customerData?.classification??'Residency Customer',
+                          text: customerData.classification,
                           fontSize: font11,
                           color: blue3F9D,
                         ),
@@ -78,7 +79,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                  SizedBox(
                   child: Row(
                     children: [
-                      customerData?.dndStatus=="YES"? const Icon(
+                      customerData.dndStatus=="YES"? const Icon(
                         Icons.remove_circle,
                         size: 14,
                         color: red30000,
@@ -109,7 +110,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                   child: SizedBox(
                     width: width/1.3,
                     child: Text_Widget(
-                      text: customerData?.buildingName??'Demo Building Name',
+                      text: customerData.buildingName,
                       fontSize: font14,
                       fontweight: wt500,
                     ),
@@ -141,14 +142,14 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text_Widget(
-                                  text:customerData!.roomNumber.isNotEmpty?
+                                  text:customerData.roomNumber.isNotEmpty?
                                   'Room':'Floor',
                                   fontSize: font14,
                                   color: whiteFFFF,
                                   fontweight: wt500,
                                 ),
                                 Text_Widget(
-                                  text: customerData!.roomNumber.isNotEmpty?customerData!.roomNumber.toString():customerData!.floor.toString(),
+                                  text: customerData.roomNumber.isNotEmpty?customerData.roomNumber.toString():customerData.floor.toString(),
                                   fontSize: 20,
                                   fontweight: wt700,
                                   color: whiteFFFF,
@@ -199,7 +200,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                 ),
                                 sizedBoxWT5,
                                 Text_Widget(
-                                  text: customerData!.requiredBottles.toString(),
+                                  text: customerData.requiredBottles.toString(),
                                   fontSize: font16,
                                   color: whiteFFFF,
                                   fontweight: wt600,
@@ -246,7 +247,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                  text: customerData!.name,
+                                  text: customerData.name,
                                   color: black0000,
                                   fontweight: wt500,
                                   fontSize: font13),
@@ -259,13 +260,13 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: customerData!.phone,
+                                        text: customerData.phone,
                                         fontSize: font13,
                                         color: grey5A5A,
                                       ),
                                            Text_Widget(
                                         // text: 'dummy',
-                                        text: customerData!.customerId,
+                                        text: customerData.customerId,
                                         fontSize: font13,
                                         color: grey5A5A,
                                       )
@@ -273,7 +274,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                   ),
 
                                   Text_Widget(
-                                    text:"${customerData!.bottlePrice.toStringAsFixed(1)} AED" ,
+                                    text:"${customerData.customerPrice.toStringAsFixed(1)} AED" ,
                                     fontSize: 13.5,
                                     fontweight: wt600,
                                     color: blue3F9D,
@@ -309,7 +310,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                       width: 2,
                                     ),
                                     Text_Widget(
-                                      text: customerData!.buildingNumber,
+                                      text: customerData.buildingNumber,
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),
@@ -317,7 +318,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                 ),
                               ),
 
-                              customerData!.floor.isNotEmpty?
+                              customerData.floor.isNotEmpty?
                               Container(
                                 margin: const EdgeInsets.only(left: 10),
                                 padding: const EdgeInsets.symmetric(
@@ -336,7 +337,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                       width: 2,
                                     ),
                                     Text_Widget(
-                                      text: customerData!.floor.toString(),
+                                      text: customerData.floor.toString(),
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),
@@ -362,7 +363,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                       width: 2,
                                     ),
                                     Text_Widget(
-                                      text: customerData!.route,
+                                      text: customerData.route,
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),
@@ -378,9 +379,8 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                 ],
               ),
             ),
-
             sizedBoxHT15,
-            if (value.isExpanded)
+            if (value.isExpandedCustomerDetails)
               Column(
                 children: [
 
@@ -411,7 +411,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                               fontSize: font14,
                             ),
                             Text_Widget(
-                              text: customerData?.fiveGallonBottle!.deposit!=0?'${customerData?.fiveGallonBottle?.depositPrice.toStringAsFixed(2)}AED':'0',
+                              text: customerData.fiveGallonBottle!.deposit!=0?'${customerData.fiveGallonBottle?.depositPrice.toStringAsFixed(2)}AED':'0',
                               fontSize: font14,
                               color: blue3F9D,
                               fontweight: FontWeight.w500,
@@ -427,7 +427,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                               fontSize: font14,
                             ),
                             Text_Widget(
-                              text: customerData?.requiredBottles.toString()??"",
+                              text: customerData.requiredBottles.toString(),
                               fontSize: font14,
                               color: blue3F9D,
                               fontweight: FontWeight.w500,
@@ -439,58 +439,62 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT10,
-                  InkWell(
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                CustomerDetailsScreenForSalesman(),
-                          ));
-                    },
-                    child: AnimatedContainer(
-                      duration: Duration(milliseconds: 300),
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                      width: width / 1,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: blue3F9D),
-                        borderRadius: BorderRadius.circular(15),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.2),
-                            spreadRadius: 1,
-                            blurRadius: 8,
-                            offset: Offset(0, 4),
+                  Consumer<MainProvider>(
+                    builder: (context33,mainPro,child) {
+                      return InkWell(
+                        onTap: () {
+                          mainPro.toggleDismiss();
+                        callNext(CustomerDetailsScreenForSalesman(customerData: customerData,), context);
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          width: width / 1,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(color: blue3F9D),
+                            borderRadius: BorderRadius.circular(15),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.2),
+                                spreadRadius: 1,
+                                blurRadius: 8,
+                                offset: Offset(0, 4),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text("Customer Details",
-                                    style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: wt500,
-                                        color: blue3F9D)),
-                                const Icon(
-                                  Icons.keyboard_arrow_right,
-                                  color: blue3F9D,
-                                )
-                              ],
-                            ),
-                          ]),
-                    ),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text("Customer Details",
+                                        style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: wt500,
+                                            color: blue3F9D)),
+                                    const Icon(
+                                      Icons.keyboard_arrow_right,
+                                      color: blue3F9D,
+                                    )
+                                  ],
+                                ),
+                              ]),
+                        ),
+                      );
+                    }
                   ),
                 ],
               ),
+
             InkWell(
               onTap: () {
-                value.toggle(); // Toggle function from provider
+               if(value.isExpandedCustomerDetails){
+                 value.toggleDismiss();
+               }else{
+                 value.toggle();
+               }
               },
               child: Container(
                   margin: const EdgeInsets.only(top: 8),
@@ -520,7 +524,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                       ),
                       sizedBoxWT3,
                       Text_Widget(
-                        text: value.isExpanded ? 'View Less' : 'View More',
+                        text: value.isExpandedCustomerDetails ? 'View Less' : 'View More',
                         fontSize: font11,
                         color: blue3F9D,
                         fontweight: wt500,

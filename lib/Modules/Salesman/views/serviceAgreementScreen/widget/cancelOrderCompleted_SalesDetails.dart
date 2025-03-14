@@ -10,6 +10,7 @@ import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
 
 
 
@@ -35,7 +36,7 @@ class OrderCancelCompletedSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-               SalesDetailsContainer_Widget(),
+               SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
               sizedBoxHT10,
               Column(
                 children: [

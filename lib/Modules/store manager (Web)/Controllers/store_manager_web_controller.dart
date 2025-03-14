@@ -1,8 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
 
 import '../../../Constants/myColors.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Store Operator/modals/class.dart';
 import '../modal/modalClass.dart';
 
 class StoreManagerWebProvider with ChangeNotifier {
@@ -11,6 +13,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     getAllProducts();
     getProductsForInventory();
     getRegion();
+    getStoreManagerApprovalPending();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -1120,6 +1123,77 @@ class StoreManagerWebProvider with ChangeNotifier {
     clearSelection();
     notifyListeners();
   }
+
+
+  /// get function for the operator Aproval for pending Stocks......
+
+  List<StockTransferClass> storeManagerAprovePendingList = [];
+
+  void getStoreManagerApprovalPending() async {
+    try {
+      print("Fetching approval pending transfers...");
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Approval Pending")
+          .get();
+
+      print("Documents found: ${snapshot.docs.length}");
+
+      storeManagerAprovePendingList.clear();
+
+      if (snapshot.docs.isEmpty) {
+        print("No data found for Approval Pending");
+      } else {
+        for (var doc in snapshot.docs) {
+          var data = doc.data() as Map<String, dynamic>;
+          print("TRANSFER_STATUS: ${data['TRANSFER_STATUS']}");
+          print("ROUTE_NUMBER: ${data['ROUTE_NUMBER']}");
+
+          try {
+            storeManagerAprovePendingList.add(StockTransferClass(
+              routeNumber: data["ROUTE_NUMBER"] ?? '',
+              regionName: data["REGION_NAME"] ?? '',
+              regionId: data["REGION_ID"] ?? '',
+              transferType: data["TRANSFER_TYPE"] ?? '',
+              transferId: data["TRANSFER_ID"] ?? '',
+              id: data["ID"] ?? '',
+              fiveGallonBottle: data["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
+              emptyFiveGallonBottle: data["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+              otherProducts: (data["OTHER_PRODUCTS"] is List)
+                  ? {"items": List<Map<String, dynamic>>.from(data["OTHER_PRODUCTS"])}
+                  : {"items": []}, // all list in convert to map.......
+
+              addedBy: data["ADDED_BY"] ?? '',
+              addedByType: data["ADDED_BY_TYPE"] ?? '',
+              addedDate: data["ADDED_DATE"] ?? '',
+              transferTo: data["TRANSFER_TO"] ?? '',
+              transferStatus: data["TRANSFER_STATUS"] ?? '',
+              approvedDate: data["APPROVED_DATE"] ?? '',
+              approvedBy: data["APPROVED_BY"] ?? '',
+              approvedUserType: data["APPROVED_USER_TYPE"] ?? '',
+            ));
+
+
+          } catch (e) {
+            print("Error adding document ${doc.id}: $e");
+          }
+        }
+      }
+
+      notifyListeners();
+      print("Notified listeners");
+    } catch (e) {
+      print("Error fetching approval pending transfers: $e");
+    }
+  }
+
+  StockTransferClass? selectedRoutee;
+
+  void setSelectedRouteee(StockTransferClass route) {
+    selectedRoutee = route;
+    notifyListeners();
+  }
+
 
 
   TextEditingController loadedFiveGallonBottleWareHouseController = TextEditingController();

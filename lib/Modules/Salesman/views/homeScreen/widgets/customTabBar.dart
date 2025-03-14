@@ -11,14 +11,13 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class CustomTabBar extends StatelessWidget {
   final Function(String) onCategorySelected;
+  final String listLength;
   final bool? showServiceTab;
-  CustomTabBar(
-      {super.key, required this.onCategorySelected, this.showServiceTab});
+  CustomTabBar({super.key, required this.onCategorySelected, required this.listLength,this.showServiceTab});
 
   @override
   Widget build(BuildContext context) {
-    final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context);
-    String selectedCategory = categoryProvider.selectedCategory;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
@@ -29,68 +28,61 @@ class CustomTabBar extends StatelessWidget {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            BasicButton_Widget(
-              text: "Pending",
-              fontSize: font14,
-              fontweight: FontWeight.w400,
-              text1: '5',
-              onPressed: () {
-                categoryProvider.selectCategory("Pending");
-                onCategorySelected("Pending");
-              },
-              backgroundColor: selectedCategory == "Pending"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor:
-                  selectedCategory == "Pending" ? Colors.white : Colors.black,
-            ),
-            sizedBoxWT10,
-            if (showServiceTab == true)
-              BasicButton_Widget(
-                text: "Service Requests",
-                text1: '1',
-                onPressed: () {
-                  categoryProvider.selectCategory("Service Requests");
-                  onCategorySelected("Service Requests");
-                },
-                backgroundColor: selectedCategory == "Service Requests"
-                    ? blue3F9D
-                    : const Color.fromRGBO(243, 243, 243, 1),
-                textColor: selectedCategory == "Service Requests"
-                    ? Colors.white
-                    : Colors.black,
-              ),
-            sizedBoxWT10,
-            BasicButton_Widget(
-              text: "Completed",
-              text1: '3',
-              onPressed: () {
-                categoryProvider.selectCategory("Completed");
-                onCategorySelected("Completed");
-              },
-              backgroundColor: selectedCategory == "Completed"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor:
-                  selectedCategory == "Completed" ? Colors.white : Colors.black,
-            ),
-            sizedBoxWT10,
-            BasicButton_Widget(
-              text: "Cancelled",
-              text1: '',
-              onPressed: () {
-                categoryProvider.selectCategory("Cancelled");
-                onCategorySelected("Cancelled");
-              },
-              backgroundColor: selectedCategory == "Cancelled"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor:
-                  selectedCategory == "Cancelled" ? Colors.white : Colors.black,
-            ),
-          ],
+        child: Consumer<SalesmenHomescreenProvider>(
+          builder: (context12,value3,child) {
+            return Row(
+              children: [
+                SalesManHomeButton(
+                  currentItem: value3.selectedCategory,
+                  text: "Pending",
+                  fontSize: font12,
+                  fontweight: FontWeight.w400,
+                  text1: listLength,
+                  onPressed: () {
+                    value3.selectCategory("Pending");
+                    onCategorySelected("Pending");
+                  },
+                  backgroundColor: value3.selectedCategory == "Pending"
+                      ? blue3F9D
+                      : const Color.fromRGBO(243, 243, 243, 1),
+                  textColor:
+                  value3.selectedCategory == "Pending" ? Colors.white : Colors.black,
+                ),
+                sizedBoxWT10,
+                SalesManHomeButton(
+                  currentItem: value3.selectedCategory,
+                  text: "Completed",
+                  fontSize: font12,
+                  text1: listLength,
+                  onPressed: () {
+                    value3.selectCategory("Completed");
+                    onCategorySelected("Completed");
+                  },
+                  backgroundColor: value3.selectedCategory == "Completed"
+                      ? blue3F9D
+                      : const Color.fromRGBO(243, 243, 243, 1),
+                  textColor:
+                  value3.selectedCategory == "Completed" ? Colors.white : Colors.black,
+                ),
+                sizedBoxWT10,
+                SalesManHomeButton(
+                  currentItem: value3.selectedCategory,
+                  text: "Cancelled",
+                  fontSize: font12,
+                  text1: listLength,
+                  onPressed: () {
+                    value3.selectCategory("Cancelled");
+                    onCategorySelected("Cancelled");
+                  },
+                  backgroundColor: value3.selectedCategory == "Cancelled"
+                      ? blue3F9D
+                      : const Color.fromRGBO(243, 243, 243, 1),
+                  textColor:
+                  value3.selectedCategory == "Cancelled" ? Colors.white : Colors.black,
+                ),
+              ],
+            );
+          }
         ),
       ),
     );
@@ -136,21 +128,21 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
                   selectedCategory == "Pending" ? Colors.white : Colors.black,
             ),
             sizedBoxWT10,
-            if (showServiceTab == true)
-              BasicButton_Widget_PhoneOrder(
-                text: "Service Requests",
-                text1: '1',
-                onPressed: () {
-                  phoneOrderValue.selectCategoryPhoneOrder("Service Requests");
-                  onCategorySelected("Service Requests");
-                },
-                backgroundColor: selectedCategory == "Service Requests"
-                    ? blue3F9D
-                    : const Color.fromRGBO(243, 243, 243, 1),
-                textColor: selectedCategory == "Service Requests"
-                    ? Colors.white
-                    : Colors.black,
-              ),
+            // if (showServiceTab == true)
+            //   BasicButton_Widget_PhoneOrder(
+            //     text: "Service Requests",
+            //     text1: '1',
+            //     onPressed: () {
+            //       phoneOrderValue.selectCategoryPhoneOrder("Service Requests");
+            //       onCategorySelected("Service Requests");
+            //     },
+            //     backgroundColor: selectedCategory == "Service Requests"
+            //         ? blue3F9D
+            //         : const Color.fromRGBO(243, 243, 243, 1),
+            //     textColor: selectedCategory == "Service Requests"
+            //         ? Colors.white
+            //         : Colors.black,
+            //   ),
             sizedBoxWT10,
             BasicButton_Widget_PhoneOrder(
               text: "Completed",

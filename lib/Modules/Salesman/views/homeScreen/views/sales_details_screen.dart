@@ -23,6 +23,7 @@ import '../../../../../Widgets/coupenRedeemedContainer_widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Driver/Dialogs/showAddOtherProductsDialog.dart';
 import '../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../widgets/CouponListForPhoneOrderSalesDetails.dart';
 import '../../../widgets/orderCancellation_ForSalesman.dart';
 import '../../customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
@@ -51,7 +52,7 @@ class SalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
               sizedBoxHT10,
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),

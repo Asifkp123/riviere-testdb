@@ -11,7 +11,7 @@ class CustomerDetailsModel {
   final String classification;
   final String isBachelor;
   final String isExistingCustomer;
-  final double bottlePrice;
+  final double customerPrice;
   final String buildingName;
   final String buildingNumber;
   final String location;
@@ -32,7 +32,7 @@ class CustomerDetailsModel {
   final int requiredBottles;
   final int noOfDispensers;
   final String previousSupplier;
-  final double currentPrize;
+  final double currentPrice;
   final int weeklyConsumption;
   final String dndStatus;
   final String remarks;
@@ -43,6 +43,7 @@ class CustomerDetailsModel {
   final String paymentTerm;
   final String creditLimit;
   final String paymentType;
+  final String customerStatus;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<FollowUpHistoryModel> followUpHistoryList;
@@ -50,6 +51,7 @@ class CustomerDetailsModel {
   final Map<String, dynamic> products;
   final Map<String, dynamic> coupons;
   double totalAmount;
+  double dsrBottles;
   CustomerDetailsModel({
     required this.addedByName,
     required this.enquiryId,
@@ -59,7 +61,7 @@ class CustomerDetailsModel {
     this.classification = 'Residence Customer',
     this.isBachelor = 'NO',
     this.isExistingCustomer = 'NO',
-    this.bottlePrice = 0.0,
+    this.customerPrice = 0.0,
     this.buildingName = '',
     this.buildingNumber = '',
     this.location = '',
@@ -80,7 +82,7 @@ class CustomerDetailsModel {
     this.requiredBottles = 0,
     this.noOfDispensers = 0,
     this.previousSupplier = '',
-    this.currentPrize = 0,
+    this.currentPrice = 0,
     this.weeklyConsumption = 0,
     this.dndStatus = '',
     this.remarks = '',
@@ -91,6 +93,7 @@ class CustomerDetailsModel {
     this.paymentTerm = '',
     this.creditLimit = '',
     this.paymentType = '',
+    this.customerStatus = '',
     this.createdAt,
     this.updatedAt,
     required this.followUpHistoryList,
@@ -98,8 +101,94 @@ class CustomerDetailsModel {
     this.products = const {},
     this.coupons = const {},
     this.totalAmount=0,
+    this.dsrBottles=0,
   });
-
+// Factory method to create a dummy CustomerDetailsModel for testing
+  factory CustomerDetailsModel.dummy() {
+    return CustomerDetailsModel(
+      addedByName: 'John Smith',
+      enquiryId: 'ENQ-20250311-001',
+      customerId: 'CUST-0012345',
+      name: 'Ahmed Al Mansouri',
+      phone: '+97150123456',
+      classification: 'Residence Customer',
+      isBachelor: 'NO',
+      isExistingCustomer: 'NO',
+      customerPrice: 15.5,
+      buildingName: 'Al Fattan Tower',
+      buildingNumber: 'B-123',
+      location: 'Dubai Marina',
+      region: 'Dubai',
+      route: 'Marina Route 3',
+      floor: '15',
+      roomNumber: '1503',
+      followUpDate: DateTime.now().add(const Duration(days: 7)),
+      whatsappNumber: '+97150123456',
+      email: 'ahmed.mansouri@example.com',
+      buildingLocation: 'Marina Walk',
+      streetName: 'Marina Promenade',
+      mainRoad: 'Sheikh Zayed Road',
+      landMark: 'Near Marina Mall',
+      serviceDay: 'Monday',
+      latitude: 25.0657,
+      longitude: 55.1417,
+      requiredBottles: 8,
+      noOfDispensers: 2,
+      previousSupplier: 'Aqua Fresh',
+      currentPrice: 16.0,
+      weeklyConsumption: 10,
+      dndStatus: 'NO',
+      remarks: 'Customer prefers delivery before 10 AM',
+      authorityName: 'Fatima Hassan',
+      designation: 'Office Manager',
+      staffPhone: '+97150789101',
+      paymentMode: 'Card',
+      paymentTerm: 'Monthly',
+      creditLimit: '2000',
+      paymentType: 'Postpaid',
+      customerStatus: 'Active',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+      followUpHistoryList: [
+        FollowUpHistoryModel(
+          'Initial contact made. Customer interested in our service',
+          DateTime.now(),
+          DateTime.now(),
+        ),
+      ],
+      fiveGallonBottle: FiveGallonBottleModel(
+        deposit: 2,
+        facility: 2,
+        totalPrice: 140.0,
+        totalCount: 8.0,
+        depositPrice: 50.0,
+        facilityPrice: 40.0,
+      ),
+      products: {
+        'product1': ProductsModel(
+          productName: '5 Gallon Water Bottle',
+          price: 15.5,
+          salesCount: 8,
+          plans: 'Weekly',
+        ),
+      },
+      coupons: {
+        'coupon1': CouponModel(
+          couponId: 'COUP001',
+          name: 'New Customer Discount',
+          price: 15.5,
+          symbol: 'AED',
+          offerPrice: 14.0,
+          offer: 'Get 10% off on first order',
+          region: 'Dubai',
+          offerPercentage: '10',
+          isSelected: true,
+        ),
+      },
+      totalAmount: 124.0,
+      dsrBottles: 100.0,
+    );
+  }
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
   factory CustomerDetailsModel.fromMap(Map<String, dynamic> map, String id) {
     List<FollowUpHistoryModel>? followUpHistory;
@@ -163,7 +252,7 @@ class CustomerDetailsModel {
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
-      bottlePrice: (map['BOTTLE_PRICE'] ?? 0.0).toDouble(),
+      customerPrice: (map['CUSTOMER_PRICE'] ?? 0.0).toDouble(),
       buildingName: map['BUILDING_NAME'] ?? '',
       buildingNumber: map['BUILDING_NUMBER'] ?? '',
       location: map['LOCATION'] ?? '',
@@ -186,7 +275,7 @@ class CustomerDetailsModel {
       requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
       noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0).toInt(),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
-      currentPrize: (map['CURRENT_PRICE'] ?? 0).toDouble(),
+      currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
       weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ??0).toInt(),
       dndStatus: map['DND_STATUS'] ??'',
       remarks: map['REMARKS'] ??'',
@@ -197,6 +286,7 @@ class CustomerDetailsModel {
       paymentTerm: map['PAYMENT_TERM'] ??'',
       creditLimit: map['CREDIT_LIMIT']??'',
       paymentType: map['PAYMENT_TYPE'] ??'',
+      customerStatus: map['CUSTOMER_STATUS'] ??'',
       createdAt: map['ENQUIRY_DATE'] != null ? (map['ENQUIRY_DATE'] as Timestamp).toDate() : null,
       updatedAt: map['FOLLOW_UP_DATE'] != null ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate() : null,
       followUpHistoryList: followUpHistory??[],
@@ -204,9 +294,9 @@ class CustomerDetailsModel {
       products: products,
       coupons: coupons,
       totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
+      dsrBottles:(map["DSR_BOTTLES"]??0).toDouble(),
     );
   }
-
 
   // Convert CustomerModel to a map for storing in Firestore
   Map<String, dynamic> toMap() {
@@ -223,7 +313,7 @@ class CustomerDetailsModel {
       'CUSTOMER_CATEGORY': classification,
       'CUSTOMER_BACHELOR': isBachelor,
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
-      'BOTTLE_PRICE': bottlePrice,
+      'CUSTOMER_PRICE': customerPrice,
       'BUILDING_NAME': buildingName,
       'BUILDING_NUMBER': buildingNumber,
       'LOCATION': location,
@@ -244,7 +334,7 @@ class CustomerDetailsModel {
       'REQUIRED_BOTTLES': requiredBottles,
       'NUMBER_OF_DISPENSER': noOfDispensers,
       'CURRENT_SUPPLIER': previousSupplier,
-      'CURRENT_PRICE': currentPrize,
+      'CURRENT_PRICE': currentPrice,
       'CURRENT_WEEKLY_CONSUMPTION': weeklyConsumption,
       'DND_STATUS': dndStatus,
       'REMARKS': remarks,
@@ -255,6 +345,7 @@ class CustomerDetailsModel {
       'PAYMENT_TERM': paymentTerm,
       'CREDIT_LIMIT': creditLimit,
       'PAYMENT_TYPE': paymentType,
+      'CUSTOMER_STATUS': customerStatus,
       'ENQUIRY_DATE': createdAt != null ? Timestamp.fromDate(createdAt!) : FieldValue.serverTimestamp(),
       'FOLLOW_UP_DATE': updatedAt != null ? Timestamp.fromDate(updatedAt!) : FieldValue.serverTimestamp(),
       'FOLLOWUP_HISTORY': followUpHistoryList,
@@ -262,11 +353,10 @@ class CustomerDetailsModel {
       'PRODUCTS': products,
       'COUPONS': coupons,
       'TOTAL_AMOUNT': totalAmount,
-
+      'DSR_BOTTLES': dsrBottles,
     };
   }
 }
-
 
 class FollowUpHistoryModel {
   String remark;
@@ -278,7 +368,6 @@ this.remark,
 this.followUpDate,
 this.addedDate,);
 }
-
 class FiveGallonBottleModel {
   final int deposit;
   final int facility;
@@ -318,7 +407,6 @@ class FiveGallonBottleModel {
     };
   }
 }
-
 class ProductsModel {
   final String productName;
   final double price;

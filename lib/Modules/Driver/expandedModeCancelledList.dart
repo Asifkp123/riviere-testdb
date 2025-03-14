@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCa
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../Sales Executive/models/customerDetailsModel.dart';
 import '../Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import '../Salesman/views/homeScreen/widgets/expandedModePendingDeliveryList.dart';
 
@@ -56,7 +57,7 @@ class expandedModeCancelledList extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      CustomerDetailsScreenForSalesman(),
+                                      CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy()),
                                 ));
                           },
                           child: CancelledOrderDetailCard2(
@@ -78,7 +79,7 @@ class expandedModeCancelledList extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      CustomerDetailsScreenForSalesman(),
+                                      CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),),
                                 ));
                           },
                           child: CancelledOrderDetailCard2(

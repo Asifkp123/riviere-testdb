@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/createPhoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrdersList.dart';
@@ -22,20 +23,26 @@ class PhoneOrderScreen extends StatelessWidget {
     final phoneOrderProvider = Provider.of<SalesmenHomescreenProvider>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: phoneOrderProvider.currentTabPhoneOrder == "Pending"
-          ? FloatingActionButton(
-              onPressed: () {
-                callNext(CreatePhoneOrderScreen(), context);
-                // back(context);
-              },
-              backgroundColor: blue3F9D,
-              shape: const CircleBorder(),
-              child: const Icon(
-                Icons.add,
-                color: whiteFFFF,
-              ),
-            )
-          : SizedBox.shrink(),
+      floatingActionButton:
+          Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+            builder: (context25,salesmanPro,salesHomePro,child) {
+              return salesHomePro.currentTabPhoneOrder == "Pending"?
+                FloatingActionButton(
+                  onPressed: () {
+                    salesmanPro.clearPhoneOrderControllers();
+                    callNext(CreatePhoneOrderScreen(), context);
+                    // back(context);
+                  },
+                  backgroundColor: blue3F9D,
+                  shape: const CircleBorder(),
+                  child: const Icon(
+                    Icons.add,
+                    color: whiteFFFF,
+                  ),
+                ):const SizedBox.shrink();
+            }
+          ),
+
       appBar: AppBar(
         backgroundColor: whiteFFFF,
         leading: IconButton(

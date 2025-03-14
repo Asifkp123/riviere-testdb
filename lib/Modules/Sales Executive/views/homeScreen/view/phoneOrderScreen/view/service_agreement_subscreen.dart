@@ -23,77 +23,108 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../../../models/customerDetailsModel.dart';
+
 class ServiceAgreementSubscreen extends StatelessWidget {
-  const ServiceAgreementSubscreen({super.key});
+  final CustomerDetailsModel customerData;
+
+  const ServiceAgreementSubscreen({super.key,required this.customerData});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ServiceAgreementProviderForSE>(
-      builder: (context, provider, child) {
-        var height = MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
         return Scaffold(
           backgroundColor: whiteF7F7,
-          appBar:
-              Appbar_Widget(title: "Service Agreement", height: height / 15),
-          body: Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                SubserviceScreenTabbar(
-                  onCategorySelected: provider.onCategorySelected,
+          appBar: Appbar_Widget(title: "Service Agreement", height: height / 15),
+          body: Consumer<ServiceAgreementProviderForSE>(
+              builder: (context56, provider, child) {
+              return Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    Consumer<ServiceAgreementProvider>(
+                      builder: (context56, provider, child) {
+                        return Container(
+                          height: 45,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: whiteE6E6),
+                            borderRadius: BorderRadius.circular(10.91),
+                            color: whiteFFFF,
+                          ),
+                          width: double.infinity,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Expanded(child: buildTab("Extra", provider)),
+                                const SizedBox(width: 5),
+                                Expanded(child: buildTab("Return", provider)),
+                                const SizedBox(width: 5),
+                                Expanded(child: buildTab("Lost", provider)),
+                                const SizedBox(width: 5),
+                                Expanded(child: buildTab("Cancel", provider)),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+
+                    sizedBoxHT10,
+                    getContentForSelectedCategory(provider.selectedCategoryy,customerData),
+                  ],
                 ),
-                sizedBoxHT10,
-                getContentForSelectedCategory(provider.selectedCategoryy),
-              ],
-            ),
+              );
+            }
           ),
-          floatingActionButtonLocation:
-              FloatingActionButtonLocation.centerDocked,
+          floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
           floatingActionButton: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: SecondaryButton_Widget(
-                    text: 'Cancel',
-                    fontSize: font14,
-                    onPressed: () {
-                      back(context);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Expanded(
-                  child: PrimaryButton_Widget(
-                    text: 'Get OTP',
-                    fontSize: font14,
-                    onPressed: () {
-                      Provider.of<CreatephoneorderscreenProvider>(context,
-                              listen: false)
-                          .showServiceAgreementUpdate();
-                      callNext(
-                        OtpVerificationSalesManScreen(
-                          category: provider.selectedCategoryy,
-                        ),
-                        context,
-                      );
-                    },
-                  ),
-                ),
-              ],
+            child: Consumer<ServiceAgreementProviderForSE>(
+                builder: (context86, provider, child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: SecondaryButton_Widget(
+                        text: 'Cancel',
+                        fontSize: font14,
+                        onPressed: () {
+                          back(context);
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: 'Get OTP',
+                        fontSize: font14,
+                        onPressed: () {
+                          Provider.of<CreatephoneorderscreenProvider>(context,
+                                  listen: false)
+                              .showServiceAgreementUpdate();
+                          callNext(
+                            OtpVerificationSalesManScreen(
+                              category: provider.selectedCategoryy,
+                            ),
+                            context,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              }
             ),
           ),
         );
-      },
-    );
   }
 
-  Widget getContentForSelectedCategory(String category) {
+  Widget getContentForSelectedCategory(String category,CustomerDetailsModel customerData) {
     switch (category) {
-      case "Extra":
-        return SubserviceAgreementExtra();
       case "Return":
         return SubserviceagreementReturn();
       case "Lost":
@@ -101,8 +132,35 @@ class ServiceAgreementSubscreen extends StatelessWidget {
       case "Cancel":
         return SubserviceAgreementCancel();
       default:
-        return SubserviceAgreementExtra();
+        return SubserviceAgreementExtra(customerData: customerData,);
     }
+  }
+
+  Widget buildTab(String category, ServiceAgreementProvider provider) {
+    return InkWell(
+      onTap: () {
+        provider.onCategorySelected(category);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+            horizontal: 10), // Reduced horizontal padding
+        height: 27,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(7),
+          color: provider.selectedCategoryy == category ? blue3F9D : greyF3F3,
+        ),
+        child: Center(
+          child: Text_Widget(
+            text: category,
+            fontSize: 12,
+            fontweight: FontWeight.w400,
+            color: provider.selectedCategoryy == category
+                ? Colors.white
+                : Colors.black,
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -306,7 +364,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
         MaterialPageRoute(
           builder: (_) => category == 'Cancel'
               ? OrderCancelCompletedSalesDetailsScreen()
-              : SalesDetailsScreen(),
+              : SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),),
         ),
       );
     });

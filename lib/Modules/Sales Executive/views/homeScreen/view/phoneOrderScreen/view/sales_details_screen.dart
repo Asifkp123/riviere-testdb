@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
@@ -14,6 +15,7 @@ import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnqui
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/orderCancellation_ForSalesman.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/service_agreement_subscreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showAddOtherProductsDialog.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
@@ -22,15 +24,16 @@ import 'package:riviere/Widgets/coupenRedeemedContainer_widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../models/customerDetailsModel.dart';
+
 class SalesDetailsScreen extends StatelessWidget {
-  SalesDetailsScreen({super.key});
+  final CustomerDetailsModel customerData;
+  SalesDetailsScreen({super.key, required this.customerData});
 
   @override
   Widget build(BuildContext context) {
-    final salesDetailProvider =
-        Provider.of<SalesExecutiveProvider>(context);
-    final salesDetailsProvider =
-        Provider.of<CreatephoneorderscreenProvider>(context);
+    final salesDetailProvider = Provider.of<SalesExecutiveProvider>(context);
+    final salesDetailsProvider = Provider.of<CreatephoneorderscreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -48,10 +51,10 @@ class SalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: customerData,),
               sizedBoxHT10,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(24),
@@ -78,7 +81,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           width: width / 3.7,
                           child: Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 CupertinoIcons.tag,
                                 size: 24,
                                 color: black0000,
@@ -95,7 +98,8 @@ class SalesDetailsScreen extends StatelessWidget {
                         Row(
                           children: [
                             Text_Widget(
-                              text: "${salesDetailsProvider.saleCount}",
+                              text: customerData.requiredBottles.toString(),
+                              // text: "${salesDetailsProvider.saleCount}",
                               fontSize: font22,
                               fontweight: wt500,
                             ),
@@ -124,46 +128,50 @@ class SalesDetailsScreen extends StatelessWidget {
                         ),
                         SizedBox(
                           width: 107,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              InkWell(
-                                onTap: salesDetailsProvider.decrementSale,
-                                child: const CircleAvatar(
-                                  radius: 15,
-                                  backgroundColor: blueF3FF,
-                                  child: Icon(
-                                    CupertinoIcons.minus,
-                                    color: blue3F9D,
-                                    size: 18,
+                          child: Consumer<SalesManProvider>(
+                            builder: (context34,salesManPro,child) {
+                              return Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  InkWell(
+                                    onTap: salesManPro.decrementSale,
+                                    child: const CircleAvatar(
+                                      radius: 15,
+                                      backgroundColor: blueF3FF,
+                                      child: Icon(
+                                        CupertinoIcons.minus,
+                                        color: blue3F9D,
+                                        size: 18,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
-                              Text_Widget(
-                                text:
-                                    '${salesDetailsProvider.saleCount!}' ?? "5",
-                                fontSize: font22,
-                                fontweight: wt500,
-                              ),
-                              InkWell(
-                                onTap: salesDetailsProvider.incrementSale,
-                                child: const CircleAvatar(
-                                  radius: 15,
-                                  backgroundColor: blueF3FF,
-                                  child: Icon(
-                                    CupertinoIcons.plus,
-                                    color: blue3F9D,
-                                    size: 18,
+                                  Text_Widget(
+                                    text:
+                                        '${salesManPro.saleCount}',
+                                    fontSize: font22,
+                                    fontweight: wt500,
                                   ),
-                                ),
-                              ),
-                            ],
+                                  InkWell(
+                                    onTap: salesManPro.incrementSale,
+                                    child: const CircleAvatar(
+                                      radius: 15,
+                                      backgroundColor: blueF3FF,
+                                      child: Icon(
+                                        CupertinoIcons.plus,
+                                        color: blue3F9D,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
                           ),
                         ),
                       ],
                     ),
                     sizedBoxHT20,
-                    Divider(
+                    const Divider(
                       color: grey9B9B,
                       thickness: 1,
                     ),
@@ -171,15 +179,19 @@ class SalesDetailsScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                          text: 'Total Prize',
+                          text: 'Total Price',
                           fontSize: font14,
                           fontweight: wt600,
                         ),
-                        Text_Widget(
-                          text: '32.5 AED',
-                          fontSize: font16,
-                          fontweight: wt600,
-                          color: blue3F9D,
+                        Consumer<SalesManProvider>(
+                          builder: (context23,salesManPro,child) {
+                            return Text_Widget(
+                              text: "${customerData.customerPrice*salesManPro.saleCount} AED",
+                              fontSize: font16,
+                              fontweight: wt600,
+                              color: blue3F9D,
+                            );
+                          }
                         ),
                       ],
                     )
@@ -930,20 +942,16 @@ class SalesDetailsScreen extends StatelessWidget {
                     Expanded(
                       child: InkWell(
                         onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    ServiceAgreementSubscreen(),
-                              ));
+                          callNext(ServiceAgreementSubscreen(customerData: customerData,), context);
                         },
                         child: PrimaryButtonWithIcon_Widget(
                             text: 'Service Agreements',
                             image: 'assets/icons/serviceAgreement_Icon.png',
                             backgroundColor: blue8ED0,
-                            fontSize: font13,
+                            fontSize: font12,
                             fontweight: wt400,
-                            width: width / 2.15,
+                            width: width / 2.5,
+                            height: 50,
                             onPressed: () {}),
                       ),
                     ),
@@ -1009,7 +1017,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     fontweight: wt400,
                                   ),
                                   sizedBoxWT5,
-                                  CircleAvatar(
+                                  const CircleAvatar(
                                     radius: 7,
                                     backgroundColor: greenE100,
                                     child: Center(
@@ -1028,7 +1036,7 @@ class SalesDetailsScreen extends StatelessWidget {
                       ],
                     )
                   : SizedBox(),
-              CoupenRedeemedContainerWidget(),
+              const CoupenRedeemedContainerWidget(),
               sizedBoxHT16,
               Container(
                 // margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
@@ -1148,7 +1156,7 @@ class SalesDetailsScreen extends StatelessWidget {
               ),
               sizedBoxHT16,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 13, vertical: 13),
+                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(23),
@@ -1166,84 +1174,91 @@ class SalesDetailsScreen extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT20,
-                    Consumer<MainProvider>(builder: (context, value, child) {
+                    Consumer<MainProvider>(builder: (context55, value, child) {
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          SizedBox(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: <Widget>[
-                                    Transform.scale(
-                                      scale: 1.2,
-                                      child: Radio<String>(
-                                        value: 'Cash',
-                                        activeColor: blue8ED0,
-                                        groupValue: value.selectedValue,
-                                        onChanged: value.setSelectedValue,
+                          Consumer<SalesManProvider>(
+                            builder: (context32,salesmanPro,child) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: <Widget>[
+                                      Transform.scale(
+                                        scale: 1.2,
+                                        child: Radio<String>(
+                                          value: 'Cash',
+                                          activeColor: blue8ED0,
+                                          groupValue: salesmanPro.selectedPaymentType,
+                                          onChanged: salesmanPro.setSelectedValue,
+                                        ),
                                       ),
-                                    ),
-                                    Text_Widget(
-                                      text: 'Cash',
-                                      fontSize: font14,
-                                      fontweight: wt600,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: <Widget>[
-                                    Transform.scale(
-                                      scale: 1.2,
-                                      child: Radio<String>(
-                                        value: 'Coupon',
-                                        activeColor: blue8ED0,
-                                        groupValue: value.selectedValue,
-                                        onChanged: value.setSelectedValue,
+                                      Text_Widget(
+                                        text: 'Cash',
+                                        fontSize: font14,
+                                        fontweight: wt600,
+                                        color: grey5454,
                                       ),
-                                    ),
-                                    Text_Widget(
-                                      text: 'Coupon',
-                                      fontSize: font14,
-                                      fontweight: wt600,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                                      sizedBoxWT20,
+                                      Transform.scale(
+                                        scale: 1.2,
+                                        child: Radio<String>(
+                                          value: 'Credit',
+                                          activeColor: blue8ED0,
+                                          groupValue: salesmanPro.selectedPaymentType,
+                                          onChanged: salesmanPro.setSelectedValue,
+                                        ),
+                                      ),
+                                      Text_Widget(
+                                        text: 'Credit',
+                                        fontSize: font14,
+                                        fontweight: wt600,
+                                        color: grey5454,
+                                      ),
+                                    ],
+                                  ),
+                                Row(
+                                 children: [
+                                   Transform.scale(
+                                     scale: 1.2,
+                                     child: Radio<String>(
+                                       value: 'Card',
+                                       activeColor: blue8ED0,
+                                       groupValue: salesmanPro.selectedPaymentType,
+                                       onChanged: salesmanPro.setSelectedValue,
+                                     ),
+                                   ),
+                                   Text_Widget(
+                                     text: 'Card',
+                                     fontSize: font14,
+                                     fontweight: wt600,
+                                     color: grey5454,
+                                   ),
+                                   sizedBoxWT20,
+                                   Transform.scale(
+                                     scale: 1.2,
+                                     child: Radio<String>(
+                                       value: 'Coupon',
+                                       activeColor: blue8ED0,
+                                       groupValue: salesmanPro.selectedPaymentType,
+                                       onChanged: salesmanPro.setSelectedValue,
+                                     ),
+                                   ),
+                                   Text_Widget(
+                                     text: 'Coupon',
+                                     fontSize: font14,
+                                     fontweight: wt600,
+                                     color: grey5454,
+                                   ),
+                                 ],
+                               )
+                                ],
+                              );
+                            }
                           ),
-                          sizedBoxWT40,
-                          SizedBox(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: <Widget>[
-                                    Transform.scale(
-                                      scale: 1.2,
-                                      child: Radio<String>(
-                                        value: 'Card',
-                                        activeColor: blue8ED0,
-                                        groupValue: value.selectedValue,
-                                        onChanged: value.setSelectedValue,
-                                      ),
-                                    ),
-                                    Text_Widget(
-                                      text: 'Card',
-                                      fontSize: font14,
-                                      fontweight: wt600,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(),
-                              ],
-                            ),
-                          ),
+
                         ],
                       );
                     }),
@@ -1267,11 +1282,11 @@ class SalesDetailsScreen extends StatelessWidget {
                               onPressed: () {}),
                         ],
                       )
-                    : SizedBox.shrink();
+                    : const SizedBox.shrink();
               }),
               Container(
-                margin: EdgeInsets.only(top: 16),
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                margin: const EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(24),
@@ -1282,40 +1297,31 @@ class SalesDetailsScreen extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
-                          text: 'Order Summery ',
+                          text: 'Order Summary ',
                           fontSize: font14,
                           fontweight: wt500,
                         ),
                       ],
                     ),
                     sizedBoxHT5,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'Five Gallon Bottle ( 4 Item)',
-                          fontSize: font14,
-                        ),
-                        Text_Widget(
-                          text: '26 AED',
-                          fontSize: font14,
-                        ),
-                      ],
+                    Consumer<SalesManProvider>(
+                      builder: (context12,salesManPro,child) {
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: 'Five Gallon Bottle (${salesManPro.saleCount} Item)',
+                              fontSize: font14,
+                            ),
+                            Text_Widget(
+                              text:"${customerData.customerPrice*salesManPro.saleCount} AED",
+                              fontSize: font14,
+                            ),
+                          ],
+                        );
+                      }
                     ),
-                    sizedBoxHT5,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'Free of Cost ( 1 Item )',
-                          fontSize: font14,
-                        ),
-                        Text_Widget(
-                          text: '0 AED',
-                          fontSize: font14,
-                        ),
-                      ],
-                    ),
+
                     sizedBoxHT5,
                     Row(
                       children: [

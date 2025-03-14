@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/web_splashscreen.dart';
+import 'package:riviere/FORTESTING/loopScreen.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
@@ -86,6 +87,7 @@ import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.d
 import 'Modules/Store Operator/views/splashScreen/splashScreenForStoreOperator.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/Stock Transfer/dailyClosingPageForStoreManager.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
 import 'Providers/MainProvider.dart';
@@ -332,9 +334,12 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => SalesManagerMainProvider(),
     ),
-    ChangeNotifierProvider(
-      create: (context) => SalesManProvider(),
+    ChangeNotifierProxyProvider<SalesExecutiveProvider, SalesManProvider>(
+      create: (context) => SalesManProvider(context.read<SalesExecutiveProvider>()),
+      update: (context, salesExecutiveProvider, previous) =>
+      previous!..update(salesExecutiveProvider),
     ),
+
     ChangeNotifierProvider(
       create: (context) => DbProviderForStoreOperator(),
     ),
