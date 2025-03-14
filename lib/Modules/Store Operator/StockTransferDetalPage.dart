@@ -19,113 +19,112 @@ import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 import 'modals/class.dart';
 
-class StockTransferDetailPage extends StatelessWidget {
-  StockTransferDetailPage({
-    super.key,
-  });
+  class StockTransferDetailPage extends StatelessWidget {
+    StockTransferDetailPage({
+      super.key,
+    });
 
-  @override
-  Widget build(BuildContext context) {
-    List<String> PetBottlesImages = [
-      "assets/petBottles/petBottle.png",
-      "assets/petBottles/petBottle.png",
-      "assets/petBottles/petBottle.png",
-      "assets/petBottles/petBottle.png",
-      "assets/petBottles/petBottle.png",
-      "assets/petBottles/petBottle.png",
-    ];
+    @override
+    Widget build(BuildContext context) {
+      List<String> PetBottlesImages = [
+        "assets/petBottles/petBottle.png",
+        "assets/petBottles/petBottle.png",
+        "assets/petBottles/petBottle.png",
+        "assets/petBottles/petBottle.png",
+        "assets/petBottles/petBottle.png",
+        "assets/petBottles/petBottle.png",
+      ];
 
-    final stockProvider = Provider.of<DbProviderForStoreOperator>(context);
-    final stockDetails = stockProvider.stockTransferData;
-    List<Map<String, dynamic>> loadedPetBottles = [];
-    List<Map<String, dynamic>> loadedAccessories = [];
-    List<Map<String, dynamic>> unloadedPetBottles = [];
-    List<Map<String, dynamic>> unloadedAccessories = [];
+      final stockProvider = Provider.of<DbProviderForStoreOperator>(context);
+      final stockDetails = stockProvider.stockTransferData;
+      List<Map<String, dynamic>> loadedPetBottles = [];
+      List<Map<String, dynamic>> loadedAccessories = [];
+      List<Map<String, dynamic>> unloadedPetBottles = [];
+      List<Map<String, dynamic>> unloadedAccessories = [];
 
-    if (stockProvider.stockTransferData?.otherProducts != null) {
-      // Convert to the correct type before use
-      Map<String, dynamic> otherProducts =
-      stockProvider.stockTransferData!.otherProducts as Map<String, dynamic>;
+      if (stockProvider.stockTransferData?.otherProducts != null) {
+        // Convert to the correct type before use
+        Map<String, dynamic> otherProducts =
+        stockProvider.stockTransferData!.otherProducts as Map<String, dynamic>;
 
-      // Safely access and cast the 'loaded' list
-      if (otherProducts.containsKey('LOADED')) {
-        List<dynamic> loadedProducts = otherProducts['LOADED'] as List<dynamic>;
+        // Safely access and cast the 'loaded' list
+        if (otherProducts.containsKey('LOADED')) {
+          List<dynamic> loadedProducts = otherProducts['LOADED'] as List<dynamic>;
 
-        for (var product in loadedProducts) {
-          if (product is Map) {
-            String category = product['productCategory']?.toString() ?? '';
-            if (category == 'Pet Bottles') {
-              loadedPetBottles.add(Map<String, dynamic>.from(product));
-            } else if (category == 'Accessories') {
-              loadedAccessories.add(Map<String, dynamic>.from(product));
+          for (var product in loadedProducts) {
+            if (product is Map) {
+              String category = product['productCategory']?.toString() ?? '';
+              if (category == 'Pet Bottles') {
+                loadedPetBottles.add(Map<String, dynamic>.from(product));
+              } else if (category == 'Accessories') {
+                loadedAccessories.add(Map<String, dynamic>.from(product));
+              }
+            }
+          }
+        }
+
+        // Safely access and cast the 'unloaded' list
+        if (otherProducts.containsKey('UNLOADED')) {
+          List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<dynamic>;
+
+          for (var product in unloadedProducts) {
+            if (product is Map) {
+              String category = product['productCategory']?.toString() ?? '';
+              if (category == 'Pet Bottles') {
+                unloadedPetBottles.add(Map<String, dynamic>.from(product));
+              } else if (category == 'Accessories') {
+                unloadedAccessories.add(Map<String, dynamic>.from(product));
+              }
             }
           }
         }
       }
 
-      // Safely access and cast the 'unloaded' list
-      if (otherProducts.containsKey('UNLOADED')) {
-        List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<dynamic>;
+      bool hasLoadedItems = (stockDetails?.fiveGallonBottle ?? 0) > 0 ||
+          (stockDetails?.emptyFiveGallonBottle ?? 0) > 0 ||
+          loadedPetBottles.isNotEmpty ||
+          loadedAccessories.isNotEmpty;
 
-        for (var product in unloadedProducts) {
-          if (product is Map) {
-            String category = product['productCategory']?.toString() ?? '';
-            if (category == 'Pet Bottles') {
-              unloadedPetBottles.add(Map<String, dynamic>.from(product));
-            } else if (category == 'Accessories') {
-              unloadedAccessories.add(Map<String, dynamic>.from(product));
-            }
-          }
-        }
+      bool hasUnloadedItems = (stockDetails?.unloadedFiveGallonBottle ?? 0) > 0 ||
+          (stockDetails?.unloadedEmptyFiveGallonBottle ?? 0) > 0 ||
+          unloadedPetBottles.isNotEmpty ||
+          unloadedAccessories.isNotEmpty;
+
+
+      List<Map<String, dynamic>> petBottlesToShow = [];
+      List<Map<String, dynamic>> accessoriesToShow = [];
+
+
+      if (hasLoadedItems && !hasUnloadedItems) {
+        petBottlesToShow = loadedPetBottles;
+        accessoriesToShow = loadedAccessories;
       }
-    }
 
-    bool hasLoadedItems = (stockDetails?.fiveGallonBottle ?? 0) > 0 ||
-        (stockDetails?.emptyFiveGallonBottle ?? 0) > 0 ||
-        loadedPetBottles.isNotEmpty ||
-        loadedAccessories.isNotEmpty;
+      else if (!hasLoadedItems && hasUnloadedItems) {
+        petBottlesToShow = unloadedPetBottles;
+        accessoriesToShow = unloadedAccessories;
+      }
 
-    bool hasUnloadedItems = (stockDetails?.unloadedFiveGallonBottle ?? 0) > 0 ||
-        (stockDetails?.unloadedEmptyFiveGallonBottle ?? 0) > 0 ||
-        unloadedPetBottles.isNotEmpty ||
-        unloadedAccessories.isNotEmpty;
+      else if (hasLoadedItems && hasUnloadedItems) {
+        Map<String, dynamic> remainingInventory = stockProvider.calculateRemainingInventory(
+            stockDetails,
+            loadedPetBottles,
+            unloadedPetBottles,
+            loadedAccessories,
+            unloadedAccessories
+        );
 
 
-    List<Map<String, dynamic>> petBottlesToShow = [];
-    List<Map<String, dynamic>> accessoriesToShow = [];
+        petBottlesToShow = remainingInventory['remainingPetBottles'] as List<Map<String, dynamic>>;
+        accessoriesToShow = remainingInventory['remainingAccessories'] as List<Map<String, dynamic>>;
+      }
+      var height = MediaQuery.of(context).size.height;
+      var width = MediaQuery.of(context).size.width;
+      return Consumer<DbProviderForStoreOperator>(
+        builder: (context3,store,child) {
 
-
-    if (hasLoadedItems && !hasUnloadedItems) {
-      petBottlesToShow = loadedPetBottles;
-      accessoriesToShow = loadedAccessories;
-    }
-
-    else if (!hasLoadedItems && hasUnloadedItems) {
-      petBottlesToShow = unloadedPetBottles;
-      accessoriesToShow = unloadedAccessories;
-    }
-
-    else if (hasLoadedItems && hasUnloadedItems) {
-      Map<String, dynamic> remainingInventory = stockProvider.calculateRemainingInventory(
-          stockDetails,
-          loadedPetBottles,
-          unloadedPetBottles,
-          loadedAccessories,
-          unloadedAccessories
-      );
-
-      //
-      // print("Loaded Pet Bottles: $loadedPetBottles");
-      // print(" Unloaded Pet Bottles: $unloadedPetBottles");
-      // print(" Final Pet Bottles to Show: $petBottlesToShow");
-    }
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-    return Consumer<DbProviderForStoreOperator>(
-      builder: (context3,store,child) {
-
-        return Scaffold(
-          backgroundColor: whiteF7F7,
+          return Scaffold(
+            backgroundColor: whiteF7F7,
           appBar: Appbar_Widget(
             title: 'Stock Transfer',
             onBackPressed: () {

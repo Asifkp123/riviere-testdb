@@ -29,6 +29,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   }
 
   bool? showRouteBottleStoreWeb;
+  bool? showDailyClosing;
   bool? showTransferStatus;
   bool? showTransferPreview;
   bool? showPendingTransferStatus;
@@ -61,6 +62,11 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
   void showRouteBottleStoreWebScreen() {
     showRouteBottleStoreWeb = true;
+    notifyListeners();
+  }
+
+  void showDailyClosingPage() {
+    showDailyClosing = true;
     notifyListeners();
   }
 
@@ -131,6 +137,11 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
   void showSalesByCashScreenHC() {
     showSalesByCashHC = true;
+    notifyListeners();
+  }
+
+  void backToPreviusDailyClosing() {
+    showDailyClosing = false;
     notifyListeners();
   }
 

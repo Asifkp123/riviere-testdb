@@ -86,6 +86,7 @@ import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.d
 import 'Modules/Store Operator/views/splashScreen/splashScreenForStoreOperator.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/Stock Transfer/dailyClosingPageForStoreManager.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
 import 'Providers/MainProvider.dart';
@@ -375,8 +376,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            home: SplashScreenForSalesMan(),
-            // home: LoopScreen(),
+            home: HomeScreenHorStoreManagerWeb(),
           );
         });
   }

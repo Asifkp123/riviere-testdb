@@ -48,96 +48,102 @@ class Bottlestatus_Widget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              SizedBox(
-                child: Row(
-                  children: [
-                    SizedBox(
-                        height: height / 14.2,
-                        child: const Image(
-                            image: AssetImage('assets/bottleFilled_Img.png'))),
-                    sizedBoxWT10,
-                    SizedBox(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: filledCount,
-                            fontSize: font14,
-                            fontweight: wt600,
-                            color: whiteFFFF,
-                          ),
-                          Text_Widget(
-                            text: 'Filled',
-                            fontSize: font12,
-                            color: whiteFFFF,
-                          ),
-                        ],
+              Expanded(
+                child: SizedBox(
+                  child: Row(
+                    children: [
+                      SizedBox(
+                          height: height / 14.2,
+                          child: const Image(
+                              image: AssetImage('assets/bottleFilled_Img.png'))),
+                      sizedBoxWT10,
+                      SizedBox(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: filledCount,
+                              fontSize: font14,
+                              fontweight: wt600,
+                              color: whiteFFFF,
+                            ),
+                            Text_Widget(
+                              text: 'Filled',
+                              fontSize: font12,
+                              color: whiteFFFF,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-              SizedBox(width: width/5.56,),
-              SizedBox(
-                child: Row(
-                  children: [
-                    SizedBox(
-                        height: height / 16,
-                        child: const Image(
-                            image: AssetImage('assets/bottleEmpty_Img.png'))),
-                    sizedBoxWT10,
-                    SizedBox(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: emptyCount,
-                            fontSize: font14,
-                            fontweight: wt600,
-                            color: whiteFFFF,
-                          ),
-                          Text_Widget(
-                            text: 'Empty',
-                            fontSize: font12,
-                            color: whiteFFFF,
-                          ),
-                        ],
+              // SizedBox(width: width/5.56,),
+              Expanded(
+                child: SizedBox(
+                  child: Row(
+                    children: [
+                      SizedBox(
+                          height: height / 16,
+                          child: const Image(
+                              image: AssetImage('assets/bottleEmpty_Img.png'))),
+                      sizedBoxWT10,
+                      SizedBox(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: emptyCount,
+                              fontSize: font14,
+                              fontweight: wt600,
+                              color: whiteFFFF,
+                            ),
+                            Text_Widget(
+                              text: 'Empty',
+                              fontSize: font12,
+                              color: whiteFFFF,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               showDamagedSection == true
-                  ? SizedBox(
-                      child: Row(
-                        children: [
-                          SizedBox(
-                              height: height / 14.2,
-                              child: const Image(
-                                  image: AssetImage(
-                                      'assets/bottleDamage_Img.png'))),
-                          sizedBoxWT10,
-                          SizedBox(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: damagedCount,
-                                  fontSize: font14,
-                                  fontweight: wt600,
-                                  color: whiteFFFF,
-                                ),
-                                Text_Widget(
-                                  text: 'Damaged',
-                                  fontSize: font12,
-                                  color: whiteFFFF,
-                                ),
-                              ],
+                  ? Expanded(
+                    child: SizedBox(
+                        child: Row(
+                          children: [
+                            SizedBox(
+                                height: height / 14.2,
+                                child: const Image(
+                                    image: AssetImage(
+                                        'assets/bottleDamage_Img.png'))),
+                            sizedBoxWT10,
+                            SizedBox(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: damagedCount,
+                                    fontSize: font14,
+                                    fontweight: wt600,
+                                    color: whiteFFFF,
+                                  ),
+                                  Text_Widget(
+                                    text: 'Damaged',
+                                    fontSize: font12,
+                                    color: whiteFFFF,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    )
+                  )
                   : SizedBox()
             ],
           )
