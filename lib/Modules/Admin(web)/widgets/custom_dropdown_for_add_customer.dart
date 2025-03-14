@@ -83,12 +83,6 @@ class CustomDropdownForAddCustomer extends StatelessWidget {
                       blurRadius: 8,
                       spreadRadius: -1,
                     ),
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      offset: const Offset(0, 4),
-                      blurRadius: 10,
-                      spreadRadius: -1,
-                    ),
                   ]
                 : [],
           ),
