@@ -940,19 +940,24 @@ class SalesDetailsScreen extends StatelessWidget {
                     ),
                     sizedBoxWT5,
                     Expanded(
-                      child: InkWell(
-                        onTap: () {
-                          callNext(ServiceAgreementSubscreen(customerData: customerData,), context);
-                        },
-                        child: PrimaryButtonWithIcon_Widget(
-                            text: 'Service Agreements',
-                            image: 'assets/icons/serviceAgreement_Icon.png',
-                            backgroundColor: blue8ED0,
-                            fontSize: font12,
-                            fontweight: wt400,
-                            width: width / 2.5,
-                            height: 50,
-                            onPressed: () {}),
+                      child: Consumer<SalesManProvider>(
+                        builder: (context23,salesmanPro,child) {
+                          return InkWell(
+                            onTap: () {
+                              salesmanPro.clearExtraAgreementControllers();
+                              callNext(ServiceAgreementSubscreen(customerData: customerData,), context);
+                            },
+                            child: PrimaryButtonWithIcon_Widget(
+                                text: 'Service Agreements',
+                                image: 'assets/icons/serviceAgreement_Icon.png',
+                                backgroundColor: blue8ED0,
+                                fontSize: font12,
+                                fontweight: wt400,
+                                width: width / 2.5,
+                                height: 50,
+                                onPressed: () {}),
+                          );
+                        }
                       ),
                     ),
                   ],

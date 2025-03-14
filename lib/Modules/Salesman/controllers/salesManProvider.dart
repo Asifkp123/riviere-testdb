@@ -427,7 +427,6 @@ class SalesManProvider extends ChangeNotifier {
     calculateFiveGallonTotalPrice();
     notifyListeners();
   }
-
   void decrementFiveGallonDeposit() {
     if (extraFiveGallonDepositQty > 0) {
       extraFiveGallonDepositQty--;
@@ -435,19 +434,16 @@ class SalesManProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
-
   void incrementFiveGallonFacility() {
     extraFiveGallonFacilityQty++;
     notifyListeners();
   }
-
   void decrementFiveGallonFacility() {
     if (extraFiveGallonFacilityQty > 0) {
       extraFiveGallonFacilityQty--;
       notifyListeners();
     }
   }
-
   void calculateFiveGallonTotalPrice() {
     extraFiveGallonTotalPrice = extraFiveGallonDepositQty *
         salesExecutiveProvider.fiveGallonBottlePrice;
@@ -474,6 +470,18 @@ class SalesManProvider extends ChangeNotifier {
     vacationRemarkController.clear();
     notifyListeners();
   }
+
+clearExtraAgreementControllers(){
+   extraFiveGallonDepositQty=0;
+   extraFiveGallonFacilityQty=0;
+   extraFiveGallonTotalPrice=0;
+   for(var element in salesExecutiveProvider.accessoriesList){
+     element.isSelected=false;
+     element.plans='';
+     element.salesCount=0;
+   }
+   notifyListeners();
+}
 
   Future<bool> markCustomerVacation(CustomerDetailsModel customer) async {
     if (vacationFromDate == null || vacationToDate == null) {

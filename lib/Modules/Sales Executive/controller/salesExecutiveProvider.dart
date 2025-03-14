@@ -364,8 +364,9 @@ double fiveGallonTotalPrize=0;
 
   void decrementAccessoriesSale(String product) {
     int index = accessoriesList.indexWhere((element) => element.productName == product);
-    if (accessoriesList[index].salesCount > 1) {
+    if (accessoriesList[index].salesCount > 0) {
       accessoriesList[index].salesCount--;
+      accessoriesList[index].isSelected=false;
     }
     notifyListeners();
   }

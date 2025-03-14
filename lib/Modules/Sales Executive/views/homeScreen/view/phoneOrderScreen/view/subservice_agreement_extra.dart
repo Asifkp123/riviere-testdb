@@ -369,23 +369,24 @@ class SubserviceAgreementExtra extends StatelessWidget {
                             sizedBoxHT20,
                             Row(
                               mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
+                              MainAxisAlignment.start,
                               children: [
                                 SizedBox(
-                                  width: width / 3.7,
+                                  width: width / 3.5,
                                   child: Consumer<MainProvider>(
                                       builder: (context, value, child) {
                                         return Row(
                                           mainAxisAlignment:
-                                          MainAxisAlignment.spaceAround,
+                                          MainAxisAlignment.start,
                                           children: [
                                             const Icon(
                                               CupertinoIcons.tag,
                                               size: 24,
                                               color: black0000,
                                             ),
+                                            const SizedBox(width: 6,),
                                             Text_Widget(
-                                              text: "Sales",
+                                              text: item.plans,
                                               fontSize: font16,
                                               fontweight: wt600,
                                             ),
@@ -399,12 +400,12 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                     mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Consumer<
-                                          CreatephoneorderscreenProvider>(
-                                          builder: (context, value, child) {
+                                      Consumer<SalesExecutiveProvider>(
+                                          builder: (context56, value, child) {
                                             return InkWell(
-                                              onTap: value
-                                                  .decrementHotCoolDispenserSale,
+                                              onTap: (){
+                                                value.decrementAccessoriesSale(item.productName);
+                                              },
                                               child: const CircleAvatar(
                                                 radius: 15,
                                                 backgroundColor: blueF3FF,
@@ -416,22 +417,18 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                               ),
                                             );
                                           }),
-                                      Consumer<
-                                          CreatephoneorderscreenProvider>(
-                                          builder: (context, value, child) {
-                                            return Text_Widget(
-                                              text: value.salesHotCoolDispenser
-                                                  .toString(),
-                                              fontSize: font22,
-                                              fontweight: wt500,
-                                            );
-                                          }),
-                                      Consumer<
-                                          CreatephoneorderscreenProvider>(
-                                          builder: (context, value, child) {
+                                      Text_Widget(
+                                        text: item.salesCount
+                                            .toString(),
+                                        fontSize: font22,
+                                        fontweight: wt500,
+                                      ),
+                                      Consumer<SalesExecutiveProvider>(
+                                          builder: (context5, value, child) {
                                             return InkWell(
-                                              onTap: value
-                                                  .incrementHotCoolDispenserSale,
+                                              onTap: (){
+                                                value.incrementAccessoriesSale(item.productName);
+                                              },
                                               child: const CircleAvatar(
                                                 radius: 15,
                                                 backgroundColor: blueF3FF,
@@ -453,8 +450,8 @@ class SubserviceAgreementExtra extends StatelessWidget {
                               color: grey9B9B,
                               thickness: 1,
                             ),
-                            Consumer<MainProvider>(
-                                builder: (context, value, child) {
+                            Consumer<SalesExecutiveProvider>(
+                                builder: (context58, value1, child) {
                                   return Row(
                                     mainAxisAlignment: MainAxisAlignment.end,
                                     children: <Widget>[
@@ -463,8 +460,10 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                         child: Radio<String>(
                                           value: 'Sale',
                                           activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
+                                          groupValue: item.plans,
+                                          onChanged:(String? value){
+                                            value1.setAccessoriesPaymentPlans(item.productName,value!);
+                                          },
                                         ),
                                       ),
                                       Text_Widget(
@@ -477,8 +476,10 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                         child: Radio<String>(
                                           value: 'Facility',
                                           activeColor: blue3F9D,
-                                          groupValue: value.selectedValue,
-                                          onChanged: value.setSelectedValue,
+                                          groupValue: item.plans,
+                                          onChanged:(String? value){
+                                            value1.setAccessoriesPaymentPlans(item.productName,value!);
+                                          },
                                         ),
                                       ),
                                       Text_Widget(
@@ -587,24 +588,14 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                 return  Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Consumer<MainProvider>(builder: (context, value, child) {
-                                      final productId = 'hot_cool_dispenser';
-                                      final selectedType = value.getSelectedValue(productId);
-                                      return Text_Widget(
-                                        text: 'Hot & Cool Dispenser - $selectedType',
-                                        fontSize: font14,
-                                      );
-                                    }),
-                                    Consumer<MainProvider>(builder: (context, value, child) {
-                                      final productId = 'hot_cool_dispenser';
-                                      final totalSalePrice = value
-                                          .getTotalSalePrice(productId)
-                                          .toStringAsFixed(2);
-                                      return Text_Widget(
-                                        text: '$totalSalePrice AED',
-                                        fontSize: font14,
-                                      );
-                                    }),
+                                    Text_Widget(
+                                      text: '${item.productName} - ${item.plans}(${item.salesCount})',
+                                      fontSize: font14,
+                                    ),
+                                    Text_Widget(
+                                      text: '${item.plans=="Sale"?item.price*item.salesCount:0} AED',
+                                      fontSize: font14,
+                                    )
                                   ],
                                 );
 
@@ -628,20 +619,22 @@ class SubserviceAgreementExtra extends StatelessWidget {
                           fontSize: font14,
                           fontweight: wt600,
                         ),
-                        Consumer<MainProvider>(builder: (context, value, child) {
-                          final productId =
-                              'hot_cool_dispenser'; // Replace with dynamic productId
-                          final totalSalePrice =
-                              value.getTotalSalePrice(productId);
-                          final totalFacilityPrice =
-                              value.getTotalFacilityPrice(productId);
-                          final total = totalSalePrice + totalFacilityPrice;
-                          return Text_Widget(
-                            text: '383.00 AED',
-                            fontSize: font16,
-                            fontweight: wt600,
-                          );
-                        }),
+
+                        Consumer2<SalesExecutiveProvider, SalesManProvider>(
+                          builder: (context, salesEx, salesManPro, child) {
+                            double totalAccessoriesAmount = salesEx.accessoriesList
+                                .where((product) => product.isSelected)
+                                .map((item) => item.price * item.salesCount)
+                                .fold(0.0, (total, price) => total + price);
+                            double grandTotal = totalAccessoriesAmount + salesManPro.extraFiveGallonTotalPrice;
+                            return Text_Widget(
+                              text: '${grandTotal.toStringAsFixed(2)} AED',  // Format to 2 decimal places
+                              fontSize: font16,
+                              fontweight: wt600,
+                            );
+                          },
+                        )
+
                       ],
                     ),
                   ],

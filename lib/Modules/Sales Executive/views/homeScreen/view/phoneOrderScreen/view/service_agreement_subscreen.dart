@@ -23,6 +23,7 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
@@ -72,9 +73,8 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                         );
                       },
                     ),
-
                     sizedBoxHT10,
-                    getContentForSelectedCategory(provider.selectedCategoryy,customerData),
+                    getContentForSelectedCategory(provider.selectedCategoryy,customerData)
                   ],
                 ),
               );
@@ -126,6 +126,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
   Widget getContentForSelectedCategory(String category,CustomerDetailsModel customerData) {
     switch (category) {
       case "Return":
+
         return SubserviceagreementReturn();
       case "Lost":
         return SubserviceAgreementLost();
