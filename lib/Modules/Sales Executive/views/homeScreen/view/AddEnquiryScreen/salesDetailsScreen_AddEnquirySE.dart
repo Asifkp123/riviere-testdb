@@ -672,7 +672,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                   onPressed: () {
                                                     provider.unselectAccessories(item.productName);
                                                   },
-                                                  icon: Icon(Icons.close))
+                                                  icon: const Icon(Icons.close))
                                             ],
                                           ),
                                           sizedBoxHT20,
@@ -731,8 +731,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                       fontSize: font22,
                                                       fontweight: wt500,
                                                     ),
-                                                    Consumer<
-                                                        SalesExecutiveProvider>(
+                                                    Consumer<SalesExecutiveProvider>(
                                                         builder: (context5, value, child) {
                                                           return InkWell(
                                                             onTap: (){

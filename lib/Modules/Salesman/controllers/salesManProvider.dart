@@ -406,7 +406,6 @@ double extraFiveGallonTotalPrice=0;
     calculateFiveGallonTotalPrice();
     notifyListeners();
   }
-
   void decrementFiveGallonDeposit() {
     if (extraFiveGallonDepositQty > 0) {
       extraFiveGallonDepositQty--;
@@ -414,23 +413,32 @@ double extraFiveGallonTotalPrice=0;
       notifyListeners();
     }
   }
-
   void incrementFiveGallonFacility() {
     extraFiveGallonFacilityQty++;
     notifyListeners();
   }
-
   void decrementFiveGallonFacility() {
     if (extraFiveGallonFacilityQty > 0) {
       extraFiveGallonFacilityQty--;
       notifyListeners();
     }
   }
-
   void calculateFiveGallonTotalPrice() {
     extraFiveGallonTotalPrice = extraFiveGallonDepositQty * salesExecutiveProvider.fiveGallonBottlePrice;
     notifyListeners();
   }
+
+clearExtraAgreementControllers(){
+   extraFiveGallonDepositQty=0;
+   extraFiveGallonFacilityQty=0;
+   extraFiveGallonTotalPrice=0;
+   for(var element in salesExecutiveProvider.accessoriesList){
+     element.isSelected=false;
+     element.plans='';
+     element.salesCount=0;
+   }
+   notifyListeners();
+}
 
 }
 
