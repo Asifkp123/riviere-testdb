@@ -659,6 +659,56 @@ clearExtraAgreementControllers(){
      notifyListeners();
    }
 
+   DateTime? vacationFromDate;
+   DateTime? vacationToDate;
+   TextEditingController vacationRemarkController = TextEditingController();
 
+   void setVacationFromDate(DateTime date) {
+     vacationFromDate = date;
+     notifyListeners();
+   }
+
+   void setVacationToDate(DateTime date) {
+     vacationToDate = date;
+     notifyListeners();
+   }
+
+   void clearVacationData() {
+     vacationFromDate = null;
+     vacationToDate = null;
+     vacationRemarkController.clear();
+     notifyListeners();
+   }
+
+
+   Future<bool> markCustomerVacation(CustomerDetailsModel customer) async {
+     if (vacationFromDate == null || vacationToDate == null) {
+       debugPrint('Vacation dates not set');
+       return false;
+     }
+
+     try {
+       debugPrint(
+           'Updating vacation status for customer: ${customer.customerId}');
+       debugPrint('From: ${vacationFromDate!.toIso8601String()}');
+       debugPrint('To: ${vacationToDate!.toIso8601String()}');
+
+       await db.collection('customers_test').doc(customer.customerId).update({
+         'VACATION_STATUS': 'On Vacation',
+         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+         'VACATION_REMARKS': vacationRemarkController.text.trim(),
+         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+         'VACATION_UPDATED_BY': 'Fasil',
+       });
+
+       clearVacationData();
+       debugPrint('Vacation marked successfully');
+       return true;
+     } catch (e) {
+       debugPrint('Error marking vacation: $e');
+       return false;
+     }
+   }
 }
 
