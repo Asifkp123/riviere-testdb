@@ -1,8 +1,13 @@
+import 'dart:async';
 import 'dart:collection';
-
+import 'dart:math';
+import 'package:http/http.dart' as http;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
+import '../../../Models/productModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
@@ -117,7 +122,7 @@ class SalesManProvider extends ChangeNotifier{
 
   bool isBuildingLoad = false;
   int buildingCustomersCount=0;
-  Future<void> fetchRequiredBottlesForBuilding (var startDate,var endDate) async {
+  Future<void> fetchRequiredBottlesForPendingBuilding (var startDate,var endDate) async {
     buildingCustomersCount=0;
     buildingsData = await fetchBuildingFloorEnquiry(startDate,endDate);
      buildingCustomersCount=buildingsData?.buildings.values.fold<int>(0, (total, building) {
@@ -127,26 +132,86 @@ class SalesManProvider extends ChangeNotifier{
     debugPrint("buildingCustomersCount : $buildingCustomersCount");
 
   }
+   Future<BuildingsData> fetchBuildingFloorEnquiry(var startDate, var endDate) async {
+     isBuildingLoad = true;
+     notifyListeners();
 
-  Future<BuildingsData> fetchBuildingFloorEnquiry(var startDate,var endDate) async {
-    isBuildingLoad = true;
-    notifyListeners();
-    String today = DateFormat('EEEE').format(startDate);
-    final querySnapshot = await db.collection('enquiries_test')
-        .where("DELIVERY_DAY", isEqualTo: today)
-       // .orderBy("timestamp",descending: true)
-        .get();
-    List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
-      Map<String, dynamic> data = doc.data();
-      data['id'] = doc.id; // Add the document ID
-      return data;
-    }).toList();
-    isBuildingLoad = false;
+     String today = DateFormat('EEEE').format(startDate);
 
-    notifyListeners();
-    return BuildingsData.fromEnquiries(rawData);
+     final querySnapshot = await db.collection('customers_test')
+         .where("DELIVERY_DAY", isEqualTo: today)
+         .get();
 
-  }
+     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
+       Map<String, dynamic> data = doc.data();
+       data['id'] = doc.id;
+       return data;
+     }).toList();
+
+     final billQuerySnapshot = await db.collection("BILLS")
+         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+         .get();
+
+     List<String> billCustomerIds = billQuerySnapshot.docs
+         .map((doc) => ((doc.data())["CUSTOMER_ID"] ?? "").toString())
+         .where((id) => id.isNotEmpty)
+         .toList();
+     List<Map<String, dynamic>> filteredCustomers = rawData
+         .where((customerData) => !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+         .toList();
+
+     isBuildingLoad = false;
+     notifyListeners();
+
+     // Return only customers that don't have bill records
+     return BuildingsData.fromEnquiries(filteredCustomers);
+   }
+
+   Future<void> fetchRequiredBottlesForCompleteBuilding (var startDate,var endDate) async {
+     buildingCustomersCount=0;
+     buildingsData = await fetchCompletedBuildingFloorEnquiry(startDate,endDate);
+     buildingCustomersCount=buildingsData?.buildings.values.fold<int>(0, (total, building) {
+       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
+         return floorTotal + floor.enquiries.length;});})?? 0;
+     notifyListeners();
+     debugPrint("buildingCustomersCount : $buildingCustomersCount");
+   }
+   Future<BuildingsData> fetchCompletedBuildingFloorEnquiry(var startDate, var endDate) async {
+     isBuildingLoad = true;
+     notifyListeners();
+
+     String today = DateFormat('EEEE').format(startDate);
+
+     final querySnapshot = await db.collection('customers_test')
+         .where("DELIVERY_DAY", isEqualTo: today)
+         .get();
+
+     List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
+       Map<String, dynamic> data = doc.data();
+       data['id'] = doc.id;
+       return data;
+     }).toList();
+
+     final billQuerySnapshot = await db.collection("BILLS")
+         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+         .get();
+
+     List<String> billCustomerIds = billQuerySnapshot.docs
+         .map((doc) => ((doc.data())["CUSTOMER_ID"] ?? "").toString())
+         .where((id) => id.isNotEmpty)
+         .toList();
+     List<Map<String, dynamic>> filteredCustomers = rawData
+         .where((customerData) => billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
+         .toList();
+
+     isBuildingLoad = false;
+     notifyListeners();
+
+     // Return only customers that don't have bill records
+     return BuildingsData.fromEnquiries(filteredCustomers);
+   }
 
    TextEditingController dateController = TextEditingController(text: DateFormat('E,dd MMM').format(DateTime.now()),);
 
@@ -367,32 +432,87 @@ fetchPhoneOrders(String addedById){
     });
     
 }
+/// fetch service agreements
+   
+   fetchServiceAgreements(String customerId){
+  db.collection("SERVICE_AGREEMENTS").where("CUSTOMER_ID",isEqualTo:customerId).get().then((value){
+    if(value.docs.isNotEmpty){
+      for(var element in value.docs){
+        Map<dynamic,dynamic>map=element.data();
 
-/// daily sales for sales man
 
-  String selectedPaymentType = '';
+      }
+
+    }
+
+  });
+  
+   }
+
+
+  String selectedSalePaymentType = '';
   void setSelectedValue(String? value) {
-    selectedPaymentType = value ?? '';
+    selectedSalePaymentType = value ?? '';
     notifyListeners();
   }
+   selectPetBottlesAndTissue(String product){
+     int index = petBottlesWithTissueList.indexWhere((element) => element.productName == product);
+     petBottlesWithTissueList[index].isSelected=true;
+     petBottlesWithTissueList[index].salesCount=1;
+     notifyListeners();
+   }
+   unselectPetBottlesAndTissue(String product){
+     int index = petBottlesWithTissueList.indexWhere((element) => element.productName == product);
+     petBottlesWithTissueList[index].isSelected=false;
+     petBottlesWithTissueList[index].plans='';
+     petBottlesWithTissueList[index].salesCount=0;
+     notifyListeners();
+   }
 
-addDailySales(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,String addedByDesignation,){
+   List<ProductModel>petBottlesWithTissueList=[];
+   fetchPetBottlesAndTissue(){
+     petBottlesWithTissueList.clear();
+     petBottlesWithTissueList= salesExecutiveProvider.productsList
+         .where((item) => item.productCategory == "Pet Bottles" ||
+         item.productName == "Riviere Tissue")
+         .toList();
+  }
+  bool isLoadingSale=false;
+   loadingSales(bool value){
+     isLoadingSale=value;
+     notifyListeners();
+   }
+
+addDailySales(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,){
+  loadingSales(true);
   HashMap<String, Object> salesMap = HashMap();
   String key = DateTime.now().microsecondsSinceEpoch.toString();
   salesMap["ADDED_BY_ID"]=addedById;
   salesMap["ADDED_BY_NAME"]=addedByName;
   salesMap["ADDED_BY_PHONE"]=addedByPhone;
-  salesMap["ADDED_BY_DESIGNATION"]=addedByDesignation;
-  salesMap["CURRENT_BOTTLES"]=customerData.requiredBottles;
+  salesMap["ADDED_BY_DESIGNATION"]="SALESMAN";
+  salesMap["DSR_BOTTLES"]=customerData.dsrBottles;
+  salesMap["LAST_SERVICE_QUANTITY"]=saleCount;
   salesMap["RETURN_BOTTLES"]=saleCount;
   salesMap["TOTAL_FIVE_GALLON_BOTTLE_PRICE"]=customerData.customerPrice*saleCount;
-  salesMap["PAYMENT_TYPE"]=selectedPaymentType;
+  salesMap["PAYMENT_TYPE"]=selectedSalePaymentType;
   salesMap["CUSTOMER_ID"]=customerData.customerId;
   salesMap["CUSTOMER_PHONE"]=customerData.phone;
   salesMap["CUSTOMER_NAME"]=customerData.name;
-db.collection("SALES").doc("SL$key").set(salesMap);
-
-
+  salesMap["ROUTE_NUMBER"]=customerData.route;
+  salesMap["BUILDING_NAME"]=customerData.buildingName;
+  salesMap["BUILDING_NUMBER"]=customerData.buildingNumber;
+  salesMap["BUILDING_NUMBER"]=customerData.buildingLocation;
+  salesMap["REGION"]=customerData.region;
+  salesMap["FLOOR"]=customerData.floor;
+  salesMap["ADDED_DATE"]=FieldValue.serverTimestamp();
+  salesMap["ADDED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
+db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
+debugPrint("skkkkkkkkkkkkkkkkk : ${customerData.customerId}");
+db.collection("customers_test").doc(customerData.customerId).set({'DSR_BOTTLES':customerData.dsrBottles,'LAST_SERVICE_DATE':DateTime.now(),"LAST_SERVICE_QUANTITY":saleCount},
+    SetOptions(merge: true));
+  loadingSales(false);
+notifyListeners();
 }
 
 /// service agreements
@@ -439,6 +559,106 @@ clearExtraAgreementControllers(){
    }
    notifyListeners();
 }
+
+   String generateOTP() {
+     final Random random = Random();
+     return (100000 + random.nextInt(900000)).toString();
+   }
+   String otpNumber = '';
+  bool isOtpLoading=false;
+   bool canResendOtp = false;
+  otpLoader(bool value){
+    isOtpLoading=value;
+    notifyListeners();
+  }
+  isResendOtpLoader(bool value){
+    canResendOtp=value;
+    notifyListeners();
+  }
+   int otpValidity = 60;
+   Timer? timer;
+   void startTimer() {
+     print("Starting timer..."); // Debug print
+     otpValidity = 60;
+     isResendOtpLoader(true);
+     timer?.cancel(); // Cancel any existing timer
+     timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+       if (otpValidity > 0) {
+         otpValidity--;
+         notifyListeners();
+       } else {
+         isResendOtpLoader(false);
+         timer.cancel();
+         notifyListeners();
+       }
+     });
+   }
+   Future<void> sendOTPForAgreement(BuildContext context, String phoneNumber,String fromWhere) async {
+     otpLoader(true);
+     if (canResendOtp) {
+       ScaffoldMessenger.of(context).showSnackBar(
+         SnackBar(
+           content: Text(
+               "Please wait $otpValidity seconds before requesting new OTP"),
+           backgroundColor: Colors.orange,
+         ),
+       );
+       otpLoader(false);
+       return;
+     }
+     try {
+       String generatedOTP = generateOTP();
+       otpNumber = generatedOTP;
+       String template = "OTP+for+your+mobile+number+verification+is+$otpNumber.Spinecodes";
+       final uri = Uri.parse(
+           'https://m1.sarv.com/api/v2.0/sms_campaign.php'
+               '?token=140634824266559c35cb5aa4.81948085'
+               '&user_id=76595417'
+               '&route=TR'
+               '&template_id=13908'
+               '&sender_id=SPINEO'
+               '&language=EN'
+               '&template=$template'
+               '&contact_numbers=$phoneNumber'
+       );
+
+       // Send the OTP via API
+       final response = await http.get(uri);
+
+       if (response.statusCode == 200) {
+         startTimer();
+         ScaffoldMessenger.of(context).showSnackBar(
+           const SnackBar(
+             content: Text("OTP sent successfully!"),
+             backgroundColor: Colors.green,
+           ),
+         );
+         if(fromWhere!="ResendOtp"){
+           callNext(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber,), context);
+         }else{
+           callNextReplacement(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber,), context);
+         }
+       } else {
+         throw Exception('HTTP Error: ${response.statusCode}');
+       }
+     } catch (e) {
+       ScaffoldMessenger.of(context).showSnackBar(
+         SnackBar(
+           content: Text("Error sending OTP: $e"),
+           backgroundColor: Colors.red,
+         ),
+       );
+     } finally {
+       otpLoader(false);
+     }
+   }
+   verifyAgreementOtp(BuildContext context,String enteredOtp){
+    if(otpNumber==enteredOtp){
+      // finish(context);
+   }
+     notifyListeners();
+   }
+
 
 }
 

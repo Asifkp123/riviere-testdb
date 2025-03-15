@@ -22,9 +22,6 @@ import '../../controllers/salesManProvider.dart';
 class HomeScreen extends StatelessWidget {
   String userName,route;
    HomeScreen({super.key,required this.userName,required this.route});
-
-
-
   @override
   Widget build(BuildContext context) {
     int phoneOrderCount = 1;
@@ -46,7 +43,6 @@ class HomeScreen extends StatelessWidget {
                           Expanded(
                             child: Consumer<SalesManProvider>(
                               builder: (context23,salesManPro,child) {
-
                                 return InkWell(
                                   onTap: () {
                                     salesManPro.selectDateDialogue(
@@ -58,7 +54,7 @@ class HomeScreen extends StatelessWidget {
                                       onDateSelected: (DateTime selectedDate) async {
                                         DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                        await salesManPro.fetchRequiredBottlesForBuilding(firstDate, endDate);
+                                        await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate);
                                         if(salesManPro.buildingsData!.buildings.isNotEmpty){
                                           print("list data is not empty ");
                                           salesManPro.expandAllBuildings();
@@ -137,7 +133,7 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                           )
-                        : SizedBox(),
+                        : const SizedBox(),
                   ],
                 ),
                 sizedBoxHT10,
@@ -178,7 +174,7 @@ class HomeScreen extends StatelessWidget {
                         padding: EdgeInsets.only(left: 8.0),
                         child: PhoneordersheadersectionWidgets(),
                       ),
-                      getContentForSelectedCategory(salesHomePro),
+                      getContentForSelectedCategory(salesHomePro,salesManPro),
                     ],
                   ),
                 ),
@@ -190,16 +186,18 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(SalesmenHomescreenProvider provider) {
+  Widget getContentForSelectedCategory(SalesmenHomescreenProvider provider,SalesManProvider salesmanPro) {
+    salesmanPro.fetchPetBottlesAndTissue();
     switch (provider.selectedCategory) {
       case "Pending":
         return const CompactModePendingDeliveryCardList();
 
       case "Completed":
-        if (provider.selectedMode == "Compact") {
-          return const CompactModeCompletedDeliveryCardList();
-        }
-        return ExpandedModeCompletedDeliveryList();
+        return CompactModePendingDeliveryCardList();
+        // if (provider.selectedMode == "Compact") {
+        //   return const CompactModeCompletedDeliveryCardList();
+        // }
+        // return ExpandedModeCompletedDeliveryList();
 
       case "Cancelled":
         if (provider.selectedMode == "Compact") {

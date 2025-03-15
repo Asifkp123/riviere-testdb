@@ -8,8 +8,11 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../models/customerDetailsModel.dart';
+
 class SubserviceagreementReturn extends StatelessWidget {
-  const SubserviceagreementReturn({super.key});
+  final CustomerDetailsModel customerData;
+  const SubserviceagreementReturn({super.key,required this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +56,7 @@ class SubserviceagreementReturn extends StatelessWidget {
                                 padding: const EdgeInsets.only(
                                     top: 3, bottom: 3, left: 5),
                                 child: Text_Widget(
-                                  text: 'Residence Customer',
+                                  text: customerData.classification,
                                   fontSize: font10,
                                   color: blue3F9D,
                                 ),
@@ -73,7 +76,7 @@ class SubserviceagreementReturn extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text_Widget(
-                            text: 'Deposit 3',
+                            text: 'Deposit ${customerData.fiveGallonBottle!.deposit}',
                             fontSize: font12,
                             color: Colors.black,
                           ),
@@ -87,7 +90,7 @@ class SubserviceagreementReturn extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text_Widget(
-                            text: 'Facility 2',
+                            text: 'Facility ${customerData.fiveGallonBottle!.deposit}',
                             fontSize: font12,
                             color: Colors.black,
                           ),
@@ -190,7 +193,7 @@ class SubserviceagreementReturn extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT10,
-                Divider(
+                const Divider(
                   color: grey9B9B,
                   thickness: 0.45,
                 ),

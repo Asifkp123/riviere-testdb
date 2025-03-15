@@ -5,7 +5,7 @@ import 'package:riviere/Constants/myColors.dart';
 
 class PrimaryButton_Widget extends StatelessWidget {
   final String text;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final Color? backgroundColor;
   final OutlinedBorder? shapeBorder;
   final FontWeight? fontweight;
@@ -16,7 +16,7 @@ class PrimaryButton_Widget extends StatelessWidget {
   double? width;
   double? height;
   double? fontSize;
-
+  final Widget? child;
   PrimaryButton_Widget({
     super.key,
     required this.text,
@@ -31,6 +31,7 @@ class PrimaryButton_Widget extends StatelessWidget {
     this.fontSize,
     this.focusNode,
     this.nextFocusNode,
+    this.child,
   });
 
   @override
@@ -45,7 +46,7 @@ class PrimaryButton_Widget extends StatelessWidget {
           fixedSize: Size(width ?? 177, height ?? 41),
           shape: shapeBorder,
           side: BorderSide(color: borderColor ?? Colors.transparent)),
-      child: Text(text,
+      child:child?? Text(text,
           style: GoogleFonts.poppins(
             textStyle: TextStyle(
                 color: textColor ?? whiteFFFF,

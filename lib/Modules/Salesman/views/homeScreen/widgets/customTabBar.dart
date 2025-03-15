@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Widgets/buttonWidgets/basicButton_Widget.dart';
 
@@ -28,61 +29,73 @@ class CustomTabBar extends StatelessWidget {
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: Consumer<SalesmenHomescreenProvider>(
-          builder: (context12,value3,child) {
-            return Row(
-              children: [
-                SalesManHomeButton(
-                  currentItem: value3.selectedCategory,
+        child: Row(
+          children: [
+            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+                builder: (context3,salesmanPro,homeProvider,child) {
+                return SalesManHomeButton(
+                  currentItem: homeProvider.selectedCategory,
                   text: "Pending",
                   fontSize: font12,
                   fontweight: FontWeight.w400,
                   text1: listLength,
                   onPressed: () {
-                    value3.selectCategory("Pending");
+                    homeProvider.selectCategory("Pending");
                     onCategorySelected("Pending");
                   },
-                  backgroundColor: value3.selectedCategory == "Pending"
+                  backgroundColor: homeProvider.selectedCategory == "Pending"
                       ? blue3F9D
                       : const Color.fromRGBO(243, 243, 243, 1),
                   textColor:
-                  value3.selectedCategory == "Pending" ? Colors.white : Colors.black,
-                ),
-                sizedBoxWT10,
-                SalesManHomeButton(
-                  currentItem: value3.selectedCategory,
+                  homeProvider.selectedCategory == "Pending" ? Colors.white : Colors.black,
+                );
+              }
+            ),
+            sizedBoxWT10,
+            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+              builder: (context3,salesmanPro,homeProvider,child) {
+                return SalesManHomeButton(
+                  currentItem: homeProvider.selectedCategory,
                   text: "Completed",
                   fontSize: font12,
                   text1: listLength,
                   onPressed: () {
-                    value3.selectCategory("Completed");
+                    homeProvider.selectCategory("Completed");
                     onCategorySelected("Completed");
+                    homeProvider.toggleModeBuildingList();
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    salesmanPro.fetchRequiredBottlesForCompleteBuilding(firstDate,endDate);
                   },
-                  backgroundColor: value3.selectedCategory == "Completed"
+                  backgroundColor: homeProvider.selectedCategory == "Completed"
                       ? blue3F9D
                       : const Color.fromRGBO(243, 243, 243, 1),
                   textColor:
-                  value3.selectedCategory == "Completed" ? Colors.white : Colors.black,
-                ),
-                sizedBoxWT10,
-                SalesManHomeButton(
-                  currentItem: value3.selectedCategory,
+                  homeProvider.selectedCategory == "Completed" ? Colors.white : Colors.black,
+                );
+              }
+            ),
+            sizedBoxWT10,
+            Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+                builder: (context3,salesmanPro,homeProvider,child) {
+                return SalesManHomeButton(
+                  currentItem: homeProvider.selectedCategory,
                   text: "Cancelled",
                   fontSize: font12,
                   text1: listLength,
                   onPressed: () {
-                    value3.selectCategory("Cancelled");
+                    homeProvider.selectCategory("Cancelled");
                     onCategorySelected("Cancelled");
                   },
-                  backgroundColor: value3.selectedCategory == "Cancelled"
+                  backgroundColor: homeProvider.selectedCategory == "Cancelled"
                       ? blue3F9D
                       : const Color.fromRGBO(243, 243, 243, 1),
-                  textColor:
-                  value3.selectedCategory == "Cancelled" ? Colors.white : Colors.black,
-                ),
-              ],
-            );
-          }
+                  textColor: homeProvider.selectedCategory == "Cancelled" ? Colors.white : Colors.black,
+                );
+              }
+            ),
+          ],
         ),
       ),
     );

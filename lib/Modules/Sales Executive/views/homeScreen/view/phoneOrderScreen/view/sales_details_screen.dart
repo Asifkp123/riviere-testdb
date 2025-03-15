@@ -317,13 +317,13 @@ class SalesDetailsScreen extends StatelessWidget {
                               thickness: 1,
                             ),
                             Consumer<MainProvider>(
-                                builder: (context, value, child) {
+                                builder: (context58, value, child) {
                               return Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceAround,
                                 children: <Widget>[
                                   Transform.scale(
-                                    scale: 1.3,
+                                    scale: 1.25,
                                     child: Radio<String>(
                                       value: 'One Time',
                                       activeColor: blue3F9D,
@@ -333,11 +333,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                   ),
                                   Text_Widget(
                                     text: 'One Time',
-                                    fontSize: font14,
+                                    fontSize: font13,
                                     fontweight: wt600,
                                   ),
                                   Transform.scale(
-                                    scale: 1.3,
+                                    scale: 1.25,
                                     child: Radio<String>(
                                       value: 'Weekly',
                                       activeColor: blue3F9D,
@@ -347,11 +347,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                   ),
                                   Text_Widget(
                                     text: 'Weekly',
-                                    fontSize: font14,
+                                    fontSize: font13,
                                     fontweight: wt600,
                                   ),
                                   Transform.scale(
-                                    scale: 1.3,
+                                    scale: 1.25,
                                     child: Radio<String>(
                                       value: 'Monthly',
                                       activeColor: blue3F9D,
@@ -361,7 +361,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   ),
                                   Text_Widget(
                                     text: 'Monthly',
-                                    fontSize: font14,
+                                    fontSize: font13,
                                     fontweight: wt600,
                                   ),
                                 ],
@@ -1196,7 +1196,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                         child: Radio<String>(
                                           value: 'Cash',
                                           activeColor: blue8ED0,
-                                          groupValue: salesmanPro.selectedPaymentType,
+                                          groupValue: salesmanPro.selectedSalePaymentType,
                                           onChanged: salesmanPro.setSelectedValue,
                                         ),
                                       ),
@@ -1212,7 +1212,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                         child: Radio<String>(
                                           value: 'Credit',
                                           activeColor: blue8ED0,
-                                          groupValue: salesmanPro.selectedPaymentType,
+                                          groupValue: salesmanPro.selectedSalePaymentType,
                                           onChanged: salesmanPro.setSelectedValue,
                                         ),
                                       ),
@@ -1231,7 +1231,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                      child: Radio<String>(
                                        value: 'Card',
                                        activeColor: blue8ED0,
-                                       groupValue: salesmanPro.selectedPaymentType,
+                                       groupValue: salesmanPro.selectedSalePaymentType,
                                        onChanged: salesmanPro.setSelectedValue,
                                      ),
                                    ),
@@ -1247,7 +1247,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                      child: Radio<String>(
                                        value: 'Coupon',
                                        activeColor: blue8ED0,
-                                       groupValue: salesmanPro.selectedPaymentType,
+                                       groupValue: salesmanPro.selectedSalePaymentType,
                                        onChanged: salesmanPro.setSelectedValue,
                                      ),
                                    ),
@@ -1315,7 +1315,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: 'Five Gallon Bottle (${salesManPro.saleCount} Item)',
+                              text: 'Water (${salesManPro.saleCount} Item)',
                               fontSize: font14,
                             ),
                             Text_Widget(
@@ -1326,7 +1326,6 @@ class SalesDetailsScreen extends StatelessWidget {
                         );
                       }
                     ),
-
                     sizedBoxHT5,
                     Row(
                       children: [
@@ -1371,7 +1370,7 @@ class SalesDetailsScreen extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT5,
-                    Divider(
+                    const Divider(
                       color: grey9B9B,
                       thickness: 1,
                     ),
@@ -1409,16 +1408,21 @@ class SalesDetailsScreen extends StatelessWidget {
                                   orderCancellation_ForSaleExecutive(),
                             ));
                       }),
-                  PrimaryButton_Widget(
-                      text: 'Submit',
-                      width: width / 2.2,
-                      onPressed: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => InvoiceScreenSE(),
-                            ));
-                      }),
+                  Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                    builder: (context32,salesManProvider,salesExPro,child) {
+                      return PrimaryButton_Widget(
+                          text: 'Submit',
+                          width: width / 2.2,
+                          onPressed: () {
+                            if(salesManProvider.selectedSalePaymentType.isNotEmpty){
+                              salesManProvider.addDailySales(customerData,'9876543210','Fazil','8590022047');
+                              callNextReplacement(InvoiceScreenSE(), context);
+                            }else{
+                              salesExPro.showSnackbar(context, "Please select payment type");
+                            }
+                          });
+                    }
+                  ),
                 ],
               ),
             ],

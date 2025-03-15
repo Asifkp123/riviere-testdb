@@ -382,7 +382,6 @@ List<ProductModel>productsList=[];
       petBottleList.clear();
       productsList.clear();
       accessoriesList.clear();
-
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
       if (snapshot.docs.isNotEmpty) {
         for (var document in snapshot.docs) {
@@ -423,6 +422,7 @@ List<ProductModel>productsList=[];
         accessoriesList = productsList
             .where((item) => item.productCategory == "Accessories")
             .toList();
+
         debugPrint("wwwwwwwwwwwww fetching products : ${productsList.length}");
 
         notifyListeners();
@@ -441,7 +441,6 @@ List<ProductModel>productsList=[];
       notifyListeners();
     }
   }
-
   void clearSelections() {
     selectedBottles.clear();
     selectedAccessories.clear();
@@ -1075,6 +1074,7 @@ if(fromWhere == "NEW"){
       }
       for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[accessories.productName] = {
+          'PRODUCT_ID': accessories.productId,
           'NAME': accessories.productName,
           'PRICE': accessories.price,
           'QUANTITY': accessories.salesCount,

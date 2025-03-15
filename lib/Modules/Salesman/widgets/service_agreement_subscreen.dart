@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/otpVerification_Salesman.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import 'package:riviere/Modules/Salesman/widgets/subservice_agreement_cancel.dart';
 import 'package:riviere/Modules/Salesman/widgets/subservice_agreement_extra.dart';
 import 'package:riviere/Modules/Salesman/widgets/subservice_agreement_lost.dart';
@@ -38,7 +38,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                   onCategorySelected: provider.onCategorySelected,
                 ),
                 sizedBoxHT10,
-                getContentForSelectedCategory(provider.selectedCategoryy),
+                getContentForSelectedCategory(provider.serviceAgreementCategory),
               ],
             ),
           ),
@@ -68,8 +68,8 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                               listen: false)
                           .showServiceAgreementUpdate();
                       callNext(
-                        OtpVerificationSalesManScreen(
-                          category: provider.selectedCategoryy,
+                        AgreementOtpVerificationSalesManScreen(
+                          category: provider.serviceAgreementCategory, phoneNumber: '',
                         ),
                         context,
                       );

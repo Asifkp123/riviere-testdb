@@ -47,11 +47,11 @@ class CustomerDetailsModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<FollowUpHistoryModel> followUpHistoryList;
-  final FiveGallonBottleModel? fiveGallonBottle; // Added new field
+  final FiveGallonBottleModel? fiveGallonBottle;
   final Map<String, dynamic> products;
   final Map<String, dynamic> coupons;
   double totalAmount;
-  double dsrBottles;
+  int dsrBottles;
   CustomerDetailsModel({
     required this.addedByName,
     required this.enquiryId,
@@ -187,7 +187,7 @@ class CustomerDetailsModel {
         ),
       },
       totalAmount: 124.0,
-      dsrBottles: 100.0,
+      dsrBottles: 1,
     );
   }
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
@@ -295,7 +295,7 @@ class CustomerDetailsModel {
       products: products,
       coupons: coupons,
       totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
-      dsrBottles:(map["DSR_BOTTLES"]??0).toDouble(),
+      dsrBottles:(map["DSR_BOTTLES"]??0).toInt(),
     );
   }
 
@@ -358,7 +358,6 @@ class CustomerDetailsModel {
     };
   }
 }
-
 class FollowUpHistoryModel {
   String remark;
   DateTime followUpDate;

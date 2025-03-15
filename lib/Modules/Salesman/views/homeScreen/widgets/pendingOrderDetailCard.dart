@@ -23,7 +23,6 @@ class PendingOrderDetailCard extends StatelessWidget {
   final bool isFromSalesmanRoute;
    PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items});
 
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
