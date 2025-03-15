@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/EditCustomerProfileScreen/editCustomerDetails.dart';
@@ -28,7 +27,8 @@ import 'in_hand_product_for_salesman.dart';
 
 class CustomerDetailsScreenForSalesman extends StatelessWidget {
   final CustomerDetailsModel customerData;
-  CustomerDetailsScreenForSalesman({super.key, this.showEditButton = false,required this.customerData});
+  CustomerDetailsScreenForSalesman(
+      {super.key, this.showEditButton = false, required this.customerData});
   final bool? showEditButton;
   @override
   Widget build(BuildContext context) {
@@ -216,7 +216,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                     fontSize: font10),
                                 sizedBoxHT3,
                                 Text_Widget(
-                                  text: customerData.weeklyConsumption.toString(),
+                                  text:
+                                      customerData.weeklyConsumption.toString(),
                                   fontSize: font16,
                                   fontweight: wt700,
                                   color: blue8ED0,
@@ -238,7 +239,10 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: "${customerData.customerPrice.toStringAsFixed(2)} AED", fontSize: font14),
+                            Text_Widget(
+                                text:
+                                    "${customerData.customerPrice.toStringAsFixed(2)} AED",
+                                fontSize: font14),
                           ],
                         ),
                         Expanded(
@@ -248,8 +252,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               InkWell(
                                 onTap: () {
                                   print('map Button clicked');
-                                  launchMaps(customerData.latitude,customerData.longitude);
-
+                                  launchMaps(customerData.latitude,
+                                      customerData.longitude);
                                 },
                                 child: Image.asset(
                                   'assets/mapButton.png',
@@ -259,7 +263,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               sizedBoxWT20,
                               InkWell(
                                 onTap: () {
-                                  whatsappLaunch(number: customerData.phone, message: '');
+                                  whatsappLaunch(
+                                      number: customerData.phone, message: '');
                                 },
                                 child: Image.asset(
                                   'assets/whatsAppButton.png',
@@ -269,7 +274,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               sizedBoxWT20,
                               InkWell(
                                 onTap: () {
-                                  launchUrl(Uri.parse("tel://${customerData.phone}"));
+                                  launchUrl(
+                                      Uri.parse("tel://${customerData.phone}"));
                                 },
                                 child: Image.asset(
                                   'assets/callButton.png',
@@ -279,7 +285,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ],
                           ),
                         ),
-
                       ],
                     ),
 
@@ -291,7 +296,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     sizedBoxHT5,
 
                     Text_Widget(
-                        text:customerData.buildingName, fontSize: font14),
+                        text: customerData.buildingName, fontSize: font14),
 
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -306,7 +311,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: customerData.region, fontSize: font14),
+                              Text_Widget(
+                                  text: customerData.region, fontSize: font14),
                             ],
                           ),
                         ),
@@ -320,7 +326,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: customerData.route, fontSize: font14),
+                              Text_Widget(
+                                  text: customerData.route, fontSize: font14),
                             ],
                           ),
                         ),
@@ -334,7 +341,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: customerData.floor, fontSize: font14),
+                              Text_Widget(
+                                  text: customerData.floor, fontSize: font14),
                             ],
                           ),
                         ),
@@ -348,7 +356,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   color: grey9B9B,
                                   fontSize: font12),
                               sizedBoxHT5,
-                              Text_Widget(text: customerData.roomNumber, fontSize: font14),
+                              Text_Widget(
+                                  text: customerData.roomNumber,
+                                  fontSize: font14),
                             ],
                           ),
                         )
@@ -375,7 +385,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "${customerData.customerPrice} AED", fontSize: font14),
+                                        text:
+                                            "${customerData.customerPrice} AED",
+                                        fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -394,7 +406,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: customerData.customerId, fontSize: font14),
+                                        text: customerData.customerId,
+                                        fontSize: font14),
                                   ],
                                 ),
                               )
@@ -414,7 +427,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: customerData.serviceDay, fontSize: font14),
+                                        text: customerData.serviceDay,
+                                        fontSize: font14),
                                   ],
                                 ),
                               ),
@@ -444,7 +458,9 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text: customerData.whatsappNumber, fontSize: font14),
+                          Text_Widget(
+                              text: customerData.whatsappNumber,
+                              fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Email ID",
@@ -452,28 +468,34 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text:customerData.email.isEmpty?"Nil":customerData.email, fontSize: font14),
+                              text: customerData.email.isEmpty
+                                  ? "Nil"
+                                  : customerData.email,
+                              fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Location",
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text:customerData.location, fontSize: font14),
+                          Text_Widget(
+                              text: customerData.location, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Street Name",
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text: customerData.streetName, fontSize: font14),
+                          Text_Widget(
+                              text: customerData.streetName, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Main Road",
                               color: grey9B9B,
                               fontSize: font12),
                           sizedBoxHT5,
-                          Text_Widget(text: customerData.mainRoad, fontSize: font14),
+                          Text_Widget(
+                              text: customerData.mainRoad, fontSize: font14),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -518,7 +540,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: customerData.previousSupplier, fontSize: font14),
+                              text: customerData.previousSupplier,
+                              fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Remarks",
@@ -526,8 +549,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: customerData.remarks,
-                              fontSize: font14),
+                              text: customerData.remarks, fontSize: font14),
                         ],
                       ),
 
@@ -568,7 +590,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
 
                   // value.updateServiceItem('Extra');
                   callNext(ServiceAgreementsScreenCustomerDetails(), context);
-
                 },
                 child: Container(
                   margin:
@@ -596,7 +617,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       const Spacer(),
                       IconButton(
                         onPressed: () {
-
                         },
                         icon: const Icon(
                           Icons.navigate_next_outlined,
@@ -611,7 +631,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => PhoneOrderScreenCustomer()),
+                  MaterialPageRoute(
+                      builder: (context) => PhoneOrderScreenCustomer()),
                 );
               },
               child: Container(
@@ -650,7 +671,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               ),
             ),
-
             InkWell(
               onTap: () => showServiceRequestForSMDialog(context),
               child: Container(
@@ -687,7 +707,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
             ),
             InkWell(
                 onTap: () {
-                  showMarkVacationForSMDialog(context);
+                  showMarkVacationForSMDialog(context, customerData);
                 },
                 child: container),
             InkWell(
@@ -909,14 +929,18 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                 child: Icon(Icons.remove, size: 20),
                               ),
                             ),
-                            SizedBox(width: 8,),
+                            SizedBox(
+                              width: 8,
+                            ),
                             Text_Widget(
                               text: '$bottleCount',
                               fontSize: 17,
                               fontweight: wt400,
                               color: black1111,
                             ),
-                            SizedBox(width: 8,),
+                            SizedBox(
+                              width: 8,
+                            ),
                             GestureDetector(
                               onTap: () {
                                 setState(() {

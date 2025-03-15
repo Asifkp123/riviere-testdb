@@ -44,6 +44,9 @@ class CustomerDetailsModel {
   final String creditLimit;
   final String paymentType;
   final String customerStatus;
+  final DateTime? vacationFrom;
+  final DateTime? vacationTo;
+  final String vacationRemarks;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<FollowUpHistoryModel> followUpHistoryList;
@@ -94,6 +97,9 @@ class CustomerDetailsModel {
     this.creditLimit = '',
     this.paymentType = '',
     this.customerStatus = '',
+    this.vacationFrom,
+    this.vacationTo,
+    this.vacationRemarks = '',
     this.createdAt,
     this.updatedAt,
     required this.followUpHistoryList,
@@ -147,6 +153,9 @@ class CustomerDetailsModel {
       creditLimit: '2000',
       paymentType: 'Postpaid',
       customerStatus: 'Active',
+      vacationFrom: DateTime.now().add(const Duration(days: 10)),
+      vacationTo: DateTime.now().add(const Duration(days: 20)),
+      vacationRemarks: 'Customer on vacation',
       createdAt: DateTime.now(),
       updatedAt: DateTime.now(),
       followUpHistoryList: [
@@ -195,7 +204,8 @@ class CustomerDetailsModel {
     List<FollowUpHistoryModel>? followUpHistory;
     if (map['FOLLOWUP_HISTORY'] != null) {
       try {
-        followUpHistory = (map['FOLLOWUP_HISTORY'] as List<dynamic>).map((item) {
+        followUpHistory =
+            (map['FOLLOWUP_HISTORY'] as List<dynamic>).map((item) {
           final itemMap = item as Map<String, dynamic>;
           return FollowUpHistoryModel(
             itemMap['REMARKS'] ?? '',
@@ -215,8 +225,7 @@ class CustomerDetailsModel {
     if (map['FIVE_GALLON_BOTTLE'] != null) {
       try {
         fiveGallonBottle = FiveGallonBottleModel.fromMap(
-            map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>
-        );
+            map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
       } catch (e) {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
@@ -271,26 +280,37 @@ class CustomerDetailsModel {
       mainRoad: map['MAIN_ROAD'] ?? '',
       landMark: map['LAND_MARK'] ?? '',
       serviceDay: map['DELIVERY_DAY'] ?? '',
-      latitude: (map['LATITUDE']??0).toDouble(),
-      longitude: (map['LONGITUDE']??0).toDouble(),
+      latitude: (map['LATITUDE'] ?? 0).toDouble(),
+      longitude: (map['LONGITUDE'] ?? 0).toDouble(),
       requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
       noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0).toInt(),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
       currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
-      weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ??0).toInt(),
-      dndStatus: map['DND_STATUS'] ??'',
-      remarks: map['REMARKS'] ??'',
-      authorityName: map['AUTHORITY_NAME'] ??'',
-      designation: map['DESIGNATION'] ??'',
-      staffPhone: map['STAFF_PHONE'] ??'',
-      paymentMode: map['PAYMENT_MODE'] ??'',
-      paymentTerm: map['PAYMENT_TERM'] ??'',
-      creditLimit: map['CREDIT_LIMIT']??'',
-      paymentType: map['PAYMENT_TYPE'] ??'',
-      customerStatus: map['CUSTOMER_STATUS'] ??'',
-      createdAt: map['ENQUIRY_DATE'] != null ? (map['ENQUIRY_DATE'] as Timestamp).toDate() : null,
-      updatedAt: map['FOLLOW_UP_DATE'] != null ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate() : null,
-      followUpHistoryList: followUpHistory??[],
+      weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ?? 0).toInt(),
+      dndStatus: map['DND_STATUS'] ?? '',
+      remarks: map['REMARKS'] ?? '',
+      authorityName: map['AUTHORITY_NAME'] ?? '',
+      designation: map['DESIGNATION'] ?? '',
+      staffPhone: map['STAFF_PHONE'] ?? '',
+      paymentMode: map['PAYMENT_MODE'] ?? '',
+      paymentTerm: map['PAYMENT_TERM'] ?? '',
+      creditLimit: map['CREDIT_LIMIT'] ?? '',
+      paymentType: map['PAYMENT_TYPE'] ?? '',
+      customerStatus: map['CUSTOMER_STATUS'] ?? '',
+      vacationFrom: map['VACATION_FROM'] != null
+          ? (map['VACATION_FROM'] as Timestamp).toDate()
+          : null,
+      vacationTo: map['VACATION_TO'] != null
+          ? (map['VACATION_TO'] as Timestamp).toDate()
+          : null,
+      vacationRemarks: map['VACATION_REMARKS'] ?? '',
+      createdAt: map['ENQUIRY_DATE'] != null
+          ? (map['ENQUIRY_DATE'] as Timestamp).toDate()
+          : null,
+      updatedAt: map['FOLLOW_UP_DATE'] != null
+          ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+          : null,
+      followUpHistoryList: followUpHistory ?? [],
       fiveGallonBottle: fiveGallonBottle,
       products: products,
       coupons: coupons,
@@ -347,8 +367,17 @@ class CustomerDetailsModel {
       'CREDIT_LIMIT': creditLimit,
       'PAYMENT_TYPE': paymentType,
       'CUSTOMER_STATUS': customerStatus,
-      'ENQUIRY_DATE': createdAt != null ? Timestamp.fromDate(createdAt!) : FieldValue.serverTimestamp(),
-      'FOLLOW_UP_DATE': updatedAt != null ? Timestamp.fromDate(updatedAt!) : FieldValue.serverTimestamp(),
+      'VACATION_FROM':
+          vacationFrom != null ? Timestamp.fromDate(vacationFrom!) : null,
+      'VACATION_TO':
+          vacationTo != null ? Timestamp.fromDate(vacationTo!) : null,
+      'VACATION_REMARKS': vacationRemarks,
+      'ENQUIRY_DATE': createdAt != null
+          ? Timestamp.fromDate(createdAt!)
+          : FieldValue.serverTimestamp(),
+      'FOLLOW_UP_DATE': updatedAt != null
+          ? Timestamp.fromDate(updatedAt!)
+          : FieldValue.serverTimestamp(),
       'FOLLOWUP_HISTORY': followUpHistoryList,
       'FIVE_GALLON_BOTTLE': fiveGallonBottle?.toMap(),
       'PRODUCTS': products,
@@ -358,6 +387,7 @@ class CustomerDetailsModel {
     };
   }
 }
+
 class FollowUpHistoryModel {
   String remark;
   DateTime followUpDate;
@@ -368,6 +398,7 @@ this.remark,
 this.followUpDate,
 this.addedDate,);
 }
+
 class FiveGallonBottleModel {
   final int deposit;
   final int facility;
@@ -407,6 +438,7 @@ class FiveGallonBottleModel {
     };
   }
 }
+
 class ProductsModel {
   final String productId;
   final String productName;
