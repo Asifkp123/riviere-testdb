@@ -10,6 +10,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
@@ -35,11 +36,15 @@ class ServiceAgreementSubscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final salesmanPro = Provider.of<SalesManProvider>(context);
 
     var height = MediaQuery.of(context).size.height;
         return Scaffold(
           backgroundColor: whiteF7F7,
-          appBar: Appbar_Widget(title: "Service Agreement", height: height / 15),
+          appBar: Appbar_Widget(title: "Service Agreement", height: height / 15,onBackPressed: (){
+            salesmanPro.clearExtraAgreementControllers();
+
+          },),
           body: Consumer<ServiceAgreementProvider>(
               builder: (context56, provider, child) {
               return Padding(
@@ -85,8 +90,8 @@ class ServiceAgreementSubscreen extends StatelessWidget {
           floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
           floatingActionButton: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Consumer2<ServiceAgreementProviderForSE,SalesManProvider>(
-                builder: (context86, provider,salesmanPro,child) {
+            child: Consumer3<ServiceAgreementProviderForSE,SalesManProvider,SalesExecutiveProvider>(
+                builder: (context86, provider,salesmanPro,salesExPro,child) {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -95,6 +100,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                         text: 'Cancel',
                         fontSize: font14,
                         onPressed: () {
+                          // salesmanPro.clearExtraAgreementControllers();
                           back(context);
                         },
                       ),
@@ -109,7 +115,14 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                           switch(provider.selectedCategoryy){
                             case "Extra":
                               // salesmanPro.sendOTPForAgreement(context,customerData.phone);
-                              salesmanPro.sendOTPForAgreement(context,'9048521267','New');
+                              bool hasValidationErrors = false;
+                              if (salesExPro.extraAgreementAccessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
+                                salesExPro.showSnackbar(context, "Please select product sale type");
+                                hasValidationErrors = true;
+                              }
+                              if (!hasValidationErrors) {
+                                salesmanPro.sendOTPForAgreement(context,'9048521267','New');
+                              }
                               break;
                             default:
                               break;

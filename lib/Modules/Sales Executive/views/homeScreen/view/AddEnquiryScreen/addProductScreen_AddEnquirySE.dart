@@ -158,9 +158,9 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                           return InkWell(
                             onTap: () {
                               if(item.isSelected){
-                                provider.unselectAccessories(item.productName);
+                                provider.unselectAccessories(item.productName,provider.accessoriesList);
                               }else{
-                                provider.selectAccessories(item.productName);
+                                provider.selectAccessories(item.productName,provider.accessoriesList);
                               }
                             },
                             child: Container(

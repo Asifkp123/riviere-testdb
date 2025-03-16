@@ -41,8 +41,8 @@ class HomeScreen extends StatelessWidget {
                       child: Row(
                         children: [
                           Expanded(
-                            child: Consumer<SalesManProvider>(
-                              builder: (context23,salesManPro,child) {
+                            child: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+                              builder: (context23,salesManPro,homeProvider,child) {
                                 return InkWell(
                                   onTap: () {
                                     salesManPro.selectDateDialogue(
@@ -54,7 +54,11 @@ class HomeScreen extends StatelessWidget {
                                       onDateSelected: (DateTime selectedDate) async {
                                         DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                        await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate);
+                                        if(homeProvider.selectedStatusCategory=="Pending"){
+                                          await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate);
+                                        }else{
+                                          await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate);
+                                        }
                                         if(salesManPro.buildingsData!.buildings.isNotEmpty){
                                           print("list data is not empty ");
                                           salesManPro.expandAllBuildings();
@@ -188,7 +192,7 @@ class HomeScreen extends StatelessWidget {
 
   Widget getContentForSelectedCategory(SalesmenHomescreenProvider provider,SalesManProvider salesmanPro) {
     salesmanPro.fetchPetBottlesAndTissue();
-    switch (provider.selectedCategory) {
+    switch (provider.selectedStatusCategory) {
       case "Pending":
         return const CompactModePendingDeliveryCardList();
 

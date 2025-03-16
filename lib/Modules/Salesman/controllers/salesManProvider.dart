@@ -242,14 +242,17 @@ class SalesManProvider extends ChangeNotifier{
 
     if (pickedDate != null) {
       String formattedDate = DateFormat('E,dd MMM').format(pickedDate);
-      dateController.text = formattedDate;
-        notifyListeners();
+      updateHomeDate(formattedDate);
       if (onDateSelected != null) {
         onDateSelected(pickedDate);
       }
     }
     return;
   }
+updateHomeDate(String formattedDate){
+  dateController.text = formattedDate;
+  notifyListeners();
+}
 
   TextEditingController searchController = TextEditingController();
   Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
@@ -477,6 +480,17 @@ fetchPhoneOrders(String addedById){
          item.productName == "Riviere Tissue")
          .toList();
   }
+   double extraAgreementGrandTotal=0;
+  extraGrandTotal(){
+    extraAgreementGrandTotal=0;
+    double totalAccessoriesAmount = salesExecutiveProvider.extraAgreementAccessoriesList
+        .where((product) => product.isSelected)
+        .map((item) => item.price * item.salesCount)
+        .fold(0.0, (total, price) => total + price);
+    extraAgreementGrandTotal = totalAccessoriesAmount +extraFiveGallonTotalPrice;
+    notifyListeners();
+  }
+
   bool isLoadingSale=false;
    loadingSales(bool value){
      isLoadingSale=value;
@@ -486,6 +500,8 @@ fetchPhoneOrders(String addedById){
 addDailySales(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,){
   loadingSales(true);
   HashMap<String, Object> salesMap = HashMap();
+  HashMap<String, Object> extraAgreementMap = HashMap();
+
   String key = DateTime.now().microsecondsSinceEpoch.toString();
   salesMap["ADDED_BY_ID"]=addedById;
   salesMap["ADDED_BY_NAME"]=addedByName;
@@ -507,6 +523,65 @@ addDailySales(CustomerDetailsModel customerData,String addedById,String addedByN
   salesMap["FLOOR"]=customerData.floor;
   salesMap["ADDED_DATE"]=FieldValue.serverTimestamp();
   salesMap["ADDED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
+  Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
+  Map<String, dynamic> extraProductsMap = {};
+  for (var accessories in salesExecutiveProvider.extraAgreementAccessoriesList.where((product) => product.isSelected).toSet().toList()) {
+    extraProductsMap[accessories.productName] = {
+      'BILL_ID': "${customerData.route}_$key",
+      'PRODUCT_ID': accessories.productId,
+      'NAME': accessories.productName,
+      'PRICE': accessories.price,
+      'QUANTITY': accessories.salesCount,
+      'PLAN': accessories.plans,
+      'CATEGORY': accessories.productCategory,
+    };
+  }
+  if (extraFiveGallonDepositQty != 0) {
+    updateExtraFiveGallonBottleMap["DEPOSIT"] = FieldValue.increment(extraFiveGallonDepositQty);
+  }
+  if (extraFiveGallonFacilityQty != 0) {
+    updateExtraFiveGallonBottleMap["FACILITY"] = FieldValue.increment(extraFiveGallonFacilityQty);
+  }
+  if (extraFiveGallonTotalPrice != 0) {
+    updateExtraFiveGallonBottleMap["TOTAL_PRICE"] = FieldValue.increment(extraFiveGallonTotalPrice);
+  }
+  if (extraFiveGallonDepositQty != 0 || extraFiveGallonFacilityQty != 0) {
+    updateExtraFiveGallonBottleMap["TOTAL_COUNT"] = FieldValue.increment(extraFiveGallonDepositQty+extraFiveGallonFacilityQty);
+  }
+  if (updateExtraFiveGallonBottleMap.isNotEmpty && customerData.customerId.isNotEmpty||salesExecutiveProvider.extraAgreementAccessoriesList.any((product) => product.isSelected)) {
+    salesMap["PRODUCTS"]=extraProductsMap;
+    salesMap["FIVE_GALLON_BOTTLE"]=updateExtraFiveGallonBottleMap;
+    extraAgreementMap["PRODUCTS"]=extraProductsMap;
+    extraAgreementMap["FIVE_GALLON_BOTTLE"]=updateExtraFiveGallonBottleMap;
+    db.collection("customers_test").doc(customerData.customerId).update({"FIVE_GALLON_BOTTLE":updateExtraFiveGallonBottleMap,"ACTIVE_ACCESSORIES":extraProductsMap},);
+    salesMap["BILL_ID"]="${customerData.route}_$key";
+    salesMap["TOTAL_PRICE"]=extraAgreementGrandTotal;
+
+    String agreementId="Ex$key";
+    extraAgreementMap["AGREEMENT_TYPE"]="EXTRA";
+    extraAgreementMap["CUSTOMER_ID"]=customerData.customerId;
+    extraAgreementMap["CUSTOMER_NAME"]=customerData.name;
+    extraAgreementMap["CUSTOMER_PHONE"]=customerData.phone;
+    extraAgreementMap["STREET"]=customerData.streetName;
+    extraAgreementMap["BUILDING_NAME"]=customerData.buildingName;
+    extraAgreementMap["BUILDING_NUMBER"]=customerData.buildingNumber;
+    extraAgreementMap["LANDMARK"]=customerData.landMark;
+    extraAgreementMap["REGION"]=customerData.region;
+    extraAgreementMap["ROUTE"]=customerData.route;
+    extraAgreementMap["AGREEMENT_ID"]=agreementId;
+    extraAgreementMap["ADDED_BY_ID"]=addedById;
+    extraAgreementMap["ADDED_BY_NAME"]=addedByName;
+    extraAgreementMap["ADDED_BY_PHONE"]=addedByPhone;
+    extraAgreementMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
+    extraAgreementMap["ADDED_ADMIN_TYPE"]="SALESMAN";
+    extraAgreementMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
+    extraAgreementMap["PAYMENT_TYPE"]=selectedSalePaymentType;
+    extraAgreementMap["TOTAL_PRICE"]=extraAgreementGrandTotal;
+    db.collection("SERVICE_AGREEMENTS").doc(agreementId).set(extraAgreementMap);
+
+  }
+
+
 db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
 debugPrint("skkkkkkkkkkkkkkkkk : ${customerData.customerId}");
 db.collection("customers_test").doc(customerData.customerId).set({'DSR_BOTTLES':customerData.dsrBottles,'LAST_SERVICE_DATE':DateTime.now(),"LAST_SERVICE_QUANTITY":saleCount},
@@ -549,14 +624,15 @@ double extraFiveGallonTotalPrice=0;
   }
 
 clearExtraAgreementControllers(){
+  for(var element in salesExecutiveProvider.extraAgreementAccessoriesList){
+    element.isSelected=false;
+    element.plans='';
+    element.salesCount=0;
+  }
    extraFiveGallonDepositQty=0;
    extraFiveGallonFacilityQty=0;
    extraFiveGallonTotalPrice=0;
-   for(var element in salesExecutiveProvider.accessoriesList){
-     element.isSelected=false;
-     element.plans='';
-     element.salesCount=0;
-   }
+
    notifyListeners();
 }
 
@@ -667,20 +743,16 @@ clearExtraAgreementControllers(){
      vacationFromDate = date;
      notifyListeners();
    }
-
    void setVacationToDate(DateTime date) {
      vacationToDate = date;
      notifyListeners();
    }
-
    void clearVacationData() {
      vacationFromDate = null;
      vacationToDate = null;
      vacationRemarkController.clear();
      notifyListeners();
    }
-
-
    Future<bool> markCustomerVacation(CustomerDetailsModel customer) async {
      if (vacationFromDate == null || vacationToDate == null) {
        debugPrint('Vacation dates not set');

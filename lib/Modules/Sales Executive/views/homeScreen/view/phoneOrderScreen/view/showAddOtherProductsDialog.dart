@@ -282,16 +282,16 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                   builder: (context33,salesExPro,child) {
                     return ListView.builder(
                         physics: const NeverScrollableScrollPhysics(),
-                        itemCount: salesExPro.accessoriesList.where((e) => e.productName != "Riviere Tissue").length,
+                        itemCount: salesExPro.extraAgreementAccessoriesList.length,
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context25, int index) {
-                          var item =salesExPro.accessoriesList.where((e) => e.productName != "Riviere Tissue").toSet().toList()[index];
+                          var item =salesExPro.extraAgreementAccessoriesList[index];
                           return InkWell(
                             onTap: () {
                               if(item.isSelected){
-                                salesExPro.unselectAccessories(item.productName);
+                                salesExPro.unselectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
                               }else{
-                                salesExPro.selectAccessories(item.productName);
+                                salesExPro.selectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
                               }
                             },
                             child: Container(

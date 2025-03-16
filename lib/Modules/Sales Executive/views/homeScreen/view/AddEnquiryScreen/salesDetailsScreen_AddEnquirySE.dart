@@ -670,7 +670,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                               ),
                                               IconButton(
                                                   onPressed: () {
-                                                    provider.unselectAccessories(item.productName);
+                                                    provider.unselectAccessories(item.productName,provider.accessoriesList);
                                                   },
                                                   icon: const Icon(Icons.close))
                                             ],

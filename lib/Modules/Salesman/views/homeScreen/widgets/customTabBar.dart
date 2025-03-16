@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -34,7 +35,7 @@ class CustomTabBar extends StatelessWidget {
             Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
                 builder: (context3,salesmanPro,homeProvider,child) {
                 return SalesManHomeButton(
-                  currentItem: homeProvider.selectedCategory,
+                  currentItem: homeProvider.selectedStatusCategory,
                   text: "Pending",
                   fontSize: font12,
                   fontweight: FontWeight.w400,
@@ -42,12 +43,19 @@ class CustomTabBar extends StatelessWidget {
                   onPressed: () {
                     homeProvider.selectCategory("Pending");
                     onCategorySelected("Pending");
+                    homeProvider.toggleModeBuildingList();
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    String formattedDate = DateFormat('E,dd MMM').format(firstDate);
+                    salesmanPro.updateHomeDate(formattedDate);
+                    salesmanPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
                   },
-                  backgroundColor: homeProvider.selectedCategory == "Pending"
+                  backgroundColor: homeProvider.selectedStatusCategory == "Pending"
                       ? blue3F9D
                       : const Color.fromRGBO(243, 243, 243, 1),
                   textColor:
-                  homeProvider.selectedCategory == "Pending" ? Colors.white : Colors.black,
+                  homeProvider.selectedStatusCategory == "Pending" ? Colors.white : Colors.black,
                 );
               }
             ),
@@ -55,7 +63,7 @@ class CustomTabBar extends StatelessWidget {
             Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
               builder: (context3,salesmanPro,homeProvider,child) {
                 return SalesManHomeButton(
-                  currentItem: homeProvider.selectedCategory,
+                  currentItem: homeProvider.selectedStatusCategory,
                   text: "Completed",
                   fontSize: font12,
                   text1: listLength,
@@ -66,13 +74,15 @@ class CustomTabBar extends StatelessWidget {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    String formattedDate = DateFormat('E,dd MMM').format(firstDate);
+                    salesmanPro.updateHomeDate(formattedDate);
                     salesmanPro.fetchRequiredBottlesForCompleteBuilding(firstDate,endDate);
                   },
-                  backgroundColor: homeProvider.selectedCategory == "Completed"
+                  backgroundColor: homeProvider.selectedStatusCategory == "Completed"
                       ? blue3F9D
                       : const Color.fromRGBO(243, 243, 243, 1),
                   textColor:
-                  homeProvider.selectedCategory == "Completed" ? Colors.white : Colors.black,
+                  homeProvider.selectedStatusCategory == "Completed" ? Colors.white : Colors.black,
                 );
               }
             ),
@@ -80,7 +90,7 @@ class CustomTabBar extends StatelessWidget {
             Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
                 builder: (context3,salesmanPro,homeProvider,child) {
                 return SalesManHomeButton(
-                  currentItem: homeProvider.selectedCategory,
+                  currentItem: homeProvider.selectedStatusCategory,
                   text: "Cancelled",
                   fontSize: font12,
                   text1: listLength,
@@ -88,10 +98,10 @@ class CustomTabBar extends StatelessWidget {
                     homeProvider.selectCategory("Cancelled");
                     onCategorySelected("Cancelled");
                   },
-                  backgroundColor: homeProvider.selectedCategory == "Cancelled"
+                  backgroundColor: homeProvider.selectedStatusCategory == "Cancelled"
                       ? blue3F9D
                       : const Color.fromRGBO(243, 243, 243, 1),
-                  textColor: homeProvider.selectedCategory == "Cancelled" ? Colors.white : Colors.black,
+                  textColor: homeProvider.selectedStatusCategory == "Cancelled" ? Colors.white : Colors.black,
                 );
               }
             ),
@@ -112,7 +122,7 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phoneOrderValue = Provider.of<SalesmenHomescreenProvider>(context);
-    String selectedCategory = phoneOrderValue.currentTabPhoneOrder;
+    String selectedStatusCategory = phoneOrderValue.currentTabPhoneOrder;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
@@ -134,11 +144,11 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
                 phoneOrderValue.selectCategoryPhoneOrder("Pending");
                 onCategorySelected("Pending");
               },
-              backgroundColor: selectedCategory == "Pending"
+              backgroundColor: selectedStatusCategory == "Pending"
                   ? blue3F9D
                   : const Color.fromRGBO(243, 243, 243, 1),
               textColor:
-                  selectedCategory == "Pending" ? Colors.white : Colors.black,
+                  selectedStatusCategory == "Pending" ? Colors.white : Colors.black,
             ),
             sizedBoxWT10,
             // if (showServiceTab == true)
@@ -149,10 +159,10 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
             //       phoneOrderValue.selectCategoryPhoneOrder("Service Requests");
             //       onCategorySelected("Service Requests");
             //     },
-            //     backgroundColor: selectedCategory == "Service Requests"
+            //     backgroundColor: selectedStatusCategory == "Service Requests"
             //         ? blue3F9D
             //         : const Color.fromRGBO(243, 243, 243, 1),
-            //     textColor: selectedCategory == "Service Requests"
+            //     textColor: selectedStatusCategory == "Service Requests"
             //         ? Colors.white
             //         : Colors.black,
             //   ),
@@ -164,11 +174,11 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
                 phoneOrderValue.selectCategoryPhoneOrder("Completed");
                 onCategorySelected("Completed");
               },
-              backgroundColor: selectedCategory == "Completed"
+              backgroundColor: selectedStatusCategory == "Completed"
                   ? blue3F9D
                   : const Color.fromRGBO(243, 243, 243, 1),
               textColor:
-                  selectedCategory == "Completed" ? Colors.white : Colors.black,
+                  selectedStatusCategory == "Completed" ? Colors.white : Colors.black,
             ),
             sizedBoxWT10,
             BasicButton_Widget_PhoneOrder(
@@ -178,11 +188,11 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
                 phoneOrderValue.selectCategoryPhoneOrder("Cancelled");
                 onCategorySelected("Cancelled");
               },
-              backgroundColor: selectedCategory == "Cancelled"
+              backgroundColor: selectedStatusCategory == "Cancelled"
                   ? blue3F9D
                   : const Color.fromRGBO(243, 243, 243, 1),
               textColor:
-                  selectedCategory == "Cancelled" ? Colors.white : Colors.black,
+                  selectedStatusCategory == "Cancelled" ? Colors.white : Colors.black,
             ),
           ],
         ),
