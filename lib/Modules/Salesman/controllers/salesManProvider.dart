@@ -427,6 +427,7 @@ class SalesManProvider extends ChangeNotifier {
     calculateFiveGallonTotalPrice();
     notifyListeners();
   }
+
   void decrementFiveGallonDeposit() {
     if (extraFiveGallonDepositQty > 0) {
       extraFiveGallonDepositQty--;
@@ -434,16 +435,19 @@ class SalesManProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   void incrementFiveGallonFacility() {
     extraFiveGallonFacilityQty++;
     notifyListeners();
   }
+
   void decrementFiveGallonFacility() {
     if (extraFiveGallonFacilityQty > 0) {
       extraFiveGallonFacilityQty--;
       notifyListeners();
     }
   }
+
   void calculateFiveGallonTotalPrice() {
     extraFiveGallonTotalPrice = extraFiveGallonDepositQty *
         salesExecutiveProvider.fiveGallonBottlePrice;
@@ -471,17 +475,17 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-clearExtraAgreementControllers(){
-   extraFiveGallonDepositQty=0;
-   extraFiveGallonFacilityQty=0;
-   extraFiveGallonTotalPrice=0;
-   for(var element in salesExecutiveProvider.accessoriesList){
-     element.isSelected=false;
-     element.plans='';
-     element.salesCount=0;
-   }
-   notifyListeners();
-}
+  clearExtraAgreementControllers() {
+    extraFiveGallonDepositQty = 0;
+    extraFiveGallonFacilityQty = 0;
+    extraFiveGallonTotalPrice = 0;
+    for (var element in salesExecutiveProvider.accessoriesList) {
+      element.isSelected = false;
+      element.plans = '';
+      element.salesCount = 0;
+    }
+    notifyListeners();
+  }
 
   Future<bool> markCustomerVacation(CustomerDetailsModel customer) async {
     if (vacationFromDate == null || vacationToDate == null) {
@@ -509,6 +513,118 @@ clearExtraAgreementControllers(){
       return true;
     } catch (e) {
       debugPrint('Error marking vacation: $e');
+      return false;
+    }
+  }
+
+  // Shift Location Controllers
+  TextEditingController locationNameController = TextEditingController();
+  TextEditingController streetNameController = TextEditingController();
+  TextEditingController roadNameController = TextEditingController();
+  TextEditingController buildingNameController = TextEditingController();
+  TextEditingController routeController = TextEditingController();
+  TextEditingController buildingNumberController = TextEditingController();
+  TextEditingController floorController = TextEditingController();
+  TextEditingController roomNumberController = TextEditingController();
+  TextEditingController shiftLocationRemarksController =
+      TextEditingController();
+  String selectedRegion = '';
+
+  void setSelectedRegion(String region) {
+    selectedRegion = region;
+    notifyListeners();
+  }
+
+  // Focus nodes for shift location
+  final FocusNode regionFocusNode = FocusNode();
+  final FocusNode locationNameFocusNode = FocusNode();
+  final FocusNode streetNameFocusNode = FocusNode();
+  final FocusNode roadNameFocusNode = FocusNode();
+  final FocusNode buildingNameFocusNode = FocusNode();
+  final FocusNode routeFocusNode = FocusNode();
+  final FocusNode buildingNumberFocusNode = FocusNode();
+  final FocusNode floorFocusNode = FocusNode();
+  final FocusNode roomNumberFocusNode = FocusNode();
+  final FocusNode remarksLocationFocusNode = FocusNode();
+
+  @override
+  void dispose() {
+    // Dispose all focus nodes
+    regionFocusNode.dispose();
+    locationNameFocusNode.dispose();
+    streetNameFocusNode.dispose();
+    roadNameFocusNode.dispose();
+    buildingNameFocusNode.dispose();
+    routeFocusNode.dispose();
+    buildingNumberFocusNode.dispose();
+    floorFocusNode.dispose();
+    roomNumberFocusNode.dispose();
+    remarksLocationFocusNode.dispose();
+    super.dispose();
+  }
+
+  // Add focus handling methods
+  void nextFocus(BuildContext context) {
+    FocusScope.of(context).nextFocus();
+  }
+
+  void previousFocus(BuildContext context) {
+    FocusScope.of(context).previousFocus();
+  }
+
+  void clearShiftLocationControllers() {
+    locationNameController.clear();
+    streetNameController.clear();
+    roadNameController.clear();
+    buildingNameController.clear();
+    routeController.clear();
+    buildingNumberController.clear();
+    floorController.clear();
+    roomNumberController.clear();
+    shiftLocationRemarksController.clear();
+    selectedRegion = '';
+    // Reset focus
+    FocusManager.instance.primaryFocus?.unfocus();
+    notifyListeners();
+  }
+
+  Future<bool> submitShiftLocationRequest(CustomerDetailsModel customer) async {
+    try {
+      String requestId = 'SHIFT${DateTime.now().millisecondsSinceEpoch}';
+
+      await db.collection('SHIFT_LOCATION_REQUESTS').doc(requestId).set({
+        'REQUEST_ID': requestId,
+        'CUSTOMER_ID': customer.customerId,
+        'CUSTOMER_NAME': customer.name,
+        'CUSTOMER_PHONE': customer.phone,
+        'OLD_LOCATION': {
+          'REGION': customer.region,
+          'ROUTE': customer.route,
+          'BUILDING_NAME': customer.buildingName,
+          'BUILDING_NUMBER': customer.buildingNumber,
+          'FLOOR': customer.floor,
+          'ROOM_NUMBER': customer.roomNumber,
+        },
+        'NEW_LOCATION': {
+          'REGION': selectedRegion,
+          'LOCATION_NAME': locationNameController.text,
+          'STREET_NAME': streetNameController.text,
+          'ROAD_NAME': roadNameController.text,
+          'BUILDING_NAME': buildingNameController.text,
+          'ROUTE': routeController.text,
+          'BUILDING_NUMBER': buildingNumberController.text,
+          'FLOOR': floorController.text,
+          'ROOM_NUMBER': roomNumberController.text,
+        },
+        'REMARKS': shiftLocationRemarksController.text,
+        'STATUS': 'PENDING',
+        'REQUESTED_AT': FieldValue.serverTimestamp(),
+      });
+
+      clearShiftLocationControllers();
+      return true;
+    } catch (e) {
+      debugPrint('Error submitting shift location request: $e');
       return false;
     }
   }
