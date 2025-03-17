@@ -945,6 +945,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           return InkWell(
                             onTap: () {
                               salesmanPro.clearExtraAgreementControllers();
+                              salesmanPro.clearReturnControllers();
                               callNext(ServiceAgreementSubscreen(customerData: customerData,), context);
                             },
                             child: PrimaryButtonWithIcon_Widget(

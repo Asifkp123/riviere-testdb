@@ -852,7 +852,8 @@ if(addedType=="Continue"){
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
       customerMap["RECENTLY_ADDED"]="YES";
-      await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
+      await db.collection("customers_test").doc(customerId).set(customerMap,SetOptions(merge: true));
+      // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }
 
     await db.collection("ENQUIRIES").doc(enquiryId).set(enquiryMap,SetOptions(merge: true));
@@ -1107,7 +1108,8 @@ if(fromWhere == "NEW"){
       enquiryMap["PRODUCTS"]=productsMap;
 
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
-    await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
+    // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
+    await db.collection("customers_test").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     isContinueEnquiry=false;
     notifyListeners();
   }

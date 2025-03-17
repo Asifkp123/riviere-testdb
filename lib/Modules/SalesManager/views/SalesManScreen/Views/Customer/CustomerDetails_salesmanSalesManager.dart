@@ -771,7 +771,7 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
               ///shift customer
               InkWell(
                 onTap: () {
-                  showShiftLocationForSMDialog(context);
+                  showShiftLocationForSMDialog(context, customerData!);
                 },
                 child: Container(
                   padding:

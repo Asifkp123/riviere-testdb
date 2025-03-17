@@ -134,73 +134,80 @@ class BuildingTile extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Image.asset(
-                              'assets/icons/water_bottle.png',
-                              color: whiteFFFF,
-                              scale: 3,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              '${building.totalBottles}',
-                              style: const TextStyle(
-                                color: whiteFFFF,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 15,
-                              ),
-                            ),
+                           Row(
+                             children: [
+                               Image.asset(
+                                 'assets/icons/water_bottle.png',
+                                 color: whiteFFFF,
+                                 scale: 3,
+                               ),
+                               const SizedBox(width: 5),
+                               Text(
+                                 '${building.totalBottles}',
+                                 style: const TextStyle(
+                                   color: whiteFFFF,
+                                   fontWeight: FontWeight.w600,
+                                   fontSize: 15,
+                                 ),
+                               ),
+                             ],
+                           ),
+                            Row(
+                              children: [
+                                IconTextButton_Widget(
+                                  backgroundColor: whiteFFFF,
+                                  borderRadius: 10,
+                                  fontSize: 14,
+                                  height: 31,
+                                  width: 130,
+                                  scale: 4,
+                                  iconColor: blue3F9D,
+                                  labelColor: blue3F9D,
+                                  image: "assets/icons/shareDeliverIcon (2).png",
+                                  label: 'Share to Driver',
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => ShareToDriverScreen(),
+                                      ),
+                                    );
+                                  },
+                                ),
+                                // Expand/collapse indicator
+                                const SizedBox(width: 8),
+                                Container(
+                                  height: 31,
+                                  width: 31,
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Center(
+                                    child: Icon(
+                                      isExpanded
+                                          ? Icons.keyboard_arrow_up
+                                          : Icons.keyboard_arrow_down,
+                                      color: blue3F9D,
+                                      size: 25,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
                           ],
                         ),
                       ],
                     ),
                   ),
 
-                  // Share to driver button
-                  IconTextButton_Widget(
-                    backgroundColor: whiteFFFF,
-                    borderRadius: 10,
-                    fontSize: 14,
-                    height: 31,
-                    width: 130,
-                    scale: 4,
-                    iconColor: blue3F9D,
-                    labelColor: blue3F9D,
-                    image: "assets/icons/shareDeliverIcon (2).png",
-                    label: 'Share to Driver',
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => ShareToDriverScreen(),
-                        ),
-                      );
-                    },
-                  ),
-
-                  // Expand/collapse indicator
-                  const SizedBox(width: 8),
-                  Container(
-                    height: 31,
-                    width: 31,
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Center(
-                      child: Icon(
-                        isExpanded
-                            ? Icons.keyboard_arrow_up
-                            : Icons.keyboard_arrow_down,
-                        color: blue3F9D,
-                        size: 25,
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
           ),
-
+          const SizedBox(height: 5),
           // Floor list (visible when expanded)
           if (isExpanded)
             _buildFloorsList(context, building),
