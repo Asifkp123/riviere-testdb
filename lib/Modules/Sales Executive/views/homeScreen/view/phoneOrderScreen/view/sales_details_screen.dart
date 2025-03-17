@@ -944,6 +944,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         builder: (context23,salesmanPro,child) {
                           return InkWell(
                             onTap: () {
+                              salesmanPro.setReturnAccessoriesList(customerData);
                               salesmanPro.clearExtraAgreementControllers();
                               salesmanPro.clearReturnControllers();
                               callNext(ServiceAgreementSubscreen(customerData: customerData,), context);

@@ -1450,11 +1450,11 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     if(customerDetailsModel.products.isNotEmpty){
                                       customerDetailsModel.products.forEach((key, value) {
                                         final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
-                                        final amount = value.price* value.salesCount;
+                                        final amount = value.price* value.quantity;
                                         items.add({
                                           'name': value.productName,
                                           'type': planType,
-                                          'quantity': value.salesCount,
+                                          'quantity': value.quantity,
                                           'rate': value.price?.toString() ?? '0.00',
                                           'amount': amount.toString(),
                                         });

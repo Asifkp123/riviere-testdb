@@ -207,7 +207,6 @@ class SubServiceAgreementReturn extends StatelessWidget {
                   thickness: 0.45,
                 ),
                 sizedBoxHT10,
-
                 Consumer<SalesManProvider>(
                   builder: (context34,salesmanPro,child) {
                     return Row(
@@ -323,7 +322,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Text_Widget(
-                                  text: 'Sale ${item.plans=="Sale"?item.salesCount:0}',
+                                  text: 'Sale ${item.plans=="Sale"?item.quantity:0}',
                                   fontSize: font12,
                                   color: Colors.black,
                                 ),
@@ -337,7 +336,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Text_Widget(
-                                  text: 'Facility ${item.plans!="Sale"?item.salesCount:0}',
+                                  text: 'Facility ${item.plans!="Sale"?item.quantity:0}',
                                   fontSize: font12,
                                   color: Colors.black,
                                 ),
@@ -369,39 +368,51 @@ class SubServiceAgreementReturn extends StatelessWidget {
                           ),
                           SizedBox(
                             width: width / 3.4,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                InkWell(
-                                  onTap: value1.decrementSale,
-                                  child: const CircleAvatar(
-                                    radius: 15,
-                                    backgroundColor: blueF3FF,
-                                    child: Icon(
-                                      CupertinoIcons.minus,
-                                      color: blue3F9D,
-                                      size: 18,
+                            child: Consumer<SalesManProvider>(
+                              builder: (context32,salesManPro,child) {
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    InkWell(
+                                      onTap: (){
+                                        salesManPro.decrementReturnAccessoriesSale(item);
+                                      },
+                                      child: const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(
+                                          CupertinoIcons.minus,
+                                          color: blue3F9D,
+                                          size: 18,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ),
-                                Text_Widget(
-                                  text: item.salesCount.toString(),
-                                  fontSize: font22,
-                                  fontweight: wt500,
-                                ),
-                                InkWell(
-                                  onTap: value1.incrementSale,
-                                  child: const CircleAvatar(
-                                    radius: 15,
-                                    backgroundColor: blueF3FF,
-                                    child: Icon(
-                                      CupertinoIcons.plus,
-                                      color: blue3F9D,
-                                      size: 18,
+                                    Text_Widget(
+                                      text: item.saleCount.toString(),
+                                      fontSize: font22,
+                                      fontweight: wt500,
                                     ),
-                                  ),
-                                ),
-                              ],
+                                    Consumer<SalesManProvider>(
+                                        builder: (context32,salesManPro,child) {
+                                        return InkWell(
+                                          onTap: (){
+                                            salesManPro.incrementReturnAccessoriesSale(item);
+                                          },
+                                          child: const CircleAvatar(
+                                            radius: 15,
+                                            backgroundColor: blueF3FF,
+                                            child: Icon(
+                                              CupertinoIcons.plus,
+                                              color: blue3F9D,
+                                              size: 18,
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    ),
+                                  ],
+                                );
+                              }
                             ),
                           ),
                         ],
@@ -426,47 +437,81 @@ class SubServiceAgreementReturn extends StatelessWidget {
                 Row(
                   children: [
                     Text_Widget(
-                      text: 'Summery',
+                      text: 'Summary',
                       fontSize: font14,
                       fontweight: wt500,
                     ),
                   ],
                 ),
                 sizedBoxHT10,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: 'Facility Gallon Botttle (2)',
-                      fontSize: font12,
-                      fontweight: wt400,
-                      color: Colors.black,
-                    ),
-                    Text_Widget(
-                      text: '0 AED',
-                      fontSize: font12,
-                      fontweight: wt400,
-                      color: Colors.black,
-                    ),
-                  ],
+                Consumer<SalesManProvider>(
+                    builder: (context34,salesmanPro,child) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: 'Five Gallon - Deposit (${salesmanPro.fiveGallonReturnDeposit})',
+                            fontSize: font12,
+                            fontweight: wt400,
+                            color: Colors.black,
+                          ),
+                          Text_Widget(
+                            text: '${salesmanPro.fiveGallonReturnDeposit*customerData.fiveGallonBottle!.depositPrice} AED',
+                            fontSize: font12,
+                            fontweight: wt400,
+                            color: Colors.black,
+                          ),
+                        ],
+                      );
+                    }
                 ),
                 sizedBoxHT10,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: "Deposit Gallon Bottle (1)",
-                      fontSize: font12,
-                      fontweight: wt400,
-                      color: Colors.black,
-                    ),
-                    Text_Widget(
-                      text: '20 AED',
-                      fontSize: font12,
-                      fontweight: wt400,
-                      color: Colors.black,
-                    ),
-                  ],
+                Consumer<SalesManProvider>(
+                    builder: (context34,salesmanPro,child) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: 'Five Gallon - Facility (${salesmanPro.fiveGallonReturnFacility})',
+                            fontSize: font12,
+                            fontweight: wt400,
+                            color: Colors.black,
+                          ),
+                          Text_Widget(
+                            text: '0 AED',
+                            fontSize: font12,
+                            fontweight: wt400,
+                            color: Colors.black,
+                          ),
+                        ],
+                      );
+                    }
+                ),
+                sizedBoxHT5,
+                Consumer<SalesManProvider>(
+                    builder: (context33,salesExPro,child) {
+                      return ListView.builder(
+                          itemCount:salesExPro.returnAccessoriesList.where((e) => e.saleCount!=0).length,
+                          physics: const NeverScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          itemBuilder: (BuildContext context5,int index){
+                            var item=salesExPro.returnAccessoriesList.where((e) => e.saleCount!=0).toSet().toList()[index];
+                            return  Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: '${item.productName} - Facility(${item.saleCount})',
+                                  fontSize: font12,
+                                ),
+                                Text_Widget(
+                                  text: '${item.price*item.saleCount} AED',
+                                  fontSize: font12,
+                                )
+                              ],
+                            );
+
+                          });
+                    }
                 ),
                 sizedBoxHT5,
                 const Divider(
