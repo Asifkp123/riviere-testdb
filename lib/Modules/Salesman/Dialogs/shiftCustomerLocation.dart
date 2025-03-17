@@ -16,6 +16,7 @@ import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
 import '../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../General Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
+import '../controllers/customerDetailScreenController.dart';
 
 void showShiftLocationForSMDialog(BuildContext context, CustomerDetailsModel customerDetailsModel,) {
   var height = MediaQuery.of(context).size.height;
@@ -250,12 +251,11 @@ void showShiftLocationForSMDialog(BuildContext context, CustomerDetailsModel cus
                       borderColor: whiteF5F5,
                       showTitle: true,
                       hintText: 'Select Route',
-                      options: provider.selectedRegionForAddCustomer.isNotEmpty
-                          ?[]
-                          : [],
-                      onSelected: (String selection) {
-                        // Add this implementation
-                        // provider.setSelectedRouteForShiftLocation(selection);
+
+                      // Convert RouteDetails to strings:
+                      options: provider.filteredRoutes1.map((route) => route.routeName).toList(),
+                      onSelected: (String value) {
+                        provider.updateSelectedRoute(value);
                       },
                     );
                   }
@@ -272,115 +272,122 @@ void showShiftLocationForSMDialog(BuildContext context, CustomerDetailsModel cus
               //     return null;
               //   },
               // ),
-              TextFormField_Widget(
-                title: "Location Name",
-                titleColor: grey5454,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your Main Road name';
-                  }
-                  return null;
-                },
-              ),
-              TextFormField_Widget(
-                title: "Street Name",
-                titleColor: grey5454,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your Landmark';
-                  }
-                  return null;
-                },
-              ),
-              TextFormField_Widget(
-                title: "Road Name",
-                titleColor: grey5454,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your Landmark';
-                  }
-                  return null;
-                },
-              ),
-              TextFormField_Widget(
-                title: "Building Name",
-                titleColor: grey5454,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your Landmark';
-                  }
-                  return null;
-                },
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  TextFormField2_Widget(
-                    title: "Route",
+              Consumer<CustomerdetailscreenProvider>(
+                builder: (context,value,child) {
+                  return TextFormField_Widget(
+                    title: "Location Name",
                     titleColor: grey5454,
-                    length: width / 3,
-          
+                    controller: value.locationCt,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your Region';
+                        return 'Please enter your Main Road name';
                       }
                       return null;
                     },
-                  ),
-                  sizedBoxWT5,
-                  Expanded(
-                    child: TextFormField2_Widget(
-                      title: "Building Number",
-                      titleColor: grey5454,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter your Route';
-                        }
-                        return null;
-                      },
-                    ),
-                  ),
-                ],
+                  );
+                }
               ),
+              Consumer<CustomerdetailscreenProvider>(
+                builder: (context,value,child) {
+                  return TextFormField_Widget(
+                    title: "Building Name",
+                    titleColor: grey5454,
+                    controller: value.buildingNameCt,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your Landmark';
+                      }
+                      return null;
+                    },
+                  );
+                }
+              ),
+
+              Consumer<CustomerdetailscreenProvider>(
+                builder: (context,value,child) {
+                  return TextFormField_Widget(
+                    title: "Street Name",
+                    controller: value.streetNameCt,
+                    titleColor: grey5454,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your Landmark';
+                      }
+                      return null;
+                    },
+                  );
+                }
+              ),
+              Consumer<CustomerdetailscreenProvider>(
+                builder: (context,value,child) {
+                  return TextFormField_Widget(
+                    title: "Road Name",
+                    titleColor: grey5454,
+                    controller: value.roadNameCt,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter your Landmark';
+                      }
+                      return null;
+                    },
+                  );
+                }
+              ),
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   Expanded(
-                    child: TextFormField2_Widget(
-                      title: "Floor",
-                      titleColor: grey5454,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter Delivery Day';
-                        }
-                        return null;
-                      },
+                    child: Consumer<CustomerdetailscreenProvider>(
+                      builder: (context,value,child) {
+                        return TextFormField2_Widget(
+                          title: "Floor",
+                          controller: value.floorCt,
+                          titleColor: grey5454,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter Delivery Day';
+                            }
+                            return null;
+                          },
+                        );
+                      }
                     ),
                   ),
                   sizedBoxWT5,
                   Expanded(
-                    child: TextFormField2_Widget(
-                      title: "Building Number",
-                      titleColor: grey5454,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter Building Number';
-                        }
-                        return null;
-                      },
+                    child: Consumer<CustomerdetailscreenProvider>(
+                      builder: (context,value,child) {
+                        return TextFormField2_Widget(
+                          title: "Building Number",
+                          controller: value.buildingNumberCt,
+                          titleColor: grey5454,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter Building Number';
+                            }
+                            return null;
+                          },
+                        );
+                      }
                     ),
                   ),
                 ],
               ),
-              TextFormField_Widget(
-                title: "Remarks",
-                titleColor: grey5454,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter Remarks';
-                  }
-                  return null;
-                },
+              Consumer<CustomerdetailscreenProvider>(
+                builder: (context,value,child) {
+                  return TextFormField_Widget(
+                    title: "Remarks",
+                    controller: value.remarksCt,
+                    titleColor: grey5454,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Please enter Remarks';
+                      }
+                      return null;
+                    },
+                  );
+                }
               ),
               sizedBoxHT10,
               Row(

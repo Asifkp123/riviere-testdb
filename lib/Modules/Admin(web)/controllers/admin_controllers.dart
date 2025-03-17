@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
@@ -4680,6 +4681,45 @@ class AdminProvider with ChangeNotifier {
     customerTypeFocusNode.dispose();
     homeFocusNode.dispose();
     super.dispose();
+  }
+
+
+  void addCustomerComplaint(String userId,String userName,
+      List<String> selectedComplaints,
+      String bottleType,
+      int bottleCount,
+      String complaintDetails
+      ) {
+
+    String complaintId = 'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
+
+    // Create the complaint data map
+    Map<String, dynamic> complaintData = {
+      "COMPLAINT_ID": complaintId,
+      "COMPLAINT_TYPES": selectedComplaints,
+      "BOTTLE_TYPE": bottleType,
+      "BOTTLE_COUNT": bottleCount,
+      "COMPLAINT_DETAILS": complaintDetails,
+      "STATUS": "PENDING",
+      "CUSTOMER_ID": userId,
+      "CUSTOMER_NAME": userName,
+      "ADDED_DATE": DateTime.now(),
+      "ADDED_BY": userId
+    };
+
+
+    db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).set(complaintData,SetOptions(merge: true));
+
+    // getCustomerComplaints();
+    notifyListeners();
+  }
+
+
+  List<RouteDetails> allRoutes = []; // Full route list from Firestore
+  List<RouteDetails> filteredRoutes1 = [];
+  void filterRoutesByRegion(String regionId) {
+    filteredRoutes1 = allRoutes.where((route) => route.region == regionId).toList();
+    notifyListeners();
   }
 
 

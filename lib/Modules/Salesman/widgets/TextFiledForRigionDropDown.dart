@@ -245,6 +245,10 @@ class TextFormFieldWidgetForRegionDropDown extends StatelessWidget {
                 }).toList(),
                 onChanged: (String? newValue) {
                   customerProvider.updateSelectedRegion(newValue);
+                  if (newValue != null) {  // Use newValue instead of regionId
+                   customerProvider.getRouteDetails(newValue);
+                   adminProvider.filterRoutesByRegion(newValue);
+                  }
                   // customerProvider.getRoutesByRegion();
                 },
               ),

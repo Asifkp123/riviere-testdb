@@ -1,10 +1,15 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
+
+import '../../Admin(web)/models/adminModels.dart';
 
 class CustomerdetailscreenProvider with ChangeNotifier {
 
-
+  final FirebaseFirestore db = FirebaseFirestore.instance;
 
 
 
@@ -234,7 +239,10 @@ class CustomerdetailscreenProvider with ChangeNotifier {
 
   ///region dropdown for customerDetails
 
+
+  late final AdminProvider adminProvider;
   String? selectedRegionId;
+  String? selectedRouteId;
   bool isLoading = false;
 
   void updateSelectedRegion(String? newValue) {
@@ -244,6 +252,48 @@ class CustomerdetailscreenProvider with ChangeNotifier {
 
   void setSelectedRegion(String? regionId) {
     selectedRegionId = regionId;
+    notifyListeners();
+  }
+
+
+  List<RouteDetails> routeDetailsList =[];
+
+  Future<void> getRouteDetails(String regionId) async {
+    try {
+      print("dhfbsdghvdghvgdsv");
+      print(routeDetailsList.toList());
+      QuerySnapshot querySnapshot = await db.collection("ROUTES").where("REGION_ID",isEqualTo: regionId).get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        print("hjhjjj"+routeDetailsList.toString());
+        routeDetailsList.clear(); // ✅ Clear old data
+
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+          routeDetailsList.add(RouteDetails(
+            map["ROUTE_ID"] ?? '',
+            map["ROUTE_NO"] ?? '',
+            map["REGION_NAME"] ?? '',
+            map["ROUTE_NAME"] ?? '',
+            map["ADDED_BY"] ?? '',
+            (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+          ));
+        }
+        print("sdkjfjdf"+routeDetailsList.toString());
+        notifyListeners(); // ✅ Notify UI updates
+      } else {
+        print("No routes found in Firestore.");
+
+      }
+    } catch (e) {
+      print("Error fetching routes: $e");
+    }
+    notifyListeners();
+  }
+
+  void updateSelectedRoute(String? newValue) {
+    selectedRouteId = newValue;
     notifyListeners();
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/EditCustomerProfileScreen/editCustomerDetails.dart';
@@ -717,6 +718,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   onTap: () {
                     // showShiftLocationForSMDialog(context);
                     value.selectedRegionId = customerData.regionId;
+                    value.fetchEditShiftLocation(customerData.customerId, customerData.region, customerData.route, customerData.location, customerData.buildingName, customerData.buildingNumber, customerData.mainRoad, customerData.streetName, customerData.floor, customerData.remarks);
                     callNext(const ShiftLocationForSalesMan(), context);
                   },
                   child: Container(
@@ -847,8 +849,28 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     List<String> selectedComplaints = [];
-
     int bottleCount = 0;
+    String ? selectedBottleType = '';
+    TextEditingController complaintDetailsController = TextEditingController();
+
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+    List<String> productCategories = [];
+
+    // Add all unique product categories to the list
+    if (adminProvider.fiveGallonList.isNotEmpty) {
+      productCategories.add("Five Gallon Bottle");
+    }
+    if (adminProvider.petBottlesList.isNotEmpty) {
+      productCategories.add("Pet Bottles");
+    }
+    if (adminProvider.accessoriesList.isNotEmpty) {
+      productCategories.add("Accessories");
+    }
+
+    // Set default selected bottle type if categories exist
+    if (productCategories.isNotEmpty) {
+      selectedBottleType = productCategories[0];
+    }
 
     showDialog(
       context: context,
@@ -863,15 +885,14 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
             builder: (context, setState) {
               return Container(
                 width: width,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Center(
-                        child: const Text(
+                      const Center(
+                        child: Text(
                           'Register Complaint',
                           style: TextStyle(
                             fontSize: 18,
@@ -892,15 +913,24 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               context, setState, selectedComplaints, 'Leaking'),
                           _buildSelectableComplaintType(
                               context, setState, selectedComplaints, 'Cooler'),
-                          _buildSelectableComplaintType(context, setState,
-                              selectedComplaints, 'Replacement'),
+                          _buildSelectableComplaintType(
+                              context, setState, selectedComplaints, 'Replacement'),
                         ],
                       ),
                       sizedBoxHT10,
-                      const DropDownButton_Widget(
-                        items: ['Five Gallon Bottle', '350 ml'],
-                        label: 'Five Gallon Bottle',
+                      DropDownButton_Widget(
+                        items: productCategories,
+                        label: 'Select Product Category',
+                        onChanged: (String? value) {
+                          if (value != null) {
+                            setState(() {
+                              selectedBottleType = value;
+                            });
+                          }
+                        },
                       ),
+                      sizedBoxHT10,
+                      _buildProductDropdown(selectedBottleType!, setState,adminProvider),
                       sizedBoxHT10,
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -974,6 +1004,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: TextField(
+                          controller: complaintDetailsController,
                           maxLines: 3,
                           decoration: InputDecoration(
                             hintText: "Brief the Complaint",
@@ -1000,11 +1031,62 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           ),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: PrimaryButton_Widget(
-                                text: 'Submit',
-                                onPressed: () {
-                                  back(context);
-                                }),
+                            child: Consumer<AdminProvider>(
+                              builder: (context,value,child) {
+                                return PrimaryButton_Widget(
+                                    text: 'Submit',
+                                    onPressed: () async {
+                                      // Show loading indicator
+                                      if (selectedBottleType == null ||
+                                          selectedComplaints.isEmpty ||
+                                          bottleCount == 0 ||
+                                          complaintDetailsController.text.isEmpty) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                                'Please fill in all fields before submitting'),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        return;
+                                      }
+
+                                      showDialog(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (BuildContext context) {
+                                          return Center(
+                                            child: CircularProgressIndicator(),
+                                          );
+                                        },
+                                      );
+
+                                      // Add complaint to Firebase
+                                     value. addCustomerComplaint(
+                                       customerData.customerId,
+                                        customerData.name,
+                                        selectedComplaints,
+                                        selectedBottleType!,
+                                        bottleCount,
+                                        complaintDetailsController.text,
+                                      );
+
+                                      // Close loading dialog
+                                      Navigator.pop(context);
+
+                                      // Close complaint dialog
+                                      Navigator.pop(context);
+
+                                      // Show success message
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text('Complaint submitted successfully!'),
+                                          backgroundColor: Colors.green,
+                                        ),
+                                      );
+                                    });
+                              }
+                            ),
                           ),
                         ],
                       ),
@@ -1015,6 +1097,48 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
             },
           ),
         );
+      },
+    );
+  }
+  Widget _buildProductDropdown(String selectedCategory, StateSetter setState,AdminProvider adminProvider) {
+    List<String> productNames = [];
+    String label = 'Select Product';
+
+    // Get product names based on selected category
+    if (selectedCategory == 'Five Gallon Bottle') {
+      productNames = adminProvider.fiveGallonList.map((product) => product.productName).toList();
+      label = 'Select Five Gallon Product';
+    } else if (selectedCategory == 'Pet Bottles') {
+      productNames = adminProvider.petBottlesNames;
+      label = 'Select Pet Bottle Product';
+    } else if (selectedCategory == 'Accessories') {
+      productNames = adminProvider.accessoriesNames;
+      label = 'Select Accessory';
+    }
+
+    // If no products found, show a message
+    if (productNames.isEmpty) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+        decoration: BoxDecoration(
+          color: whiteFFFF,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text('No products found in this category', style: TextStyle(color: grey5454)),
+      );
+    }
+
+    return DropDownButton_Widget(
+      items: productNames,
+      label: label,
+      onChanged: (String? value) {
+        if (value != null) {
+
+            setState(() {
+              selectedCategory = value;
+            });
+
+        }
       },
     );
   }
