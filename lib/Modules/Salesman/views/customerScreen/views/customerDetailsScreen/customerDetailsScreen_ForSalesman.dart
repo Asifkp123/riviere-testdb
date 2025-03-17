@@ -712,7 +712,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 child: container),
             InkWell(
               onTap: () {
-                showShiftLocationForSMDialog(context);
+                showShiftLocationForSMDialog(context, customerData);
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
