@@ -594,7 +594,57 @@ db.collection("customers_test").doc(customerData.customerId).set({'DSR_BOTTLES':
 notifyListeners();
 }
 
-/// service agreements
+/// return service agreements
+List<ProductsModel>returnAccessoriesList=[];
+   int fiveGallonReturnQuantity=0;
+   int fiveGallonReturnDeposit=0;
+   int fiveGallonReturnFacility=0;
+
+   void incrementReturnQuantity(int deposit, int facility) {
+     int totalQuantity = deposit + facility;
+     if (fiveGallonReturnQuantity < totalQuantity) {
+       fiveGallonReturnQuantity++;
+       if (facility > fiveGallonReturnFacility) {
+         fiveGallonReturnFacility++;
+       } else {
+         fiveGallonReturnDeposit++;
+       }
+     }
+     notifyListeners();
+   }
+   void decrementReturnQuantity(int deposit, int facility) {
+     if (fiveGallonReturnQuantity > 0) {
+       fiveGallonReturnQuantity--;
+       if (fiveGallonReturnDeposit > 0) {
+         fiveGallonReturnDeposit--;
+       } else if (fiveGallonReturnFacility > 0) {
+         fiveGallonReturnFacility--;
+       }
+     }
+     notifyListeners();
+   }
+
+setReturnAccessoriesList(CustomerDetailsModel customerData,){
+  returnAccessoriesList.clear();
+  returnAccessoriesList = customerData.products.values
+      .where((e) => e.category == "Accessories")
+      .map((e) => e as ProductsModel) // Explicitly cast to ProductsModel
+      .toList();
+  for(var element in returnAccessoriesList){
+    element.salesCount=0;
+  }
+  notifyListeners();
+   }
+
+   clearReturnControllers(){
+      fiveGallonReturnQuantity=0;
+      fiveGallonReturnDeposit=0;
+      fiveGallonReturnFacility=0;
+      notifyListeners();
+
+   }
+
+/// Extra service agreements
 
 int extraFiveGallonDepositQty=0;
 int extraFiveGallonFacilityQty=0;

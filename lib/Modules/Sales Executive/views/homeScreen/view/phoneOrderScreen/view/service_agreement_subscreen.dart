@@ -42,8 +42,10 @@ class ServiceAgreementSubscreen extends StatelessWidget {
         return Scaffold(
           backgroundColor: whiteF7F7,
           appBar: Appbar_Widget(title: "Service Agreement", height: height / 15,onBackPressed: (){
+            salesmanPro.setReturnAccessoriesList(customerData);
+            salesmanPro.clearReturnControllers();
             salesmanPro.clearExtraAgreementControllers();
-
+            finish(context);
           },),
           body: Consumer<ServiceAgreementProvider>(
               builder: (context56, provider, child) {
@@ -152,10 +154,9 @@ class ServiceAgreementSubscreen extends StatelessWidget {
   }
 
   Widget getContentForSelectedCategory(String category,CustomerDetailsModel customerData) {
-    print("dddddddddddddd : "+category);
     switch (category) {
       case "Return":
-        return SubserviceagreementReturn(customerData: customerData,);
+        return SubServiceAgreementReturn(customerData: customerData,);
       case "Lost":
         return SubserviceAgreementLost();
       case "Cancel":
