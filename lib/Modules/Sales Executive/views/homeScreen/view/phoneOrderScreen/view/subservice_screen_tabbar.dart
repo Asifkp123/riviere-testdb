@@ -15,7 +15,7 @@ class SubserviceScreenTabbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<ServiceAgreementProvider>(
-      builder: (context, provider, child) {
+      builder: (context56, provider, child) {
         return Container(
           height: 45,
           decoration: BoxDecoration(
@@ -55,14 +55,14 @@ class SubserviceScreenTabbar extends StatelessWidget {
         height: 27,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(7),
-          color: provider.selectedCategoryy == category ? blue3F9D : greyF3F3,
+          color: provider.serviceAgreementCategory == category ? blue3F9D : greyF3F3,
         ),
         child: Center(
           child: Text_Widget(
             text: category,
             fontSize: 12,
             fontweight: FontWeight.w400,
-            color: provider.selectedCategoryy == category
+            color: provider.serviceAgreementCategory == category
                 ? Colors.white
                 : Colors.black,
           ),

@@ -670,9 +670,9 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                               ),
                                               IconButton(
                                                   onPressed: () {
-                                                    provider.unselectAccessories(item.productName);
+                                                    provider.unselectAccessories(item.productName,provider.accessoriesList);
                                                   },
-                                                  icon: Icon(Icons.close))
+                                                  icon: const Icon(Icons.close))
                                             ],
                                           ),
                                           sizedBoxHT20,
@@ -731,8 +731,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                       fontSize: font22,
                                                       fontweight: wt500,
                                                     ),
-                                                    Consumer<
-                                                        SalesExecutiveProvider>(
+                                                    Consumer<SalesExecutiveProvider>(
                                                         builder: (context5, value, child) {
                                                           return InkWell(
                                                             onTap: (){
@@ -1451,11 +1450,11 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                     if(customerDetailsModel.products.isNotEmpty){
                                       customerDetailsModel.products.forEach((key, value) {
                                         final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
-                                        final amount = value.price* value.salesCount;
+                                        final amount = value.price* value.quantity;
                                         items.add({
                                           'name': value.productName,
                                           'type': planType,
-                                          'quantity': value.salesCount,
+                                          'quantity': value.quantity,
                                           'rate': value.price?.toString() ?? '0.00',
                                           'amount': amount.toString(),
                                         });

@@ -106,12 +106,11 @@ class ServiceAgreementProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String _selectedCategoryy = "Extra";
+  String serviceAgreementCategory = "Extra";
 
-  String get selectedCategoryy => _selectedCategoryy;
 
   void onCategorySelected(String category) {
-    _selectedCategoryy = category;
+    serviceAgreementCategory = category;
     notifyListeners();
   }
 

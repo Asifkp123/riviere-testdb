@@ -7,15 +7,14 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 
-class CustomerCareWebMainProvider with ChangeNotifier{
-
-  CustomerCareWebMainProvider(){
+class CustomerCareWebMainProvider with ChangeNotifier {
+  CustomerCareWebMainProvider() {
+    getCustomerTypes();
     getCustomerPhoneOrder();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
 // customer message controller...........
   TextEditingController customerMessageController = TextEditingController();
-
 
   // for Add Product DropDown.....
 
@@ -91,6 +90,12 @@ class CustomerCareWebMainProvider with ChangeNotifier{
     notifyListeners();
   }
 
+  void removeProduct(int index) {
+    // Implement the logic to remove the product at the given index
+    selectedProducts.removeAt(index);
+    notifyListeners();
+  }
+
   void toggleSalesManager(bool value) {
     isSalesManagerSelected = value;
     notifyListeners();
@@ -110,7 +115,6 @@ class CustomerCareWebMainProvider with ChangeNotifier{
     isCallCenterSelected = value;
     notifyListeners();
   }
-
 
   // for add Product count.............
 
@@ -136,7 +140,8 @@ class CustomerCareWebMainProvider with ChangeNotifier{
   // customer selected Product..........
   List<SelectedProduct> selectedProducts = [];
 
-  void addProductToOrder(String name, String category, AdminProvider adminProvider) {
+  void addProductToOrder(
+      String name, String category, AdminProvider adminProvider) {
     String price = '0.0';
     int productIndex = -1;
 
@@ -144,32 +149,32 @@ class CustomerCareWebMainProvider with ChangeNotifier{
       productIndex = adminProvider.accessoriesNames.indexOf(name);
       if (productIndex != -1 &&
           productIndex < adminProvider.accessoriesLocationPrices.length) {
-        price = adminProvider.accessoriesLocationPrices[productIndex].dubai.offerPrice;
+        price = adminProvider
+            .accessoriesLocationPrices[productIndex].dubai.offerPrice;
       }
     } else if (category == 'Pet Bottles') {
       productIndex = adminProvider.petBottlesNames.indexOf(name);
       if (productIndex != -1 &&
           productIndex < adminProvider.petBottlesLocationPrices.length) {
-        price = adminProvider.petBottlesLocationPrices[productIndex].dubai.offerPrice;
+        price = adminProvider
+            .petBottlesLocationPrices[productIndex].dubai.offerPrice;
       }
     } else if (category == 'Coupons') {
       price = '0.0';
     }
 
     int existingIndex = selectedProducts.indexWhere((product) =>
-    product.productName == name && product.productCategory == category);
+        product.productName == name && product.productCategory == category);
 
     if (existingIndex != -1) {
       selectedProducts[existingIndex].quantity++;
       _counters[existingIndex]++;
     } else {
-      selectedProducts.add(
-          SelectedProduct(
-            productName: name,
-            productCategory: category,
-            price: price,
-          )
-      );
+      selectedProducts.add(SelectedProduct(
+        productName: name,
+        productCategory: category,
+        price: price,
+      ));
       _counters[selectedProducts.length - 1] = 1;
     }
 
@@ -177,7 +182,7 @@ class CustomerCareWebMainProvider with ChangeNotifier{
   }
   // selected Product add.........
 
- void addCustomerPhoneOrder() async{
+  void addCustomerPhoneOrder() async {
     String phoneOrderId = DateTime.now().millisecondsSinceEpoch.toString();
 
     String formattedDate = _selectedDate != null
@@ -197,7 +202,6 @@ class CustomerCareWebMainProvider with ChangeNotifier{
       };
     }
 
-
     // create assigned list..............
 
     List<String> assignedTo = [];
@@ -209,22 +213,25 @@ class CustomerCareWebMainProvider with ChangeNotifier{
 
     Map<String, dynamic> phoneOrderData = {
       "PHONE_ORDER_ID": phoneOrderId,
-      "DELIVERY_DATE":formattedDate,
+      "DELIVERY_DATE": formattedDate,
       "PRODUCTS": productsMap,
-      "DOCUMENT_IMAGE":'',
+      "DOCUMENT_IMAGE": '',
       "URGENT_ORDER": isUrgentOrderSelected ? "Yes" : "No",
       "PAYMENT_TYPE": _radioVal,
       "CUSTOMER_MESSAGE": customerMessageController.text,
       "ASSIGN_TO": assignedTo,
       "ORDER_TIME": DateTime.now(),
     };
-    await FirebaseFirestore.instance.collection("PHONE_ORDER_CUSTOMER").doc(phoneOrderId).set(phoneOrderData);
+    await FirebaseFirestore.instance
+        .collection("PHONE_ORDER_CUSTOMER")
+        .doc(phoneOrderId)
+        .set(phoneOrderData);
     // clearPhoneOrder();
     getCustomerPhoneOrder();
     notifyListeners();
- }
+  }
 
- // clear phone order field..........
+  // clear phone order field..........
 
   void clearPhoneOrder() {
     customerMessageController.clear();
@@ -244,10 +251,12 @@ class CustomerCareWebMainProvider with ChangeNotifier{
 
   // get phoneOrder Details.........
 
-  List<PhoneOrderDetailsClass> phoneOrderList =[];
+  List<PhoneOrderDetailsClass> phoneOrderList = [];
 
   Future<void> getCustomerPhoneOrder() async {
-    var datas = await FirebaseFirestore.instance.collection("PHONE_ORDER_CUSTOMER").get();
+    var datas = await FirebaseFirestore.instance
+        .collection("PHONE_ORDER_CUSTOMER")
+        .get();
 
     if (datas.docs.isNotEmpty) {
       phoneOrderList.clear();
@@ -270,8 +279,12 @@ class CustomerCareWebMainProvider with ChangeNotifier{
             phoneOrderList.add(
               PhoneOrderDetailsClass(
                 productData["NAME"] ?? "No Name",
-                productData["PRICE"] != null ? productData["PRICE"].toString() : "0",
-                productData["QUANTITY"] != null ? productData["QUANTITY"].toString() : "0",
+                productData["PRICE"] != null
+                    ? productData["PRICE"].toString()
+                    : "0",
+                productData["QUANTITY"] != null
+                    ? productData["QUANTITY"].toString()
+                    : "0",
                 formattedDate,
               ),
             );
@@ -282,5 +295,43 @@ class CustomerCareWebMainProvider with ChangeNotifier{
     notifyListeners();
   }
 
+  String _selectedCustomerType = '';
+  String get selectedCustomerType => _selectedCustomerType;
+  void updateCustomerType(String customerType) {
+    _selectedCustomerType = customerType;
+    notifyListeners();
+  }
 
+  List<CustomerTypeModel> _customerTypes = [];
+  List<String> get customerTypeNames =>
+      _customerTypes.map((type) => type.custName).toList();
+
+  Future<void> getCustomerTypes() async {
+    try {
+      final QuerySnapshot snapshot =
+          await db.collection("CUSTOMER_TYPES").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _customerTypes.clear();
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _customerTypes.add(CustomerTypeModel(
+            doc.id,
+            data['CUSTOMER_NAME'] ?? '',
+          ));
+        }
+
+        print('Fetched ${_customerTypes.length} customer types');
+      } else {
+        print('No customer types found in Firestore');
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching customer types: $e');
+      _customerTypes = [];
+      notifyListeners();
+    }
+  }
 }

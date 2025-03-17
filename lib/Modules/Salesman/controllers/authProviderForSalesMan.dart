@@ -243,8 +243,9 @@ class AuthProviderForSalesMan with ChangeNotifier {
           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
           // salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",firstDate,endDate);
           salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
+          salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
           salesmanHomeProvider.toggleModeBuildingList();
-          salesManProvider.fetchRequiredBottlesForBuilding(firstDate,endDate);
+          salesManProvider.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
           callNextReplacement(NavBarScreen(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,), context);
           break;
         default:

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
@@ -379,6 +380,10 @@ class AdminProvider with ChangeNotifier {
             Map<String, dynamic> reg = element.data();
             regionModelList.add(
                 RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
+          }
+          if (selectedRegion != null &&
+              regionModelList.any((region) => region.regionId == selectedRegion)) {
+            selectedRegionId = selectedRegion;
           }
         }
         notifyListeners();
@@ -3889,6 +3894,7 @@ class AdminProvider with ChangeNotifier {
             map["ROUTE_ID"] ?? '',
             map["ROUTE_NO"] ?? '',
             map["REGION_NAME"] ?? '',
+            map["REGION_ID"] ?? '',
             map["ROUTE_NAME"] ?? '',
             map["ADDED_BY"] ?? '',
             (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -4677,4 +4683,98 @@ class AdminProvider with ChangeNotifier {
     homeFocusNode.dispose();
     super.dispose();
   }
+
+
+  void addCustomerComplaint(String userId,String userName,
+      List<String> selectedComplaints,
+      String bottleType,
+      int bottleCount,
+      String complaintDetails
+      ) {
+
+    String complaintId = 'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
+
+    // Create the complaint data map
+    Map<String, dynamic> complaintData = {
+      "COMPLAINT_ID": complaintId,
+      "COMPLAINT_TYPES": selectedComplaints,
+      "BOTTLE_TYPE": bottleType,
+      "BOTTLE_COUNT": bottleCount,
+      "COMPLAINT_DETAILS": complaintDetails,
+      "STATUS": "PENDING",
+      "CUSTOMER_ID": userId,
+      "CUSTOMER_NAME": userName,
+      "ADDED_DATE": DateTime.now(),
+      "ADDED_BY": userId
+    };
+
+
+    db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).set(complaintData,SetOptions(merge: true));
+
+    // getCustomerComplaints();
+    notifyListeners();
+  }
+
+  void filterRoutesByRegion(String regionId) {
+    if (regionId.isEmpty) {
+      filteredRoutes1 = []; // Clear routes if no region selected
+    } else {
+      // Filter routes where the region ID matches the selected region
+      filteredRoutes1 = routeDetailsList
+          .where((route) => route.regionId == regionId)
+          .toList();
+    }
+    notifyListeners();
+  }
+
+// Add this property to your AdminProvider class
+  List<RouteDetails> filteredRoutes1 = [];
+
+// Add this method to your CustomerdetailscreenProvider class
+  String? selectedRouteId;
+  String? selectedRouteName;
+
+  void updateSelectedRoute1(String routeName) {
+    selectedRouteName = routeName;
+
+    // Find the route ID that corresponds to the selected route name
+    for (var route in filteredRoutes1) {
+      if (route.routeName == routeName) {
+        selectedRouteId = route.routeId;
+        break;
+      }
+    }
+    notifyListeners();
+  }
+
+// Update your getRouteDetails method in AdminProvider to include region ID
+  Future<void> getRouteDetails1() async {
+    try {
+      QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        routeDetailsList.clear();
+
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+          routeDetailsList.add(RouteDetails(
+            map["ROUTE_ID"] ?? '',
+            map["ROUTE_NO"] ?? '',
+            map["REGION_NAME"] ?? '',
+            map["REGION_ID"] ?? '', // Make sure your RouteDetails class has this field
+            map["ROUTE_NAME"] ?? '',
+            map["ADDED_BY"] ?? '',
+            (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+          ));
+        }
+        notifyListeners();
+      } else {
+        print("No routes found in Firestore.");
+      }
+    } catch (e) {
+      print("Error fetching routes: $e");
+    }
+  }
+
 }

@@ -267,17 +267,17 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     accessoriesList[index].plans=value;
     notifyListeners();
   }
-  selectAccessories(String product){
-    int index = accessoriesList.indexWhere((element) => element.productName == product);
-    accessoriesList[index].isSelected=true;
-    accessoriesList[index].salesCount=1;
+  selectAccessories(String product,List<ProductModel>productList){
+    int index = productList.indexWhere((element) => element.productName == product);
+    productList[index].isSelected=true;
+    productList[index].salesCount=1;
     notifyListeners();
   }
-  unselectAccessories(String product){
-    int index = accessoriesList.indexWhere((element) => element.productName == product);
-    accessoriesList[index].isSelected=false;
-    accessoriesList[index].plans='';
-    accessoriesList[index].salesCount=0;
+  unselectAccessories(String product,List<ProductModel>productList){
+    int index = productList.indexWhere((element) => element.productName == product);
+    productList[index].isSelected=false;
+    productList[index].plans='';
+    productList[index].salesCount=0;
     notifyListeners();
   }
   double fiveGallonBottlePrice=0;
@@ -364,8 +364,9 @@ double fiveGallonTotalPrize=0;
 
   void decrementAccessoriesSale(String product) {
     int index = accessoriesList.indexWhere((element) => element.productName == product);
-    if (accessoriesList[index].salesCount > 1) {
+    if (accessoriesList[index].salesCount > 0) {
       accessoriesList[index].salesCount--;
+      accessoriesList[index].isSelected=false;
     }
     notifyListeners();
   }
@@ -373,16 +374,15 @@ double fiveGallonTotalPrize=0;
 
 List<ProductModel>petBottleList=[];
 List<ProductModel>accessoriesList=[];
+List<ProductModel>extraAgreementAccessoriesList=[];
 List<ProductModel>productsList=[];
 
   Future<void> fetchPetBottlesAndAccessories(String region) async {
     debugPrint("Fetching products for region: $region");
-
     try {
       petBottleList.clear();
       productsList.clear();
       accessoriesList.clear();
-
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
       if (snapshot.docs.isNotEmpty) {
         for (var document in snapshot.docs) {
@@ -402,6 +402,7 @@ List<ProductModel>productsList=[];
 
             productsList.add(
                 ProductModel(
+                    map["PRODUCT_ID"] ?? "",
                     map["PRODUCT_IMAGE"] ?? "",
                     map["PRODUCT_NAME"] ?? "",
                     price,
@@ -422,6 +423,7 @@ List<ProductModel>productsList=[];
         accessoriesList = productsList
             .where((item) => item.productCategory == "Accessories")
             .toList();
+        extraAgreementAccessoriesList=accessoriesList.where((e) => e.productName != "Riviere Tissue").toSet().toList();
         debugPrint("wwwwwwwwwwwww fetching products : ${productsList.length}");
 
         notifyListeners();
@@ -440,7 +442,6 @@ List<ProductModel>productsList=[];
       notifyListeners();
     }
   }
-
   void clearSelections() {
     selectedBottles.clear();
     selectedAccessories.clear();
@@ -851,7 +852,8 @@ if(addedType=="Continue"){
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
       customerMap["RECENTLY_ADDED"]="YES";
-      await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
+      await db.collection("customers_test").doc(customerId).set(customerMap,SetOptions(merge: true));
+      // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
     }
 
     await db.collection("ENQUIRIES").doc(enquiryId).set(enquiryMap,SetOptions(merge: true));
@@ -1064,6 +1066,7 @@ if(fromWhere == "NEW"){
 
       for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[petBottle.productName] = {
+          'PRODUCT_ID': petBottle.productId,
           'NAME': petBottle.productName,
           'PRICE': petBottle.price,
           'QUANTITY': petBottle.salesCount,
@@ -1073,6 +1076,7 @@ if(fromWhere == "NEW"){
       }
       for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[accessories.productName] = {
+          'PRODUCT_ID': accessories.productId,
           'NAME': accessories.productName,
           'PRICE': accessories.price,
           'QUANTITY': accessories.salesCount,
@@ -1104,7 +1108,8 @@ if(fromWhere == "NEW"){
       enquiryMap["PRODUCTS"]=productsMap;
 
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
-    await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
+    // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
+    await db.collection("customers_test").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     isContinueEnquiry=false;
     notifyListeners();
   }

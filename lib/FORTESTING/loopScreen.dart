@@ -118,6 +118,197 @@ class _LoopScreenState extends State<LoopScreen> {
     });
   }
 
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  /// Generate exactly 20 service agreement documents with five gallon bottle and products data
+  List<List<dynamic>> generateFixedServiceAgreements() {
+    final random = Random();
+    final List<List<dynamic>> dummyData = [];
+
+    // Lists for generating random data
+    final agreementTypes = ['Premium', 'Standard', 'Basic', 'Enterprise', 'Custom'];
+    final salesTypes = ['New', 'Renewal', 'Upgrade', 'Cross-sell', 'Referral'];
+    final adminTypes = ['Super Admin', 'Manager', 'Sales Rep', 'Support Team'];
+    final routes = ['City Center', 'Suburban Area', 'Business District', 'Industrial Zone', 'Residential Area'];
+    final landmarks = ['Near Park', 'Next to Mall', 'Opposite Hospital', 'Behind School', 'Near Bus Station'];
+
+    // Lists for generating accessories products
+    final productNames = ['Hot & Cool Dispenser', 'Manual Pump', 'Mini Water Dispenser',];
+    final productCategories = ['Dispensers', 'Filters', 'Accessories', 'Equipment', 'Maintenance'];
+    final productPlans = ['Monthly', 'Sale','Facility' 'Yearly', 'One-time'];
+
+    // Generate random timestamp within last year
+    int getRandomTimestamp() {
+      final now = DateTime.now();
+      final randomDays = random.nextInt(365);
+      final randomHours = random.nextInt(24);
+      final randomMinutes = random.nextInt(60);
+
+      final randomDate = now.subtract(Duration(
+        days: randomDays,
+        hours: randomHours,
+        minutes: randomMinutes,
+      ));
+
+      return randomDate.millisecondsSinceEpoch;
+    }
+
+    for (int i = 1; i <= 20; i++) {
+      // Fixed customer ID format based on timestamp
+      final customerId = 'CT${1741929388721 + i}';
+      final timestamp = getRandomTimestamp();
+      final date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+      final formattedDate = '${date.day}/${date.month}/${date.year}';
+
+      // Generate bottle data
+      final depositQuantity = random.nextInt(5) + 1;  // 1-5 bottles
+      final facilityQuantity = random.nextInt(10) + 5; // 5-14 bottles
+      final fiveGallonBottlePrice = 20.0; // Fixed price per deposit bottle
+      final waterPrice = 8.0; // Fixed price per facility bottle
+      final totalFiveGallonPrice = (depositQuantity * fiveGallonBottlePrice) + (facilityQuantity * waterPrice);
+
+      // Generate random accessories products (2-4 products per customer)
+      final numProducts = random.nextInt(3) + 2; // 2-4 products
+      List<Map<String, dynamic>> accessoriesProducts = [];
+
+      for (int j = 0; j < numProducts; j++) {
+        final productName = productNames[random.nextInt(productNames.length)];
+        final productId = 'P${100000 + random.nextInt(900000)}';
+        final price = (50 + random.nextInt(200)).toDouble();
+        final quantity = random.nextInt(3) + 1; // 1-3 items
+        final category = productCategories[random.nextInt(productCategories.length)];
+        final plan = productPlans[random.nextInt(productPlans.length)];
+
+        accessoriesProducts.add({
+          'productId': productId,
+          'productName': productName,
+          'price': price,
+          'salesCount': quantity,
+          'plans': plan,
+          'productCategory': category,
+          'isSelected': true
+        });
+      }
+
+      // Calculate total price including accessories
+      double accessoriesTotal = 0;
+      for (var product in accessoriesProducts) {
+        accessoriesTotal += (product['price'] as double) * (product['salesCount'] as int);
+      }
+
+      final totalPrice = totalFiveGallonPrice + accessoriesTotal + (500 + random.nextInt(500)).toDouble();
+
+      // Create the row with all required fields
+      final row = [
+        agreementTypes[random.nextInt(agreementTypes.length)],  // AGREEMENT_TYPE
+        customerId,                                            // CUSTOMER_ID
+        'User ${i}',                                           // CUSTOMER_NAME
+        'SA-${200000 + i}',                                   // AGREEMENT_ID
+        'user${i}@example.com',                               // CUSTOMER_EMAIL
+        '${random.nextInt(999) + 1} Main St',                 // CUSTOMER_ADDRESS
+        'User ${i} Full Name',                                // CUSTOMER_NAME_FULL
+        landmarks[random.nextInt(landmarks.length)],          // CUSTOMER_LANDMARK
+        'Building ${String.fromCharCode(65 + random.nextInt(26))}', // CUSTOMER_BUILDING_NAME
+        'B-${random.nextInt(100) + 1}',                       // CUSTOMER_BUILDING_NUMBER
+        routes[random.nextInt(routes.length)],                // CUSTOMER_ROUTE
+        salesTypes[random.nextInt(salesTypes.length)],        // SALES_TYPE
+        '1740480391667',                                      // ADDED_BY_ID (fixed as per your example)
+        'Admin User',                                         // ADDED_BY_NAME
+        '+1${random.nextInt(900) + 100}${random.nextInt(900) + 100}${random.nextInt(9000) + 1000}', // ADDED_BY_PHONE
+        formattedDate,                                        // ADDED_BY_DATE
+        adminTypes[random.nextInt(adminTypes.length)],        // ADDED_ADMIN_TYPE
+        timestamp,                                            // ADDED_BY_DATE_MILLIS
+        totalPrice,                                           // TOTAL_PRICE
+        // Additional fields for bottle data
+        depositQuantity,                                      // DEPOSIT_QUANTITY
+        facilityQuantity,                                     // FACILITY_QUANTITY
+        fiveGallonBottlePrice,                                // DEPOSIT_PRICE
+        waterPrice,                                           // FACILITY_PRICE
+        totalFiveGallonPrice,                                 // BOTTLE_TOTAL_PRICE
+        accessoriesProducts,                                  // ACCESSORIES_PRODUCTS
+      ];
+
+      dummyData.add(row);
+    }
+
+    return dummyData;
+  }
+
+  /// Function to Bulk Upload the 20 Service Agreement Documents to Firestore
+  Future<void> bulkUploadFixedServiceAgreements() async {
+    WriteBatch batch = _firestore.batch();
+    final dataList = generateFixedServiceAgreements();
+
+    int count = 0;
+    for (var row in dataList) {
+      String docId = row[1]; // Using CUSTOMER_ID as document ID
+
+      // Create reference to Firestore collection
+      DocumentReference docRef = _firestore.collection("SERVICE_AGREEMENTS").doc(docId);
+
+      // Create the five gallon bottle map
+      Map<String, dynamic> fiveGallonBottleMap = {
+        "DEPOSIT": row[19],                  // depositQuantity
+        "FACILITY": row[20],                 // facilityQuantity
+        "TOTAL_PRICE": row[22],              // totalFiveGallonPrice
+        "TOTAL_COUNT": row[19] + row[20],    // facilityQuantity + depositQuantity
+        "DEPOSIT_PRICE": row[21],            // fiveGallonBottlePrice
+        "FACILITY_PRICE": row[23],           // waterPrice
+      };
+
+      // Create the products map from accessories
+      Map<String, dynamic> productsMap = {};
+      for (var accessory in row[24]) {
+        productsMap[accessory['productName']] = {
+          'PRODUCT_ID': accessory['productId'],
+          'NAME': accessory['productName'],
+          'PRICE': accessory['price'],
+          'QUANTITY': accessory['salesCount'],
+          'PLAN': accessory['plans'],
+          'CATEGORY': accessory['productCategory'],
+        };
+      }
+
+      // Add document data
+      batch.set(docRef, {
+        "AGREEMENT_TYPE": row[0],
+        "CUSTOMER_ID": row[1],
+        "CUSTOMER_NAME": row[2],
+        "AGREEMENT_ID": row[3],
+        "CUSTOMER_EMAIL": row[4],
+        "CUSTOMER_ADDRESS": row[5],
+        "CUSTOMER_NAME_FULL": row[6],
+        "CUSTOMER_LANDMARK": row[7],
+        "CUSTOMER_BUILDING_NAME": row[8],
+        "CUSTOMER_BUILDING_NUMBER": row[9],
+        "CUSTOMER_ROUTE": row[10],
+        "SALES_TYPE": row[11],
+        "ADDED_BY_ID": row[12],
+        "ADDED_BY_NAME": row[13],
+        "ADDED_BY_PHONE": row[14],
+        "ADDED_BY_DATE": row[15],
+        "ADDED_ADMIN_TYPE": row[16],
+        "ADDED_BY_DATE_MILLIS": row[17],
+        "TOTAL_PRICE": row[18],
+        "FIVE_GALLON_BOTTLE": fiveGallonBottleMap,
+        "PRODUCTS": productsMap,
+      });
+      count++;
+    }
+
+    // Commit batch
+    try {
+      await batch.commit();
+      print("✅ All $count service agreement documents uploaded successfully!");
+    } catch (e) {
+      print("⚠️ Error uploading data: $e");
+    }
+  }
+
+  /// Example usage
+
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -131,7 +322,10 @@ class _LoopScreenState extends State<LoopScreen> {
                 backgroundColor:WidgetStatePropertyAll(Color(0xffFF0000))
               ),
               // onPressed: deleteCustomers,
-              onPressed: importPredefinedData,
+              // onPressed: importPredefinedData,
+              onPressed:() async {
+                await bulkUploadFixedServiceAgreements();
+              },
               child: const Text('Import Predefined Data',style: TextStyle(
                 color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
               ),),
@@ -142,6 +336,11 @@ class _LoopScreenState extends State<LoopScreen> {
     );
   }
 }
+
+
+
+
+
 
 
 Future<void> bulkAddEnquiriesToFirestore(
@@ -174,14 +373,14 @@ Future<void> bulkAddEnquiriesToFirestore(
       // Create products map with sample data
       Map<String, dynamic> productsMap = {};
 
-      // Add some PET bottles (simulating the selected ones)
+      // Add some Pet Bottles  (simulating the selected ones)
       if (Random().nextBool()) {
         productsMap["500ml Water Bottle"] = {
           'NAME': "500ml Water Bottle",
           'PRICE': 1.5,
           'QUANTITY': Random().nextInt(10) + 1,
           'PLAN': "Regular",
-          'CATEGORY': "PET",
+          'CATEGORY': "Pet Bottles",
         };
       }
 
@@ -191,31 +390,42 @@ Future<void> bulkAddEnquiriesToFirestore(
           'PRICE': 2.5,
           'QUANTITY': Random().nextInt(8) + 1,
           'PLAN': "Regular",
-          'CATEGORY': "PET",
+          'CATEGORY': "Pet Bottles",
         };
       }
 
       // Add some accessories (simulating the selected ones)
       if (Random().nextBool()) {
-        productsMap["Water Dispenser"] = {
-          'NAME': "Water Dispenser",
+        productsMap["Mini Water Dispenser"] = {
+          'NAME': "Mini Water Dispenser",
+          'PRODUCT_ID': "1741511666858",
           'PRICE': 75.0,
           'QUANTITY': 1,
           'PLAN': "Sale",
-          'CATEGORY': "Accessory",
+          'CATEGORY': "Accessories",
         };
       }
 
       if (Random().nextBool()) {
-        productsMap["Bottle Stand"] = {
-          'NAME': "Bottle Stand",
+        productsMap["Manual Pump"] = {
+          'NAME': "Manual Pump",
+          'PRODUCT_ID': "1741511612486",
           'PRICE': 15.0,
           'QUANTITY': Random().nextInt(2) + 1,
           'PLAN': "Sale",
-          'CATEGORY': "Accessory",
+          'CATEGORY': "Accessories",
         };
       }
-
+      if (Random().nextBool()) {
+        productsMap["Hot & Cool Dispenser"] = {
+          'NAME': "Hot & Cool Dispenser",
+          'PRODUCT_ID': "1739006945144",
+          'PRICE': 15.0,
+          'QUANTITY': Random().nextInt(2) + 1,
+          'PLAN': "Sale",
+          'CATEGORY': "Accessories",
+        };
+      }
       // Create coupons map with sample data
       Map<String, dynamic> couponMap = {};
       List<Map<String, dynamic>> simulatedCoupons = [];

@@ -33,7 +33,7 @@ class CompactModePendingDeliveryCardList extends StatelessWidget {
         if (buildingsData == null || buildingsData.buildings.isEmpty) {
           return SizedBox(
             height: height/2,
-            child: Column(
+            child:salesHomePro.selectedStatusCategory=="Pending"? Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -46,6 +46,18 @@ class CompactModePendingDeliveryCardList extends StatelessWidget {
                 const Text_Widget(text: "No Orders Pending!", fontSize: 13,fontweight: FontWeight.w500,),
                 sizedBoxHT5,
                 const Text_Widget(text: "All orders have been successfully completed", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
+                sizedBoxHT15,
+              ],
+            ):
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset("assets/images/no-data.png",scale: 8,),
+                sizedBoxHT10,
+                const Text_Widget(text: "No Orders Completed!", fontSize: 13,fontweight: FontWeight.w500,),
+                sizedBoxHT5,
+                const Text_Widget(text: "You haven't completed any orders yet.", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
                 sizedBoxHT15,
               ],
             ),
@@ -122,73 +134,80 @@ class BuildingTile extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Image.asset(
-                              'assets/icons/water_bottle.png',
-                              color: whiteFFFF,
-                              scale: 3,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              '${building.totalBottles}',
-                              style: const TextStyle(
-                                color: whiteFFFF,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 15,
-                              ),
-                            ),
+                           Row(
+                             children: [
+                               Image.asset(
+                                 'assets/icons/water_bottle.png',
+                                 color: whiteFFFF,
+                                 scale: 3,
+                               ),
+                               const SizedBox(width: 5),
+                               Text(
+                                 '${building.totalBottles}',
+                                 style: const TextStyle(
+                                   color: whiteFFFF,
+                                   fontWeight: FontWeight.w600,
+                                   fontSize: 15,
+                                 ),
+                               ),
+                             ],
+                           ),
+                            Row(
+                              children: [
+                                IconTextButton_Widget(
+                                  backgroundColor: whiteFFFF,
+                                  borderRadius: 10,
+                                  fontSize: 14,
+                                  height: 31,
+                                  width: 130,
+                                  scale: 4,
+                                  iconColor: blue3F9D,
+                                  labelColor: blue3F9D,
+                                  image: "assets/icons/shareDeliverIcon (2).png",
+                                  label: 'Share to Driver',
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => ShareToDriverScreen(),
+                                      ),
+                                    );
+                                  },
+                                ),
+                                // Expand/collapse indicator
+                                const SizedBox(width: 8),
+                                Container(
+                                  height: 31,
+                                  width: 31,
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Center(
+                                    child: Icon(
+                                      isExpanded
+                                          ? Icons.keyboard_arrow_up
+                                          : Icons.keyboard_arrow_down,
+                                      color: blue3F9D,
+                                      size: 25,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
                           ],
                         ),
                       ],
                     ),
                   ),
 
-                  // Share to driver button
-                  IconTextButton_Widget(
-                    backgroundColor: whiteFFFF,
-                    borderRadius: 10,
-                    fontSize: 14,
-                    height: 31,
-                    width: 130,
-                    scale: 4,
-                    iconColor: blue3F9D,
-                    labelColor: blue3F9D,
-                    image: "assets/icons/shareDeliverIcon (2).png",
-                    label: 'Share to Driver',
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => ShareToDriverScreen(),
-                        ),
-                      );
-                    },
-                  ),
-
-                  // Expand/collapse indicator
-                  const SizedBox(width: 8),
-                  Container(
-                    height: 31,
-                    width: 31,
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Center(
-                      child: Icon(
-                        isExpanded
-                            ? Icons.keyboard_arrow_up
-                            : Icons.keyboard_arrow_down,
-                        color: blue3F9D,
-                        size: 25,
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
           ),
-
+          const SizedBox(height: 5),
           // Floor list (visible when expanded)
           if (isExpanded)
             _buildFloorsList(context, building),

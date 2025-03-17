@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmProvider.dart';
@@ -334,9 +335,12 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => SalesManagerMainProvider(),
     ),
-    ChangeNotifierProvider(
-      create: (context) => SalesManProvider(),
+    ChangeNotifierProxyProvider<SalesExecutiveProvider, SalesManProvider>(
+      create: (context) => SalesManProvider(context.read<SalesExecutiveProvider>()),
+      update: (context, salesExecutiveProvider, previous) =>
+      previous!..update(salesExecutiveProvider),
     ),
+
     ChangeNotifierProvider(
       create: (context) => DbProviderForStoreOperator(),
     ),
@@ -370,7 +374,7 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-            // home: BottomNavigationBarForSubscriberCustomer(),
+            // home: LoginScreen(),
             // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),

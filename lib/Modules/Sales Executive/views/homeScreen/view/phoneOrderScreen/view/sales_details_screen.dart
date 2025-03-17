@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
@@ -182,10 +183,10 @@ class SalesDetailsScreen extends StatelessWidget {
                           fontSize: font14,
                           fontweight: wt600,
                         ),
-                        Consumer<SalesManProvider>(
-                          builder: (context23,salesManPro,child) {
+                        Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                          builder: (context23,salesManPro,saleExPro,child) {
                             return Text_Widget(
-                              text: "${customerData.customerPrice*salesManPro.saleCount} AED",
+                              text: "20 AED",
                               fontSize: font16,
                               fontweight: wt600,
                               color: blue3F9D,
@@ -316,13 +317,13 @@ class SalesDetailsScreen extends StatelessWidget {
                               thickness: 1,
                             ),
                             Consumer<MainProvider>(
-                                builder: (context, value, child) {
+                                builder: (context58, value, child) {
                               return Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceAround,
                                 children: <Widget>[
                                   Transform.scale(
-                                    scale: 1.3,
+                                    scale: 1.25,
                                     child: Radio<String>(
                                       value: 'One Time',
                                       activeColor: blue3F9D,
@@ -332,11 +333,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                   ),
                                   Text_Widget(
                                     text: 'One Time',
-                                    fontSize: font14,
+                                    fontSize: font13,
                                     fontweight: wt600,
                                   ),
                                   Transform.scale(
-                                    scale: 1.3,
+                                    scale: 1.25,
                                     child: Radio<String>(
                                       value: 'Weekly',
                                       activeColor: blue3F9D,
@@ -346,11 +347,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                   ),
                                   Text_Widget(
                                     text: 'Weekly',
-                                    fontSize: font14,
+                                    fontSize: font13,
                                     fontweight: wt600,
                                   ),
                                   Transform.scale(
-                                    scale: 1.3,
+                                    scale: 1.25,
                                     child: Radio<String>(
                                       value: 'Monthly',
                                       activeColor: blue3F9D,
@@ -360,7 +361,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   ),
                                   Text_Widget(
                                     text: 'Monthly',
-                                    fontSize: font14,
+                                    fontSize: font13,
                                     fontweight: wt600,
                                   ),
                                 ],
@@ -939,24 +940,26 @@ class SalesDetailsScreen extends StatelessWidget {
                     ),
                     sizedBoxWT5,
                     Expanded(
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    ServiceAgreementSubscreen(),
-                              ));
-                        },
-                        child: PrimaryButtonWithIcon_Widget(
-                            text: 'Service Agreements',
-                            image: 'assets/icons/serviceAgreement_Icon.png',
-                            backgroundColor: blue8ED0,
-                            fontSize: font12,
-                            fontweight: wt400,
-                            width: width / 2.5,
-                            height: 50,
-                            onPressed: () {}),
+                      child: Consumer<SalesManProvider>(
+                        builder: (context23,salesmanPro,child) {
+                          return InkWell(
+                            onTap: () {
+                              salesmanPro.setReturnAccessoriesList(customerData);
+                              salesmanPro.clearExtraAgreementControllers();
+                              salesmanPro.clearReturnControllers();
+                              callNext(ServiceAgreementSubscreen(customerData: customerData,), context);
+                            },
+                            child: PrimaryButtonWithIcon_Widget(
+                                text: 'Service Agreements',
+                                image: 'assets/icons/serviceAgreement_Icon.png',
+                                backgroundColor: blue8ED0,
+                                fontSize: font12,
+                                fontweight: wt400,
+                                width: width / 2.5,
+                                height: 50,
+                                onPressed: () {}),
+                          );
+                        }
                       ),
                     ),
                   ],
@@ -1195,7 +1198,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                         child: Radio<String>(
                                           value: 'Cash',
                                           activeColor: blue8ED0,
-                                          groupValue: salesmanPro.selectedPaymentType,
+                                          groupValue: salesmanPro.selectedSalePaymentType,
                                           onChanged: salesmanPro.setSelectedValue,
                                         ),
                                       ),
@@ -1211,7 +1214,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                         child: Radio<String>(
                                           value: 'Credit',
                                           activeColor: blue8ED0,
-                                          groupValue: salesmanPro.selectedPaymentType,
+                                          groupValue: salesmanPro.selectedSalePaymentType,
                                           onChanged: salesmanPro.setSelectedValue,
                                         ),
                                       ),
@@ -1230,7 +1233,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                      child: Radio<String>(
                                        value: 'Card',
                                        activeColor: blue8ED0,
-                                       groupValue: salesmanPro.selectedPaymentType,
+                                       groupValue: salesmanPro.selectedSalePaymentType,
                                        onChanged: salesmanPro.setSelectedValue,
                                      ),
                                    ),
@@ -1246,7 +1249,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                      child: Radio<String>(
                                        value: 'Coupon',
                                        activeColor: blue8ED0,
-                                       groupValue: salesmanPro.selectedPaymentType,
+                                       groupValue: salesmanPro.selectedSalePaymentType,
                                        onChanged: salesmanPro.setSelectedValue,
                                      ),
                                    ),
@@ -1314,7 +1317,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: 'Five Gallon Bottle (${salesManPro.saleCount} Item)',
+                              text: 'Water (${salesManPro.saleCount} Item)',
                               fontSize: font14,
                             ),
                             Text_Widget(
@@ -1325,7 +1328,6 @@ class SalesDetailsScreen extends StatelessWidget {
                         );
                       }
                     ),
-
                     sizedBoxHT5,
                     Row(
                       children: [
@@ -1341,36 +1343,71 @@ class SalesDetailsScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    sizedBoxHT5,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'Mini Water Dispenser',
-                          fontSize: font14,
-                        ),
-                        Text_Widget(
-                          text: '50 AED',
-                          fontSize: font14,
-                        ),
-                      ],
+                    Consumer<SalesManProvider>(
+                        builder: (context23,salesManPro,child) {
+                          return salesManPro.extraFiveGallonDepositQty!=0?
+                            Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: 'Five Gallon - Deposit (${salesManPro.extraFiveGallonDepositQty})',
+                                fontSize: font14,
+                              ),
+                              Text_Widget(
+                                text: '${salesManPro.extraFiveGallonTotalPrice} AED',
+                                fontSize: font14,
+                              )
+                            ],
+                          ):const SizedBox.shrink();
+                        }
+                    ),
+                    sizedBoxHT10,
+                    Consumer<SalesManProvider>(
+                        builder: (context23,salesManPro,child) {
+                          return salesManPro.extraFiveGallonFacilityQty!=0?
+                            Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: 'Five Gallon - Facility (${salesManPro.extraFiveGallonFacilityQty})',
+                                fontSize: font14,
+                              ),
+                              Text_Widget(
+                                text: '0 AED',
+                                fontSize: font14,
+                              )
+                            ],
+                          ):const SizedBox.shrink();
+                        }
+                    ),
+                    sizedBoxHT10,
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context33,salesExPro,child) {
+                          return ListView.builder(
+                              itemCount:salesExPro.extraAgreementAccessoriesList.where((e) => e.isSelected).length,
+                              physics: const NeverScrollableScrollPhysics(),
+                              shrinkWrap: true,
+                              itemBuilder: (BuildContext context5,int index){
+                                var item=salesExPro.extraAgreementAccessoriesList.where((e) => e.isSelected).toSet().toList()[index];
+                                return  Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: '${item.productName} - ${item.plans}(${item.salesCount})',
+                                      fontSize: font14,
+                                    ),
+                                    Text_Widget(
+                                      text: '${item.plans=="Sale"?item.price*item.salesCount:0} AED',
+                                      fontSize: font14,
+                                    )
+                                  ],
+                                );
+
+                              });
+                        }
                     ),
                     sizedBoxHT5,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: '60 bottle + Cooler Coupon',
-                          fontSize: font14,
-                        ),
-                        Text_Widget(
-                          text: '420 AED',
-                          fontSize: font14,
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT5,
-                    Divider(
+                    const Divider(
                       color: grey9B9B,
                       thickness: 1,
                     ),
@@ -1383,10 +1420,16 @@ class SalesDetailsScreen extends StatelessWidget {
                           fontSize: font14,
                           fontweight: wt600,
                         ),
-                        Text_Widget(
-                          text: '496 AED',
-                          fontSize: font14,
-                          fontweight: wt600,
+                        Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                          builder: (context23,saleManPro,saleExPro,child) {
+                            return Text_Widget(
+                             text: "${customerData.customerPrice*saleManPro.saleCount+saleExPro.extraAgreementAccessoriesList
+                                  .where((product) => product.isSelected)
+                                  .map((item) => item.price * item.salesCount)
+                                  .fold(0.0, (total, price) => total + price)} AED",                              fontSize: font14,
+                              fontweight: wt600,
+                            );
+                          }
                         ),
                       ],
                     ),
@@ -1408,16 +1451,22 @@ class SalesDetailsScreen extends StatelessWidget {
                                   orderCancellation_ForSaleExecutive(),
                             ));
                       }),
-                  PrimaryButton_Widget(
-                      text: 'Submit',
-                      width: width / 2.2,
-                      onPressed: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => InvoiceScreenSE(),
-                            ));
-                      }),
+                  Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                    builder: (context32,salesManProvider,salesExPro,child) {
+                      return PrimaryButton_Widget(
+                          text: 'Submit',
+                          width: width / 2.2,
+                          onPressed: () {
+                            if(salesManProvider.selectedSalePaymentType.isNotEmpty){
+                              salesManProvider.extraGrandTotal();
+                              salesManProvider.addDailySales(customerData,'9876543210','Fazil','8590022047');
+                              callNextReplacement(InvoiceScreenSE(), context);
+                            }else{
+                              salesExPro.showSnackbar(context, "Please select payment type");
+                            }
+                          });
+                    }
+                  ),
                 ],
               ),
             ],

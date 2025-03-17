@@ -567,11 +567,11 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                   if(customerData.products.isNotEmpty){
                                     customerData.products.forEach((key, value) {
                                       final planType = (value.plans == 'Sale' || value.plans == 'Facility') ? value.plans ?? '' : 'Sale';
-                                      final amount = value.price* value.salesCount;
+                                      final amount = value.price* value.quantity;
                                       items.add({
                                         'name': value.productName,
                                         'type': planType,
-                                        'quantity': value.salesCount,
+                                        'quantity': value.quantity,
                                         'rate': value.price?.toString() ?? '0.00',
                                         'amount': amount.toString(),
                                       });
@@ -748,11 +748,11 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
-                                  text: "${item.productName}(${item.salesCount})",
+                                  text: "${item.productName}(${item.quantity})",
                                   fontSize: font14,
                                 ),
                                 Text_Widget(
-                                  text: "${item.price*item.salesCount} AED",
+                                  text: "${item.price*item.quantity} AED",
                                   fontSize: font14,
                                 ),
                               ],

@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/sale%20Cancel%
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/salesDetailsForShareToDriver.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
@@ -23,7 +24,6 @@ class PendingOrderDetailCard extends StatelessWidget {
   final bool isFromSalesmanRoute;
    PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items});
 
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -32,19 +32,28 @@ class PendingOrderDetailCard extends StatelessWidget {
     return Consumer<SalesManProvider>(
       builder: (context12,salesmanPro,child) {
         return InkWell(
-          onTap: () {
+          onTap: ()  {
             salesmanPro.toggleDismiss();
-            // callNext(SalesDetailsScreenShareToDriver(), context);
-            salesmanPro.getCustomerDetails(items.customerId).then((customerDetailsModel) {
-              if (customerDetailsModel != null) {
-                callNext(SalesDetailsScreen(customerData: customerDetailsModel,), context);
-              } else {
+            if (!salesmanPro.customerDetailsLoading) {
+              salesmanPro.customerDetailsLoader(true); // Set loading to true
+              salesmanPro.getCustomerDetails(items.customerId).then((customerDetailsModel) {
+                salesmanPro.customerDetailsLoader(false); // Set loading to false after completion
+                if (customerDetailsModel != null) {
+                  callNext(SalesDetailsScreen(customerData: customerDetailsModel), context);
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Customer details not found'))
+                  );
+                }
+              }).catchError((error) {
+                salesmanPro.customerDetailsLoader(false); // Set loading to false on error
                 ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Customer details not found'))
+                    SnackBar(content: Text('Error: ${error.toString()}'))
                 );
-              }
-            });
-
+              });
+            } else {
+              showCustomSnackBar(context);
+            }
           },
           child: Container(
             width: double.infinity,
@@ -137,10 +146,13 @@ class PendingOrderDetailCard extends StatelessWidget {
                         ),
                         Padding(
                           padding: const EdgeInsets.only(left: 8),
-                          child: Text_Widget(
-                            text: items.buildingName,
-                            fontSize: font14,
-                            fontweight: wt500,
+                          child: SizedBox(
+                            width: width*.76,
+                            child: Text_Widget(
+                              text: items.buildingName,
+                              fontSize: font14,
+                              fontweight: wt500,
+                            ),
                           ),
                         )
                       ],

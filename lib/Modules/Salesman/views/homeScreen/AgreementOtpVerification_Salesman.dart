@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/sales_details_screen.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/widget/cancelOrderCompleted_SalesDetails.dart';
@@ -13,11 +16,11 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 
-class OtpVerificationSalesManScreen extends StatelessWidget {
+class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
   final String category;
-  OtpVerificationSalesManScreen({super.key, required this.category});
+  final String phoneNumber;
+  AgreementOtpVerificationSalesManScreen({super.key,required this.category,required this.phoneNumber});
 
-  final TextEditingController otpController = TextEditingController(text: '134899');
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +38,6 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    String otpMessage = 'We have sent a 6-digit password on your mobile number +91 98765 43210';
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -71,10 +73,14 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: width / 30),
                 child: Column(
                   children: [
-                    Text_Widget(
-                      text: "Detecting OTP (29 s)",
-                      fontSize: font14,
-                      fontweight: wt500,
+                    Consumer<SalesManProvider>(
+                        builder: (context51,salesmanPro,child) {
+                        return Text_Widget(
+                          text: "Detecting OTP (${salesmanPro.otpValidity} s)",
+                          fontSize: font14,
+                          fontweight: wt500,
+                        );
+                      }
                     ),
                     sizedBoxHT25,
                     Text_Widget(
@@ -84,7 +90,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
                     ),
                     sizedBoxHT8,
                     Text_Widget(
-                      text: '+91 98765 43210',
+                      text: phoneNumber,
                       fontSize: font12,
                       textAlign: TextAlign.center,
                     ),
@@ -93,41 +99,66 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              Pinput(
-                controller: otpController,
-                length: 6,
-                defaultPinTheme: defaultPinTheme.copyWith(
-                  height: 40,
-                  width: 40,
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(50),
-                  ),
-                ),
-                focusedPinTheme: defaultPinTheme.copyWith(
-                    decoration: const BoxDecoration(
-                      color: whiteFFFF,
-                    )),
-                pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
-                showCursor: true,
+              Consumer<SalesManProvider>(
+                builder: (context21,salesmanPro,child) {
+                  return Pinput(
+                    length: 6,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6)
+                    ],
+                    defaultPinTheme: defaultPinTheme.copyWith(
+                      height: 40,
+                      width: 40,
+                      decoration: BoxDecoration(
+
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(50),
+                      ),
+                    ),
+                    focusedPinTheme: defaultPinTheme.copyWith(
+                        height: 40,
+                        width: 40,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(50),
+                          color: whiteFFFF,
+                        )),
+                    pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+                    showCursor: true,
+                    onChanged: (String pin){
+                      if(pin.length==6){
+                        salesmanPro.verifyAgreementOtp(context,pin);
+                        String agreementText = getAgreementTextForCategory(category);
+                        _showCustomBottomSheetAndNavigate(context, agreementText);
+                      }
+                    },
+                  );
+                }
               ),
               sizedBoxHT25,
-              TextButton(
-                onPressed: () {},
-                child: Text(
-                  'Resend OTP',
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: font14,
-                      fontWeight: wt500,
-                      color: blue8ED0,
-                      decoration: TextDecoration.underline,
-                      decorationColor: blue8ED0,
-                      decorationThickness: 2,
-                      decorationStyle: TextDecorationStyle.solid,
+              Consumer<SalesManProvider>(
+                builder: (context21,salesmanPro,child) {
+                  return TextButton(
+                    onPressed: !salesmanPro.canResendOtp
+                        ? () => salesmanPro.sendOTPForAgreement(context,phoneNumber,'ResendOtp')
+                        : null,
+                    child: Text(
+                      'Resend OTP',
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: font14,
+                          fontWeight: wt500,
+                          color: blue8ED0,
+                          decoration: TextDecoration.underline,
+                          decorationColor: blue8ED0,
+                          decorationThickness: 2,
+                          decorationStyle: TextDecorationStyle.solid,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                }
               ),
             ],
           ),
@@ -205,17 +236,16 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
 
 
     Future.delayed(const Duration(seconds: 2), () {
-
+     back(context);
      back(context);
 
-
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => category == 'Cancel'
-              ? OrderCancelCompletedSalesDetailsScreen()
-              : SalesDetailsScreen(),
-        ),
-      );
+      // Navigator.of(context).pushReplacement(
+      //   MaterialPageRoute(
+      //     builder: (_) => category == 'Cancel'
+      //         ? OrderCancelCompletedSalesDetailsScreen()
+      //         : SalesDetailsScreen(),
+      //   ),
+      // );
     });
   }
 

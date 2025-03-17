@@ -255,6 +255,16 @@ class _CalendarTextfield_NewState extends State<CalendarTextfield_New> {
       initialDate: DateTime.now(),
       firstDate: DateTime(2015),
       lastDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme:widget.iconColor != null
+                ? ColorScheme.light(primary: widget.iconColor!)
+                : Theme.of(context).colorScheme,
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (pickedDate != null) {
