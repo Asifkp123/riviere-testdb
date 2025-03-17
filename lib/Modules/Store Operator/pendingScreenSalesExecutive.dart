@@ -1,363 +1,373 @@
-// import 'package:flutter/material.dart';
-// import 'package:provider/provider.dart';
-// import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
-// import 'package:riviere/Modules/Store%20Operator/Widgets/dailyFinalClosingScreen.dart';
-// import 'package:riviere/Modules/Store%20Operator/Widgets/shortageListSection.dart';
-// import 'package:riviere/Modules/Store%20Operator/Widgets/specialOrderSection.dart';
-// import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
-// import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
-// import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
-//
-// import '../../../../../../Constants/SizedBox.dart';
-// import '../../../../../../Constants/fontSize.dart';
-// import '../../../../../../Constants/fontWeights.dart';
-// import '../../../../../../Constants/myColors.dart';
-// import '../../../../../../Widgets/AccessoriesWidget.dart';
-// import '../../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
-// import '../../../../../../Widgets/petBottlesWidget.dart';
-// import '../../../../../../Widgets/textWidget/texts_Widget.dart';
-//
-// class pendingScreenSaleseExecutive extends StatelessWidget {
-//   const pendingScreenSaleseExecutive({
-//     super.key,
-//   });
-//   @override
-//   Widget build(BuildContext context) {
-//     final routeName = ModalRoute.of(context)?.settings.arguments as String? ?? "";
-//
-//     WidgetsBinding.instance.addPostFrameCallback((_) {
-//       if (routeName.isNotEmpty) {
-//
-//         final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-//         provider.getStockTransferForRoute(routeName);
-//         print("Loading data for route: $routeName");
-//       }
-//     });
-//
-//     var height = MediaQuery.of(context).size.height;
-//     var width = MediaQuery.of(context).size.width;
-//
-//     return Consumer<DbProviderForStoreOperator>(
-//         builder: (context1, value, child) {
-//
-//           List<LoadedClass> petBottlesLoadingList = value.loadingList
-//               .where((item) => item.productCategory == "Pet Bottles")
-//               .toList();
-//
-//           List<LoadedClass> accessoriesLoadingList = value.loadingList
-//               .where((item) => item.productCategory == "Accessories")
-//               .toList();
-//
-//           print("Building UI - stockTransferData: ${value.stockTransferData != null}");
-//           print("5 Gallon: ${value.stockTransferData?.fiveGallonBottle}, Empty: ${value.stockTransferData?.emptyFiveGallonBottle}");
-//
-//
-//           return Scaffold(
-//             backgroundColor: whiteF7F7,
-//             appBar: Appbar_Widget(
-//                 title: "Route -${routeName}",
-//                 onBackPressed: () {
-//                   Navigator.pop(context);
-//                 },
-//                 height: height / 12.7),
-//             body: Consumer<DbProviderForStoreOperator>(
-//                 builder: (context2,value,child) {
-//                   int loadedFiveGallon = value.stockTransferData?.fiveGallonBottle ?? 0;
-//                   int loadedEmptyFiveGallon = value.stockTransferData?.emptyFiveGallonBottle ?? 0;
-//                   return SingleChildScrollView(
-//                     child: Padding(
-//                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-//                       child: Column(
-//                         crossAxisAlignment: CrossAxisAlignment.start,
-//                         children: [
-//                           Container(
-//                             width: double.infinity,
-//                             padding:
-//                             const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-//                             margin: const EdgeInsets.symmetric(vertical: 8),
-//                             decoration: BoxDecoration(
-//                               borderRadius: BorderRadius.circular(8),
-//                               color: whiteFFFF,
-//                             ),
-//                             child: Column(
-//                               crossAxisAlignment: CrossAxisAlignment.start,
-//                               children: [
-//                                 Row(
-//                                   children: [
-//                                     Image.asset(
-//                                       "assets/icons/driverNew.png",
-//                                       scale: 4,
-//                                     ),
-//                                     Text_Widget(
-//                                       text: 'Driver Name',
-//                                       fontSize: font14,
-//                                       fontweight: wt600,
-//                                     ),
-//                                   ],
-//                                 ),
-//                                 sizedBoxHT10,
-//                                 Row(
-//                                   children: [
-//                                     Icon(Icons.phone_outlined, size: 15),
-//                                     Text_Widget(
-//                                       text: '+971 2-8765432',
-//                                       fontSize: font14,
-//                                       fontweight: wt600,
-//                                     ),
-//                                   ],
-//                                 ),
-//                                 sizedBoxHT5,
-//                                 Divider(),
-//                                 sizedBoxHT5,
-//                                 Row(
-//                                   children: [
-//                                     Image.asset(
-//                                       "assets/icons/storeOperators.png",
-//                                       scale: 4,
-//                                     ),
-//                                     Text_Widget(
-//                                       text: 'Sales Name',
-//                                       fontSize: font14,
-//                                       fontweight: wt600,
-//                                     ),
-//                                   ],
-//                                 ),
-//                                 sizedBoxHT10,
-//                                 Row(
-//                                   children: [
-//                                     Icon(Icons.phone_outlined, size: 15),
-//                                     Text_Widget(
-//                                       text: '+971 2-8765432',
-//                                       fontSize: font14,
-//                                       fontweight: wt600,
-//                                     ),
-//                                   ],
-//                                 ),
-//                                 sizedBoxHT5,
-//                                 Divider(),
-//                                 sizedBoxHT5,
-//                                 Row(
-//                                   children: [
-//                                     Image.asset(
-//                                       "assets/icons/storeOperators.png",
-//                                       scale: 4,
-//                                     ),
-//                                     Text_Widget(
-//                                       text: 'SalesMan Name',
-//                                       fontSize: font14,
-//                                       fontweight: wt600,
-//                                     ),
-//                                   ],
-//                                 ),
-//                                 sizedBoxHT10,
-//                                 Row(
-//                                   children: [
-//                                     Icon(Icons.phone_outlined, size: 15),
-//                                     Text_Widget(
-//                                       text: '+971 2-8765432',
-//                                       fontSize: font14,
-//                                       fontweight: wt600,
-//                                     ),
-//                                   ],
-//                                 ),
-//                                 sizedBoxHT5,
-//                                 Divider(),
-//                                 //sizedBoxHT5,
-//                               ],
-//                             ),
-//                           ),
-//                           sizedBoxHT10,
-//
-//                           // SpecialOrderRequestForStoreOperator(),
-//
-//                           Bottlestatus_Widget(
-//                               showDamagedSection: true,
-//                               title: '5 Gallon Bottles - 34',
-//                               filledCount: '$loadedFiveGallon',
-//                               emptyCount: '$loadedEmptyFiveGallon',
-//                               damagedCount: '13'
-//                           ),
-//
-//                           sizedBoxHT15,
-//                           Text_Widget(
-//                             text: 'Pet Bottles',
-//                             fontSize: font14,
-//                             fontweight: wt600,
-//                           ),
-//                           Container(
-//                               child: petBottlesLoadingList.isNotEmpty
-//                                   ? ListView.builder(
-//                                 physics: const NeverScrollableScrollPhysics(),
-//                                 itemCount: petBottlesLoadingList.length,
-//                                 shrinkWrap: true,
-//                                 itemBuilder: (context, index) {
-//                                   final item = petBottlesLoadingList[index];
-//                                   // print("Item: ${item.productName}, Quantity: ${item.quantity}");
-//                                   return Container(
-//                                     padding: const EdgeInsets.symmetric(
-//                                         vertical: 10, horizontal: 10),
-//                                     margin: EdgeInsets.symmetric(
-//                                         horizontal: 3, vertical: 8),
-//                                     width: width / 1.1,
-//                                     decoration: BoxDecoration(
-//                                       borderRadius: BorderRadius.circular(15),
-//                                       color: whiteFFFF,
-//                                     ),
-//                                     child: Row(
-//                                       children: [
-//                                         Container(
-//                                           height: 50,
-//                                           width: 50,
-//                                           margin: EdgeInsets.only(right: 10),
-//                                           padding: EdgeInsets.all(3),
-//                                           decoration: BoxDecoration(
-//                                             borderRadius:
-//                                             BorderRadius.circular(10),
-//                                             boxShadow: const [
-//                                               BoxShadow(
-//                                                 color: grey0D0D,
-//                                                 blurRadius: 1,
-//                                                 spreadRadius: 1,
-//                                               ),
-//                                             ],
-//                                             color: whiteFFFF,
-//                                           ),
-//                                           child: Image.asset(
-//                                               "assets/petBottles/petBottle.png",
-//                                               scale: 3),
-//                                         ),
-//                                         Text_Widget(
-//                                           text: item.productName,
-//                                           fontSize: font14,
-//                                         ),
-//                                         const Spacer(),
-//                                         Text_Widget(
-//                                           text: item.controller.text.isNotEmpty
-//                                               ? item.controller.text
-//                                               : "no......",
-//                                           fontSize: font16,
-//                                           fontweight: wt600,
-//                                         ),
-//                                       ],
-//                                     ),
-//                                   );
-//                                 },
-//                               )
-//                                   : Text("no stock")),
-//                           Text_Widget(
-//                             text: 'Accessories',
-//                             fontSize: font14,
-//                             fontweight: wt600,
-//                           ),
-//                           sizedBoxHT5,
-//                           Container(
-//                               child: accessoriesLoadingList.isNotEmpty
-//                                   ? ListView.builder(
-//                                 physics: const NeverScrollableScrollPhysics(),
-//                                 itemCount: accessoriesLoadingList.length,
-//                                 shrinkWrap: true,
-//                                 itemBuilder: (context, index) {
-//                                   final item = accessoriesLoadingList[index];
-//                                   // print("Item: ${item.productName}, Quantity: ${item.quantity}");
-//                                   return Container(
-//                                     padding: const EdgeInsets.symmetric(
-//                                         vertical: 10, horizontal: 10),
-//                                     margin: EdgeInsets.symmetric(
-//                                         horizontal: 3, vertical: 8),
-//                                     width: width / 1.1,
-//                                     decoration: BoxDecoration(
-//                                       borderRadius: BorderRadius.circular(15),
-//                                       color: whiteFFFF,
-//                                     ),
-//                                     child: Row(
-//                                       children: [
-//                                         Container(
-//                                           height: 50,
-//                                           width: 50,
-//                                           margin: EdgeInsets.only(right: 10),
-//                                           padding: EdgeInsets.all(3),
-//                                           decoration: BoxDecoration(
-//                                             borderRadius:
-//                                             BorderRadius.circular(10),
-//                                             boxShadow: const [
-//                                               BoxShadow(
-//                                                 color: grey0D0D,
-//                                                 blurRadius: 1,
-//                                                 spreadRadius: 1,
-//                                               ),
-//                                             ],
-//                                             color: whiteFFFF,
-//                                           ),
-//                                           child: Image.asset(
-//                                               "assets/petBottles/petBottle.png",
-//                                               scale: 3),
-//                                         ),
-//                                         Text_Widget(
-//                                           text: item.productName,
-//                                           fontSize: font14,
-//                                         ),
-//                                         const Spacer(),
-//                                         Text_Widget(
-//                                           text: item.controller.text.isNotEmpty
-//                                               ? item.controller.text
-//                                               : "no......",
-//                                           fontSize: font16,
-//                                           fontweight: wt600,
-//                                         ),
-//                                       ],
-//                                     ),
-//                                   );
-//                                 },
-//                               )
-//                                   : Text("no stock")),
-//                           Shortagelistsection(),
-//                           Padding(
-//                             padding: const EdgeInsets.symmetric(vertical: 10),
-//                             child: SecondaryButton_Widget(
-//                                 text: 'Stock Transfer',
-//                                 width: width / 1.1,
-//                                 height: height / 16,
-//                                 onPressed: () {
-//                                   // Navigator.push(
-//                                   //     context,
-//                                   //     MaterialPageRoute(
-//                                   //       builder: (context) => Route_ForStoreOperator(
-//                                   //         routeName: "Route -108",
-//                                   //       ),
-//                                   //     )
-//                                   // );
-//                                 }),
-//                           ),
-//                           Padding(
-//                             padding: const EdgeInsets.symmetric(vertical: 10),
-//                             child: PrimaryButton_Widget(
-//                               text: 'Daily Final Closing',
-//                               width: width / 1.1,
-//                               height: height / 16,
-//                               onPressed: () async {
-//                                 await value.getDailyClosingData(routeName); // Ensure data is loaded
-//                                 Future.delayed(Duration(milliseconds: 500), () {
-//                                   Navigator.push(
-//                                     context,
-//                                     MaterialPageRoute(
-//                                       builder: (context) => Dailyfinalclosingscreen(
-//                                         routeName: routeName,
-//                                       ),
-//                                     ),
-//                                   );
-//                                 });
-//                               },
-//
-//                             ),
-//                           ),
-//                           // sizedBoxHT20,
-//                         ],
-//                       ),
-//                     ),
-//                   );
-//                 }
-//             ),
-//           );
-//         });
-//   }
-// }
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
+import 'package:riviere/Modules/Store%20Operator/Widgets/dailyFinalClosingScreen.dart';
+import 'package:riviere/Modules/Store%20Operator/Widgets/shortageListSection.dart';
+import 'package:riviere/Modules/Store%20Operator/Widgets/specialOrderSection.dart';
+import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
+
+import '../../../../../../Constants/SizedBox.dart';
+import '../../../../../../Constants/fontSize.dart';
+import '../../../../../../Constants/fontWeights.dart';
+import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Widgets/AccessoriesWidget.dart';
+import '../../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
+import '../../../../../../Widgets/petBottlesWidget.dart';
+import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+
+class pendingScreenSaleseExecutive extends StatelessWidget {
+  const pendingScreenSaleseExecutive({
+    super.key,
+  });
+  @override
+  Widget build(BuildContext context) {
+
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    final List<Map<String, dynamic>> accessoriesData = [
+      {
+        "image": 'assets/hot&Cool Dispenser.png',
+
+      },
+      {"image": 'assets/bottleRak.png',  },
+      {
+        "image": 'assets/icons/miniwaterdispenser.png',
+
+      },
+      {"image": 'assets/manual pump.png', },
+      {
+        "image": 'assets/Tissue.png',
+
+      },
+    ];
+    return Consumer<DbProviderForStoreOperator>(
+        builder: (context1, value, child) {
+
+          List<Map<String, dynamic>> petBottlesList = [];
+          List<Map<String, dynamic>> accessoriesList = [];
+          if (value.selectExecutiveName != null &&
+              value.selectExecutiveName!.otherProducts != null &&
+              value.selectExecutiveName!.otherProducts!.containsKey('items') &&
+              value.selectExecutiveName!.otherProducts!['items'] is List) {
+
+            List<dynamic> allProducts = value.selectExecutiveName!.otherProducts!['items'];
+
+            for (var product in allProducts) {
+              if (product is Map<String, dynamic>) {
+                String category = product['productCategory']?.toString() ?? '';
+                if (category == 'Pet Bottles') {
+                  petBottlesList.add(Map<String, dynamic>.from(product));
+                } else if (category == 'Accessories') {
+                  accessoriesList.add(Map<String, dynamic>.from(product));
+                }
+              }
+            }
+          }
+
+          return Scaffold(
+            backgroundColor: whiteF7F7,
+            // appBar: Appbar_Widget(
+            //     title: "executive name -,
+            //     onBackPressed: () {
+            //       Navigator.pop(context);
+            //     },
+            //     height: height / 12.7),
+            body: Consumer<DbProviderForStoreOperator>(
+                builder: (context2,value,child) {
+
+                  return SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding:
+                            const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                            margin: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: whiteFFFF,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Image.asset(
+                                      "assets/icons/driverNew.png",
+                                      scale: 4,
+                                    ),
+                                    Text_Widget(
+                                      text: 'Driver Name',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT10,
+                                Row(
+                                  children: [
+                                    Icon(Icons.phone_outlined, size: 15),
+                                    Text_Widget(
+                                      text: '+971 2-8765432',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+                                Divider(),
+                                sizedBoxHT5,
+                                Row(
+                                  children: [
+                                    Image.asset(
+                                      "assets/icons/storeOperators.png",
+                                      scale: 4,
+                                    ),
+                                    Text_Widget(
+                                      text: 'Sales Name',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT10,
+                                Row(
+                                  children: [
+                                    Icon(Icons.phone_outlined, size: 15),
+                                    Text_Widget(
+                                      text: '+971 2-8765432',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+                                Divider(),
+                                sizedBoxHT5,
+                                Row(
+                                  children: [
+                                    Image.asset(
+                                      "assets/icons/storeOperators.png",
+                                      scale: 4,
+                                    ),
+                                    Text_Widget(
+                                      text: 'SalesMan Name',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT10,
+                                Row(
+                                  children: [
+                                    Icon(Icons.phone_outlined, size: 15),
+                                    Text_Widget(
+                                      text: '+971 2-8765432',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+                                Divider(),
+                                //sizedBoxHT5,
+                              ],
+                            ),
+                          ),
+                          sizedBoxHT10,
+
+                          // SpecialOrderRequestForStoreOperator(),
+
+                          Bottlestatus_Widget(
+                              showDamagedSection: true,
+                              title: '5 Gallon Bottles ',
+                              filledCount: value.selectExecutiveName?.fiveGallonBottle.toString() ?? '0',
+                              emptyCount: value.selectExecutiveName?.emptyFiveGallonBottle.toString() ?? '0',
+                              damagedCount: '13'
+                          ),
+
+                          sizedBoxHT15,
+                          Text_Widget(
+                            text: 'Pet Bottles',
+                            fontSize: font14,
+                            fontweight: wt600,
+                          ),
+                          Container(
+                              child: petBottlesList.isNotEmpty
+                                  ?  ListView.builder(
+                          itemCount: petBottlesList.length,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (BuildContext context, int index) {
+                                final petBottleItem = petBottlesList[index];
+
+                                return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 10, horizontal: 10),
+                                    margin: const EdgeInsets.symmetric(
+                                        vertical: 5),
+                                    width: width,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      color: whiteFFFF,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          height: height / 19,
+                                          width: 50,
+                                          margin: const EdgeInsets.only(
+                                              right: 10),
+                                          padding: const EdgeInsets.all(6),
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                            BorderRadius.circular(10),
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                color: grey0D0D,
+                                                blurRadius: 1,
+                                                spreadRadius: 1,
+                                              ),
+                                            ],
+                                            color: whiteFFFF,
+                                          ),
+                                          child: Image.asset(
+                                              'assets/petBottles/petBottle.png'),
+                                        ),
+                                        Text_Widget(
+                                          text: petBottleItem["productName"] ?? "",
+                                          fontSize: font14,
+                                        ),
+                                        const Spacer(),
+                                        Text_Widget(
+                                          text: petBottleItem["quantity"] != null
+                                              ? petBottleItem["quantity"].toString()
+                                              : "",
+                                          fontSize: font16,
+                                          fontweight: wt600,
+                                        )
+                                      ],
+                                    ));
+                              })
+                                  : Text("no stock")),
+                          Text_Widget(
+                            text: 'Accessories',
+                            fontSize: font14,
+                            fontweight: wt600,
+                          ),
+                          sizedBoxHT5,
+                          Container(
+                              child: accessoriesList.isNotEmpty
+                                  ?    ListView.builder(
+                          itemCount: accessoriesList.length,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (BuildContext context, int index) {
+                                final  accessories = accessoriesList[index];
+                                final accessoriesItems = accessoriesData[index];
+                                return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 10, horizontal: 10),
+                                    margin: const EdgeInsets.symmetric(
+                                        vertical: 5),
+                                    width: width,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      color: whiteFFFF,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                            height: height / 19,
+                                            width: 50,
+                                            margin: const EdgeInsets.only(
+                                                right: 10),
+                                            padding: const EdgeInsets.all(6),
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                              BorderRadius.circular(10),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: grey0D0D,
+                                                  blurRadius: 1,
+                                                  spreadRadius: 1,
+                                                ),
+                                              ],
+                                              color: whiteFFFF,
+                                            ),
+                                            child: Image.asset(
+                                              accessoriesItems['image'],
+                                              fit: BoxFit.contain,
+                                            )),
+                                        Text_Widget(
+                                          text: accessories['productName']??'',
+                                          fontSize: font14,
+                                        ),
+                                        const Spacer(),
+                                        Text_Widget(
+                                          text: accessories["quantity"] != null
+                                              ? accessories["quantity"].toString()
+                                              : "",
+                                          fontSize: font16,
+                                          fontweight: wt600,
+                                        )
+                                      ],
+                                    ));
+                              })
+                                  : Text("no stock")),
+                          // Shortagelistsection(),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: SecondaryButton_Widget(
+                                text: 'Stock Transfer',
+                                width: width / 1.1,
+                                height: height / 16,
+                                onPressed: () {
+                                  // Navigator.push(
+                                  //     context,
+                                  //     MaterialPageRoute(
+                                  //       builder: (context) => Route_ForStoreOperator(
+                                  //         routeName: "Route -108",
+                                  //       ),
+                                  //     )
+                                  // );
+                                }),
+                          ),
+                          // Padding(
+                          //   padding: const EdgeInsets.symmetric(vertical: 10),
+                          //   child: PrimaryButton_Widget(
+                          //     text: 'Daily Final Closing',
+                          //     width: width / 1.1,
+                          //     height: height / 16,
+                          //     onPressed: () async {
+                          //       await value.getDailyClosingData(routeName); // Ensure data is loaded
+                          //       Future.delayed(Duration(milliseconds: 500), () {
+                          //         Navigator.push(
+                          //           context,
+                          //           MaterialPageRoute(
+                          //             builder: (context) => Dailyfinalclosingscreen(
+                          //               routeName: routeName,
+                          //             ),
+                          //           ),
+                          //         );
+                          //       });
+                          //     },
+                          //
+                          //   ),
+                          // ),
+                          // sizedBoxHT20,
+                        ],
+                      ),
+                    ),
+                  );
+                }
+            ),
+          );
+        });
+  }
+}

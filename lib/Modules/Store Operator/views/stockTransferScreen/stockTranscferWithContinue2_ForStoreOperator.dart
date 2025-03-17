@@ -556,7 +556,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               ]),
             ),
           ),
-          bottomNavigationBar: value.selectedRoute != ''
+          bottomNavigationBar: value.selectedRoute != ''|| value.staffType == 'SalesExecutive'
               ? Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: PrimaryButton_Widget(

@@ -60,6 +60,7 @@ class RouteBottleStoreweb extends StatelessWidget {
       var width = MediaQuery.of(context).size.width;
       return Consumer<StoreManagerWebProvider>(
         builder: (context1,value,child) {
+
           List<Map<String, dynamic>> petBottlesList = [];
           List<Map<String, dynamic>> accessoriesList = [];
 
@@ -172,7 +173,7 @@ class RouteBottleStoreweb extends StatelessWidget {
                           sizedBoxHT15,
                           Bottlestatus_Web(
                             showDamagedSection: true,
-                            title: '5 Gallon Bottles - ${'0'}',
+                            title: '5 Gallon Bottles',
                             filledCount: value.selectedRoutee?.fiveGallonBottle.toString() ?? '0',
                             emptyCount: value.selectedRoutee?.emptyFiveGallonBottle.toString() ?? '0',
                             damagedCount: '200',

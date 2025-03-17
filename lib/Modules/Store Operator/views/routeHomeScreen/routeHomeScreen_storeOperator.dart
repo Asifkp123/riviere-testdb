@@ -558,6 +558,7 @@ import '../../../Admin(web)/models/adminModels.dart';
 import '../../../SalesManager/views/Customers/widgets/searchWidgetWithAutoComplete.dart';
 import '../../Provider/DbProviderForStoreOperator.dart';
 import '../../Widgets/dailyFinalClosingScreen.dart';
+import '../../pendingScreenSalesExecutive.dart';
 
 class routeHomeScreen_storeOperator extends StatelessWidget {
   const routeHomeScreen_storeOperator({super.key});
@@ -1249,8 +1250,9 @@ class SalesExecutiveList extends StatelessWidget {
 
   void _navigateToScreen(BuildContext context, String status) {
     if (status == "Pending") {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => RouteScreen_StoreOperator()));
+      // Navigator.push(context, MaterialPageRoute(builder: (context) => pendingScreenSaleseExecutive()));
     } else if (status == "Approval Pending") {
+
       Navigator.push(context, MaterialPageRoute(builder: (context) => RouteScreen_StoreOperator()));
     } else if (status == "Closed") {
       Navigator.push(context, MaterialPageRoute(builder: (context) => ClosedScreen(),));
@@ -1320,79 +1322,85 @@ class SalesExecutiveList extends StatelessWidget {
               ),
 
               // Executive List
-              ValueListenableBuilder<List<StaffDetailsClass>>(
-                valueListenable: filteredExecutivesNotifier,
-                builder: (context, filteredExecutives, _) {
-                  return ListView.builder(
-                    shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
-                    itemCount: filteredExecutives.length,
-                    padding: EdgeInsets.zero,
-                    itemBuilder: (context, index) {
-                      String status = "Pending";
-                      final executive = filteredExecutives[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: Container(
-                          margin: EdgeInsets.symmetric(horizontal: 12),
-                          width: double.infinity,
-                          height: 53,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.10),
-                                blurRadius: 2,
-                                offset: Offset(2, 4),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 14,
-                                    backgroundColor: const Color(0x26008ED0),
-                                    child: Image.asset(
-                                      "assets/images/salesExecutiveIcon.png",
-                                      scale: 4,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                  SizedBox(width: 8),
-                                  SizedBox(width: 8),
-                                  FittedBox(
-                                    child: Text_Widget(
-                                      text:  executive.staffName,
-                                      fontSize: font14,
-                                      fontweight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              InkWell(
-                                onTap: () {
-                                  _navigateToScreen(context, status);
+              ListView.builder(
+                shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
+                itemCount: value.saleseExecutiveStockDataList.length,
+                padding: EdgeInsets.zero,
+                itemBuilder: (context, index) {
 
-                                },
-                                child: FittedBox(
-                                  child: Text_Widget(
-                                    text: status,
-                                    fontSize: font14,
-                                    fontweight: FontWeight.w600,
-                                    color: Colors.red,
+                  final item = value.saleseExecutiveStockDataList[index];
+                  final String status = item.transferStatus ?? "";
+
+                  return InkWell(
+                    onTap: () {
+                      value.setSelectedRouteee(item);
+                      value.getSalesExecutiveStockDetails();
+                      if (status == "Pending") {
+                        pendingScreenSaleseExecutive();
+                      } else if (status == "ApprovalForPending") {
+                        // approvalPage();
+                      } else if (status == "Closed") {
+                        // closedPage();
+                      } else {
+                       Text("j");
+                      }
+                    },
+
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Container(
+                        margin: EdgeInsets.symmetric(horizontal: 12),
+                        width: double.infinity,
+                        height: 53,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.10),
+                              blurRadius: 2,
+                              offset: Offset(2, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                CircleAvatar(
+                                  radius: 14,
+                                  backgroundColor: const Color(0x26008ED0),
+                                  child: Image.asset(
+                                    "assets/images/salesExecutiveIcon.png",
+                                    scale: 4,
+                                    color: Colors.black,
                                   ),
                                 ),
+                                SizedBox(width: 8),
+                                FittedBox(
+                                  child: Text_Widget(
+                                    text:  item.executiveName??'No Name',
+                                    fontSize: font14,
+                                    fontweight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            FittedBox(
+                              child: Text_Widget(
+                                text: status,
+                                fontSize: font14,
+                                fontweight: FontWeight.w600,
+                                color: Colors.red,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      );
-                    },
+                      ),
+                    ),
                   );
                 },
               ),

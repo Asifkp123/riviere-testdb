@@ -36,6 +36,7 @@ class UnloadedClass {
 
 
 class StockTransferClass {
+  String? executiveName;
   String? routeNumber;
   String? regionName;
   String? regionId;
@@ -57,6 +58,7 @@ class StockTransferClass {
   int? unloadedEmptyFiveGallonBottle;
 
   StockTransferClass({
+    this.executiveName,
     this.routeNumber,
     this.regionName,
     this.regionId,

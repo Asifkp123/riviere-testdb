@@ -1211,6 +1211,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
   StockTransferClass? originalLoadedData;
   StockTransferClass? originalUnloadedData;
 
