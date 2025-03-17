@@ -46,16 +46,13 @@ import 'package:riviere/Modules/SalesManager/controllers/authProviderForSalesMan
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
-import 'package:riviere/Modules/SalesManager/views/loginScreen/loginScreenForSalesManager.dart';
 import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
-import 'package:riviere/Modules/Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/authProviderForServiceTechnician.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
-import 'package:riviere/Modules/Store%20Operator/views/loginScreen/loginScreenForStoreOperator.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
@@ -338,10 +335,9 @@ void main() async {
       create: (context) => SalesManagerMainProvider(),
     ),
     ChangeNotifierProxyProvider<SalesExecutiveProvider, SalesManProvider>(
-      create: (context) =>
-          SalesManProvider(context.read<SalesExecutiveProvider>()),
+      create: (context) => SalesManProvider(context.read<SalesExecutiveProvider>()),
       update: (context, salesExecutiveProvider, previous) =>
-          previous!..update(salesExecutiveProvider),
+      previous!..update(salesExecutiveProvider),
     ),
 
     ChangeNotifierProvider(
@@ -382,6 +378,9 @@ class MyApp extends StatelessWidget {
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             home: SplashScreenForSalesMan(),
+            // home: LoopScreen(),
+
+
           );
         });
   }

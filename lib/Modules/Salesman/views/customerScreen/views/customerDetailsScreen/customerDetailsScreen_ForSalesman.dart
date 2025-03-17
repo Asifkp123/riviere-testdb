@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/EditCustomerProfileScreen/editCustomerDetails.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -582,16 +583,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               );
             }),
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<SalesManProvider>(
+                builder: (context55, salesManPro, child) {
               return InkWell(
                 onTap: () {
+
                   // value.updateServiceItem('Extra');
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) =>
-                            ServiceAgreementsScreenCustomerDetails()),
-                  );
+                  callNext(ServiceAgreementsScreenCustomerDetails(), context);
                 },
                 child: Container(
                   margin:
@@ -619,12 +617,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       const Spacer(),
                       IconButton(
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) =>
-                                    ServiceAgreementsScreenCustomerDetails()),
-                          );
                         },
                         icon: const Icon(
                           Icons.navigate_next_outlined,

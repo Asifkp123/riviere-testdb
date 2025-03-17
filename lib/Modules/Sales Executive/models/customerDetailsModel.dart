@@ -50,11 +50,11 @@ class CustomerDetailsModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<FollowUpHistoryModel> followUpHistoryList;
-  final FiveGallonBottleModel? fiveGallonBottle; // Added new field
+  final FiveGallonBottleModel? fiveGallonBottle;
   final Map<String, dynamic> products;
   final Map<String, dynamic> coupons;
   double totalAmount;
-  double dsrBottles;
+  int dsrBottles;
   CustomerDetailsModel({
     required this.addedByName,
     required this.enquiryId,
@@ -106,8 +106,8 @@ class CustomerDetailsModel {
     this.fiveGallonBottle,
     this.products = const {},
     this.coupons = const {},
-    this.totalAmount = 0,
-    this.dsrBottles = 0,
+    this.totalAmount=0,
+    this.dsrBottles=0,
   });
 // Factory method to create a dummy CustomerDetailsModel for testing
   factory CustomerDetailsModel.dummy() {
@@ -196,7 +196,7 @@ class CustomerDetailsModel {
         ),
       },
       totalAmount: 124.0,
-      dsrBottles: 100.0,
+      dsrBottles: 1,
     );
   }
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
@@ -256,7 +256,7 @@ class CustomerDetailsModel {
     return CustomerDetailsModel(
       addedByName: map['ADDED_BY_NAME'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
-      customerId: map['CUSTOMER_ID'] ?? '',
+      customerId: map['CUSTOMER_ID']?? '',
       name: map['NAME'] ?? '',
       phone: map['PHONE'] ?? id,
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
@@ -314,8 +314,8 @@ class CustomerDetailsModel {
       fiveGallonBottle: fiveGallonBottle,
       products: products,
       coupons: coupons,
-      totalAmount: (map["TOTAL_AMOUNT"] ?? 0).toDouble(),
-      dsrBottles: (map["DSR_BOTTLES"] ?? 0).toDouble(),
+      totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
+      dsrBottles:(map["DSR_BOTTLES"]??0).toInt(),
     );
   }
 
@@ -342,8 +342,7 @@ class CustomerDetailsModel {
       'ROUTE': route,
       'FLOOR': floor,
       'ROOM_NUMBER': roomNumber,
-      'FOLLOW_UP_DATE':
-          followUpDate != null ? Timestamp.fromDate(followUpDate!) : null,
+      'FOLLOW_UP_DATE': followUpDate != null ? Timestamp.fromDate(followUpDate!) : null,
       'WHATSAPP_NUMBER': whatsappNumber,
       'EMAIL_ID': email,
       'BUILDING_LOCATION': buildingLocation,
@@ -395,10 +394,9 @@ class FollowUpHistoryModel {
   DateTime addedDate;
 
   FollowUpHistoryModel(
-    this.remark,
-    this.followUpDate,
-    this.addedDate,
-  );
+this.remark,
+this.followUpDate,
+this.addedDate,);
 }
 
 class FiveGallonBottleModel {
@@ -460,7 +458,7 @@ class ProductsModel {
     return ProductsModel(
       productId: map['PRODUCT_ID'] ?? '',
       productName: map['NAME'] ?? '',
-      price: (map['PRICE'] ?? 0).toDouble(),
+      price: (map['PRICE']??0).toDouble(),
       salesCount: (map['QUANTITY'] ?? 1).toInt(),
       plans: map['PLAN'] ?? '',
     );
@@ -476,4 +474,4 @@ class ProductsModel {
       'PLAN': plans,
     };
   }
-}
+  }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +10,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
@@ -34,11 +36,16 @@ class ServiceAgreementSubscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final salesmanPro = Provider.of<SalesManProvider>(context);
+
     var height = MediaQuery.of(context).size.height;
         return Scaffold(
           backgroundColor: whiteF7F7,
-          appBar: Appbar_Widget(title: "Service Agreement", height: height / 15),
-          body: Consumer<ServiceAgreementProviderForSE>(
+          appBar: Appbar_Widget(title: "Service Agreement", height: height / 15,onBackPressed: (){
+            salesmanPro.clearExtraAgreementControllers();
+
+          },),
+          body: Consumer<ServiceAgreementProvider>(
               builder: (context56, provider, child) {
               return Padding(
                 padding: const EdgeInsets.all(12.0),
@@ -60,13 +67,13 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
-                                Expanded(child: buildTab("Extra", provider)),
+                                Expanded(child: buildTab("Extra")),
                                 const SizedBox(width: 5),
-                                Expanded(child: buildTab("Return", provider)),
+                                Expanded(child: buildTab("Return")),
                                 const SizedBox(width: 5),
-                                Expanded(child: buildTab("Lost", provider)),
+                                Expanded(child: buildTab("Lost")),
                                 const SizedBox(width: 5),
-                                Expanded(child: buildTab("Cancel", provider)),
+                                Expanded(child: buildTab("Cancel")),
                               ],
                             ),
                           ),
@@ -74,7 +81,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                       },
                     ),
                     sizedBoxHT10,
-                    getContentForSelectedCategory(provider.selectedCategoryy,customerData)
+                    getContentForSelectedCategory(provider.serviceAgreementCategory,customerData)
                   ],
                 ),
               );
@@ -83,8 +90,8 @@ class ServiceAgreementSubscreen extends StatelessWidget {
           floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
           floatingActionButton: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Consumer<ServiceAgreementProviderForSE>(
-                builder: (context86, provider, child) {
+            child: Consumer3<ServiceAgreementProviderForSE,SalesManProvider,SalesExecutiveProvider>(
+                builder: (context86, provider,salesmanPro,salesExPro,child) {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -93,6 +100,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                         text: 'Cancel',
                         fontSize: font14,
                         onPressed: () {
+                          // salesmanPro.clearExtraAgreementControllers();
                           back(context);
                         },
                       ),
@@ -102,17 +110,37 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                       child: PrimaryButton_Widget(
                         text: 'Get OTP',
                         fontSize: font14,
-                        onPressed: () {
-                          Provider.of<CreatephoneorderscreenProvider>(context,
-                                  listen: false)
-                              .showServiceAgreementUpdate();
-                          callNext(
-                            OtpVerificationSalesManScreen(
-                              category: provider.selectedCategoryy,
-                            ),
-                            context,
-                          );
+                  onPressed: salesmanPro.isOtpLoading
+                      ? null :() {
+                          switch(provider.selectedCategoryy){
+                            case "Extra":
+                              // salesmanPro.sendOTPForAgreement(context,customerData.phone);
+                              bool hasValidationErrors = false;
+                              if (salesExPro.extraAgreementAccessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
+                                salesExPro.showSnackbar(context, "Please select product sale type");
+                                hasValidationErrors = true;
+                              }
+                              if (!hasValidationErrors) {
+                                salesmanPro.sendOTPForAgreement(context,'9048521267','New');
+                              }
+                              break;
+                            default:
+                              break;
+                          }
+                          // Provider.of<CreatephoneorderscreenProvider>(context, listen: false).showServiceAgreementUpdate();
+                          // callNext(OtpVerificationSalesManScreen(category: salesmanPro.selectedCategory,), context,);
+
                         },
+                        child: salesmanPro.isOtpLoading
+                            ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                            : null,
                       ),
                     ),
                   ],
@@ -124,10 +152,10 @@ class ServiceAgreementSubscreen extends StatelessWidget {
   }
 
   Widget getContentForSelectedCategory(String category,CustomerDetailsModel customerData) {
+    print("dddddddddddddd : "+category);
     switch (category) {
       case "Return":
-
-        return SubserviceagreementReturn();
+        return SubserviceagreementReturn(customerData: customerData,);
       case "Lost":
         return SubserviceAgreementLost();
       case "Cancel":
@@ -137,30 +165,35 @@ class ServiceAgreementSubscreen extends StatelessWidget {
     }
   }
 
-  Widget buildTab(String category, ServiceAgreementProvider provider) {
-    return InkWell(
-      onTap: () {
-        provider.onCategorySelected(category);
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-            horizontal: 10), // Reduced horizontal padding
-        height: 27,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(7),
-          color: provider.selectedCategoryy == category ? blue3F9D : greyF3F3,
-        ),
-        child: Center(
-          child: Text_Widget(
-            text: category,
-            fontSize: 12,
-            fontweight: FontWeight.w400,
-            color: provider.selectedCategoryy == category
-                ? Colors.white
-                : Colors.black,
+  Widget buildTab(String category) {
+    return Consumer<ServiceAgreementProvider>(
+      builder: (context33,provider,child) {
+        return InkWell(
+          onTap: () {
+            print("sssdmjnfieeuifiureni "+category);
+            provider.onCategorySelected(category);
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+                horizontal: 10), // Reduced horizontal padding
+            height: 27,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(7),
+              color: provider.serviceAgreementCategory == category ? blue3F9D : greyF3F3,
+            ),
+            child: Center(
+              child: Text_Widget(
+                text: category,
+                fontSize: 12,
+                fontweight: FontWeight.w400,
+                color: provider.serviceAgreementCategory == category
+                    ? Colors.white
+                    : Colors.black,
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      }
     );
   }
 }
@@ -168,9 +201,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
 class OtpVerificationSalesManScreen extends StatelessWidget {
   final String category;
   OtpVerificationSalesManScreen({super.key, required this.category});
-
-  final TextEditingController otpController =
-      TextEditingController(text: '134899');
+  final TextEditingController otpController = TextEditingController(text: '134899');
 
   @override
   Widget build(BuildContext context) {
@@ -188,8 +219,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    String otpMessage =
-        'We have sent a 6-digit password on your mobile number +91 98765 43210';
+    String otpMessage = 'We have sent a 6-digit password on your mobile number +91 98765 43210';
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -264,6 +294,16 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
                 )),
                 pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                 showCursor: true,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(6),
+                  FilteringTextInputFormatter.digitsOnly
+                ],
+                keyboardType: TextInputType.number,
+                onChanged: (value) {
+                  if(value.length==6){
+
+                  }
+                },
               ),
               sizedBoxHT25,
               TextButton(

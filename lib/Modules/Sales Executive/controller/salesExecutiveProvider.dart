@@ -267,17 +267,17 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     accessoriesList[index].plans=value;
     notifyListeners();
   }
-  selectAccessories(String product){
-    int index = accessoriesList.indexWhere((element) => element.productName == product);
-    accessoriesList[index].isSelected=true;
-    accessoriesList[index].salesCount=1;
+  selectAccessories(String product,List<ProductModel>productList){
+    int index = productList.indexWhere((element) => element.productName == product);
+    productList[index].isSelected=true;
+    productList[index].salesCount=1;
     notifyListeners();
   }
-  unselectAccessories(String product){
-    int index = accessoriesList.indexWhere((element) => element.productName == product);
-    accessoriesList[index].isSelected=false;
-    accessoriesList[index].plans='';
-    accessoriesList[index].salesCount=0;
+  unselectAccessories(String product,List<ProductModel>productList){
+    int index = productList.indexWhere((element) => element.productName == product);
+    productList[index].isSelected=false;
+    productList[index].plans='';
+    productList[index].salesCount=0;
     notifyListeners();
   }
   double fiveGallonBottlePrice=0;
@@ -374,6 +374,7 @@ double fiveGallonTotalPrize=0;
 
 List<ProductModel>petBottleList=[];
 List<ProductModel>accessoriesList=[];
+List<ProductModel>extraAgreementAccessoriesList=[];
 List<ProductModel>productsList=[];
 
   Future<void> fetchPetBottlesAndAccessories(String region) async {
@@ -382,7 +383,6 @@ List<ProductModel>productsList=[];
       petBottleList.clear();
       productsList.clear();
       accessoriesList.clear();
-
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
       if (snapshot.docs.isNotEmpty) {
         for (var document in snapshot.docs) {
@@ -423,6 +423,7 @@ List<ProductModel>productsList=[];
         accessoriesList = productsList
             .where((item) => item.productCategory == "Accessories")
             .toList();
+        extraAgreementAccessoriesList=accessoriesList.where((e) => e.productName != "Riviere Tissue").toSet().toList();
         debugPrint("wwwwwwwwwwwww fetching products : ${productsList.length}");
 
         notifyListeners();
@@ -441,7 +442,6 @@ List<ProductModel>productsList=[];
       notifyListeners();
     }
   }
-
   void clearSelections() {
     selectedBottles.clear();
     selectedAccessories.clear();
@@ -1075,6 +1075,7 @@ if(fromWhere == "NEW"){
       }
       for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
         productsMap[accessories.productName] = {
+          'PRODUCT_ID': accessories.productId,
           'NAME': accessories.productName,
           'PRICE': accessories.price,
           'QUANTITY': accessories.salesCount,

@@ -207,7 +207,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 );
               }),
             ),
-
             Consumer<SalesExecutiveProvider>(
               builder: (context58,salesExProvider,child) {
                 return Padding(

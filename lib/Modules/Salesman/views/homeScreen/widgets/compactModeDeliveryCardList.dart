@@ -33,7 +33,7 @@ class CompactModePendingDeliveryCardList extends StatelessWidget {
         if (buildingsData == null || buildingsData.buildings.isEmpty) {
           return SizedBox(
             height: height/2,
-            child: Column(
+            child:salesHomePro.selectedStatusCategory=="Pending"? Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -46,6 +46,18 @@ class CompactModePendingDeliveryCardList extends StatelessWidget {
                 const Text_Widget(text: "No Orders Pending!", fontSize: 13,fontweight: FontWeight.w500,),
                 sizedBoxHT5,
                 const Text_Widget(text: "All orders have been successfully completed", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
+                sizedBoxHT15,
+              ],
+            ):
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset("assets/images/no-data.png",scale: 8,),
+                sizedBoxHT10,
+                const Text_Widget(text: "No Orders Completed!", fontSize: 13,fontweight: FontWeight.w500,),
+                sizedBoxHT5,
+                const Text_Widget(text: "You haven't completed any orders yet.", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
                 sizedBoxHT15,
               ],
             ),
