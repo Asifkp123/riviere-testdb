@@ -340,30 +340,34 @@ updateHomeDate(String formattedDate){
     phoneOrderSelectDate=pickedDate;
     notifyListeners();
   }
-
-  Future<CustomerDetailsModel?> getCustomerDetails(String customerId) async {
-    debugPrint('Customer id $customerId');
-    try {
-      final docSnapshot = await db.collection('customers_test').doc(customerId).get();
-      if (docSnapshot.exists) {
-        debugPrint('Customer with phone $customerId exist');
-        try{
-          return CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
-        }
-        catch(e){
-          print(e.toString()+"wwwwwwwwwwwwwwwwwwwww");
-        }
-      } else {
-        debugPrint('Customer with phone $customerId does not exist');
-        return null;
-      }
-
-    } catch (e) {
-      debugPrint('Error getting customer profile: $e');
-      return null;
-    }
-    return null;
+bool customerDetailsLoading=false;
+  customerDetailsLoader(bool value){
+    customerDetailsLoading=value;
+    notifyListeners();
   }
+
+   Future<CustomerDetailsModel?> getCustomerDetails(String customerId) async {
+     try {
+       debugPrint('Customer id $customerId');
+       final docSnapshot = await db.collection('customers_test').doc(customerId).get();
+
+       if (docSnapshot.exists) {
+         debugPrint('Customer with phone $customerId exist');
+         try {
+           return CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
+         } catch(e) {
+           print("Error parsing customer data: ${e.toString()}");
+           return null;
+         }
+       } else {
+         debugPrint('Customer with phone $customerId does not exist');
+         return null;
+       }
+     } catch (e) {
+       debugPrint('Error getting customer profile: $e');
+       return null;
+     }
+   }
 
 createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
 
