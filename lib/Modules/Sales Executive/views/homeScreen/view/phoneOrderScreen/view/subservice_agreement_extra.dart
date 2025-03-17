@@ -306,7 +306,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                               for (var product in customerData.products.values) {
                                 if (item.productName == product.productName) {
                                   saleType = product.plans;
-                                  quantity = product.salesCount;
+                                  quantity = product.quantity;
                                   break; // Exit loop once match is found
                                 }
                               }
@@ -606,8 +606,6 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                   });
                             }
                         ),
-
-
 
                         sizedBoxHT5,
                         const Divider(

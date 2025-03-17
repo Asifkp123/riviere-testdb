@@ -627,15 +627,26 @@ List<ProductsModel>returnAccessoriesList=[];
 setReturnAccessoriesList(CustomerDetailsModel customerData,){
   returnAccessoriesList.clear();
   returnAccessoriesList = customerData.products.values
-      .where((e) => e.category == "Accessories")
+      .where((e) => e.category == "Accessories"&&(e.plans=="Facility"&&e.quantity!=0))
       .map((e) => e as ProductsModel) // Explicitly cast to ProductsModel
       .toList();
   for(var element in returnAccessoriesList){
-    element.salesCount=0;
+    element.saleCount=0;
   }
   notifyListeners();
    }
-
+   void incrementReturnAccessoriesSale(ProductsModel item) {
+     if(item.quantity>item.saleCount){
+       item.saleCount++;
+     }
+     notifyListeners();
+   }
+   void decrementReturnAccessoriesSale(ProductsModel item) {
+     if (item.saleCount > 0) {
+       item.saleCount--;
+       notifyListeners();
+     }
+   }
    clearReturnControllers(){
       fiveGallonReturnQuantity=0;
       fiveGallonReturnDeposit=0;

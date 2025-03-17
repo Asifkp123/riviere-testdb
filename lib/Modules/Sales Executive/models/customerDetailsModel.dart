@@ -180,7 +180,7 @@ class CustomerDetailsModel {
           productId: '123456789',
           productName: '5 Gallon Water Bottle',
           price: 15.5,
-          salesCount: 8,
+          quantity: 8,
           plans: 'Weekly',
         ),
       },
@@ -445,17 +445,19 @@ class ProductsModel {
   final String productId;
   final String productName;
   final double price;
-  int salesCount;
+  int quantity;
   String plans;
   String category;
+  int saleCount;
 
   ProductsModel({
     required this.productId,
     required this.productName,
     required this.price,
-    this.salesCount = 0,
+    this.quantity = 0,
     this.plans = '',
     this.category = '',
+    this.saleCount = 0,
   });
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
@@ -463,9 +465,10 @@ class ProductsModel {
       productId: map['PRODUCT_ID'] ?? '',
       productName: map['NAME'] ?? '',
       price: (map['PRICE']??0).toDouble(),
-      salesCount: (map['QUANTITY'] ?? 1).toInt(),
+      quantity: (map['QUANTITY'] ?? 1).toInt(),
       plans: map['PLAN'] ?? '',
       category: map['CATEGORY'] ?? '',
+      saleCount:0,
     );
   }
 
@@ -475,8 +478,9 @@ class ProductsModel {
       'PRODUCT_ID': productId,
       'NAME': productName,
       'PRICE': price,
-      'QUANTITY': salesCount,
-      'PLAN': category,
+      'QUANTITY': quantity,
+      'PLAN': plans,
+      'CATEGORY': category,
     };
   }
   }

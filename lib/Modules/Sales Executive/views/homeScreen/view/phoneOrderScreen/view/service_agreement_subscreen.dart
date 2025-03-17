@@ -42,7 +42,6 @@ class ServiceAgreementSubscreen extends StatelessWidget {
         return Scaffold(
           backgroundColor: whiteF7F7,
           appBar: Appbar_Widget(title: "Service Agreement", height: height / 15,onBackPressed: (){
-            salesmanPro.setReturnAccessoriesList(customerData);
             salesmanPro.clearReturnControllers();
             salesmanPro.clearExtraAgreementControllers();
             finish(context);
