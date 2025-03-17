@@ -4727,11 +4727,54 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+// Add this property to your AdminProvider class
   List<RouteDetails> filteredRoutes1 = [];
 
+// Add this method to your CustomerdetailscreenProvider class
+  String? selectedRouteId;
+  String? selectedRouteName;
 
+  void updateSelectedRoute1(String routeName) {
+    selectedRouteName = routeName;
 
+    // Find the route ID that corresponds to the selected route name
+    for (var route in filteredRoutes1) {
+      if (route.routeName == routeName) {
+        selectedRouteId = route.routeId;
+        break;
+      }
+    }
+    notifyListeners();
+  }
 
+// Update your getRouteDetails method in AdminProvider to include region ID
+  Future<void> getRouteDetails1() async {
+    try {
+      QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
 
+      if (querySnapshot.docs.isNotEmpty) {
+        routeDetailsList.clear();
+
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+          routeDetailsList.add(RouteDetails(
+            map["ROUTE_ID"] ?? '',
+            map["ROUTE_NO"] ?? '',
+            map["REGION_NAME"] ?? '',
+            map["REGION_ID"] ?? '', // Make sure your RouteDetails class has this field
+            map["ROUTE_NAME"] ?? '',
+            map["ADDED_BY"] ?? '',
+            (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+          ));
+        }
+        notifyListeners();
+      } else {
+        print("No routes found in Firestore.");
+      }
+    } catch (e) {
+      print("Error fetching routes: $e");
+    }
+  }
 
 }
