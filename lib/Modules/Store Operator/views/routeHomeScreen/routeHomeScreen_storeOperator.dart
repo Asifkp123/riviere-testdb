@@ -1208,7 +1208,7 @@ class RouteListWidget extends StatelessWidget {
                                     ),
                                     InkWell(
                                       onTap: () {
-                                     value.getTransferDataForRoute(routeName);
+                                     // value.getTransferDataForRoute(routeName);
                                         _navigateToScreen(context, routeName, status);
                                       },
                                       child: FittedBox(
@@ -1240,24 +1240,62 @@ class RouteListWidget extends StatelessWidget {
 
 
 
-
-
 class SalesExecutiveList extends StatelessWidget {
-  final TextEditingController _searchController = TextEditingController();
-  final ValueNotifier<List<StaffDetailsClass>> filteredExecutivesNotifier = ValueNotifier([]);
 
   SalesExecutiveList({Key? key}) : super(key: key);
 
-  void _navigateToScreen(BuildContext context, String status) {
-    if (status == "Pending") {
-      // Navigator.push(context, MaterialPageRoute(builder: (context) => pendingScreenSaleseExecutive()));
-    } else if (status == "Approval Pending") {
+  final TextEditingController _searchController = TextEditingController();
 
+  final ValueNotifier<List<StaffDetailsClass>> filteredExecutivesNotifier = ValueNotifier([]);
+
+  void _navigateToScreen(BuildContext context, String status, String executiveName) {
+    if (status == "Pending") {
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (context) => pendingScreenSaleseExecutive(),
+              settings: RouteSettings(arguments: executiveName)
+          )
+      );
+    } else if (status == "Approval Pending") {
       Navigator.push(context, MaterialPageRoute(builder: (context) => RouteScreen_StoreOperator()));
     } else if (status == "Closed") {
       Navigator.push(context, MaterialPageRoute(builder: (context) => ClosedScreen(),));
     }
   }
+
+  Future<String> salesExecutiveStatus(String routeName) async {
+    try {
+
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("ROUTE_NUMBER", isEqualTo: routeName)
+          .get();
+
+      // Default status if no documents or mixed statuses
+      String status = "Pending";
+      if (querySnapshot.docs.isNotEmpty) {
+        String firstStatus = (querySnapshot.docs.first.data()
+        as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
+
+        // Check if all documents have the same status
+        bool allSameStatus = querySnapshot.docs.every((doc) {
+          String docStatus = (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
+          return docStatus == firstStatus;
+        });
+
+        if (allSameStatus) {
+          status = firstStatus;
+        }
+      }
+
+      return status;
+    } catch (e) {
+      print("Error getting route status: $e");
+      return "Pending"; // Default fallback
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<DbProviderForStoreOperator>(
@@ -1322,85 +1360,94 @@ class SalesExecutiveList extends StatelessWidget {
               ),
 
               // Executive List
-              ListView.builder(
-                shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
-                itemCount: value.saleseExecutiveStockDataList.length,
-                padding: EdgeInsets.zero,
-                itemBuilder: (context, index) {
+              ValueListenableBuilder<List<StaffDetailsClass>>(
+                valueListenable: filteredExecutivesNotifier,
+                builder: (context, filteredExecutives, _) {
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    itemCount: filteredExecutives.length,
+                    padding: EdgeInsets.zero,
+                    itemBuilder: (context, index) {
+                      String status = "Pending";
+                      final executive = filteredExecutives[index];
 
-                  final item = value.saleseExecutiveStockDataList[index];
-                  final String status = item.transferStatus ?? "";
+                      return FutureBuilder<String>(
+                          future: salesExecutiveStatus("executive"),
+                          builder: (context, snapshot) {
 
-                  return InkWell(
-                    onTap: () {
-                      value.setSelectedRouteee(item);
-                      value.getSalesExecutiveStockDetails();
-                      if (status == "Pending") {
-                        pendingScreenSaleseExecutive();
-                      } else if (status == "ApprovalForPending") {
-                        // approvalPage();
-                      } else if (status == "Closed") {
-                        // closedPage();
-                      } else {
-                       Text("j");
-                      }
-                    },
+                            String status = snapshot.data ?? "Pending";
 
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Container(
-                        margin: EdgeInsets.symmetric(horizontal: 12),
-                        width: double.infinity,
-                        height: 53,
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.10),
-                              blurRadius: 2,
-                              offset: Offset(2, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 14,
-                                  backgroundColor: const Color(0x26008ED0),
-                                  child: Image.asset(
-                                    "assets/images/salesExecutiveIcon.png",
-                                    scale: 4,
-                                    color: Colors.black,
+                            Color statusColor = Colors.red;
+                            if (status == "Approval Pending") {
+                              statusColor = Colors.orange;
+                            } else if (status == "Closed") {
+                              statusColor = Colors.green;
+                            }
+
+                            return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Container(
+                              margin: EdgeInsets.symmetric(horizontal: 12),
+                              width: double.infinity,
+                              height: 53,
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.10),
+                                    blurRadius: 2,
+                                    offset: Offset(2, 4),
                                   ),
-                                ),
-                                SizedBox(width: 8),
-                                FittedBox(
-                                  child: Text_Widget(
-                                    text:  item.executiveName??'No Name',
-                                    fontSize: font14,
-                                    fontweight: FontWeight.w500,
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    children: [
+                                      CircleAvatar(
+                                        radius: 14,
+                                        backgroundColor: const Color(0x26008ED0),
+                                        child: Image.asset(
+                                          "assets/images/salesExecutiveIcon.png",
+                                          scale: 4,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      FittedBox(
+                                        child: Text_Widget(
+                                          text:  executive.staffName,
+                                          fontSize: font14,
+                                          fontweight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ],
-                            ),
-                            FittedBox(
-                              child: Text_Widget(
-                                text: status,
-                                fontSize: font14,
-                                fontweight: FontWeight.w600,
-                                color: Colors.red,
+                                  InkWell(
+                                    onTap: () {
+                                      print("click on executive: ${executive.staffName}");
+                                      _navigateToScreen(context, status, executive.staffName);
+                                    },
+                                    child: FittedBox(
+                                      child: Text_Widget(
+                                        text: status,
+                                        fontSize: font14,
+                                        fontweight: FontWeight.w600,
+                                        color: Colors.red,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
+                          );
+                        }
+                      );
+                    },
                   );
                 },
               ),
@@ -1411,5 +1458,8 @@ class SalesExecutiveList extends StatelessWidget {
     );
   }
 }
+
+
+
 
 

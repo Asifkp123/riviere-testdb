@@ -20,7 +20,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
    getRoutes();
   getAllProducts();
    getAllStaffDetails();
-   getSalesExecutiveStockDetails();
    // getStockTranfer();
   }
 
@@ -124,7 +123,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   // selection staff type..........
 
-  String _staffType = "SalesExecutive";
+  String _staffType = "";
   String _selectedExecutive = '';
   StaffDetailsClass? _selectedExecutiveDetails;
   String get staffType => _staffType;
@@ -299,69 +298,63 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
+
+
   void addStockTranfer() {
 
     String documentId = DateTime.now().millisecondsSinceEpoch.toString();
-    String loadedTransferId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
-    String unloadedTransferId = DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
+    String loadedDocId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
+    String unloadedDocId = DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
     String commonId = DateTime.now().add(Duration(milliseconds: 3)).millisecondsSinceEpoch.toString();
 
+    int loadedBottles = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
+    int loadedEmptyBottles = int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0;
+    int unloadedBottles = int.tryParse(unloadedFiveGallonBottleController.text) ?? 0;
+    int unloadedEmptyBottles = int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0;
 
-    String regionName = currentStaffDetails!.staffRegion;
-    String regionId = currentStaffDetails!.staffRegionId;
 
-    // Initialize OTHER PRODUCTS array
-
-    List<Map<String, dynamic>> loadedProducts = [];
-    List<Map<String, dynamic>> unloadedProducts = [];
-
-    // Check loaded products
     List<LoadedClass> loadedProductsWithQuantity = loadingList.where((product) =>
     product.controller.text.isNotEmpty && int.parse(product.controller.text) > 0).toList();
 
-    // Check unloaded products
     List<UnloadedClass> unloadedProductsWithQuantity = unloadedList.where((product) =>
     product.controller.text.isNotEmpty && int.parse(product.controller.text) > 0).toList();
 
-    // Add loaded products
-    if (loadedProductsWithQuantity.isNotEmpty) {
+
+    if (loadedProductsWithQuantity.isNotEmpty || loadedBottles > 0 || loadedEmptyBottles > 0) {
+
+      List<Map<String, dynamic>> loadedPetBottles = [];
+      List<Map<String, dynamic>> loadedAccessories = [];
+
       for (var product in loadedProductsWithQuantity) {
-        loadedProducts.add({
+        Map<String, dynamic> productData = {
           'productName': product.productName,
           'productCategory': product.productCategory,
           'productId': product.productId,
           'quantity': int.parse(product.controller.text),
           'transferType': 'LOADED',
-          'transferId': (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedTransferId,
-        });
-      }
-    }
+          'transferId': (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedDocId,
+        };
 
-    // Add unloaded products
-    if (unloadedProductsWithQuantity.isNotEmpty) {
-      for (var product in unloadedProductsWithQuantity) {
-        unloadedProducts.add({
-          'productName': product.productName,
-          'productCategory': product.productCategory,
-          'productId': product.productId,
-          'quantity': int.parse(product.controller.text),
-          'transferType': 'UNLOADED',
-          'transferId': (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedTransferId,
-        });
+        if (product.productCategory == 'Pet Bottles') {
+          loadedPetBottles.add(productData);
+        } else if (product.productCategory == 'Accessories') {
+          loadedAccessories.add(productData);
+        }
       }
-    }
 
-    // Create document(s) in Firebase
-    if (loadedProductsWithQuantity.isNotEmpty) {
+
       Map<String, dynamic> loadedData = {
-        "REGION_NAME": regionName,
-        "REGION_ID": regionId,
+        "REGION_NAME": currentStaffDetails!.staffRegion,
+        "REGION_ID": currentStaffDetails!.staffRegionId,
         "TRANSFER_TYPE": "LOADED",
-        "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedTransferId,
-        "ID": documentId,
-        "LOADED_FIVE_GALLON_BOTTLE": int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
-        "OTHER_PRODUCTS": loadedProducts,
+        "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedDocId,
+        "ID": loadedDocId,
+        "LOADED_FIVE_GALLON_BOTTLE": loadedBottles,
+        "EMPTY_FIVE_GALLON_BOTTLE": loadedEmptyBottles,
+        "OTHER_PRODUCTS": {
+          "PET_BOTTLES": loadedPetBottles,
+          "ACCESSORIES": loadedAccessories
+        },
         "ADDED_BY": currentStaffDetails?.staffId,
         "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
         "ADDED_DATE": DateTime.now(),
@@ -378,21 +371,46 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       loadedData["SALES_EXECUTIVE_NAME"] = selectedExecutiveDetails?.staffName ?? "";
 
-      db.collection("STOCK_TRANSFER").doc(documentId).set(loadedData);
+
+      db.collection("STOCK_TRANSFER").doc(loadedDocId).set(loadedData);
     }
 
 
+    if (unloadedProductsWithQuantity.isNotEmpty || unloadedBottles > 0 || unloadedEmptyBottles > 0) {
 
-    if (unloadedProductsWithQuantity.isNotEmpty) {
+      List<Map<String, dynamic>> unloadedPetBottles = [];
+      List<Map<String, dynamic>> unloadedAccessories = [];
+
+      for (var product in unloadedProductsWithQuantity) {
+        Map<String, dynamic> productData = {
+          'productName': product.productName,
+          'productCategory': product.productCategory,
+          'productId': product.productId,
+          'quantity': int.parse(product.controller.text),
+          'transferType': 'UNLOADED',
+          'transferId': (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedDocId,
+        };
+
+        if (product.productCategory == 'Pet Bottles') {
+          unloadedPetBottles.add(productData);
+        } else if (product.productCategory == 'Accessories') {
+          unloadedAccessories.add(productData);
+        }
+      }
+
+
       Map<String, dynamic> unloadedData = {
-        "REGION_NAME": regionName,
-        "REGION_ID": regionId,
+        "REGION_NAME": currentStaffDetails!.staffRegion,
+        "REGION_ID": currentStaffDetails!.staffRegionId,
         "TRANSFER_TYPE": "UNLOADED",
-        "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedTransferId,
-        "ID": documentId,
-        "LOADED_FIVE_GALLON_BOTTLE": int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
-        "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
-        "OTHER_PRODUCTS": unloadedProducts,
+        "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedDocId,
+        "ID": unloadedDocId,
+        "LOADED_FIVE_GALLON_BOTTLE": unloadedBottles,
+        "EMPTY_FIVE_GALLON_BOTTLE": unloadedEmptyBottles,
+        "OTHER_PRODUCTS": {
+          "PET_BOTTLES": unloadedPetBottles,
+          "ACCESSORIES": unloadedAccessories
+        },
         "ADDED_BY": currentStaffDetails?.staffId,
         "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
         "ADDED_DATE": DateTime.now(),
@@ -406,29 +424,22 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (staffType != "salesExecutive") {
         unloadedData["ROUTE_NUMBER"] = selectedRoute;
       }
+
       unloadedData["SALES_EXECUTIVE_NAME"] = selectedExecutiveDetails?.staffName ?? "";
-      db.collection("STOCK_TRANSFER").doc(DateTime.now().millisecondsSinceEpoch.toString()).set(unloadedData);
+
+
+      db.collection("STOCK_TRANSFER").doc(unloadedDocId).set(unloadedData);
     }
 
-    for (var product in loadedProductsWithQuantity) {
-      product.controller.clear();
-    }
-    // Clear controllers after submission
-    for (var product in loadedProductsWithQuantity) {
-      product.controller.clear();
-    }
 
-    for (var product in unloadedProductsWithQuantity) {
-      product.controller.clear();
-    }
+    loadingList.forEach((product) => product.controller.clear());
+    unloadedList.forEach((product) => product.controller.clear());
 
-    // Clear gallon and bottle controllers
     loadingFiveGallonBottleController.clear();
     loadedEmptyFiveGallonBottleController.clear();
     unloadedFiveGallonBottleController.clear();
     unloadedEmptyFiveGallonBottleController.clear();
   }
-
 
   StockTransferClass? stockTransferDataRoute;
 
@@ -477,43 +488,238 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
   
-  // get Stock treanfer For SalesExecutive....
 
-  List<StockTransferClass> salesExecutiveStockList = [];
-  Future<void> getSaleseExecutiveSrockTransfer() async {
-    var data = await db.collection("STOCK_TRANSFER")
-        .where("TRANSFER_TO", isEqualTo: "SalesExecutive")
-        .get();
 
-    if (data.docs.isNotEmpty) {
-      salesExecutiveStockList.clear();
-      for (var element in data.docs) {
-        Map<String, dynamic> map = element.data();
-        salesExecutiveStockList.add(StockTransferClass(
-          routeNumber: map["ROUTE_NUMBER"] ?? '',
-          regionName: map["REGION_NAME"] ?? '',
-          regionId: map["REGION_ID"] ?? '',
-          transferType: map["TRANSFER_TYPE"] ?? '',
-          transferId: map["TRANSFER_ID"] ?? '',
-          id: map["ID"] ?? '',
-          fiveGallonBottle: map["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
-          emptyFiveGallonBottle: map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-          unloadedFiveGallonBottle: map["UNLOADED_FIVE_GALLON_BOTTLE"] ?? 0,
-          unloadedEmptyFiveGallonBottle: map["UNLOADED_EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-          otherProducts: map["OTHER_PRODUCTS"] ?? {},
-          addedBy: map["ADDED_BY"] ?? '',
-          addedByType: map["ADDED_BY_TYPE"] ?? '',
-          addedDate: map["ADDED_DATE"]?.toString() ?? '',
-          transferTo: map["TRANSFER_TO"] ?? '',
-          transferStatus: map["TRANSFER_STATUS"] ?? '',
-          approvedDate: map["APPROVED_DATE"] ?? '',
-          approvedBy: map["APPROVED_BY"] ?? '',
-          approvedUserType: map["APPROVED_USER_TYPE"] ?? '',
-        ));
+  // get salesExecutive..........
+  Future<void> getStockTransferForExecutive(String executiveName) async {
+    try {
+      isLoading = true;
+      print("Starting to fetch data for executive: $executiveName");
+
+      // Clear existing data
+      loadingList.clear();
+      unloadedList.clear();
+      notifyListeners();
+
+      // Get all documents for this executive
+      var querySnapshot = await db.collection("STOCK_TRANSFER")
+          .where("SALES_EXECUTIVE_NAME", isEqualTo: executiveName)
+          .get();
+
+      print("Query returned ${querySnapshot.docs.length} documents");
+
+      if (querySnapshot.docs.isEmpty) {
+        print("No stock transfer data found for executive: $executiveName");
+        isLoading = false;
+        notifyListeners();
+        return;
       }
+
+      // Separate loaded and unloaded documents
+      List<Map<String, dynamic>> loadedDocs = [];
+      List<Map<String, dynamic>> unloadedDocs = [];
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> docData = doc.data() as Map<String, dynamic>;
+        String transferType = docData["TRANSFER_TYPE"] ?? "";
+
+        if (transferType == "LOADED") {
+          loadedDocs.add(docData);
+        } else if (transferType == "UNLOADED") {
+          unloadedDocs.add(docData);
+        }
+      }
+
+      // Process loaded documents
+      List<Map<String, dynamic>> loadedPetBottles = [];
+      List<Map<String, dynamic>> loadedAccessories = [];
+      int loadedFiveGallon = 0;
+      int loadedEmptyFiveGallon = 0;
+
+      for (var docData in loadedDocs) {
+        loadedFiveGallon += int.tryParse(docData["LOADED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+        loadedEmptyFiveGallon += int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+
+        // ഇവിടെ മാറ്റം വരുത്തുക
+        Map<String, dynamic> otherProducts = docData["OTHER_PRODUCTS"] as Map<String, dynamic>? ?? {};
+
+        List<dynamic> petBottlesList = otherProducts["PET_BOTTLES"] as List<dynamic>? ?? [];
+        for (var product in petBottlesList) {
+          if (product is Map) {
+            loadedPetBottles.add(Map<String, dynamic>.from(product));
+          }
+        }
+
+        List<dynamic> accessoriesList = otherProducts["ACCESSORIES"] as List<dynamic>? ?? [];
+        for (var product in accessoriesList) {
+          if (product is Map) {
+            loadedAccessories.add(Map<String, dynamic>.from(product));
+          }
+        }
+      }
+
+      // Process unloaded documents
+      List<Map<String, dynamic>> unloadedPetBottles = [];
+      List<Map<String, dynamic>> unloadedAccessories = [];
+      int unloadedFiveGallon = 0;
+      int unloadedEmptyFiveGallon = 0;
+
+      for (var docData in unloadedDocs) {
+        unloadedFiveGallon += int.tryParse(docData["LOADED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+        unloadedEmptyFiveGallon += int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+
+        // ഇവിടെയും മാറ്റം വരുത്തുക
+        Map<String, dynamic> otherProducts = docData["OTHER_PRODUCTS"] as Map<String, dynamic>? ?? {};
+
+        List<dynamic> petBottlesList = otherProducts["PET_BOTTLES"] as List<dynamic>? ?? [];
+        for (var product in petBottlesList) {
+          if (product is Map) {
+            unloadedPetBottles.add(Map<String, dynamic>.from(product));
+          }
+        }
+
+        List<dynamic> accessoriesList = otherProducts["ACCESSORIES"] as List<dynamic>? ?? [];
+        for (var product in accessoriesList) {
+          if (product is Map) {
+            unloadedAccessories.add(Map<String, dynamic>.from(product));
+          }
+        }
+      }
+
+      print("Loaded docs: ${loadedDocs.length}");
+      print("Unloaded docs: ${unloadedDocs.length}");
+      print("Loaded pet bottles: ${loadedPetBottles.length}");
+      print("Loaded accessories: ${loadedAccessories.length}");
+      print("Unloaded pet bottles: ${unloadedPetBottles.length}");
+      print("Unloaded accessories: ${unloadedAccessories.length}");
+
+      // Calculate remaining inventories
+      Map<String, dynamic> remainingInventory = calculateRemainingInventory(
+          StockTransferClass(
+            fiveGallonBottle: loadedFiveGallon,
+            emptyFiveGallonBottle: loadedEmptyFiveGallon,
+            unloadedFiveGallonBottle: unloadedFiveGallon,
+            unloadedEmptyFiveGallonBottle: unloadedEmptyFiveGallon,
+          ),
+          loadedPetBottles,
+          unloadedPetBottles,
+          loadedAccessories,
+          unloadedAccessories
+      );
+
+      // Set the stock transfer data
+      _stockTransferData = StockTransferClass(
+          fiveGallonBottle: remainingInventory['filledBottlesRemaining'],
+          emptyFiveGallonBottle: remainingInventory['emptyBottlesRemaining'],
+          otherProducts: {
+            "PET_BOTTLES": remainingInventory['remainingPetBottles'],
+            "ACCESSORIES": remainingInventory['remainingAccessories']
+          }
+      );
+
+      // Create LoadedClass instances for pet bottles
+      List<Map<String, dynamic>> remainingPetBottles = remainingInventory['remainingPetBottles'];
+      for (var product in remainingPetBottles) {
+        LoadedClass item = LoadedClass(
+          productId: product['productId'] ?? '',
+          productName: product['productName'] ?? '',
+          productCategory: 'Pet Bottles',
+          quantity: product['quantity'] ?? 0,
+        );
+        item.controller.text = item.quantity.toString();
+        loadingList.add(item);
+      }
+
+      // Create LoadedClass instances for accessories
+      List<Map<String, dynamic>> remainingAccessories = remainingInventory['remainingAccessories'];
+      for (var product in remainingAccessories) {
+        LoadedClass item = LoadedClass(
+          productId: product['productId'] ?? '',
+          productName: product['productName'] ?? '',
+          productCategory: 'Accessories',
+          quantity: product['quantity'] ?? 0,
+        );
+        item.controller.text = item.quantity.toString();
+        loadingList.add(item);
+      }
+
+      isLoading = false;
+      notifyListeners();
+    } catch (e, stackTrace) {
+      isLoading = false;
+      notifyListeners();
+      print("Error getting stock transfers for executive $executiveName: $e");
+      print("Stack trace: $stackTrace");
     }
+  }
+
+
+
+
+  Future<void> updateTransferStatusForSalesExecutive(String transferId, String newStatus) async {
+    try {
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("STOCK_TRANSFER", isEqualTo: "SalesExecutive")
+          .where("TRANSFER_ID", isEqualTo: transferId)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        await doc.reference.update({"TRANSFER_STATUS": newStatus});
+      }
+
+      print("Status updated successfully");
+    } catch (e) {
+      print("Error updating status: $e");
+    }
+  }
+
+
+
+  // for passing the salesExecutive loaded and unloaded to dailyClosing page....
+
+  List<Map<String, dynamic>> fiveGallonLoadingListt = [];
+  List<Map<String, dynamic>> fiveGallonUnloadingListt = [];
+  List<Map<String, dynamic>> petBottlesLoadingListt = [];
+  List<Map<String, dynamic>> petBottlesUnloadingListt = [];
+  List<Map<String, dynamic>> accessoriesLoadingListt = [];
+  List<Map<String, dynamic>> accessoriesUnloadingListt = [];
+  List<String> _transferIds = [];
+
+// Add this method to your DbProviderForStoreOperator class
+  void updateLists({
+    required List<Map<String, dynamic>> fiveGallonLoadingList,
+    required List<Map<String, dynamic>> fiveGallonUnloadingList,
+    required List<Map<String, dynamic>> petBottlesLoadingList,
+    required List<Map<String, dynamic>> petBottlesUnloadingList,
+    required List<Map<String, dynamic>> accessoriesLoadingList,
+    required List<Map<String, dynamic>> accessoriesUnloadingList,
+  }) {
+    // Update all the lists
+    this.fiveGallonLoadingListt = fiveGallonLoadingList;
+    this.fiveGallonUnloadingListt = fiveGallonUnloadingList;
+    this.petBottlesLoadingList = petBottlesLoadingList;
+    this.petBottlesUnloadingList = petBottlesUnloadingList;
+    this.accessoriesLoadingList = accessoriesLoadingList;
+    this.accessoriesUnloadingList = accessoriesUnloadingList;
+
+    // Store the transfer IDs for reference
+    _transferIds = [];
+    if (fiveGallonLoadingList.isNotEmpty || petBottlesLoadingList.isNotEmpty || accessoriesLoadingList.isNotEmpty) {
+      _transferIds.add("loaded-${DateTime.now().millisecondsSinceEpoch}");
+    }
+    if (fiveGallonUnloadingList.isNotEmpty || petBottlesUnloadingList.isNotEmpty || accessoriesUnloadingList.isNotEmpty) {
+      _transferIds.add("unloaded-${DateTime.now().millisecondsSinceEpoch}");
+    }
+
     notifyListeners();
   }
+
+
+  List<String> getAllTransferIdsss() {
+    return _transferIds;
+  }
+
 
 
 
@@ -899,6 +1105,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
+
   // for loaded and unloded data calculation for the home page route select time............
   void calculateAndUpdateRemainingStock() {
     if (stockTransferData == null) return;
@@ -944,6 +1151,17 @@ class DbProviderForStoreOperator with ChangeNotifier {
       }
     }
 
+
+    List<Map<String, dynamic>> originalLoadedPetBottles = [];
+    for (var bottle in loadedPetBottles) {
+      originalLoadedPetBottles.add(Map<String, dynamic>.from(bottle));
+    }
+
+    List<Map<String, dynamic>> originalLoadedAccessories = [];
+    for (var accessory in loadedAccessories) {
+      originalLoadedAccessories.add(Map<String, dynamic>.from(accessory));
+    }
+
     Map<String, dynamic> remainingInventory = calculateRemainingInventory(
         stockTransferData!,
         loadedPetBottles,
@@ -953,13 +1171,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
     );
 
 
-    List<Map<String, dynamic>> remainingPetBottles =
-    remainingInventory['remainingPetBottles'] as List<Map<String, dynamic>>;
-
-
     loadingList.removeWhere((item) => item.productCategory == "Pet Bottles");
 
-    for (var bottle in remainingPetBottles) {
+    for (var bottle in originalLoadedPetBottles) {
       LoadedClass newItem = LoadedClass(
         productName: bottle['productName'] ?? '',
         productCategory: 'Pet Bottles',
@@ -968,18 +1182,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
       );
 
       newItem.controller.text = newItem.quantity.toString();
-
-
       loadingList.add(newItem);
     }
 
-    List<Map<String, dynamic>> remainingAccessories =
-    remainingInventory['remainingAccessories'] as List<Map<String, dynamic>>;
-
     loadingList.removeWhere((item) => item.productCategory == "Accessories");
 
-
-    for (var accessory in remainingAccessories) {
+    for (var accessory in originalLoadedAccessories) {
       LoadedClass newItem = LoadedClass(
         productName: accessory['productName'] ?? '',
         productCategory: 'Accessories',
@@ -988,7 +1196,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       );
 
       newItem.controller.text = newItem.quantity.toString();
-
       loadingList.add(newItem);
     }
 
@@ -1117,6 +1324,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
+
 // controllers ........
   TextEditingController loadingFiveGallonBottleController = TextEditingController();
   TextEditingController loadedEmptyFiveGallonBottleController = TextEditingController();
@@ -1126,346 +1334,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
 // Unloaded Controllers
   TextEditingController unloadedFiveGallonBottleController = TextEditingController();
   TextEditingController unloadedEmptyFiveGallonBottleController = TextEditingController();
-
-  List<Map<String, dynamic>> fiveGallonLoadingList = [];
-  List<Map<String, dynamic>> fiveGallonUnloadingList = [];
-
-  void getDailyClosingDataaa(String routeName) {
-    // Fetch data from Firestore or API and populate these lists properly
-    fiveGallonLoadingList = [
-      {"productName": "Filled 5 Gallon", "quantity": 10},
-      {"productName": "Empty Five Gallon", "quantity": 5}
-    ];
-
-    fiveGallonUnloadingList = [
-      {"productName": "Filled 5 Gallon", "quantity": 3},
-      {"productName": "Empty Five Gallon", "quantity": 2}
-    ];
-    notifyListeners();
-  }
-
-  List<StockTransferClass> saleseExecutiveStockDataList = [];
-
-  void getSalesExecutiveStockDetails() async {
-    try {
-      // print("Fetching approval pending transfers...");
-
-      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', whereIn: ["Pending",])
-          .where("TRANSFER_TO", isEqualTo: "SalesExecutive")
-          .get();
-
-      saleseExecutiveStockDataList.clear();
-
-      print("Documents found: ${querySnapshot.docs.length}");
-
-      saleseExecutiveStockDataList.clear();
-      Set<String> transferIdSet = {};// track tranfer id...........
-
-      if (querySnapshot.docs.isEmpty) {
-        print("No data found for Approval Pending");
-      } else {
-        for (var doc in querySnapshot.docs) {
-          var data = doc.data() as Map<String, dynamic>;
-          print("TRANSFER_STATUS: ${data['TRANSFER_STATUS']}");
-          print("ROUTE_NUMBER: ${data['ROUTE_NUMBER']}");
-
-          String transferId = data["TRANSFER_ID"] ?? '';
-
-          if (!transferIdSet.contains(transferId)) {
-            transferIdSet.add(transferId);
-            try {
-              saleseExecutiveStockDataList.add(StockTransferClass(
-                routeNumber: data["ROUTE_NUMBER"] ?? '',
-                regionName: data["REGION_NAME"] ?? '',
-                regionId: data["REGION_ID"] ?? '',
-                transferType: data["TRANSFER_TYPE"] ?? '',
-                transferId: transferId,
-                id: data["ID"] ?? '',
-                fiveGallonBottle: data["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
-                emptyFiveGallonBottle: data["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-                otherProducts: (data["OTHER_PRODUCTS"] is List)
-                    ? {"items": List<Map<String, dynamic>>.from(data["OTHER_PRODUCTS"])}
-                    : {"items": []},
-
-                addedBy: data["ADDED_BY"] ?? '',
-                addedByType: data["ADDED_BY_TYPE"] ?? '',
-                addedDate: data["ADDED_DATE"] ?? '',
-                transferTo: data["TRANSFER_TO"] ?? '',
-                transferStatus: data["TRANSFER_STATUS"] ?? '',
-                approvedDate: data["APPROVED_DATE"] ?? '',
-                approvedBy: data["APPROVED_BY"] ?? '',
-                approvedUserType: data["APPROVED_USER_TYPE"] ?? '',
-              ));
-            } catch (e) {
-              print("Error adding document ${doc.id}: $e");
-            }
-          }
-        }
-      }
-
-      notifyListeners();
-      print("Notified listeners");
-    } catch (e) {
-      print("Error fetching approval pending transfers: $e");
-    }
-  }
-
-  StockTransferClass? selectExecutiveName;
-  void setSelectedRouteee(StockTransferClass name) async {
-    selectExecutiveName = name;
-    selectExecutiveName = null;
-    originalLoadedData = null;
-    originalUnloadedData = null;
-    notifyListeners();
-
-    if (name.transferId != null) {
-      await fetchLoadedAndUnloadedData(name.transferId!);
-    } else {
-      print("Error: transferId is null");
-    }
-
-    notifyListeners();
-  }
-  StockTransferClass? originalLoadedData;
-  StockTransferClass? originalUnloadedData;
-
-  Future<void> fetchLoadedAndUnloadedData(String transferId) async {
-    try {
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection("STOCK_TRANSFER")
-          .where("TRANSFER_ID", isEqualTo: transferId)
-          .get();
-
-      StockTransferClass? loadedData;
-      StockTransferClass? unloadedData;
-
-      for (var doc in snapshot.docs) {
-
-        var data = doc.data() as Map<String, dynamic>;
-        String transferType = data["TRANSFER_TYPE"] ?? '';
-
-        StockTransferClass transfer = StockTransferClass(
-          routeNumber: data["ROUTE_NUMBER"] ?? '',
-          regionName: data["REGION_NAME"] ?? '',
-          regionId: data["REGION_ID"] ?? '',
-          transferType: transferType,
-          transferId: data["TRANSFER_ID"] ?? '',
-          id: data["ID"] ?? '',
-          fiveGallonBottle: data["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
-          emptyFiveGallonBottle: data["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-          otherProducts: (data["OTHER_PRODUCTS"] is List)
-              ? {"items": List<Map<String, dynamic>>.from(data["OTHER_PRODUCTS"])}
-              : {"items": []},
-          addedBy: data["ADDED_BY"] ?? '',
-          addedByType: data["ADDED_BY_TYPE"] ?? '',
-          addedDate: data["ADDED_DATE"] ?? '',
-          transferTo: data["TRANSFER_TO"] ?? '',
-          transferStatus: data["TRANSFER_STATUS"] ?? '',
-          approvedDate: data["APPROVED_DATE"] ?? '',
-          approvedBy: data["APPROVED_BY"] ?? '',
-          approvedUserType: data["APPROVED_USER_TYPE"] ?? '',
-        );
-
-        if (transferType.toLowerCase() == "loaded") {
-          loadedData = transfer;
-          originalLoadedData = transfer;
-        } else if (transferType.toLowerCase() == "unloaded") {
-          unloadedData = transfer;
-          originalUnloadedData = transfer;
-        }
-      }
-
-      if (loadedData != null && unloadedData != null) {
-        calculateAndUpdateInventory(loadedData, unloadedData);
-      } else if (loadedData != null) {
-        selectExecutiveName = loadedData;
-      } else if (unloadedData != null) {
-        selectExecutiveName = unloadedData;
-      }
-
-      notifyListeners();
-    } catch (e) {
-      print("Error fetching loaded and unloaded data: $e");
-    }
-  }
-
-
-  void calculateAndUpdateInventory(StockTransferClass loaded, StockTransferClass unloaded) {
-    // Extract loaded products
-    // print("LOADED DATA: ${loaded.otherProducts}");
-    // print("UNLOADED DATA: ${unloaded.otherProducts}");
-    List<Map<String, dynamic>> loadedPetBottles = [];
-    List<Map<String, dynamic>> loadedAccessories = [];
-
-    if (loaded.otherProducts != null &&
-        loaded.otherProducts!.containsKey('items') &&
-        loaded.otherProducts!['items'] is List) {
-
-      List<dynamic> loadedProducts = loaded.otherProducts!['items'];
-
-      for (var product in loadedProducts) {
-        if (product is Map<String, dynamic>) {
-          String category = product['productCategory']?.toString() ?? '';
-          if (category == 'Pet Bottles') {
-            loadedPetBottles.add(Map<String, dynamic>.from(product));
-          } else if (category == 'Accessories') {
-            loadedAccessories.add(Map<String, dynamic>.from(product));
-          }
-        }
-      }
-    }
-
-    // Extract unloaded products
-    List<Map<String, dynamic>> unloadedPetBottles = [];
-    List<Map<String, dynamic>> unloadedAccessories = [];
-
-    if (unloaded.otherProducts != null &&
-        unloaded.otherProducts!.containsKey('items') &&
-        unloaded.otherProducts!['items'] is List) {
-
-      List<dynamic> unloadedProducts = unloaded.otherProducts!['items'];
-
-      for (var product in unloadedProducts) {
-        if (product is Map<String, dynamic>) {
-          String category = product['productCategory']?.toString() ?? '';
-          if (category == 'Pet Bottles') {
-            unloadedPetBottles.add(Map<String, dynamic>.from(product));
-          } else if (category == 'Accessories') {
-            unloadedAccessories.add(Map<String, dynamic>.from(product));
-          }
-        }
-      }
-    }
-
-    // Calculate remaining inventory
-    Map<String, List<Map<String, dynamic>>> remainingInventory =
-    calculateRemainingInventoryy(
-        loadedPetBottles,
-        unloadedPetBottles,
-        loadedAccessories,
-        unloadedAccessories
-    );
-
-    // Handle the null values and type conversion
-    int loadedFiveGallon = loaded.fiveGallonBottle ?? 0;
-    int unloadedEmptyFiveGallon = unloaded.emptyFiveGallonBottle ?? 0;
-    int remainingFiveGallon = loadedFiveGallon - unloadedEmptyFiveGallon;
-
-    // Create a new StockTransferClass with the calculated remaining inventory
-    StockTransferClass remainingTransfer = StockTransferClass(
-      routeNumber: loaded.routeNumber ?? '',
-      regionName: loaded.regionName ?? '',
-      regionId: loaded.regionId ?? '',
-      transferType: loaded.transferType ?? '',
-      transferId: loaded.transferId ?? '',
-      id: loaded.id ?? '',
-      fiveGallonBottle: remainingFiveGallon,
-      emptyFiveGallonBottle: unloadedEmptyFiveGallon,
-      otherProducts: {
-        "items": [
-          ...remainingInventory['remainingPetBottles'] ?? [],
-          ...remainingInventory['remainingAccessories'] ?? []
-        ]
-      },
-      addedBy: loaded.addedBy ?? '',
-      addedByType: loaded.addedByType ?? '',
-      addedDate: loaded.addedDate ?? '',
-      transferTo: loaded.transferTo ?? '',
-      transferStatus: loaded.transferStatus ?? '',
-      approvedDate: loaded.approvedDate ?? '',
-      approvedBy: loaded.approvedBy ?? '',
-      approvedUserType: loaded.approvedUserType ?? '',
-    );
-
-    // Update selectedRoutee with the calculated remaining inventory
-    selectExecutiveName = remainingTransfer;
-    // print("REMAINING INVENTORY: $remainingInventory");
-  }
-
-
-  int getQuantityForProduct(dynamic data, String productName) {
-    if (data == null || data.otherProducts == null) return 0;
-
-    for (var product in data.otherProducts['items']) {
-      if (product['productName'] == productName) {
-        return product['quantity'] ?? 0;
-      }
-    }
-    return 0;
-  }
-
-  Map<String, List<Map<String, dynamic>>> calculateRemainingInventoryy(
-      List<Map<String, dynamic>> loadedPetBottles,
-      List<Map<String, dynamic>> unloadedPetBottles,
-      List<Map<String, dynamic>> loadedAccessories,
-      List<Map<String, dynamic>> unloadedAccessories
-      ) {
-    // Create maps to track quantities by product ID
-    Map<String, Map<String, dynamic>> petBottlesMap = {};
-    Map<String, Map<String, dynamic>> accessoriesMap = {};
-
-    // Process loaded Pet Bottles
-    for (var product in loadedPetBottles) {
-      String productName = product['productName'] ?? '';
-      int quantity = int.tryParse(product['quantity']?.toString() ?? '0') ?? 0;
-
-      petBottlesMap[productName] = {
-        'productId': productName,
-        'productName': product['productName'] ?? '',
-        'productCategory': 'Pet Bottles',
-        'quantity': quantity
-      };
-    }
-
-    // Subtract unloaded Pet Bottles
-    for (var product in unloadedPetBottles) {
-      String productName = product['productName'] ?? '';
-      int quantity = int.tryParse(product['quantity']?.toString() ?? '0') ?? 0;
-
-      if (petBottlesMap.containsKey(productName)) {
-        petBottlesMap[productName]!['quantity'] =
-            (petBottlesMap[productName]!['quantity'] as int) - quantity;
-      }
-    }
-
-
-    // Same for accessories
-    for (var product in loadedAccessories) {
-      String productName = product['productName'] ?? '';
-      int quantity = int.tryParse(product['quantity']?.toString() ?? '0') ?? 0;
-
-      accessoriesMap[productName] = {
-        'productId': productName,
-        'productName': product['productName'] ?? '',
-        'productCategory': 'Accessories',
-        'quantity': quantity
-      };
-    }
-
-    for (var product in unloadedAccessories) {
-      String productName = product['productName'] ?? '';
-      int quantity = int.tryParse(product['quantity']?.toString() ?? '0') ?? 0;
-
-      if (accessoriesMap.containsKey(productName)) {
-        accessoriesMap[productName]!['quantity'] =
-            (accessoriesMap[productName]!['quantity'] as int) - quantity;
-      }
-    }
-
-    // Convert maps back to lists
-    List<Map<String, dynamic>> remainingPetBottles =
-    petBottlesMap.values.where((item) => (item['quantity'] as int) > 0).toList();
-
-    List<Map<String, dynamic>> remainingAccessories =
-    accessoriesMap.values.where((item) => (item['quantity'] as int) > 0).toList();
-
-    return {
-      'remainingPetBottles': remainingPetBottles,
-      'remainingAccessories': remainingAccessories
-    };
-  }
 
 
 }

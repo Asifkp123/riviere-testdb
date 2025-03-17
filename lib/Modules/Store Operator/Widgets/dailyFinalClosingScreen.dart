@@ -189,7 +189,7 @@ class Dailyfinalclosingscreen extends StatelessWidget {
                             loadedCount = loadedItem["quantity"] ?? 0;
                           }
 
-                          // ✅ Find Unloaded Quantity (Red Side)
+
                           int unloadedCount = 0;
                           var unloadedItem = fiveGallonUnloadingList.firstWhere(
                                   (e) => e["productName"] == productName,
