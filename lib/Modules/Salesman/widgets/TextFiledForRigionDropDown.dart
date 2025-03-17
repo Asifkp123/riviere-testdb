@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
+import '../../Admin(web)/controllers/admin_controllers.dart';
+import '../../Admin(web)/models/adminModels.dart';
+import '../controllers/customerDetailScreenController.dart';
 
 class TextFormField_Widget_for_RegionDropDown extends StatefulWidget {
   final TextEditingController? controller;
@@ -142,6 +147,86 @@ class _TextFormField_Widget_for_RegionDropDownState
             ),
           ),
       ],
+    );
+  }
+}
+
+///stateless regionDropDown
+
+class TextFormFieldWidgetForRegionDropDown extends StatelessWidget {
+  final String title;
+  final Color titleColor;
+  final Color borderColor;
+  final String? Function(String?)? validator;
+
+  const TextFormFieldWidgetForRegionDropDown({
+    super.key,
+    required this.title,
+    required this.titleColor,
+    required this.borderColor,
+    this.validator,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer2<CustomerdetailscreenProvider, AdminProvider>(
+      builder: (context, customerProvider, adminProvider, _) {
+        // Check if the region list is empty and log some debug info
+        print("Region list length: ${adminProvider.regionModelList.length}");
+        print("Building dropdown...");
+        print("Is loading: ${customerProvider.isLoading}");
+        print("Region list length: ${adminProvider.regionModelList.length}");
+
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: TextStyle(
+                color: titleColor,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 8),
+           DropdownButtonFormField<String>(
+              value: customerProvider.selectedRegionId,
+              decoration: InputDecoration(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: borderColor),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: borderColor),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(color: borderColor),
+                ),
+                filled: true,
+                fillColor: Colors.white,
+              ),
+              hint: const Text("Select Region"),
+              validator: validator,
+              items: adminProvider.regionModelList.map((RegionModel item) {
+                print("item"+item.regionName);
+                return DropdownMenuItem<String>(
+                  value: item.regionName, // Changed from regionId to id
+                  child: Text(item.regionName), // Changed from regionName to name
+                );
+              }).toList(),
+              onChanged: (String? newValue) {
+
+                customerProvider.updateSelectedRegion(newValue);
+                print("dnfbdfg"+newValue!);
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 }

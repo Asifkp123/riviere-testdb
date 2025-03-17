@@ -380,6 +380,10 @@ class AdminProvider with ChangeNotifier {
             regionModelList.add(
                 RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
           }
+          if (selectedRegion != null &&
+              regionModelList.any((region) => region.regionId == selectedRegion)) {
+            selectedRegionId = selectedRegion;
+          }
         }
         notifyListeners();
       },

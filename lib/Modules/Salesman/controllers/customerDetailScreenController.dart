@@ -3,6 +3,11 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 class CustomerdetailscreenProvider with ChangeNotifier {
+
+
+
+
+
   DateTime? _selectedfromDate; // Default to current date
 
   // Getter
@@ -225,5 +230,23 @@ class CustomerdetailscreenProvider with ChangeNotifier {
     _selectedCategory = category;
     notifyListeners(); // Notify listeners to rebuild the UI
   }
+
+
+  ///region dropdown for customerDetails
+
+  String? selectedRegionId;
+  bool isLoading = false;
+
+  void updateSelectedRegion(String? newValue) {
+    selectedRegionId = newValue;
+    notifyListeners();
+  }
+
+  void setSelectedRegion(String? regionId) {
+    selectedRegionId = regionId;
+    notifyListeners();
+  }
+
+
 }
 
