@@ -18,11 +18,6 @@ class ClosedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Map<String, dynamic>> items = [
-      {"label": "Mini Water Dispenser", "count": 3},
-      {"label": "Bottle Rak", "count": 1},
-      {"label": "330 ml x 24 Pcs", "count": 5},
-    ];
 
     final List<String> gallonBottleImg = [
       'assets/bottleFilled_Img.png',

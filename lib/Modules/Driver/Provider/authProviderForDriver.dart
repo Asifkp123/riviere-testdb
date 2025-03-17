@@ -11,6 +11,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'Driver_provider.dart';
 
@@ -306,6 +307,8 @@ class AuthProviderForDriver with ChangeNotifier {
 
         final driverProvider = Provider.of<DriverProvider>(context, listen: false);
         bool loginSuccess = await driverProvider.checkDriverLogin(context);
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setString('staff_phone', _mobileNumber);
 
         if (loginSuccess) {
           Navigator.pushReplacement(

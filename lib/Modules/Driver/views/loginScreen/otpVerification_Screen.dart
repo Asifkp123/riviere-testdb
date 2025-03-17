@@ -211,6 +211,7 @@ class _OtpVerificationScreenDriverState
                   : () async{
                 await authProvider.login(context);
                       await value2.checkDriverLogin(context);
+                       value2.loadSavedData();
                     },
               child: authProvider.isLoading
                   ? const SizedBox(

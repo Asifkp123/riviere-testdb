@@ -1007,6 +1007,7 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
 
 
 class RouteListWidget extends StatelessWidget {
+
   final StaffDetailsClass? currentStaffDetails;
   final TextEditingController searchController = TextEditingController();
   final ValueNotifier<List<String>> filteredRoutesNotifier = ValueNotifier([]);
@@ -1016,10 +1017,9 @@ class RouteListWidget extends StatelessWidget {
     filteredRoutesNotifier.value = userRoutes;
   }
 
-  // New method to get route status from Firebase
   Future<String> getRouteStatus(String routeName) async {
     try {
-      // Query all transfers for this route
+
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
           .where("ROUTE_NUMBER", isEqualTo: routeName)
@@ -1027,10 +1027,7 @@ class RouteListWidget extends StatelessWidget {
 
       // Default status if no documents or mixed statuses
       String status = "Pending";
-
-      // Check if all documents have the same status
       if (querySnapshot.docs.isNotEmpty) {
-        // Get status of first document
         String firstStatus = (querySnapshot.docs.first.data()
         as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
 
@@ -1051,6 +1048,8 @@ class RouteListWidget extends StatelessWidget {
       return "Pending"; // Default fallback
     }
   }
+
+
   void _navigateToScreen(BuildContext context, String routeName, String status) {
     if (status == "Pending") {
       // Pending status => RouteScreen_StoreOperator
@@ -1150,14 +1149,13 @@ class RouteListWidget extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final routeName = filteredRoutes[index];
 
-                      // Use FutureBuilder to get and display the route status
+
                       return FutureBuilder<String>(
                           future: getRouteStatus(routeName),
                           builder: (context, snapshot) {
-                            // Default to Pending if we don't have data yet
+
                             String status = snapshot.data ?? "Pending";
 
-                            // Apply different colors based on status
                             Color statusColor = Colors.red;
                             if (status == "Approval Pending") {
                               statusColor = Colors.orange;
@@ -1209,7 +1207,7 @@ class RouteListWidget extends StatelessWidget {
                                     ),
                                     InkWell(
                                       onTap: () {
-
+                                     value.getTransferDataForRoute(routeName);
                                         _navigateToScreen(context, routeName, status);
                                       },
                                       child: FittedBox(

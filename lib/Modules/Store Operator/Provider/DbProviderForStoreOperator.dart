@@ -20,7 +20,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
    getRoutes();
   getAllProducts();
    getAllStaffDetails();
-   getStockTranfer();
+   // getStockTranfer();
   }
 
 
@@ -71,8 +71,29 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   void selectType(String value) {
     _selected = value;
+    _selected = value;
     _isRouteSelected = true;
     _selectedRoute = value;
+    notifyListeners();
+  }
+  // salesExecutive dropdown......
+
+  void selectExecutive(String name) {
+    _selectedExecutive = name;
+
+    // Find the executive details based on the selected name
+    if (name.isNotEmpty && currentStaffDetails != null) {
+      String region = currentStaffDetails!.staffRegion;
+      List<StaffDetailsClass> executives = regionSalesExecutives[region] ?? [];
+
+      _selectedExecutiveDetails = executives.firstWhere(
+            (exec) => exec.staffName == name,
+        orElse: () => null as StaffDetailsClass,
+      );
+    } else {
+      _selectedExecutiveDetails = null;
+    }
+
     notifyListeners();
   }
 
@@ -102,14 +123,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   // selection staff type..........
 
-  String _staffType = '';
-
+  String _staffType = "SalesExecutive";
+  String _selectedExecutive = '';
+  StaffDetailsClass? _selectedExecutiveDetails;
   String get staffType => _staffType;
+  String get selectedExecutive => _selectedExecutive;
+  StaffDetailsClass? get selectedExecutiveDetails => _selectedExecutiveDetails;
 
   void selectStaffType(String value) {
     _staffType = value;
+    _selected = '';
+    _selectedExecutive = '';
+    _selectedExecutiveDetails = null;
     notifyListeners();
   }
+
 
   // get Products............
 
@@ -270,7 +298,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
-  void addStockTranfer(String transferBy) {
+  void addStockTranfer() {
 
     String documentId = DateTime.now().millisecondsSinceEpoch.toString();
     String loadedTransferId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
@@ -278,20 +306,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     String commonId = DateTime.now().add(Duration(milliseconds: 3)).millisecondsSinceEpoch.toString();
 
 
-    String regionName = currentStaffDetails?.staffRegion ?? "Unknown Region";
-    String regionId = currentStaffDetails?.staffRegionId ?? "Unknown Region ID";
-
-    if (currentStaffDetails == null) {
-      debugPrint("Error: currentStaffDetails is null");
-      return;
-    }
-
-    String collectionName = transferBy == "driver"
-        ? "DRIVER_STOCK_TRANSFER"
-        : transferBy == "storeOperator"
-        ? "STORE_OPERATOR_STOCK_TRANSFER"
-        : "STOCK_TRANSFER"; // Default to STOCK_TRANSFER if no match
-
+    String regionName = currentStaffDetails!.staffRegion;
+    String regionId = currentStaffDetails!.staffRegionId;
 
     // Initialize OTHER PRODUCTS array
     List<Map<String, dynamic>> loadedProducts = [];
@@ -304,7 +320,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     // Check unloaded products
     List<UnloadedClass> unloadedProductsWithQuantity = unloadedList.where((product) =>
     product.controller.text.isNotEmpty && int.parse(product.controller.text) > 0).toList();
-
 
     // Add loaded products
     if (loadedProductsWithQuantity.isNotEmpty) {
@@ -336,7 +351,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     // Create document(s) in Firebase
     if (loadedProductsWithQuantity.isNotEmpty) {
-      db.collection(collectionName).doc(documentId).set({
+      db.collection("STOCK_TRANSFER").doc(documentId).set({
         "ROUTE_NUMBER": selectedRoute,
         "REGION_NAME": regionName,
         "REGION_ID": regionId,
@@ -346,7 +361,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "LOADED_FIVE_GALLON_BOTTLE": int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
         "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
         "OTHER_PRODUCTS": loadedProducts,
-        "ADDED_BY": 'sreerag',
+        "ADDED_BY": currentStaffDetails?.staffId,
         "ADDED_BY_TYPE": '',
         "ADDED_DATE": DateTime.now().millisecondsSinceEpoch.toString(),
         "TRANSFER_TO": staffType,
@@ -358,19 +373,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
 
     if (unloadedProductsWithQuantity.isNotEmpty) {
-      db.collection(collectionName).doc(DateTime.now().millisecondsSinceEpoch.toString()).set({
+      db.collection("STOCK_TRANSFER").doc(DateTime.now().millisecondsSinceEpoch.toString()).set({
         "ROUTE_NUMBER": selectedRoute,
         "REGION_NAME": regionName,
         "REGION_ID": regionId,
         "TRANSFER_TYPE": "UNLOADED",
         "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedTransferId,
-        "ID": DateTime.now().millisecondsSinceEpoch.toString(),
+        "ID": documentId,
         "LOADED_FIVE_GALLON_BOTTLE": int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
         "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
         "OTHER_PRODUCTS": unloadedProducts,
-        "ADDED BY": 'sreerag',
+        "ADDED BY": currentStaffDetails?.staffJobRole,
         "ADDED_BY TYPE": '',
-        "ADDED_DATE": DateTime.now().millisecondsSinceEpoch,
+        "ADDED_DATE":DateTime.now().millisecondsSinceEpoch.toString(),
         "TRANSFER_TO": staffType,
         "TRANSFER_STATUS": "PENDING",
         "APPROVED_DATE": '',
@@ -393,43 +408,121 @@ class DbProviderForStoreOperator with ChangeNotifier {
     unloadedFiveGallonBottleController.clear();
     unloadedEmptyFiveGallonBottleController.clear();
   }
+// Add this property to your class
+  StockTransferClass? stockTransferDataRoute;
 
-  // getStockTranfer...
-
-  List<StockTransferClass> stockTranferList = [];
-
-  Future<void> getStockTranfer() async {
+  Future<void> getTransferDataForRoute(String routeName) async {
     try {
-      var data = await db.collection("STOCK_TRANSFER").get();
 
-      stockTranferList.clear();
-      for (var doc in data.docs) {
-        stockTranferList.add(StockTransferClass(
-          routeNumber: doc["ROUTE_NUMBER"] ?? '',
-          regionName: doc["REGION_NAME"] ?? '',
-          regionId: doc["REGION_ID"] ?? '',
-          transferType: doc["TRANSFER_TYPE"] ?? '',
-          transferId: doc["TRANSFER_ID"] ?? '',
-          id: doc["ID"] ?? '',
-          fiveGallonBottle: doc["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
-          emptyFiveGallonBottle: doc["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-          otherProducts: doc["OTHER_PRODUCTS"] ?? [],
-          addedBy: doc["ADDED_BY"] ?? '',
-          addedByType: doc["ADDED_BY_TYPE"] ?? '',
-          addedDate: doc["ADDED_DATE"] ?? '',
-          transferTo: doc["TRANSFER_TO"] ?? '',
-          transferStatus: doc["TRANSFER_STATUS"] ?? '',
-          approvedDate: doc["APPROVED_DATE"] ?? '',
-          approvedBy: doc["APPROVED_BY"] ?? '',
-          approvedUserType: doc["APPROVED_USER_TYPE"] ?? '',
-        ));
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("ROUTE_NUMBER", isEqualTo: routeName)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+
+        final doc = querySnapshot.docs.first;
+        final data = doc.data() as Map<String, dynamic>;
+
+        // Create a StockTransferClass object from the document data
+        stockTransferDataRoute = StockTransferClass(
+          transferId: doc.id,
+          routeNumber: data['ROUTE_NUMBER'] ?? '',
+          regionId: data['ROUTE_ID'] ?? '',
+          addedDate: data['DATE'] ?? '',
+          transferStatus: data['TRANSFER_STATUS'] ?? 'Pending',
+
+          fiveGallonBottle: data['FIVE_GALLON_BOTTLE'] ?? 0,
+          emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+
+          unloadedFiveGallonBottle: data['UNLOADED_FIVE_GALLON_BOTTLE'] ?? 0,
+          unloadedEmptyFiveGallonBottle: data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+        );
+
+        print("Loaded transfer data for route: $routeName");
+        print("unloadedFiveGallonBottle: ${stockTransferData?.unloadedFiveGallonBottle}");
+        print("unloadedEmptyFiveGallonBottle: ${stockTransferData?.unloadedEmptyFiveGallonBottle}");
+
+
+        await getProductsForTransfer(doc.id);
+      } else {
+        print("No transfer data found for route: $routeName");
       }
 
-      print("Stock Transfer Data Loaded ${stockTranferList.length}");
+      notifyListeners();
     } catch (e) {
-      print("Error get  stock transfers $e");
+      print("Error loading transfer data for route $routeName: $e");
     }
   }
+
+
+  Future<void> getProductsForTransfer(String transferId) async {
+    try {
+      // Clear existing lists
+      petBottlesLoadingList.clear();
+      accessoriesLoadingList.clear();
+      petBottlesUnloadingList.clear();
+      accessoriesUnloadingList.clear();
+
+      // Query loaded products
+      final loadedProductsSnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .doc(transferId)
+          .collection("LOADED_PRODUCTS")
+          .get();
+
+      for (var doc in loadedProductsSnapshot.docs) {
+        final data = doc.data();
+        final category = data['PRODUCT_CATEGORY'] ?? '';
+
+        Map<String, dynamic> productMap = {
+          "productId": data['PRODUCT_ID'] ?? '',
+          "productName": data['PRODUCT_NAME'] ?? '',
+          "productImage": data['PRODUCT_IMAGE'] ?? '',
+          "quantity": data['QUANTITY'] ?? 0,
+          "productCategory": category,
+        };
+
+        if (category == "Pet Bottles") {
+          petBottlesLoadingList.add(productMap);
+        } else if (category == "Accessories") {
+          accessoriesLoadingList.add(productMap);
+        }
+      }
+
+      // Query unloaded products
+      final unloadedProductsSnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .doc(transferId)
+          .collection("UNLOADED_PRODUCTS")
+          .get();
+
+      for (var doc in unloadedProductsSnapshot.docs) {
+        final data = doc.data();
+        final category = data['PRODUCT_CATEGORY'] ?? '';
+
+        Map<String, dynamic> productMap = {
+          "productId": data['PRODUCT_ID'] ?? '',
+          "productName": data['PRODUCT_NAME'] ?? '',
+          "productImage": data['PRODUCT_IMAGE'] ?? '',
+          "quantity": data['QUANTITY'] ?? 0,
+          "productCategory": category,
+        };
+
+        if (category == "Pet Bottles") {
+          petBottlesUnloadingList.add(productMap);
+        } else if (category == "Accessories") {
+          accessoriesUnloadingList.add(productMap);
+        }
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error loading products for transfer $transferId: $e");
+    }
+  }
+
+
 
 // just show for user selected procudt calculation...........
 

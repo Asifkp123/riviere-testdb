@@ -150,7 +150,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                     },
                     child: InkWell(
                       onTap: () {
-                        value.addStockTranfer("storeOperator");
+                        value.addStockTranfer();
                         callNextReplacement( NavBar_storeOparator(), context);
                       },
                       child: Container(

@@ -1135,7 +1135,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', whereIn: ["Approval Pending", "Closed"]) //🔥 "Closed" Status Add ചെയ്തു
+          .where('TRANSFER_STATUS', whereIn: ["Approval Pending", "Closed"])
           .get();
 
       storeManagerAprovePendingList.clear();
@@ -1155,7 +1155,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           String transferId = data["TRANSFER_ID"] ?? '';
 
-          if (!transferIdSet.contains(transferId)) { // check tranfer id for loaded and unloaded at a same time.....
+          if (!transferIdSet.contains(transferId)) {
             transferIdSet.add(transferId);
             try {
               storeManagerAprovePendingList.add(StockTransferClass(

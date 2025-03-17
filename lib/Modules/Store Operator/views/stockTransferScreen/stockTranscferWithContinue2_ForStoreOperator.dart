@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOper
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Providers/storeManagerProvider.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../Admin(web)/models/adminModels.dart';
 import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
 import '../../StockTransferDetalPage.dart';
 import '../../Widgets/specialOrderSection.dart';
@@ -60,10 +61,77 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     color: grey5454,
                   ),
                 ),
+                sizedBoxHT15,
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => value.selectStaffType('SalesExecutive'),
+                          child: Container(
+                            height: 35,
+                            decoration: BoxDecoration(
+                              color: value.staffType == 'SalesExecutive' ? Color(0xFF008ED0) : Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.12),
+                                  blurRadius: 5,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Text(
+                                'SalesExecutive',
+                                style: TextStyle(
+                                  color: value.staffType == 'SalesExecutive' ? Colors.white : Color(0xFF111111),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => value.selectStaffType('Route'),
+                          child: Container(
+                            height: 35,
+                            decoration: BoxDecoration(
+                              color: value.staffType == 'Route' ? Color(0xFF008ED0) : Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.12),
+                                  blurRadius: 5,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Text(
+                                'Route',
+                                style: TextStyle(
+                                  color: value.staffType == 'Route' ? Colors.white : Color(0xFF111111),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
 
                 //Route DropDown
                 sizedBoxHT8,
-                  Container(
+                value.staffType == 'SalesExecutive'
+                    ? SalesExecutiveDropdown()
+
+               : Container(
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(14),
@@ -186,73 +254,10 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   ),
 
                 // staff selection...........
-                sizedBoxHT15,
-                  if (value.selectedRoute  != '') ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => value.selectStaffType('SalesExecutive'),
-                          child: Container(
-                            height: 35,
-                            decoration: BoxDecoration(
-                              color: value.staffType == 'SalesExecutive' ? Color(0xFF008ED0) : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.12),
-                                  blurRadius: 5,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Text(
-                                'SalesExecutive',
-                                style: TextStyle(
-                                  color: value.staffType == 'SalesExecutive' ? Colors.white : Color(0xFF111111),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT10,
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => value.selectStaffType('Driver'),
-                          child: Container(
-                            height: 35,
-                            decoration: BoxDecoration(
-                              color: value.staffType == 'Driver' ? Color(0xFF008ED0) : Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.12),
-                                  blurRadius: 5,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Text(
-                                'Driver',
-                                style: TextStyle(
-                                  color: value.staffType == 'Driver' ? Colors.white : Color(0xFF111111),
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+
 
                   sizedBoxHT20,
-                if (value.selectedRoute  != '') ...[
+                if (value.selectedRoute  != ''|| value.staffType == 'SalesExecutive') ...[
                   // SpecialOrderRequestForStoreOperator(
                   //   backgroundColor: whiteFFFF,
                   //   itemBackgroundColor: whiteF7F7,
@@ -548,7 +553,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     ),
                   sizedBoxHT40
                 ],
-              ]]),
+              ]),
             ),
           ),
           bottomNavigationBar: value.selectedRoute != ''
@@ -656,6 +661,153 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
 
         );
       }
+    );
+  }
+}
+
+
+
+class SalesExecutiveDropdown extends StatelessWidget {
+  final TextEditingController controller = TextEditingController();
+
+  SalesExecutiveDropdown({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+
+    return Consumer<DbProviderForStoreOperator>(
+      builder: (context, provider, child) {
+        // Get the current region from provider
+        String currentRegion = provider.currentStaffDetails?.staffRegion ?? '';
+
+        // Get the list of sales executives for this region
+        List<StaffDetailsClass> salesExecutives =
+            provider.regionSalesExecutives[currentRegion] ?? [];
+
+        // Get list of sales executive names for dropdown
+        List<String> executiveNames = salesExecutives
+            .map((exec) => exec.staffName)
+            .toList();
+
+        if (executiveNames.isEmpty) {
+          executiveNames = ['No sales executives found'];
+        }
+
+        return Container(
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Autocomplete<String>(
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              if (executiveNames.isEmpty) {
+                return ['No sales executives found'];
+              }
+              return executiveNames.where((String name) =>
+                  name.toLowerCase().contains(textEditingValue.text.toLowerCase()))
+                  .toList();
+            },
+            displayStringForOption: (String option) => option,
+            fieldViewBuilder: (BuildContext context,
+                TextEditingController fieldTextEditingController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted) {
+              return TextField(
+                textAlign: TextAlign.left,
+                focusNode: fieldFocusNode,
+                controller: fieldTextEditingController,
+                onTap: () {
+                  if (fieldTextEditingController.text.isEmpty) {
+                    fieldFocusNode.requestFocus();
+                  }
+                },
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 20, vertical: 0),
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    borderSide: BorderSide.none,
+                  ),
+                  hintText: "Select Sales Executive",
+                  hintStyle: TextStyle(
+                    color: grey5454,
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    fontWeight: wt500,
+                    height: 0,
+                  ),
+                  suffixIcon: provider.selectedExecutive.isEmpty
+                      ? GestureDetector(
+                    onTap: () async {
+                      fieldFocusNode.requestFocus();
+                    },
+                    child: const Icon(Icons.keyboard_arrow_down,
+                        color: grey5454),
+                  )
+                      : GestureDetector(
+                    onTap: () {
+                      provider.selectExecutive('');
+                      fieldTextEditingController.clear();
+                    },
+                    child: const Icon(Icons.clear,
+                        size: 19, color: grey5454),
+                  ),
+                ),
+                style: TextStyle(fontWeight: wt400, fontSize: 14),
+              );
+            },
+            onSelected: (String selection) {
+              provider.selectExecutive(selection);
+              FocusScope.of(context).unfocus();
+            },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: Colors.white,
+                    ),
+                    width: width - 20,
+                    height: 200,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(10.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+
+                        return GestureDetector(
+                          onTap: () {
+                            onSelected(option);
+                          },
+                          child: Container(
+                            color: Colors.white,
+                            height: 50,
+                            width: width - 30,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(option,
+                                    style: TextStyle(
+                                        fontWeight: wt500, color: grey5454)),
+                                const SizedBox(height: 10),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }

@@ -30,7 +30,7 @@ class Dailyfinalclosingscreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-
+    //
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (routeName != null) {
         provider.getDailyClosingData(routeName!);
@@ -48,21 +48,7 @@ class Dailyfinalclosingscreen extends StatelessWidget {
 
           'Empty Five Gallon',
     ];
-    final List<Map<String, dynamic>> accessoriesData = [
-      {
-        "image": 'assets/hot&Cool Dispenser.png',
-      },
-      {"image": 'assets/bottleRak.png', "text": 'Bottle Rak', "count": '20'},
-      {
-        "image": 'assets/icons/miniwaterdispenser.png',
 
-      },
-      {"image": 'assets/manual pump.png', "text": 'Manual Pump', "count": '15'},
-      {
-        "image": 'assets/Tissue.png',
-
-      },
-    ];
 
 
     final List<String> petBottleImg = [
@@ -110,15 +96,19 @@ class Dailyfinalclosingscreen extends StatelessWidget {
 
         return Consumer<DbProviderForStoreOperator>(
           builder: (context1,value,child) {
+            print("DEBUG: unloadedFiveGallonBottle = ${value.stockTransferDataRoute?.unloadedFiveGallonBottle}");
+            print("DEBUG: unloadedEmptyFiveGallonBottle = ${value.stockTransferDataRoute?.unloadedEmptyFiveGallonBottle}");
+
             List<Map<String, dynamic>> fiveGallonLoadingList = [
-              {"productName": "Filled 5 Gallon", "quantity": value.stockTransferData?.fiveGallonBottle ?? 0},
-              {"productName": "Empty Five Gallon", "quantity": value.stockTransferData?.emptyFiveGallonBottle ?? 0}
+              {"productName": "Filled 5 Gallon", "quantity": value.stockTransferDataRoute?.fiveGallonBottle ?? 0},
+              {"productName": "Empty Five Gallon", "quantity": value.stockTransferDataRoute?.emptyFiveGallonBottle ?? 0}
             ];
 
             List<Map<String, dynamic>> fiveGallonUnloadingList = [
-              {"productName": "Filled 5 Gallon", "quantity": value.stockTransferData?.unloadedFiveGallonBottle ?? 0},
-              {"productName": "Empty Five Gallon", "quantity": value.stockTransferData?.unloadedEmptyFiveGallonBottle ?? 0}
+              {"productName": "Filled 5 Gallon", "quantity": value.stockTransferDataRoute?.unloadedFiveGallonBottle ?? 0},
+              {"productName": "Empty Five Gallon", "quantity": value.stockTransferDataRoute?.unloadedEmptyFiveGallonBottle ?? 0}
             ];
+
             return Scaffold(
                 backgroundColor: whiteF7F7,
                 appBar: Appbar_Widget(
