@@ -71,6 +71,8 @@ class RouteDetails {
   String routeId;
   String routeNo;
   String region;
+  final String regionId;
+
   String routeName;
   String addedBy;
   DateTime addedDate;
@@ -79,7 +81,8 @@ class RouteDetails {
     this.routeId,
     this.routeNo,
     this.region,
-    this.routeName,
+      this.regionId,
+      this.routeName,
     this.addedBy,
     this.addedDate,
   );
@@ -218,6 +221,7 @@ class LocationsModel {
   String locationId;
   String locationName;
   String regionName;
+
   String routeNo;
   LocationsModel(
       this.locationId, this.locationName, this.regionName, this.routeNo);

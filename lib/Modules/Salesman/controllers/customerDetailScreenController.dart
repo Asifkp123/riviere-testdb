@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
 
@@ -258,38 +259,46 @@ class CustomerdetailscreenProvider with ChangeNotifier {
 
   List<RouteDetails> routeDetailsList =[];
 
-  Future<void> getRouteDetails(String regionId) async {
+  Future<void> getRouteDetails(String regionId,BuildContext context) async {
     try {
-      print("dhfbsdghvdghvgdsv");
-      print(routeDetailsList.toList());
-      QuerySnapshot querySnapshot = await db.collection("ROUTES").where("REGION_ID",isEqualTo: regionId).get();
+      QuerySnapshot querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        print("hjhjjj"+routeDetailsList.toString());
-        routeDetailsList.clear(); // ✅ Clear old data
+        List<RouteDetails> routes = [];
 
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
-          routeDetailsList.add(RouteDetails(
+          routes.add(RouteDetails(
             map["ROUTE_ID"] ?? '',
             map["ROUTE_NO"] ?? '',
             map["REGION_NAME"] ?? '',
+            map["REGION_ID"] ?? '',
             map["ROUTE_NAME"] ?? '',
             map["ADDED_BY"] ?? '',
             (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           ));
         }
-        print("sdkjfjdf"+routeDetailsList.toString());
-        notifyListeners(); // ✅ Notify UI updates
-      } else {
-        print("No routes found in Firestore.");
 
+        // Update the AdminProvider's filteredRoutes1
+        final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+
+        adminProvider.filteredRoutes1 = routes;
+        adminProvider.notifyListeners();
+      } else {
+        print("No routes found for this region.");
+        // Clear routes if none found
+        final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+
+        adminProvider.filteredRoutes1 = [];
+        adminProvider.notifyListeners();
       }
     } catch (e) {
-      print("Error fetching routes: $e");
+      print("Error fetching routes by region: $e");
     }
-    notifyListeners();
   }
 
   void updateSelectedRoute(String? newValue) {

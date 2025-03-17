@@ -3894,6 +3894,7 @@ class AdminProvider with ChangeNotifier {
             map["ROUTE_ID"] ?? '',
             map["ROUTE_NO"] ?? '',
             map["REGION_NAME"] ?? '',
+            map["REGION_ID"] ?? '',
             map["ROUTE_NAME"] ?? '',
             map["ADDED_BY"] ?? '',
             (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -4714,13 +4715,23 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
-  List<RouteDetails> allRoutes = []; // Full route list from Firestore
-  List<RouteDetails> filteredRoutes1 = [];
   void filterRoutesByRegion(String regionId) {
-    filteredRoutes1 = allRoutes.where((route) => route.region == regionId).toList();
+    if (regionId.isEmpty) {
+      filteredRoutes1 = []; // Clear routes if no region selected
+    } else {
+      // Filter routes where the region ID matches the selected region
+      filteredRoutes1 = routeDetailsList
+          .where((route) => route.regionId == regionId)
+          .toList();
+    }
     notifyListeners();
   }
+
+  List<RouteDetails> filteredRoutes1 = [];
+
+
+
+
 
 
 }

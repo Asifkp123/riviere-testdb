@@ -171,6 +171,13 @@ class TextFormFieldWidgetForRegionDropDown extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer2<CustomerdetailscreenProvider, AdminProvider>(
       builder: (context, customerProvider, adminProvider, _) {
+        // Ensure there are no duplicate region IDs in the list
+        final uniqueRegions = <String, RegionModel>{};
+        for (var region in adminProvider.regionModelList) {
+          uniqueRegions[region.regionId] = region;
+        }
+        final uniqueRegionList = uniqueRegions.values.toList();
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -186,16 +193,13 @@ class TextFormFieldWidgetForRegionDropDown extends StatelessWidget {
             ButtonTheme(
               alignedDropdown: true,
               child: DropdownButtonFormField<String>(
-                value: customerProvider.selectedRegionId,
+                // value: customerProvider.selectedRegionId,
                 alignment: Alignment.centerLeft,
                 isExpanded: true,
                 menuMaxHeight: 300,
-                // Force dropdown to show below with this property
                 dropdownColor: Colors.white,
-                // Set dropdown direction to always show below
-                // The key change is here:
                 selectedItemBuilder: (BuildContext context) {
-                  return adminProvider.regionModelList.map<Widget>((RegionModel item) {
+                  return uniqueRegionList.map<Widget>((RegionModel item) {
                     return Container(
                       alignment: Alignment.centerLeft,
                       child: Text(
@@ -229,7 +233,7 @@ class TextFormFieldWidgetForRegionDropDown extends StatelessWidget {
                 ),
                 hint: const Text("Select Region"),
                 validator: validator,
-                items: adminProvider.regionModelList.map((RegionModel item) {
+                items: uniqueRegionList.map((RegionModel item) {
                   return DropdownMenuItem<String>(
                     value: item.regionId,
                     child: Text(
@@ -244,12 +248,11 @@ class TextFormFieldWidgetForRegionDropDown extends StatelessWidget {
                   );
                 }).toList(),
                 onChanged: (String? newValue) {
-                  customerProvider.updateSelectedRegion(newValue);
-                  if (newValue != null) {  // Use newValue instead of regionId
-                   customerProvider.getRouteDetails(newValue);
-                   adminProvider.filterRoutesByRegion(newValue);
+                  if (newValue != null) {
+                    customerProvider.updateSelectedRegion(newValue);
+                    customerProvider.getRouteDetails(newValue,context);
+                    adminProvider.filterRoutesByRegion(newValue);
                   }
-                  // customerProvider.getRoutesByRegion();
                 },
               ),
             ),
