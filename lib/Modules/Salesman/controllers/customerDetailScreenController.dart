@@ -248,5 +248,43 @@ class CustomerdetailscreenProvider with ChangeNotifier {
   }
 
 
+  TextEditingController regionCt = TextEditingController();
+  TextEditingController routeCt = TextEditingController();
+  TextEditingController locationCt = TextEditingController();
+  TextEditingController buildingNameCt = TextEditingController();
+  TextEditingController buildingNumberCt = TextEditingController();
+  TextEditingController roadNameCt = TextEditingController();
+  TextEditingController streetNameCt = TextEditingController();
+  TextEditingController floorCt = TextEditingController();
+  TextEditingController remarksCt = TextEditingController();
+
+  void fetchEditShiftLocation(
+      String customerId,
+      String region,
+      String route,
+      String location,
+      String buildingName,
+      String buildingNumber,
+      String roadName,
+      String streetName,
+      String floor,
+      String remarks) {
+    if (customerId.isNotEmpty) {
+      selectedRegionId = region;
+      routeCt.text = route;
+      locationCt.text = location;
+      buildingNameCt.text = buildingName;
+      buildingNumberCt.text = buildingNumber;
+      roadNameCt.text = roadName;
+      streetNameCt.text = streetName;
+      floorCt.text = floor;
+      remarksCt.text = remarks;
+      notifyListeners();
+    } else {
+      print("Failed to load shift details for customer ID $customerId");
+    }
+  }
+
+
 }
 

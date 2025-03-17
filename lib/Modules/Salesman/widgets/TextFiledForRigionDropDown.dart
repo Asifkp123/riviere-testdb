@@ -171,13 +171,6 @@ class TextFormFieldWidgetForRegionDropDown extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer2<CustomerdetailscreenProvider, AdminProvider>(
       builder: (context, customerProvider, adminProvider, _) {
-        // Check if the region list is empty and log some debug info
-        print("Region list length: ${adminProvider.regionModelList.length}");
-        print("Building dropdown...");
-        print("Is loading: ${customerProvider.isLoading}");
-        print("Region list length: ${adminProvider.regionModelList.length}");
-
-
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -190,39 +183,71 @@ class TextFormFieldWidgetForRegionDropDown extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-           DropdownButtonFormField<String>(
-              value: customerProvider.selectedRegionId,
-              decoration: InputDecoration(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: borderColor),
+            ButtonTheme(
+              alignedDropdown: true,
+              child: DropdownButtonFormField<String>(
+                value: customerProvider.selectedRegionId,
+                alignment: Alignment.centerLeft,
+                isExpanded: true,
+                menuMaxHeight: 300,
+                // Force dropdown to show below with this property
+                dropdownColor: Colors.white,
+                // Set dropdown direction to always show below
+                // The key change is here:
+                selectedItemBuilder: (BuildContext context) {
+                  return adminProvider.regionModelList.map<Widget>((RegionModel item) {
+                    return Container(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        item.regionName,
+                        style: GoogleFonts.poppins(
+                          textStyle: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList();
+                },
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: borderColor),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: borderColor),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: borderColor),
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: borderColor),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(color: borderColor),
-                ),
-                filled: true,
-                fillColor: Colors.white,
+                hint: const Text("Select Region"),
+                validator: validator,
+                items: adminProvider.regionModelList.map((RegionModel item) {
+                  return DropdownMenuItem<String>(
+                    value: item.regionId,
+                    child: Text(
+                      item.regionName,
+                      style: GoogleFonts.poppins(
+                        textStyle: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  customerProvider.updateSelectedRegion(newValue);
+                  // customerProvider.getRoutesByRegion();
+                },
               ),
-              hint: const Text("Select Region"),
-              validator: validator,
-              items: adminProvider.regionModelList.map((RegionModel item) {
-                print("item"+item.regionName);
-                return DropdownMenuItem<String>(
-                  value: item.regionName, // Changed from regionId to id
-                  child: Text(item.regionName), // Changed from regionName to name
-                );
-              }).toList(),
-              onChanged: (String? newValue) {
-
-                customerProvider.updateSelectedRegion(newValue);
-                print("dnfbdfg"+newValue!);
-              },
             ),
           ],
         );

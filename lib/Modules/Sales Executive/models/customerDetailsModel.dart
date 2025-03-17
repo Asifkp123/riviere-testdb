@@ -16,6 +16,7 @@ class CustomerDetailsModel {
   final String buildingNumber;
   final String location;
   final String region;
+  final String regionId;
   final String route;
   final String floor;
   final String roomNumber;
@@ -69,6 +70,7 @@ class CustomerDetailsModel {
     this.buildingNumber = '',
     this.location = '',
     this.region = '',
+    required this.regionId,
     this.route = '',
     this.floor = '',
     this.roomNumber = '',
@@ -196,7 +198,7 @@ class CustomerDetailsModel {
         ),
       },
       totalAmount: 124.0,
-      dsrBottles: 1,
+      dsrBottles: 1, regionId: 'R1739871714485000',
     );
   }
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
@@ -315,7 +317,7 @@ class CustomerDetailsModel {
       products: products,
       coupons: coupons,
       totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
-      dsrBottles:(map["DSR_BOTTLES"]??0).toInt(),
+      dsrBottles:(map["DSR_BOTTLES"]??0).toInt(), regionId:  map['REGION_ID'] ?? '',
     );
   }
 

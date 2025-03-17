@@ -716,7 +716,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 return InkWell(
                   onTap: () {
                     // showShiftLocationForSMDialog(context);
-                    value.selectedRegionId = customerData.region;
+                    value.selectedRegionId = customerData.regionId;
                     callNext(const ShiftLocationForSalesMan(), context);
                   },
                   child: Container(
