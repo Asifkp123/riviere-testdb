@@ -10,10 +10,12 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Admin(web)/models/adminModels.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
 import '../../../Store Manager/widgets/loadingUnloading_DropdownContainers.dart';
 import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
+import '../../../Store Operator/views/stockTransferScreen/stockTranscferWithContinue2_ForStoreOperator.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 
 class TransferStoreWeb extends StatelessWidget {
@@ -125,8 +127,8 @@ class TransferStoreWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider =
-        Provider.of<DashboardScreenProviderForStoreManager>(context);
+
+    final dashPro = Provider.of<DashboardScreenProviderForStoreManager>(context);
     final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
     final size = MediaQuery.of(context).size;
     final width = MediaQuery.of(context).size.width;
@@ -183,7 +185,7 @@ class TransferStoreWeb extends StatelessWidget {
                           _buildBackButton(context),
                           SizedBox(width: size.width / 50),
                           const Text_Widget(
-                            text: "Transfser Status",
+                            text: "Transfer Status",
                             fontSize: 18,
                             fontweight: FontWeight.w500,
                             color: black1111,
@@ -192,11 +194,89 @@ class TransferStoreWeb extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 20),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => storeManagerProvider.selectStaffType('SalesExecutive'),
+                            child: Container(
+                              height: 35,
+                              decoration: BoxDecoration(
+                                color: storeManagerProvider.staffType == 'SalesExecutive' ? Color(0xFF008ED0) : Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.12),
+                                    blurRadius: 5,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'SalesExecutive',
+                                  style: TextStyle(
+                                    color: storeManagerProvider.staffType == 'SalesExecutive' ? Colors.white : Color(0xFF111111),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT10,
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () => storeManagerProvider.selectStaffType('Route'),
+                            child: Container(
+                              height: 35,
+                              decoration: BoxDecoration(
+                                color: storeManagerProvider.staffType == 'Route' ? Color(0xFF008ED0) : Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.12),
+                                    blurRadius: 5,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'Route',
+                                  style: TextStyle(
+                                    color: storeManagerProvider.staffType == 'Route' ? Colors.white : Color(0xFF111111),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT8,
+
+                    storeManagerProvider.staffType == 'SalesExecutive'
+                        ? Container(
+                      height: 50,
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Colors.black.withOpacity(0.15))
+                      ),
+                      child: storeManagerProvider.isLoading
+                          ? const Center(child: CircularProgressIndicator())
+                          : SalesExecutiveDropdown(),
+                    ):
+
                     // Route Selection
                     Align(
                       alignment: Alignment.topLeft,
                       child: Container(
-                        width: size.width / 2,
+                        width:width,
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(14),
@@ -323,9 +403,10 @@ class TransferStoreWeb extends StatelessWidget {
                     sizedBoxHT20,
 
                     // staff selection..............
-                if (value1.selectedRoute  != '') ...[
+                    if (value1.selectedRoute.isNotEmpty || storeManagerProvider.staffType == 'SalesExecutive') ...[
 
-                   sizedBoxHT10,
+
+                      sizedBoxHT10,
                     // Main Content..........
                     SingleChildScrollView(
                       child: Column(
@@ -618,7 +699,7 @@ class TransferStoreWeb extends StatelessWidget {
                             child: SecondaryButton_Widget(
                           text: 'Clear',
                           onPressed: () {
-                            provider.backToPreviousScreen();
+                            dashPro.backToPreviousScreen();
                           },
                         )),
                         sizedBoxWT20,
@@ -729,5 +810,134 @@ class TransferStoreWeb extends StatelessWidget {
       ),
 
     );
+  }
+}
+
+
+class SalesExecutiveDropdown extends StatefulWidget {
+  const SalesExecutiveDropdown({Key? key}) : super(key: key);
+
+  @override
+  State<SalesExecutiveDropdown> createState() => _SalesExecutiveDropdownState();
+}
+
+class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
+  final TextEditingController controller = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<StoreManagerWebProvider>(
+      builder: (context, provider, child) {
+        return Autocomplete<String>(
+          optionsBuilder: (TextEditingValue textEditingValue) {
+            if (provider.salesExecutiveNames.isEmpty) {
+              return ['No sales executives found'];
+            }
+            if (textEditingValue.text.isEmpty) {
+              return provider.salesExecutiveNames;
+            }
+            return provider.salesExecutiveNames.where((String name) =>
+                name.toLowerCase().contains(textEditingValue.text.toLowerCase()))
+                .toList();
+          },
+          displayStringForOption: (String option) => option,
+          fieldViewBuilder: (BuildContext context,
+              TextEditingController fieldTextEditingController,
+              FocusNode fieldFocusNode,
+              VoidCallback onFieldSubmitted) {
+            return TextField(
+              textAlign: TextAlign.left,
+              focusNode: fieldFocusNode,
+              controller: fieldTextEditingController,
+              decoration: InputDecoration(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.white, width: 2), // White Border
+                ),
+                hintText: "Select Sales Executive",
+                hintStyle: TextStyle(
+                  color: Colors.grey[700],
+                  fontSize: 14,
+                  fontFamily: 'Poppins',
+                  fontWeight: FontWeight.w500,
+                ),
+                suffixIcon: provider.selectedExecutive.isEmpty
+                    ? const Icon(Icons.keyboard_arrow_down, color: Colors.grey)
+                    : GestureDetector(
+                  onTap: () {
+                    provider.selectExecutive('');
+                    fieldTextEditingController.clear();
+                  },
+                  child: const Icon(Icons.clear, size: 19, color: Colors.grey),
+                ),
+              ),
+              style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
+            );
+          },
+          onSelected: (String selection) {
+            provider.selectExecutive(selection);
+            FocusScope.of(context).unfocus();
+          },
+
+          optionsViewBuilder: (BuildContext context,
+              AutocompleteOnSelected<String> onSelected,
+              Iterable<String> options) {
+            return Align(
+              alignment: Alignment.topLeft,
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: MediaQuery.of(context).size.width * 0.9,
+                  decoration: BoxDecoration(
+                    color: Colors.white, // White background
+                    borderRadius: BorderRadius.circular(12), // Rounded corners
+                  ),
+                  child: ListView.builder(
+                    padding: EdgeInsets.zero,
+                    shrinkWrap: true,
+                    itemCount: options.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      final String option = options.elementAt(index);
+                      return ListTile(
+                        title: Text(
+                          option,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF545454), // Grey color
+                          ),
+                        ),
+                        onTap: () => onSelected(option),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
   }
 }

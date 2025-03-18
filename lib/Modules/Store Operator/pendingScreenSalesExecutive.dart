@@ -34,6 +34,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
       // ...
       final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
       provider.getStockTransferForExecutive(executiveName);
+      // provider.getAllProducts();
       // ...
     });
     var height = MediaQuery.of(context).size.height;
@@ -349,70 +350,50 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                 width: width / 1.1,
                                 height: height / 16,
                                 onPressed: () async {
-                                  // Get the current provider
                                   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
-                                  // Ensure we have loaded the data for this executive
-                                  await provider.getStockTransferForExecutive(executiveName);
 
-                                  // Extract the loaded and unloaded lists
+                                  await provider.getStockTransferForExecutive(executiveName!);
+
+
                                   List<Map<String, dynamic>> fiveGallonLoadingList = [];
-                                  List<Map<String, dynamic>> fiveGallonUnloadingList = [];
-
-                                  // Add 5 gallon bottles to loading list if any
-                                  if (provider.stockTransferData?.fiveGallonBottle != null &&
-                                      provider.stockTransferData!.fiveGallonBottle! > 0) {
+                                  if (provider.originalLoadedData['fiveGallon'] > 0) {
                                     fiveGallonLoadingList.add({
                                       "productName": "Five Gallon Bottle",
-                                      "quantity": provider.stockTransferData!.fiveGallonBottle,
+                                      "quantity": provider.originalLoadedData['fiveGallon'],
                                     });
                                   }
 
-                                  // Add empty 5 gallon bottles to loading list if any
-                                  if (provider.stockTransferData?.emptyFiveGallonBottle != null &&
-                                      provider.stockTransferData!.emptyFiveGallonBottle! > 0) {
+                                  if (provider.originalLoadedData['emptyFiveGallon'] > 0) {
                                     fiveGallonLoadingList.add({
                                       "productName": "Empty Five Gallon",
-                                      "quantity": provider.stockTransferData!.emptyFiveGallonBottle,
+                                      "quantity": provider.originalLoadedData['emptyFiveGallon'],
                                     });
                                   }
 
-                                  // Prepare the pet bottles and accessories lists
-                                  List<Map<String, dynamic>> petBottlesLoadingList = [];
-                                  List<Map<String, dynamic>> accessoriesLoadingList = [];
-                                  List<Map<String, dynamic>> petBottlesUnloadingList = [];
-                                  List<Map<String, dynamic>> accessoriesUnloadingList = [];
 
-                                  // Sort items into appropriate lists
-                                  for (var item in provider.loadingList) {
-                                    if (item.productCategory == "Pet Bottles" && item.quantity > 0) {
-                                      petBottlesLoadingList.add({
-                                        "productName": item.productName,
-                                        "quantity": item.quantity,
-                                      });
-                                    } else if (item.productCategory == "Accessories" && item.quantity > 0) {
-                                      accessoriesLoadingList.add({
-                                        "productName": item.productName,
-                                        "quantity": item.quantity,
-                                      });
-                                    }
+                                  List<Map<String, dynamic>> fiveGallonUnloadingList = [];
+                                  if (provider.originalUnloadedData['fiveGallon'] > 0) {
+                                    fiveGallonUnloadingList.add({
+                                      "productName": "Five Gallon Bottle",
+                                      "quantity": provider.originalUnloadedData['fiveGallon'],
+                                    });
                                   }
 
-                                  for (var item in provider.unloadedList) {
-                                    if (item.productCategory == "Pet Bottles" && item.quantity > 0) {
-                                      petBottlesUnloadingList.add({
-                                        "productName": item.productName,
-                                        "quantity": item.quantity,
-                                      });
-                                    } else if (item.productCategory == "Accessories" && item.quantity > 0) {
-                                      accessoriesUnloadingList.add({
-                                        "productName": item.productName,
-                                        "quantity": item.quantity,
-                                      });
-                                    }
+                                  if (provider.originalUnloadedData['emptyFiveGallon'] > 0) {
+                                    fiveGallonUnloadingList.add({
+                                      "productName": "Empty Five Gallon",
+                                      "quantity": provider.originalUnloadedData['emptyFiveGallon'],
+                                    });
                                   }
 
-                                  // Update provider's lists before navigation
+
+                                  List<Map<String, dynamic>> petBottlesLoadingList = provider.originalLoadedData['petBottles'];
+                                  List<Map<String, dynamic>> accessoriesLoadingList = provider.originalLoadedData['accessories'];
+                                  List<Map<String, dynamic>> petBottlesUnloadingList = provider.originalUnloadedData['petBottles'];
+                                  List<Map<String, dynamic>> accessoriesUnloadingList = provider.originalUnloadedData['accessories'];
+
+
                                   provider.updateLists(
                                       fiveGallonLoadingList: fiveGallonLoadingList,
                                       fiveGallonUnloadingList: fiveGallonUnloadingList,
@@ -422,14 +403,14 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                       accessoriesUnloadingList: accessoriesUnloadingList
                                   );
 
-                                  // Now navigate to the daily closing screen
+
                                   Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => DailyfinalclosingscreenForSalesExecutive(
-                                        salesExecutiveName: executiveName,
-                                      ),
-                                    ),
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => DailyfinalclosingscreenForSalesExecutive(
+                                          salesExecutiveName: executiveName,
+                                        ),
+                                      )
                                   );
                                 }
                             ),

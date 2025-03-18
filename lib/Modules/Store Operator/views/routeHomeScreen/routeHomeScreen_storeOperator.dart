@@ -556,8 +556,10 @@ import '../../../../Providers/storeManagerProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/models/adminModels.dart';
 import '../../../SalesManager/views/Customers/widgets/searchWidgetWithAutoComplete.dart';
+import '../../AprovalForPendingScreenExecutive.dart';
 import '../../Provider/DbProviderForStoreOperator.dart';
 import '../../Widgets/dailyFinalClosingScreen.dart';
+import '../../closedScreenSalesExecutive.dart';
 import '../../pendingScreenSalesExecutive.dart';
 
 class routeHomeScreen_storeOperator extends StatelessWidget {
@@ -582,6 +584,19 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                 width: double.infinity,
                 child: Consumer<StoreOperator_provider>(
                   builder: (context, tabProvider, child) {
+                    //
+                    // int closedCount = 0;
+                    // int pendingCount = 0;
+                    // int approvalPendingCount = 0;
+                    // for (var item in value.storeManagerAprovePendingList) {
+                    //   if (item.transferStatus == "Closed") {
+                    //     closedCount++;
+                    //   } else if (item.transferStatus == "Pending") {
+                    //     pendingCount++;
+                    //   } else if (item.transferStatus == "Approval Pending") {
+                    //     approvalPendingCount++;
+                    //   }
+                    // }
                     return TabBar(
                       onTap: (index) {
                         tabProvider.updateTabIndex(index);
@@ -1248,8 +1263,12 @@ class SalesExecutiveList extends StatelessWidget {
 
   final ValueNotifier<List<StaffDetailsClass>> filteredExecutivesNotifier = ValueNotifier([]);
 
-  void _navigateToScreen(BuildContext context, String status, String executiveName) {
+  // In SalesExecutiveList class
+  void _navigateToScreen(BuildContext context, String status, String executiveName) async {
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+
     if (status == "Pending") {
+      await provider.getStockTransferForExecutive(executiveName);
       Navigator.push(
           context,
           MaterialPageRoute(
@@ -1258,42 +1277,47 @@ class SalesExecutiveList extends StatelessWidget {
           )
       );
     } else if (status == "Approval Pending") {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => RouteScreen_StoreOperator()));
+      await provider.getStockTransferForExecutive(executiveName);
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+            // Pass executiveName directly to the constructor
+              builder: (context) => AprovalForPendingSalesExecutive(salesExecutiveName: executiveName),
+              settings: RouteSettings(arguments: executiveName)
+          )
+      );
     } else if (status == "Closed") {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => ClosedScreen(),));
+      await provider.getStockTransferForExecutive(executiveName);
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (context) => closedSalesExecutive(),
+              settings: RouteSettings(arguments: executiveName)
+          )
+      );
     }
   }
 
-  Future<String> salesExecutiveStatus(String routeName) async {
-    try {
-
-      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-          .collection("STOCK_TRANSFER")
-          .where("ROUTE_NUMBER", isEqualTo: routeName)
-          .get();
-
-      // Default status if no documents or mixed statuses
-      String status = "Pending";
-      if (querySnapshot.docs.isNotEmpty) {
-        String firstStatus = (querySnapshot.docs.first.data()
-        as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
-
-        // Check if all documents have the same status
-        bool allSameStatus = querySnapshot.docs.every((doc) {
-          String docStatus = (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
-          return docStatus == firstStatus;
-        });
-
-        if (allSameStatus) {
-          status = firstStatus;
-        }
+  Stream<String> salesExecutiveStatusStream(String executiveName) {
+    return FirebaseFirestore.instance
+        .collection("STOCK_TRANSFER")
+        .where("SALES_EXECUTIVE_NAME", isEqualTo: executiveName)
+        .snapshots()
+        .map((querySnapshot) {
+      if (querySnapshot.docs.isEmpty) {
+        return "Pending";
       }
 
-      return status;
-    } catch (e) {
-      print("Error getting route status: $e");
-      return "Pending"; // Default fallback
-    }
+      String firstStatus = (querySnapshot.docs.first.data()
+      as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
+
+      bool allSameStatus = querySnapshot.docs.every((doc) {
+        String docStatus = (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
+        return docStatus == firstStatus;
+      });
+
+      return allSameStatus ? firstStatus : "Pending";
+    });
   }
 
   @override
@@ -1369,83 +1393,85 @@ class SalesExecutiveList extends StatelessWidget {
                     itemCount: filteredExecutives.length,
                     padding: EdgeInsets.zero,
                     itemBuilder: (context, index) {
-                      String status = "Pending";
+
                       final executive = filteredExecutives[index];
 
-                      return FutureBuilder<String>(
-                          future: salesExecutiveStatus("executive"),
+                      return StreamBuilder<String>(
+                          stream: salesExecutiveStatusStream(executive.staffName),
                           builder: (context, snapshot) {
 
                             String status = snapshot.data ?? "Pending";
 
-                            Color statusColor = Colors.red;
+
+                            Color statusColor;
                             if (status == "Approval Pending") {
                               statusColor = Colors.orange;
                             } else if (status == "Closed") {
                               statusColor = Colors.green;
+                            } else {
+                              statusColor = Colors.red;
                             }
 
                             return Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: Container(
-                              margin: EdgeInsets.symmetric(horizontal: 12),
-                              width: double.infinity,
-                              height: 53,
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.10),
-                                    blurRadius: 2,
-                                    offset: Offset(2, 4),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 14,
-                                        backgroundColor: const Color(0x26008ED0),
-                                        child: Image.asset(
-                                          "assets/images/salesExecutiveIcon.png",
-                                          scale: 4,
-                                          color: Colors.black,
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: Container(
+                                margin: EdgeInsets.symmetric(horizontal: 12),
+                                width: double.infinity,
+                                height: 53,
+                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.10),
+                                      blurRadius: 2,
+                                      offset: Offset(2, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 14,
+                                          backgroundColor: const Color(0x26008ED0),
+                                          child: Image.asset(
+                                            "assets/images/salesExecutiveIcon.png",
+                                            scale: 4,
+                                            color: Colors.black,
+                                          ),
                                         ),
-                                      ),
-                                      SizedBox(width: 8),
-                                      FittedBox(
+                                        SizedBox(width: 8),
+                                        FittedBox(
+                                          child: Text_Widget(
+                                            text: executive.staffName,
+                                            fontSize: font14,
+                                            fontweight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    InkWell(
+                                      onTap: () {
+                                        _navigateToScreen(context, status, executive.staffName);
+                                      },
+                                      child: FittedBox(
                                         child: Text_Widget(
-                                          text:  executive.staffName,
+                                          text: status,
                                           fontSize: font14,
-                                          fontweight: FontWeight.w500,
+                                          fontweight: FontWeight.w600,
+                                          color: statusColor, // Using the dynamic statusColor variable
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  InkWell(
-                                    onTap: () {
-                                      print("click on executive: ${executive.staffName}");
-                                      _navigateToScreen(context, status, executive.staffName);
-                                    },
-                                    child: FittedBox(
-                                      child: Text_Widget(
-                                        text: status,
-                                        fontSize: font14,
-                                        fontweight: FontWeight.w600,
-                                        color: Colors.red,
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                        }
+                            );
+                          }
                       );
                     },
                   );

@@ -28,9 +28,10 @@ class DriverProvider with ChangeNotifier {
     getAllProducts();
     getStockTransferDriver();
     getApprovedStockTransfers();
+    getStoreOperatorAddedStockTransfer();
   }
   ///navigation
-  ///
+
 
   TextEditingController datePickerController = TextEditingController();
   TextEditingController datePickerControllerSalesByCard =
@@ -148,6 +149,7 @@ class DriverProvider with ChangeNotifier {
 
   void selectCategory(String category) {
     currentTab = category;
+    getApprovedStockTransfers();
     notifyListeners();
   }
 
@@ -930,7 +932,9 @@ class DriverProvider with ChangeNotifier {
       // Query documents with TRANSFER_STATUS = "Approved"
       QuerySnapshot snapshot = await db
           .collection("STOCK_TRANSFER_DRIVER")
-          .where('TRANSFER_STATUS', isEqualTo: "Approved")
+          .where('TRANSFER_STATUS', isEqualTo: 'Approval Pending'
+
+      )
           .get();
 
       print("Approved stock transfers query returned ${snapshot.docs.length} documents");
@@ -1068,7 +1072,8 @@ class DriverProvider with ChangeNotifier {
           await db.collection("STOCK_TRANSFER_DRIVER")
               .doc(doc.id)
               .update({
-            'TRANSFER_STATUS': "Approved",
+            'TRANSFER_STATUS': "Approval Pending",
+
           });
           print("Updated document ID: ${doc.id}");
         }
@@ -1121,8 +1126,8 @@ class DriverProvider with ChangeNotifier {
         '', // staffImage
         staffPhoneNumber, // staffPhoneNumber
         '', // staffWhatsappNumber
-        [], // staffRoute (ശൂന്യമായ List<String>)
-        [], // staffRouteId (ശൂന്യമായ List<String>)
+        [], // staffRoute
+        [], // staffRouteId
         '', // activeCustomer
         isDeactivated: false, // isDeactivated
       );
@@ -1316,10 +1321,325 @@ class DriverProvider with ChangeNotifier {
     return result;
   }
 
+// get the storeOperator added transfer data in driver................
+  Future<Map<String, List<StockTransferClass>>> getStoreOperatorAddedStockTransfer() async {
+
+    List<StockTransferClass> loadedOnlyList = [];
+    List<StockTransferClass> unloadedOnlyList = [];
+    List<StockTransferClass> loadedAndUnloadedList = [];
 
 
+    String currentRoute = currentStaffDetails?.staffRoute.toString() ?? "";
 
-  //controller........
+    try {
+      String routesString = currentStaffDetails?.staffRoute.toString() ?? "";
+
+      routesString = routesString.replaceAll('[', '').replaceAll(']', '');
+      List<String> routes = routesString.split(', ');
+
+
+      routes = routes.map((route) => route.trim()).toList();
+
+
+      print("Current route: $currentRoute");
+      QuerySnapshot stockTransferSnapshot = await db
+          .collection("STOCK_TRANSFER")
+          .where("ROUTE_NUMBER", whereIn: routes)
+          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .get();
+      print("Found ${stockTransferSnapshot.docs.length} documents for route $currentRoute");
+
+      if (stockTransferSnapshot.docs.isEmpty) {
+        return {
+          'loadedOnly': loadedOnlyList,
+          'unloadedOnly': unloadedOnlyList,
+          'loadedAndUnloaded': loadedAndUnloadedList,
+        };
+      }
+
+      // Create maps to group loaded and unloaded transfers by their transferId
+      Map<String, StockTransferClass> loadedTransfers = {};
+      Map<String, StockTransferClass> unloadedTransfers = {};
+
+      for (var doc in stockTransferSnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        StockTransferClass transfer = StockTransferClass(
+          executiveName: data["SALES_EXECUTIVE_NAME"],
+          routeNumber: data["ROUTE_NUMBER"],
+          regionName: data["REGION_NAME"],
+          regionId: data["REGION_ID"],
+          transferType: data["TRANSFER_TYPE"],
+          transferId: data["TRANSFER_ID"],
+          id: data["ID"],
+          fiveGallonBottle: data["LOADED_FIVE_GALLON_BOTTLE"],
+          emptyFiveGallonBottle: data["EMPTY_FIVE_GALLON_BOTTLE"],
+          otherProducts: data["OTHER_PRODUCTS"],
+          addedBy: data["ADDED_BY"],
+          addedByType: data["ADDED_BY_TYPE"],
+          addedDate: data["ADDED_DATE"].toDate().toString(),
+          transferTo: data["TRANSFER_TO"],
+          transferStatus: data["TRANSFER_STATUS"],
+          approvedDate: data["APPROVED_DATE"],
+          approvedBy: data["APPROVED_BY"],
+          approvedUserType: data["APPROVED_USER_TYPE"],
+        );
+
+        // Separate transfers by type (LOADED or UNLOADED)
+        if (data["TRANSFER_TYPE"] == "LOADED") {
+          loadedTransfers[data["TRANSFER_ID"]] = transfer;
+        } else if (data["TRANSFER_TYPE"] == "UNLOADED") {
+          unloadedTransfers[data["TRANSFER_ID"]] = transfer;
+        }
+      }
+
+      // Process transfers and categorize them
+      Set<String> processedIds = {};
+
+      // First, find transfers that have both LOADED and UNLOADED
+      for (var transferId in loadedTransfers.keys) {
+        if (unloadedTransfers.containsKey(transferId)) {
+          // This is a paired transfer (loaded and unloaded)
+          StockTransferClass loadedTransfer = loadedTransfers[transferId]!;
+          StockTransferClass unloadedTransfer = unloadedTransfers[transferId]!;
+
+          // Create a combined transfer object with net quantities
+          StockTransferClass combinedTransfer = StockTransferClass(
+            executiveName: loadedTransfer.executiveName,
+            routeNumber: loadedTransfer.routeNumber,
+            regionName: loadedTransfer.regionName,
+            regionId: loadedTransfer.regionId,
+            transferType: "LOADED_AND_UNLOADED",
+            transferId: transferId,
+            id: loadedTransfer.id,
+            fiveGallonBottle: loadedTransfer.fiveGallonBottle,
+            emptyFiveGallonBottle: loadedTransfer.emptyFiveGallonBottle,
+            unloadedFiveGallonBottle: unloadedTransfer.fiveGallonBottle,
+            unloadedEmptyFiveGallonBottle: unloadedTransfer.emptyFiveGallonBottle,
+            otherProducts: loadedTransfer.otherProducts,
+            addedBy: loadedTransfer.addedBy,
+            addedByType: loadedTransfer.addedByType,
+            addedDate: loadedTransfer.addedDate,
+            transferTo: loadedTransfer.transferTo,
+            transferStatus: loadedTransfer.transferStatus,
+            approvedDate: loadedTransfer.approvedDate,
+            approvedBy: loadedTransfer.approvedBy,
+            approvedUserType: loadedTransfer.approvedUserType,
+          );
+
+          loadedAndUnloadedList.add(combinedTransfer);
+          processedIds.add(transferId);
+        }
+      }
+
+      // Process remaining loaded transfers
+      for (var transferId in loadedTransfers.keys) {
+        if (!processedIds.contains(transferId)) {
+          loadedOnlyList.add(loadedTransfers[transferId]!);
+        }
+      }
+
+      // Process remaining unloaded transfers
+      for (var transferId in unloadedTransfers.keys) {
+        if (!processedIds.contains(transferId)) {
+          unloadedOnlyList.add(unloadedTransfers[transferId]!);
+        }
+      }
+
+
+      return {
+        'loadedOnly': loadedOnlyList,
+        'unloadedOnly': unloadedOnlyList,
+        'loadedAndUnloaded': loadedAndUnloadedList,
+      };
+    } catch (e) {
+      print("Error fetching stock transfers: $e");
+      return {
+        'loadedOnly': loadedOnlyList,
+        'unloadedOnly': unloadedOnlyList,
+        'loadedAndUnloaded': loadedAndUnloadedList,
+      };
+    }
+  }
+  String _transferStatus = ""; // Default value
+
+  String get transferStatus => _transferStatus;
+
+  void setTransferStatus(String status) {
+    _transferStatus = status;
+    notifyListeners();
+  }
+
+
+// calculate the loaded and unloaded data.............
+  Map<String, dynamic> calculateNetInventory(List<StockTransferClass> transfersList) {
+    int netFilledBottles = 0;
+    int netEmptyBottles = 0;
+
+    // Maps to track product quantities by category and name
+    Map<String, int> petBottlesMap = {};
+    Map<String, int> accessoriesMap = {};
+
+    for (var transfer in transfersList) {
+      // Process 5 gallon bottles
+      if (transfer.transferType == "LOADED") {
+        netFilledBottles += transfer.fiveGallonBottle ?? 0;
+        netEmptyBottles += transfer.emptyFiveGallonBottle ?? 0;
+
+        // Process other products
+        if (transfer.otherProducts != null) {
+          // Process PET bottles
+          List<dynamic> petBottles = transfer.otherProducts?["PET_BOTTLES"] ?? [];
+          for (var product in petBottles) {
+            String productName = product["productName"];
+            int quantity = product["quantity"] ?? 0;
+            petBottlesMap[productName] = (petBottlesMap[productName] ?? 0) + quantity;
+          }
+
+          // Process accessories
+          List<dynamic> accessories = transfer.otherProducts?["ACCESSORIES"] ?? [];
+          for (var product in accessories) {
+            String productName = product["productName"];
+            int quantity = product["quantity"] ?? 0;
+            accessoriesMap[productName] = (accessoriesMap[productName] ?? 0) + quantity;
+          }
+        }
+      } else if (transfer.transferType == "UNLOADED") {
+        netFilledBottles -= transfer.fiveGallonBottle ?? 0;
+        netEmptyBottles -= transfer.emptyFiveGallonBottle ?? 0;
+
+        // Process other products for unloaded items
+        if (transfer.otherProducts != null) {
+          // Process PET bottles
+          List<dynamic> petBottles = transfer.otherProducts?["PET_BOTTLES"] ?? [];
+          for (var product in petBottles) {
+            String productName = product["productName"];
+            int quantity = product["quantity"] ?? 0;
+            petBottlesMap[productName] = (petBottlesMap[productName] ?? 0) - quantity;
+          }
+
+          // Process accessories
+          List<dynamic> accessories = transfer.otherProducts?["ACCESSORIES"] ?? [];
+          for (var product in accessories) {
+            String productName = product["productName"];
+            int quantity = product["quantity"] ?? 0;
+            accessoriesMap[productName] = (accessoriesMap[productName] ?? 0) - quantity;
+          }
+        }
+      } else if (transfer.transferType == "LOADED_AND_UNLOADED") {
+        // For combined transfers, calculate net quantities
+        int loadedFilled = transfer.fiveGallonBottle ?? 0;
+        int loadedEmpty = transfer.emptyFiveGallonBottle ?? 0;
+        int unloadedFilled = transfer.unloadedFiveGallonBottle ?? 0;
+        int unloadedEmpty = transfer.unloadedEmptyFiveGallonBottle ?? 0;
+
+        netFilledBottles += (loadedFilled - unloadedFilled);
+        netEmptyBottles += (loadedEmpty - unloadedEmpty);
+
+        // Process other products for combined transfers
+        if (transfer.otherProducts != null) {
+          // Process loaded PET bottles
+          List<dynamic> petBottles = transfer.otherProducts?["PET_BOTTLES"] ?? [];
+          for (var product in petBottles) {
+            if (product["transferType"] == "LOADED") {
+              String productName = product["productName"];
+              int quantity = product["quantity"] ?? 0;
+              petBottlesMap[productName] = (petBottlesMap[productName] ?? 0) + quantity;
+            } else if (product["transferType"] == "UNLOADED") {
+              String productName = product["productName"];
+              int quantity = product["quantity"] ?? 0;
+              petBottlesMap[productName] = (petBottlesMap[productName] ?? 0) - quantity;
+            }
+          }
+
+          // Process loaded accessories
+          List<dynamic> accessories = transfer.otherProducts?["ACCESSORIES"] ?? [];
+          for (var product in accessories) {
+            if (product["transferType"] == "LOADED") {
+              String productName = product["productName"];
+              int quantity = product["quantity"] ?? 0;
+              accessoriesMap[productName] = (accessoriesMap[productName] ?? 0) + quantity;
+            } else if (product["transferType"] == "UNLOADED") {
+              String productName = product["productName"];
+              int quantity = product["quantity"] ?? 0;
+              accessoriesMap[productName] = (accessoriesMap[productName] ?? 0) - quantity;
+            }
+          }
+        }
+      }
+    }
+
+    return {
+      "filledBottles": netFilledBottles,
+      "emptyBottles": netEmptyBottles,
+      "petBottles": petBottlesMap,
+      "accessories": accessoriesMap,
+    };
+  }
+
+  // get Status .......
+  String _status = "Loading...";
+
+  String get status => _status;
+
+  Future<void> fetchTransferStatus() async {
+    try {
+      DocumentSnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .doc('your_document_id')
+          .get();
+
+      if (snapshot.exists) {
+        _status = snapshot["TRANSFER_STATUS"] ?? "Unknown";
+      } else {
+        _status = "Unknown";
+      }
+    } catch (e) {
+      _status = "Error";
+    }
+    notifyListeners();
+  }
+
+
+  // shortage ....
+
+  List<Map<String, dynamic>> _shortageItems = [];
+
+  List<Map<String, dynamic>> get shortageItems => _shortageItems;
+  void addShortageItem(String name, int count) {
+    final existingIndex = _shortageItems.indexWhere((item) => item['name'] == name);
+    if (existingIndex != -1) {
+      _shortageItems[existingIndex]['count'] += count;
+    } else {
+      _shortageItems.add({'name': name, 'count': count});
+    }
+    notifyListeners(); // UI Refresh
+  }
+
+  Future<void> submitShortageToFirebase() async {
+    if (_shortageItems.isEmpty) return;
+
+    final CollectionReference shortageRef = FirebaseFirestore.instance.collection('shortages');
+
+    for (var item in _shortageItems) {
+      QuerySnapshot query = await shortageRef.where('name', isEqualTo: item['name']).get();
+
+      if (query.docs.isNotEmpty) {
+        // If item exists, update the count
+        await shortageRef.doc(query.docs.first.id).update({
+          'count': FieldValue.increment(item['count'])
+        });
+      } else {
+        // If item does not exist, add new
+        await shortageRef.add(item);
+      }
+    }
+
+    _shortageItems.clear();
+    notifyListeners(); // UI Refresh after clearing list
+  }
+
+
 
 // controllers ........
   TextEditingController loadingFiveGallonBottleController = TextEditingController();

@@ -14,6 +14,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     getProductsForInventory();
     getRegion();
     getStoreManagerApprovalPending();
+    fetchSalesExecutives();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -540,18 +541,12 @@ class StoreManagerWebProvider with ChangeNotifier {
   // add StockTranfer..............
   void addStockTranferStoreManager() {
     String documentId = DateTime.now().millisecondsSinceEpoch.toString();
-    String loadedTransferId = DateTime.now()
-        .add(Duration(milliseconds: 1))
-        .millisecondsSinceEpoch
-        .toString();
-    String unloadedTransferId = DateTime.now()
-        .add(Duration(milliseconds: 2))
-        .millisecondsSinceEpoch
-        .toString();
-    String commonId = DateTime.now()
-        .add(Duration(milliseconds: 3))
-        .millisecondsSinceEpoch
-        .toString();
+    String loadedTransferId =
+    DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
+    String unloadedTransferId =
+    DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
+    String commonId =
+    DateTime.now().add(Duration(milliseconds: 3)).millisecondsSinceEpoch.toString();
 
     // Initialize OTHER PRODUCTS array
     List<Map<String, dynamic>> loadedProducts = [];
@@ -560,15 +555,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     // Check loaded products
     List<LoadedClassStoreManager> loadedProductsWithQuantity = loadingList
         .where((product) =>
-            product.controller.text.isNotEmpty &&
-            int.parse(product.controller.text) > 0)
+    product.controller.text.isNotEmpty &&
+        int.parse(product.controller.text) > 0)
         .toList();
 
     // Check unloaded products
     List<UnloadedClassStoreManager> unloadedProductsWithQuantity = unloadedList
         .where((product) =>
-            product.controller.text.isNotEmpty &&
-            int.parse(product.controller.text) > 0)
+    product.controller.text.isNotEmpty &&
+        int.parse(product.controller.text) > 0)
         .toList();
 
     // Add loaded products
@@ -580,9 +575,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           'productId': product.productId,
           'quantity': int.parse(product.controller.text),
           'transferType': 'LOADED',
-          'transferId': (unloadedProductsWithQuantity.isNotEmpty)
-              ? commonId
-              : loadedTransferId,
+          'transferId':
+          (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedTransferId,
         });
       }
       clearSelection();
@@ -598,9 +592,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           'productId': product.productId,
           'quantity': int.parse(product.controller.text),
           'transferType': 'UNLOADED',
-          'transferId': (loadedProductsWithQuantity.isNotEmpty)
-              ? commonId
-              : unloadedTransferId,
+          'transferId':
+          (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedTransferId,
         });
       }
     }
@@ -612,52 +605,51 @@ class StoreManagerWebProvider with ChangeNotifier {
         "REGION_NAME": '',
         "REGION_ID": '',
         "TRANSFER_TYPE": "LOADED",
-        "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty)
-            ? commonId
-            : loadedTransferId,
+        "TRANSFER_ID":
+        (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedTransferId,
         "ID": documentId,
         "LOADED_FIVE_GALLON_BOTTLE":
-            int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
+        int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
         "EMPTY_FIVE_GALLON_BOTTLE":
-            int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+        int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
         "OTHER_PRODUCTS": loadedProducts,
         "ADDED_BY": 'sreerag',
         "ADDED_BY_TYPE": '',
-        "ADDED_DATE": DateTime.now().millisecondsSinceEpoch.toString(),
+        "ADDED_DATE": DateTime.now(),
         "TRANSFER_TO": staffType,
-        "TRANSFER_STATUS": "PENDING",
+        "TRANSFER_STATUS": "Pending",
         "APPROVED_DATE": '',
         "APPROVED_BY": '',
         "APPROVED_USER_TYPE": '',
+        if (staffType == 'SalesExecutive') "SALES_EXECUTIVE_NAME": selectedExecutive,
       });
     }
 
     if (unloadedProductsWithQuantity.isNotEmpty) {
-      db
-          .collection("STOCK_TRANSFER_STORE_MANAGER")
+      db.collection("STOCK_TRANSFER_STORE_MANAGER")
           .doc(DateTime.now().millisecondsSinceEpoch.toString())
           .set({
         "ROUTE_NUMBER": selectedRoute,
         "REGION_NAME": '',
         "REGION_ID": '',
         "TRANSFER_TYPE": "UNLOADED",
-        "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty)
-            ? commonId
-            : unloadedTransferId,
+        "TRANSFER_ID":
+        (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedTransferId,
         "ID": DateTime.now().millisecondsSinceEpoch.toString(),
         "LOADED_FIVE_GALLON_BOTTLE":
-            int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
+        int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
         "EMPTY_FIVE_GALLON_BOTTLE":
-            int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
+        int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
         "OTHER_PRODUCTS": unloadedProducts,
-        "ADDED BY": 'sreerag',
-        "ADDED_BY TYPE": '',
-        "ADDED_DATE": DateTime.now().millisecondsSinceEpoch,
+        "ADDED_BY": 'sreerag',
+        "ADDED_BY_TYPE": '',
+        "ADDED_DATE": DateTime.now(),
         "TRANSFER_TO": staffType,
-        "TRANSFER_STATUS": "PENDING",
+        "TRANSFER_STATUS": "Pending",
         "APPROVED_DATE": '',
         "APPROVED_BY": '',
-        "APPROVED_USER TYPE": '',
+        "APPROVED_USER_TYPE": '',
+        if (staffType == 'SalesExecutive') "SALES_EXECUTIVE_NAME": selectedExecutive,
       });
     }
   }
@@ -1081,9 +1073,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         "OTHER_PRODUCTS": loadedProductsWareHouse,
         "ADDED_BY": 'sreerag',
         "ADDED_BY_TYPE": '',
-        "ADDED_DATE": DateTime.now().millisecondsSinceEpoch.toString(),
+        "ADDED_DATE": DateTime.now(),
         "TRANSFER_TO":"",
-        "TRANSFER_STATUS": "PENDING",
+        "TRANSFER_STATUS": "Pending",
         "APPROVED_DATE": '',
         "APPROVED_BY": '',
         "APPROVED_USER_TYPE": '',
@@ -1112,9 +1104,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         "OTHER_PRODUCTS": unloadedProductsWareHouse,
         "ADDED BY": 'sreerag',
         "ADDED_BY TYPE": '',
-        "ADDED_DATE": DateTime.now().millisecondsSinceEpoch,
+        "ADDED_DATE": DateTime.now(),
         "TRANSFER_TO":"",
-        "TRANSFER_STATUS": "PENDING",
+        "TRANSFER_STATUS": "Pending",
         "APPROVED_DATE": '',
         "APPROVED_BY": '',
         "APPROVED_USER TYPE": '',
@@ -1131,64 +1123,71 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   void getStoreManagerApprovalPending() async {
     try {
-      // print("Fetching approval pending transfers...");
-
-      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_STATUS', whereIn: ["Approval Pending", "Closed"])
-          .get();
-
-      storeManagerAprovePendingList.clear();
-
-      print("Documents found: ${querySnapshot.docs.length}");
+      List<String> collections = [
+        'STOCK_TRANSFER',
+        'STOCK_TRANSFER_DRIVER',
+        'STOCK_TRANSFER_WARE_HOUSE'
+      ];
+      print("Fetching approval pending transfers...");
 
       storeManagerAprovePendingList.clear();
-      Set<String> transferIdSet = {};// track tranfer id...........
+      Set<String> transferIdSet = {}; // track transfer id
 
-      if (querySnapshot.docs.isEmpty) {
-        print("No data found for Approval Pending");
-      } else {
-        for (var doc in querySnapshot.docs) {
-          var data = doc.data() as Map<String, dynamic>;
-          print("TRANSFER_STATUS: ${data['TRANSFER_STATUS']}");
-          print("ROUTE_NUMBER: ${data['ROUTE_NUMBER']}");
+      for (String collection in collections) {
+        try {
+          QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+              .collection(collection)
+              .where('TRANSFER_STATUS', whereIn: ["Approved", "Pending","Approval Pending",'Closed'
+          ])
+              .get();
 
-          String transferId = data["TRANSFER_ID"] ?? '';
+          print("Documents found in $collection: ${querySnapshot.docs.length}");
 
-          if (!transferIdSet.contains(transferId)) {
-            transferIdSet.add(transferId);
-            try {
-              storeManagerAprovePendingList.add(StockTransferClass(
-                routeNumber: data["ROUTE_NUMBER"] ?? '',
-                regionName: data["REGION_NAME"] ?? '',
-                regionId: data["REGION_ID"] ?? '',
-                transferType: data["TRANSFER_TYPE"] ?? '',
-                transferId: transferId,
-                id: data["ID"] ?? '',
-                fiveGallonBottle: data["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
-                emptyFiveGallonBottle: data["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-                otherProducts: (data["OTHER_PRODUCTS"] is List)
-                    ? {"items": List<Map<String, dynamic>>.from(data["OTHER_PRODUCTS"])}
-                    : {"items": []},
+          if (querySnapshot.docs.isNotEmpty) {
+            for (var doc in querySnapshot.docs) {
+              var data = doc.data() as Map<String, dynamic>;
+              print("TRANSFER_STATUS: ${data['TRANSFER_STATUS']}");
+              print("ROUTE_NUMBER: ${data['ROUTE_NUMBER']}");
 
-                addedBy: data["ADDED_BY"] ?? '',
-                addedByType: data["ADDED_BY_TYPE"] ?? '',
-                addedDate: data["ADDED_DATE"] ?? '',
-                transferTo: data["TRANSFER_TO"] ?? '',
-                transferStatus: data["TRANSFER_STATUS"] ?? '',
-                approvedDate: data["APPROVED_DATE"] ?? '',
-                approvedBy: data["APPROVED_BY"] ?? '',
-                approvedUserType: data["APPROVED_USER_TYPE"] ?? '',
-              ));
-            } catch (e) {
-              print("Error adding document ${doc.id}: $e");
+              String transferId = data["TRANSFER_ID"] ?? '';
+
+              if (!transferIdSet.contains(transferId)) {
+                transferIdSet.add(transferId);
+                try {
+                  storeManagerAprovePendingList.add(StockTransferClass(
+                    routeNumber: data["ROUTE_NUMBER"] ?? '',
+                    regionName: data["REGION_NAME"] ?? '',
+                    regionId: data["REGION_ID"] ?? '',
+                    transferType: data["TRANSFER_TYPE"] ?? '',
+                    transferId: transferId,
+                    id: data["ID"] ?? '',
+                    fiveGallonBottle: data["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
+                    emptyFiveGallonBottle: data["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+                    otherProducts: (data["OTHER_PRODUCTS"] is List)
+                        ? {"items": List<Map<String, dynamic>>.from(data["OTHER_PRODUCTS"])}
+                        : {"items": []},
+                    addedBy: data["ADDED_BY"] ?? '',
+                    addedByType: data["ADDED_BY_TYPE"] ?? '',
+                    addedDate: data["ADDED_DATE"] ?? '',
+                    transferTo: data["TRANSFER_TO"] ?? '',
+                    transferStatus: data["TRANSFER_STATUS"] ?? '',
+                    approvedDate: data["APPROVED_DATE"] ?? '',
+                    approvedBy: data["APPROVED_BY"] ?? '',
+                    approvedUserType: data["APPROVED_USER_TYPE"] ?? '',
+                  ));
+                } catch (e) {
+                  print("Error adding document ${doc.id}: $e");
+                }
+              }
             }
           }
+        } catch (e) {
+          print("Error fetching from $collection: $e");
         }
       }
 
       notifyListeners();
-      print("Notified listeners");
+      print("Notified listeners. Total items: ${storeManagerAprovePendingList.length}");
     } catch (e) {
       print("Error fetching approval pending transfers: $e");
     }
@@ -1198,7 +1197,6 @@ class StoreManagerWebProvider with ChangeNotifier {
   StockTransferClass? selectedRoutee;
   void setSelectedRouteee(StockTransferClass route) async {
     selectedRoutee = route;
-    selectedRoutee = null;
     originalLoadedData = null;
     originalUnloadedData = null;
     notifyListeners();
@@ -1490,8 +1488,50 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
 
+// salesExecutive names for stocktransfer,,,,,,,,
+
+  List<String> salesExecutiveNames = [];
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+
+  Future<void> fetchSalesExecutives() async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      salesExecutiveNames.clear();
 
 
+      var snapshot = await FirebaseFirestore.instance.collection("STAFF_DETAILS")
+          .orderBy("STAFF_NAME")
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> data = doc.data();
+
+          if (data["STAFF_JOB_ROLE"]?.toString() == "Sales Executive") {
+            String staffName = data["STAFF_NAME"]?.toString() ?? '';
+            if (staffName.isNotEmpty) {
+              salesExecutiveNames.add(staffName);
+            }
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching sales executives: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  String selectedExecutive = '';
+
+  void selectExecutive(String executive) {
+    selectedExecutive = executive;
+    notifyListeners();
+  }
 
   TextEditingController loadedFiveGallonBottleWareHouseController = TextEditingController();
   TextEditingController unloadedFiveGallonBottleWareHouseController = TextEditingController();

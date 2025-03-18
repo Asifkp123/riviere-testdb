@@ -2,9 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
-import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
-import 'package:riviere/Modules/Store%20Operator/modals/class.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -19,12 +16,25 @@ class RouteStoreweb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     final provider =
         Provider.of<DashboardScreenProviderForStoreManager>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<StoreManagerWebProvider>(
       builder: (context1,value,child) {
+        int closedCount = 0;
+        int pendingCount = 0;
+        int approvalPendingCount = 0;
+        for (var item in value.storeManagerAprovePendingList) {
+          if (item.transferStatus == "Closed") {
+            closedCount++;
+          } else if (item.transferStatus == "Pending") {
+            pendingCount++;
+          } else if (item.transferStatus == "Approval Pending") {
+            approvalPendingCount++;
+          }
+        }
         return Scaffold(
           backgroundColor: whiteFFFF,
           body: Container(
@@ -41,7 +51,7 @@ class RouteStoreweb extends StatelessWidget {
                 children: [
                   sizedBoxHT10,
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Container(
                       padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -118,8 +128,7 @@ class RouteStoreweb extends StatelessWidget {
                                         blendMode: BlendMode.srcIn,
                                         child: FittedBox(
                                           child: Text_Widget(
-                                            // text: "${value.currentStaffDetails?.staffRoute.length ?? 0} ",
-                                            text: "23",
+                                            text: "${value.storeManagerAprovePendingList.length} ",
                                             fontSize: font24,
                                             fontweight: FontWeight.w800,
                                           ),
@@ -200,7 +209,7 @@ class RouteStoreweb extends StatelessWidget {
                                             0.0, 0.0, bounds.width, bounds.height)),
                                         blendMode: BlendMode.srcIn,
                                         child: Text_Widget(
-                                          text: "40",
+                                          text: closedCount.toString(),
                                           fontSize: font24,
                                           fontweight: FontWeight.w800,
                                         ),
@@ -254,7 +263,82 @@ class RouteStoreweb extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxWT5,
+                              Expanded(
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 8, horizontal: 4),
+                                  decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(12)),
+                                  child: Column(
+                                    children: [
+                                      ShaderMask(
+                                        shaderCallback: (bounds) => LinearGradient(
+                                          colors: [
+                                            Color.fromARGB(255, 255, 0, 0), // Red color
+                                            Color.fromARGB(255, 220, 0, 0), // Darker Red
+                                            Color.fromARGB(255, 200, 0, 0), // Even Darker Red
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ).createShader(Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
+                                        blendMode: BlendMode.srcIn,
+                                        child: FittedBox(
+                                          child: Text_Widget(
+                                            text: pendingCount.toString(), // Pending count
+                                            fontSize: font24,
+                                            fontweight: FontWeight.w800,
+                                          ),
+                                        ),
+                                      ),
 
+                                      Container(
+                                        width: width,
+                                        height: 0.5,
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            colors: [
+                                              Colors.white,
+                                              Colors.grey[300]!,
+                                              Colors.white
+                                            ],
+                                            stops: [
+                                              0.0,
+                                              0.5,
+                                              1.0
+                                            ], // Color stops for equal distribution
+                                            begin: Alignment
+                                                .topLeft, // Gradient starts here
+                                            end: Alignment
+                                                .bottomRight, // Gradient ends here
+                                          ),
+                                        ),
+                                      ),
+                                      ShaderMask(
+                                        shaderCallback: (bounds) => LinearGradient(
+                                          colors: [
+                                            Color.fromARGB(255, 255, 0, 0), // Red color
+                                            Color.fromARGB(255, 220, 0, 0), // Darker Red
+                                            Color.fromARGB(255, 200, 0, 0), // Even Darker Red
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ).createShader(Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
+                                        blendMode: BlendMode.srcIn,
+                                        child: FittedBox(
+                                          child: Text_Widget(
+                                            text: "Pending",
+                                            fontSize: font10,
+                                            fontweight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ),
+
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              sizedBoxWT5,
                               Expanded(
                                 child: Container(
                                   padding: EdgeInsets.symmetric(
@@ -281,7 +365,7 @@ class RouteStoreweb extends StatelessWidget {
                                         blendMode: BlendMode.srcIn,
                                         child: FittedBox(
                                           child: Text_Widget(
-                                            text: "20",
+                                            text: approvalPendingCount.toString(),
                                             fontSize: font24,
                                             fontweight: FontWeight.w800,
                                           ),
@@ -394,12 +478,13 @@ class RouteStoreweb extends StatelessWidget {
                         padding: EdgeInsets.only(bottom: 10),
                         child: InkWell(
                           onTap: () {
-                            value.setSelectedRouteee(item);
+
                             value.getStoreManagerApprovalPending();
+                            value.setSelectedRouteee(item);
+
                             if (status == "Closed") {
                               provider.showDailyClosingPage();
                             } else {
-                              value.setSelectedRouteee(item);
                               provider.showRouteBottleStoreWebScreen();
                             }
                           },
