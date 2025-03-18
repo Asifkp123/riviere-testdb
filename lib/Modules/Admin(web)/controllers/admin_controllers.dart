@@ -4685,14 +4685,16 @@ class AdminProvider with ChangeNotifier {
     super.dispose();
   }
 
-
-  void addCustomerComplaint(String userId,String userName,
+///addCustomer Complaint
+  void addCustomerComplaint(
+      String userId,
+      String userName,
       List<String> selectedComplaints,
       String bottleType,
       int bottleCount,
-      String complaintDetails
+      String complaintDetails,
+      {Map<String, dynamic>? additionalData}
       ) {
-
     String complaintId = 'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
 
     // Create the complaint data map
@@ -4709,74 +4711,117 @@ class AdminProvider with ChangeNotifier {
       "ADDED_BY": userId
     };
 
+    // Add any additional data if provided
+    if (additionalData != null) {
+      complaintData.addAll(additionalData);
+    }
 
-    db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).set(complaintData,SetOptions(merge: true));
+    // For specific complaint types, include the appropriate issues lists
+    if (bottleType == 'Water Quality') {
+      complaintData['WATER_QUALITY_ISSUES'] = additionalData?['waterQualityIssues'] ?? [];
+    } else if (bottleType == 'Bottle Quality') {
+      complaintData['BOTTLE_QUALITY_ISSUES'] = additionalData?['bottleQualityIssues'] ?? [];
+    } else if (bottleType == 'Delivery Problems') {
+      complaintData['DELIVERY_PROBLEMS'] = additionalData?['deliveryProblems'] ?? [];
+    } else if (bottleType == 'Salesman Behavior') {
+      complaintData['SALESMAN_BEHAVIOR_ISSUES'] = additionalData?['salesmanBehavior'] ?? [];
+    } else if (bottleType == 'Subscription Issues') {
+      complaintData['SUBSCRIPTION_ISSUES'] = additionalData?['subscriptionIssues'] ?? [];
+    } else if (bottleType == 'Cooler Problems') {
+      complaintData['COOLER_PROBLEMS'] = additionalData?['coolerProblems'] ?? [];
+    } else if (bottleType == 'Bottle Dispenser Issues') {
+      complaintData['BOTTLE_DISPENSER_ISSUES'] = additionalData?['bottleDispenserIssue'] ?? [];
+    }
+
+    db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).set(complaintData, SetOptions(merge: true));
 
     // getCustomerComplaints();
     notifyListeners();
   }
 
 
+///fetch CustomerComplaint
 
+  List<CustomerComplaintModel> customerComplaints = [];
+  bool isLoadingComplaints = false;
 
+  void getCustomerComplaints() async {
+    customerComplaints.clear();
+    isLoadingComplaints = true;
+    notifyListeners();
 
-
-
-
-
-  List<CustomerComplaintModel> _complaintsList = [];
-  List<CustomerComplaintModel> get complaintsList => _complaintsList;
-
-  Future<void> fetchCustomerComplaints({String? userId, String? status}) async {
     try {
-      Query query = db.collection("CUSTOMER_COMPLAINTS")
-          .orderBy("ADDED_DATE", descending: true);
+      QuerySnapshot snapshot = await db.collection('CUSTOMER_COMPLAINTS').get();
+      for (int i = 0; i < snapshot.docs.length; i++) {
+        var doc = snapshot.docs[i];
+        Map map = doc.data() as Map;
 
-      // Apply filters if provided
-      if (userId != null) {
-        query = query.where("CUSTOMER_ID", isEqualTo: userId);
-      }
+        String complaintId = map["COMPLAINT_ID"] ?? "-";
+        String customerId = map["CUSTOMER_ID"] ?? "-";
+        String customerName = map["CUSTOMER_NAME"] ?? "-";
+        List<String> complaintTypes = List<String>.from(map["COMPLAINT_TYPES"] ?? []);
+        String bottleType = map["BOTTLE_TYPE"] ?? "-";
+        int bottleCount = map["BOTTLE_COUNT"] ?? 0;
+        String complaintDetails = map["COMPLAINT_DETAILS"] ?? "-";
+        String status = map["STATUS"] ?? "PENDING";
+        Timestamp addedDate = map["ADDED_DATE"] ?? Timestamp.now();
+        String addedBy = map["ADDED_BY"] ?? "-";
 
-      if (status != null) {
-        query = query.where("STATUS", isEqualTo: status);
-      }
+        // Handle specific complaint type data
+        List<String> waterQualityIssues = [];
+        List<String> bottleQualityIssues = [];
+        List<String> deliveryProblems = [];
+        List<String> salesmanBehavior = [];
+        List<String> subscriptionIssues = [];
+        List<String> coolerProblems = [];
+        List<String> bottleDispenserIssues = [];
 
-      final QuerySnapshot snapshot = await query.get();
-
-      if (snapshot.docs.isNotEmpty) {
-        _complaintsList.clear();
-        for (var doc in snapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          _complaintsList.add(CustomerComplaintModel.fromMap(doc.id, data));
+        if (bottleType == 'Water Quality' && map.containsKey('WATER_QUALITY_ISSUES')) {
+          waterQualityIssues = List<String>.from(map["WATER_QUALITY_ISSUES"] ?? []);
+        } else if (bottleType == 'Bottle Quality' && map.containsKey('BOTTLE_QUALITY_ISSUES')) {
+          bottleQualityIssues = List<String>.from(map["BOTTLE_QUALITY_ISSUES"] ?? []);
+        } else if (bottleType == 'Delivery Problems' && map.containsKey('DELIVERY_PROBLEMS')) {
+          deliveryProblems = List<String>.from(map["DELIVERY_PROBLEMS"] ?? []);
+        } else if (bottleType == 'Salesman Behavior' && map.containsKey('SALESMAN_BEHAVIOR_ISSUES')) {
+          salesmanBehavior = List<String>.from(map["SALESMAN_BEHAVIOR_ISSUES"] ?? []);
+        } else if (bottleType == 'Subscription Issues' && map.containsKey('SUBSCRIPTION_ISSUES')) {
+          subscriptionIssues = List<String>.from(map["SUBSCRIPTION_ISSUES"] ?? []);
+        } else if (bottleType == 'Cooler Problems' && map.containsKey('COOLER_PROBLEMS')) {
+          coolerProblems = List<String>.from(map["COOLER_PROBLEMS"] ?? []);
+        } else if (bottleType == 'Bottle Dispenser Issues' && map.containsKey('BOTTLE_DISPENSER_ISSUES')) {
+          bottleDispenserIssues = List<String>.from(map["BOTTLE_DISPENSER_ISSUES"] ?? []);
         }
-        notifyListeners();
-      } else {
-        _complaintsList = [];
-        notifyListeners();
+
+        CustomerComplaintModel complaintModel = CustomerComplaintModel(
+          complaintId: complaintId,
+          customerId: customerId,
+          customerName: customerName,
+          complaintTypes: complaintTypes,
+          bottleType: bottleType,
+          bottleCount: bottleCount,
+          complaintDetails: complaintDetails,
+          status: status,
+          addedDate: addedDate,
+          addedBy: addedBy,
+          waterQualityIssues: waterQualityIssues,
+          bottleQualityIssues: bottleQualityIssues,
+          deliveryProblems: deliveryProblems,
+          salesmanBehavior: salesmanBehavior,
+          subscriptionIssues: subscriptionIssues,
+          coolerProblems: coolerProblems,
+          bottleDispenserIssues: bottleDispenserIssues,
+        );
+
+        customerComplaints.add(complaintModel);
       }
+      notifyListeners();
     } catch (e) {
-      print('Error fetching customer complaints: $e');
-      _complaintsList = [];
+      print("Error fetching customer complaints: $e");
+    } finally {
+      isLoadingComplaints = false;
       notifyListeners();
     }
   }
-
-// Function to fetch a single complaint by ID
-  Future<CustomerComplaintModel?> fetchComplaintById(String complaintId) async {
-    try {
-      final DocumentSnapshot doc = await db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).get();
-
-      if (doc.exists) {
-        final data = doc.data() as Map<String, dynamic>;
-        return CustomerComplaintModel.fromMap(doc.id, data);
-      }
-      return null;
-    } catch (e) {
-      print('Error fetching complaint by ID: $e');
-      return null;
-    }
-  }
-
 
 
 
