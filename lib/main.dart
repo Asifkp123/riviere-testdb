@@ -52,6 +52,7 @@ import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenControl
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/authProviderForServiceTechnician.dart';
+import 'package:riviere/Modules/Service%20Technician/views/splashScreen/splashScreenForServiceTechnician.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
@@ -374,11 +375,13 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-            // home: LoginScreen(),
+             // home: LoginScreen(),
             // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            home: SplashScreenForStoreOperator(),
+              home: SplashScreenForSalesMan(),
+            // home: SplashScreenForServiceTechnician(),
+
           );
         });
   }

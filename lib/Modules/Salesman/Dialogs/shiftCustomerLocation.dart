@@ -205,8 +205,8 @@ void showShiftLocationForSMDialog(BuildContext context, CustomerDetailsModel cus
 }
 
  class ShiftLocationForSalesMan extends StatelessWidget {
-
-  const ShiftLocationForSalesMan({super.key});
+String customerId;
+   ShiftLocationForSalesMan({super.key,required this.customerId});
 
   @override
   Widget build(BuildContext context) {
@@ -227,39 +227,73 @@ void showShiftLocationForSMDialog(BuildContext context, CustomerDetailsModel cus
         child: SingleChildScrollView(
           child: Column(
             children: [
-              TextFormFieldWidgetForRegionDropDown(
-                title: "Region ",
-                titleColor: grey5454,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please select a region';
-                  }
-                  return null;
-                },
-                borderColor:Colors.transparent,
-              ),
-              Consumer<AdminProvider>(
-                  builder: (context, provider, child) {
-                    return CustomAutocomplete(
-                      hintTextSize: 14,
-                      hintTextWeight: wt400,
-                      hintTextColor: Colors.black,
-                      height: 50,
-                      backgroundColor: whiteFFFF,
-                      title: 'Route',
-                      borderRadius: 14,
-                      borderColor: whiteF5F5,
-                      showTitle: true,
-                      hintText: 'Select Route',
-
-                      // Convert RouteDetails to strings:
-                      options: provider.filteredRoutes1.map((route) => route.routeName).toList(),
-                      onSelected: (String value) {
-                        provider.updateSelectedRoute(value);
-                      },
-                    );
-                  }
-              ),
+        //   Consumer<AdminProvider>(
+        //   builder: (context, categoryProvider, child) {
+        // return DropdownButtonHideUnderline(
+        // child: DropdownButton<String>(
+        // value: categoryProvider
+        //     .selectedRegionForAddRoute.isNotEmpty
+        // ? categoryProvider.selectedRegionForAddRoute
+        //     : null,
+        // hint: Text("Select Region"),
+        // items:
+        // categoryProvider.regionList.map((region) {
+        // return DropdownMenuItem<String>(
+        // value: region.regionName,
+        // child: Text(region.regionName,
+        // style: const TextStyle(
+        // fontSize: 16, color: Colors.black)),
+        // );
+        // }).toList(),
+        // onChanged: (value) {
+        // categoryProvider
+        //     .updateRegionForAddRoute(value!);
+        // },
+        // icon: const Icon(Icons.keyboard_arrow_down_outlined,
+        // color: Colors.black),
+        // ),
+        // );
+        // },
+        // ),
+        //
+        //       // TextFormFieldWidgetForRegionDropDown(
+        //       //   title: "Region ",
+        //       //   titleColor: grey5454,
+        //       //
+        //       //   validator: (value) {
+        //       //     if (value == null || value.isEmpty) {
+        //       //       return 'Please select a region';
+        //       //     }
+        //       //     return null;
+        //       //   },
+        //       //   borderColor:Colors.transparent,
+        //       // ),
+        //       Consumer2<AdminProvider,CustomerdetailscreenProvider>(
+        //           builder: (context, provider, customerProvider,child) {
+        //             return CustomAutocomplete(
+        //                 hintTextSize: 14,
+        //                 hintTextWeight: wt400,
+        //                 hintTextColor: Colors.black,
+        //                 height: 50,
+        //                 backgroundColor: whiteF5F5,
+        //                 title: '',
+        //                 borderRadius: 14,
+        //                 borderColor: whiteF5F5,
+        //                 showTitle: false,
+        //                 hintText: 'Select Route',
+        //                 options: provider
+        //                     .selectedRegionForAddRoute.isNotEmpty
+        //                     ? provider.routeDetailsList
+        //                     .where((route) =>
+        //                 route.region ==
+        //                     provider
+        //                         .selectedRegionForAddRoute) // Filtering by selectedRegion
+        //                     .map((route) => route.routeNo)
+        //                     .toList()
+        //                     : [],
+        //                 onSelected: (String selection) {});
+        //           }
+        //       ),
               // TextFormField2_Widget(
               //   title: "Route",
               //   titleColor: grey5454,
@@ -272,21 +306,211 @@ void showShiftLocationForSMDialog(BuildContext context, CustomerDetailsModel cus
               //     return null;
               //   },
               // ),
-              Consumer<CustomerdetailscreenProvider>(
-                builder: (context,value,child) {
-                  return TextFormField_Widget(
-                    title: "Location Name",
-                    titleColor: grey5454,
-                    controller: value.locationCt,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Main Road name';
-                      }
-                      return null;
-                    },
-                  );
-                }
+
+
+              Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      children: [
+                        Text_Widget(
+                          text: '   Region',
+                          color:  grey5454,
+                          fontSize: 13,
+                          fontweight: wt400,
+                        )
+                      ],
+                    ),
+                  ),
+                  sizedBoxHT5,
+                  Container(
+                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(10)),
+                      height: 50,
+                      width: 400,
+                      child: Consumer<AdminProvider>(
+                        builder: (context, categoryProvider, child) {
+                          return DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              value: categoryProvider
+                                  .selectedBuildingRegion.isNotEmpty
+                                  ? categoryProvider
+                                  .selectedBuildingRegion
+                                  : null,
+                              hint: const Text("Select Region"),
+                              items: categoryProvider.regionModelList
+                                  .map((region) {
+                                return DropdownMenuItem<String>(
+                                  value: region.regionName,
+                                  child: Text(region.regionName,
+                                      style: const TextStyle(
+                                          fontSize: 16,
+                                          color: Colors.black)),
+                                );
+                              }).toList(),
+                              onChanged: (value) {
+                                categoryProvider.updateBuildingRegion(
+                                  value!,
+                                );
+                              },
+                              icon: const Icon(
+                                  Icons.keyboard_arrow_down_outlined,
+                                  color: Colors.black),
+                            ),
+                          );
+                        },
+                      )),
+                ],
               ),
+              Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text_Widget(
+                      text: '   Route',
+                      color:  grey5454,
+                      fontSize: 13,
+                      fontweight: wt400,
+                    ),
+                  ),
+                  sizedBoxHT5,
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(10)),
+                    height: 50,
+                    width: 400,
+                    child: Consumer<AdminProvider>(
+                      builder: (context, categoryProvider, child) {
+                        // Get filtered routes for the selected region
+                        List<String> filteredRoutes = categoryProvider
+                            .selectedBuildingRegion.isNotEmpty
+                            ? categoryProvider.getRoutesByRegion(
+                            context,
+                            categoryProvider.selectedBuildingRegion)
+                            : [];
+
+                        return DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: categoryProvider
+                                .selectedBuildingRoute.isNotEmpty
+                                ? categoryProvider.selectedBuildingRoute
+                                : null,
+                            hint: Text("Select Route"),
+                            items: filteredRoutes.map((route) {
+                              return DropdownMenuItem<String>(
+                                value: route,
+                                child: Text(route,
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.black)),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              print("eeeeeeee");
+                              categoryProvider.updateBuildingRoute(
+                                value!,
+                              );
+                            },
+                            icon: Icon(
+                                Icons.keyboard_arrow_down_outlined,
+                                color: Colors.black),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+
+
+              Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text_Widget(
+                      text: '   Location',
+                      color:  grey5454,
+                      fontSize: 13,
+                      fontweight: wt400,
+                    ),
+                  ),
+                  sizedBoxHT5,
+                  // Location Dropdown
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(10)),
+                    height: 50,
+                    width: 400,
+                    child: Consumer<AdminProvider>(
+                      builder: (context, categoryProvider, child) {
+                        // Get filtered locations for the selected route
+                        List<String> filteredLocations =
+                        categoryProvider
+                            .selectedBuildingRoute.isNotEmpty
+                            ? categoryProvider.getLocationByRoute(
+                            context,
+                            categoryProvider
+                                .selectedBuildingRoute)
+                            : [];
+
+                        // Reset the selected location if the route changes and the current location isn't in the new list
+                        if (categoryProvider
+                            .selectedBuildingRoute.isNotEmpty &&
+                            categoryProvider
+                                .selectedBuildingLocation.isNotEmpty &&
+                            !filteredLocations.contains(categoryProvider
+                                .selectedBuildingLocation)) {
+                          // Use Future.microtask to avoid rebuilding during build
+                          Future.microtask(() => categoryProvider
+                              .updateBuildingLocation(''));
+                        }
+
+                        return DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: categoryProvider
+                                .selectedBuildingLocation
+                                .isNotEmpty &&
+                                filteredLocations.contains(
+                                    categoryProvider
+                                        .selectedBuildingLocation)
+                                ? categoryProvider
+                                .selectedBuildingLocation
+                                : null,
+                            hint: const Text(
+                                "Select Location"), // "Select Location" in Malayalam
+                            items: filteredLocations.map((location) {
+                              return DropdownMenuItem<String>(
+                                value: location,
+                                child: Text(location,
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.black)),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              if (value != null) {
+                                categoryProvider
+                                    .updateBuildingLocation(value);
+                              }
+                            },
+                            icon: Icon(
+                                Icons.keyboard_arrow_down_outlined,
+                                color: Colors.black),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+
               Consumer<CustomerdetailscreenProvider>(
                 builder: (context,value,child) {
                   return TextFormField_Widget(
@@ -406,12 +630,21 @@ void showShiftLocationForSMDialog(BuildContext context, CustomerDetailsModel cus
                     width: 10,
                   ),
                   Expanded(
-                    child: PrimaryButton_Widget(
-                      text: 'Submit',
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      width: width / 3.1,
+                    child: Consumer<CustomerdetailscreenProvider>(
+                      builder: (context,customerProvider,child) {
+                        return PrimaryButton_Widget(
+                          text: 'Submit',
+                          onPressed: () {
+
+                            customerProvider.submitShiftLocation(context, customerId)
+                                .then((_) {
+                              // Any additional actions after successful submission
+                            });
+                            Navigator.pop(context);
+                          },
+                          width: width / 3.1,
+                        );
+                      }
                     ),
                   )
                 ],

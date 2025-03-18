@@ -22,6 +22,7 @@ class CustomAutocomplete extends StatelessWidget {
   final bool showTitle;
   final bool showShadow;
   final Color? backgroundColor;
+  final TextEditingController? controller;  // Added controller parameter
 
   const CustomAutocomplete({
     super.key,
@@ -41,6 +42,7 @@ class CustomAutocomplete extends StatelessWidget {
     this.hintTextSize,
     this.hintTextColor,
     this.hintTextWeight,
+    this.controller,  // Added this.controller
   });
 
   @override
@@ -58,9 +60,9 @@ class CustomAutocomplete extends StatelessWidget {
               style: titleStyle ??
                   GoogleFonts.poppins(
                     textStyle: TextStyle(
-                      color: grey5454,
-                      fontSize: font13,
-                      fontWeight: wt400,
+                      color: Colors.grey[600],
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
                     ),
                   ),
             ),
@@ -70,68 +72,59 @@ class CustomAutocomplete extends StatelessWidget {
           height: height,
           width: width,
           decoration: BoxDecoration(
-            color: backgroundColor ?? whiteFFFF,
+            color: backgroundColor ?? Colors.white,
             borderRadius: BorderRadius.circular(borderRadius),
-            border: Border.all(color: borderColor ?? greyEBEB),
+            border: Border.all(color: borderColor ?? Colors.grey[300]!),
             boxShadow: showShadow
                 ? [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      offset: const Offset(0, 4),
-                      blurRadius: 8,
-                      spreadRadius: -1,
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      offset: const Offset(0, 4),
-                      blurRadius: 10,
-                      spreadRadius: -1,
-                    ),
-                  ]
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                offset: const Offset(0, 4),
+                blurRadius: 8,
+                spreadRadius: -1,
+              ),
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                offset: const Offset(0, 4),
+                blurRadius: 10,
+                spreadRadius: -1,
+              ),
+            ]
                 : [],
           ),
           child: Autocomplete<String>(
             optionsBuilder: (TextEditingValue textEditingValue) {
               return options
                   .where((String option) => option
-                      .toLowerCase()
-                      .contains(textEditingValue.text.toLowerCase()))
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase()))
                   .toList();
             },
             displayStringForOption: (String option) => option,
             fieldViewBuilder: (
-              BuildContext context,
-              TextEditingController fieldTextEditingController,
-              FocusNode fieldFocusNode,
-              VoidCallback onFieldSubmitted,
-            ) {
+                BuildContext context,
+                TextEditingController fieldTextEditingController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted,
+                ) {
+              // Use the provided controller if available
+              final effectiveController = controller ?? fieldTextEditingController;
+
               return TextField(
-                textAlign: TextAlign.left,
+                controller: effectiveController,
                 focusNode: fieldFocusNode,
-                controller: fieldTextEditingController,
                 decoration: InputDecoration(
                   contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   border: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(8)),
                     borderSide:
-                        BorderSide(width: 0.5, color: Colors.transparent),
-                  ),
-                  focusedBorder: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                    borderSide:
-                        BorderSide(width: 0.5, color: Colors.transparent),
-                  ),
-                  enabledBorder: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                    borderSide:
-                        BorderSide(width: 0.5, color: Colors.transparent),
+                    BorderSide(width: 0.5, color: Colors.transparent),
                   ),
                   hintText: hintText,
                   hintStyle: TextStyle(
-                    color: hintTextColor ?? Color(0xFF545454),
-                    fontSize: 14,
-                    fontFamily: 'Poppins',
+                    color: hintTextColor ?? const Color(0xFF545454),
+                    fontSize: hintTextSize ?? 14,
                     fontWeight: hintTextWeight ?? FontWeight.w400,
                   ),
                   suffixIcon: GestureDetector(
@@ -151,10 +144,10 @@ class CustomAutocomplete extends StatelessWidget {
             },
             onSelected: onSelected,
             optionsViewBuilder: (
-              BuildContext context,
-              AutocompleteOnSelected<String> onSelected,
-              Iterable<String> options,
-            ) {
+                BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options,
+                ) {
               return Align(
                 alignment: Alignment.topLeft,
                 child: Material(
@@ -180,9 +173,9 @@ class CustomAutocomplete extends StatelessWidget {
                               children: [
                                 Text(option,
                                     style: optionStyle ??
-                                        TextStyle(
-                                          fontWeight: wt500,
-                                          color: const Color(0xFF545454),
+                                        const TextStyle(
+                                          fontWeight: FontWeight.w500,
+                                          color: Color(0xFF545454),
                                         )),
                                 const SizedBox(height: 10),
                               ],
@@ -201,6 +194,7 @@ class CustomAutocomplete extends StatelessWidget {
     );
   }
 }
+
 
 
 class CustomDropdown extends StatelessWidget {

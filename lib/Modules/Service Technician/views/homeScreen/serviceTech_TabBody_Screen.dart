@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/facilityPickedUpServiceDetails_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/salesCompletedServiceDetails_Screen.dart';
@@ -127,11 +128,12 @@ class IssueListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var adminProvider = Provider.of<AdminProvider>(context);
     return ListView.builder(
         scrollDirection: Axis.vertical,
         physics: const ScrollPhysics(),
         shrinkWrap: true,
-        itemCount: issues.length,
+        itemCount: adminProvider.complaintsList.length,
         itemBuilder: (context, index) {
           final issue = issues[index];
           return Padding(

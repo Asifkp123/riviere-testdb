@@ -634,7 +634,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (context) => PhoneOrderScreenCustomer()),
+                      builder: (context) => const PhoneOrderScreenCustomer()),
                 );
               },
               child: Container(
@@ -665,7 +665,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               builder: (context) => PhoneOrderScreenCustomer()),
                         );
                       },
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.navigate_next_outlined,
                       ),
                     ),
@@ -699,7 +699,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     const Spacer(),
                     IconButton(
                       onPressed: () => showServiceRequestForSMDialog(context),
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.navigate_next_outlined,
                       ),
                     ),
@@ -717,9 +717,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 return InkWell(
                   onTap: () {
                     // showShiftLocationForSMDialog(context);
-                    value.selectedRegionId = customerData.regionId;
-                    value.fetchEditShiftLocation(customerData.customerId, customerData.region, customerData.route, customerData.location, customerData.buildingName, customerData.buildingNumber, customerData.mainRoad, customerData.streetName, customerData.floor, customerData.remarks);
-                    callNext(const ShiftLocationForSalesMan(), context);
+                    value.initCustomerData(customerData, context);
+                    callNext( ShiftLocationForSalesMan(customerId:customerData.customerId,), context);
                   },
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -747,7 +746,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           onPressed: () {
                             showShiftLocationDialog(context);
                           },
-                          icon: Icon(
+                          icon: const Icon(
                             Icons.navigate_next_outlined,
                           ),
                         ),
@@ -908,13 +907,15 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           _buildSelectableComplaintType(
                               context, setState, selectedComplaints, 'Quality'),
                           _buildSelectableComplaintType(
-                              context, setState, selectedComplaints, 'Service'),
+                              context, setState, selectedComplaints, 'Service Issue'),
                           _buildSelectableComplaintType(
-                              context, setState, selectedComplaints, 'Leaking'),
+                              context, setState, selectedComplaints, 'Equipment Issue'),
                           _buildSelectableComplaintType(
-                              context, setState, selectedComplaints, 'Cooler'),
+                              context, setState, selectedComplaints, 'Support Agent'),
                           _buildSelectableComplaintType(
                               context, setState, selectedComplaints, 'Replacement'),
+                          _buildSelectableComplaintType(
+                              context, setState, selectedComplaints, 'Other'),
                         ],
                       ),
                       sizedBoxHT10,

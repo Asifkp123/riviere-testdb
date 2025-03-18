@@ -16,6 +16,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../Constants/my_functions.dart';
+import '../../SalesManager/modalClass/modalClass.dart';
 import '../models/adminModels.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 
@@ -4715,66 +4716,68 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void filterRoutesByRegion(String regionId) {
-    if (regionId.isEmpty) {
-      filteredRoutes1 = []; // Clear routes if no region selected
-    } else {
-      // Filter routes where the region ID matches the selected region
-      filteredRoutes1 = routeDetailsList
-          .where((route) => route.regionId == regionId)
-          .toList();
-    }
-    notifyListeners();
-  }
 
-// Add this property to your AdminProvider class
-  List<RouteDetails> filteredRoutes1 = [];
 
-// Add this method to your CustomerdetailscreenProvider class
-  String? selectedRouteId;
-  String? selectedRouteName;
 
-  void updateSelectedRoute1(String routeName) {
-    selectedRouteName = routeName;
 
-    // Find the route ID that corresponds to the selected route name
-    for (var route in filteredRoutes1) {
-      if (route.routeName == routeName) {
-        selectedRouteId = route.routeId;
-        break;
-      }
-    }
-    notifyListeners();
-  }
 
-// Update your getRouteDetails method in AdminProvider to include region ID
-  Future<void> getRouteDetails1() async {
+
+
+
+  List<CustomerComplaintModel> _complaintsList = [];
+  List<CustomerComplaintModel> get complaintsList => _complaintsList;
+
+  Future<void> fetchCustomerComplaints({String? userId, String? status}) async {
     try {
-      QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
+      Query query = db.collection("CUSTOMER_COMPLAINTS")
+          .orderBy("ADDED_DATE", descending: true);
 
-      if (querySnapshot.docs.isNotEmpty) {
-        routeDetailsList.clear();
+      // Apply filters if provided
+      if (userId != null) {
+        query = query.where("CUSTOMER_ID", isEqualTo: userId);
+      }
 
-        for (var doc in querySnapshot.docs) {
-          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+      if (status != null) {
+        query = query.where("STATUS", isEqualTo: status);
+      }
 
-          routeDetailsList.add(RouteDetails(
-            map["ROUTE_ID"] ?? '',
-            map["ROUTE_NO"] ?? '',
-            map["REGION_NAME"] ?? '',
-            map["REGION_ID"] ?? '', // Make sure your RouteDetails class has this field
-            map["ROUTE_NAME"] ?? '',
-            map["ADDED_BY"] ?? '',
-            (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-          ));
+      final QuerySnapshot snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _complaintsList.clear();
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _complaintsList.add(CustomerComplaintModel.fromMap(doc.id, data));
         }
         notifyListeners();
       } else {
-        print("No routes found in Firestore.");
+        _complaintsList = [];
+        notifyListeners();
       }
     } catch (e) {
-      print("Error fetching routes: $e");
+      print('Error fetching customer complaints: $e');
+      _complaintsList = [];
+      notifyListeners();
     }
   }
+
+// Function to fetch a single complaint by ID
+  Future<CustomerComplaintModel?> fetchComplaintById(String complaintId) async {
+    try {
+      final DocumentSnapshot doc = await db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).get();
+
+      if (doc.exists) {
+        final data = doc.data() as Map<String, dynamic>;
+        return CustomerComplaintModel.fromMap(doc.id, data);
+      }
+      return null;
+    } catch (e) {
+      print('Error fetching complaint by ID: $e');
+      return null;
+    }
+  }
+
+
+
 
 }
