@@ -179,12 +179,12 @@ class AddBuildingScreen extends StatelessWidget {
                                                                 .buldingDetailsList[
                                                             index];
 
-                                                        // സെറ്റ് റീജിയൻ ആദ്യം
+
                                                         value1.updateBuildingRegion(
                                                             building
                                                                 .buldingRegion);
 
-                                                        // 1. ഇനി റൂട്ട് സെറ്റ് ചെയ്യുക
+
                                                         value1
                                                             .updateBuildingRoute(
                                                                 building.route);
