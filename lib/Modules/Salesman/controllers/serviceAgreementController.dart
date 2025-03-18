@@ -209,7 +209,6 @@ class ServiceAgreementProvider with ChangeNotifier {
     lostDepositQuantity++;
     notifyListeners();
   }
-
   void decrementLostDeposit() {
     if (lostDepositQuantity > 0) {
       lostDepositQuantity--;
@@ -239,11 +238,10 @@ class ServiceAgreementProvider with ChangeNotifier {
   }
 
   // Toggle visibility state for the cancelation container
-  bool _isExpanded = false;
-  bool get isExpandedd => _isExpanded;
+  bool lostIsExpanded = false;
 
-  void toggleCancelContainerVisibility() {
-    _isExpanded = !_isExpanded;
+  void toggleCancelContainerVisibility(bool value) {
+    lostIsExpanded=value;
     notifyListeners();
   }
 

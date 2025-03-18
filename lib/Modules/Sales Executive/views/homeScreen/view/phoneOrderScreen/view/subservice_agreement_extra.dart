@@ -153,7 +153,10 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                   Consumer<SalesManProvider>(
                                       builder: (context56, salesmanPro, child) {
                                         return InkWell(
-                                          onTap: salesmanPro.decrementFiveGallonDeposit,
+                                          onTap: (){
+                                            salesmanPro.decrementFiveGallonDeposit(customerData);
+                                            salesmanPro.extraGrandTotal();
+                                          },
                                           child: const CircleAvatar(
                                             radius: 15,
                                             backgroundColor: blueF3FF,
@@ -176,7 +179,10 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                   Consumer<SalesManProvider>(
                                       builder: (context56, salesmanPro, child) {
                                         return InkWell(
-                                          onTap: salesmanPro.incrementFiveGallonDeposit,
+                                          onTap: () {
+                                            salesmanPro.incrementFiveGallonDeposit(customerData);
+                                            salesmanPro.extraGrandTotal();
+                                          },
                                           child: const CircleAvatar(
                                             radius: 15,
                                             backgroundColor: blueF3FF,
@@ -296,11 +302,11 @@ class SubserviceAgreementExtra extends StatelessWidget {
                   Consumer<SalesExecutiveProvider>(
                       builder: (context33,salesExPro,child) {
                         return ListView.builder(
-                            itemCount:salesExPro.accessoriesList.where((e) => e.isSelected).length,
+                            itemCount:salesExPro.extraAgreementAccessoriesList.where((e) => e.isSelected).length,
                             physics: const NeverScrollableScrollPhysics(),
                             shrinkWrap: true,
                             itemBuilder: (BuildContext context5,int index){
-                              var item=salesExPro.accessoriesList.where((e) => e.isSelected).toSet().toList()[index];
+                              var item=salesExPro.extraAgreementAccessoriesList.where((e) => e.isSelected).toSet().toList()[index];
                               String saleType="";
                               int  quantity=0;
                               for (var product in customerData.products.values) {
@@ -373,7 +379,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                       sizedBoxHT20,
                                       Row(
                                         mainAxisAlignment:
-                                        MainAxisAlignment.start,
+                                        MainAxisAlignment.spaceBetween,
                                         children: [
                                           SizedBox(
                                             width: width / 3.5,
@@ -388,7 +394,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                         size: 24,
                                                         color: black0000,
                                                       ),
-                                                      const SizedBox(width: 6,),
+                                                      sizedBoxWT12,
                                                       Text_Widget(
                                                         text: item.plans,
                                                         fontSize: font16,
@@ -404,11 +410,11 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                               mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
                                               children: [
-                                                Consumer<SalesExecutiveProvider>(
-                                                    builder: (context56, value, child) {
+                                                Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                                                    builder: (context56, value,salesManPro, child) {
                                                       return InkWell(
                                                         onTap: (){
-                                                          value.decrementAccessoriesSale(item.productName);
+                                                          salesManPro.decrementExtraAccessoriesSale(item);
                                                         },
                                                         child: const CircleAvatar(
                                                           radius: 15,
@@ -422,16 +428,16 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                       );
                                                     }),
                                                 Text_Widget(
-                                                  text: item.salesCount
-                                                      .toString(),
+                                                  text: item.salesCount.toString(),
                                                   fontSize: font22,
                                                   fontweight: wt500,
                                                 ),
-                                                Consumer<SalesExecutiveProvider>(
-                                                    builder: (context5, value, child) {
+                                                Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                                                    builder: (context56, value,salesManPro, child) {
                                                       return InkWell(
                                                         onTap: (){
-                                                          value.incrementAccessoriesSale(item.productName);
+                                                          salesManPro.incrementExtraAccessoriesSale(item);
+
                                                         },
                                                         child: const CircleAvatar(
                                                           radius: 15,
@@ -454,8 +460,8 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                         color: grey9B9B,
                                         thickness: 1,
                                       ),
-                                      Consumer<SalesExecutiveProvider>(
-                                          builder: (context58, value1, child) {
+                                      Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                                          builder: (context58, value1,salesmanPro, child) {
                                             return Row(
                                               mainAxisAlignment: MainAxisAlignment.end,
                                               children: <Widget>[
@@ -466,7 +472,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                     activeColor: blue3F9D,
                                                     groupValue: item.plans,
                                                     onChanged:(String? value){
-                                                      value1.setAccessoriesPaymentPlans(item.productName,value!);
+                                                      salesmanPro.setExtraAccessoriesPaymentPlans(item.productName,value!);
                                                     },
                                                   ),
                                                 ),
@@ -482,7 +488,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                     activeColor: blue3F9D,
                                                     groupValue: item.plans,
                                                     onChanged:(String? value){
-                                                      value1.setAccessoriesPaymentPlans(item.productName,value!);
+                                                      salesmanPro.setExtraAccessoriesPaymentPlans(item.productName,value!);
                                                     },
                                                   ),
                                                 ),
@@ -624,13 +630,8 @@ class SubserviceAgreementExtra extends StatelessWidget {
 
                             Consumer2<SalesExecutiveProvider, SalesManProvider>(
                               builder: (context, salesEx, salesManPro, child) {
-                                double totalAccessoriesAmount = salesEx.extraAgreementAccessoriesList
-                                    .where((product) => product.isSelected)
-                                    .map((item) => item.price * item.salesCount)
-                                    .fold(0.0, (total, price) => total + price);
-                                double grandTotal = totalAccessoriesAmount + salesManPro.extraFiveGallonTotalPrice;
                                 return Text_Widget(
-                                  text: '${grandTotal.toStringAsFixed(2)} AED',  // Format to 2 decimal places
+                                  text: '${salesManPro.extraAgreementGrandTotal.toStringAsFixed(2)} AED',  // Format to 2 decimal places
                                   fontSize: font16,
                                   fontweight: wt600,
                                 );

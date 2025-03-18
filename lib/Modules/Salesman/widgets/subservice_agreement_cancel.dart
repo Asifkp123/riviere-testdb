@@ -308,7 +308,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                   horizontal: 7,
                 ),
                 decoration: BoxDecoration(
-                  borderRadius: value3.isExpandedd
+                  borderRadius: value3.lostIsExpanded
                       ? BorderRadius.only(
                           topRight: Radius.circular(10),
                           topLeft: Radius.circular(10),
@@ -324,17 +324,25 @@ class SubserviceAgreementCancel extends StatelessWidget {
                             fontSize: 16, fontWeight: FontWeight.w400)),
                     IconButton(
                       icon: Icon(
-                        value3.isExpandedd
+                        value3.lostIsExpanded
                             ? Icons.arrow_drop_up
                             : Icons.arrow_drop_down_circle_outlined,
                       ),
-                      onPressed: value3.toggleCancelContainerVisibility,
+                      onPressed: (){
+                        if(value3.lostIsExpanded){
+                          value3.toggleCancelContainerVisibility(false);
+                        }else{
+                          value3.toggleCancelContainerVisibility(true);
+
+                        }
+
+                      },
                     ),
                   ],
                 ),
               ),
             ),
-            if (value3.isExpandedd)
+            if (value3.lostIsExpanded)
               Column(
                 children: [
                   Container(

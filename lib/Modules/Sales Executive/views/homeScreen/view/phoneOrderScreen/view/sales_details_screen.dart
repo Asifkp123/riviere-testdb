@@ -24,6 +24,7 @@ import 'package:riviere/Widgets/coupenRedeemedContainer_widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class SalesDetailsScreen extends StatelessWidget {
@@ -940,13 +941,12 @@ class SalesDetailsScreen extends StatelessWidget {
                     ),
                     sizedBoxWT5,
                     Expanded(
-                      child: Consumer<SalesManProvider>(
-                        builder: (context23,salesmanPro,child) {
+                      child: Consumer2<SalesManProvider,ServiceAgreementProvider>(
+                        builder: (context23,salesmanPro,agreementPro,child) {
                           return InkWell(
                             onTap: () {
-                              salesmanPro.setReturnAccessoriesList(customerData);
+                              agreementPro.onCategorySelected("Extra");
                               salesmanPro.clearExtraAgreementControllers();
-                              salesmanPro.clearReturnControllers();
                               callNext(ServiceAgreementSubscreen(customerData: customerData,), context);
                             },
                             child: PrimaryButtonWithIcon_Widget(
@@ -1458,7 +1458,6 @@ class SalesDetailsScreen extends StatelessWidget {
                           width: width / 2.2,
                           onPressed: () {
                             if(salesManProvider.selectedSalePaymentType.isNotEmpty){
-                              salesManProvider.extraGrandTotal();
                               salesManProvider.addDailySales(customerData,'9876543210','Fazil','8590022047');
                               callNextReplacement(InvoiceScreenSE(), context);
                             }else{
