@@ -447,27 +447,31 @@ class SubserviceAgreementCancel extends StatelessWidget {
                       }
                   ),
                   sizedBoxHT10,
-                  ListView.builder(
-                      itemCount:customerData.products.values.where((e)=>e.category == "Accessories"&&e.plans!="Sale").length,
-                      physics: const NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      itemBuilder: (BuildContext context5,int index){
-                        var item=customerData.products.values.where((e)=>e.category == "Accessories"&&e.plans!="Sale").toSet().toList()[index];
-                        return  Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: '${item.productName} - Facility(${item.quantity})',
-                              fontSize: font13,
-                            ),
-                            Text_Widget(
-                              text: '${item.price*item.quantity} AED',
-                              fontSize: font13,
-                            )
-                          ],
-                        );
+                  Consumer<SalesManProvider>(
+                    builder: (context53,salesmanPro,child) {
+                      return ListView.builder(
+                          itemCount:salesmanPro.getSelectedCancelAgreementItems(customerData).length,
+                          physics: const NeverScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          itemBuilder: (BuildContext context5,int index){
+                            var item=salesmanPro.getSelectedCancelAgreementItems(customerData)[index];
+                            return  Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: '${item.productName} - Facility(${item.quantity})',
+                                  fontSize: font13,
+                                ),
+                                Text_Widget(
+                                  text: '${item.price*item.quantity} AED',
+                                  fontSize: font13,
+                                )
+                              ],
+                            );
 
-                      }),
+                          });
+                    }
+                  ),
                   sizedBoxHT10,
                   Consumer<SalesManProvider>(
                     builder: (context32,salesManPro,child) {

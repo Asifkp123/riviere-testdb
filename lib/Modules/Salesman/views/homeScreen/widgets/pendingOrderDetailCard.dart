@@ -41,7 +41,8 @@ class PendingOrderDetailCard extends StatelessWidget {
                 salesmanPro.customerDetailsLoader(false); // Set loading to false after completion
                 if (customerDetailsModel != null) {
                   salesmanPro.showOtherProducts(customerDetailsModel);
-                  salesmanPro.salesDetailsTotalSum(customerDetailsModel);
+                  salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                  salesmanPro.showDSRSaleCount=customerDetailsModel.dsrBottles;
                   callNext(SalesDetailsScreen(customerData: customerDetailsModel), context);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(

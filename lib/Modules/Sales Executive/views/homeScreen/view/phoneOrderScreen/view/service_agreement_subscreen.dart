@@ -171,25 +171,25 @@ class ServiceAgreementSubscreen extends StatelessWidget {
       builder: (context33,provider,salesmanPro,child) {
         return InkWell(
           onTap: () {
-            // switch(provider.serviceAgreementCategory){
-            //   case "Extra":
-            //     salesmanPro.clearExtraAgreementControllers();
-            //     break;
-            //   case "Return":
-            //     salesmanPro.setReturnAccessoriesList(customerData);
-            //     salesmanPro.clearReturnControllers();
-            //     break;
-            //     case "Lost":
-            //       salesmanPro.setLostAccessoriesList(customerData);
-            //       salesmanPro.clearLostControllers();
-            //       break;
-            //   default:
-            //     provider.toggleCancelContainerVisibility(false);
-            //     salesmanPro.clearCancelAgreement();
-            //     salesmanPro.cancelReturnGrandTotal(customerData);
-            //
-            //     break;
-            // }
+            switch(provider.serviceAgreementCategory){
+              case "Extra":
+                // salesmanPro.clearExtraAgreementControllers();
+                break;
+              case "Return":
+                salesmanPro.setReturnAccessoriesList(customerData);
+                // salesmanPro.clearReturnControllers();
+                break;
+                case "Lost":
+                  salesmanPro.setLostAccessoriesList(customerData);
+                  // salesmanPro.clearLostControllers();
+                  break;
+              default:
+                provider.toggleCancelContainerVisibility(false);
+                // salesmanPro.clearCancelAgreement();
+                salesmanPro.cancelReturnGrandTotal(customerData);
+
+                break;
+            }
             provider.onCategorySelected(category);
           },
           child: Container(

@@ -286,9 +286,12 @@ updateHomeDate(String formattedDate){
 
   /// create phone order functions
 
+  int showDSRSaleCount=0;
   int dsrSaleCount=0;
   void incrementSale() {
-    dsrSaleCount++;
+    if(showDSRSaleCount>dsrSaleCount){
+      dsrSaleCount++;
+    }
     notifyListeners();
   }
 
@@ -503,10 +506,10 @@ clearSaleDetailsControllers(){
      notifyListeners();
 }
 
-salesDetailsTotalSum(CustomerDetailsModel customerData){
+salesDetailsGrandTotalSum(CustomerDetailsModel customerData){
   salesDetailsGrandTotal=0;
   double productTotal=petBottlesWithTissueList.where((e)=>e.isSelected).fold(0.0, (total, product) => total + product.price*product.salesCount);
-  salesDetailsGrandTotal=customerData.customerPrice*dsrSaleCount+productTotal+extraAgreementGrandTotal+returnAgreementGrandTotal+lostAgreementGrandTotal;
+  salesDetailsGrandTotal=(customerData.customerPrice*dsrSaleCount+productTotal+extraAgreementGrandTotal+returnAgreementGrandTotal+cancelAgreementGrandTotal)-lostAgreementGrandTotal;
   notifyListeners();
 
 }
@@ -664,7 +667,7 @@ addDailySales(CustomerDetailsModel customerData,String addedById,String addedByN
   /// Return agreement
   Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
   Map<String, dynamic> returnProductsMap = {};
-  for (var accessories in returnAccessoriesList.where((product) => product.saleCount!=0).toSet().toList()) {
+  for (var accessories in getSelectedReturnAgreementItems()) {
     returnProductsMap[accessories.productName] = {
       'BILL_ID': "${customerData.route}_$key",
       'PRODUCT_ID': accessories.productId,
@@ -815,6 +818,7 @@ notifyListeners();
      int totalQuantity = deposit + facility;
      if (lostDepositQuantity < totalQuantity) {
        lostDepositQuantity++;
+       showDSRSaleCount--;
        if (facility > fiveGallonLostFacility) {
          fiveGallonLostFacility++;
          lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
@@ -828,6 +832,7 @@ notifyListeners();
    void decrementLostQuantity(double depositPrice) {
      if (lostDepositQuantity > 0) {
        lostDepositQuantity--;
+       showDSRSaleCount++;
        if (fiveGallonLostDeposit > 0) {
          fiveGallonLostDeposit--;
        } else if (fiveGallonLostFacility > 0) {
@@ -860,6 +865,9 @@ notifyListeners();
      }
      notifyListeners();
    }
+   List<ProductsModel> getSelectedLostAgreementItems() {
+     return lostAccessoriesList.where((e) => e.saleCount!=0).toList();
+   }
    lostGrandTotal(){
      lostAgreementGrandTotal=0;
      double totalAccessoriesAmount = lostAccessoriesList.where((product) => product.saleCount != 0).fold(0.0, (total, product) => total + product.price*product.saleCount);
@@ -878,6 +886,7 @@ List<ProductsModel>returnAccessoriesList=[];
      int totalQuantity = deposit + facility;
      if (fiveGallonReturnQuantity < totalQuantity) {
        fiveGallonReturnQuantity++;
+       showDSRSaleCount--;
        if (facility > fiveGallonReturnFacility) {
          fiveGallonReturnFacility++;
        } else {
@@ -891,6 +900,7 @@ List<ProductsModel>returnAccessoriesList=[];
    void decrementReturnQuantity(double depositPrice) {
      if (fiveGallonReturnQuantity > 0) {
        fiveGallonReturnQuantity--;
+       showDSRSaleCount++;
        if (fiveGallonReturnDeposit > 0) {
          fiveGallonReturnDeposit--;
          returnFiveGallonTotalPrice=fiveGallonReturnDeposit*depositPrice;
@@ -959,27 +969,27 @@ double extraFiveGallonTotalPrice=0;
    }
   void incrementFiveGallonDeposit(CustomerDetailsModel customerData) {
     extraFiveGallonDepositQty++;
-    dsrSaleCount++;
+    // dsrSaleCount++;
     calculateFiveGallonTotalPrice(customerData);
     notifyListeners();
   }
   void decrementFiveGallonDeposit(CustomerDetailsModel customerData) {
     if (extraFiveGallonDepositQty > 0) {
       extraFiveGallonDepositQty--;
-      dsrSaleCount--;
+      // dsrSaleCount--;
       calculateFiveGallonTotalPrice(customerData);
     }
     notifyListeners();
   }
   void incrementFiveGallonFacility() {
     extraFiveGallonFacilityQty++;
-    dsrSaleCount++;
+    // dsrSaleCount++;
     notifyListeners();
   }
   void decrementFiveGallonFacility() {
     if (extraFiveGallonFacilityQty > 0) {
       extraFiveGallonFacilityQty--;
-      dsrSaleCount--;
+      // dsrSaleCount--;
       notifyListeners();
     }
   }
@@ -1055,7 +1065,9 @@ clearExtraAgreementControllers(){
      cancelAgreementGrandTotal=(customerData.fiveGallonBottle!.deposit*customerData.fiveGallonBottle!.depositPrice)-(lostAgreementGrandTotal+totalLostAccessoriesAmount);
      notifyListeners();
    }
-
+   List getSelectedCancelAgreementItems(CustomerDetailsModel customerData) {
+     return customerData.products.values.where((e)=>e.category == "Accessories"&&e.plans!="Sale").toList();
+   }
    String generateOTP() {
      final Random random = Random();
      return (100000 + random.nextInt(900000)).toString();

@@ -438,11 +438,11 @@ class SubserviceAgreementLost extends StatelessWidget {
               Consumer<SalesManProvider>(
                   builder: (context33,salesExPro,child) {
                     return ListView.builder(
-                        itemCount:salesExPro.lostAccessoriesList.where((e) => e.saleCount!=0).length,
+                        itemCount:salesExPro.getSelectedLostAgreementItems().length,
                         physics: const NeverScrollableScrollPhysics(),
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context5,int index){
-                          var item=salesExPro.lostAccessoriesList.where((e) => e.saleCount!=0).toSet().toList()[index];
+                          var item=salesExPro.getSelectedLostAgreementItems()[index];
                           return  Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
