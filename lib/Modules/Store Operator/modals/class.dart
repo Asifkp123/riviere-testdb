@@ -80,3 +80,17 @@ class StockTransferClass {
     this.unloadedEmptyFiveGallonBottle,
   });
 }
+
+
+class NotificationModel {
+  String? id;
+  String? title;
+  String? message;
+  DateTime? time;
+  List<String>? routes;
+  NotificationModel(
+      this.id,
+      this.title,
+      this.message,
+      this.time,
+      this.routes,);}

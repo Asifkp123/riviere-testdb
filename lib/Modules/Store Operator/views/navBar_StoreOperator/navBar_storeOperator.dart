@@ -303,12 +303,13 @@ class NavBar_storeOparator extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: () {
-
+                       value.getNotification();
                       callNext(NotificationScreen_StoreOperator(), context);
                     },
                     child: const Icon(
                       Icons.notifications_outlined,
                       color: blue3F9D,
+                      size: 32,
                     ),
                   ),
                   Positioned(
@@ -419,17 +420,20 @@ class NavBar_storeOparator extends StatelessWidget {
                   label: 'Transfer Log\n',
                 ),
                 BottomNavigationBarItem(
-                  icon: Container(
-                    height: 32,
-                    width: 32,
-                    decoration: BoxDecoration(
-                        color: storePro.selectedIndex == 3 ? blue3F9D : null,
-                        borderRadius: BorderRadius.circular(12)),
-                    child: Image.asset(
-                      alignment: Alignment.center,
-                      scale: 4,
-                      'assets/icons/inventoryIcon.png',
-                      color: storePro.selectedIndex == 3 ? whiteFFFF : black0000,
+                  icon: InkWell(
+
+                    child: Container(
+                      height: 32,
+                      width: 32,
+                      decoration: BoxDecoration(
+                          color: storePro.selectedIndex == 3 ? blue3F9D : null,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: Image.asset(
+                        alignment: Alignment.center,
+                        scale: 4,
+                        'assets/icons/inventoryIcon.png',
+                        color: storePro.selectedIndex == 3 ? whiteFFFF : black0000,
+                      ),
                     ),
                   ),
                   label: 'Transfer\n  Report',

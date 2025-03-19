@@ -4,13 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
-
-import '../../../Constants/myColors.dart';
-import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../modals/class.dart';
 import '../views/navBar_StoreOperator/navBar_storeOperator.dart';
-import '../views/routeHomeScreen/routeHomeScreen_storeOperator.dart';
 import 'authProviderForStoreOperator.dart';
 
 class DbProviderForStoreOperator with ChangeNotifier {
@@ -20,12 +16,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
    getRoutes();
   getAllProducts();
    getAllStaffDetails();
+   getAllTransfers();
+   // getNotification();
    // getStockTranfer();
   }
 
 
 
-  // pppppppppppppppppppppppp-
+  //
 
   Future<List<String>> getRoutesNames() async {
     List<String> routeNames = [];
@@ -299,11 +297,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
-
+  // Add StockTransfer.......
 
   void addStockTranfer() {
-
-    String documentId = DateTime.now().millisecondsSinceEpoch.toString();
     String loadedDocId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
     String unloadedDocId = DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
     String commonId = DateTime.now().add(Duration(milliseconds: 3)).millisecondsSinceEpoch.toString();
@@ -313,36 +309,26 @@ class DbProviderForStoreOperator with ChangeNotifier {
     int unloadedBottles = int.tryParse(unloadedFiveGallonBottleController.text) ?? 0;
     int unloadedEmptyBottles = int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0;
 
-
     List<LoadedClass> loadedProductsWithQuantity = loadingList.where((product) =>
     product.controller.text.isNotEmpty && int.parse(product.controller.text) > 0).toList();
 
     List<UnloadedClass> unloadedProductsWithQuantity = unloadedList.where((product) =>
     product.controller.text.isNotEmpty && int.parse(product.controller.text) > 0).toList();
 
-
     if (loadedProductsWithQuantity.isNotEmpty || loadedBottles > 0 || loadedEmptyBottles > 0) {
-
-      List<Map<String, dynamic>> loadedPetBottles = [];
-      List<Map<String, dynamic>> loadedAccessories = [];
+      // Create a single flat array for all products
+      List<Map<String, dynamic>> loadedProducts = [];
 
       for (var product in loadedProductsWithQuantity) {
-        Map<String, dynamic> productData = {
+        loadedProducts.add({
           'productName': product.productName,
           'productCategory': product.productCategory,
           'productId': product.productId,
           'quantity': int.parse(product.controller.text),
           'transferType': 'LOADED',
           'transferId': (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedDocId,
-        };
-
-        if (product.productCategory == 'Pet Bottles') {
-          loadedPetBottles.add(productData);
-        } else if (product.productCategory == 'Accessories') {
-          loadedAccessories.add(productData);
-        }
+        });
       }
-
 
       Map<String, dynamic> loadedData = {
         "REGION_NAME": currentStaffDetails!.staffRegion,
@@ -352,10 +338,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "ID": loadedDocId,
         "LOADED_FIVE_GALLON_BOTTLE": loadedBottles,
         "EMPTY_FIVE_GALLON_BOTTLE": loadedEmptyBottles,
-        "OTHER_PRODUCTS": {
-          "PET_BOTTLES": loadedPetBottles,
-          "ACCESSORIES": loadedAccessories
-        },
+        "OTHER_PRODUCTS": loadedProducts,  // Now a flat array instead of nested map
         "ADDED_BY": currentStaffDetails?.staffId,
         "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
         "ADDED_DATE": DateTime.now(),
@@ -372,33 +355,23 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       loadedData["SALES_EXECUTIVE_NAME"] = selectedExecutiveDetails?.staffName ?? "";
 
-
       db.collection("STOCK_TRANSFER").doc(loadedDocId).set(loadedData);
     }
 
-
     if (unloadedProductsWithQuantity.isNotEmpty || unloadedBottles > 0 || unloadedEmptyBottles > 0) {
-
-      List<Map<String, dynamic>> unloadedPetBottles = [];
-      List<Map<String, dynamic>> unloadedAccessories = [];
+      // Create a single flat array for all products
+      List<Map<String, dynamic>> unloadedProducts = [];
 
       for (var product in unloadedProductsWithQuantity) {
-        Map<String, dynamic> productData = {
+        unloadedProducts.add({
           'productName': product.productName,
           'productCategory': product.productCategory,
           'productId': product.productId,
           'quantity': int.parse(product.controller.text),
           'transferType': 'UNLOADED',
           'transferId': (loadedProductsWithQuantity.isNotEmpty) ? commonId : unloadedDocId,
-        };
-
-        if (product.productCategory == 'Pet Bottles') {
-          unloadedPetBottles.add(productData);
-        } else if (product.productCategory == 'Accessories') {
-          unloadedAccessories.add(productData);
-        }
+        });
       }
-
 
       Map<String, dynamic> unloadedData = {
         "REGION_NAME": currentStaffDetails!.staffRegion,
@@ -408,10 +381,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "ID": unloadedDocId,
         "LOADED_FIVE_GALLON_BOTTLE": unloadedBottles,
         "EMPTY_FIVE_GALLON_BOTTLE": unloadedEmptyBottles,
-        "OTHER_PRODUCTS": {
-          "PET_BOTTLES": unloadedPetBottles,
-          "ACCESSORIES": unloadedAccessories
-        },
+        "OTHER_PRODUCTS": unloadedProducts,  // Now a flat array instead of nested map
         "ADDED_BY": currentStaffDetails?.staffId,
         "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
         "ADDED_DATE": DateTime.now(),
@@ -428,11 +398,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       unloadedData["SALES_EXECUTIVE_NAME"] = selectedExecutiveDetails?.staffName ?? "";
 
-
       db.collection("STOCK_TRANSFER").doc(unloadedDocId).set(unloadedData);
     }
 
-
+    // Clear controllers
     loadingList.forEach((product) => product.controller.clear());
     unloadedList.forEach((product) => product.controller.clear());
 
@@ -1008,7 +977,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       for (String transferId in transferIds) {
         print("Checking documents with TRANSFER_ID: $transferId");
 
-        // ശരിയായ ഫീൽഡ് നാമം ഉപയോഗിക്കുന്നു - "TRANSFER_ID" (വലിയ അക്ഷരങ്ങളിൽ)
+
         QuerySnapshot querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("TRANSFER_ID", isEqualTo: transferId)
@@ -1017,7 +986,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         if (querySnapshot.docs.isNotEmpty) {
           print("Found ${querySnapshot.docs.length} documents with TRANSFER_ID: $transferId");
 
-          // ഒരേ TRANSFER_ID ഉള്ള എല്ലാ ഡോക്യുമെന്റുകളും അപ്ഡേറ്റ് ചെയ്യുന്നു
+
           for (DocumentSnapshot doc in querySnapshot.docs) {
             print("Updating document ID: ${doc.id} with TRANSFER_ID: $transferId");
             batch.update(doc.reference, {"TRANSFER_STATUS": "Approval Pending"});
@@ -1689,6 +1658,259 @@ notifyListeners();
     return transferIds.toList();
   }
 
+
+  // Notification Fetch ...........
+  List<NotificationModel> notificationList = [];
+  Future<void> getNotification() async {
+    try {
+
+      notificationList.clear();
+     //  get login user routes.........
+      List<String> currentUserRoutes = [];
+      if (currentStaffDetails != null && currentStaffDetails!.staffRoute != null) {
+        currentUserRoutes = List<String>.from(currentStaffDetails!.staffRoute!);
+      }
+
+      var notificationsQuery = db.collection("NOTIFICATIONS")
+          .where("NOTIFICATION_JOB_ROLE", whereIn: ["Store Operator", "All"]);
+
+      var querySnapshot = await notificationsQuery.get();
+
+      for (var doc in querySnapshot.docs) {
+        var data = doc.data();
+
+        // Get notification routes
+        List<String> notificationRoutes = [];
+        if (data["NOTIFICATION_ROUTES"] != null) {
+          notificationRoutes = List<String>.from(data["NOTIFICATION_ROUTES"]);
+        }
+
+        // Check if any of the notification routes match the current user's routes
+        bool routeMatches = false;
+        for (String route in notificationRoutes) {
+          if (currentUserRoutes.contains(route)) {
+            routeMatches = true;
+            break;
+          }
+        }
+
+        if (routeMatches) {
+          DateTime notificationTime;
+          if (data["NOTIFICATION_TIME"] != null) {
+            notificationTime = (data["NOTIFICATION_TIME"] as Timestamp).toDate();
+          } else {
+            notificationTime = DateTime.now();
+          }
+
+          NotificationModel notification = NotificationModel(
+            doc.id,
+            data["NOTIFICATION_TITLE"] ?? "",
+            data["NOTIFICATION_DESCRIPTION"] ?? "",
+            notificationTime,
+            notificationRoutes,
+          );
+
+          notificationList.add(notification);
+        }
+      }
+
+
+      notificationList.sort((a, b) => b.time!.compareTo(a.time!));
+      notificationList = notificationList;
+
+
+      print("Found ${notificationList.length} notifications for the operator");
+    notifyListeners();
+    } catch (e) {
+      print("Error fetching notifications: $e");
+    }
+  }
+
+  /// Transfer Log Pending AND Aproved ...........
+
+  // get the Pending list .........
+
+  List<StockTransferClass> pendingLoadedOnlyList = [];
+  List<StockTransferClass> pendingUnloadedOnlyList = [];
+  List<StockTransferClass> pendingLoadedAndUnloadedList = [];
+
+  // Lists for Approved transfers.....
+
+  List<StockTransferClass> approvedLoadedOnlyList = [];
+  List<StockTransferClass> approvedUnloadedOnlyList = [];
+  List<StockTransferClass> approvedLoadedAndUnloadedList = [];
+
+  // Function to get both pending and approved transfers
+  Future<void> getAllTransfers() async {
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      // Clear all previous data
+      pendingLoadedOnlyList.clear();
+      pendingUnloadedOnlyList.clear();
+      pendingLoadedAndUnloadedList.clear();
+      approvedLoadedOnlyList.clear();
+      approvedUnloadedOnlyList.clear();
+      approvedLoadedAndUnloadedList.clear();
+
+      // Get all transfers (both pending and approved)
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .get();
+
+
+      if (querySnapshot.docs.isEmpty) {
+        print("No transfers found");
+        isLoading = false;
+        notifyListeners();
+        return;
+      }
+
+      // Group documents by transferId
+      Map<String, List<DocumentSnapshot>> groupedTransfers = {};
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final transferId = data['TRANSFER_ID'] ?? '';
+
+        if (!groupedTransfers.containsKey(transferId)) {
+          groupedTransfers[transferId] = [];
+        }
+
+        groupedTransfers[transferId]!.add(doc);
+      }
+
+      // Process each group of transfers
+      groupedTransfers.forEach((transferId, documents) {
+        if (documents.length == 1) {
+          // Single document - either loaded only or unloaded only
+          final doc = documents[0];
+          final data = doc.data() as Map<String, dynamic>;
+          final transferType = data['TRANSFER_TYPE'] ?? '';
+          final transferStatus = data['TRANSFER_STATUS'] ?? '';
+
+          final transferModel = _createTransferModel(doc);
+
+          if (transferStatus.trim() == "Pending") {
+            // Add to pending lists
+            if (transferType == "LOADED") {
+              pendingLoadedOnlyList.add(transferModel);
+            } else if (transferType == "UNLOADED") {
+              pendingUnloadedOnlyList.add(transferModel);
+            }
+          } else if (transferStatus.trim() == "Approved") {
+            // Add to approved lists
+            if (transferType == "LOADED") {
+              approvedLoadedOnlyList.add(transferModel);
+            } else if (transferType == "UNLOADED") {
+              approvedUnloadedOnlyList.add(transferModel);
+            }
+          }
+        } else if (documents.length >= 2) {
+          // Multiple documents for the same transfer - find loaded and unloaded
+          DocumentSnapshot? loadedDoc;
+          DocumentSnapshot? unloadedDoc;
+          String? transferStatus;
+
+          for (var doc in documents) {
+            final data = doc.data() as Map<String, dynamic>;
+            final transferType = data['TRANSFER_TYPE'] ?? '';
+
+            // Get the transfer status from any document since they should be the same
+            transferStatus = data['TRANSFER_STATUS'];
+
+            if (transferType == "LOADED") {
+              loadedDoc = doc;
+            } else if (transferType == "UNLOADED") {
+              unloadedDoc = doc;
+            }
+          }
+
+          if (loadedDoc != null && unloadedDoc != null) {
+            // Create a combined model
+            final combinedModel = _createCombinedTransferModel(loadedDoc, unloadedDoc);
+
+            // Add to appropriate list based on status
+            if (transferStatus?.trim() == "Pending") {
+              pendingLoadedAndUnloadedList.add(combinedModel);
+            } else if (transferStatus?.trim() == "Approved") {
+              approvedLoadedAndUnloadedList.add(combinedModel);
+            }
+          }
+        }
+      });
+
+      isLoading = false;
+      notifyListeners();
+    } catch (e, stackTrace) {
+      print("Error fetching transfers: $e");
+      print("Stack trace: $stackTrace");
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  StockTransferClass _createTransferModel(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>;
+
+    return StockTransferClass(
+      executiveName: data['EXECUTIVE_NAME'],
+      routeNumber: data['ROUTE_NUMBER'],
+      regionName: data['REGION_NAME'],
+      regionId: data['REGION_ID'],
+      transferType: data['TRANSFER_TYPE'],
+      transferId: data['TRANSFER_ID'],
+      id: data['ID'],
+      fiveGallonBottle: data['TRANSFER_TYPE'] == 'LOADED' ? data['LOADED_FIVE_GALLON_BOTTLE'] : null,
+      emptyFiveGallonBottle: data['TRANSFER_TYPE'] == 'LOADED' ? data['EMPTY_FIVE_GALLON_BOTTLE'] : null,
+      unloadedFiveGallonBottle: data['TRANSFER_TYPE'] == 'UNLOADED' ? data['LOADED_FIVE_GALLON_BOTTLE'] : null,
+      unloadedEmptyFiveGallonBottle: data['TRANSFER_TYPE'] == 'UNLOADED' ? data['EMPTY_FIVE_GALLON_BOTTLE'] : null,
+      otherProducts: data['OTHER_PRODUCTS'], // Pass as is, handle in UI
+      addedBy: data['ADDED_BY'],
+      addedByType: data['ADDED_BY_TYPE'],
+      addedDate: data['ADDED_DATE'],
+      transferTo: data['TRANSFER_TO'],
+      transferStatus: data['TRANSFER_STATUS']?.trim(), // Trim whitespace
+      approvedDate: data['APPROVED_DATE'],
+      approvedBy: data['APPROVED_BY'],
+      approvedUserType: data['APPROVED_USER_TYPE'],
+    );
+  }
+
+  StockTransferClass _createCombinedTransferModel(DocumentSnapshot loadedDoc, DocumentSnapshot unloadedDoc) {
+    final loadedData = loadedDoc.data() as Map<String, dynamic>;
+    final unloadedData = unloadedDoc.data() as Map<String, dynamic>;
+
+    // Use data from loaded doc for most fields
+    return StockTransferClass(
+      executiveName: loadedData['EXECUTIVE_NAME'],
+      routeNumber: loadedData['ROUTE_NUMBER'],
+      regionName: loadedData['REGION_NAME'],
+      regionId: loadedData['REGION_ID'],
+      transferId: loadedData['TRANSFER_ID'],
+      id: loadedData['ID'],
+      // Include both loaded and unloaded data
+      fiveGallonBottle: loadedData['LOADED_FIVE_GALLON_BOTTLE'],
+      emptyFiveGallonBottle: loadedData['EMPTY_FIVE_GALLON_BOTTLE'],
+      unloadedFiveGallonBottle: unloadedData['LOADED_FIVE_GALLON_BOTTLE'],
+      unloadedEmptyFiveGallonBottle: unloadedData['EMPTY_FIVE_GALLON_BOTTLE'],
+      // For otherProducts, store both loaded and unloaded data
+      otherProducts: {
+        'loaded': loadedData['OTHER_PRODUCTS'],
+        'unloaded': unloadedData['OTHER_PRODUCTS']
+      },
+      addedBy: loadedData['ADDED_BY'],
+      addedByType: loadedData['ADDED_BY_TYPE'],
+      addedDate: loadedData['ADDED_DATE'],
+      transferTo: loadedData['TRANSFER_TO'],
+      transferStatus: loadedData['TRANSFER_STATUS']?.trim(), // Trim whitespace
+      approvedDate: loadedData['APPROVED_DATE'],
+      approvedBy: loadedData['APPROVED_BY'],
+      approvedUserType: loadedData['APPROVED_USER_TYPE'],
+    );
+  }
 
 
 // controllers ........

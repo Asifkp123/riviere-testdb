@@ -610,29 +610,29 @@ class Dailyfinalclosingscreen extends StatelessWidget {
                   ),
                 ),
                 ),
-                // bottomNavigationBar: Padding(
-                //   padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 23),
-                //   child: PrimaryButton_Widget(
-                //       text: "Daily Final Closing",
-                //       onPressed: () => showDialog(
-                //             context: context,
-                //             builder: (context) =>
-                //                 AlertBox_ProcessCompletedForStoreOperator(
-                //                   onCancel: () {
-                //                     callNext(NavBar_storeOparator(), context);
-                //                   },
-                //                   onConfirm: ()async {
-                //
-                //                     for (String transferId in allTransferIds) {
-                //                        value.updateTransferStatus(transferId, "Approval Pending");
-                //                     }
-                //                     Future.delayed(Duration(milliseconds: 500), () {
-                //                       callNextReplacement(NavBar_storeOparator(), context);
-                //                     });
-                //                   },
-                //                 ),
-                //           )),
-                // )
+                bottomNavigationBar: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 23),
+                  child: PrimaryButton_Widget(
+                      text: "Daily Final Closing",
+                      onPressed: () => showDialog(
+                            context: context,
+                            builder: (context) =>
+                                AlertBox_ProcessCompletedForStoreOperator(
+                                  onCancel: () {
+                                    callNext(NavBar_storeOparator(), context);
+                                  },
+                                  onConfirm: ()async {
+
+                                    for (String transferId in allTransferIds) {
+                                       value.updateTransferStatus(transferId, "Approval Pending");
+                                    }
+                                    Future.delayed(Duration(milliseconds: 500), () {
+                                      callNextReplacement(NavBar_storeOparator(), context);
+                                    });
+                                  },
+                                ),
+                          )),
+                )
             );
           }
         );
