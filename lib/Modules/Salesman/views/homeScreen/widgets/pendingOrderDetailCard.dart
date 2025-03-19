@@ -35,10 +35,12 @@ class PendingOrderDetailCard extends StatelessWidget {
           onTap: ()  {
             salesmanPro.toggleDismiss();
             if (!salesmanPro.customerDetailsLoading) {
+              salesmanPro.clearSaleDetailsControllers();
               salesmanPro.customerDetailsLoader(true); // Set loading to true
               salesmanPro.getCustomerDetails(items.customerId).then((customerDetailsModel) {
                 salesmanPro.customerDetailsLoader(false); // Set loading to false after completion
                 if (customerDetailsModel != null) {
+                  salesmanPro.showOtherProducts(customerDetailsModel);
                   callNext(SalesDetailsScreen(customerData: customerDetailsModel), context);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(

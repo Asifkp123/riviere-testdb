@@ -56,6 +56,7 @@ class CustomerDetailsModel {
   final Map<String, dynamic> coupons;
   double totalAmount;
   int dsrBottles;
+  final DateTime? lastServiceDate;
   CustomerDetailsModel({
     required this.addedByName,
     required this.enquiryId,
@@ -110,6 +111,7 @@ class CustomerDetailsModel {
     this.coupons = const {},
     this.totalAmount=0,
     this.dsrBottles=0,
+    this.lastServiceDate,
   });
 // Factory method to create a dummy CustomerDetailsModel for testing
   factory CustomerDetailsModel.dummy() {
@@ -199,6 +201,7 @@ class CustomerDetailsModel {
       },
       totalAmount: 124.0,
       dsrBottles: 1, regionId: 'R1739871714485000',
+      lastServiceDate:DateTime.now(),
     );
   }
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
@@ -221,7 +224,6 @@ class CustomerDetailsModel {
         followUpHistory = [];
       }
     }
-
     // Parse FiveGallonBottleModel
     FiveGallonBottleModel? fiveGallonBottle;
     if (map['FIVE_GALLON_BOTTLE'] != null) {
@@ -317,7 +319,9 @@ class CustomerDetailsModel {
       products: products,
       coupons: coupons,
       totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
-      dsrBottles:(map["DSR_BOTTLES"]??0).toInt(), regionId:  map['REGION_ID'] ?? '',
+      dsrBottles:(map["DSR_BOTTLES"]??0).toInt(),
+      regionId:  map['REGION_ID'] ?? '',
+      lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
     );
   }
 

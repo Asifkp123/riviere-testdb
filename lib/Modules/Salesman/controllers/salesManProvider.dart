@@ -486,6 +486,74 @@ fetchPhoneOrders(String addedById){
      isLoadingSale=value;
      notifyListeners();
    }
+clearSaleDetailsControllers(){
+  selectedSalePaymentType = '';
+  saleCount=0;
+  for(var element in petBottlesWithTissueList){
+    element.isSelected=false;
+    element.salesCount=0;
+  }
+     notifyListeners();
+}
+   showOtherProducts(CustomerDetailsModel customerData) {
+     var productsList = customerData.products.values.toList();
+     DateTime now = DateTime.now();
+     for (var product in productsList) {
+       int index = petBottlesWithTissueList.indexWhere((e) => e.productId == product.productId);
+       if (index != -1) {
+         switch (product.plans) {
+           case "One Time":
+             petBottlesWithTissueList[index].isSelected = false;
+             break;
+           case "Weekly":
+             Duration timeSinceLastService = now.difference(customerData.lastServiceDate!);
+             double daysSinceLastService = timeSinceLastService.inHours / 24.0;
+             debugPrint("Days since last service: ${daysSinceLastService.toStringAsFixed(2)}");
+             debugPrint("Hours since last service: ${timeSinceLastService.inHours}");
+             if (daysSinceLastService >= 6.0) {
+               petBottlesWithTissueList[index].isSelected = true;
+               petBottlesWithTissueList[index].plans = product.plans;
+               petBottlesWithTissueList[index].salesCount = product.quantity;
+               debugPrint("Weekly service is due - ${daysSinceLastService.toStringAsFixed(2)} days passed");
+             }
+             break;
+           case "Monthly":
+             Duration timeSinceLastService = now.difference(customerData.lastServiceDate!);
+             double daysSinceLastService = timeSinceLastService.inHours / 24.0;
+             debugPrint("Days since last service: ${daysSinceLastService.toStringAsFixed(2)}");
+
+             if (daysSinceLastService >= 27) {
+               petBottlesWithTissueList[index].isSelected = true;
+               petBottlesWithTissueList[index].plans = product.plans;
+               petBottlesWithTissueList[index].salesCount = product.quantity;
+             }
+             break;
+           default:
+             break;
+         }
+       }
+     }
+
+     notifyListeners();
+   }
+   void decrementProduct(ProductModel item) {
+     if (item.salesCount > 0) {
+       item.salesCount--;
+     }
+     notifyListeners();
+   }
+   void incrementProduct(ProductModel item) {
+     item.salesCount++;
+     notifyListeners();
+   }
+   selectedPlanType(String value,ProductModel item){
+     item.plans=value;
+     notifyListeners();
+   }
+   removeProductFromList(ProductModel item){
+     item.isSelected=false;
+     notifyListeners();
+   }
 
 addDailySales(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,){
   loadingSales(true);
