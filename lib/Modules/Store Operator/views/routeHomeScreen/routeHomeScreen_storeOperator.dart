@@ -1291,7 +1291,8 @@ class SalesExecutiveList extends StatelessWidget {
       Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => closedSalesExecutive(),
+            // Pass executiveName directly to the constructor
+              builder: (context) => AprovalForPendingSalesExecutive(salesExecutiveName: executiveName),
               settings: RouteSettings(arguments: executiveName)
           )
       );

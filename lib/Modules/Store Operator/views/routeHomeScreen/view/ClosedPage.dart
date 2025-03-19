@@ -173,164 +173,164 @@ class ClosedScreen extends StatelessWidget {
                       itemCount: accessoriesName.length),
 
                   // first Aprove Container Loaded
-                  sizedBoxHT15,
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                    //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: grey.withOpacity(0.2),
-                          spreadRadius: 1,
-                          blurRadius: 4,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            SizedBox(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: routeName ?? "Route Name",
-                                    fontSize: font16,
-                                    fontweight: wt500,
-                                  ),
-                                  Text_Widget(
-                                    text: '08/12/2024',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text_Widget(
-                                    text: 'Approved',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: greenB315,
-                                  ),
-                                  Text_Widget(
-                                    text: '09:00 AM',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: grey5454,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        StockTransferContainer_WidgetClosedPage(
-                          title: 'Loaded',
-                          filledCount: 10,
-                          emptyCount: 0,
-                          items: [
-                            {'label': 'Cooler', 'count': '3'},
-                            {'label': 'Dispenser', 'count': '4'},
-                            {'label': 'Bottle Rak', 'count': '4'},
-                            {'label': '330 ml Bottle', 'count': '100'},
-                          ],
-                          icon: CupertinoIcons.arrow_up_circle_fill,
-                          color: greenA140,
-                          backgroundColor: Color.fromRGBO(186, 255, 186, 0.5),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Second List Loaded And UnLoaded
-                  sizedBoxHT10,
-                  LoadedAndUnLoadedList_Closed(),
-
-                  // Last UnLoaded Container
-                  sizedBoxHT10,
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                    //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: grey.withOpacity(0.2),
-                          spreadRadius: 1,
-                          blurRadius: 4,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            SizedBox(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: routeName ?? "Route Name",
-                                    fontSize: font16,
-                                    fontweight: wt500,
-                                  ),
-                                  Text_Widget(
-                                    text: '08/12/2024',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Text_Widget(
-                                    text: 'Approved',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: greenB315,
-                                  ),
-                                  Text_Widget(
-                                    text: '06:00 PM',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                    color: grey5454,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        StockTransferContainer_WidgetClosedPage(
-                          title: 'UnLoaded',
-                          filledCount: 10,
-                          emptyCount: 0,
-                          items: [
-                            {'label': 'Cooler', 'count': '3'},
-                            {'label': 'Dispenser', 'count': '4'},
-                            {'label': 'Bottle Rak', 'count': '4'},
-                            {'label': '330 ml Bottle', 'count': '100'},
-                          ],
-                          icon: CupertinoIcons.arrow_down_circle_fill,
-                          color: grey5454,
-                          backgroundColor: Color.fromRGBO(255, 208, 202, 0.5),
-                        ),
-                      ],
-                    ),
-                  ),
+                  // sizedBoxHT15,
+                  // Container(
+                  //   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                  //   //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  //   decoration: BoxDecoration(
+                  //     color: whiteFFFF,
+                  //     borderRadius: BorderRadius.circular(16),
+                  //     boxShadow: [
+                  //       BoxShadow(
+                  //         color: grey.withOpacity(0.2),
+                  //         spreadRadius: 1,
+                  //         blurRadius: 4,
+                  //         offset: const Offset(0, 1),
+                  //       ),
+                  //     ],
+                  //   ),
+                  //   child: Column(
+                  //     children: [
+                  //       Row(
+                  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //         children: [
+                  //           SizedBox(
+                  //             child: Column(
+                  //               crossAxisAlignment: CrossAxisAlignment.start,
+                  //               children: [
+                  //                 Text_Widget(
+                  //                   text: routeName ?? "Route Name",
+                  //                   fontSize: font16,
+                  //                   fontweight: wt500,
+                  //                 ),
+                  //                 Text_Widget(
+                  //                   text: '08/12/2024',
+                  //                   fontSize: font14,
+                  //                   fontweight: wt500,
+                  //                 ),
+                  //               ],
+                  //             ),
+                  //           ),
+                  //           SizedBox(
+                  //             child: Column(
+                  //               crossAxisAlignment: CrossAxisAlignment.end,
+                  //               children: [
+                  //                 Text_Widget(
+                  //                   text: 'Approved',
+                  //                   fontSize: font14,
+                  //                   fontweight: wt500,
+                  //                   color: greenB315,
+                  //                 ),
+                  //                 Text_Widget(
+                  //                   text: '09:00 AM',
+                  //                   fontSize: font14,
+                  //                   fontweight: wt500,
+                  //                   color: grey5454,
+                  //                 ),
+                  //               ],
+                  //             ),
+                  //           ),
+                  //         ],
+                  //       ),
+                  //       StockTransferContainer_WidgetClosedPage(
+                  //         title: 'Loaded',
+                  //         filledCount: 10,
+                  //         emptyCount: 0,
+                  //         items: [
+                  //           {'label': 'Cooler', 'count': '3'},
+                  //           {'label': 'Dispenser', 'count': '4'},
+                  //           {'label': 'Bottle Rak', 'count': '4'},
+                  //           {'label': '330 ml Bottle', 'count': '100'},
+                  //         ],
+                  //         icon: CupertinoIcons.arrow_up_circle_fill,
+                  //         color: greenA140,
+                  //         backgroundColor: Color.fromRGBO(186, 255, 186, 0.5),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
+                  //
+                  // // Second List Loaded And UnLoaded
+                  // sizedBoxHT10,
+                  // LoadedAndUnLoadedList_Closed(),
+                  //
+                  // // Last UnLoaded Container
+                  // sizedBoxHT10,
+                  // Container(
+                  //   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                  //   //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  //   decoration: BoxDecoration(
+                  //     color: whiteFFFF,
+                  //     borderRadius: BorderRadius.circular(16),
+                  //     boxShadow: [
+                  //       BoxShadow(
+                  //         color: grey.withOpacity(0.2),
+                  //         spreadRadius: 1,
+                  //         blurRadius: 4,
+                  //         offset: const Offset(0, 1),
+                  //       ),
+                  //     ],
+                  //   ),
+                  //   child: Column(
+                  //     children: [
+                  //       Row(
+                  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //         children: [
+                  //           SizedBox(
+                  //             child: Column(
+                  //               crossAxisAlignment: CrossAxisAlignment.start,
+                  //               children: [
+                  //                 Text_Widget(
+                  //                   text: routeName ?? "Route Name",
+                  //                   fontSize: font16,
+                  //                   fontweight: wt500,
+                  //                 ),
+                  //                 Text_Widget(
+                  //                   text: '08/12/2024',
+                  //                   fontSize: font14,
+                  //                   fontweight: wt500,
+                  //                 ),
+                  //               ],
+                  //             ),
+                  //           ),
+                  //           SizedBox(
+                  //             child: Column(
+                  //               crossAxisAlignment: CrossAxisAlignment.end,
+                  //               children: [
+                  //                 Text_Widget(
+                  //                   text: 'Approved',
+                  //                   fontSize: font14,
+                  //                   fontweight: wt500,
+                  //                   color: greenB315,
+                  //                 ),
+                  //                 Text_Widget(
+                  //                   text: '06:00 PM',
+                  //                   fontSize: font14,
+                  //                   fontweight: wt500,
+                  //                   color: grey5454,
+                  //                 ),
+                  //               ],
+                  //             ),
+                  //           ),
+                  //         ],
+                  //       ),
+                  //       StockTransferContainer_WidgetClosedPage(
+                  //         title: 'UnLoaded',
+                  //         filledCount: 10,
+                  //         emptyCount: 0,
+                  //         items: [
+                  //           {'label': 'Cooler', 'count': '3'},
+                  //           {'label': 'Dispenser', 'count': '4'},
+                  //           {'label': 'Bottle Rak', 'count': '4'},
+                  //           {'label': '330 ml Bottle', 'count': '100'},
+                  //         ],
+                  //         icon: CupertinoIcons.arrow_down_circle_fill,
+                  //         color: grey5454,
+                  //         backgroundColor: Color.fromRGBO(255, 208, 202, 0.5),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
                 ],
               ),
             )
