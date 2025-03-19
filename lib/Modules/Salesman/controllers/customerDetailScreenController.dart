@@ -241,70 +241,12 @@ class CustomerdetailscreenProvider with ChangeNotifier {
   ///region dropdown for customerDetails
 
 
-  late final AdminProvider adminProvider;
-  String? selectedRegionId;
-  String? selectedRouteId;
-  bool isLoading = false;
-
-  void updateSelectedRegion(String? newValue) {
-    selectedRegionId = newValue;
-    notifyListeners();
-  }
-
-  void setSelectedRegion(String? regionId) {
-    selectedRegionId = regionId;
-    notifyListeners();
-  }
 
 
-  List<RouteDetails> routeDetailsList =[];
+  List<RouteDetails> routeDetailsList = [];
 
-  Future<void> getRouteDetails(String regionId,BuildContext context) async {
-    try {
-      QuerySnapshot querySnapshot = await db
-          .collection("ROUTES")
-          .where("REGION_ID", isEqualTo: regionId)
-          .get();
 
-      if (querySnapshot.docs.isNotEmpty) {
-        List<RouteDetails> routes = [];
 
-        for (var doc in querySnapshot.docs) {
-          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
-
-          routes.add(RouteDetails(
-            map["ROUTE_ID"] ?? '',
-            map["ROUTE_NO"] ?? '',
-            map["REGION_NAME"] ?? '',
-            map["REGION_ID"] ?? '',
-            map["ROUTE_NAME"] ?? '',
-            map["ADDED_BY"] ?? '',
-            (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-          ));
-        }
-
-        // Update the AdminProvider's filteredRoutes1
-        final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-
-        adminProvider.filteredRoutes1 = routes;
-        adminProvider.notifyListeners();
-      } else {
-        print("No routes found for this region.");
-        // Clear routes if none found
-        final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-
-        adminProvider.filteredRoutes1 = [];
-        adminProvider.notifyListeners();
-      }
-    } catch (e) {
-      print("Error fetching routes by region: $e");
-    }
-  }
-
-  void updateSelectedRoute(String? newValue) {
-    selectedRouteId = newValue;
-    notifyListeners();
-  }
 
 
   TextEditingController regionCt = TextEditingController();
@@ -317,31 +259,160 @@ class CustomerdetailscreenProvider with ChangeNotifier {
   TextEditingController floorCt = TextEditingController();
   TextEditingController remarksCt = TextEditingController();
 
-  void fetchEditShiftLocation(
-      String customerId,
-      String region,
-      String route,
-      String location,
-      String buildingName,
-      String buildingNumber,
-      String roadName,
-      String streetName,
-      String floor,
-      String remarks) {
-    if (customerId.isNotEmpty) {
-      selectedRegionId = region;
-      routeCt.text = route;
-      locationCt.text = location;
-      buildingNameCt.text = buildingName;
-      buildingNumberCt.text = buildingNumber;
-      roadNameCt.text = roadName;
-      streetNameCt.text = streetName;
-      floorCt.text = floor;
-      remarksCt.text = remarks;
-      notifyListeners();
-    } else {
-      print("Failed to load shift details for customer ID $customerId");
+  // Future<void> fetchEditShiftLocation(
+  //     String customerId,
+  //     String region,
+  //     String route,
+  //     String location,
+  //     String buildingName,
+  //     String buildingNumber,
+  //     String roadName,
+  //     String streetName,
+  //     String floor,
+  //     String remarks,
+  //     {BuildContext? context}) async {
+  //   if (customerId.isNotEmpty) {
+  //     // First update the region ID
+  //     selectedRegionId = region;
+  //
+  //     // If context is provided, trigger route loading
+  //     if (context != null) {
+  //       await getRouteDetails(region, context);
+  //     }
+  //
+  //     // Then update the route ID from the route text
+  //     // This might need additional logic depending on how your route IDs work
+  //     selectedRouteId = null; // Reset first
+  //
+  //     // Fill other text controllers
+  //     routeCt.text = route;
+  //     locationCt.text = location;
+  //     buildingNameCt.text = buildingName;
+  //     buildingNumberCt.text = buildingNumber;
+  //     roadNameCt.text = roadName;
+  //     streetNameCt.text = streetName;
+  //     floorCt.text = floor;
+  //     remarksCt.text = remarks;
+  //
+  //     // Find the matching route ID based on route name/text if needed
+  //     if (context != null) {
+  //       final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+  //       for (var routeDetail in adminProvider.filteredRoutes1) {
+  //         if (routeDetail.routeName == route || routeDetail.routeNo == route) {
+  //           selectedRouteId = routeDetail.routeId;
+  //           break;
+  //         }
+  //       }
+  //     }
+  //
+  //     // Ensure UI updates
+  //     notifyListeners();
+  //   } else {
+  //     print("Failed to load shift details for customer ID $customerId");
+  //   }
+  // }
+
+
+  // void initCustomerData( customerData, BuildContext context) {
+  //
+  //   selectedRegionId = null;
+  //   selectedRouteId = null;
+  //
+  //   selectedRegionId = customerData.regionId;
+  //
+  //   // Future.microtask(() {
+  //   //   fetchEditShiftLocation(
+  //   //       customerData.customerId,
+  //   //       customerData.regionId,
+  //   //       customerData.route,
+  //   //       customerData.location,
+  //   //       customerData.buildingName,
+  //   //       customerData.buildingNumber,
+  //   //       customerData.mainRoad,
+  //   //       customerData.streetName,
+  //   //       customerData.floor,
+  //   //       customerData.remarks,
+  //   //       context: context
+  //   //   );
+  //   // });
+  // }
+
+  // Add this function to your CustomerdetailscreenProvider class
+  Future<void> submitShiftLocation(BuildContext context, String customerId) async {
+    try {
+      // Show loading indicator
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        },
+      );
+
+      // Get the AdminProvider instance to access the selected region and route
+      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+
+      // Create a map of the updated location data
+      final Map<String, dynamic> updateData = {
+        'STREET_NAME': streetNameCt.text.trim(),
+        'MAIN_ROAD': roadNameCt.text.trim(),
+        'BUILDING_NAME': buildingNameCt.text.trim(),
+        'BUILDING_NUMBER': buildingNumberCt.text.trim(),
+        'FLOOR': floorCt.text.trim(),
+        'LOCATION_REMARKS': remarksCt.text.trim(),
+        // 'REGION': adminProvider.selectedRegionId,
+        'ROUTE_NUMBER': adminProvider.selectedRoute,
+        // 'LOCATION': adminProvider.selectedLocationName,
+        'LAST_UPDATED': DateTime.now(),
+      };
+
+      // Update in Firestore
+      await FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId).update(updateData);
+
+      // Close loading dialog
+      Navigator.pop(context);
+
+      // Show success message
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Location updated successfully'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      // Clear form fields
+      clearLocationFormFields();
+
+      // Close the form page
+      Navigator.pop(context);
+    } catch (e) {
+      // Close loading dialog
+      Navigator.pop(context);
+
+      // Show error message
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error updating location: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      print('Error updating location: $e');
     }
+  }
+
+// Add this helper method to clear form fields
+  void clearLocationFormFields() {
+    streetNameCt.clear();
+    roadNameCt.clear();
+    buildingNameCt.clear();
+    buildingNumberCt.clear();
+    floorCt.clear();
+    remarksCt.clear();
+    locationCt.clear();
+    routeCt.clear();
+    notifyListeners();
   }
 
 

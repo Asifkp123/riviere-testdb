@@ -801,9 +801,7 @@ class DriverProvider with ChangeNotifier {
       if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
         await loadSavedData();
       }
-
-      print("Fetching stock transfers for driver: ${currentStaffDetails!.staffName}");
-
+      // print("Fetching stock transfers for driver: ${currentStaffDetails.staffName}");
       // Query documents with TRANSFER_STATUS = "Pending"
       QuerySnapshot snapshot = await db
           .collection("STOCK_TRANSFER_DRIVER")
@@ -918,7 +916,6 @@ class DriverProvider with ChangeNotifier {
       print(stackTrace);
     }
   }
-
   // get Aprrove passing.............
 
   Future<void> getApprovedStockTransfers() async {
@@ -927,7 +924,7 @@ class DriverProvider with ChangeNotifier {
         await loadSavedData();
       }
 
-      print("Fetching approved stock transfers for driver: ${currentStaffDetails!.staffName}");
+      // print("Fetching approved stock transfers for driver: ${currentStaffDetails!.staffName}");
 
       // Query documents with TRANSFER_STATUS = "Approved"
       QuerySnapshot snapshot = await db
@@ -1042,7 +1039,6 @@ class DriverProvider with ChangeNotifier {
       print(stackTrace);
     }
   }
-
   Map<String, bool> approvingItems = {};
   bool isItemBeingApproved(String itemId) {
     return approvingItems[itemId] == true;

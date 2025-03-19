@@ -366,6 +366,7 @@ double fiveGallonTotalPrize=0;
     int index = accessoriesList.indexWhere((element) => element.productName == product);
     if (accessoriesList[index].salesCount > 0) {
       accessoriesList[index].salesCount--;
+      accessoriesList[index].plans='Sale';
       accessoriesList[index].isSelected=false;
     }
     notifyListeners();
@@ -1711,7 +1712,7 @@ homeListLoaderOn(){
           return CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
         }
         catch(e){
-          print(e.toString()+"wwwwwwwwwwwwwwwwwwwww");
+          debugPrint(e.toString()+"wwwwwwwwwwwwwwwwwwwww");
         }
       } else {
         debugPrint('Customer with phone $enquiryId does not exist');

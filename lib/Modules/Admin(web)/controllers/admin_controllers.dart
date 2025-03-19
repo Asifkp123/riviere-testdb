@@ -16,6 +16,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../Constants/my_functions.dart';
+import '../../SalesManager/modalClass/modalClass.dart';
 import '../models/adminModels.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 
@@ -4684,14 +4685,16 @@ class AdminProvider with ChangeNotifier {
     super.dispose();
   }
 
-
-  void addCustomerComplaint(String userId,String userName,
+///addCustomer Complaint
+  void addCustomerComplaint(
+      String userId,
+      String userName,
       List<String> selectedComplaints,
       String bottleType,
       int bottleCount,
-      String complaintDetails
+      String complaintDetails,
+      {Map<String, dynamic>? additionalData}
       ) {
-
     String complaintId = 'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
 
     // Create the complaint data map
@@ -4708,73 +4711,118 @@ class AdminProvider with ChangeNotifier {
       "ADDED_BY": userId
     };
 
+    // Add any additional data if provided
+    if (additionalData != null) {
+      complaintData.addAll(additionalData);
+    }
 
-    db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).set(complaintData,SetOptions(merge: true));
+    // For specific complaint types, include the appropriate issues lists
+    if (bottleType == 'Water Quality') {
+      complaintData['WATER_QUALITY_ISSUES'] = additionalData?['waterQualityIssues'] ?? [];
+    } else if (bottleType == 'Bottle Quality') {
+      complaintData['BOTTLE_QUALITY_ISSUES'] = additionalData?['bottleQualityIssues'] ?? [];
+    } else if (bottleType == 'Delivery Problems') {
+      complaintData['DELIVERY_PROBLEMS'] = additionalData?['deliveryProblems'] ?? [];
+    } else if (bottleType == 'Salesman Behavior') {
+      complaintData['SALESMAN_BEHAVIOR_ISSUES'] = additionalData?['salesmanBehavior'] ?? [];
+    } else if (bottleType == 'Subscription Issues') {
+      complaintData['SUBSCRIPTION_ISSUES'] = additionalData?['subscriptionIssues'] ?? [];
+    } else if (bottleType == 'Cooler Problems') {
+      complaintData['COOLER_PROBLEMS'] = additionalData?['coolerProblems'] ?? [];
+    } else if (bottleType == 'Bottle Dispenser Issues') {
+      complaintData['BOTTLE_DISPENSER_ISSUES'] = additionalData?['bottleDispenserIssue'] ?? [];
+    }
+
+    db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).set(complaintData, SetOptions(merge: true));
 
     // getCustomerComplaints();
     notifyListeners();
   }
 
-  void filterRoutesByRegion(String regionId) {
-    if (regionId.isEmpty) {
-      filteredRoutes1 = []; // Clear routes if no region selected
-    } else {
-      // Filter routes where the region ID matches the selected region
-      filteredRoutes1 = routeDetailsList
-          .where((route) => route.regionId == regionId)
-          .toList();
-    }
+
+///fetch CustomerComplaint
+
+  List<CustomerComplaintModel> customerComplaints = [];
+  bool isLoadingComplaints = false;
+
+  void getCustomerComplaints() async {
+    customerComplaints.clear();
+    isLoadingComplaints = true;
     notifyListeners();
-  }
 
-// Add this property to your AdminProvider class
-  List<RouteDetails> filteredRoutes1 = [];
-
-// Add this method to your CustomerdetailscreenProvider class
-  String? selectedRouteId;
-  String? selectedRouteName;
-
-  void updateSelectedRoute1(String routeName) {
-    selectedRouteName = routeName;
-
-    // Find the route ID that corresponds to the selected route name
-    for (var route in filteredRoutes1) {
-      if (route.routeName == routeName) {
-        selectedRouteId = route.routeId;
-        break;
-      }
-    }
-    notifyListeners();
-  }
-
-// Update your getRouteDetails method in AdminProvider to include region ID
-  Future<void> getRouteDetails1() async {
     try {
-      QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
+      QuerySnapshot snapshot = await db.collection('CUSTOMER_COMPLAINTS').get();
+      for (int i = 0; i < snapshot.docs.length; i++) {
+        var doc = snapshot.docs[i];
+        Map map = doc.data() as Map;
 
-      if (querySnapshot.docs.isNotEmpty) {
-        routeDetailsList.clear();
+        String complaintId = map["COMPLAINT_ID"] ?? "-";
+        String customerId = map["CUSTOMER_ID"] ?? "-";
+        String customerName = map["CUSTOMER_NAME"] ?? "-";
+        List<String> complaintTypes = List<String>.from(map["COMPLAINT_TYPES"] ?? []);
+        String bottleType = map["BOTTLE_TYPE"] ?? "-";
+        int bottleCount = map["BOTTLE_COUNT"] ?? 0;
+        String complaintDetails = map["COMPLAINT_DETAILS"] ?? "-";
+        String status = map["STATUS"] ?? "PENDING";
+        Timestamp addedDate = map["ADDED_DATE"] ?? Timestamp.now();
+        String addedBy = map["ADDED_BY"] ?? "-";
 
-        for (var doc in querySnapshot.docs) {
-          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+        // Handle specific complaint type data
+        List<String> waterQualityIssues = [];
+        List<String> bottleQualityIssues = [];
+        List<String> deliveryProblems = [];
+        List<String> salesmanBehavior = [];
+        List<String> subscriptionIssues = [];
+        List<String> coolerProblems = [];
+        List<String> bottleDispenserIssues = [];
 
-          routeDetailsList.add(RouteDetails(
-            map["ROUTE_ID"] ?? '',
-            map["ROUTE_NO"] ?? '',
-            map["REGION_NAME"] ?? '',
-            map["REGION_ID"] ?? '', // Make sure your RouteDetails class has this field
-            map["ROUTE_NAME"] ?? '',
-            map["ADDED_BY"] ?? '',
-            (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-          ));
+        if (bottleType == 'Water Quality' && map.containsKey('WATER_QUALITY_ISSUES')) {
+          waterQualityIssues = List<String>.from(map["WATER_QUALITY_ISSUES"] ?? []);
+        } else if (bottleType == 'Bottle Quality' && map.containsKey('BOTTLE_QUALITY_ISSUES')) {
+          bottleQualityIssues = List<String>.from(map["BOTTLE_QUALITY_ISSUES"] ?? []);
+        } else if (bottleType == 'Delivery Problems' && map.containsKey('DELIVERY_PROBLEMS')) {
+          deliveryProblems = List<String>.from(map["DELIVERY_PROBLEMS"] ?? []);
+        } else if (bottleType == 'Salesman Behavior' && map.containsKey('SALESMAN_BEHAVIOR_ISSUES')) {
+          salesmanBehavior = List<String>.from(map["SALESMAN_BEHAVIOR_ISSUES"] ?? []);
+        } else if (bottleType == 'Subscription Issues' && map.containsKey('SUBSCRIPTION_ISSUES')) {
+          subscriptionIssues = List<String>.from(map["SUBSCRIPTION_ISSUES"] ?? []);
+        } else if (bottleType == 'Cooler Problems' && map.containsKey('COOLER_PROBLEMS')) {
+          coolerProblems = List<String>.from(map["COOLER_PROBLEMS"] ?? []);
+        } else if (bottleType == 'Bottle Dispenser Issues' && map.containsKey('BOTTLE_DISPENSER_ISSUES')) {
+          bottleDispenserIssues = List<String>.from(map["BOTTLE_DISPENSER_ISSUES"] ?? []);
         }
-        notifyListeners();
-      } else {
-        print("No routes found in Firestore.");
+
+        CustomerComplaintModel complaintModel = CustomerComplaintModel(
+          complaintId: complaintId,
+          customerId: customerId,
+          customerName: customerName,
+          complaintTypes: complaintTypes,
+          bottleType: bottleType,
+          bottleCount: bottleCount,
+          complaintDetails: complaintDetails,
+          status: status,
+          addedDate: addedDate,
+          addedBy: addedBy,
+          waterQualityIssues: waterQualityIssues,
+          bottleQualityIssues: bottleQualityIssues,
+          deliveryProblems: deliveryProblems,
+          salesmanBehavior: salesmanBehavior,
+          subscriptionIssues: subscriptionIssues,
+          coolerProblems: coolerProblems,
+          bottleDispenserIssues: bottleDispenserIssues,
+        );
+
+        customerComplaints.add(complaintModel);
       }
+      notifyListeners();
     } catch (e) {
-      print("Error fetching routes: $e");
+      print("Error fetching customer complaints: $e");
+    } finally {
+      isLoadingComplaints = false;
+      notifyListeners();
     }
   }
+
+
 
 }

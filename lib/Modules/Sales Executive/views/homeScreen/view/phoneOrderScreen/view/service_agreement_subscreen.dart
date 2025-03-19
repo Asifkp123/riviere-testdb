@@ -42,6 +42,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
         return Scaffold(
           backgroundColor: whiteF7F7,
           appBar: Appbar_Widget(title: "Service Agreement", height: height / 15,onBackPressed: (){
+            salesmanPro.clearLostControllers();
             salesmanPro.clearReturnControllers();
             salesmanPro.clearExtraAgreementControllers();
             finish(context);
@@ -82,7 +83,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                       },
                     ),
                     sizedBoxHT10,
-                    getContentForSelectedCategory(provider.serviceAgreementCategory,customerData)
+                    getContentForSelectedCategory(provider.serviceAgreementCategory,customerData,context)
                   ],
                 ),
               );
@@ -91,7 +92,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
           floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
           floatingActionButton: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Consumer3<ServiceAgreementProviderForSE,SalesManProvider,SalesExecutiveProvider>(
+            child: Consumer3<ServiceAgreementProvider,SalesManProvider,SalesExecutiveProvider>(
                 builder: (context86, provider,salesmanPro,salesExPro,child) {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -113,7 +114,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                         fontSize: font14,
                   onPressed: salesmanPro.isOtpLoading
                       ? null :() {
-                          switch(provider.selectedCategoryy){
+                          switch(provider.serviceAgreementCategory){
                             case "Extra":
                               // salesmanPro.sendOTPForAgreement(context,customerData.phone);
                               bool hasValidationErrors = false;
@@ -152,25 +153,43 @@ class ServiceAgreementSubscreen extends StatelessWidget {
         );
   }
 
-  Widget getContentForSelectedCategory(String category,CustomerDetailsModel customerData) {
+  Widget getContentForSelectedCategory(String category,CustomerDetailsModel customerData,BuildContext context) {
     switch (category) {
       case "Return":
         return SubServiceAgreementReturn(customerData: customerData,);
       case "Lost":
-        return SubserviceAgreementLost();
+        return SubserviceAgreementLost(customerData: customerData,);
       case "Cancel":
-        return SubserviceAgreementCancel();
+        return SubserviceAgreementCancel(customerData: customerData);
       default:
         return SubserviceAgreementExtra(customerData: customerData,);
     }
   }
 
   Widget buildTab(String category) {
-    return Consumer<ServiceAgreementProvider>(
-      builder: (context33,provider,child) {
+    return Consumer2<ServiceAgreementProvider,SalesManProvider>(
+      builder: (context33,provider,salesmanPro,child) {
         return InkWell(
           onTap: () {
-            print("sssdmjnfieeuifiureni "+category);
+            switch(provider.serviceAgreementCategory){
+              case "Extra":
+                salesmanPro.clearExtraAgreementControllers();
+                break;
+              case "Return":
+                salesmanPro.setReturnAccessoriesList(customerData);
+                salesmanPro.clearReturnControllers();
+                break;
+                case "Lost":
+                  salesmanPro.setLostAccessoriesList(customerData);
+                  salesmanPro.clearLostControllers();
+                  break;
+              default:
+                provider.toggleCancelContainerVisibility(false);
+                salesmanPro.clearCancelAgreement();
+                salesmanPro.cancelReturnGrandTotal(customerData);
+
+                break;
+            }
             provider.onCategorySelected(category);
           },
           child: Container(

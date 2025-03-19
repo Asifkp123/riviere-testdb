@@ -420,3 +420,43 @@ class RegionPrice {
     required this.offPrice,
   });
 }
+
+class CustomerComplaintModel {
+  final String complaintId;
+  final String customerId;
+  final String customerName;
+  final List<String> complaintTypes;
+  final String bottleType;
+  final int bottleCount;
+  final String complaintDetails;
+  final String status;
+  final Timestamp addedDate;
+  final String addedBy;
+  final List<String> waterQualityIssues;
+  final List<String> bottleQualityIssues;
+  final List<String> deliveryProblems;
+  final List<String> salesmanBehavior;
+  final List<String> subscriptionIssues;
+  final List<String> coolerProblems;
+  final List<String> bottleDispenserIssues;
+
+  CustomerComplaintModel({
+    required this.complaintId,
+    required this.customerId,
+    required this.customerName,
+    required this.complaintTypes,
+    required this.bottleType,
+    required this.bottleCount,
+    required this.complaintDetails,
+    required this.status,
+    required this.addedDate,
+    required this.addedBy,
+    this.waterQualityIssues = const [],
+    this.bottleQualityIssues = const [],
+    this.deliveryProblems = const [],
+    this.salesmanBehavior = const [],
+    this.subscriptionIssues = const [],
+    this.coolerProblems = const [],
+    this.bottleDispenserIssues = const [],
+  });
+}
