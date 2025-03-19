@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -27,7 +28,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+
 
     // Initialize these lists
     List<Map<String, dynamic>> fiveGallonLoadingList = [];
@@ -596,7 +597,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                       ),
                     ),
                     bottomNavigationBar: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 23),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 23),
                       child: PrimaryButton_Widget(
                           text: "Daily Final Closing",
                           onPressed: () => showDialog(
@@ -606,16 +607,44 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                                   onCancel: () {
                                     callNext(NavBar_storeOparator(), context);
                                   },
-                                  onConfirm: ()async {
-                                    for (String transferId in allTransferIds) {
-                                      await provider.updateTransferStatusForSalesExecutive(transferId, "Approval Pending");
+                                  onConfirm: () async {
+                                    // Show loading indicator
+                                    showDialog(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (BuildContext context) {
+                                        return Center(child: CircularProgressIndicator());
+                                      },
+                                    );
+
+                                    try {
+                                      // Call the function to update status
+                                      print("Transfer IDs to update: ${allTransferIds.length}");
+                                      for (String id in allTransferIds) {
+                                        print("ID: $id");
+                                      }
+                                      await value.updateExecutiveStatus(allTransferIds);
+
+                                      // Close loading dialog
+                                      Navigator.of(context).pop();
+
+                                      // Navigate back to main screen
+                                      Future.delayed(Duration(milliseconds: 500), () {
+                                        callNextReplacement(NavBar_storeOparator(), context);
+                                      });
+                                    } catch (e) {
+                                      // Close loading dialog
+                                      Navigator.of(context).pop();
+
+                                      // Show error message
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text("Error updating status: $e"))
+                                      );
                                     }
-                                    Future.delayed(Duration(milliseconds: 500), () {
-                                      callNextReplacement(NavBar_storeOparator(), context);
-                                    });
                                   },
                                 ),
-                          )),
+                          )
+                      ),
                     )
                 );
               }

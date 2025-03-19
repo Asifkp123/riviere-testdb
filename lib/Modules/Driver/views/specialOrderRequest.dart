@@ -1,15 +1,19 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../Provider/Driver_provider.dart';
 
 class specialOrderRequest extends StatelessWidget {
   const specialOrderRequest({super.key});
@@ -346,4 +350,229 @@ class SpecialOrderStatusCard extends StatelessWidget {
       ),
     );
   }
+}
+
+
+
+void showSpecialOrderDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Dialog(
+          insetPadding: EdgeInsets.zero,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          child: SpecialOrderRequest(),
+        ),
+      );
+    },
+  );
+}
+
+
+
+
+class SpecialOrderRequest extends StatefulWidget {
+  @override
+  _SpecialOrderRequestState createState() => _SpecialOrderRequestState();
+}
+
+class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
+  final Map<String, int> quantities = {
+    "5 Gallon Bottle": 0,
+    "350 ML": 0,
+    "500 ML": 0,
+    "1 L": 10,
+    "Dispenser": 2,
+    "Cooler": 0,
+    "Bottle Rack": 0,
+  };
+
+  final List<Map<String, String>> fiveGallonList = [
+    {"title": "5 Gallon Bottle", "image": "assets/petBottles/petBottle.png"},
+  ];
+
+  final List<Map<String, String>> petBottlesList = [
+    {"title": "350 ML", "image": "assets/petBottles/petBottle.png"},
+    {"title": "500 ML", "image": "assets/petBottles/petBottle.png"},
+    {"title": "1 L", "image": "assets/petBottles/petBottle.png"},
+    {"title": "1 L", "image": "assets/petBottles/petBottle.png"},
+
+  ];
+
+  final List<Map<String, String>> accessoriesList = [
+    {"title": "Dispenser", "image": "assets/petBottles/petBottle.png"},
+    {"title": "Cooler", "image": "assets/petBottles/petBottle.png"},
+    {"title": "Bottle Rack", "image": "assets/petBottles/petBottle.png"},
+    {"title": "Bottle Rack", "image": "assets/petBottles/petBottle.png"},
+    {"title": "Bottle Rack", "image": "assets/petBottles/petBottle.png"},
+  ];
+
+  Widget _buildListItem(String title, String imagePath) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+      margin: EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: [
+          BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 5),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Image.asset(imagePath, width: 40, height: 40),
+              SizedBox(width: 10),
+              Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+            ],
+          ),
+          Row(
+            children: [
+              IconButton(
+                icon: Icon(Icons.remove_circle_outline, color: Colors.grey),
+                onPressed: () {
+                  setState(() {
+                    quantities[title] = (quantities[title] ?? 0) - 1;
+                    if (quantities[title]! < 0) {
+                      quantities[title] = 0; // Negative count avoid ചെയ്യാൻ
+                    }
+                  });
+                },
+              ),
+              Text(
+                "${quantities[title] ?? 0}",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              IconButton(
+                icon: Icon(Icons.add_circle_outline, color: Colors.blue),
+                onPressed: () {
+                  setState(() {
+                    quantities[title] = (quantities[title] ?? 0) + 1;
+                  });
+                },
+              ),
+            ],
+          ),
+
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<DriverProvider>(
+      builder: (context2,value,child) {
+        return Container(
+          decoration: BoxDecoration(
+              color: whiteF7F7,
+            borderRadius: BorderRadius.circular(12)
+          ),
+          padding: EdgeInsets.all(16),
+          width:double.infinity,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text("Select Items", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                SizedBox(height: 10),
+            
+                // 5 Gallon List
+                Text("5 Gallon Bottle", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black)),
+                sizedBoxHT10,
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemCount: value.fiveGallonList.length,
+                  itemBuilder: (context, index) {
+                    return _buildListItem(
+                    value.fiveGallonList[index].productName,
+                      fiveGallonList[index]["image"]!,
+                    );
+                  },
+                ),
+                SizedBox(height: 10),
+            
+                // Pet Bottles List
+                Text("Pet Bottles", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black)),
+                sizedBoxHT10,
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemCount: value.petBottlesList.length,
+                  itemBuilder: (context, index) {
+                    return _buildListItem(
+                      value.petBottlesList[index].productName,
+                      petBottlesList[index]["image"]!,
+                    );
+                  },
+                ),
+                SizedBox(height: 10),
+            
+                // Accessories List
+                Text("Accessories", style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black)),
+                sizedBoxHT10,
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemCount: value.accessoriesList.length,
+                  itemBuilder: (context, index) {
+                    return _buildListItem(
+                      value.accessoriesList[index].productName,
+                      accessoriesList[index]["image"]!,
+                    );
+                  },
+                ),
+                SizedBox(height: 15),
+            
+                // Buttons
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: SecondaryButton_Widget(
+                        text: "Cancel",
+                        onPressed: () {
+                         back(context);
+                        },
+                      ),
+                    ),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Submit",
+                        onPressed: () {
+                          final provider = Provider.of<DriverProvider>(context, listen: false);
+
+
+                          quantities.forEach((name, count) {
+                            if (count > 0) {
+                              provider.addShortageItem(name, count);
+                            }
+                          });
+
+                          provider.submitShortageToFirebase();
+                          back(context);
+                        },
+                        textColor: Colors.white,
+                        fontSize: 13,
+                        fontweight: FontWeight.w600,
+                      ),
+                    )
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+    );
+  }
+
 }
