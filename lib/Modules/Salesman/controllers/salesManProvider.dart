@@ -286,15 +286,15 @@ updateHomeDate(String formattedDate){
 
   /// create phone order functions
 
-  int saleCount=0;
+  int dsrSaleCount=0;
   void incrementSale() {
-    saleCount++;
+    dsrSaleCount++;
     notifyListeners();
   }
 
   void decrementSale() {
-    if (saleCount > 0) {
-      saleCount--;
+    if (dsrSaleCount > 0) {
+      dsrSaleCount--;
       notifyListeners();
     }
   }
@@ -329,7 +329,7 @@ updateHomeDate(String formattedDate){
     phoneOrderRemarkCt.clear();
     searchController.clear();
     isExpandedCustomerDetails =false;
-    saleCount=0;
+    dsrSaleCount=0;
     notifyListeners();
   }
   phoneDateSelected(String pickedDate){
@@ -390,7 +390,7 @@ createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,St
   phoneMap["ORDER_BY_ID"]=addedById;
   phoneMap["ORDER_BY_PHONE"]=addedByPhone;
   phoneMap["ORDER_BY_DESIGNATION"]='SALES_MAN';
-  phoneMap["FIVE_GALLON_BOTTLE"]=saleCount;
+  phoneMap["FIVE_GALLON_BOTTLE"]=dsrSaleCount;
   phoneMap["CUSTOMER_LATITUDE"]=customerData.latitude;
   phoneMap["CUSTOMER_LONGITUDE"]=customerData.longitude;
   phoneMap["PHONE_ORDER_STATUS"]="PENDING";
@@ -480,20 +480,35 @@ fetchPhoneOrders(String addedById){
          item.productName == "Riviere Tissue")
          .toList();
   }
-
+   List<ProductModel> getSelectedProductsItems() {
+     return petBottlesWithTissueList.where((e)=>e.isSelected&&e.salesCount!=0).toList();
+   }
   bool isLoadingSale=false;
    loadingSales(bool value){
      isLoadingSale=value;
      notifyListeners();
    }
+   double salesDetailsGrandTotal=0;
 clearSaleDetailsControllers(){
   selectedSalePaymentType = '';
-  saleCount=0;
+  salesDetailsGrandTotal=0;
+  extraAgreementGrandTotal=0;
+  returnAgreementGrandTotal=0;
+  lostAgreementGrandTotal=0;
+  dsrSaleCount=0;
   for(var element in petBottlesWithTissueList){
     element.isSelected=false;
     element.salesCount=0;
   }
      notifyListeners();
+}
+
+salesDetailsTotalSum(CustomerDetailsModel customerData){
+  salesDetailsGrandTotal=0;
+  double productTotal=petBottlesWithTissueList.where((e)=>e.isSelected).fold(0.0, (total, product) => total + product.price*product.salesCount);
+  salesDetailsGrandTotal=customerData.customerPrice*dsrSaleCount+productTotal+extraAgreementGrandTotal+returnAgreementGrandTotal+lostAgreementGrandTotal;
+  notifyListeners();
+
 }
    showOtherProducts(CustomerDetailsModel customerData) {
      var productsList = customerData.products.values.toList();
@@ -554,6 +569,7 @@ clearSaleDetailsControllers(){
      item.isSelected=false;
      notifyListeners();
    }
+/// important part of salesman
 
 addDailySales(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone,){
   loadingSales(true);
@@ -569,9 +585,9 @@ addDailySales(CustomerDetailsModel customerData,String addedById,String addedByN
   salesMap["ADDED_BY_PHONE"]=addedByPhone;
   salesMap["ADDED_BY_DESIGNATION"]="SALESMAN";
   salesMap["DSR_BOTTLES"]=customerData.dsrBottles;
-  salesMap["LAST_SERVICE_QUANTITY"]=saleCount;
-  salesMap["RETURN_BOTTLES"]=saleCount;
-  salesMap["TOTAL_FIVE_GALLON_BOTTLE_PRICE"]=customerData.customerPrice*saleCount;
+  salesMap["LAST_SERVICE_QUANTITY"]=dsrSaleCount;
+  salesMap["RETURN_BOTTLES"]=dsrSaleCount;
+  salesMap["TOTAL_FIVE_GALLON_BOTTLE_PRICE"]=customerData.customerPrice*dsrSaleCount;
   salesMap["PAYMENT_TYPE"]=selectedSalePaymentType;
   salesMap["CUSTOMER_ID"]=customerData.customerId;
   salesMap["CUSTOMER_PHONE"]=customerData.phone;
@@ -584,10 +600,12 @@ addDailySales(CustomerDetailsModel customerData,String addedById,String addedByN
   salesMap["FLOOR"]=customerData.floor;
   salesMap["ADDED_DATE"]=FieldValue.serverTimestamp();
   salesMap["ADDED_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
+  salesMap["GRAND_TOTAL"]=salesDetailsGrandTotal;
   /// extra agreements
+
   Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
   Map<String, dynamic> extraProductsMap = {};
-  for (var accessories in salesExecutiveProvider.extraAgreementAccessoriesList.where((product) => product.isSelected).toSet().toList()) {
+  for (var accessories in getSelectedExtraAgreementItems()) {
     extraProductsMap[accessories.productName] = {
       'BILL_ID': "${customerData.route}_$key",
       'PRODUCT_ID': accessories.productId,
@@ -610,7 +628,7 @@ addDailySales(CustomerDetailsModel customerData,String addedById,String addedByN
   if (extraFiveGallonDepositQty != 0 || extraFiveGallonFacilityQty != 0) {
     updateExtraFiveGallonBottleMap["TOTAL_COUNT"] = FieldValue.increment(extraFiveGallonDepositQty+extraFiveGallonFacilityQty);
   }
-  if (updateExtraFiveGallonBottleMap.isNotEmpty && customerData.customerId.isNotEmpty||salesExecutiveProvider.extraAgreementAccessoriesList.any((product) => product.isSelected)) {
+  if (updateExtraFiveGallonBottleMap.isNotEmpty && customerData.customerId.isNotEmpty||getSelectedExtraAgreementItems().any((product) => product.isSelected)) {
     salesMap["PRODUCTS"]=extraProductsMap;
     salesMap["FIVE_GALLON_BOTTLE"]=updateExtraFiveGallonBottleMap;
     extraAgreementMap["PRODUCTS"]=extraProductsMap;
@@ -663,7 +681,6 @@ addDailySales(CustomerDetailsModel customerData,String addedById,String addedByN
   if (fiveGallonReturnFacility != 0) {
     updateReturnFiveGallonBottleMap["FACILITY"] = FieldValue.increment(-fiveGallonReturnFacility);
   }
-
   if (returnFiveGallonTotalPrice != 0) {
     updateReturnFiveGallonBottleMap["TOTAL_PRICE"] = FieldValue.increment(-returnFiveGallonTotalPrice);
   }
@@ -723,7 +740,6 @@ addDailySales(CustomerDetailsModel customerData,String addedById,String addedByN
   if (fiveGallonLostFacility != 0) {
     updateLostFiveGallonBottleMap["FACILITY"] = FieldValue.increment(-fiveGallonLostFacility);
   }
-
   if (lostFiveGallonTotalPrice != 0) {
     updateLostFiveGallonBottleMap["TOTAL_PRICE"] = FieldValue.increment(-lostFiveGallonTotalPrice);
   }
@@ -763,10 +779,26 @@ addDailySales(CustomerDetailsModel customerData,String addedById,String addedByN
 
   }
 
+  if(petBottlesWithTissueList.any((e)=>e.isSelected)){
+    Map<String, dynamic> productsMap = {};
+    for(var products in petBottlesWithTissueList.where((e)=>e.isSelected).toSet().toList()){
+      productsMap[products.productName] = {
+        'BILL_ID': "${customerData.route}_$key",
+        'PRODUCT_ID': products.productId,
+        'NAME': products.productName,
+        'PRICE': products.price,
+        'QUANTITY': products.salesCount,
+        'PLAN': products.plans,
+        'CATEGORY': products.productCategory,
+      };
+    }
+    salesMap["PRODUCTS"]=productsMap;
+    db.collection("customers_test").doc(customerData.customerId).update(salesMap);
+  }
 
   db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
 debugPrint("skkkkkkkkkkkkkkkkk : ${customerData.customerId}");
-db.collection("customers_test").doc(customerData.customerId).set({'DSR_BOTTLES':customerData.dsrBottles,'LAST_SERVICE_DATE':DateTime.now(),"LAST_SERVICE_QUANTITY":saleCount},
+db.collection("customers_test").doc(customerData.customerId).set({'DSR_BOTTLES':customerData.dsrBottles,'LAST_SERVICE_DATE':DateTime.now(),"LAST_SERVICE_QUANTITY":dsrSaleCount},
     SetOptions(merge: true));
   loadingSales(false);
 notifyListeners();
@@ -911,31 +943,43 @@ List<ProductsModel>returnAccessoriesList=[];
       notifyListeners();
 
    }
+   List<ProductsModel> getSelectedReturnAgreementItems() {
+     return returnAccessoriesList.where((e) => e.saleCount!=0).toList();
+   }
 
 /// Extra service agreements
 int extraFiveGallonDepositQty=0;
 int extraFiveGallonFacilityQty=0;
 double extraFiveGallonTotalPrice=0;
    double extraAgreementGrandTotal=0;
+   List<ProductModel> getSelectedExtraAgreementItems() {
+     return salesExecutiveProvider.extraAgreementAccessoriesList
+         .where((e) => e.isSelected && e.salesCount != 0)
+         .toList();
+   }
   void incrementFiveGallonDeposit(CustomerDetailsModel customerData) {
     extraFiveGallonDepositQty++;
+    dsrSaleCount++;
     calculateFiveGallonTotalPrice(customerData);
     notifyListeners();
   }
   void decrementFiveGallonDeposit(CustomerDetailsModel customerData) {
     if (extraFiveGallonDepositQty > 0) {
       extraFiveGallonDepositQty--;
+      dsrSaleCount--;
       calculateFiveGallonTotalPrice(customerData);
-      notifyListeners();
     }
+    notifyListeners();
   }
   void incrementFiveGallonFacility() {
     extraFiveGallonFacilityQty++;
+    dsrSaleCount++;
     notifyListeners();
   }
   void decrementFiveGallonFacility() {
     if (extraFiveGallonFacilityQty > 0) {
       extraFiveGallonFacilityQty--;
+      dsrSaleCount--;
       notifyListeners();
     }
   }

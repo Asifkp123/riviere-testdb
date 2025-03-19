@@ -493,11 +493,11 @@ class SubServiceAgreementReturn extends StatelessWidget {
                 Consumer<SalesManProvider>(
                     builder: (context33,salesExPro,child) {
                       return ListView.builder(
-                          itemCount:salesExPro.returnAccessoriesList.where((e) => e.saleCount!=0).length,
+                          itemCount:salesExPro.getSelectedReturnAgreementItems().length,
                           physics: const NeverScrollableScrollPhysics(),
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context5,int index){
-                            var item=salesExPro.returnAccessoriesList.where((e) => e.saleCount!=0).toSet().toList()[index];
+                            var item=salesExPro.getSelectedReturnAgreementItems()[index];
                             return  Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [

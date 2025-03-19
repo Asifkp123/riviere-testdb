@@ -31,7 +31,6 @@ import '../../../../../models/customerDetailsModel.dart';
 
 class ServiceAgreementSubscreen extends StatelessWidget {
   final CustomerDetailsModel customerData;
-
   const ServiceAgreementSubscreen({super.key,required this.customerData});
 
   @override
@@ -42,9 +41,10 @@ class ServiceAgreementSubscreen extends StatelessWidget {
         return Scaffold(
           backgroundColor: whiteF7F7,
           appBar: Appbar_Widget(title: "Service Agreement", height: height / 15,onBackPressed: (){
-            salesmanPro.clearLostControllers();
-            salesmanPro.clearReturnControllers();
-            salesmanPro.clearExtraAgreementControllers();
+            // salesmanPro.clearLostControllers();
+            // salesmanPro.clearReturnControllers();
+            // salesmanPro.clearExtraAgreementControllers();
+            // salesmanPro.clearCancelAgreement();
             finish(context);
           },),
           body: Consumer<ServiceAgreementProvider>(
@@ -171,25 +171,25 @@ class ServiceAgreementSubscreen extends StatelessWidget {
       builder: (context33,provider,salesmanPro,child) {
         return InkWell(
           onTap: () {
-            switch(provider.serviceAgreementCategory){
-              case "Extra":
-                salesmanPro.clearExtraAgreementControllers();
-                break;
-              case "Return":
-                salesmanPro.setReturnAccessoriesList(customerData);
-                salesmanPro.clearReturnControllers();
-                break;
-                case "Lost":
-                  salesmanPro.setLostAccessoriesList(customerData);
-                  salesmanPro.clearLostControllers();
-                  break;
-              default:
-                provider.toggleCancelContainerVisibility(false);
-                salesmanPro.clearCancelAgreement();
-                salesmanPro.cancelReturnGrandTotal(customerData);
-
-                break;
-            }
+            // switch(provider.serviceAgreementCategory){
+            //   case "Extra":
+            //     salesmanPro.clearExtraAgreementControllers();
+            //     break;
+            //   case "Return":
+            //     salesmanPro.setReturnAccessoriesList(customerData);
+            //     salesmanPro.clearReturnControllers();
+            //     break;
+            //     case "Lost":
+            //       salesmanPro.setLostAccessoriesList(customerData);
+            //       salesmanPro.clearLostControllers();
+            //       break;
+            //   default:
+            //     provider.toggleCancelContainerVisibility(false);
+            //     salesmanPro.clearCancelAgreement();
+            //     salesmanPro.cancelReturnGrandTotal(customerData);
+            //
+            //     break;
+            // }
             provider.onCategorySelected(category);
           },
           child: Container(
