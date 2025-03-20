@@ -30,6 +30,9 @@ class ServiceRequestOrderlist extends StatelessWidget {
 }
 
 class IssueListScreen extends StatelessWidget {
+  late String addedById;
+  late String addedByName;
+  late String addedByPhone;
   final List<Map<String, dynamic>> issues = [
     {
       'status': 'Pending',
@@ -69,14 +72,14 @@ class IssueListScreen extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                       builder: (context) =>
-                          const ServiceScreenForPhoneOrders()),
+                           ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
                 );
               }
               else if (issue['status'] == 'Serviced') {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (context) => const ServicedForServicedList()),
+                      builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
                 );
               }
               else if (issue['status'] == 'Returned From Store') {
@@ -84,7 +87,7 @@ class IssueListScreen extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                       builder: (context) =>
-                          const ServiceAgreementForStandBySecond()),
+                           ServiceAgreementForStandBySecond(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
                 );
               }
             },

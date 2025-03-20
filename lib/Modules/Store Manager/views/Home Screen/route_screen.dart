@@ -10,7 +10,12 @@ import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../Store Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 
 class RouteScreen extends StatelessWidget {
-  const RouteScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   RouteScreen({super.key, required this.addedByPhone,
+    required this.addedById,
+    required this.addedByName,});
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +246,7 @@ class RouteScreen extends StatelessWidget {
                         Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) =>RouteScreenStoreManager(routeName: routeName)));
+                              builder: (context) =>RouteScreenStoreManager(routeName: routeName,addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,)));
                       },
                       child: Container(
                         height: 48,

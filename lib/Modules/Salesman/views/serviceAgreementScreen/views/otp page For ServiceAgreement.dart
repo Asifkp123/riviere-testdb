@@ -8,7 +8,10 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'invoiceServiseAgreement.dart';
 
 class OtpPageServiceAgreement extends StatelessWidget {
-  OtpPageServiceAgreement({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  OtpPageServiceAgreement({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   final TextEditingController otpController = TextEditingController();
 
@@ -130,7 +133,7 @@ class OtpPageServiceAgreement extends StatelessWidget {
           height: 52,
           child: ElevatedButton(
             onPressed: () {
-              _showCustomBottomSheetAndNavigate(context);
+              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone);
             },
             style: ElevatedButton.styleFrom(
               elevation: 0,
@@ -149,7 +152,7 @@ class OtpPageServiceAgreement extends StatelessWidget {
     );
   }
 }
-void _showCustomBottomSheetAndNavigate(BuildContext context) {
+void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone) {
   String gifImage = getGifForCategory();
 
   showDialog(
@@ -189,7 +192,7 @@ void _showCustomBottomSheetAndNavigate(BuildContext context) {
 
   Future.delayed(const Duration(seconds: 3), () {
     Navigator.pop(context);
-    callNextReplacement(InvoiceForServiceAgreementRetrun(), context);
+    callNextReplacement(InvoiceForServiceAgreementRetrun(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
   });
 }
 

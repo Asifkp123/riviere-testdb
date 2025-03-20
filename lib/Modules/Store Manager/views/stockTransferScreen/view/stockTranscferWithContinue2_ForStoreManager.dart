@@ -16,7 +16,10 @@ import '../../Inventory/widgets/inventorywidgets.dart';
 
 // ignore: camel_case_types
 class StockTransferWithContinue2_ForStoreManager extends StatelessWidget {
-  const StockTransferWithContinue2_ForStoreManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   StockTransferWithContinue2_ForStoreManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -356,7 +359,7 @@ class StockTransferWithContinue2_ForStoreManager extends StatelessWidget {
               PrimaryButton_Widget(
                 text: 'Continue',
                 onPressed: () {
-                  callNext(stockTransfer3_ForStoreManager(), context);
+                  callNext(stockTransfer3_ForStoreManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                 },
                 height: height / 18,
                 width: 365,

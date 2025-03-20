@@ -4,6 +4,9 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 
 class CustomerDetailsModel {
   final String addedByName;
+   final String ? addedById;
+  final String ?addedByPhone;
+  final String ? addedByType;
   final String enquiryId;
   final String customerId;
   final String name;
@@ -63,6 +66,9 @@ class CustomerDetailsModel {
     required this.customerId,
     required this.name,
     required this.phone,
+    this.addedById,
+    this.addedByType,
+    this.addedByPhone,
     this.classification = 'Residence Customer',
     this.isBachelor = 'NO',
     this.isExistingCustomer = 'NO',

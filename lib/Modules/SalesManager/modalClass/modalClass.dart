@@ -75,3 +75,41 @@ class CustomerDetailsSalesManager {
     this.regionId,
   });
 }
+
+class ShiftLocationRequestModel {
+  final String requestId;
+  final String customerId;
+  final String region;
+  final String regionId;
+  final String routeNumber;
+  final String location;
+  final String streetName;
+  final String mainRoad;
+  final String buildingName;
+  final String buildingNumber;
+  final String floor;
+  final String roomNumber;
+  final String locationRemarks;
+  final String requestStatus;
+  final DateTime requestedDate;
+  final String addedByType;
+
+  ShiftLocationRequestModel({
+    required this.requestId,
+    required this.customerId,
+    required this.region,
+    required this.regionId,
+    required this.routeNumber,
+    required this.location,
+    required this.streetName,
+    required this.mainRoad,
+    required this.buildingName,
+    required this.buildingNumber,
+    required this.floor,
+    required this.roomNumber,
+    required this.locationRemarks,
+    required this.requestStatus,
+    required this.requestedDate,
+    required this.addedByType,
+  });
+}

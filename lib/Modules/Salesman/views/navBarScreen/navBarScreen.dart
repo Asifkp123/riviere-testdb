@@ -24,7 +24,7 @@ class NavBarScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     final List<Widget> pages = [
-       HomeScreen(userName: userName,route:route,),
+       HomeScreen(userName: userName,route:route,addedByPhone: userPhone,addedById: userId,),
       const SalesReportScreen(),
       CurrentStatusScreen(),
       const ServiceAgrimetScreen(),

@@ -21,7 +21,10 @@ import '../../../SalesManager/views/homeScreen.dart/route_Screen.dart';
 import '../../controllers/admin_controllers.dart';
 
 class RouteDetailScreenForAdmin extends StatelessWidget {
-  RouteDetailScreenForAdmin({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  RouteDetailScreenForAdmin({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
   AdminProvider mainPro = AdminProvider();
 
   List<String> routeNumbers = ["111", "123", "345", "349"];
@@ -243,7 +246,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                               InkWell(
                                 onTap: () {
                                   callNext(
-                                      const SalesManagerRouteScreen(), context);
+                                       SalesManagerRouteScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                                 },
                                 child: SizedBox(
                                   // height: height / 8,
@@ -2243,6 +2246,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
             bottleCount: '100',
             locationName: '109 A - SHADIYA STC BUILDING',
             shareToDriveButtonName: 'Change Day or Route',
+            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
           ),
         ),
         SizedBox(
@@ -2255,6 +2259,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
             bottleCount: '100',
             locationName: '109 A - SHADIYA STC BUILDING',
             shareToDriveButtonName: 'Change Day or Route',
+            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
           ),
         ),
       ],

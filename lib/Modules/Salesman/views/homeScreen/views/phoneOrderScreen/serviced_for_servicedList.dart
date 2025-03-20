@@ -10,12 +10,15 @@ import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class ServicedForServicedList extends StatelessWidget {
-  const ServicedForServicedList({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   ServicedForServicedList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertServiceScanQr(context);
+      alertServiceScanQr(context,addedById,addedByName,addedByPhone);
     });
 
     return Scaffold(
@@ -93,7 +96,7 @@ class ServicedForServicedList extends StatelessWidget {
     );
   }
 
-  void alertServiceScanQr(BuildContext context) {
+  void alertServiceScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -153,7 +156,7 @@ class ServicedForServicedList extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      servicedSuccessAlertDialog(context);
+                      servicedSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -181,14 +184,14 @@ class ServicedForServicedList extends StatelessWidget {
     );
   }
 
-  void servicedSuccessAlertDialog(BuildContext context) {
+  void servicedSuccessAlertDialog(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
         Future.delayed(const Duration(seconds: 3), () {
 
           Navigator.of(context).pop();
-          callNextReplacement(const PhoneOrderScreen(), context);
+          callNextReplacement( PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
         });
 
         return AlertDialog(

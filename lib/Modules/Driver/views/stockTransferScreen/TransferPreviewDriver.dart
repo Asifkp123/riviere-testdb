@@ -18,7 +18,10 @@ import '../../../Store Operator/StockTransferDetalPage.dart';
 
 
 class TransferpreviewScreen extends StatelessWidget {
-  const TransferpreviewScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   TransferpreviewScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -657,6 +660,9 @@ class TransferpreviewScreen extends StatelessWidget {
                         stockTransferScreenForSalesExecutive: false,
                         stockTransferScreenForStoreManagerWeb: false,
                         stockInventoryTransferScreenForStoreManagerWeb: false,
+                        addedByName:addedByName,
+                        addedById: addedById,
+                        addedByPhone: addedByPhone,
                       );
                     },
                   );
@@ -834,6 +840,9 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
   bool stockTransferScreenForSalesExecutive;
   bool stockTransferScreenForStoreManagerWeb;
   bool stockInventoryTransferScreenForStoreManagerWeb;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   AlertBox_ProcessCompleted({
     super.key,
     required this.fromStoreManagerInventory,
@@ -843,6 +852,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
     required this.stockTransferScreenForSalesExecutive,
     required this.stockTransferScreenForStoreManagerWeb,
     required this.stockInventoryTransferScreenForStoreManagerWeb,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
 
   @override
@@ -962,7 +972,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                           onTap: () {
                             value.addStockTranferDriver();
                             value.getStockTransferDriver();
-                            callNextReplacement( NavBarScreen_Driver(), context);
+                            callNextReplacement( NavBarScreen_Driver(addedByName:addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
                           },
                           child: Container(
                             height: height / 23,

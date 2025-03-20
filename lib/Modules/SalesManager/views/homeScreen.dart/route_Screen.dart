@@ -10,7 +10,10 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 
 class SalesManagerRouteScreen extends StatelessWidget {
-  const SalesManagerRouteScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   SalesManagerRouteScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -202,7 +205,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                             provider.routeProgressBars[index];
                         return InkWell(
                           onTap: () {
-                            callNext(const RouteDetailsScreen(), context);
+                            callNext( RouteDetailsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
                           },
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

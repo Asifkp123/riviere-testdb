@@ -33,7 +33,7 @@ class ActiveCustomerDetails extends StatelessWidget {
   final String customerMainRoade;
   final String customerLocation;
   final String customerId;
-   ActiveCustomerDetails({super.key,
+   const ActiveCustomerDetails({super.key,
    required this.customerName,
    required this.customerMobileNumber,
    required this.customerBuildingName,

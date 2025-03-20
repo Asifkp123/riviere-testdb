@@ -12,11 +12,14 @@ import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Sales Executive/models/locationModel.dart';
 import '../../modalClass/modalClass.dart';
+import '../../views/homeScreen.dart/salesManager_Alert_Screen.dart';
 
 class SalesManagerMainProvider with ChangeNotifier {
   SalesManagerMainProvider() {
     getCustomersDetailsSalesManager();
     getAddCustomerCategory();
+    fetchShiftLocationRequests();
+    fetchAssignedShiftLocationRequests();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -1100,5 +1103,239 @@ class SalesManagerMainProvider with ChangeNotifier {
       notifyListeners();
     });
   }
+
+
+///Fetch Submit Shift Location Request
+
+  List<ShiftLocationRequestModel> shiftLocationRequestList = [];
+  List<ShiftLocationRequestModel> filteredShiftLocationRequestList = [];
+
+  bool shiftLocationRequestLoading = false;
+
+  void fetchShiftLocationRequests() async {
+    print("fetching shiftLocations....");
+    shiftLocationRequestLoading = true;
+    notifyListeners();
+
+    try {
+      QuerySnapshot snapshot = await db
+          .collection('SHIFT_LOCATION_REQUEST')
+          .where('REQUEST_STATUS', isEqualTo: 'PENDING')
+          .get();
+
+      shiftLocationRequestList.clear();
+
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+
+        DateTime requestedDate = _parseDate(data['REQUESTED_DATE']);
+
+        ShiftLocationRequestModel request = ShiftLocationRequestModel(
+          requestId: data['REQUEST_ID'] ?? '',
+          customerId: data['CUSTOMER_ID'] ?? '',
+          region: data['REGION'] ?? '',
+          regionId: data['REGION_ID'] ?? '',
+          routeNumber: data['ROUTE_NUMBER'] ?? '',
+          location: data['LOCATION'] ?? '',
+          streetName: data['STREET_NAME'] ?? '',
+          mainRoad: data['MAIN_ROAD'] ?? '',
+          buildingName: data['BUILDING_NAME'] ?? '',
+          buildingNumber: data['BUILDING_NUMBER'] ?? '',
+          floor: data['FLOOR'] ?? '',
+          roomNumber: data['ROOM_NUMBER'] ?? '',
+          locationRemarks: data['LOCATION_REMARKS'] ?? '',
+          requestStatus: data['REQUEST_STATUS'] ?? 'PENDING',
+          requestedDate: requestedDate,
+          addedByType: data['ADDED_BY_TYPE'] ?? '',
+        );
+
+        shiftLocationRequestList.add(request);
+      }
+
+      filteredShiftLocationRequestList = List.from(shiftLocationRequestList);
+
+    } catch (e) {
+      debugPrint("Error fetching shift location requests: $e");
+    } finally {
+      shiftLocationRequestLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void filterShiftLocationRequests(String query) {
+    if (query.isEmpty) {
+      filteredShiftLocationRequestList = List.from(shiftLocationRequestList);
+    } else {
+      filteredShiftLocationRequestList = shiftLocationRequestList
+          .where((request) =>
+      request.region.toLowerCase().contains(query.toLowerCase()) ||
+          request.location.toLowerCase().contains(query.toLowerCase()) ||
+          request.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+          request.streetName.toLowerCase().contains(query.toLowerCase()) ||
+          request.mainRoad.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    }
+    notifyListeners();
+  }
+
+  Future<void> assignShiftLocationRequest(
+      BuildContext context,
+      String requestId,
+      String addedById,
+      String addedByName,
+      String addedByPhone
+      ) async {
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        },
+      );
+
+      // Update the request status in Firestore
+      await db.collection('SHIFT_LOCATION_REQUEST').doc(requestId).update({
+        'REQUEST_STATUS': 'ASSIGNED',
+      });
+
+      // Close the loading dialog
+      Navigator.pop(context);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Request assigned successfully'),
+          // backgroundColor: ,
+        ),
+      );
+
+
+      // fetchShiftLocationRequests();
+      fetchAssignedShiftLocationRequests();
+      notifyListeners();
+      assignSuccessAlertDialog(context, addedById, addedByName, addedByPhone);
+    } catch (e) {
+      // Close the loading dialog
+      Navigator.pop(context);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error assigning request: ${e.toString()}'),
+          // backgroundColor: Colors.red,
+        ),
+      );
+      print('Error assigning shift location request: $e');
+    }
+  }
+
+
+  // Add these to your SalesManagerMainProvider class
+
+  List<ShiftLocationRequestModel> assignedShiftLocationRequestList = [];
+  List<ShiftLocationRequestModel> filteredAssignedShiftLocationRequestList = [];
+  bool assignedShiftLocationRequestLoading = false;
+
+// Set of expanded items
+  Set<int> expandedItems = {};
+
+// Toggle expanded state
+  void toggle(int index) {
+    if (expandedItems.contains(index)) {
+      expandedItems.remove(index);
+    } else {
+      expandedItems.add(index);
+    }
+    notifyListeners();
+  }
+
+// Check if an item is expanded
+  bool isExpanded(int index) {
+    return expandedItems.contains(index);
+  }
+
+// Fetch assigned requests
+  void fetchAssignedShiftLocationRequests() async {
+    print("fetching assigned shiftLocations....");
+    assignedShiftLocationRequestLoading = true;
+    notifyListeners();
+
+    try {
+      QuerySnapshot snapshot = await db
+          .collection('SHIFT_LOCATION_REQUEST')
+          .where('REQUEST_STATUS', isEqualTo: 'ASSIGNED')
+          .get();
+
+      assignedShiftLocationRequestList.clear();
+
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        DateTime requestedDate = _parseDate(data['REQUESTED_DATE']);
+
+        ShiftLocationRequestModel request = ShiftLocationRequestModel(
+          requestId: data['REQUEST_ID'] ?? '',
+          customerId: data['CUSTOMER_ID'] ?? '',
+          region: data['REGION'] ?? '',
+          regionId: data['REGION_ID'] ?? '',
+          routeNumber: data['ROUTE_NUMBER'] ?? '',
+          location: data['LOCATION'] ?? '',
+          streetName: data['STREET_NAME'] ?? '',
+          mainRoad: data['MAIN_ROAD'] ?? '',
+          buildingName: data['BUILDING_NAME'] ?? '',
+          buildingNumber: data['BUILDING_NUMBER'] ?? '',
+          floor: data['FLOOR'] ?? '',
+          roomNumber: data['ROOM_NUMBER'] ?? '',
+          locationRemarks: data['LOCATION_REMARKS'] ?? '',
+          requestStatus: data['REQUEST_STATUS'] ?? 'ASSIGNED',
+          requestedDate: requestedDate,
+          addedByType: data['ADDED_BY_TYPE'] ?? '',
+        );
+
+        assignedShiftLocationRequestList.add(request);
+      }
+
+      filteredAssignedShiftLocationRequestList = List.from(assignedShiftLocationRequestList);
+
+    } catch (e) {
+      debugPrint("Error fetching assigned shift location requests: $e");
+    } finally {
+      assignedShiftLocationRequestLoading = false;
+      notifyListeners();
+    }
+  }
+
+// Filter assigned requests
+  void filterAssignedShiftLocationRequests(String query) {
+    if (query.isEmpty) {
+      filteredAssignedShiftLocationRequestList = List.from(assignedShiftLocationRequestList);
+    } else {
+      filteredAssignedShiftLocationRequestList = assignedShiftLocationRequestList
+          .where((request) =>
+      request.region.toLowerCase().contains(query.toLowerCase()) ||
+          request.location.toLowerCase().contains(query.toLowerCase()) ||
+          request.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+          request.streetName.toLowerCase().contains(query.toLowerCase()) ||
+          request.mainRoad.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    }
+    notifyListeners();
+  }
+
+// Also add this helper method if not already present
+  DateTime _parseDate(dynamic date) {
+    if (date is Timestamp) {
+      return date.toDate();
+    } else if (date is String) {
+      return DateTime.parse(date);
+    }
+    return DateTime.now();
+  }
+
+
+
+
 
 }

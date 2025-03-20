@@ -16,7 +16,10 @@ import '../Add Store Operator/add_storeOperators.dart';
 
 // ignore: camel_case_types
 class storeOperatorDetail_storeManager extends StatelessWidget {
-  const storeOperatorDetail_storeManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   storeOperatorDetail_storeManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
 
   @override
@@ -103,7 +106,7 @@ class storeOperatorDetail_storeManager extends StatelessWidget {
                        children: [
                          InkWell(
                            onTap: (){
-                             callNext( AddStoreOperators(from:  'Edit'), context);
+                             callNext( AddStoreOperators(from:  'Edit',addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                            },
                            child: Container(
                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),

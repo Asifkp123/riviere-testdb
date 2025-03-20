@@ -6,7 +6,10 @@ import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDeta
 import '../../../../../../Sales Executive/models/customerDetailsModel.dart';
 
 class CancelledOrdersList_Driver extends StatelessWidget {
-  const CancelledOrdersList_Driver({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   CancelledOrdersList_Driver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +21,7 @@ class CancelledOrdersList_Driver extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),),
+                    builder: (context) => CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                   ));
             },
             child: const CancelledOrderDetailCard_Driver()),

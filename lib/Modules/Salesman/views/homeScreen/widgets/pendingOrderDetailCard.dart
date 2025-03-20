@@ -22,7 +22,10 @@ class PendingOrderDetailCard extends StatelessWidget {
   final List<String>? ordersCount;
   final String? customerName;
   final bool isFromSalesmanRoute;
-   PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +46,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                   salesmanPro.showOtherProducts(customerDetailsModel);
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                   salesmanPro.showDSRSaleCount=customerDetailsModel.dsrBottles;
-                  callNext(SalesDetailsScreen(customerData: customerDetailsModel), context);
+                  callNext(SalesDetailsScreen(customerData: customerDetailsModel,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Customer details not found'))
@@ -177,11 +180,16 @@ class PendingOrderDetailCard extends StatelessWidget {
 
 // pending list for phone order
 class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
-  const PendingOrderDetailCard_PhoneOrder(
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   PendingOrderDetailCard_PhoneOrder(
       {super.key,
         this.ordersCount,
         this.customerName,
-        this.isFromSalesmanRoute = false});
+        this.isFromSalesmanRoute = false,
+        required this.addedById,required this.addedByName,required this.addedByPhone
+      });
   final List<String>? ordersCount;
   final String? customerName;
   final bool isFromSalesmanRoute;
@@ -193,7 +201,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        callNext(SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),), context);
+        callNext(SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
       },
       child: Container(
         width: double.infinity,
@@ -330,11 +338,14 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
  // another 2 list ..........
 
 class CompleteOrderDetailCard extends StatelessWidget {
-  const CompleteOrderDetailCard(
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   CompleteOrderDetailCard(
       {super.key,
         this.ordersCount,
         this.customerName,
-        this.isFromSalesmanRoute = false});
+        this.isFromSalesmanRoute = false,required this.addedById,required this.addedByName,required this.addedByPhone});
   final List<String>? ordersCount;
   final String? customerName;
   final bool isFromSalesmanRoute;
@@ -346,7 +357,7 @@ class CompleteOrderDetailCard extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        callNext(CompletedSalesDetailsScreen(), context);
+        callNext(CompletedSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
       },
       child: Container(
         width: double.infinity,
@@ -482,11 +493,14 @@ class CompleteOrderDetailCard extends StatelessWidget {
 
 
 class CancelOrderDetailCard extends StatelessWidget {
-  const CancelOrderDetailCard(
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   CancelOrderDetailCard(
       {super.key,
         this.ordersCount,
         this.customerName,
-        this.isFromSalesmanRoute = false});
+        this.isFromSalesmanRoute = false,required this.addedById,required this.addedByName,required this.addedByPhone});
   final List<String>? ordersCount;
   final String? customerName;
   final bool isFromSalesmanRoute;
@@ -498,7 +512,7 @@ class CancelOrderDetailCard extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        callNext(CancelSalesDetailsScreenForBuilding(), context);
+        callNext(CancelSalesDetailsScreenForBuilding(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
       },
       child: Container(
         width: double.infinity,

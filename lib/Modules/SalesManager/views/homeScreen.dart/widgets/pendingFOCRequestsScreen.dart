@@ -17,7 +17,10 @@ import '../focRequestsScreen.dart';
 import '../salesManager_Alert_Screen.dart';
 
 class PendingFocRequestsScreen extends StatelessWidget {
-  PendingFocRequestsScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  PendingFocRequestsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
   final List<String> customerType = [
     'Corparate Customer',
     'Residence Customer',
@@ -56,6 +59,9 @@ class PendingFocRequestsScreen extends StatelessWidget {
                     showRedGreenIcon: false,
                     customerType: customerType[index],
                     index: index,
+                addedId: addedById,
+                addedByName: addedByName,
+                addedByPhone: addedByPhone,
                   ),
               separatorBuilder: (context, index) => sizedBoxHT10,
               itemCount: customerType.length)
@@ -66,14 +72,22 @@ class PendingFocRequestsScreen extends StatelessWidget {
 }
 
 class FOCRequestedPendingDetailCard extends StatelessWidget {
-  const FOCRequestedPendingDetailCard(
+
+   FOCRequestedPendingDetailCard(
       {super.key,
       required this.customerType,
       required this.showRedGreenIcon,
-      required this.index});
+      required this.index,
+        required this.addedId,
+        required this.addedByName,
+        required this.addedByPhone,
+      });
   final String customerType;
   final bool showRedGreenIcon;
   final int index;
+  String addedId;
+  String addedByName;
+  String addedByPhone;
 
   @override
   Widget build(BuildContext context) {
@@ -247,7 +261,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                   onTap: () async {
                     focProvider.toggleApprovalStatus(index);
                     await Future.delayed(Duration(seconds: 1));
-                    assignSuccessAlertDialog(context);
+                    assignSuccessAlertDialog(context,addedId,addedByName,addedByPhone);
                     await Future.delayed(Duration(seconds: 2));
                     back(context);
                   },

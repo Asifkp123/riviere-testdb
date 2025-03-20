@@ -9,7 +9,13 @@ import '../../../Constants/fontSize.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 
 class AlertBox_ProcessCompletedForStoreOperator extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   AlertBox_ProcessCompletedForStoreOperator({
+    required this.addedByPhone,
+    required this.addedById,
+    required this.addedByName,
     super.key,
   });
 
@@ -76,7 +82,7 @@ class AlertBox_ProcessCompletedForStoreOperator extends StatelessWidget {
                     barrierDismissible: false,
                     builder: (BuildContext context) {
                       Future.delayed(Duration(seconds: 1), () {
-                        callNext(NavBar_storeOparator(), context);
+                        callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
                       });
 
                       return AlertDialog(

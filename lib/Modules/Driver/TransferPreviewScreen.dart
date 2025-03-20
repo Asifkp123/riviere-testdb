@@ -16,7 +16,10 @@ import '../../Widgets/textWidget/texts_Widget.dart';
 import 'Transfer.dart';
 
 class TransferPreviewScreen extends StatelessWidget {
-  TransferPreviewScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  TransferPreviewScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +31,7 @@ class TransferPreviewScreen extends StatelessWidget {
         title: 'Transfer Preview',
         onBackPressed: () {
           Navigator.pushReplacement(
-              context, MaterialPageRoute(builder: (context) => Transfer()));
+              context, MaterialPageRoute(builder: (context) => Transfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)));
         },
         height: height / 12.7,
       ),
@@ -43,7 +46,7 @@ class TransferPreviewScreen extends StatelessWidget {
           child: PrimaryButton_Widget(
             text: 'Submit',
             onPressed: () {
-              showCustomDialog(context);
+              showCustomDialog(context,addedById,addedByPhone,addedByName);
             },
             width: width / 12,
             // height: height/18.5,
@@ -128,7 +131,7 @@ class TransferPreviewScreen extends StatelessWidget {
   }
 }
 
-void showCustomDialog(BuildContext context) {
+void showCustomDialog(BuildContext context,String addedById,String addedByPhone,String addedByName) {
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
   showDialog(
@@ -141,6 +144,7 @@ void showCustomDialog(BuildContext context) {
         stockTransfer3ForStoreOperator: false,
         stockTransferScreenForStoreManagerWeb: false,
         stockInventoryTransferScreenForStoreManagerWeb: false,
+        addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
       );
     },
   );

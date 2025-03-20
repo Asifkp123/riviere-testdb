@@ -12,7 +12,10 @@ import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CustomersSalesman_salesManager extends StatelessWidget {
-  const CustomersSalesman_salesManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   CustomersSalesman_salesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +77,7 @@ class CustomersSalesman_salesManager extends StatelessWidget {
                       child: InkWell(
                         onTap: () {
                           callNext(
-                              CustomerDetails_salesmanSalesManager(), context);
+                              CustomerDetails_salesmanSalesManager(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
                         },
                         child: Container(
                           padding: EdgeInsets.symmetric(

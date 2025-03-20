@@ -15,7 +15,10 @@ import 'TransferPreviewScreenForSalesExecutive.dart';
 import '../../../../Widgets/containerWidgets/filled_EmptyGallonBottle_From_Widget.dart';
 
 class TransferForSalesExecutives extends StatelessWidget {
-  TransferForSalesExecutives({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  TransferForSalesExecutives({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   final List<ValueNotifier<int>> countersFrom =
       List.generate(4, (_) => ValueNotifier<int>(0));
@@ -328,6 +331,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                         emptyCound: emptyCountFrom,
                         filledCountTo: filledCountTo,
                         emptyCoundTo: emptyCountTo,
+                            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
                       ),
                     ),
                   );

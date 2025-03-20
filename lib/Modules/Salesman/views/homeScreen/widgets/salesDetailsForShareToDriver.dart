@@ -23,7 +23,10 @@ import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class SalesDetailsScreenShareToDriver extends StatelessWidget {
-  SalesDetailsScreenShareToDriver({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  SalesDetailsScreenShareToDriver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +48,7 @@ class SalesDetailsScreenShareToDriver extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainerShareToDriver_Widget(),
+              SalesDetailsContainerShareToDriver_Widget(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
             ],
           ),
         ),

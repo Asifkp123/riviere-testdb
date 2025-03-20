@@ -25,7 +25,10 @@ import '../Store Operator/modals/class.dart';
 
 
 class Transfer extends StatelessWidget {
-  const Transfer({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   Transfer({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +61,7 @@ class Transfer extends StatelessWidget {
             appBar: Appbar_Widget(
               title: 'Stock Transfer',
               onBackPressed: () {
-               callNextReplacement(NavBarScreen_Driver(), context);
+               callNextReplacement(NavBarScreen_Driver(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
               },
               height: height / 12.7,
             ),
@@ -671,7 +674,7 @@ class Transfer extends StatelessWidget {
                     otherProducts: otherProducts,
                   ));
                   provider.calculateAndUpdateRemainingStock();
-                  callNext(TransferpreviewScreen(), context);
+                  callNext(TransferpreviewScreen(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
 
                 },
                 height: height / 18,

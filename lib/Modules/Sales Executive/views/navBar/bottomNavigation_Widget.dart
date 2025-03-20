@@ -30,7 +30,7 @@ class BottomNavigation extends StatelessWidget {
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
       ReportScreen(userId:userId,),
       CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
-      StockTransferScreen(),
+      StockTransferScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,),
       VehicleStatusScreen(),
     ];
 

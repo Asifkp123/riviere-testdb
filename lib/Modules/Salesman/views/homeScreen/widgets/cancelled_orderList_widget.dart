@@ -19,8 +19,11 @@ class CancelledOrderListWidget extends StatelessWidget {
   final Color? shareToDriveButtonColor;
   final Color? shareToDriveButtonTextColor;
   final Color? shareToDriveButtonIconColor;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
-  const CancelledOrderListWidget({
+   CancelledOrderListWidget({
     Key? key,
     required this.locationName,
     required this.bottleCount,
@@ -30,6 +33,7 @@ class CancelledOrderListWidget extends StatelessWidget {
     this.shareToDriveButtonColor,
     this.shareToDriveButtonTextColor,
     this.shareToDriveButtonIconColor,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   }) : super(key: key);
 
   @override
@@ -213,7 +217,7 @@ class CancelledOrderListWidget extends StatelessWidget {
           SizedBox(
             height: 14,
           ),
-          if (controller.isOrderListVisible) CompletedOrdersList(),
+          if (controller.isOrderListVisible) CompletedOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
         ],
       ),
     );

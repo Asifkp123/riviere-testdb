@@ -14,7 +14,10 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 
 class CompletedSalesDetailsScreen extends StatelessWidget {
-  CompletedSalesDetailsScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  CompletedSalesDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +40,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT10,
               Container(
                 margin: const EdgeInsets.only(top: 16),
@@ -203,7 +206,10 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
 }
 
 class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
-  CompletedSalesDetailsScreenForBuilding({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  CompletedSalesDetailsScreenForBuilding({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -226,7 +232,7 @@ class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT10,
               Container(
                 margin: EdgeInsets.only(top: 16),

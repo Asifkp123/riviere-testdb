@@ -23,6 +23,9 @@ class TransferPreviewScreenForSalesExecutives extends StatelessWidget {
 
   final int filledCountTo;
   final int emptyCoundTo;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
   TransferPreviewScreenForSalesExecutives({
     super.key,
@@ -30,6 +33,7 @@ class TransferPreviewScreenForSalesExecutives extends StatelessWidget {
     required this.emptyCound,
     required this.emptyCoundTo,
     required this.filledCountTo,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
 
   @override
@@ -45,7 +49,7 @@ class TransferPreviewScreenForSalesExecutives extends StatelessWidget {
           Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                  builder: (context) => TransferForSalesExecutives()));
+                  builder: (context) => TransferForSalesExecutives(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)));
         },
         height: height / 12.7,
       ),
@@ -60,7 +64,7 @@ class TransferPreviewScreenForSalesExecutives extends StatelessWidget {
           child: PrimaryButton_Widget(
             text: 'Submit',
             onPressed: () {
-              showCustomDialog(context);
+              showCustomDialog(context, addedById, addedByName,addedByPhone);
             },
             width: width / 12,
             // height: height/18.5,
@@ -161,7 +165,7 @@ class TransferPreviewScreenForSalesExecutives extends StatelessWidget {
   }
 }
 
-void showCustomDialog(BuildContext context) {
+void showCustomDialog(BuildContext context,String addedById,String addedByName,String addedByPhone) {
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
   showDialog(
@@ -175,6 +179,7 @@ void showCustomDialog(BuildContext context) {
         stockTransferScreenForSalesExecutive: true,
         stockTransferScreenForStoreManagerWeb: false,
         stockInventoryTransferScreenForStoreManagerWeb: false,
+        addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
       );
     },
   );
