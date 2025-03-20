@@ -271,12 +271,13 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     int index = productList.indexWhere((element) => element.productName == product);
     productList[index].isSelected=true;
     productList[index].salesCount=1;
+    productList[index].plans="Sale";
     notifyListeners();
   }
   unselectAccessories(String product,List<ProductModel>productList){
     int index = productList.indexWhere((element) => element.productName == product);
     productList[index].isSelected=false;
-    productList[index].plans='';
+    productList[index].plans='Sale';
     productList[index].salesCount=0;
     notifyListeners();
   }
@@ -366,6 +367,7 @@ double fiveGallonTotalPrize=0;
     int index = accessoriesList.indexWhere((element) => element.productName == product);
     if (accessoriesList[index].salesCount > 0) {
       accessoriesList[index].salesCount--;
+      accessoriesList[index].plans='Sale';
       accessoriesList[index].isSelected=false;
     }
     notifyListeners();
@@ -1711,7 +1713,7 @@ homeListLoaderOn(){
           return CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
         }
         catch(e){
-          print(e.toString()+"wwwwwwwwwwwwwwwwwwwww");
+          debugPrint(e.toString()+"wwwwwwwwwwwwwwwwwwwww");
         }
       } else {
         debugPrint('Customer with phone $enquiryId does not exist');

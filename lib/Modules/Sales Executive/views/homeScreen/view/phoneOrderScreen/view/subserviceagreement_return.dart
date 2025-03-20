@@ -118,12 +118,13 @@ class SubServiceAgreementReturn extends StatelessWidget {
                     SizedBox(
                       width: width / 3.7,
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Image.asset(
-                            "assets/images/Frame 15914.png",
+                            "assets/images/water_bottle.png",
                             scale: 4,
                           ),
+                          sizedBoxWT20,
                           Text_Widget(
                             text: 'Return',
                             fontSize: font14,
@@ -141,7 +142,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                             children: [
                               InkWell(
                                 onTap: (){
-                                  salesmanPro.decrementReturnQuantity(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility);
+                                  salesmanPro.decrementReturnQuantity(customerData.fiveGallonBottle!.depositPrice);
                                 },
                                 child: const CircleAvatar(
                                   radius: 15,
@@ -160,7 +161,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                               ),
                               InkWell(
                                 onTap: (){
-                                  salesmanPro.incrementReturnQuantity(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility);
+                                  salesmanPro.incrementReturnQuantity(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData.fiveGallonBottle!.depositPrice);
                                 },
                                 child: const CircleAvatar(
                                   radius: 15,
@@ -266,7 +267,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                     Consumer<SalesManProvider>(
                         builder: (context24,salesmanPro,child) {
                         return Text_Widget(
-                          text: '${salesmanPro.fiveGallonReturnDeposit*customerData.fiveGallonBottle!.depositPrice} AED',
+                          text: '${salesmanPro.returnFiveGallonTotalPrice} AED',
                           fontSize: font13,
                           fontweight: wt600,
                           color: Colors.black,
@@ -352,12 +353,13 @@ class SubServiceAgreementReturn extends StatelessWidget {
                           SizedBox(
                             width: width / 3.7,
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Image.asset(
                                   "assets/images/Frame 15914.png",
                                   scale: 4,
                                 ),
+                                sizedBoxWT20,
                                 Text_Widget(
                                   text: 'Return',
                                   fontSize: font14,
@@ -375,7 +377,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: (){
-                                        salesManPro.decrementReturnAccessoriesSale(item);
+                                        salesManPro.decrementAccessoriesSale(item);
                                       },
                                       child: const CircleAvatar(
                                         radius: 15,
@@ -396,7 +398,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                         builder: (context32,salesManPro,child) {
                                         return InkWell(
                                           onTap: (){
-                                            salesManPro.incrementReturnAccessoriesSale(item);
+                                            salesManPro.incrementAccessoriesSale(item);
                                           },
                                           child: const CircleAvatar(
                                             radius: 15,
@@ -465,7 +467,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                       );
                     }
                 ),
-                sizedBoxHT10,
+                sizedBoxHT5,
                 Consumer<SalesManProvider>(
                     builder: (context34,salesmanPro,child) {
                       return Row(
@@ -491,11 +493,11 @@ class SubServiceAgreementReturn extends StatelessWidget {
                 Consumer<SalesManProvider>(
                     builder: (context33,salesExPro,child) {
                       return ListView.builder(
-                          itemCount:salesExPro.returnAccessoriesList.where((e) => e.saleCount!=0).length,
+                          itemCount:salesExPro.getSelectedReturnAgreementItems().length,
                           physics: const NeverScrollableScrollPhysics(),
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context5,int index){
-                            var item=salesExPro.returnAccessoriesList.where((e) => e.saleCount!=0).toSet().toList()[index];
+                            var item=salesExPro.getSelectedReturnAgreementItems()[index];
                             return  Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -504,7 +506,8 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                   fontSize: font12,
                                 ),
                                 Text_Widget(
-                                  text: '${item.price*item.saleCount} AED',
+                                  // text: '${item.price*item.saleCount} AED',
+                                  text: '0 AED',
                                   fontSize: font12,
                                 )
                               ],
@@ -527,10 +530,14 @@ class SubServiceAgreementReturn extends StatelessWidget {
                       fontSize: font14,
                       fontweight: wt600,
                     ),
-                    Text_Widget(
-                      text: '20 AED',
-                      fontSize: font14,
-                      fontweight: wt600,
+                    Consumer<SalesManProvider>(
+                      builder: (context32,salesmanPro,child) {
+                        return Text_Widget(
+                          text: '${salesmanPro.returnAgreementGrandTotal} AED',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        );
+                      }
                     ),
                   ],
                 ),

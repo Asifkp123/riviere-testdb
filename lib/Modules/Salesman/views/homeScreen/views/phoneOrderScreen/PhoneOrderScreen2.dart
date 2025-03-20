@@ -225,7 +225,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                                   ),
                                 ),
                                 Text_Widget(
-                                  text: '${salesmanPro.saleCount}',
+                                  text: '${salesmanPro.dsrSaleCount}',
                                   fontSize: font22,
                                   fontweight: wt500,
                                 ),
@@ -315,7 +315,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                     onPressed: () {
                       if (salesManPro.phoneOrderSelectDatetime != null) {
                         if (salesManPro.selectedDeliveryTime.isNotEmpty) {
-                          if (salesManPro.saleCount > 0) {
+                          if (salesManPro.dsrSaleCount > 0) {
                             salesManPro.createPhoneOrderBySalesMan(
                               customerData,
                               authPro.staffId,

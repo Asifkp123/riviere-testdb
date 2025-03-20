@@ -128,9 +128,9 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                     showCursor: true,
                     onChanged: (String pin){
                       if(pin.length==6){
-                        salesmanPro.verifyAgreementOtp(context,pin);
                         String agreementText = getAgreementTextForCategory(category);
                         _showCustomBottomSheetAndNavigate(context, agreementText);
+                        salesmanPro.verifyAgreementOtp(context,pin);
                       }
                     },
                   );
@@ -233,20 +233,6 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
         );
       },
     );
-
-
-    Future.delayed(const Duration(seconds: 2), () {
-     back(context);
-     back(context);
-
-      // Navigator.of(context).pushReplacement(
-      //   MaterialPageRoute(
-      //     builder: (_) => category == 'Cancel'
-      //         ? OrderCancelCompletedSalesDetailsScreen()
-      //         : SalesDetailsScreen(),
-      //   ),
-      // );
-    });
   }
 
   String getAgreementTextForCategory(String category) {
