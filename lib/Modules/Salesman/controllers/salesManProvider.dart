@@ -592,7 +592,6 @@ salesDetailsGrandTotalSum(CustomerDetailsModel customerData){
    }
 /// important part of salesman
 
-
 addDailySales(CustomerDetailsModel customerData) async {
   final userData = await getUserData();
 
@@ -640,23 +639,25 @@ addDailySales(CustomerDetailsModel customerData) async {
     };
   }
   if (extraFiveGallonDepositQty != 0) {
-    updateExtraFiveGallonBottleMap["DEPOSIT"] = FieldValue.increment(extraFiveGallonDepositQty);
+    updateExtraFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT'] = FieldValue.increment(extraFiveGallonDepositQty);
   }
   if (extraFiveGallonFacilityQty != 0) {
-    updateExtraFiveGallonBottleMap["FACILITY"] = FieldValue.increment(extraFiveGallonFacilityQty);
+    updateExtraFiveGallonBottleMap['FIVE_GALLON_BOTTLE.FACILITY'] = FieldValue.increment(extraFiveGallonFacilityQty);
   }
   if (extraFiveGallonTotalPrice != 0) {
-    updateExtraFiveGallonBottleMap["TOTAL_PRICE"] = FieldValue.increment(extraFiveGallonTotalPrice);
+    updateExtraFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] = FieldValue.increment(extraFiveGallonTotalPrice);
   }
-  if (extraFiveGallonDepositQty != 0 || extraFiveGallonFacilityQty != 0) {
-    updateExtraFiveGallonBottleMap["TOTAL_COUNT"] = FieldValue.increment(extraFiveGallonDepositQty+extraFiveGallonFacilityQty);
+  if ((extraFiveGallonDepositQty != 0 || extraFiveGallonFacilityQty != 0)) {
+    updateExtraFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] =
+        FieldValue.increment(extraFiveGallonDepositQty + extraFiveGallonFacilityQty);
   }
+
   if (updateExtraFiveGallonBottleMap.isNotEmpty && customerData.customerId.isNotEmpty||getSelectedExtraAgreementItems().any((product) => product.isSelected)) {
     salesMap["PRODUCTS"]=extraProductsMap;
     salesMap["FIVE_GALLON_BOTTLE"]=updateExtraFiveGallonBottleMap;
     extraAgreementMap["PRODUCTS"]=extraProductsMap;
     extraAgreementMap["FIVE_GALLON_BOTTLE"]=updateExtraFiveGallonBottleMap;
-    db.collection("customers_test").doc(customerData.customerId).update({"FIVE_GALLON_BOTTLE":updateExtraFiveGallonBottleMap,"ACTIVE_ACCESSORIES":extraProductsMap},);
+    await  db.collection("customers_test").doc(customerData.customerId).update({...updateExtraFiveGallonBottleMap,"ACTIVE_ACCESSORIES":extraProductsMap},);
     salesMap["BILL_ID"]="${customerData.route}_$key";
     salesMap["TOTAL_PRICE"]=extraAgreementGrandTotal;
 
@@ -698,23 +699,23 @@ addDailySales(CustomerDetailsModel customerData) async {
     };
   }
   if (fiveGallonReturnDeposit != 0) {
-    updateReturnFiveGallonBottleMap["DEPOSIT"] = FieldValue.increment(-fiveGallonReturnDeposit);
+    updateReturnFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT'] = FieldValue.increment(-fiveGallonReturnDeposit);
   }
   if (fiveGallonReturnFacility != 0) {
-    updateReturnFiveGallonBottleMap["FACILITY"] = FieldValue.increment(-fiveGallonReturnFacility);
+    updateReturnFiveGallonBottleMap['FIVE_GALLON_BOTTLE.FACILITY'] = FieldValue.increment(-fiveGallonReturnFacility);
   }
   if (returnFiveGallonTotalPrice != 0) {
-    updateReturnFiveGallonBottleMap["TOTAL_PRICE"] = FieldValue.increment(-returnFiveGallonTotalPrice);
+    updateReturnFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] = FieldValue.increment(-returnFiveGallonTotalPrice);
   }
   if (fiveGallonReturnDeposit != 0 || fiveGallonReturnFacility != 0) {
-    updateReturnFiveGallonBottleMap["TOTAL_COUNT"] = FieldValue.increment(-(fiveGallonReturnDeposit+fiveGallonReturnFacility));
+    updateReturnFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] = FieldValue.increment(-(fiveGallonReturnDeposit+fiveGallonReturnFacility));
   }
   if (updateReturnFiveGallonBottleMap.isNotEmpty && customerData.customerId.isNotEmpty||returnAccessoriesList.any((product) => product.saleCount!=0)) {
     salesMap["PRODUCTS"]=returnProductsMap;
     salesMap["FIVE_GALLON_BOTTLE"]=updateReturnFiveGallonBottleMap;
     returnAgreementMap["PRODUCTS"]=returnProductsMap;
     returnAgreementMap["FIVE_GALLON_BOTTLE"]=updateReturnFiveGallonBottleMap;
-    db.collection("customers_test").doc(customerData.customerId).update({"FIVE_GALLON_BOTTLE":updateReturnFiveGallonBottleMap,"ACTIVE_ACCESSORIES":returnProductsMap},);
+    await db.collection("customers_test").doc(customerData.customerId).update({...updateReturnFiveGallonBottleMap,"ACTIVE_ACCESSORIES":returnProductsMap},);
     salesMap["BILL_ID"]="${customerData.route}_$key";
     salesMap["TOTAL_PRICE"]=returnAgreementGrandTotal;
 
@@ -744,9 +745,9 @@ addDailySales(CustomerDetailsModel customerData) async {
 
   /// lost agreements
 
-  if(petBottlesWithTissueList.any((e)=>e.isSelected)){
+  if(petBottlesWithTissueList.any((e)=>e.isSelected&&e.salesCount!=0)){
     Map<String, dynamic> productsMap = {};
-    for(var products in petBottlesWithTissueList.where((e)=>e.isSelected).toSet().toList()){
+    for(var products in petBottlesWithTissueList.where((e)=>e.isSelected&&e.salesCount!=0).toSet().toList()){
       productsMap[products.productName] = {
         'BILL_ID': "${customerData.route}_$key",
         'PRODUCT_ID': products.productId,
@@ -758,7 +759,7 @@ addDailySales(CustomerDetailsModel customerData) async {
       };
     }
     salesMap["PRODUCTS"]=productsMap;
-    db.collection("customers_test").doc(customerData.customerId).update(salesMap);
+    await db.collection("customers_test").doc(customerData.customerId).update(salesMap);
   }
   if(isCancelAgreement=="YES"){
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
@@ -775,23 +776,23 @@ addDailySales(CustomerDetailsModel customerData) async {
       };
     }
     if (fiveGallonLostDeposit != 0) {
-      updateLostFiveGallonBottleMap["DEPOSIT"] = FieldValue.increment(-fiveGallonLostDeposit);
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT'] = FieldValue.increment(-fiveGallonLostDeposit);
     }
     if (fiveGallonLostFacility != 0) {
-      updateLostFiveGallonBottleMap["FACILITY"] = FieldValue.increment(-fiveGallonLostFacility);
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.FACILITY'] = FieldValue.increment(-fiveGallonLostFacility);
     }
     if (lostFiveGallonTotalPrice != 0) {
-      updateLostFiveGallonBottleMap["TOTAL_PRICE"] = FieldValue.increment(-lostFiveGallonTotalPrice);
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] = FieldValue.increment(-lostFiveGallonTotalPrice);
     }
     if (fiveGallonLostDeposit != 0 || fiveGallonLostFacility != 0) {
-      updateLostFiveGallonBottleMap["TOTAL_COUNT"] = FieldValue.increment(-(fiveGallonLostDeposit+fiveGallonLostFacility));
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] = FieldValue.increment(-(fiveGallonLostDeposit+fiveGallonLostFacility));
     }
     if (updateLostFiveGallonBottleMap.isNotEmpty && customerData.customerId.isNotEmpty||lostAccessoriesList.any((product) => product.saleCount!=0)) {
       salesMap["PRODUCTS"]=lostProductsMap;
       salesMap["FIVE_GALLON_BOTTLE"]=updateLostFiveGallonBottleMap;
       lostAgreementMap["PRODUCTS"]=lostProductsMap;
       lostAgreementMap["FIVE_GALLON_BOTTLE"]=updateLostFiveGallonBottleMap;
-      db.collection("customers_test").doc(customerData.customerId).update({"FIVE_GALLON_BOTTLE":updateLostFiveGallonBottleMap,"ACTIVE_ACCESSORIES":lostProductsMap},);
+      db.collection("customers_test").doc(customerData.customerId).update({...updateLostFiveGallonBottleMap,"ACTIVE_ACCESSORIES":lostProductsMap},);
       salesMap["BILL_ID"]="${customerData.route}_$key";
       salesMap["TOTAL_PRICE"]=lostAgreementGrandTotal;
 
@@ -833,21 +834,24 @@ addDailySales(CustomerDetailsModel customerData) async {
       };
     }
     if (customerData.fiveGallonBottle!.deposit != 0) {
-      updateCancelFiveGallonBottleMap["DEPOSIT"] = FieldValue.increment(-customerData.fiveGallonBottle!.deposit);
+      updateCancelFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT'] = FieldValue.increment(-customerData.fiveGallonBottle!.deposit);
     }
     if (customerData.fiveGallonBottle!.facility != 0) {
-      updateCancelFiveGallonBottleMap["FACILITY"] = FieldValue.increment(-customerData.fiveGallonBottle!.facility);
+      updateCancelFiveGallonBottleMap['FIVE_GALLON_BOTTLE.FACILITY'] = FieldValue.increment(-customerData.fiveGallonBottle!.facility);
     }
     double cancelFiveGallonTotalPrice=customerData.fiveGallonBottle!.deposit*customerData.fiveGallonBottle!.depositPrice;
     if (cancelFiveGallonTotalPrice != 0) {
-      updateCancelFiveGallonBottleMap["TOTAL_PRICE"] = FieldValue.increment(-cancelFiveGallonTotalPrice);
+      updateCancelFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] = FieldValue.increment(-cancelFiveGallonTotalPrice);
+    }
+    if (customerData.fiveGallonBottle!.deposit != 0 || customerData.fiveGallonBottle!.facility != 0) {
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] = FieldValue.increment(-(customerData.fiveGallonBottle!.deposit+customerData.fiveGallonBottle!.facility));
     }
     if (updateCancelFiveGallonBottleMap.isNotEmpty && customerData.customerId.isNotEmpty||getSelectedCancelAgreementItems(customerData).any((product) => product.saleCount!=0)) {
       salesMap["PRODUCTS"]=cancelProductsMap;
       salesMap["FIVE_GALLON_BOTTLE"]=updateCancelFiveGallonBottleMap;
       cancelAgreementMap["PRODUCTS"]=cancelProductsMap;
       cancelAgreementMap["FIVE_GALLON_BOTTLE"]=updateCancelFiveGallonBottleMap;
-      db.collection("customers_test").doc(customerData.customerId).update({"FIVE_GALLON_BOTTLE":updateCancelFiveGallonBottleMap,"ACTIVE_ACCESSORIES":cancelProductsMap},);
+      db.collection("customers_test").doc(customerData.customerId).update({...updateCancelFiveGallonBottleMap,"ACTIVE_ACCESSORIES":cancelProductsMap},);
       salesMap["BILL_ID"]="${customerData.route}_$key";
       salesMap["TOTAL_PRICE"]=cancelAgreementGrandTotal;
 
@@ -876,7 +880,8 @@ addDailySales(CustomerDetailsModel customerData) async {
     }
 
 
-  }else{
+  }
+  else{
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
     for (var accessories in getSelectedLostAgreementItems()) {
@@ -891,23 +896,23 @@ addDailySales(CustomerDetailsModel customerData) async {
       };
     }
     if (fiveGallonLostDeposit != 0) {
-      updateLostFiveGallonBottleMap["DEPOSIT"] = FieldValue.increment(-fiveGallonLostDeposit);
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT'] = FieldValue.increment(-fiveGallonLostDeposit);
     }
     if (fiveGallonLostFacility != 0) {
-      updateLostFiveGallonBottleMap["FACILITY"] = FieldValue.increment(-fiveGallonLostFacility);
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.FACILITY'] = FieldValue.increment(-fiveGallonLostFacility);
     }
     if (lostFiveGallonTotalPrice != 0) {
-      updateLostFiveGallonBottleMap["TOTAL_PRICE"] = FieldValue.increment(-lostFiveGallonTotalPrice);
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] = FieldValue.increment(-lostFiveGallonTotalPrice);
     }
     if (fiveGallonLostDeposit != 0 || fiveGallonLostFacility != 0) {
-      updateLostFiveGallonBottleMap["TOTAL_COUNT"] = FieldValue.increment(-(fiveGallonLostDeposit+fiveGallonLostFacility));
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] = FieldValue.increment(-(fiveGallonLostDeposit+fiveGallonLostFacility));
     }
     if (updateLostFiveGallonBottleMap.isNotEmpty && customerData.customerId.isNotEmpty||lostAccessoriesList.any((product) => product.saleCount!=0)) {
       salesMap["PRODUCTS"]=lostProductsMap;
       salesMap["FIVE_GALLON_BOTTLE"]=updateLostFiveGallonBottleMap;
       lostAgreementMap["PRODUCTS"]=lostProductsMap;
       lostAgreementMap["FIVE_GALLON_BOTTLE"]=updateLostFiveGallonBottleMap;
-      db.collection("customers_test").doc(customerData.customerId).update({"FIVE_GALLON_BOTTLE":updateLostFiveGallonBottleMap,"ACTIVE_ACCESSORIES":lostProductsMap},);
+      db.collection("customers_test").doc(customerData.customerId).update({...updateLostFiveGallonBottleMap,"ACTIVE_ACCESSORIES":lostProductsMap},);
       salesMap["BILL_ID"]="${customerData.route}_$key";
       salesMap["TOTAL_PRICE"]=lostAgreementGrandTotal;
 
@@ -932,16 +937,13 @@ addDailySales(CustomerDetailsModel customerData) async {
       lostAgreementMap["PAYMENT_TYPE"]=selectedSalePaymentType;
       lostAgreementMap["TOTAL_PRICE"]=lostAgreementGrandTotal;
       db.collection("SERVICE_AGREEMENTS").doc(agreementId).set(lostAgreementMap);
-
     }
-
-
   }
 
   db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
 debugPrint("skkkkkkkkkkkkkkkkk : ${customerData.customerId}");
-db.collection("customers_test").doc(customerData.customerId).set({'DSR_BOTTLES':showDSRSaleCount,'LAST_SERVICE_DATE':DateTime.now(),"LAST_SERVICE_QUANTITY":dsrSaleCount},
-    SetOptions(merge: true));
+db.collection("customers_test").doc(customerData.customerId).update({'DSR_BOTTLES':showDSRSaleCount,
+  'LAST_SERVICE_DATE':DateTime.now(),"LAST_SERVICE_QUANTITY":dsrSaleCount},);
   loadingSales(false);
 notifyListeners();
 }
@@ -1191,7 +1193,6 @@ clearExtraAgreementControllers(){
      }
      notifyListeners();
    }
-
 /// cancel agreement
    double cancelAgreementGrandTotal=0;
    TextEditingController cancelRemarkController = TextEditingController();
@@ -1297,7 +1298,7 @@ clearExtraAgreementControllers(){
          if(fromWhere!="ResendOtp"){
            callNext(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData,), context);
          }else{
-           callNextReplacement(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: null,), context);
+           callNextReplacement(AgreementOtpVerificationSalesManScreen(category: selectedCategory, phoneNumber:phoneNumber, customerDetailsModel: customerData,), context);
          }
        } else {
          throw Exception('HTTP Error: ${response.statusCode}');
@@ -1319,14 +1320,17 @@ clearExtraAgreementControllers(){
       salesDetailsGrandTotalSum(customerData);
       switch(agreementType){
         case "Cancel":
+          cancelReturnGrandTotal(customerData);
           notifyCancelAgreement();
           break;
         case "Extra":
           extraGrandTotal();
           break;
           case "Return":
+            returnGrandTotal();
           break;
           case "Lost":
+            lostGrandTotal();
           break;
         default:
           break;
@@ -1335,7 +1339,7 @@ clearExtraAgreementControllers(){
       Future.delayed(const Duration(seconds: 2), () {
         back(context);
         back(context);
-        back(context);
+        // back(context);
 
         // Navigator.of(context).pushReplacement(
         //   MaterialPageRoute(
@@ -1349,17 +1353,21 @@ clearExtraAgreementControllers(){
    }
      notifyListeners();
    }
-   verifyAgreementFixedOtp(BuildContext context,String agreementType){
+   verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData){
+     salesDetailsGrandTotalSum(customerData);
      switch(agreementType){
        case "Cancel":
          notifyCancelAgreement();
+         cancelReturnGrandTotal(customerData);
          break;
        case "Extra":
         extraGrandTotal();
          break;
        case "Return":
+         returnGrandTotal();
          break;
        case "Lost":
+         lostGrandTotal();
          break;
        default:
          break;
@@ -1368,7 +1376,7 @@ clearExtraAgreementControllers(){
       Future.delayed(const Duration(seconds: 2), () {
         back(context);
         back(context);
-        back(context);
+        // back(context);
 
       });
 

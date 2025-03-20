@@ -4,17 +4,19 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/AgreementRecieptScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
+import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:share_plus/share_plus.dart';
 
-class InvoiceScreenSE extends StatelessWidget {
-  const InvoiceScreenSE({super.key});
+class InvoiceScreenForSalesMan extends StatelessWidget {
+  const InvoiceScreenForSalesMan({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -34,27 +36,7 @@ class InvoiceScreenSE extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              // Container(
-              //   height: 50,
-              //   decoration: BoxDecoration(
-              //       shape: BoxShape.circle,
-              //       image:
-              //           DecorationImage(image: AssetImage("assets/tickgif.gif"))),
-              // ),
-              // sizedBoxHT10,
-              // Text_Widget(
-              //   text: "Successfully Delivered",
-              //   fontSize: 13,
-              //   fontweight: wt500,
-              // ),
-              // sizedBoxHT10,
-              // Text_Widget(
-              //   text: "Please Confirm Payment Received",
-              //   fontSize: 11,
-              //   fontweight: wt400,
-              //   color: grey5454,
-              // ),
-              // sizedBoxHT10,
+
               provider.selectedIndexforinvoice == 1
                   ? AspectRatio(
                       aspectRatio: 1 / 1.41,
@@ -592,13 +574,7 @@ class InvoiceScreenSE extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: "Submit",
                 onPressed: () {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',),
-                    ),
-                    (Route<dynamic> route) => false,
-                  );
+                  pushAndRemoveUntil(NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '', route: ''), context);
                 },
               ),
             ),

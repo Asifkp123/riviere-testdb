@@ -11,7 +11,7 @@ import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScr
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/InvoiceScreen.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/orderCancellation_ForSalesman.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/service_agreement_subscreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showAddOtherProductsDialog.dart';
@@ -1325,8 +1325,12 @@ class SalesDetailsScreen extends StatelessWidget {
                           width: width / 2.2,
                           onPressed: () {
                             if(salesManProvider.selectedSalePaymentType.isNotEmpty){
-                              salesManProvider.addDailySales(customerData);
-                              callNextReplacement(InvoiceScreenSE(), context);
+                              // salesManProvider.addDailySales(customerData);
+                              showConfirmationDialog(context);
+                              Future.delayed(const Duration(seconds:2), () {
+                                back(context);
+                                callNextReplacement(InvoiceScreenForSalesMan(), context);
+                              });
                             }else{
                               salesExPro.showSnackbar(context, "Please select payment type");
                             }
@@ -1345,70 +1349,39 @@ class SalesDetailsScreen extends StatelessWidget {
   void showConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
-      barrierDismissible:
-          false, // Prevents closing the dialog by tapping outside
+      barrierDismissible: true, // Prevents closing the dialog by tapping outside
       builder: (BuildContext context) {
         return AlertDialog(
-          insetPadding: EdgeInsets.symmetric(horizontal: 10),
+          backgroundColor: Colors.white,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(20),
           ),
-          content: Container(
-            color: whiteF7F7,
-            width: 400,
-            padding: EdgeInsets.symmetric(vertical: 1),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  "assets/images/Comfirm_Successfull.gif",
-                  scale: 7,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                "assets/images/Comfirm_Successfull.gif",
+                scale: 7,
+              ),
+              const Text(
+                'Successfully Delivered ',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
                 ),
-                const Text(
-                  'Successfully Delivered ',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
-                ),
-                SizedBox(height: 10),
-                Text_Widget(
-                  text: 'Please Confirm Payment Received ',
-                  fontSize: 11,
-                  fontweight: FontWeight.w400,
-                  color: grey5454,
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 10),
-                Text(
-                  '196.5 AED',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 29,
-                  ),
-                ),
-                SizedBox(height: 7),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                        child: SecondaryButton_Widget(
-                            text: 'Share Invoice',
-                            onPressed: () {
-                              Navigator.pop(context);
-                            })),
-                    sizedBoxWT10,
-                    Expanded(
-                      child: PrimaryButton_Widget(
-                          text: 'Confirm',
-                          onPressed: () {
-                            Navigator.pop(context);
-                          }),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 10),
+              const Text_Widget(
+                text: 'Please verify that the payment has been received.',
+                fontSize: 11,
+                fontweight: FontWeight.w400,
+                color: grey5454,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 10),
+
+            ],
           ),
         );
       },

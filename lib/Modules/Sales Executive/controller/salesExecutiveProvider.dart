@@ -963,7 +963,8 @@ if(fromWhere == "NEW"){
       enquiryCustomerCreditLimitCt.text = customerDetails.creditLimit;
       paymentMode = customerDetails.paymentMode;
       paymentTerm = customerDetails.paymentTerm;
-    } else if (customerDetails.classification == "Shop") {
+    }
+    else if (customerDetails.classification == "Shop") {
       enquiryCustomerAuthorityNameCt.text = customerDetails.authorityName;
       enquiryCustomerDesignationCt.text = customerDetails.designation;
       enquiryCustomerStaffPhoneCt.text = customerDetails.staffPhone;

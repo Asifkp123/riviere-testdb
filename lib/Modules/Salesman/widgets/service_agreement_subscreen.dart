@@ -64,15 +64,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                     text: 'Get OTP',
                     fontSize: font14,
                     onPressed: () {
-                      Provider.of<SalesmenHomescreenProvider>(context,
-                              listen: false)
-                          .showServiceAgreementUpdate();
-                      callNext(
-                        AgreementOtpVerificationSalesManScreen(
-                          category: provider.serviceAgreementCategory, phoneNumber: '',
-                        ),
-                        context,
-                      );
+                      Provider.of<SalesmenHomescreenProvider>(context, listen: false).showServiceAgreementUpdate();
                     },
                   ),
                 ),

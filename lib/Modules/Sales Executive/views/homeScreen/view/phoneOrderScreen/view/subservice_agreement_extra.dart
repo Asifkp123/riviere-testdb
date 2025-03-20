@@ -149,6 +149,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                       return InkWell(
                                         onTap: (){
                                           salesmanPro.decrementFiveGallonDeposit(customerData);
+                                          salesmanPro.extraGrandTotal();
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
@@ -174,6 +175,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                       return InkWell(
                                         onTap: () {
                                           salesmanPro.incrementFiveGallonDeposit(customerData);
+                                          salesmanPro.extraGrandTotal();
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,

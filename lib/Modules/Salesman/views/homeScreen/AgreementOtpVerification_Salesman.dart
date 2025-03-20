@@ -133,7 +133,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                         if (authProvider.fixedOtpList.contains(phoneNumber)) {
                           String agreementText = getAgreementTextForCategory(category);
                           _showCustomBottomSheetAndNavigate(context, agreementText);
-                          salesmanPro.verifyAgreementFixedOtp(context,category);
+                          salesmanPro.verifyAgreementFixedOtp(context,category,customerDetailsModel);
                         }else{
                           String agreementText = getAgreementTextForCategory(category);
                           _showCustomBottomSheetAndNavigate(context, agreementText);
