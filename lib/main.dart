@@ -82,6 +82,7 @@ import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.d
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
 import 'Modules/Salesman/views/splashScreen/splashScreenForSalesMan.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';

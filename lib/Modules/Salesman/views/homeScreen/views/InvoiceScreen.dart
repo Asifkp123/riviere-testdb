@@ -15,16 +15,21 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
+
 class InvoiceScreenForSalesMan extends StatelessWidget {
-  const InvoiceScreenForSalesMan({super.key});
+  final CustomerDetailsModel customerData;
+   const InvoiceScreenForSalesMan({super.key,required this.customerData,});
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: "Tax Invoice",
+        title: provider.selectedIndexforinvoice==1?"Invoice":'Service Agreement',
         fontSize: 16,
         fontWeight: wt500,
         onBackPressed: () {
@@ -43,14 +48,13 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                       child: Container(
                         width: double.infinity,
                         padding:
-                            EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-                        decoration: BoxDecoration(
-                          color:
-                              Colors.white, // Background color of the container
+                            const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                        decoration: const BoxDecoration(
+                          color: Colors.white, // Background color of the container
                           boxShadow: [
                             BoxShadow(
                               color:
-                                  const Color(0x1A000000), // Matches #0000001A
+                                  Color(0x1A000000), // Matches #0000001A
                               offset: Offset(
                                   0, 0), // No horizontal or vertical offset
                               blurRadius: 6, // Creates a 6px blur
@@ -68,27 +72,20 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      "Tax Invoice",
+                                      "Invoice",
                                       style: GoogleFonts.inter(
                                         fontSize: 14,
                                         color: Colors.black,
                                         fontWeight: FontWeight.w800,
                                       ),
                                     ),
+                                    sizedBoxHT3,
                                     Text(
                                       "Ref.No. 1311774",
                                       style: GoogleFonts.inter(
                                         fontSize: 11,
                                         color: Colors.black,
                                         fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    Text(
-                                      "New Agreement ",
-                                      style: GoogleFonts.inter(
-                                        fontSize: 8,
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w400,
                                       ),
                                     ),
                                   ],
@@ -100,11 +97,11 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       "assets/images/Logo.png",
                                       scale: 4,
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       height: 2,
                                     ),
                                     Text(
-                                      "Riviere-Mineral-Water",
+                                      "Mineral-Water",
                                       style: GoogleFonts.inter(
                                         fontSize: 8,
                                         color: Colors.black,
@@ -112,7 +109,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      "Tel: +97 125500280 ",
+                                      "Desalination & Filling Factory ",
                                       style: GoogleFonts.inter(
                                         fontSize: 8,
                                         color: Colors.black,
@@ -120,7 +117,15 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      "Temail: accounts@rivierewatyer.com",
+                                      "Toll Free 800 50005",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 8,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                    Text(
+                                      "E-mail: info@rivierewater.com",
                                       style: GoogleFonts.inter(
                                         fontSize: 8,
                                         color: Colors.black,
@@ -131,64 +136,21 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            sizedBoxHT10,
+                            sizedBoxHT3,
                             Divider(
                               color: grey9B9B.withOpacity(0.5),
                             ),
                             sizedBoxHT10,
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: RichText(
-                                    text: TextSpan(
-                                      style: GoogleFonts.inter(
-                                        fontSize: 7,
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                      children: [
-                                        const TextSpan(
-                                          text:
-                                              "This agreed between both parties mentioned here under on the ",
-                                        ),
-                                        TextSpan(
-                                          text: "Date of 01/01/2025",
-                                          style: GoogleFonts.inter(
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.black,
-                                            fontSize: 8,
-                                          ),
-                                        ),
-                                        const TextSpan(
-                                          text:
-                                              " Riviere Mineral Water desalination & filling factory shall be called first party and",
-                                        ),
-                                      ],
-                                    ),
-                                    softWrap: true,
-                                    overflow: TextOverflow.visible,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT5,
+
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        "Mr",
-                                        style: GoogleFonts.inter(
-                                          fontSize: 7,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
                                       Text(
                                         "Muhammed Faris KK",
                                         style: GoogleFonts.inter(
@@ -221,312 +183,280 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           color: Colors.black,
                                           fontWeight: FontWeight.w500,
                                         ),
-                                      )
+                                      ),
+                                      sizedBoxHT5,
+                                      const Text(
+                                        'Invoice No          : AUHINV24- 1027603',
+                                        style: TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                      ),
+                                      const Text(
+                                        'Payment Mode  : Cash',
+                                        style: TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                      ),
+                                      const Text(
+                                        'Date & Time       : Dec 2, 2024 at 10:00 AM',
+                                        style: TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                      ),
                                     ],
                                   ),
                                 ),
-                                SizedBox(
-                                  width: 40,
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      "Amount",
-                                      style: GoogleFonts.inter(
-                                        fontSize: 8,
-                                        color: Colors.grey,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                    Text(
-                                      "AED 0.00",
-                                      style: GoogleFonts.inter(
-                                        fontSize: 9,
-                                        color: Colors.red,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                    Text(
-                                      "Issued on: Dec 2, 2024 at 10:00 AM",
-                                      style: GoogleFonts.inter(
-                                        fontSize: 8,
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                  ],
-                                )
                               ],
                             ),
                             sizedBoxHT10,
-                            Column(
-                              children: [
-                                SizedBox(
-                                  width: double.infinity,
-                                  child: DataTable(
-                                    columnSpacing: 29,
-                                    horizontalMargin: 0,
-                                    dataRowMinHeight: 5,
-                                    dataRowMaxHeight: 15,
-                                    headingRowColor:
-                                        MaterialStateColor.resolveWith(
-                                      (states) => whiteFFFF,
-                                    ),
-                                    dividerThickness: 1.01,
-                                    showBottomBorder: true,
-                                    border: TableBorder.symmetric(
-                                        // inside: BorderSide(color: Colors.transparent),
-                                        //outside: BorderSide(color: Colors.transparent),
-                                        ),
-                                    headingRowHeight: 20,
-                                    columns: <DataColumn>[
-                                      DataColumn(
-                                        label: Text(
-                                          "NEW ITEM",
-                                          style: GoogleFonts.inter(
-                                            fontSize: 8,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                      DataColumn(
-                                        label: Text(
-                                          "Sale Type",
-                                          style: GoogleFonts.inter(
-                                            fontSize: 8,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                          maxLines: 1,
-                                        ),
-                                      ),
-                                      DataColumn(
-                                        label: Text(
-                                          "RATE",
-                                          style: GoogleFonts.inter(
-                                            fontSize: 8,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                          maxLines: 1,
-                                        ),
-                                      ),
-                                      DataColumn(
-                                        label: Text(
-                                          "AMOUNT",
-                                          style: GoogleFonts.inter(
-                                            fontSize: 8,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                    rows: [
-                                      DataRow(
-                                        cells: [
-                                          DataCell(
-                                            Text(
-                                              "Hot & Cool Dispenser",
-                                              style: GoogleFonts.inter(
-                                                fontSize: 7.45,
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                              maxLines: 1,
-                                            ),
-                                          ),
-                                          DataCell(
-                                            Text(
-                                              "Facility",
-                                              style: GoogleFonts.inter(
-                                                fontSize: 7,
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                              maxLines: 1,
-                                            ),
-                                          ),
-                                          DataCell(
-                                            Text(
-                                              "AED 0.00",
-                                              style: GoogleFonts.inter(
-                                                fontSize: 7,
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                              maxLines: 1,
-                                            ),
-                                          ),
-                                          DataCell(
-                                            Text(
-                                              "AED 0.00",
-                                              style: GoogleFonts.inter(
-                                                fontSize: 7,
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                              maxLines: 1,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      DataRow(
-                                        cells: [
-                                          DataCell(
-                                            Text(
-                                              "Mini Water Dispenser",
-                                              style: GoogleFonts.inter(
-                                                fontSize: 7.45,
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                              maxLines: 1,
-                                            ),
-                                          ),
-                                          DataCell(
-                                            Text(
-                                              "Facility",
-                                              style: GoogleFonts.inter(
-                                                fontSize: 7,
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                              maxLines: 1,
-                                            ),
-                                          ),
-                                          DataCell(
-                                            Text(
-                                              "AED 0.00",
-                                              style: GoogleFonts.inter(
-                                                fontSize: 7,
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                              maxLines: 1,
-                                            ),
-                                          ),
-                                          DataCell(
-                                            Text(
-                                              "AED 0.00",
-                                              style: GoogleFonts.inter(
-                                                fontSize: 7,
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                              maxLines: 1,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT16,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                RichText(
-                                  text: TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: "Total Amount",
-                                        style: GoogleFonts.inter(
-                                          fontSize: 9,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      TextSpan(
-                                        text: ":     ",
-                                        style: GoogleFonts.inter(
-                                          fontSize: 9,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      TextSpan(
-                                        text: "AED 20.00",
-                                        style: GoogleFonts.inter(
-                                          fontSize: 9,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              ],
-                            ),
-                            Spacer(),
                             Container(
-                              width: double.infinity,
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 6),
+                              padding: const EdgeInsets.all(1),
                               decoration: BoxDecoration(
-                                  color: Colors
-                                      .white, // Background color of the container
-                                  border: Border.all(
-                                      color: grey9B9B.withOpacity(0.3))),
+                                borderRadius: BorderRadius.circular(5),
+                                border:Border.all(color: grey.shade300)
+                              ),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    "PAYMENT DETAILS\nPayment Mode : Cash",
-                                    style: GoogleFonts.inter(
-                                      fontSize: 7,
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w500,
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: DataTable(
+
+                                      columnSpacing: 20,
+                                      horizontalMargin: 3,
+                                      dataRowMinHeight: 7,
+                                      dataRowMaxHeight: 18,
+                                      headingRowColor:
+                                          MaterialStateColor.resolveWith(
+                                        (states) => whiteFFFF,
+                                      ),
+                                      dividerThickness: 1.01,
+                                      showBottomBorder: true,
+                                      // border: TableBorder.symmetric(
+                                      //   borderRadius: BorderRadius.all(Radius.circular(25)),
+                                      //     // inside: BorderSide(color: Colors.grey.shade300),
+                                      //     // outside: BorderSide(color: Colors.grey.shade300),
+                                      //     ),
+                                      headingRowHeight: 20,
+                                      columns: <DataColumn>[
+                                        DataColumn(
+                                          label: Text(
+                                            "NEW ITEM",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 8,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                        DataColumn(
+                                          label: Text(
+                                            "SALE TYPE",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 8,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                            maxLines: 1,
+                                          ),
+                                        ),
+                                        DataColumn(
+                                          label: Text(
+                                            "PRICE",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 8,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                            maxLines: 1,
+                                          ),
+                                        ),
+                                        DataColumn(
+                                          label: Text(
+                                            "QTY",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 8,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                            maxLines: 1,
+                                          ),
+                                        ),
+                                        DataColumn(
+                                          label: Text(
+                                            "AMOUNT",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 8,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                      rows: [
+                                        DataRow(
+                                          cells: [
+                                            DataCell(
+                                              Text(
+                                                "Hot & Cool Dispenser",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 7.45,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                                maxLines: 1,
+                                              ),
+                                            ),
+                                            DataCell(
+                                              Text(
+                                                "Facility",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 7,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                                maxLines: 1,
+                                              ),
+                                            ),
+                                            DataCell(
+                                              Text(
+                                                "0.00",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 7,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                                maxLines: 1,
+                                              ),
+                                            ),
+                                            DataCell(
+                                              Text(
+                                                "0.00",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 7,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                                maxLines: 1,
+                                              ),
+                                            ),
+                                            DataCell(
+                                              Text(
+                                                "0.00",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 7,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                                maxLines: 1,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        DataRow(
+                                          cells: [
+                                            DataCell(
+                                              Text(
+                                                "Mini Water Dispenser",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 7.45,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                                maxLines: 1,
+                                              ),
+                                            ),
+                                            DataCell(
+                                              Text(
+                                                "Facility",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 7,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                                maxLines: 1,
+                                              ),
+                                            ),
+                                            DataCell(
+                                              Text(
+                                                "0.00",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 7,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                                maxLines: 1,
+                                              ),
+                                            ),
+                                            DataCell(
+                                              Text(
+                                                "0.00",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 7,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                                maxLines: 1,
+                                              ),
+                                            ),
+                                            DataCell(
+                                              Text(
+                                                "0.00",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 7,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                                maxLines: 1,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
                                     ),
                                   ),
+                                  sizedBoxHT10,
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 8),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: "Total Amount",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 9,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: ":     ",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 9,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: "AED 20.00",
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 9,
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                  sizedBoxHT5,
                                 ],
                               ),
                             ),
-                            sizedBoxHT15,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  "Sales Executive Name   : Rahman\nArea Salesman Mob No : 055 8745216  ",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 6.69,
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Text(
-                                      "Service Day : Monday ",
-                                      style: GoogleFonts.inter(
-                                        fontSize: 6,
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    Text(
-                                      "Thank You!",
-                                      style: GoogleFonts.inter(
-                                        fontSize: 8,
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                            const Spacer(),
                           ],
                         ),
                       ),
                     )
-                  : AgreementBackContainer(),
+                  : ServiceAgreementContainer(customerData: customerData, items: [], totalAmount: 2500,),
 
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 15.0),
@@ -584,7 +514,426 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
     );
   }
 }
+class ServiceAgreementContainer extends StatelessWidget {
+  final CustomerDetailsModel customerData;
+  final List<Map<String, dynamic>> items;
+  final double totalAmount;
+  const ServiceAgreementContainer({super.key,required this.customerData,required this.items,required this.totalAmount});
 
+  @override
+  Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+
+    return AspectRatio(
+      aspectRatio: 1 / 1.5,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+        decoration: const BoxDecoration(
+          color: Colors.white, // Background color of the container
+          gradient: LinearGradient(
+            colors: [Colors.white, Colors.white],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x1A000000), // Matches #0000001A
+              offset: Offset(0, 0), // No horizontal or vertical offset
+              blurRadius: 6, // Creates a 6px blur
+              spreadRadius: 0, // No spread
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Image.asset(
+                      "assets/images/Logo.png",
+                      scale: 4,
+                    ),
+                    const SizedBox(
+                      height: 2,
+                    ),
+                    Text(
+                      "Riviere-Mineral-Water",
+                      style: GoogleFonts.inter(
+                        fontSize: 8,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Text(
+                      "Inside (ICAD - Building #504 - Al Jazair St - 1)",
+                      style: GoogleFonts.inter(
+                        fontSize: 7,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    Text(
+                      "Toll Free 800 50005",
+                      style: GoogleFonts.inter(
+                        fontSize: 8,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    Text(
+                      "email: info@rivierawater.com",
+                      style: GoogleFonts.inter(
+                        fontSize: 8,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    )
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "New Agreement",
+                      style: GoogleFonts.inter(
+                        fontSize: 13,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      "${customerData.region}-${customerData.route}",
+                      style: GoogleFonts.inter(
+                        fontSize: 11,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Text(
+                      customerData.landMark,
+                      style: GoogleFonts.inter(
+                        fontSize: 8,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
+                ),
+
+              ],
+            ),
+            sizedBoxHT10,
+            Divider(
+              color: grey9B9B.withOpacity(0.5),
+            ),
+            sizedBoxHT10,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        customerData.name,
+                        style: GoogleFonts.inter(
+                          fontSize: 10,
+                          color: Colors.black,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        customerData.customerId,
+                        style: GoogleFonts.inter(
+                          fontSize: 8,
+                          color: Colors.black,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        maxLines: 1,
+                      ),
+                      Text(
+                        customerData.phone,
+                        style: GoogleFonts.inter(
+                          fontSize: 8,
+                          color: Colors.black,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      Text(
+                        customerData.email,
+                        style: GoogleFonts.inter(
+                          fontSize: 8,
+                          color: Colors.black,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+                const SizedBox(
+                  width: 40,
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Building Name  :",
+                          style: GoogleFonts.inter(
+                            fontSize: 8,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        SizedBox(
+                          width: width*.2,
+                          child: Text(
+                            "Skyline Towers of Dubai",
+                            style: GoogleFonts.inter(
+                              fontSize: 8,
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      "Building Number:VL 17",
+                      style: GoogleFonts.inter(
+                        fontSize: 8,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context12,provider,child) {
+                          return Text(
+                            "Floor Number    : 2",
+                            // "Issued on: ${provider.outputDateTimeFormat.format(customerData.createdAt!)}",
+                            style: GoogleFonts.inter(
+                              fontSize: 8,
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          );
+                        }
+                    ),
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context12,provider,child) {
+                          return Text(
+                            "Room Number   : 2",
+                            // "Issued on: ${provider.outputDateTimeFormat.format(customerData.createdAt!)}",
+                            style: GoogleFonts.inter(
+                              fontSize: 8,
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          );
+                        }
+                    ),
+                  ],
+                )
+              ],
+            ),
+            sizedBoxHT10,
+            Table(
+              columnWidths: const {
+                0: FixedColumnWidth(120.0),  // Column 0 width fixed to 100 pixels
+                1: FlexColumnWidth(1),       // Column 1 takes twice the space of Column 2
+                2: FlexColumnWidth(1),       // Column 2 takes normal space
+                3: FlexColumnWidth(0.75),       // Column 2 takes normal space
+                4: FlexColumnWidth(1),       // Column 2 takes normal space
+              },
+              border: TableBorder.all(color: Colors.black12,borderRadius: BorderRadius.circular(5)),
+              children: [
+                // Table header
+                const TableRow(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.all(5),
+                      child: Text('NEW ITEM  ',textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.all(5),
+                      child: Text('SALE TYPE',textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.all(5),
+                      child: Text('RATE',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                    ), Padding(
+                      padding: EdgeInsets.all(5),
+                      child: Text('QTY',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.all(5),
+                      child: Text('AMOUNT',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 8)),
+                    ),
+                  ],
+                ),
+                // Table rows from items list
+                ...items.map((item) => TableRow(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Text(item['name'],
+                          style: const TextStyle(fontSize: 7)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Text(item['type'],
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 7)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Text('${item['rate']} AED',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 7)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Text('${item['quantity']}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 7)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Text('${item['amount']} AED',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 7)),
+                    ),
+                  ],
+                )),
+              ],
+            ),
+            sizedBoxHT10,
+            Row(
+              children: [
+                Expanded(
+                  child: Consumer<SalesExecutiveProvider>(
+                      builder: (context12,provider,child) {
+                        return RichText(
+                          text: TextSpan(
+                            style: GoogleFonts.inter(
+                              fontSize: 7,
+                              color: Colors.black,
+                              fontWeight: FontWeight.w400,
+                            ),
+                            children: [
+                              const TextSpan(
+                                text: "This agreed between both parties mentioned here under on the ",
+                              ),
+                              TextSpan(
+                                text: "Date of ",
+                                // text: "Date of ${provider.outputDateFormat.format(customerData.createdAt!)}",
+                                style: GoogleFonts.inter(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,
+                                  fontSize: 8,
+                                ),
+                              ),
+                              const TextSpan(
+                                text:
+                                " Riviere Mineral Water desalination & filling factory shall be called first party and Muhammed Faris KK Shall be called as second party.",
+                              ),
+                            ],
+                          ),
+                          softWrap: true,
+                          overflow: TextOverflow.visible,
+                        );
+                      }
+                  ),
+                ),
+              ],
+            ),
+            sizedBoxHT15,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(5),
+                  color: Colors.white, // Background color of the container
+                  border: Border.all(color: grey9B9B.withOpacity(0.3))),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Customer signed and verified details through  OTP",
+                    style: GoogleFonts.inter(
+                      fontSize: 9,
+                      color: Colors.black,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Spacer(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+               Column(
+                 crossAxisAlignment: CrossAxisAlignment.start,
+                 children: [
+                   Text(
+                     "Sales Executive Name   : ${customerData.addedByName}",
+                     // "\nArea Salesman Mob No : 055 8745216  ",
+                     style: GoogleFonts.inter(
+                       fontSize: 6.69,
+                       color: Colors.black,
+                       fontWeight: FontWeight.w500,
+                     ),
+                   ),
+                   Text(
+                     // "Sales Executive Name   : ${customerData.addedByName}",
+                     "Area Salesman Mob No : 055 8745216  ",
+                     style: GoogleFonts.inter(
+                       fontSize: 6.69,
+                       color: Colors.black,
+                       fontWeight: FontWeight.w500,
+                     ),
+                   ),
+                 ],
+               ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      "Service Day : ${customerData.serviceDay} ",
+                      style: GoogleFonts.inter(
+                        fontSize: 6,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 class CustomIconButton extends StatelessWidget {
   final double? size;
   final int index;
@@ -637,4 +986,5 @@ class CustomIconButton extends StatelessWidget {
       ),
     );
   }
+
 }

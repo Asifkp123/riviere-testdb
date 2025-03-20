@@ -1329,7 +1329,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               showConfirmationDialog(context);
                               Future.delayed(const Duration(seconds:2), () {
                                 back(context);
-                                callNextReplacement(InvoiceScreenForSalesMan(), context);
+                                callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData,), context);
                               });
                             }else{
                               salesExPro.showSnackbar(context, "Please select payment type");
