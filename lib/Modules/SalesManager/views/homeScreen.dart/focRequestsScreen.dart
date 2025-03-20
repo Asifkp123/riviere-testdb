@@ -13,7 +13,11 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Widgets/CustomTabBar_ForRoute.dart';
 
 class FocRequestsScreen extends StatelessWidget {
-  const FocRequestsScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+
+   FocRequestsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +46,7 @@ class FocRequestsScreen extends StatelessWidget {
               ),
               Expanded(
                 child:
-                    _getContentForSelectedCategory(selectedCategory, context),
+                    _getContentForSelectedCategory(selectedCategory, context,addedById,addedByName,addedByPhone),
               )
             ],
           );
@@ -51,10 +55,10 @@ class FocRequestsScreen extends StatelessWidget {
     );
   }
 
-  Widget _getContentForSelectedCategory(String category, BuildContext context) {
+  Widget _getContentForSelectedCategory(String category, BuildContext context,String addedById,String addedByName,String addedByPhone) {
     switch (category) {
       case "Pending":
-        return PendingFocRequestsScreen();
+        return PendingFocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,);
       case "Approved":
         return ApprovedFocRequestsScreen();
       default:

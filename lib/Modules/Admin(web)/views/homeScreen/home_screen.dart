@@ -40,6 +40,9 @@ import '../new enquiry/new_enquires_for_admin.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
 
 class HomeScreenForAdmin extends StatelessWidget {
+  late String addedById;
+  late String addedByName;
+  late String addedByPhone;
   final List<Widget> sections = [
     NewEnquiresForAdmin(),
     PhoneOrdersHomeForAdmin(),
@@ -116,7 +119,7 @@ class HomeScreenForAdmin extends StatelessWidget {
           if (sidebarProvider.showBuildSettings == true)
             return BuildingSettingsForAdmin();
           if (sidebarProvider.showRouteDetail == true)
-            return RouteDetailScreenForAdmin();
+             RouteDetailScreenForAdmin(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,);
 
           return sections[2];
         case 4:

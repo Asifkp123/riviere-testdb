@@ -14,7 +14,10 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class OtpVerificationScreenStoreOperator extends StatefulWidget {
-  const OtpVerificationScreenStoreOperator({Key? key}) : super(key: key);
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   OtpVerificationScreenStoreOperator({Key? key,required this.addedById,required this.addedByName,required this.addedByPhone}) : super(key: key);
 
   @override
   _OtpVerificationScreenStoreOperatorState createState() =>
@@ -49,7 +52,7 @@ class _OtpVerificationScreenStoreOperatorState
 
       // Automatically update OTP and attempt login
       authProvider.updateOTP(code!);
-      authProvider.login(context);
+      authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
     }
   }
 
@@ -169,12 +172,12 @@ class _OtpVerificationScreenStoreOperatorState
                     showCursor: true,
                     onCompleted: (pin) {
                       authProvider.updateOTP(pin);
-                      authProvider.login(context);
+                      authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
                     },
                     onChanged: (pin) {
                       if (pin.length == 6) {
                         authProvider.updateOTP(pin);
-                        authProvider.login(context);
+                        authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
                       }
                     },
                   ),
@@ -184,7 +187,7 @@ class _OtpVerificationScreenStoreOperatorState
                   // Resend OTP Button
                   TextButton(
                     onPressed: authProvider.canResendOtp
-                        ? () => authProvider.sendOTP(context)
+                        ? () => authProvider.sendOTP(context,widget.addedById,widget.addedByName,widget.addedByPhone)
                         : null,
                     child: Text('Resend OTP',
                         style: GoogleFonts.poppins(
@@ -223,7 +226,7 @@ class _OtpVerificationScreenStoreOperatorState
           onPressed: authProvider.isLoading
               ? null
               : () {
-                  authProvider.login(context);
+                  authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
                 },
           child: authProvider.isLoading
               ? const SizedBox(

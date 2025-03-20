@@ -561,7 +561,10 @@ import '../../Widgets/dailyFinalClosingScreen.dart';
 import '../../pendingScreenSalesExecutive.dart';
 
 class routeHomeScreen_storeOperator extends StatelessWidget {
-  const routeHomeScreen_storeOperator({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   routeHomeScreen_storeOperator({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -993,8 +996,8 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
               Expanded(
                 child: TabBarView(
                   children: [
-                    RouteListWidget(value.currentStaffDetails),
-                    SalesExecutiveList(),
+                    RouteListWidget( addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,currentStaffDetails:value.currentStaffDetails,),
+                    SalesExecutiveList(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
                   ],
                 ),
               ),
@@ -1008,12 +1011,22 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
 
 
 class RouteListWidget extends StatelessWidget {
-
   final StaffDetailsClass? currentStaffDetails;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+
+
   final TextEditingController searchController = TextEditingController();
   final ValueNotifier<List<String>> filteredRoutesNotifier = ValueNotifier([]);
 
-  RouteListWidget(this.currentStaffDetails, {Key? key}) : super(key: key) {
+  RouteListWidget({
+    this.currentStaffDetails,
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+  }) {
     final userRoutes = currentStaffDetails?.staffRoute ?? [];
     filteredRoutesNotifier.value = userRoutes;
   }
@@ -1057,7 +1070,7 @@ class RouteListWidget extends StatelessWidget {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => RouteScreen_StoreOperator(),
+          builder: (context) => RouteScreen_StoreOperator(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,),
           settings: RouteSettings(arguments: routeName),
         ),
       );
@@ -1066,7 +1079,7 @@ class RouteListWidget extends StatelessWidget {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => Dailyfinalclosingscreen(routeName: routeName,),
+          builder: (context) => Dailyfinalclosingscreen(routeName: routeName,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
           settings: RouteSettings(arguments: routeName),
         ),
       );
@@ -1241,8 +1254,11 @@ class RouteListWidget extends StatelessWidget {
 
 
 class SalesExecutiveList extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
-  SalesExecutiveList({Key? key}) : super(key: key);
+  SalesExecutiveList({Key? key,required this.addedById,required this.addedByPhone,required this.addedByName}) : super(key: key);
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -1253,12 +1269,12 @@ class SalesExecutiveList extends StatelessWidget {
       Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => pendingScreenSaleseExecutive(),
+              builder: (context) => pendingScreenSaleseExecutive(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               settings: RouteSettings(arguments: executiveName)
           )
       );
     } else if (status == "Approval Pending") {
-      Navigator.push(context, MaterialPageRoute(builder: (context) => RouteScreen_StoreOperator()));
+      Navigator.push(context, MaterialPageRoute(builder: (context) => RouteScreen_StoreOperator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)));
     } else if (status == "Closed") {
       Navigator.push(context, MaterialPageRoute(builder: (context) => ClosedScreen(),));
     }

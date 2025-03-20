@@ -20,8 +20,12 @@ import '../../Widgets/textWidget/texts_Widget.dart';
 import 'modals/class.dart';
 
   class StockTransferDetailPage extends StatelessWidget {
+    String addedById;
+    String addedByName;
+    String addedByPhone;
     StockTransferDetailPage({
       super.key,
+      required this.addedById,required this.addedByName,required this.addedByPhone
     });
 
     @override
@@ -128,7 +132,7 @@ import 'modals/class.dart';
           appBar: Appbar_Widget(
             title: 'Stock Transfer',
             onBackPressed: () {
-              callNextReplacement(NavBar_storeOparator(), context);
+              callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
             },
             height: height / 12.7,
           ),
@@ -659,6 +663,9 @@ import 'modals/class.dart';
                         stockTransferScreenForSalesExecutive: false,
                         stockTransferScreenForStoreManagerWeb: false,
                         stockInventoryTransferScreenForStoreManagerWeb: false,
+                        addedByPhone: addedByPhone,
+                        addedById: addedById,
+                        addedByName: addedByName,
                       );
                     },
                   );

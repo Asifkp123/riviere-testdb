@@ -16,7 +16,10 @@ import '../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
 import 'StockTransferDetalPage.dart';
 
 class Route_ForStoreOperator extends StatelessWidget {
-  const Route_ForStoreOperator({super.key, this.routeName});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   Route_ForStoreOperator({super.key, this.routeName,required this.addedById,required this.addedByName,required this.addedByPhone});
   final String? routeName;
   // bool _isDropdownVisible = false;
   @override
@@ -365,7 +368,7 @@ class Route_ForStoreOperator extends StatelessWidget {
             Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                    builder: (_) =>  StockTransferDetailPage()));
+                    builder: (_) =>  StockTransferDetailPage(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,)));
           },
           height: height / 18,
           width: 365,

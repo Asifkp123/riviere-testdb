@@ -68,7 +68,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     return (100000 + random.nextInt(900000)).toString();
   }
 
-  Future<void> sendOTP(BuildContext context) async {
+  Future<void> sendOTP(BuildContext context,String addedById,String addedByName,String addedByPhone) async {
     if (_isLoading) return;
 
     if (!_isConnected) {
@@ -170,7 +170,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => const OtpVerificationScreenStoreOperator()),
+              builder: (context) =>  OtpVerificationScreenStoreOperator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
         );
       } else {
         throw Exception('HTTP Error: ${response.statusCode}');
@@ -189,7 +189,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  Future<void> login(BuildContext context) async {
+  Future<void> login(BuildContext context,  String addedById,String addedByName,String addedByPhone) async {
     if (_isLoading) return;
 
     if (!_isConnected) {
@@ -251,7 +251,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
 
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => NavBar_storeOparator()),
+          MaterialPageRoute(builder: (context) => NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
         );
 
         ScaffoldMessenger.of(context).showSnackBar(

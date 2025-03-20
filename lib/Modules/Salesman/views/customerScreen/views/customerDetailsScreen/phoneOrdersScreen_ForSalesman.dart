@@ -13,7 +13,10 @@ import '../../../../../Sales Executive/models/customerDetailsModel.dart';
 import 'customerDetailsScreen_ForSalesman.dart';
 
 class PhoneOrderScreenForSalesman extends StatelessWidget {
-  const PhoneOrderScreenForSalesman({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   PhoneOrderScreenForSalesman({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +30,7 @@ class PhoneOrderScreenForSalesman extends StatelessWidget {
         onBackPressed: (){
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) =>CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),)),
+            MaterialPageRoute(builder: (context) =>CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(), addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,)),
           );
         },
         height: height/12.7,),

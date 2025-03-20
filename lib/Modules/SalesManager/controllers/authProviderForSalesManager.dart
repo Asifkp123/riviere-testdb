@@ -125,7 +125,9 @@ class AuthProviderForSalesManager with ChangeNotifier {
     return (100000 + random.nextInt(900000)).toString();
   }
 
-  Future<void> sendOTP(BuildContext context) async {
+  Future<void> sendOTP(BuildContext context,String addedById,
+      String addedByName,
+      String addedByPhone) async {
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -232,7 +234,7 @@ class AuthProviderForSalesManager with ChangeNotifier {
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => OtpVerificationScreenSalesManager()),
+              builder: (context) => OtpVerificationScreenSalesManager(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,)),
         );
       } else {
         throw Exception('HTTP Error: ${response.statusCode}');
@@ -251,7 +253,9 @@ class AuthProviderForSalesManager with ChangeNotifier {
     }
   }
 
-  Future<void> login(BuildContext context) async {
+  Future<void> login(BuildContext context,String addedById,
+      String addedByName,
+      String addedByPhone) async {
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -305,7 +309,7 @@ class AuthProviderForSalesManager with ChangeNotifier {
 
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => SalesManagerNavBarScreen()),
+          MaterialPageRoute(builder: (context) => SalesManagerNavBarScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,)),
         );
 
         ScaffoldMessenger.of(context).showSnackBar(

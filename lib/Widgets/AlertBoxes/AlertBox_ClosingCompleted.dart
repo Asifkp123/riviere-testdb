@@ -12,9 +12,12 @@ import '../../Modules/Store Operator/Route_ForStoreOperator.dart';
 import '../textWidget/texts_Widget.dart';
 
 class AlertBox_ClosingCompleted extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   final bool fromRouteScreen;
 
-  const AlertBox_ClosingCompleted({super.key,required this.fromRouteScreen});
+   AlertBox_ClosingCompleted({super.key,required this.fromRouteScreen,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +89,7 @@ class AlertBox_ClosingCompleted extends StatelessWidget {
 
                         // after the success dialog with green background
                         if (fromRouteScreen) {
-                          callNext(NavBarStoreManager(), context);
+                          callNext(NavBarStoreManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                         }else{
                           showDialog(
                             context: context,
@@ -124,7 +127,7 @@ class AlertBox_ClosingCompleted extends StatelessWidget {
                                         // Cancel Button
                                         InkWell(
                                           onTap: () {
-                                            callNext(NavBarStoreManager(),
+                                            callNext(NavBarStoreManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                                                 context);
                                           },
                                           child: Container(
@@ -148,7 +151,7 @@ class AlertBox_ClosingCompleted extends StatelessWidget {
                                         InkWell(
                                           onTap: () {
                                             Navigator.pop(context);
-                                            callNext(Route_ForStoreOperator(),
+                                            callNext(Route_ForStoreOperator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                                                 context);
                                           },
                                           child: Container(

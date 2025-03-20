@@ -27,8 +27,11 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class SalesDetailsScreen extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   final CustomerDetailsModel customerData;
-  SalesDetailsScreen({super.key, required this.customerData});
+  SalesDetailsScreen({super.key, required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +54,7 @@ class SalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: customerData,),
+              SalesDetailsContainer_Widget(customerData: customerData,addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
               sizedBoxHT10,
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),

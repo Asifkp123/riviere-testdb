@@ -32,7 +32,7 @@ import '../../../../../models/customerDetailsModel.dart';
 class ServiceAgreementSubscreen extends StatelessWidget {
   final CustomerDetailsModel customerData;
 
-  const ServiceAgreementSubscreen({super.key,required this.customerData});
+   ServiceAgreementSubscreen({super.key,required this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -199,8 +199,11 @@ class ServiceAgreementSubscreen extends StatelessWidget {
 }
 
 class OtpVerificationSalesManScreen extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   final String category;
-  OtpVerificationSalesManScreen({super.key, required this.category});
+  OtpVerificationSalesManScreen({super.key, required this.category,required this.addedById,required this.addedByName,required this.addedByPhone});
   final TextEditingController otpController = TextEditingController(text: '134899');
 
   @override
@@ -336,7 +339,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
           height: height / 17,
           onPressed: () {
             String agreementText = getAgreementTextForCategory(category);
-            _showCustomBottomSheetAndNavigate(context, agreementText);
+            _showCustomBottomSheetAndNavigate(context, agreementText,addedById,addedByName,addedByPhone);
           },
         ),
       ),
@@ -344,7 +347,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
   }
 
   void _showCustomBottomSheetAndNavigate(
-      BuildContext context, String agreementText) {
+      BuildContext context, String agreementText,String addedById,String addedByName,String addedByPhone) {
     String gifImage = getGifForCategory(category);
 
     showModalBottomSheet(
@@ -405,7 +408,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
         MaterialPageRoute(
           builder: (_) => category == 'Cancel'
               ? OrderCancelCompletedSalesDetailsScreen()
-              : SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),),
+              : SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
         ),
       );
     });

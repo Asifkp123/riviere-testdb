@@ -20,6 +20,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/sal
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementProvider.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
+import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/SplashScreen.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProviderForCustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
@@ -46,6 +47,7 @@ import 'package:riviere/Modules/SalesManager/controllers/authProviderForSalesMan
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import 'package:riviere/Modules/SalesManager/views/splashScreen/splashScreenForSalesManager.dart';
 import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
@@ -375,13 +377,13 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-             home: LoginScreen(),
+             // home: LoginScreen(),
             // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            //   home: SplashScreenForSalesMan(),
-            // home: SplashScreenForServiceTechnician(),
-
+            //      home: const SplashScreenForSalesMan(),
+            //    home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
+              home: SplashscreenCustomerApp(),
           );
         });
   }

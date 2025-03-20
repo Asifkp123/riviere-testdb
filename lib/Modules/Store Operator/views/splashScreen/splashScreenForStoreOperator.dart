@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Store%20Operator/views/loginScreen/loginScreenForStoreOperator.dart';
 
 class SplashScreenForStoreOperator extends StatefulWidget {
+  late String addedById;
+  late String addedByName;
+  late String addedByPhone;
   @override
   _SplashScreenForStoreOperatorState createState() =>
       _SplashScreenForStoreOperatorState();
@@ -28,7 +31,7 @@ class _SplashScreenForStoreOperatorState
       //   // 🔹 If user is not logged in, go to Login Screen
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => LoginScreenForStoreOperator()),
+        MaterialPageRoute(builder: (context) => LoginScreenForStoreOperator(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,)),
       );
     }
         // }

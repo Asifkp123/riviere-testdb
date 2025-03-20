@@ -15,7 +15,10 @@ import '../../../../Sales Executive/models/customerDetailsModel.dart';
 
 
 class OrderCancelCompletedSalesDetailsScreen extends StatelessWidget {
-  const OrderCancelCompletedSalesDetailsScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   OrderCancelCompletedSalesDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +39,7 @@ class OrderCancelCompletedSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-               SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
+               SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT10,
               Column(
                 children: [

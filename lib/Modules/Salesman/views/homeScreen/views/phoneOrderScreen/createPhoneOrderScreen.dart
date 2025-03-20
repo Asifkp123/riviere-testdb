@@ -13,7 +13,10 @@ import '../../../../../../Constants/my_functions.dart';
 import '../../../../controllers/authProviderForSalesMan.dart';
 
 class CreatePhoneOrderScreen extends StatelessWidget {
-  CreatePhoneOrderScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  CreatePhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   final List<String> customerTypes = [
     'Residence Customer',
@@ -92,7 +95,7 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                               if(salesManPro.searchController.text.isNotEmpty){
                                 salesManPro.searchPhoneOrCustomerIdForDetails(authPro.staffRoute,authPro.staffRegionId,salesManPro.searchController.text).then((customerDetailsModel) {
                                   if (customerDetailsModel != null) {
-                                    callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,), context);
+                                    callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                                     // callNext(PhoneOrderScreen2(data: customerDetailsModel, customerType: '',), context);
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(

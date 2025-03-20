@@ -5,7 +5,7 @@ import 'package:ant_design_flutter/ant_design_flutter.dart';
 import '../../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 
 
-Widget buildBuildingContainers(BuildContext context) {
+Widget buildBuildingContainers(BuildContext context,String addedById,String addedByName,String addedByPhone) {
   return Row(
     children: [
       Expanded(
@@ -15,6 +15,7 @@ Widget buildBuildingContainers(BuildContext context) {
           bottleCount: '100',
           locationName: '109 A - SHADIYA STC BUILDING',
           shareToDriveButtonName: 'Change Day or Route',
+          addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
         ),
       ),
       SizedBox(
@@ -27,6 +28,7 @@ Widget buildBuildingContainers(BuildContext context) {
           bottleCount: '100',
           locationName: '109 A - SHADIYA STC BUILDING',
           shareToDriveButtonName: 'Change Day or Route',
+          addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
         ),
       ),
     ],

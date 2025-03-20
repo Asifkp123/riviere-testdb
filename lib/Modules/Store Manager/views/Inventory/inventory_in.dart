@@ -13,7 +13,12 @@ import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class InventoryIn extends StatelessWidget {
-  const InventoryIn({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   InventoryIn({super.key, required this.addedByPhone,
+    required this.addedById,
+    required this.addedByName,});
 
   Widget _buildInventoryDropdown(
       BuildContext context, StoreManagerProvider provider) {
@@ -181,6 +186,9 @@ class InventoryIn extends StatelessWidget {
                     stockTransferScreenForSalesExecutive: false,
                     stockTransferScreenForStoreManagerWeb: false,
                     stockInventoryTransferScreenForStoreManagerWeb: false,
+                    addedByPhone: addedByPhone,
+                    addedById: addedById,
+                    addedByName: addedByName,
                   );
                 },
               );

@@ -253,7 +253,7 @@ class AuthProviderForDriver with ChangeNotifier {
     }
   }
 
-  Future<void> login(BuildContext context) async {
+  Future<void> login(BuildContext context,String addedById,String addedByName,String addedByPhone) async {
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -313,7 +313,7 @@ class AuthProviderForDriver with ChangeNotifier {
         if (loginSuccess) {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => NavBarScreen_Driver()),
+            MaterialPageRoute(builder: (context) => NavBarScreen_Driver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
           );
 
           ScaffoldMessenger.of(context).showSnackBar(

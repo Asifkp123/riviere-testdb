@@ -997,7 +997,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
 
   // check id user exist.......
-  Future<void> checkStoreOperatorLogin(BuildContext context) async {
+  Future<void> checkStoreOperatorLogin(BuildContext context, String addedById,String addedByName,String addedByPhone) async {
     final authValue = Provider.of<AuthProviderForStoreOperator>(context, listen: false);
     String enteredPhoneNumber = authValue.mobileController.text.trim();
 
@@ -1022,7 +1022,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         print("Store Operator Found ${currentStaffDetails?.staffName}");
 
 
-       callNextReplacement(NavBar_storeOparator(), context);
+       callNextReplacement(NavBar_storeOparator(addedByName:addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
       } else {
 
         // ScaffoldMessenger.of(context).showSnackBar(

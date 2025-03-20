@@ -16,7 +16,10 @@ import '../../Widgets/specialOrderSection.dart';
 import '../../modals/class.dart';
 
 class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
-  const stockTranscferWithContinue2_ForStoreOperator({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   stockTranscferWithContinue2_ForStoreOperator({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
 
@@ -651,7 +654,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                 Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
-                        builder: (_) => StockTransferDetailPage()));
+                        builder: (_) => StockTransferDetailPage(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,)));
               },
               height: height / 18,
               width: 365,

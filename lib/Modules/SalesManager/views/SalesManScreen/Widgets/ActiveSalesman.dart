@@ -10,7 +10,8 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Routes/homeScreen/edit_saleman_for_route.dart';
 
-Widget ActiveSalesman(BuildContext context) {
+Widget ActiveSalesman(BuildContext context, String addedById,String addedByName, String addedByPhone) {
+
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
   return Consumer<SalesManagerMainProvider>(
@@ -36,6 +37,9 @@ Widget ActiveSalesman(BuildContext context) {
                       staffEMPID: item.staffEmployeeId,
                       staffId: item.staffId,
                       status: item.staffId,
+                      addedById: addedById,
+                      addedByPhone: addedByPhone,
+                      addedByName: addedByName,
                     ), context);
                   },
                   child:

@@ -24,7 +24,10 @@ import '../add_driver_for_route.dart';
 import 'driver_for_route.dart';
 
 class RouteDetailsScreen extends StatelessWidget {
-  const RouteDetailsScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   RouteDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
 
@@ -203,7 +206,7 @@ class RouteDetailsScreen extends StatelessWidget {
           itemBuilder: (context, index) {
             return InkWell(
               onTap: () {
-                callNext( SalesManForRoute(personName: personName[index], personImage: personImage[index], personRoute: [personRoute[index]]), context);
+                callNext( SalesManForRoute(personName: personName[index], personImage: personImage[index], personRoute: [personRoute[index]], addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
               },
               child: Container(
                 child: _buildOptimizedSection(
@@ -686,6 +689,7 @@ class RouteDetailsScreen extends StatelessWidget {
         showDeliveryButton: true,
         bottleCount: bottleCounts[index],
         locationName: locationNames[index],
+        addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
         // shareToDriveButtonName: 'Change Day or Route',
       ),
       separatorBuilder: (context, index) => sizedBoxHT10, // Add the SizedBox as a separator

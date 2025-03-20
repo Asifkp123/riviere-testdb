@@ -14,7 +14,10 @@ import '../../widgets/loadingUnloading_DropdownContainers.dart';
 import '../Inventory/widgets/inventorywidgets.dart';
 
 class InventoryTransferWarehouse extends StatelessWidget {
-  InventoryTransferWarehouse({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  InventoryTransferWarehouse({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   final List<String> warehouseUnits = ['Dubai', 'Sharjah', 'Al Ain'];
 
@@ -340,6 +343,7 @@ class InventoryTransferWarehouse extends StatelessWidget {
                         stockTransferScreenForSalesExecutive: false,
                          stockTransferScreenForStoreManagerWeb: false,
                         stockInventoryTransferScreenForStoreManagerWeb: false,
+                        addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
                       );
                     },
                   );

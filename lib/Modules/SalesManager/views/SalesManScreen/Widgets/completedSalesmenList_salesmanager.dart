@@ -9,7 +9,10 @@ import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/phone_or
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class completedSalesmenList_salesmanager extends StatelessWidget {
-  const completedSalesmenList_salesmanager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   completedSalesmenList_salesmanager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -131,11 +134,12 @@ class completedSalesmenList_salesmanager extends StatelessWidget {
         ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) => const CompletedOrderList_Widget(
+            itemBuilder: (context, index) =>  CompletedOrderList_Widget(
                   showFloorToggleButton: true,
                   showDeliveryButton: true,
                   bottleCount: '100',
                   locationName: '109 A - SHADIYA STC BUILDING',
+              addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
                 ),
             separatorBuilder: (context, index) => sizedBoxHT10,
             itemCount: 3),

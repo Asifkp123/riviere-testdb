@@ -17,8 +17,13 @@ import 'Route_ForStoreManager.dart';
 
 class RouteScreenStoreManager extends StatelessWidget {
   final String routeName;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
-  const RouteScreenStoreManager({super.key,required this.routeName});
+   RouteScreenStoreManager({super.key,required this.routeName, required this.addedByPhone,
+    required this.addedById,
+    required this.addedByName,});
   @override
   Widget build(BuildContext context) {
 
@@ -276,7 +281,7 @@ class RouteScreenStoreManager extends StatelessWidget {
                         context: context,
                         builder: (BuildContext context) {
                           // return AlertBox_ProcessCompleted();
-                          return const AlertBox_ClosingCompleted(fromRouteScreen: true,);
+                          return  AlertBox_ClosingCompleted(fromRouteScreen: true,addedByPhone:addedByPhone,addedById: addedById,addedByName: addedByName,);
                         },
                       );
                     }),
@@ -286,7 +291,7 @@ class RouteScreenStoreManager extends StatelessWidget {
                 child: SecondaryButton_Widget(text: 'Stock Transfer',width: width/1.1,
                     height:height/16,
                     onPressed: (){
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => const Route_ForStoreManager(),));
+                  Navigator.push(context, MaterialPageRoute(builder: (context) =>  Route_ForStoreManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),));
                   // callNext(Route_ForStoreManager, context);
                     }
                 ),

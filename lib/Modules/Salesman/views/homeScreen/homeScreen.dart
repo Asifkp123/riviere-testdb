@@ -21,7 +21,9 @@ import '../../controllers/salesManProvider.dart';
 
 class HomeScreen extends StatelessWidget {
   String userName,route;
-   HomeScreen({super.key,required this.userName,required this.route});
+  String addedById;
+  String addedByPhone;
+   HomeScreen({super.key,required this.userName,required this.route,required this.addedById,required this.addedByPhone});
   @override
   Widget build(BuildContext context) {
     int phoneOrderCount = 1;
@@ -93,7 +95,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                           Expanded(
                             child: InkWell(
-                              onTap: () => callNext(const PhoneOrderScreen(), context),
+                              onTap: () => callNext( PhoneOrderScreen(addedByName: userName,addedById: addedById,addedByPhone: addedByPhone,), context),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(
@@ -178,7 +180,7 @@ class HomeScreen extends StatelessWidget {
                         padding: EdgeInsets.only(left: 8.0),
                         child: PhoneordersheadersectionWidgets(),
                       ),
-                      getContentForSelectedCategory(salesHomePro,salesManPro),
+                      getContentForSelectedCategory(salesHomePro,salesManPro,addedById,userName,addedByPhone,),
                     ],
                   ),
                 ),
@@ -190,14 +192,14 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(SalesmenHomescreenProvider provider,SalesManProvider salesmanPro) {
+  Widget getContentForSelectedCategory(SalesmenHomescreenProvider provider,SalesManProvider salesmanPro,String addedById,String addedByName,String addedByPhone) {
     salesmanPro.fetchPetBottlesAndTissue();
     switch (provider.selectedStatusCategory) {
       case "Pending":
-        return const CompactModePendingDeliveryCardList();
+        return  CompactModePendingDeliveryCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
 
       case "Completed":
-        return CompactModePendingDeliveryCardList();
+        return CompactModePendingDeliveryCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
         // if (provider.selectedMode == "Compact") {
         //   return const CompactModeCompletedDeliveryCardList();
         // }
@@ -205,15 +207,15 @@ class HomeScreen extends StatelessWidget {
 
       case "Cancelled":
         if (provider.selectedMode == "Compact") {
-          return const CompactModeCancelledDeliveryCardList();
+          return  CompactModeCancelledDeliveryCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
         }
-        return ExpandedModeCancelDeliveryList();
+        return ExpandedModeCancelDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
 
       default:
         if (provider.selectedMode == "Compact") {
-          return const CompactModePendingDeliveryCardList();
+          return  CompactModePendingDeliveryCardList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
         }
-        return ExpandedModePendingDeliveryList();
+        return ExpandedModePendingDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
     }
   }
 }

@@ -17,7 +17,10 @@ import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManage
 import '../homeScreen/view/informationScreen/information_Screen.dart';
 
 class StockTransferScreen extends StatelessWidget {
-  const StockTransferScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   StockTransferScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +55,7 @@ class StockTransferScreen extends StatelessWidget {
                       flex: 1,
                       child: InkWell(
                         onTap: () {
-                          callNext(TransferForSalesExecutives(), context);
+                          callNext(TransferForSalesExecutives(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                         },
                         child: PrimaryButtonWithIcon_Widget(
                           onPressed: () {},

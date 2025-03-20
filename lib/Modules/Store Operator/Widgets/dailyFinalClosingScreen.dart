@@ -19,10 +19,16 @@ import '../views/routeHomeScreen/Widget/LoadedAndUnLoadedList_Approved.dart';
 
 
 class Dailyfinalclosingscreen extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   final String? routeName;
-  const Dailyfinalclosingscreen({
+   Dailyfinalclosingscreen({
     super.key,
     this.routeName,
+    required this.addedByPhone,
+    required this.addedById,
+    required this.addedByName,
 
   });
 
@@ -619,7 +625,7 @@ class Dailyfinalclosingscreen extends StatelessWidget {
                             builder: (context) =>
                                 AlertBox_ProcessCompletedForStoreOperator(
                                   onCancel: () {
-                                    callNext(NavBar_storeOparator(), context);
+                                    callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
                                   },
                                   onConfirm: ()async {
 
@@ -627,7 +633,7 @@ class Dailyfinalclosingscreen extends StatelessWidget {
                                        value.updateTransferStatus(transferId, "Approval Pending");
                                     }
                                     Future.delayed(Duration(milliseconds: 500), () {
-                                      callNextReplacement(NavBar_storeOparator(), context);
+                                      callNextReplacement(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                                     });
                                   },
                                 ),

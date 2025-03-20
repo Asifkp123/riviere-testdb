@@ -13,7 +13,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Provider/DbProviderForStoreOperator.dart';
 
 class LoginScreenForStoreOperator extends StatelessWidget {
-  const LoginScreenForStoreOperator({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   LoginScreenForStoreOperator({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -119,9 +122,9 @@ class LoginScreenForStoreOperator extends StatelessWidget {
           onPressed: authProvider.isLoading
               ? null
               : () {
-            value.checkStoreOperatorLogin(context);
+            value.checkStoreOperatorLogin(context,addedById,addedByName,addedByPhone);
                   authProvider.updateMobileNumber(authProvider.mobileController.text);
-                  authProvider.sendOTP(context);
+                  authProvider.sendOTP(context,addedById,addedByName,addedByPhone);
                 },
           child: authProvider.isLoading
               ? const SizedBox(

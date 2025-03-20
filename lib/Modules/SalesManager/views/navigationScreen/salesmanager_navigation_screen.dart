@@ -13,18 +13,23 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../Routes/homeScreen/routes_home_Screen.dart';
 
 class SalesManagerNavBarScreen extends StatelessWidget {
-  SalesManagerNavBarScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
-  final List<Widget> pages = [
-    SalesManagerHomeScreen(),
-    RoutesHomeScreen(),
-    SalesManagerSalesExecutiveScreen(),
-    SalesmanHomeScreen_SalesManager(),
-    MenuScreen(),
-  ];
+  SalesManagerNavBarScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+
+
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> pages = [
+      SalesManagerHomeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,),
+      RoutesHomeScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+      SalesManagerSalesExecutiveScreen(),
+      SalesmanHomeScreen_SalesManager(addedById:addedById, addedByName: addedByName, addedByPhone: addedByPhone,),
+      MenuScreen(),
+    ];
     return Consumer<SalesManagerMainProvider>(
       builder: (context2,sale,child) {
         return Consumer<SalesManagerHomeScreenProvider>(

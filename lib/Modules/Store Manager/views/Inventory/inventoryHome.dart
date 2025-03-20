@@ -19,7 +19,10 @@ import 'inventory_warehouse.dart';
 
 
 class InventoryHome extends StatelessWidget {
-  const InventoryHome({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   InventoryHome({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +111,7 @@ class InventoryHome extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: "Transfer",
                 onPressed: () {
-                  callNext(const InventoryTransfer(), context);
+                  callNext( InventoryTransfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                 },
               ),
             ),
@@ -120,9 +123,9 @@ class InventoryHome extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category) {
     switch (category) {
       case "Inventory In":
-        return const InventoryIn();
+        return  InventoryIn(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Inventory Out":
-        return const InventoryOut();
+        return  InventoryOut(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,);
       case "Warehouse":
         return const InventoryWarehouse();
       default:

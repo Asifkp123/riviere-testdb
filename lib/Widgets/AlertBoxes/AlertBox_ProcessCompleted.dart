@@ -24,6 +24,9 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
   bool stockTransferScreenForSalesExecutive;
   bool stockTransferScreenForStoreManagerWeb;
   bool stockInventoryTransferScreenForStoreManagerWeb;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   AlertBox_ProcessCompleted({
     super.key,
     required this.fromStoreManagerInventory,
@@ -33,6 +36,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
     required this.stockTransferScreenForSalesExecutive,
     required this.stockTransferScreenForStoreManagerWeb,
     required this.stockInventoryTransferScreenForStoreManagerWeb,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
 
   @override
@@ -103,11 +107,11 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                           Future.delayed(Duration(seconds: 1), () {
                             if (fromStoreManagerInventory == true ||
                                 fromStoreManagerStockTransfer == true) {
-                              callNext(NavBarStoreManager(), context);
+                              callNext(NavBarStoreManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                             } else if (stockTransferScreenForDriver == true) {
-                              callNext(NavBarScreen_Driver(), context);
+                              callNext(NavBarScreen_Driver(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
                             } else if (stockTransfer3ForStoreOperator == true) {
-                              callNext(NavBar_storeOparator(), context);
+                              callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
                             }else if (stockTransferScreenForSalesExecutive == true) {
                               callNext(BottomNavigation(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
                             }else if (stockTransferScreenForStoreManagerWeb == true) {
@@ -151,7 +155,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                     child: InkWell(
                       onTap: () {
                         value.addStockTranfer();
-                        callNextReplacement( NavBar_storeOparator(), context);
+                        callNextReplacement( NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                       },
                       child: Container(
                         height: height / 23,

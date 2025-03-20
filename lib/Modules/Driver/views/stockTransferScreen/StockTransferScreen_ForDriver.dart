@@ -30,7 +30,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class stockTransferScreenForDriver extends StatelessWidget {
-  const stockTransferScreenForDriver({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   stockTransferScreenForDriver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +71,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                      builder: (context) => Transfer()),
+                                      builder: (context) => Transfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
                                 );
                               },
                               child: PrimaryButtonWithIcon_Widget(

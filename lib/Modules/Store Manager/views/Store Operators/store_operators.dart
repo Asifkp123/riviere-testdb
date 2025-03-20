@@ -10,7 +10,10 @@ import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class StoreOperators extends StatelessWidget {
-  const StoreOperators({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   StoreOperators({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +35,7 @@ class StoreOperators extends StatelessWidget {
                   Text_Widget(text: 'Store Operators', fontSize: font14,fontweight: FontWeight.w500,),
                   InkWell(
                     onTap: (){
-                      callNext(AddStoreOperators(from: '',), context);
+                      callNext(AddStoreOperators(from: '',addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
@@ -79,7 +82,7 @@ class StoreOperators extends StatelessWidget {
               const SizedBox(height: 20,),
               InkWell(
                 onTap: (){
-                  callNext(const storeOperatorDetail_storeManager(), context);
+                  callNext( storeOperatorDetail_storeManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                 },
                 child: ListView.builder(
                   physics: const NeverScrollableScrollPhysics(),

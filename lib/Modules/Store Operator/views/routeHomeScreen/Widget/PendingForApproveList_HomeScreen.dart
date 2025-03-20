@@ -7,7 +7,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../view/ClosedPage.dart';
 
-Widget PendingForApproveList(){
+Widget PendingForApproveList(String addedById,
+    String addedByName,
+    String addedByPhone){
   final List<String> routeNames = ["Route -110","Route -111","Route -112","Route -113","Route -114","Route -115",];
   return  ListView.builder(
     shrinkWrap: true,
@@ -18,7 +20,7 @@ Widget PendingForApproveList(){
         padding: const EdgeInsets.only(bottom: 10),
         child: InkWell(
           onTap: () {
-            callNext(RouteScreen_StoreOperator(), context);
+            callNext(RouteScreen_StoreOperator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
           },
           child: Container(
             height: 48,

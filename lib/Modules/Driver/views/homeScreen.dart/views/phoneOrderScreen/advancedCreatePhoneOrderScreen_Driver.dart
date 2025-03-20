@@ -9,6 +9,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 
 class AdvancedCreatePhoneOrderScreen_Driver extends StatefulWidget {
+  late String addedById;
+  late String addedByName;
+  late String addedByPhone;
   @override
   _AdvancedCreatePhoneOrderScreen_DriverState createState() =>
       _AdvancedCreatePhoneOrderScreen_DriverState();
@@ -22,6 +25,7 @@ class AdvancedCreatePhoneOrderScreen_Driver extends StatefulWidget {
 
 class _AdvancedCreatePhoneOrderScreen_DriverState
     extends State<AdvancedCreatePhoneOrderScreen_Driver> {
+
   String? selectedBuilding; // To hold the selected building name
   String? selectedFloor; // To hold the selected floor number
 
@@ -108,7 +112,7 @@ class _AdvancedCreatePhoneOrderScreen_DriverState
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      PhoneOrderScreen2_Driver(),
+                                      PhoneOrderScreen2_Driver(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
                                 ));
                           },
                           child: SalesmanOrderCard(),

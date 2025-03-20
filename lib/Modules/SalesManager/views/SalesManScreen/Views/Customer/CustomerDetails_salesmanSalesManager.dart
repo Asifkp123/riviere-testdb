@@ -27,7 +27,10 @@ import '../../../../../Salesman/views/customerScreen/views/customerDetailsScreen
 
 class CustomerDetails_salesmanSalesManager extends StatelessWidget {
   final CustomerDetailsModel? customerData;
-  const CustomerDetails_salesmanSalesManager({super.key, this.customerData});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   CustomerDetails_salesmanSalesManager({super.key, this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -523,7 +526,7 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
                   Expanded(
                       child: InkWell(
                     onTap: () {
-                      callNext(ActivityScreenForSalesman(), context);
+                      callNext(ActivityScreenForSalesman(addedById: '', addedByName: '', addedByPhone: '',), context);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -552,7 +555,7 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
                   Expanded(
                       child: InkWell(
                     onTap: () {
-                      callNext(SalesScreenForSalesman(), context);
+                      callNext(SalesScreenForSalesman(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -679,7 +682,7 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
               ///phone orders
               InkWell(
                 onTap: () {
-                  callNext(PhoneOrderScreenForSalesman(), context);
+                  callNext(PhoneOrderScreenForSalesman(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
                 },
                 child: Container(
                   padding:
@@ -771,7 +774,7 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
               ///shift customer
               InkWell(
                 onTap: () {
-                  showShiftLocationForSMDialog(context, customerData!);
+                  showShiftLocationForSMDialog(context);
                 },
                 child: Container(
                   padding:
