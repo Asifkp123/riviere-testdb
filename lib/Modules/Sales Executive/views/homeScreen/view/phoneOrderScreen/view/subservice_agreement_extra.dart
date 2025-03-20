@@ -571,7 +571,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                             );
                           }
                       ),
-                      sizedBoxHT10,
+                      sizedBoxHT5,
                       Consumer<SalesManProvider>(
                           builder: (context23,salesManPro,child) {
                             return Row(
@@ -589,7 +589,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                             );
                           }
                       ),
-                      sizedBoxHT10,
+                      sizedBoxHT5,
                       Consumer<SalesManProvider>(
                           builder: (context33,salesManPro,child) {
                             return ListView.builder(

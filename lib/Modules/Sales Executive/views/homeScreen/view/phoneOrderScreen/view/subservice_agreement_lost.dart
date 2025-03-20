@@ -412,7 +412,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                     );
                   }
               ),
-              sizedBoxHT10,
+              sizedBoxHT5,
               Consumer<SalesManProvider>(
                   builder: (context34,salesmanPro,child) {
                     return Row(
@@ -434,7 +434,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                     );
                   }
               ),
-              sizedBoxHT10,
+              sizedBoxHT5,
               Consumer<SalesManProvider>(
                   builder: (context33,salesExPro,child) {
                     return ListView.builder(

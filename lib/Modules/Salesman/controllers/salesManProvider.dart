@@ -1019,12 +1019,17 @@ clearExtraAgreementControllers(){
    void decrementExtraAccessoriesSale(ProductModel item) {
      if (item.salesCount > 0) {
        item.salesCount--;
-       if(item.plans=="Sale"){
+       if (item.salesCount == 0) {
+         item.isSelected = false;
+       }
+       if (item.plans == "Sale") {
          extraGrandTotal();
        }
        notifyListeners();
      }
    }
+
+
    extraGrandTotal(){
      extraAgreementGrandTotal=0;
      double totalAccessoriesAmount = salesExecutiveProvider.extraAgreementAccessoriesList

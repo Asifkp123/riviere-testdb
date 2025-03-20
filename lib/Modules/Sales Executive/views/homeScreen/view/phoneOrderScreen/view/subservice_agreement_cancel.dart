@@ -424,7 +424,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                         );
                       }
                   ),
-                  sizedBoxHT10,
+                  sizedBoxHT5,
                   Consumer<SalesManProvider>(
                       builder: (context34,salesmanPro,child) {
                         return Row(
@@ -446,7 +446,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                         );
                       }
                   ),
-                  sizedBoxHT10,
+                  sizedBoxHT5,
                   Consumer<SalesManProvider>(
                     builder: (context53,salesmanPro,child) {
                       return ListView.builder(
@@ -472,7 +472,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                           });
                     }
                   ),
-                  sizedBoxHT10,
+                  sizedBoxHT5,
                   Consumer<SalesManProvider>(
                     builder: (context32,salesManPro,child) {
                       return salesManPro.lostAccessoriesList.any((e) => e.saleCount!=0)?
