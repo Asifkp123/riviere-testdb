@@ -225,7 +225,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
        staffPhone= map["STAFF_PHONE_NUMBER"]??"";
        staffRegion= map["STAFF_REGION"]??"";
        staffRegionId= map["STAFF_REGION_ID"]??"";
-
+      prefs.setString('userId', staffId);
+      prefs.setString('userName', staffName);
       if (map.containsKey('STAFF_ROUTE')) {
         List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
         if (staffRouteList.isNotEmpty) {

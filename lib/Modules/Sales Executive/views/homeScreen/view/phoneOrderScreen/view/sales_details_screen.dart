@@ -28,6 +28,7 @@ import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class SalesDetailsScreen extends StatelessWidget {
+
   final CustomerDetailsModel customerData;
   SalesDetailsScreen({super.key, required this.customerData});
 
@@ -154,8 +155,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text_Widget(
-                                    text:
-                                        '${salesManPro.dsrSaleCount}',
+                                    text: '${salesManPro.dsrSaleCount}',
                                     fontSize: font22,
                                     fontweight: wt500,
                                   ),
@@ -1168,102 +1168,111 @@ class SalesDetailsScreen extends StatelessWidget {
                         }
                     ),
                     Consumer<SalesManProvider>(
-                        builder: (context33,salesmanPro,child) {
-                          return salesmanPro.fiveGallonLostDeposit!=0||
-                              salesmanPro.fiveGallonLostFacility!=0||
-                              salesmanPro.getSelectedLostAgreementItems().any((e) => e.saleCount!=0)
-                              ? Padding(
-                            padding: const EdgeInsets.only(bottom: 8,top: 8),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                                  decoration: BoxDecoration(
-                                      color: blueF3FF,
-                                      borderRadius: BorderRadius.circular(26)),
-                                  child: Text_Widget(
-                                    text: 'Cancel Agreement',
-                                    fontSize: font10,
-                                    color: blue3F9D,
-                                  ),
-                                ),
-                              ],
+                      builder: (context32,salesmanPro,child) {
+                        return salesmanPro.isCancelAgreement=="YES"?
+                          Column(
+                          children: [
+                            Consumer<SalesManProvider>(
+                                builder: (context33,salesmanPro,child) {
+                                  return salesmanPro.fiveGallonLostDeposit!=0||
+                                      salesmanPro.fiveGallonLostFacility!=0||
+                                      salesmanPro.getSelectedLostAgreementItems().any((e) => e.saleCount!=0)
+                                      ? Padding(
+                                    padding: const EdgeInsets.only(bottom: 8,top: 8),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                                          decoration: BoxDecoration(
+                                              color: blueF3FF,
+                                              borderRadius: BorderRadius.circular(26)),
+                                          child: Text_Widget(
+                                            text: 'Cancel Agreement',
+                                            fontSize: font10,
+                                            color: blue3F9D,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ):const SizedBox();
+                                }
                             ),
-                          ):const SizedBox();
-                        }
-                    ),
-                    Consumer<SalesManProvider>(
-                        builder: (context34,salesmanPro,child) {
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: 'Five Gallon - Deposit (${customerData.fiveGallonBottle!.deposit})',
-                                fontSize: font13,
-                                fontweight: wt400,
-                                color: Colors.black,
-                              ),
-                              Text_Widget(
-                                text: '${customerData.fiveGallonBottle!.deposit*customerData.fiveGallonBottle!.depositPrice} AED',
-                                fontSize: font13,
-                                fontweight: wt400,
-                                color: Colors.black,
-                              ),
-                            ],
-                          );
-                        }
-                    ),
-                    Consumer<SalesManProvider>(
-                        builder: (context34,salesmanPro,child) {
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 5),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: 'Five Gallon - Facility (${customerData.fiveGallonBottle!.facility})',
-                                  fontSize: font13,
-                                  fontweight: wt400,
-                                  color: Colors.black,
-                                ),
-                                Text_Widget(
-                                  text: '0 AED',
-                                  fontSize: font13,
-                                  fontweight: wt400,
-                                  color: Colors.black,
-                                ),
-                              ],
-                            ),
-                          );
-                        }
-                    ),
-                    Consumer<SalesManProvider>(
-                        builder: (context53,salesmanPro,child) {
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 5),
-                            child: ListView.builder(
-                                itemCount:salesmanPro.getSelectedCancelAgreementItems(customerData).length,
-                                physics: const NeverScrollableScrollPhysics(),
-                                shrinkWrap: true,
-                                itemBuilder: (BuildContext context5,int index){
-                                  var item=salesmanPro.getSelectedCancelAgreementItems(customerData)[index];
-                                  return  Row(
+                            Consumer<SalesManProvider>(
+                                builder: (context34,salesmanPro,child) {
+                                  return Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                        text: '${item.productName} - Facility(${item.quantity})',
+                                        text: 'Five Gallon - Deposit (${customerData.fiveGallonBottle!.deposit})',
                                         fontSize: font13,
+                                        fontweight: wt400,
+                                        color: Colors.black,
                                       ),
                                       Text_Widget(
-                                        text: '${item.price*item.quantity} AED',
+                                        text: '${customerData.fiveGallonBottle!.deposit*customerData.fiveGallonBottle!.depositPrice} AED',
                                         fontSize: font13,
-                                      )
+                                        fontweight: wt400,
+                                        color: Colors.black,
+                                      ),
                                     ],
                                   );
+                                }
+                            ),
+                            Consumer<SalesManProvider>(
+                                builder: (context34,salesmanPro,child) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Five Gallon - Facility (${customerData.fiveGallonBottle!.facility})',
+                                          fontSize: font13,
+                                          fontweight: wt400,
+                                          color: Colors.black,
+                                        ),
+                                        Text_Widget(
+                                          text: '0 AED',
+                                          fontSize: font13,
+                                          fontweight: wt400,
+                                          color: Colors.black,
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }
+                            ),
+                            Consumer<SalesManProvider>(
+                                builder: (context53,salesmanPro,child) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: ListView.builder(
+                                        itemCount:salesmanPro.getSelectedCancelAgreementItems(customerData).length,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        shrinkWrap: true,
+                                        itemBuilder: (BuildContext context5,int index){
+                                          var item=salesmanPro.getSelectedCancelAgreementItems(customerData)[index];
+                                          return  Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: '${item.productName} - Facility(${item.quantity})',
+                                                fontSize: font13,
+                                              ),
+                                              Text_Widget(
+                                                text: '0 AED',
+                                                fontSize: font13,
+                                              )
+                                            ],
+                                          );
 
-                                }),
-                          );
-                        }
+                                        }),
+                                  );
+                                }
+                            ),
+                          ],
+                        ):const SizedBox.shrink();
+                      }
                     ),
                     sizedBoxHT5,
                     const Divider(
@@ -1314,7 +1323,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           width: width / 2.2,
                           onPressed: () {
                             if(salesManProvider.selectedSalePaymentType.isNotEmpty){
-                              salesManProvider.addDailySales(customerData,'9876543210','Fazil','8590022047');
+                              salesManProvider.addDailySales(customerData);
                               callNextReplacement(InvoiceScreenSE(), context);
                             }else{
                               salesExPro.showSnackbar(context, "Please select payment type");

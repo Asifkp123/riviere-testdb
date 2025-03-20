@@ -25,8 +25,10 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../../../../Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class ServiceAgreementSubscreen extends StatelessWidget {
@@ -109,42 +111,59 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                     ),
                     const SizedBox(width: 5),
                     Expanded(
-                      child: PrimaryButton_Widget(
-                        text: 'Get OTP',
-                        fontSize: font14,
-                  onPressed: salesmanPro.isOtpLoading
-                      ? null :() {
-                          switch(provider.serviceAgreementCategory){
-                            case "Extra":
-                              // salesmanPro.sendOTPForAgreement(context,customerData.phone);
-                              bool hasValidationErrors = false;
-                              if (salesExPro.extraAgreementAccessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
-                                salesExPro.showSnackbar(context, "Please select product sale type");
-                                hasValidationErrors = true;
-                              }
-                              if (!hasValidationErrors) {
-                                salesmanPro.sendOTPForAgreement(context,'9048521267','New');
-                              }
-                              break;
-                            default:
-                              break;
-                          }
-                          // Provider.of<CreatephoneorderscreenProvider>(context, listen: false).showServiceAgreementUpdate();
-                          // callNext(OtpVerificationSalesManScreen(category: salesmanPro.selectedCategory,), context,);
+                      child: Consumer<AuthProviderForSalesMan>(
+                        builder: (context699,authPro,child) {
+                          return PrimaryButton_Widget(
+                            text: 'Get OTP',
+                            fontSize: font14,
+                                            onPressed: salesmanPro.isOtpLoading
+                          ? null :() {
+                              switch(provider.serviceAgreementCategory){
+                                case "Extra":
+                                  bool hasValidationErrors = false;
+                                  if (salesExPro.extraAgreementAccessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
+                                    salesExPro.showSnackbar(context, "Please select product sale type");
+                                    hasValidationErrors = true;
+                                  }
+                                  if(salesmanPro.extraFiveGallonDepositQty!=0|| salesmanPro.extraFiveGallonFacilityQty!=0||
+                                      salesmanPro.getSelectedExtraAgreementItems().any((e) => e.isSelected&&e.salesCount!=0)){
+                                    if (!hasValidationErrors) {
+                                      // salesmanPro.sendOTPForAgreement(context,customerData.phone,'New');
+                                      if (authPro.fixedOtpList.contains("9048521267")){
+                                        callNextReplacement(AgreementOtpVerificationSalesManScreen(category:salesmanPro.selectedCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
 
-                        },
-                        child: salesmanPro.isOtpLoading
-                            ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                            : null,
+                                      }else{
+                                        salesmanPro.sendOTPForAgreement(context,"9048521267",'New',customerData);
+                                      }
+
+                                    }
+                                  }else{
+                                    salesExPro.showSnackbar(context, "Please add the agreement count");
+                                  }
+
+                                  break;
+                                default:
+                                  break;
+                              }
+                              // Provider.of<CreatephoneorderscreenProvider>(context, listen: false).showServiceAgreementUpdate();
+                              // callNext(OtpVerificationSalesManScreen(category: salesmanPro.selectedCategory,), context,);
+
+                            },
+                            child: salesmanPro.isOtpLoading
+                                ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                                : null,
+                          );
+                        }
                       ),
                     ),
+
                   ],
                 );
               }

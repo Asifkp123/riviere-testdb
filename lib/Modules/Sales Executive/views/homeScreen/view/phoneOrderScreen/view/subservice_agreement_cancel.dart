@@ -463,7 +463,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                   fontSize: font13,
                                 ),
                                 Text_Widget(
-                                  text: '${item.price*item.quantity} AED',
+                                  text: '0 AED',
                                   fontSize: font13,
                                 )
                               ],
@@ -549,15 +549,21 @@ class SubserviceAgreementCancel extends StatelessWidget {
                 ],
               ),
             ),
-            TextFormField_Widget(
-              title: "Remarks",
-              titleColor: grey9B9B,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter Remarks';
-                }
-                return null;
-              },
+            Consumer<SalesManProvider>(
+              builder: (context43,salesmanPro,child) {
+                return TextFormField_Widget(
+                  title: "Remarks",
+                  keyboardType: TextInputType.multiline,
+                  controller:salesmanPro.cancelRemarkController,
+                  titleColor: grey9B9B,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Remarks';
+                    }
+                    return null;
+                  },
+                );
+              }
             ),
             sizedBoxHT20,
             Divider(
