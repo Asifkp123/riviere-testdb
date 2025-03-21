@@ -69,8 +69,8 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                 width: width / 1.1,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(15),
-                                  color:  salesmanPro.petBottlesWithTissueList[index].isSelected ? blueF3FF : whiteFFFF,
-                                  border:  salesmanPro.petBottlesWithTissueList[index].isSelected
+                                  color:  item.isSelected ? blueF3FF : whiteFFFF,
+                                  border:  item.isSelected
                                       ? Border.all(color: blue3F9D, width: 1)
                                       : null,
                                 ),
@@ -92,14 +92,14 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                           ],
                                           color: whiteFFFF,
                                         ),
-                                        child: Image.network( salesmanPro.petBottlesWithTissueList[index].productImage)),
+                                        child: Image.network(item.productImage)),
                                     Text_Widget(
-                                      text:  salesmanPro.petBottlesWithTissueList[index].productName,
+                                      text:item.productName,
                                       fontSize: font12,
                                     ),
                                     Spacer(),
                                     Text_Widget(
-                                      text: '${salesmanPro.petBottlesWithTissueList[index].price} AED',
+                                      text: '${item.price} AED',
                                       fontSize: font12,
                                     )
                                   ],
@@ -109,29 +109,16 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                   }
               ),
 
-              Consumer2<CreatephoneorderscreenProvider,SalesManProvider>(
-                  builder: (context56, saleValue, salesmanPro,child) {
+              Consumer<SalesManProvider>(
+                  builder: (context56, salesmanPro,child) {
                 return Padding(
                   padding: const EdgeInsets.symmetric(
                       horizontal: 16.0, vertical: 10),
                   child: PrimaryButton_Widget(
                     width: double.maxFinite,
                     text: "Continue",
-                    onPressed: (saleValue.selectedBottles.isNotEmpty)
+                    onPressed: (salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected))
                         ? () {
-                            if (saleValue.selectedBottles.contains(0)) {
-                              homeProvider.select200ml();
-                            }
-                            if (saleValue.selectedBottles.contains(1)) {
-                              homeProvider.select300ml();
-                            }
-                            if (saleValue.selectedBottles.contains(2)) {
-                              homeProvider.select500ml();
-                            }
-                            if (saleValue.selectedBottles.contains(3)) {
-                              homeProvider.select1L();
-                            }
-                            saleValue.clearSelections();
                             Navigator.pop(context);
                           }
                         : () {},
@@ -278,8 +265,8 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                     ),
                   ),
                 ),
-                Consumer<SalesExecutiveProvider>(
-                  builder: (context33,salesExPro,child) {
+                Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                  builder: (context33,salesExPro,salesmanPro,child) {
                     return ListView.builder(
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: salesExPro.extraAgreementAccessoriesList.length,
@@ -288,6 +275,7 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                           var item =salesExPro.extraAgreementAccessoriesList[index];
                           return InkWell(
                             onTap: () {
+                              salesmanPro.extraGrandTotal();
                               if(item.isSelected){
                                 salesExPro.unselectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
                               }else{

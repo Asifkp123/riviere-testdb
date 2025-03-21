@@ -306,8 +306,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                                     InkWell(
                                                       onTap: (){
                                                         salesManPro.decrementAccessoriesSale(item);
-                                                        // salesManPro.lostGrandTotal();
-                                                        salesmanPro.cancelReturnGrandTotal(customerData);
+                                                        salesManPro.cancelReturnGrandTotal(customerData);
                                                       },
                                                       child: const CircleAvatar(
                                                         radius: 15,
@@ -329,8 +328,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                                           return InkWell(
                                                             onTap: (){
                                                               salesManPro.incrementAccessoriesSale(item);
-                                                              // salesManPro.lostGrandTotal();
-                                                              salesmanPro.cancelReturnGrandTotal(customerData);
+                                                              salesManPro.cancelReturnGrandTotal(customerData);
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -424,7 +422,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                         );
                       }
                   ),
-                  sizedBoxHT10,
+                  sizedBoxHT5,
                   Consumer<SalesManProvider>(
                       builder: (context34,salesmanPro,child) {
                         return Row(
@@ -446,29 +444,33 @@ class SubserviceAgreementCancel extends StatelessWidget {
                         );
                       }
                   ),
-                  sizedBoxHT10,
-                  ListView.builder(
-                      itemCount:customerData.products.values.where((e)=>e.category == "Accessories"&&e.plans!="Sale").length,
-                      physics: const NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      itemBuilder: (BuildContext context5,int index){
-                        var item=customerData.products.values.where((e)=>e.category == "Accessories"&&e.plans!="Sale").toSet().toList()[index];
-                        return  Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: '${item.productName} - Facility(${item.quantity})',
-                              fontSize: font13,
-                            ),
-                            Text_Widget(
-                              text: '${item.price*item.quantity} AED',
-                              fontSize: font13,
-                            )
-                          ],
-                        );
+                  sizedBoxHT5,
+                  Consumer<SalesManProvider>(
+                    builder: (context53,salesmanPro,child) {
+                      return ListView.builder(
+                          itemCount:salesmanPro.getSelectedCancelAgreementItems(customerData).length,
+                          physics: const NeverScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          itemBuilder: (BuildContext context5,int index){
+                            var item=salesmanPro.getSelectedCancelAgreementItems(customerData)[index];
+                            return  Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: '${item.productName} - Facility(${item.quantity})',
+                                  fontSize: font13,
+                                ),
+                                Text_Widget(
+                                  text: '0 AED',
+                                  fontSize: font13,
+                                )
+                              ],
+                            );
 
-                      }),
-                  sizedBoxHT10,
+                          });
+                    }
+                  ),
+                  sizedBoxHT5,
                   Consumer<SalesManProvider>(
                     builder: (context32,salesManPro,child) {
                       return salesManPro.lostAccessoriesList.any((e) => e.saleCount!=0)?
@@ -545,15 +547,21 @@ class SubserviceAgreementCancel extends StatelessWidget {
                 ],
               ),
             ),
-            TextFormField_Widget(
-              title: "Remarks",
-              titleColor: grey9B9B,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter Remarks';
-                }
-                return null;
-              },
+            Consumer<SalesManProvider>(
+              builder: (context43,salesmanPro,child) {
+                return TextFormField_Widget(
+                  title: "Remarks",
+                  keyboardType: TextInputType.multiline,
+                  controller:salesmanPro.cancelRemarkController,
+                  titleColor: grey9B9B,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Remarks';
+                    }
+                    return null;
+                  },
+                );
+              }
             ),
             sizedBoxHT20,
             Divider(

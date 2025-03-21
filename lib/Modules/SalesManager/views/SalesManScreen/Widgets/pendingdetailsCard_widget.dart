@@ -22,8 +22,11 @@ class PendingDetailsCardWidget extends StatelessWidget {
   final Color? shareToDriveButtonColor;
   final Color? shareToDriveButtonTextColor;
   final Color? shareToDriveButtonIconColor;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
-  const PendingDetailsCardWidget({
+   PendingDetailsCardWidget({
     super.key,
     required this.locationName,
     required this.bottleCount,
@@ -33,6 +36,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
     this.shareToDriveButtonColor,
     this.shareToDriveButtonTextColor,
     this.shareToDriveButtonIconColor,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
 
   @override
@@ -176,7 +180,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          if (controller.isDropdownOpen(index)) OrderCardList(),
+          if (controller.isDropdownOpen(index)) OrderCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
         ],
       ),
     );

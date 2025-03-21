@@ -14,8 +14,11 @@ import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
 
 class SalesDetailsContainerShareToDriver_Widget extends StatefulWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   final VoidCallback? onPressed;
-  const SalesDetailsContainerShareToDriver_Widget({super.key, this.onPressed});
+   SalesDetailsContainerShareToDriver_Widget({super.key, this.onPressed,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   State<SalesDetailsContainerShareToDriver_Widget> createState() =>
@@ -222,7 +225,7 @@ class _SalesDetailsContainer_WidgetState
                           context,
                           MaterialPageRoute(
                             builder: (context) =>
-                                CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),),
+                                CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedById: widget.addedById,addedByName: widget.addedByName,addedByPhone: widget.addedByPhone,),
                           ));
                     },
                     child: AnimatedContainer(

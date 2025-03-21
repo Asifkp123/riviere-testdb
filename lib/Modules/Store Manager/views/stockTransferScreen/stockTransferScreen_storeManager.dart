@@ -14,7 +14,10 @@ import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 // ignore: camel_case_types
 class StockTransferScreen_StoreManager extends StatelessWidget {
-  const StockTransferScreen_StoreManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   StockTransferScreen_StoreManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +65,7 @@ class StockTransferScreen_StoreManager extends StatelessWidget {
             width: width / 1.1,
             height: height / 17,
             onPressed: () {
-              callNext(const StockTransferWithContinue2_ForStoreManager(), context);
+              callNext( StockTransferWithContinue2_ForStoreManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
             },
           ),
         ),

@@ -16,7 +16,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Store Operator/modals/class.dart';
 
 class HomeScreen_Driver extends StatelessWidget {
-   HomeScreen_Driver({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   HomeScreen_Driver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   final List<Map<String, dynamic>> items = const [
     {'label': 'Five Gallon Bottle', 'count': '2'},
@@ -197,7 +200,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                 Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => PhoneOrderScreen_Driver(),
+                                      builder: (context) => PhoneOrderScreen_Driver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                                     ));
                               },
                               child: Container(

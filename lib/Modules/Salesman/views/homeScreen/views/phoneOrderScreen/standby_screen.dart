@@ -17,13 +17,16 @@ import '../../../serviceAgreementScreen/views/ServiceAgreement Screen For LastSt
 
 
 class StandbyScreen extends StatelessWidget {
-  const StandbyScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   StandbyScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertStandByScanQr(context);
+      alertStandByScanQr(context,addedById,addedByName,addedByPhone);
 
     });
     return Scaffold(
@@ -102,7 +105,7 @@ class StandbyScreen extends StatelessWidget {
     );
   }
 
-  void alertStandByScanQr(BuildContext context) {
+  void alertStandByScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -386,7 +389,7 @@ class StandbyScreen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      callNextReplacement(ServiceAgreementForPhoneOrderLastStandBy(), context);
+                      callNextReplacement(ServiceAgreementForPhoneOrderLastStandBy(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
 
 
                     },
@@ -417,14 +420,14 @@ class StandbyScreen extends StatelessWidget {
   }
 
 
-  void replaceSuccessAlertDialog(BuildContext context) {
+  void replaceSuccessAlertDialog(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
         Future.delayed(const Duration(seconds: 3), () {
 
           Navigator.of(context).pop();
-          callNextReplacement(const PhoneOrderScreen(), context);
+          callNextReplacement( PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
         });
 
         return AlertDialog(

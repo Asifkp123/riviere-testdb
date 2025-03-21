@@ -12,18 +12,23 @@ import '../stockTransferScreen/stockTransferScreen_storeManager.dart';
 import 'package:provider/provider.dart';
 
 class NavBarStoreManager extends StatelessWidget {
-  NavBarStoreManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  NavBarStoreManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
-  final List<Widget> _pages = [
-    const RouteScreen(),
-    const StockTransferScreen_StoreManager(),
-    const InventoryHome(),
-    const CurrentStatusScreenStoreManager(),
-    const StoreOperators(),
-  ];
+
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> _pages = [
+      RouteScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+       StockTransferScreen_StoreManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+       InventoryHome(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+      const CurrentStatusScreenStoreManager(),
+       StoreOperators(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+    ];
+
     final navigationProvider = Provider.of<StoreManagerProvider>(context);
 
     return Scaffold(

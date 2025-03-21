@@ -1,16 +1,34 @@
-import 'package:ant_design_flutter/ant_design_flutter.dart';
-import 'package:flutter/material.dart';
-import 'package:riviere/Constants/my_functions.dart';
+import 'dart:io';
 
+import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
+
+import '../../../Providers/MainProvider.dart';
 import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
 import '../views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 import '../views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
 import '../views/SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import '../views/SubscriberCustomer/Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
+import '../views/SubscriberCustomer/PreviousComplaints/PreviousComplaintPage.dart';
+import 'package:flutter/material.dart' as MaterialColors;
 
 class CustomerProvider extends ChangeNotifier {
   // Bottom Navigation Bar For GuestCutomerApp
+
+  FirebaseAuth auth = FirebaseAuth.instance;
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+  final DatabaseReference mRootReference = FirebaseDatabase.instance.ref();
+
+
   int _currentIndex = 0;
   int get currentIndex => _currentIndex;
 
@@ -188,9 +206,9 @@ class CustomerProvider extends ChangeNotifier {
     if (enterOtp == firstOtp.toString()) {
       callNextReplacement(BottomNavigationBarForGuestCustomerApp(), context);
     } else if (enterOtp == secondOtp.toString()) {
-      callNextReplacement(BottomNavigationBarForLoginCustomer(), context);
+      callNextReplacement(BottomNavigationBarForLoginCustomer(userId: '', userName: '',), context);
     } else if (enterOtp == thirdOtp.toString()) {
-      callNextReplacement(BottomNavigationBarForSubscriberCustomer(), context);
+      callNextReplacement(BottomNavigationBarForSubscriberCustomer(userId: '', userName: '',), context);
     }
   }
 
@@ -251,4 +269,253 @@ class CustomerProvider extends ChangeNotifier {
     _buttonText = newText;
     notifyListeners();
   }
+
+
+
+
+  // Add these controllers at the top of your class alongside other controllers
+  final complaintTitleController = TextEditingController();
+  final complaintDetailsController = TextEditingController();
+  final photoUrlController = TextEditingController(); // Will store the URL after upload
+
+  bool serviceRequestLoad = false;
+
+  void setServiceRequestLoad(bool value) {
+    serviceRequestLoad = value;
+    notifyListeners();
+  }
+
+
+  File? serviceRequestPhotoFile;
+  String serviceRequestPhotoNetwork = "";
+
+  Future<void> addServiceRequest(BuildContext context, String customerId) async {
+    final mainProvider = Provider.of<MainProvider>(context, listen: false);
+
+    String complaintTitle = complaintTitleController.text.trim();
+    String complaintDetails = complaintDetailsController.text.trim();
+    String photoUrl = photoUrlController.text.trim();
+
+    // Validate inputs
+    if (complaintTitle.isEmpty || complaintDetails.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: MaterialColors.Colors.red,
+        content: Text("Please provide both title and details for your complaint"),
+        duration: Duration(milliseconds: 3000),
+      ));
+      return;
+    }
+
+    // Set loading state
+    setServiceRequestLoad(true);
+
+    try {
+      // First, fetch the customer details from Firestore
+      DocumentSnapshot customerDoc = await db
+          .collection('CUSTOMERS')
+          .doc(customerId)
+          .get();
+
+      if (!customerDoc.exists) {
+        throw Exception("Customer not found");
+      }
+
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+      String serviceRequestId = DateTime.now().millisecondsSinceEpoch.toString();
+
+      // If photo file exists but URL is empty, upload it now
+      if (serviceRequestPhotoFile != null && photoUrl.isEmpty) {
+        await uploadServiceRequestPhoto();
+        photoUrl = photoUrlController.text.trim();
+      }
+
+      Map<String, dynamic> serviceRequestMap = {
+        "SERVICE_REQUEST_ID": serviceRequestId,
+        "CUSTOMER_ID": customerId,
+        "REQUEST_STATUS": "PENDING",
+        "CREATED_DATE": Timestamp.now(),
+        "CREATED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+
+        // Complaint details
+        "COMPLAINT_TITLE": complaintTitle,
+        "COMPLAINT_DETAILS": complaintDetails,
+        "SERVICE_PHOTO": photoUrl,
+
+        // Customer details
+        "CUSTOMER_NAME": customerData["NAME"] ?? "",
+        "CUSTOMER_PHONE": customerData["PHONE"] ?? "",
+        "CUSTOMER_WHATSAPP": customerData["WHATSAPP_NUMBER"] ?? "",
+
+        // Location details from customer
+        "REGION": customerData["REGION"] ?? "",
+        "BUILDING_NAME": customerData["BUILDING_NAME"] ?? "",
+        "FLOOR": customerData["FLOOR"] ?? "",
+        "ROOM_NUMBER": customerData["ROOM_NUMBER"] ?? "",
+      };
+
+
+      await db
+          .collection("SERVICE_REQUESTS")
+          .doc(serviceRequestId)
+          .set(serviceRequestMap, SetOptions(merge: true));
+
+      await db
+          .collection("CUSTOMERS")
+          .doc(customerId)
+          .update({
+        "SERVICE_REQUESTS": FieldValue.arrayUnion([serviceRequestId])
+      });
+
+      // Success message
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: MaterialColors.Colors.green,
+        content: Text("Service request submitted successfully!"),
+        duration: Duration(milliseconds: 3000),
+      ));
+
+      // Clear form fields
+      complaintTitleController.clear();
+      complaintDetailsController.clear();
+      photoUrlController.clear();
+      serviceRequestPhotoFile = null;
+      serviceRequestPhotoNetwork = "";
+      notifyListeners();
+
+      callNext(PreviousComplaintPage(), context);
+
+    } catch (e, stackTrace) {
+      print("Error submitting service request: $e");
+      print("Stack trace: $stackTrace");
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: MaterialColors.Colors.red,
+        content: Text("Failed to submit service request. Please try again."),
+        duration: Duration(milliseconds: 3000),
+      ));
+    } finally {
+      // Hide loading indicator
+      setServiceRequestLoad(false);
+    }
+  }
+
+
+
+  final ImagePicker picker = ImagePicker();
+
+  bool isUploading = false;
+  Future<void> imageFromGallery(String from, String id, BuildContext context) async {
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery, imageQuality: 15);
+    if (pickedFile != null) {
+      isUploading = true;
+      notifyListeners();
+
+      serviceRequestPhotoFile = File(pickedFile.path);
+      await uploadServiceRequestPhoto();
+
+      isUploading = false;
+      notifyListeners();
+    }
+  }
+
+
+  Future<void> imageFromCamera(String from, String id, BuildContext context) async {
+    final pickedFile = await picker.pickImage(source: ImageSource.camera, imageQuality: 15);
+    if (pickedFile != null) {
+
+      isUploading = true;
+      notifyListeners();
+
+      serviceRequestPhotoFile = File(pickedFile.path);
+      await uploadServiceRequestPhoto();
+      isUploading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> retrieveLostData() async {
+    final LostDataResponse response = await picker.retrieveLostData();
+    if (response.isEmpty) {
+      return;
+    }
+    if (response.file != null) {
+
+    }
+  }
+
+  // Future<void> _cropImage(String path, String from, String id, BuildContext context) async {
+  //   final croppedFile = await ImageCropper().cropImage(
+  //     compressQuality: 10,
+  //     sourcePath: path,
+  //     aspectRatioPresets: Platform.isAndroid
+  //         ? [
+  //       CropAspectRatioPreset.square,
+  //       CropAspectRatioPreset.ratio3x2,
+  //       CropAspectRatioPreset.original,
+  //       CropAspectRatioPreset.ratio4x3,
+  //       CropAspectRatioPreset.ratio16x9,
+  //     ]
+  //         : [
+  //       CropAspectRatioPreset.square,
+  //     ],
+  //     uiSettings: [
+  //       AndroidUiSettings(
+  //           toolbarTitle: 'Cropper',
+  //           toolbarColor: MaterialColors.Colors.white,
+  //           toolbarWidgetColor: MaterialColors.Colors.black,
+  //           initAspectRatio: CropAspectRatioPreset.original,
+  //           lockAspectRatio: false
+  //       ),
+  //       IOSUiSettings(
+  //         title: 'Cropper',
+  //       )
+  //     ],
+  //   );
+  //
+  //   notifyListeners();
+  //
+  //   if (croppedFile != null) {
+  //     if (from == 'ServiceRequest') {
+  //       serviceRequestPhotoFile = File(croppedFile.path);
+  //       // Upload the file immediately
+  //       await uploadServiceRequestPhoto();
+  //     }
+  //   }
+  //
+  //   notifyListeners();
+  // }
+
+  Future<void> uploadServiceRequestPhoto() async {
+    try {
+      if (serviceRequestPhotoFile == null) {
+        isUploading = false;
+        notifyListeners();
+        return;
+      }
+
+      String fileName = 'service_requests/${DateTime.now().millisecondsSinceEpoch}.jpg';
+
+      // Create a reference to the Firebase Storage location
+      firebase_storage.Reference ref = firebase_storage.FirebaseStorage.instance
+          .ref().child(fileName);
+
+      // Upload the file
+      await ref.putFile(serviceRequestPhotoFile!);
+
+      // Get the download URL
+      String downloadURL = await ref.getDownloadURL();
+
+      // Set the URL to the controller
+      photoUrlController.text = downloadURL;
+      serviceRequestPhotoNetwork = downloadURL;
+
+      // Notify listeners to update UI
+      notifyListeners();
+    } catch (e) {
+      print("Error uploading image: $e");
+      isUploading = false;
+      notifyListeners();
+      // Handle error
+    }
+  }
+
 }

@@ -322,10 +322,10 @@ class _LoopScreenState extends State<LoopScreen> {
                 backgroundColor:WidgetStatePropertyAll(Color(0xffFF0000))
               ),
               // onPressed: deleteCustomers,
-              // onPressed: importPredefinedData,
-              onPressed:() async {
-                await bulkUploadFixedServiceAgreements();
-              },
+              onPressed: importPredefinedData,
+              // onPressed:() async {
+              //   await bulkUploadFixedServiceAgreements();
+              // },
               child: const Text('Import Predefined Data',style: TextStyle(
                 color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
               ),),
@@ -412,7 +412,7 @@ Future<void> bulkAddEnquiriesToFirestore(
           'PRODUCT_ID': "1741511612486",
           'PRICE': 15.0,
           'QUANTITY': Random().nextInt(2) + 1,
-          'PLAN': "Sale",
+          'PLAN': "Facility",
           'CATEGORY': "Accessories",
         };
       }
@@ -422,7 +422,7 @@ Future<void> bulkAddEnquiriesToFirestore(
           'PRODUCT_ID': "1739006945144",
           'PRICE': 15.0,
           'QUANTITY': Random().nextInt(2) + 1,
-          'PLAN': "Sale",
+          'PLAN': "Facility",
           'CATEGORY': "Accessories",
         };
       }

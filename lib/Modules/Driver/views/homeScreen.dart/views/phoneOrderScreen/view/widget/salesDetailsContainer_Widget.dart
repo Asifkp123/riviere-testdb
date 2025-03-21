@@ -17,9 +17,12 @@ import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../Sales Executive/models/customerDetailsModel.dart';
 
 class SalesDetailsContainer_Widget extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   final VoidCallback? onPressed;
   final CustomerDetailsModel customerData;
-   SalesDetailsContainer_Widget({super.key, this.onPressed,required this.customerData});
+   SalesDetailsContainer_Widget({super.key, this.onPressed,required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   bool isExpanded = false;
 
@@ -444,7 +447,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                       return InkWell(
                         onTap: () {
                           mainPro.toggleDismiss();
-                        callNext(CustomerDetailsScreenForSalesman(customerData: customerData,), context);
+                        callNext(CustomerDetailsScreenForSalesman(customerData: customerData,addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
                         },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 300),

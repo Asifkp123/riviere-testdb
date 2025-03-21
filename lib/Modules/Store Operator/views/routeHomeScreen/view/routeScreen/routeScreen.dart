@@ -21,8 +21,12 @@ import '../../../../Route_ForStoreOperator.dart';
 import '../../../../modals/class.dart';
 
 class RouteScreen_StoreOperator extends StatelessWidget {
-  const RouteScreen_StoreOperator({
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   RouteScreen_StoreOperator({
     super.key,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
   @override
   Widget build(BuildContext context) {
@@ -324,7 +328,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                             Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => Route_ForStoreOperator(
+                                  builder: (context) => Route_ForStoreOperator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
                                     routeName: "Route -108",
                                   ),
                                 ));
@@ -344,6 +348,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                               MaterialPageRoute(
                                 builder: (context) => Dailyfinalclosingscreen(
                                   routeName: routeName,
+                                  addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
                                 ),
                               ),
                             );

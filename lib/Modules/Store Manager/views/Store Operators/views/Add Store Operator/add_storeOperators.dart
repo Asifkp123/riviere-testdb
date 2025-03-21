@@ -19,8 +19,11 @@ import '../../../navBar_storeManager/navBar_StoreManager.dart';
 
 
 class AddStoreOperators extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   String from;
-   AddStoreOperators({super.key,required this.from});
+   AddStoreOperators({super.key,required this.from,required this.addedById,required this.addedByName,required this.addedByPhone});
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -192,7 +195,7 @@ class AddStoreOperators extends StatelessWidget {
                         onPressed: () {
                           // Validate the form before sending request
                           if (_formKey.currentState?.validate() ?? false) {
-                           callNext(NavBarStoreManager(), context);
+                           callNext(NavBarStoreManager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                           }
                         },
                       ),

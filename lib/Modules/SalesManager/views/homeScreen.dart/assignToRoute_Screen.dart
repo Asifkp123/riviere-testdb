@@ -14,7 +14,11 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import 'assignedToMe_Screen.dart';
 
 class AssignToRouteScreen extends StatelessWidget {
-  const AssignToRouteScreen({super.key});
+  final String requestId;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   AssignToRouteScreen({super.key,this.requestId = '',required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +43,7 @@ class AssignToRouteScreen extends StatelessWidget {
                 SizedBox(
                   child: ListView.separated(
                     separatorBuilder: (BuildContext context, int index) {
-                      return SizedBox(
+                      return const SizedBox(
                         height: 10,
                       );
                     },
@@ -75,7 +79,7 @@ class AssignToRouteScreen extends StatelessWidget {
                                   Container(
                                     // height:30,
                                     // width:30,
-                                    padding: EdgeInsets.all(5),
+                                    padding: const EdgeInsets.all(5),
                                     decoration: BoxDecoration(
                                       color: blue008E.withOpacity(0.15),
                                       shape: BoxShape.circle,
@@ -85,7 +89,7 @@ class AssignToRouteScreen extends StatelessWidget {
                                       scale: 4,
                                     ),
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     width: 5,
                                   ),
                                   Text("Route 102",
@@ -124,7 +128,7 @@ class AssignToRouteScreen extends StatelessWidget {
                 child: PrimaryButton_Widget(
                   text: 'Assigned',
                   onPressed: () {
-                    assignSuccessAlertDialog(context);
+                    assignSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
 
                     // Set a timer
                     Future.delayed(Duration(seconds: 2), () {
@@ -133,7 +137,7 @@ class AssignToRouteScreen extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                             builder: (context) =>
-                                AssignedToMeScreen()), // Replace `NextScreen` with your desired screen widget
+                                AssignedToMeScreen(addedById:addedById,addedByName: addedByName,addedByPhone: addedByPhone,)), // Replace `NextScreen` with your desired screen widget
                       );
                     });
                   },

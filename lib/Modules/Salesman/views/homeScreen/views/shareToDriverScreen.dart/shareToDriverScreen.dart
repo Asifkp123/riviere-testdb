@@ -14,7 +14,10 @@ import '../../../../widgets/orderCancellation_ForSalesman.dart';
 import '../../../navBarScreen/navBarScreen.dart';
 
 class ShareToDriverScreen extends StatelessWidget {
-  const ShareToDriverScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   ShareToDriverScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +168,7 @@ class ShareToDriverScreen extends StatelessWidget {
               showDeliveryButton: false,
               bottleCount: '100',
               locationName: '109 A - SHADIYA STC BUILDING',
+              addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
             ),
           ],
         ),

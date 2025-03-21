@@ -7,7 +7,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../Constants/fontWeights.dart';
 
 class AlertBoxOrderCancellationForDriver extends StatelessWidget {
-  const AlertBoxOrderCancellationForDriver({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   AlertBoxOrderCancellationForDriver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +21,7 @@ class AlertBoxOrderCancellationForDriver extends StatelessWidget {
       Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => NavBarScreen_Driver(),
+            builder: (context) => NavBarScreen_Driver(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
           ));
     });
 

@@ -18,7 +18,10 @@ import '../../../../../Constants/fontSize.dart';
 import '../../notificationScreen.dart/notificationScreen.dart';
 
 class InvoiceForServiceAgreementRetrun extends StatelessWidget {
-  const InvoiceForServiceAgreementRetrun({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   InvoiceForServiceAgreementRetrun({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -195,7 +198,7 @@ class InvoiceForServiceAgreementRetrun extends StatelessWidget {
                   //     );
                   //   },
                   // );
-                  callNextReplacement(PhoneOrderScreen(), context);
+                  callNextReplacement(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                 },
               ),
             ),

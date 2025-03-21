@@ -20,6 +20,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/sal
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementProvider.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
+import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/SplashScreen.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProviderForCustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
@@ -46,12 +47,14 @@ import 'package:riviere/Modules/SalesManager/controllers/authProviderForSalesMan
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import 'package:riviere/Modules/SalesManager/views/splashScreen/splashScreenForSalesManager.dart';
 import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/authProviderForServiceTechnician.dart';
+import 'package:riviere/Modules/Service%20Technician/views/splashScreen/splashScreenForServiceTechnician.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
@@ -64,6 +67,7 @@ import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -79,6 +83,7 @@ import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.d
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
 import 'Modules/Salesman/views/splashScreen/splashScreenForSalesMan.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
@@ -374,7 +379,7 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-            // home: LoginScreen(),
+             // home: LoginScreen(),
             // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),

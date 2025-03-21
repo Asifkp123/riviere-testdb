@@ -9,8 +9,12 @@ import '../../../../Admin(web)/views/addRegionScreen/addRegionScreen.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
 
 class OrderCardList extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   OrderCardList({
     super.key,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
   var lenght = 2;
   @override
@@ -25,7 +29,7 @@ class OrderCardList extends StatelessWidget {
             onTap: () {
               // callNext(AddRegionScreen(),context);
             },
-            child:  PendingOrderDetailCard(isFromSalesmanRoute: true, items: EnquiryModel.dummy(),));
+            child:  PendingOrderDetailCard(isFromSalesmanRoute: true, items: EnquiryModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,));
       },
     );
   }
@@ -33,8 +37,12 @@ class OrderCardList extends StatelessWidget {
 
 // For Complete
 class OrderCardList_Complete extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   OrderCardList_Complete({
     super.key,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
   var lenght = 2;
   @override
@@ -45,7 +53,7 @@ class OrderCardList_Complete extends StatelessWidget {
       separatorBuilder: (context, index) => sizedBoxHT10,
       itemCount: lenght,
       itemBuilder: (context, index) {
-        return  const CompleteOrderDetailCard(isFromSalesmanRoute: true,);
+        return   CompleteOrderDetailCard(isFromSalesmanRoute: true,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       },
     );
   }
@@ -53,8 +61,12 @@ class OrderCardList_Complete extends StatelessWidget {
 
 // For cancel
 class OrderCardList_Cancel extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   OrderCardList_Cancel({
     super.key,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
   var lenght = 2;
   @override
@@ -65,7 +77,7 @@ class OrderCardList_Cancel extends StatelessWidget {
       separatorBuilder: (context, index) => sizedBoxHT10,
       itemCount: lenght,
       itemBuilder: (context, index) {
-        return  const CancelOrderDetailCard(isFromSalesmanRoute: true,);
+        return   CancelOrderDetailCard(isFromSalesmanRoute: true,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       },
     );
   }

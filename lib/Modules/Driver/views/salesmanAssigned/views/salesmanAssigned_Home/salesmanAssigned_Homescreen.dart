@@ -17,7 +17,10 @@ import '../../../../../Salesman/views/homeScreen/widgets/customTabBar.dart';
 import '../reportScreen/reportsScreen_ForDriver.dart';
 
 class SalesmanAssignedHomeScreen extends StatelessWidget {
-  const SalesmanAssignedHomeScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   SalesmanAssignedHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +202,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
           itemCount: 3,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            return expandedModependingListForDriver();
+            return expandedModependingListForDriver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
             // return SalesmanAssignedOrderDetails(
             //   isCancelled: false,
             // );
@@ -211,7 +214,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
           itemCount: 3,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            return expandedModeCompletedListForDriver();
+            return expandedModeCompletedListForDriver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
             // return const Padding(
             //   padding: EdgeInsets.only(bottom: 10),
             //   child: SalesmanAssignedOrderDetails(
@@ -226,7 +229,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
           itemCount: 3,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            return expandedModeCancelledList();
+            return expandedModeCancelledList(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,);
             // return const Padding(
             //   padding: EdgeInsets.only(bottom: 10),
             //   child: SalesmanAssignedOrderDetails(

@@ -18,9 +18,15 @@ import 'Provider/DbProviderForStoreOperator.dart';
 
 
 class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   final String? salesExecutiveName;
-  const DailyfinalclosingscreenForSalesExecutive({
+   DailyfinalclosingscreenForSalesExecutive({
     super.key,
+    required this.addedByPhone,
+     required this.addedById,
+     required this.addedByName,
     this.salesExecutiveName,
 
   });
@@ -597,7 +603,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                             builder: (context) =>
                                 AlertBox_ProcessCompletedForStoreOperator(
                                   onCancel: () {
-                                    callNext(NavBar_storeOparator(), context);
+                                    callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                                   },
                                   onConfirm: () async {
                                     // Show loading indicator
@@ -622,7 +628,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
 
                                       // Navigate back to main screen
                                       Future.delayed(Duration(milliseconds: 500), () {
-                                        callNextReplacement(NavBar_storeOparator(), context);
+                                        callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
                                       });
                                     } catch (e) {
                                       // Close loading dialog

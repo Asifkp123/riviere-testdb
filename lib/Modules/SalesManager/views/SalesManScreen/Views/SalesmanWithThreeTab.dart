@@ -23,6 +23,9 @@ import 'Customer/CustomersSalesman_salesManager.dart';
 import 'VehicleStatus.dart';
 
 class SalesmanDetailsWithThreeTab extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   final String staffName;
   final String staffEMPID;
   final String staffPhoneNumber;
@@ -40,6 +43,7 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
      required this.staffImage,
      required this.staffId,
      required this.status,
+     required this.addedById,required this.addedByName,required this.addedByPhone
    });
 
   @override
@@ -446,7 +450,7 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
-                            callNext(CustomersSalesman_salesManager(), context);
+                            callNext(CustomersSalesman_salesManager(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
                           },
                           child: Container(
                               height: 50,
@@ -553,11 +557,11 @@ class SalesmanDetailsWithThreeTab extends StatelessWidget {
     switch (categoryn) {
       case "Pending":
         // return CompactModePendingDeliveryCardList();
-        return PendingSalesmenList_Salesmanager();
+        return PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Completed":
-        return completedSalesmenList_salesmanager();
+        return completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Cancelled":
-        return cancelledOrderList_salesmenSalesmanager();
+        return cancelledOrderList_salesmenSalesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       // return CancelledOrdersList_Driver();
       default:
         return const Center(child: Text("No Orders Available"));

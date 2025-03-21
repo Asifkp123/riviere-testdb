@@ -170,7 +170,7 @@ class SalesmanCustomersList extends StatelessWidget {
                             Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),),
+                                  builder: (context) => CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedById: userId,addedByPhone: userPhone,addedByName: userName,),
                                 )
                             );
                           },

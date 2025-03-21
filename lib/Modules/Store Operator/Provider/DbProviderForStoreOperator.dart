@@ -59,7 +59,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool _isRouteSelected = false;
 
   String get selectedRoute => _selectedRoute;
-
   bool get isRouteSelected => _isRouteSelected;
 
   void setSelectedRoute(String route) {
@@ -67,7 +66,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     _isRouteSelected = true;
     notifyListeners();
   }
-
   String _selected = '';
 
   String get selectedForStock => _selected;
@@ -109,7 +107,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool _isDropdownVisible2 = false;
 
   bool get isDropdownVisible => _isDropdownVisible;
-
   bool get isDropdownVisible2 => _isDropdownVisible2;
 
   void toggleDropdown() {
@@ -132,11 +129,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   String _staffType = "";
   String _selectedExecutive = '';
   StaffDetailsClass? _selectedExecutiveDetails;
-
   String get staffType => _staffType;
-
   String get selectedExecutive => _selectedExecutive;
-
   StaffDetailsClass? get selectedExecutiveDetails => _selectedExecutiveDetails;
 
   void selectStaffType(String value) {
@@ -160,6 +154,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> getAllProducts() async {
     try {
+
       accessoriesList.clear();
       petBottlesList.clear();
       fiveGallonList.clear();
@@ -1305,6 +1300,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   Future<void> checkStoreOperatorLogin(BuildContext context) async {
     final authValue = Provider.of<AuthProviderForStoreOperator>(
         context, listen: false);
+  Future<void> checkStoreOperatorLogin(BuildContext context, String addedById,String addedByName,String addedByPhone) async {
+    final authValue = Provider.of<AuthProviderForStoreOperator>(context, listen: false);
     String enteredPhoneNumber = authValue.mobileController.text.trim();
 
     try {
@@ -1328,7 +1325,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         print("Store Operator Found ${currentStaffDetails?.staffName}");
 
 
-        callNextReplacement(NavBar_storeOparator(), context);
+        callNextReplacement(NavBar_storeOparator(addedById: '', addedByName: '',addedByPhone: '',), context);
+       callNextReplacement(NavBar_storeOparator(addedByName:addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
       } else {
         // ScaffoldMessenger.of(context).showSnackBar(
         //   SnackBar(

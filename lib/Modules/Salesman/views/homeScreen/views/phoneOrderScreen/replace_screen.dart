@@ -21,12 +21,15 @@ import '../../../serviceAgreementScreen/views/otp page For ServiceAgreement.dart
 import '../../../serviceAgreementScreen/views/otpPageStandBySecond.dart';
 
 class ReplaceScreen extends StatelessWidget {
-  const ReplaceScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   ReplaceScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertReplaceScanQr(context);
+      alertReplaceScanQr(context,addedById,addedByName,addedByPhone);
     });
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -103,7 +106,7 @@ class ReplaceScreen extends StatelessWidget {
     );
   }
 
-  void alertReplaceScanQr(BuildContext context) {
+  void alertReplaceScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -165,7 +168,9 @@ class ReplaceScreen extends StatelessWidget {
                       Navigator.of(context).pop();
                       // callNextReplacement(const Replace2Screen(), context);
                       callNextReplacement(
-                          const ServiceAgreementForStandBy(), context);
+                           ServiceAgreementForStandBy(
+                            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                          ), context);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -195,12 +200,15 @@ class ReplaceScreen extends StatelessWidget {
 }
 
 class Replace2Screen extends StatelessWidget {
-  const Replace2Screen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   Replace2Screen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertReplace2ScanQr(context);
+      alertReplace2ScanQr(context,addedById,addedByName,addedByPhone);
     });
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -277,7 +285,7 @@ class Replace2Screen extends StatelessWidget {
     );
   }
 
-  void alertReplace2ScanQr(BuildContext context) {
+  void alertReplace2ScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -337,7 +345,7 @@ class Replace2Screen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      alertReplace3ScanQr(context);
+                      alertReplace3ScanQr(context,addedById,addedByName,addedByPhone);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -365,7 +373,7 @@ class Replace2Screen extends StatelessWidget {
     );
   }
 
-  void alertReplace3ScanQr(BuildContext context) {
+  void alertReplace3ScanQr(BuildContext context,addedById,addedByName,addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -459,7 +467,7 @@ class Replace2Screen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      callNext(ServiceAgreementForStandBySecond(), context);
+                      callNext(ServiceAgreementForStandBySecond(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -487,13 +495,13 @@ class Replace2Screen extends StatelessWidget {
     );
   }
 
-  void replaceSuccessAlertDialog(BuildContext context) {
+  void replaceSuccessAlertDialog(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
         Future.delayed(const Duration(seconds: 3), () {
           Navigator.of(context).pop();
-          callNextReplacement(const PhoneOrderScreen(), context);
+          callNextReplacement( PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
         });
 
         return AlertDialog(
@@ -531,7 +539,10 @@ class Replace2Screen extends StatelessWidget {
 }
 
 class ServiceAgreementForStandBy extends StatelessWidget {
-  const ServiceAgreementForStandBy({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   ServiceAgreementForStandBy({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -817,7 +828,7 @@ class ServiceAgreementForStandBy extends StatelessWidget {
                         text: "Submit",
                         onPressed: () {
                           callNext(
-                              OtpPageServiceAgreementForStandBy(), context);
+                              OtpPageServiceAgreementForStandBy(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                         },
                       ),
                     ),
@@ -833,7 +844,10 @@ class ServiceAgreementForStandBy extends StatelessWidget {
 }
 
 class OtpPageServiceAgreementForStandBy extends StatelessWidget {
-  OtpPageServiceAgreementForStandBy({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  OtpPageServiceAgreementForStandBy({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   final TextEditingController otpController = TextEditingController();
 
@@ -953,7 +967,7 @@ class OtpPageServiceAgreementForStandBy extends StatelessWidget {
           height: 52,
           child: ElevatedButton(
             onPressed: () {
-              callNextReplacement(const Replace2Screen(), context);
+              callNextReplacement( Replace2Screen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
             },
             style: ElevatedButton.styleFrom(
               elevation: 0,
@@ -1023,7 +1037,10 @@ String getGifForCategory() {
 
 // second screen areement
 class ServiceAgreementForStandBySecond extends StatelessWidget {
-  const ServiceAgreementForStandBySecond({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   ServiceAgreementForStandBySecond({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -1336,7 +1353,7 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                       child: PrimaryButton_Widget(
                         text: "Submit",
                         onPressed: () {
-                          callNext(OtpPageStandBySecond(), context);
+                          callNext(OtpPageStandBySecond(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                         },
                       ),
                     ),

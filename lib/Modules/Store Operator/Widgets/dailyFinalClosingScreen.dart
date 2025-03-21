@@ -19,10 +19,16 @@ import '../views/routeHomeScreen/Widget/LoadedAndUnLoadedList_Approved.dart';
 
 
 class Dailyfinalclosingscreen extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   final String? routeName;
-  const Dailyfinalclosingscreen({
+   Dailyfinalclosingscreen({
     super.key,
     this.routeName,
+    required this.addedByPhone,
+    required this.addedById,
+    required this.addedByName,
 
   });
 

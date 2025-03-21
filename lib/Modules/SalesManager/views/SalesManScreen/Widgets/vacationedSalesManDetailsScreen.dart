@@ -23,7 +23,10 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../Widgets/LinearProgressIndicator.dart';
 
 class VacationedSalesManDetailsScreen extends StatelessWidget {
-  const VacationedSalesManDetailsScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   VacationedSalesManDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -388,7 +391,7 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
-                            callNext(CustomersSalesman_salesManager(), context);
+                            callNext(CustomersSalesman_salesManager(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
                           },
                           child: Container(
                               height: 50,
@@ -495,11 +498,11 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
     switch (categoryn) {
       case "Pending":
         // return CompactModePendingDeliveryCardList();
-        return PendingSalesmenList_Salesmanager();
+        return PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Completed":
-        return completedSalesmenList_salesmanager();
+        return completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Cancelled":
-        return cancelledOrderList_salesmenSalesmanager();
+        return cancelledOrderList_salesmenSalesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       // return CancelledOrdersList_Driver();
       default:
         return const Center(child: Text("No Orders Available"));

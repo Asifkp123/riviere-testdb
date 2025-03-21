@@ -11,20 +11,24 @@ import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescr
 import '../stockTransferScreen/StockTransferScreen_ForDriver.dart';
 
 class NavBarScreen_Driver extends StatelessWidget {
-  const NavBarScreen_Driver({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   NavBarScreen_Driver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
 
+    final List<Widget> _pages = [
+      HomeScreen_Driver(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
+      stockTransferScreenForDriver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+      SalesmanAssignedHomeScreen(addedById: addedById,addedByPhone: addedByPhone,addedByName: addedByName,),
+      InventoryReport_driver(),
+    ];
 
     final driverProvider = Provider.of<DriverProvider>(context, listen: false);
 
-    final List<Widget> _pages = [
-      HomeScreen_Driver(),
-      stockTransferScreenForDriver(),
-      SalesmanAssignedHomeScreen(),
-      InventoryReport_driver(),
-    ];
+
 
     return Consumer<DriverProvider>(
       builder: (context1,value,child) {

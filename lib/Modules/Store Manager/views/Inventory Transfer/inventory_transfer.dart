@@ -17,7 +17,10 @@ import '../Inventory/inventory_out.dart';
 import 'inventoryTransfer_warehouse.dart';
 
 class InventoryTransfer extends StatelessWidget {
-   const InventoryTransfer({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+    InventoryTransfer({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
 
   @override
@@ -95,13 +98,13 @@ class InventoryTransfer extends StatelessWidget {
     print("Current Category: $category");
     switch (category) {
       case "Inventory In":
-        return  InventoryIn();
+        return  InventoryIn(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Inventory Out":
-        return const InventoryOut();
+        return  InventoryOut(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Warehouse":
         return SizedBox(
           height: MediaQuery.of(context).size.height - 200,
-          child: InventoryTransferWarehouse(),
+          child: InventoryTransferWarehouse(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
         );
     // return   containerBox();
       default:

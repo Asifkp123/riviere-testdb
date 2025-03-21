@@ -203,20 +203,24 @@ import '../stockTransferScreen/stockTranscferWithContinue2_ForStoreOperator.dart
 import '../transferLog/stockTransterScreen.dart';
 
 class NavBar_storeOparator extends StatelessWidget {
-  NavBar_storeOparator({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  NavBar_storeOparator({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   // List of pages to display
-  final List<Widget> _pages = [
-    const routeHomeScreen_storeOperator(),
-    const stockTranscferWithContinue2_ForStoreOperator(),
-    const StockTransferScreen_StoreOprator(),
-    InventoryStoreOperator(),
-  ];
+
 
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> _pages = [
+      routeHomeScreen_storeOperator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
+       stockTranscferWithContinue2_ForStoreOperator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+      const StockTransferScreen_StoreOprator(),
+      InventoryStoreOperator(),
+    ];
     final storePro = Provider.of<StoreOperator_provider>(context);
     var height = MediaQuery
         .of(context)

@@ -22,9 +22,13 @@ import '../../../models/customerDetailsModel.dart';
 
 class FollowUpCustomerDetailsScreen extends StatelessWidget {
   final CustomerDetailsModel customerData;
-  const FollowUpCustomerDetailsScreen({
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   FollowUpCustomerDetailsScreen({
     super.key,
-    required this.customerData
+    required this.customerData,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
 
   @override
@@ -656,7 +660,7 @@ class FollowUpCustomerDetailsScreen extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),),
+                    builder: (context) => SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                   ));
             }),
       ),

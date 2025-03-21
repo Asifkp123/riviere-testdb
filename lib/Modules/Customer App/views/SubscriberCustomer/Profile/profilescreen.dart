@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/serviceAgreementSub.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/service_request_for_customer.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/shiftloc_customer.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -20,13 +21,15 @@ import 'complaintRegistrationScreen.dart';
 import 'markVacationScreen.dart';
 
 class ProfilescreenSubscriber extends StatelessWidget {
-  ProfilescreenSubscriber({super.key});
+  String customerId;
+  ProfilescreenSubscriber({super.key,required this.customerId});
 
   final List<String> gridimg = [
     'assets/icons/vac.png',
     'assets/icons/currency_exchange_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png',
     'assets/icons/gpp_bad_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png',
     'assets/icons/do_not_disturb_on.png',
+    'assets/images/power-service-customer.png'
   ];
 
   final List<String> gridtitle = [
@@ -34,13 +37,9 @@ class ProfilescreenSubscriber extends StatelessWidget {
     'Shift Location',
     'Register a Complaint',
     'DND\nDo not Disturb',
+    'Service Request'
   ];
-  final List<Widget> gridPage = [
-    MarkVacationScreen(),
-    ShiftlocCustomer(),
-    ComplaintRegistrationScreen(),
-    DoNotDisturbScreen(),
-  ];
+
 
   final List<String> demoImage = [
     'assets/icons/package_2.png',
@@ -48,6 +47,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
     'assets/icons/activity.png',
     'assets/icons/archive.png',
     'assets/icons/support_agent.png',
+
   ];
 
   final List<String> head = [
@@ -74,6 +74,15 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
+    final List<Widget> gridPage = [
+      MarkVacationScreen(),
+      ShiftlocCustomer(),
+      ComplaintRegistrationScreen(),
+      DoNotDisturbScreen(),
+      ServiceRequestForCustomer(customerId: customerId,),
+    ];
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return SafeArea(

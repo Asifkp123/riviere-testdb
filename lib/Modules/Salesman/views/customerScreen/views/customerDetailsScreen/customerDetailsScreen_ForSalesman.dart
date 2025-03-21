@@ -29,8 +29,11 @@ import 'in_hand_product_for_salesman.dart';
 
 class CustomerDetailsScreenForSalesman extends StatelessWidget {
   final CustomerDetailsModel customerData;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   CustomerDetailsScreenForSalesman(
-      {super.key, this.showEditButton = false, required this.customerData});
+      {super.key, this.showEditButton = false, required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone});
   final bool? showEditButton;
   @override
   Widget build(BuildContext context) {
@@ -719,6 +722,11 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   callNext(
                       ShiftLocationForSalesMan(
                         customerId: customerData.customerId,
+                        regionId: customerData.regionId,
+                        addedById: addedById,
+                        addedByName: addedByName,
+                        addedByPhone:addedByPhone,
+                        addedByType: "SALESMAN",
                       ),
                       context);
                 },

@@ -10,12 +10,15 @@ import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class ReturnedForReturnedList extends StatelessWidget {
-  const ReturnedForReturnedList({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   ReturnedForReturnedList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertReturnedScanQr(context);
+      alertReturnedScanQr(context,addedById,addedByName,addedByPhone);
     });
 
     return Scaffold(
@@ -93,7 +96,7 @@ class ReturnedForReturnedList extends StatelessWidget {
     );
   }
 
-  void alertReturnedScanQr(BuildContext context) {
+  void alertReturnedScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -153,7 +156,7 @@ class ReturnedForReturnedList extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      callNextReplacement(const ReturnedFor2ReturnedList(), context);
+                      callNextReplacement( ReturnedFor2ReturnedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -183,12 +186,15 @@ class ReturnedForReturnedList extends StatelessWidget {
 
 }
 class ReturnedFor2ReturnedList extends StatelessWidget {
-  const ReturnedFor2ReturnedList({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   ReturnedFor2ReturnedList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertReturned2ScanQr(context);
+      alertReturned2ScanQr(context,addedById,addedByName,addedByPhone);
     });
 
     return Scaffold(
@@ -266,7 +272,7 @@ class ReturnedFor2ReturnedList extends StatelessWidget {
     );
   }
 
-  void alertReturned2ScanQr(BuildContext context) {
+  void alertReturned2ScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -326,7 +332,7 @@ class ReturnedFor2ReturnedList extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      alertReturned3ScanQr(context);
+                      alertReturned3ScanQr(context,addedById,addedByName,addedByPhone);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -353,7 +359,7 @@ class ReturnedFor2ReturnedList extends StatelessWidget {
       },
     );
   }
-  void alertReturned3ScanQr(BuildContext context) {
+  void alertReturned3ScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -408,7 +414,7 @@ class ReturnedFor2ReturnedList extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                       returnedSuccessAlertDialog(context);
+                       returnedSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -436,14 +442,14 @@ class ReturnedFor2ReturnedList extends StatelessWidget {
     );
   }
 
-void returnedSuccessAlertDialog(BuildContext context) {
+void returnedSuccessAlertDialog(BuildContext context,String addedById,String addedByName,String addedByPhone) {
   showDialog(
     context: context,
     builder: (context) {
       Future.delayed(const Duration(seconds: 3), () {
 
         Navigator.of(context).pop();
-        callNextReplacement(const PhoneOrderScreen(), context);
+        callNextReplacement( PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
       });
 
       return AlertDialog(

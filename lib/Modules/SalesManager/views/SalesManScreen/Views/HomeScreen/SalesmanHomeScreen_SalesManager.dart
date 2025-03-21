@@ -15,7 +15,10 @@ import 'package:riviere/Widgets/searchBar_Widget.dart';
 import '../../../Customers/widgets/searchWidgetWithAutoComplete.dart';
 
 class SalesmanHomeScreen_SalesManager extends StatelessWidget {
-  const SalesmanHomeScreen_SalesManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   SalesmanHomeScreen_SalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -65,11 +68,14 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                           staffRoutes: salseMen.staffRoute.join(",")??"",
                           staffId: salseMen.staffId??'',
                           status: salseMen.staffPhoneNumber??"",
+                          addedByPhone: addedByPhone,
+                          addedByName: addedByName,
+                          addedById: addedById,
                         ), context);
                       },
                     ),
                     sizedBoxHT10,
-                    _getContentForSelectedCategory(selected, context),
+                    _getContentForSelectedCategory(selected, context,addedById,addedByName,addedByPhone),
                   ],
                 ),
               ),
@@ -80,14 +86,14 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
     );
   }
 
-  Widget _getContentForSelectedCategory(String category, BuildContext context) {
+  Widget _getContentForSelectedCategory(String category, BuildContext context, String addedById,String addedByName,String addedByPhone) {
     switch (category) {
       case "Active":
-        return ActiveSalesman(context);
+        return ActiveSalesman(context,addedById,addedByName,addedByPhone);
       case "Vacation":
-        return VacationedSalesman(context);
+        return VacationedSalesman(context,addedById,addedByName,addedByPhone);
       default:
-        return ActiveSalesman(context);
+        return ActiveSalesman(context,addedById,addedByName,addedByPhone);
       // const Center(child: Text("No Data Available"));
     }
   }

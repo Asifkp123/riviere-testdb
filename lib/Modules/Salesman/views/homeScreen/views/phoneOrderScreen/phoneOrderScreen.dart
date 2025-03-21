@@ -16,7 +16,10 @@ import '../../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/vi
 import '../../widgets/service_request_orderlist.dart';
 
 class PhoneOrderScreen extends StatelessWidget {
-  const PhoneOrderScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   PhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +33,7 @@ class PhoneOrderScreen extends StatelessWidget {
                 FloatingActionButton(
                   onPressed: () {
                     salesmanPro.clearPhoneOrderControllers();
-                    callNext(CreatePhoneOrderScreen(), context);
+                    callNext(CreatePhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                     // back(context);
                   },
                   backgroundColor: blue3F9D,
@@ -90,15 +93,15 @@ class PhoneOrderScreen extends StatelessWidget {
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Pending":
-        return PendingOrdersList();
+        return PendingOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Service Requests":
         return IssueListScreen();
       case "Cancelled":
-        return CancelledOrdersList();
+        return CancelledOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Completed":
-        return CompletedOrdersList();
+        return CompletedOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       default:
-        return PendingOrdersList();
+        return PendingOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
     }
   }
 }

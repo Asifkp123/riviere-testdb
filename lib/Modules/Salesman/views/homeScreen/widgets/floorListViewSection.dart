@@ -5,13 +5,17 @@ import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.d
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 
 class Floorlistviewsection extends StatefulWidget {
-  const Floorlistviewsection({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   Floorlistviewsection({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   State<Floorlistviewsection> createState() => _FloorlistviewsectionState();
 }
 
 class _FloorlistviewsectionState extends State<Floorlistviewsection> {
+
   bool _isOrderListVisible = false;
   void _toggleOrderList() {
     setState(() {
@@ -85,7 +89,7 @@ class _FloorlistviewsectionState extends State<Floorlistviewsection> {
             if (_isOrderListVisible)
               SizedBox(
                 height: orderListexpandedHeight,
-                child: OrderCardList(),
+                child: OrderCardList(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
               ),
           ],
         ),

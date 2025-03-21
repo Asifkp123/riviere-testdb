@@ -11,7 +11,10 @@ import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CreatePhoneOrderScreen_Driver extends StatelessWidget {
-  const CreatePhoneOrderScreen_Driver({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   CreatePhoneOrderScreen_Driver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +29,7 @@ class CreatePhoneOrderScreen_Driver extends StatelessWidget {
               Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => NavBarScreen_Driver(),
+                    builder: (context) => NavBarScreen_Driver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                   ));
             },
             icon: const Icon(Icons.keyboard_arrow_left)),
@@ -80,7 +83,7 @@ class CreatePhoneOrderScreen_Driver extends StatelessWidget {
                         Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => PhoneOrderScreen2_Driver(),
+                              builder: (context) => PhoneOrderScreen2_Driver(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
                             ));
                       },
                       backgroundColor: blue3F9D,

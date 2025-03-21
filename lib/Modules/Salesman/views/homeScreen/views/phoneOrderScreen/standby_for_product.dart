@@ -17,12 +17,15 @@ import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import '../../../../controllers/salesmanHomeScreenController.dart';
 
 class StandbyForProduct extends StatelessWidget {
-  const StandbyForProduct({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   StandbyForProduct({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertStandByScanQr(context);
+      alertStandByScanQr(context,addedById,addedByName,addedByPhone);
     });
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -100,7 +103,7 @@ class StandbyForProduct extends StatelessWidget {
     );
   }
 
-  void alertStandByScanQr(BuildContext context) {
+  void alertStandByScanQr(BuildContext context,addedById,addedByName,addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -160,7 +163,7 @@ class StandbyForProduct extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                     callNextReplacement(Standby2Screen(), context);
+                     callNextReplacement(Standby2Screen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -189,13 +192,16 @@ class StandbyForProduct extends StatelessWidget {
   }
 }
 class Standby2Screen extends StatelessWidget {
-  const Standby2Screen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   Standby2Screen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertStandByScanQr(context);
+      alertStandByScanQr(context,addedById,addedByName,addedByPhone);
     });
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -273,7 +279,7 @@ class Standby2Screen extends StatelessWidget {
     );
   }
 
-  void alertStandByScanQr(BuildContext context) {
+  void alertStandByScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -333,7 +339,7 @@ class Standby2Screen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      alertStandBy2ScanQr(context);
+                      alertStandBy2ScanQr(context,addedById,addedByName,addedByPhone);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -361,7 +367,7 @@ class Standby2Screen extends StatelessWidget {
     );
   }
 
-  void alertStandBy2ScanQr(BuildContext context) {
+  void alertStandBy2ScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -458,7 +464,7 @@ class Standby2Screen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      replaceSuccessAlertDialog(context);
+                      replaceSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -486,7 +492,7 @@ class Standby2Screen extends StatelessWidget {
     );
   }
 
-  void alertStandBy3ScanQr(BuildContext context) {
+  void alertStandBy3ScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -601,7 +607,7 @@ class Standby2Screen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      replaceSuccessAlertDialog(context);
+                      replaceSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -628,14 +634,14 @@ class Standby2Screen extends StatelessWidget {
       },
     );
   }
-  void replaceSuccessAlertDialog(BuildContext context) {
+  void replaceSuccessAlertDialog(BuildContext context,addedById,addedByName,addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
         Future.delayed(const Duration(seconds: 3), () {
 
           Navigator.of(context).pop();
-          callNextReplacement(const PhoneOrderScreen(), context);
+          callNextReplacement( PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
         });
 
         return AlertDialog(

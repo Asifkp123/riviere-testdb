@@ -29,7 +29,10 @@ import '../../../../controllers/authProviderForSalesMan.dart';
 class PhoneOrderScreen2 extends StatelessWidget {
   final String customerType;
   final CustomerDetailsModel customerData;
-  const PhoneOrderScreen2({super.key, required this.customerType,required this.customerData});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   PhoneOrderScreen2({super.key, required this.customerType,required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone});
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -46,7 +49,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
         padding: const EdgeInsets.all(11.0),
         child: ListView(
           children: [
-             SalesDetailsContainer_Widget(customerData: customerData,),
+             SalesDetailsContainer_Widget(customerData: customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName),
             const SizedBox(height: 20),
             Row(
               children: [
@@ -222,7 +225,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
                                   ),
                                 ),
                                 Text_Widget(
-                                  text: '${salesmanPro.saleCount}',
+                                  text: '${salesmanPro.dsrSaleCount}',
                                   fontSize: font22,
                                   fontweight: wt500,
                                 ),
@@ -312,14 +315,14 @@ class PhoneOrderScreen2 extends StatelessWidget {
                     onPressed: () {
                       if (salesManPro.phoneOrderSelectDatetime != null) {
                         if (salesManPro.selectedDeliveryTime.isNotEmpty) {
-                          if (salesManPro.saleCount > 0) {
+                          if (salesManPro.dsrSaleCount > 0) {
                             salesManPro.createPhoneOrderBySalesMan(
                               customerData,
                               authPro.staffId,
                               authPro.staffName,
                               authPro.staffPhone,
                             );
-                            showConfirmationDialog(context);
+                            showConfirmationDialog(context, addedById,addedByName,addedByPhone);
                           } else {
                             showSnackbar(context, "Please select sales count");
                           }
@@ -344,7 +347,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
 
 }
 
-void showConfirmationDialog(BuildContext context) {
+void showConfirmationDialog(BuildContext context,String addedById,String addedByName,String addedByPhone) {
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -376,7 +379,7 @@ void showConfirmationDialog(BuildContext context) {
                 text: "Continue",
                 onPressed: () {
                   // callNext(PhoneOrderScreen(), context);
-                  callNextReplacement(PhoneOrderScreen(), context);
+                  callNextReplacement(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                 },
               ),
             ],

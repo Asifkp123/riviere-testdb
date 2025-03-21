@@ -21,7 +21,10 @@ import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class PendingOrdersList_salesExecutive extends StatelessWidget {
-  const PendingOrdersList_salesExecutive({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   PendingOrdersList_salesExecutive({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +43,7 @@ class PendingOrdersList_salesExecutive extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),),
+                    builder: (context) => SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                   ));
             },
             child: PendingOrderCard_salesExecutive(

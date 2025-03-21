@@ -5,20 +5,25 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import 'route_details_screen.dart';
-Widget normalViewScreen(BuildContext context) {
+Widget normalViewScreen(BuildContext context,String addedById,
+    String addedByName,
+    String addedByPhone) {
+
   List<String> route = ["102", "104", "106", "108"];
   return ListView.builder(
     itemCount: route.length,
     itemBuilder: (BuildContext context, int index) {
-      return _buildRouteCard(route[index], context); // Pass route[index] as a String
+      return _buildRouteCard(route[index], context,addedById,addedByName,addedByPhone); // Pass route[index] as a String
     },
   );
 }
 
-Widget _buildRouteCard(String routeNumber, BuildContext context) {
+Widget _buildRouteCard(String routeNumber, BuildContext context,String addedById,
+    String addedByName,
+    String addedByPhone) {
   return InkWell(
     onTap: () {
-      callNext(const RouteDetailsScreen(), context);
+      callNext( RouteDetailsScreen(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
     },
     child: Container(
       padding: const EdgeInsets.only(top: 14, bottom: 14, left: 16, right: 16),

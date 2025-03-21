@@ -29,7 +29,10 @@ import '../../../widgets/orderCancellation_ForSalesman.dart';
 import '../../customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
 
 class SalesDetailsScreen extends StatelessWidget {
-  SalesDetailsScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  SalesDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +55,7 @@ class SalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT10,
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),

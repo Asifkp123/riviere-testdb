@@ -18,7 +18,10 @@ import '../../../../../Constants/fontSize.dart';
 import '../../notificationScreen.dart/notificationScreen.dart';
 
 class InvoiceForServiceAgreementStadBy extends StatelessWidget {
-  const InvoiceForServiceAgreementStadBy({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   InvoiceForServiceAgreementStadBy({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +92,7 @@ class InvoiceForServiceAgreementStadBy extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: "Continue",
                 onPressed: () {
-                  callNextReplacement(PhoneOrderScreen(), context);
+                  callNextReplacement(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                   // showDialog(
                   //   context: context,
                   //   builder: (BuildContext context) {
@@ -196,7 +199,7 @@ class InvoiceForServiceAgreementStadBy extends StatelessWidget {
                   //     );
                   //   },
                   // );
-                  callNext(PhoneOrderScreen(), context);
+                  callNext(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                 },
               ),
             ),

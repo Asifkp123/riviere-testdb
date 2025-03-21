@@ -21,7 +21,13 @@ import 'dailyFinalClosingForSalesExecutive.dart';
 import 'modals/class.dart';
 
 class pendingScreenSaleseExecutive extends StatelessWidget {
-  const pendingScreenSaleseExecutive({
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   pendingScreenSaleseExecutive({
+    required this.addedByPhone,
+    required this.addedById,
+    required this.addedByName,
     super.key,
   });
   @override
@@ -403,9 +409,10 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                       context,
                                       MaterialPageRoute(
                                         builder: (context) => DailyfinalclosingscreenForSalesExecutive(
-                                          salesExecutiveName: executiveName,
-                                        ),
-                                      )
+                                          addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                                        salesExecutiveName: executiveName,
+                                      ),
+                                    )
                                   );
                                 }
                             ),

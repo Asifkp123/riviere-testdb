@@ -18,7 +18,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 class CompactModePendingDeliveryCardList extends StatelessWidget {
-  const CompactModePendingDeliveryCardList({Key? key}) : super(key: key);
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   CompactModePendingDeliveryCardList({Key? key,required this.addedById,required this.addedByName,required this.addedByPhone}) : super(key: key,);
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +77,7 @@ class CompactModePendingDeliveryCardList extends StatelessWidget {
             return BuildingTile(
               building: building,
               provider: provider,
+              addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
             );
           },
         );
@@ -84,11 +88,15 @@ class CompactModePendingDeliveryCardList extends StatelessWidget {
 class BuildingTile extends StatelessWidget {
   final dynamic building;
   final SalesManProvider provider;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
-  const BuildingTile({
+   BuildingTile({
     super.key,
     required this.building,
     required this.provider,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
 
   @override
@@ -171,7 +179,7 @@ class BuildingTile extends StatelessWidget {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) => ShareToDriverScreen(),
+                                        builder: (context) => ShareToDriverScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                                       ),
                                     );
                                   },
@@ -210,13 +218,13 @@ class BuildingTile extends StatelessWidget {
           const SizedBox(height: 5),
           // Floor list (visible when expanded)
           if (isExpanded)
-            _buildFloorsList(context, building),
+            _buildFloorsList(context, building,addedById,addedByName,addedByPhone),
         ],
       ),
     );
   }
 
-  Widget _buildFloorsList(BuildContext context, dynamic building) {
+  Widget _buildFloorsList(BuildContext context, dynamic building,String addedById,String addedByName,String addedByPhone) {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -234,6 +242,7 @@ class BuildingTile extends StatelessWidget {
             building: building,
             floor: building.floorsList[index],
             provider: provider,
+            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
           );
         },
       ),
@@ -244,12 +253,16 @@ class FloorTile extends StatelessWidget {
   final dynamic building;
   final dynamic floor;
   final SalesManProvider provider;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
-  const FloorTile({
+   FloorTile({
     Key? key,
     required this.building,
     required this.floor,
     required this.provider,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   }) : super(key: key);
 
   @override
@@ -324,13 +337,13 @@ class FloorTile extends StatelessWidget {
 
           // Enquiry list (visible when expanded)
           if (isExpanded)
-            _buildEnquiriesList(context),
+            _buildEnquiriesList(context,addedById,addedByName,addedByPhone),
         ],
       ),
     );
   }
 
-  Widget _buildEnquiriesList(BuildContext context) {
+  Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     // Use ListView.builder instead of generating all items at once
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
@@ -339,7 +352,7 @@ class FloorTile extends StatelessWidget {
       itemBuilder: (context56, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: PendingOrderDetailCard(items: floor.enquiries[index]),
+          child: PendingOrderDetailCard(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
         );
       },
     );

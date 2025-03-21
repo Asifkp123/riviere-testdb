@@ -20,8 +20,11 @@ class CompletedOrderList_Widget extends StatelessWidget {
   final Color? shareToDriveButtonColor;
   final Color? shareToDriveButtonTextColor;
   final Color? shareToDriveButtonIconColor;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
-  const CompletedOrderList_Widget({
+   CompletedOrderList_Widget({
     Key? key,
     required this.locationName,
     required this.bottleCount,
@@ -31,6 +34,7 @@ class CompletedOrderList_Widget extends StatelessWidget {
     this.shareToDriveButtonColor,
     this.shareToDriveButtonTextColor,
     this.shareToDriveButtonIconColor,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   }) : super(key: key);
 
   @override
@@ -109,7 +113,7 @@ class CompletedOrderList_Widget extends StatelessWidget {
         ),
 
         // Expanded Floor List
-        if (controller.isFloorListVisible) _buildFloorList(context),
+        if (controller.isFloorListVisible) _buildFloorList(context,addedById,addedByName,addedByPhone),
       ],
     );
   }
@@ -154,7 +158,7 @@ class CompletedOrderList_Widget extends StatelessWidget {
     );
   }
 
-  Widget _buildFloorList(BuildContext context) {
+  Widget _buildFloorList(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     final controller =
         context.watch<SalesmanProvider_SalesManager>(); // Watch the controller
 
@@ -214,7 +218,7 @@ class CompletedOrderList_Widget extends StatelessWidget {
           SizedBox(
             height: 14,
           ),
-          if (controller.isOrderListVisible) CompletedOrdersList(),
+          if (controller.isOrderListVisible) CompletedOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
         ],
       ),
     );

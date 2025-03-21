@@ -17,7 +17,10 @@ import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import '../../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 
 class PhoneOrderScreen2_Driver extends StatefulWidget {
-  PhoneOrderScreen2_Driver({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  PhoneOrderScreen2_Driver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   State<PhoneOrderScreen2_Driver> createState() =>
@@ -208,7 +211,7 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => OrderCancellation_ForDriver(),
+                        builder: (context) => OrderCancellation_ForDriver(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
                       ));
                 },
               ),

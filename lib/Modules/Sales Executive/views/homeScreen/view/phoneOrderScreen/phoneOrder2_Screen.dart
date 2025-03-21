@@ -15,7 +15,10 @@ import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'createPhoneOrderScreen_salesExecutive.dart';
 
 class PhoneOrder2Screen extends StatelessWidget {
-  PhoneOrder2Screen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  PhoneOrder2Screen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
   final List<String> customerTypes = [
     'Residence Customer',
     'Corporate Customer',
@@ -183,7 +186,7 @@ class PhoneOrder2Screen extends StatelessWidget {
                 ),
                 Consumer<MainProvider>(builder: (context, value, child) {
                   return value.currentPhoneOrderTab == 'Pending'
-                      ? const PendingOrdersList_salesExecutive()
+                      ?  PendingOrdersList_salesExecutive(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)
                       : value.currentPhoneOrderTab == 'Completed'
                           ? const DeliveredOrdersList_salesExecutive()
                           : ListView.separated(

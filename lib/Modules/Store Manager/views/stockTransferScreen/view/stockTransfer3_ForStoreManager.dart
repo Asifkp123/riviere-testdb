@@ -16,7 +16,10 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 // ignore: camel_case_types
 class stockTransfer3_ForStoreManager extends StatelessWidget {
-  stockTransfer3_ForStoreManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  stockTransfer3_ForStoreManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   final List<Map<String, dynamic>> accessoriesData = [
     {
@@ -180,6 +183,7 @@ class stockTransfer3_ForStoreManager extends StatelessWidget {
                       stockTransferScreenForSalesExecutive: false,
                       stockTransferScreenForStoreManagerWeb: false,
                       stockInventoryTransferScreenForStoreManagerWeb: false,
+                      addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
                     );
                   },
                 );

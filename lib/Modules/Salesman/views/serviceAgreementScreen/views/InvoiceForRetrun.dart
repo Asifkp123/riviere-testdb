@@ -15,7 +15,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:share_plus/share_plus.dart';
 
 class InvoiceFor_Retrun extends StatelessWidget {
-  const InvoiceFor_Retrun({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   InvoiceFor_Retrun({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +87,7 @@ class InvoiceFor_Retrun extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: "Continue",
                 onPressed: () {
-                  callNextReplacement(PhoneOrderScreen(), context);
+                  callNextReplacement(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                   // showDialog(
                   //   context: context,
                   //   builder: (BuildContext context) {
@@ -191,7 +194,7 @@ class InvoiceFor_Retrun extends StatelessWidget {
                   //     );
                   //   },
                   // );
-                  callNext(PhoneOrderScreen(), context);
+                  callNext(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                 },
               ),
             ),

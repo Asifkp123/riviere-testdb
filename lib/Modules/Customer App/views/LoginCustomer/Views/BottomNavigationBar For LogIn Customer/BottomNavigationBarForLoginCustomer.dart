@@ -15,7 +15,9 @@ import '../Profile/profilescreen_customer.dart';
 import '../Subscription/subScriptionLC.dart';
 
 class BottomNavigationBarForLoginCustomer extends StatelessWidget {
-  BottomNavigationBarForLoginCustomer({super.key});
+  String userId;
+  String userName;
+  BottomNavigationBarForLoginCustomer({super.key,required this.userId,required this.userName});
 
   @override
   Widget build(BuildContext context) {

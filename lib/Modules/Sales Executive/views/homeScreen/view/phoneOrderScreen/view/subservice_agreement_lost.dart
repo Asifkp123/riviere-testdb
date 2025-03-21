@@ -141,6 +141,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                             InkWell(
                               onTap: (){
                                 salesmanPro.decrementLostQuantity(customerData.fiveGallonBottle!.depositPrice);
+                                salesmanPro.lostGrandTotal();
                               },
                               child: const CircleAvatar(
                                 radius: 15,
@@ -160,6 +161,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                             InkWell(
                               onTap:(){
                                 salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData.fiveGallonBottle!.depositPrice);
+                                salesmanPro.lostGrandTotal();
                               },
                               child: const CircleAvatar(
                                 radius: 15,
@@ -412,7 +414,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                     );
                   }
               ),
-              sizedBoxHT10,
+              sizedBoxHT5,
               Consumer<SalesManProvider>(
                   builder: (context34,salesmanPro,child) {
                     return Row(
@@ -434,15 +436,15 @@ class SubserviceAgreementLost extends StatelessWidget {
                     );
                   }
               ),
-              sizedBoxHT10,
+              sizedBoxHT5,
               Consumer<SalesManProvider>(
                   builder: (context33,salesExPro,child) {
                     return ListView.builder(
-                        itemCount:salesExPro.lostAccessoriesList.where((e) => e.saleCount!=0).length,
+                        itemCount:salesExPro.getSelectedLostAgreementItems().length,
                         physics: const NeverScrollableScrollPhysics(),
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context5,int index){
-                          var item=salesExPro.lostAccessoriesList.where((e) => e.saleCount!=0).toSet().toList()[index];
+                          var item=salesExPro.getSelectedLostAgreementItems()[index];
                           return  Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
