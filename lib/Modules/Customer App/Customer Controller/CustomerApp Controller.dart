@@ -6,6 +6,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
@@ -284,9 +286,12 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addServiceRequest(BuildContext context,String customerId) async {
-    final mainProvider = Provider.of<MainProvider>(context, listen: false);
 
+  File? serviceRequestPhotoFile;
+  String serviceRequestPhotoNetwork = "";
+
+  Future<void> addServiceRequest(BuildContext context, String customerId) async {
+    final mainProvider = Provider.of<MainProvider>(context, listen: false);
 
     String complaintTitle = complaintTitleController.text.trim();
     String complaintDetails = complaintDetailsController.text.trim();
@@ -318,9 +323,13 @@ class CustomerProvider extends ChangeNotifier {
 
       Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
 
-
       String serviceRequestId = DateTime.now().millisecondsSinceEpoch.toString();
 
+      // If photo file exists but URL is empty, upload it now
+      if (serviceRequestPhotoFile != null && photoUrl.isEmpty) {
+        await uploadServiceRequestPhoto();
+        photoUrl = photoUrlController.text.trim();
+      }
 
       Map<String, dynamic> serviceRequestMap = {
         "SERVICE_REQUEST_ID": serviceRequestId,
@@ -332,7 +341,7 @@ class CustomerProvider extends ChangeNotifier {
         // Complaint details
         "COMPLAINT_TITLE": complaintTitle,
         "COMPLAINT_DETAILS": complaintDetails,
-        "PHOTO_URL": photoUrl,
+        "SERVICE_PHOTO": photoUrl,
 
         // Customer details
         "CUSTOMER_NAME": customerData["NAME"] ?? "",
@@ -344,8 +353,8 @@ class CustomerProvider extends ChangeNotifier {
         "BUILDING_NAME": customerData["BUILDING_NAME"] ?? "",
         "FLOOR": customerData["FLOOR"] ?? "",
         "ROOM_NUMBER": customerData["ROOM_NUMBER"] ?? "",
-
       };
+
 
       await db
           .collection("SERVICE_REQUESTS")
@@ -370,16 +379,19 @@ class CustomerProvider extends ChangeNotifier {
       complaintTitleController.clear();
       complaintDetailsController.clear();
       photoUrlController.clear();
-
+      serviceRequestPhotoFile = null;
+      serviceRequestPhotoNetwork = "";
+      notifyListeners();
 
       callNext(PreviousComplaintPage(), context);
 
-    } catch (e) {
+    } catch (e, stackTrace) {
       print("Error submitting service request: $e");
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      print("Stack trace: $stackTrace");
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: MaterialColors.Colors.red,
-        content: const Text("Failed to submit service request. Please try again."),
-        duration: const Duration(milliseconds: 3000),
+        content: Text("Failed to submit service request. Please try again."),
+        duration: Duration(milliseconds: 3000),
       ));
     } finally {
       // Hide loading indicator
@@ -387,35 +399,122 @@ class CustomerProvider extends ChangeNotifier {
     }
   }
 
-// Add this function to handle photo upload
 
 
+  final ImagePicker picker = ImagePicker();
+
+  bool isUploading = false;
+  Future<void> imageFromGallery(String from, String id, BuildContext context) async {
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery, imageQuality: 15);
+    if (pickedFile != null) {
+      isUploading = true;
+      notifyListeners();
+
+      serviceRequestPhotoFile = File(pickedFile.path);
+      await uploadServiceRequestPhoto();
+
+      isUploading = false;
+      notifyListeners();
+    }
+  }
 
 
-  Future<void> uploadPhoto(File imageFile) async {
+  Future<void> imageFromCamera(String from, String id, BuildContext context) async {
+    final pickedFile = await picker.pickImage(source: ImageSource.camera, imageQuality: 15);
+    if (pickedFile != null) {
+
+      isUploading = true;
+      notifyListeners();
+
+      serviceRequestPhotoFile = File(pickedFile.path);
+      await uploadServiceRequestPhoto();
+      isUploading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> retrieveLostData() async {
+    final LostDataResponse response = await picker.retrieveLostData();
+    if (response.isEmpty) {
+      return;
+    }
+    if (response.file != null) {
+
+    }
+  }
+
+  // Future<void> _cropImage(String path, String from, String id, BuildContext context) async {
+  //   final croppedFile = await ImageCropper().cropImage(
+  //     compressQuality: 10,
+  //     sourcePath: path,
+  //     aspectRatioPresets: Platform.isAndroid
+  //         ? [
+  //       CropAspectRatioPreset.square,
+  //       CropAspectRatioPreset.ratio3x2,
+  //       CropAspectRatioPreset.original,
+  //       CropAspectRatioPreset.ratio4x3,
+  //       CropAspectRatioPreset.ratio16x9,
+  //     ]
+  //         : [
+  //       CropAspectRatioPreset.square,
+  //     ],
+  //     uiSettings: [
+  //       AndroidUiSettings(
+  //           toolbarTitle: 'Cropper',
+  //           toolbarColor: MaterialColors.Colors.white,
+  //           toolbarWidgetColor: MaterialColors.Colors.black,
+  //           initAspectRatio: CropAspectRatioPreset.original,
+  //           lockAspectRatio: false
+  //       ),
+  //       IOSUiSettings(
+  //         title: 'Cropper',
+  //       )
+  //     ],
+  //   );
+  //
+  //   notifyListeners();
+  //
+  //   if (croppedFile != null) {
+  //     if (from == 'ServiceRequest') {
+  //       serviceRequestPhotoFile = File(croppedFile.path);
+  //       // Upload the file immediately
+  //       await uploadServiceRequestPhoto();
+  //     }
+  //   }
+  //
+  //   notifyListeners();
+  // }
+
+  Future<void> uploadServiceRequestPhoto() async {
     try {
-      // Generate a unique filename
-      String fileName = 'service_requests/${DateTime
-          .now()
-          .millisecondsSinceEpoch}.jpg';
+      if (serviceRequestPhotoFile == null) {
+        isUploading = false;
+        notifyListeners();
+        return;
+      }
+
+      String fileName = 'service_requests/${DateTime.now().millisecondsSinceEpoch}.jpg';
 
       // Create a reference to the Firebase Storage location
       firebase_storage.Reference ref = firebase_storage.FirebaseStorage.instance
           .ref().child(fileName);
 
       // Upload the file
-      await ref.putFile(imageFile);
+      await ref.putFile(serviceRequestPhotoFile!);
 
       // Get the download URL
       String downloadURL = await ref.getDownloadURL();
 
       // Set the URL to the controller
       photoUrlController.text = downloadURL;
+      serviceRequestPhotoNetwork = downloadURL;
 
       // Notify listeners to update UI
       notifyListeners();
     } catch (e) {
       print("Error uploading image: $e");
+      isUploading = false;
+      notifyListeners();
       // Handle error
     }
   }

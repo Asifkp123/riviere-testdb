@@ -385,8 +385,8 @@ class MyApp extends StatelessWidget {
             // home: OfferDetails(),
             //      home: const LoopScreen(),home: const SplashScreenForSalesMan(),
             //     home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
-            //    home: SplashscreenCustomerApp(),
-            home: LoginScreen_CustomerCare(),
+                home: SplashscreenCustomerApp(),
+            // home: LoginScreen_CustomerCare(),
           );
         });
   }

@@ -132,12 +132,8 @@ class ServiceRequestForCustomer extends StatelessWidget {
                         ),
                         sizedBoxHT16,
                         InkWell(
-                          onTap: () async {
-                            final image = await ImagePicker().pickImage(source: ImageSource.gallery);
-                            if (image != null) {
-                              await serviceProvider.uploadPhoto(
-                                  File(image.path));
-                            }
+                          onTap: () {
+                            showBottomSheet(context, 'ServiceRequest', customerId,serviceProvider);
                           },
                           child: Container(
                             height: height / 7,
@@ -146,23 +142,40 @@ class ServiceRequestForCustomer extends StatelessWidget {
                               color: whiteFFFF,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(color: whiteFFFF),
-                              boxShadow: [
+                              boxShadow: const [
                                 BoxShadow(
                                   color: whiteEBEB,
                                   blurRadius: 6,
                                   spreadRadius: -0.25,
-                                  offset: const Offset(0, 4),
+                                  offset: Offset(0, 4),
                                 ),
                               ],
                             ),
-                            child: Column(
+                            child:  serviceProvider.isUploading
+                                ? const Center(
+                              child: CircularProgressIndicator(
+                                color: Colors.blue,
+                                strokeWidth: 3,
+                              ),
+                            )
+                                :serviceProvider.serviceRequestPhotoFile != null
+                                ? ClipRRect(
+                              borderRadius: BorderRadius.circular(20),
+                              child: Image.file(
+                                serviceProvider.serviceRequestPhotoFile!,
+                                fit: BoxFit.cover,
+                                width: 120,
+                                height: height / 7,
+                              ),
+                            )
+                                : Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Image.asset(
                                   "assets/images/add_photo_alternate.png",
                                   scale: 4,
                                 ),
-                                Text_Widget(
+                                const Text_Widget(
                                   text: "Upload Photo",
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
@@ -216,7 +229,7 @@ class ServiceRequestForCustomer extends StatelessWidget {
                 // Submit Button
         Expanded(
           child: serviceProvider.serviceRequestLoad
-              ? Center(child: CircularProgressIndicator()) // Show loading indicator when submitting
+              ? const Center(child: CircularProgressIndicator()) // Show loading indicator when submitting
               : RoundedBlueButton(
             width: MediaQuery.of(context).size.width / 2.1,
             text: "Submit",
@@ -231,6 +244,58 @@ class ServiceRequestForCustomer extends StatelessWidget {
       ),
     );
   }
+
+  void showBottomSheet(
+      BuildContext context,
+      String from,
+      String id,
+      CustomerProvider customer,
+      ) {
+    showModalBottomSheet(
+        elevation: 10,
+        backgroundColor: Colors.white,
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(10.0),
+              topRight: Radius.circular(10.0),
+            )
+        ),
+        context: context,
+        builder: (BuildContext bc) {
+          return SafeArea(
+            child: Wrap(
+              children: <Widget>[
+                ListTile(
+                    leading: const Icon(
+                      Icons.camera_enhance_sharp,
+                    ),
+                    title: const Text(
+                      'Camera',
+                    ),
+                    onTap: () => {
+                      customer.imageFromCamera(from, id, context),
+                      Navigator.pop(context)
+                    }
+                ),
+                ListTile(
+                    leading:  Icon(
+                      Icons.photo,
+                    ),
+                    title: const Text(
+                      'Gallery',
+                    ),
+                    onTap: () => {
+                      customer.imageFromGallery(from, id, context),
+                      Navigator.pop(context),
+                    }
+                ),
+              ],
+            ),
+          );
+        }
+    );
+  }
+
 }
 
 class CustomTextFormField_Widget extends StatelessWidget {
