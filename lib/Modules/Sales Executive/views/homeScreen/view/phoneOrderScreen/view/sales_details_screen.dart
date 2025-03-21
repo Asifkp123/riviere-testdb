@@ -434,7 +434,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           return InkWell(
                             onTap: () {
                               agreementPro.onCategorySelected("Extra");
-                              // salesmanPro.clearExtraAgreementControllers();
+                              salesmanPro.clearExtraAgreementControllers();
                               callNext(ServiceAgreementSubscreen(customerData: customerData,), context);
                             },
                             child: PrimaryButtonWithIcon_Widget(
@@ -453,84 +453,92 @@ class SalesDetailsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              salesDetailsProvider.showServiveAgreementUpdate == true
-                  ? Column(
-                      children: [
-                        sizedBoxHT15,
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 11, vertical: 23),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(24)),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: "Service Agreement",
-                                    fontSize: 15,
-                                    color: blue3F9D,
-                                    fontweight: wt500,
-                                  ),
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 11, vertical: 6),
-                                    decoration: BoxDecoration(
-                                        border: Border.all(
-                                            color: blue3F9D, width: 0.5),
-                                        borderRadius:
-                                            BorderRadius.circular(11)),
-                                    child: Row(
-                                      children: [
-                                        Image.asset(
-                                          "assets/images/pdf_Img.png",
-                                          scale: 2.3,
-                                        ),
-                                        sizedBoxWT3,
-                                        Text_Widget(
-                                          text: "Download PDF",
-                                          fontSize: 15,
-                                          color: blue3F9D,
-                                          fontweight: wt500,
-                                        ),
-                                      ],
-                                    ),
-                                  )
-                                ],
-                              ),
-                              sizedBoxHT10,
-                              Row(
-                                children: [
-                                  Text_Widget(
-                                    text: "Existing Agreement Upgraded",
-                                    fontSize: 13,
-                                    color: black0000,
-                                    fontweight: wt400,
-                                  ),
-                                  sizedBoxWT5,
-                                  const CircleAvatar(
-                                    radius: 7,
-                                    backgroundColor: greenE100,
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.check,
-                                        size: 10,
-                                        color: whiteFFFF,
-                                      ),
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )
-                  : const SizedBox(),
+                   // Consumer<SalesManProvider>(
+                   //   builder: (context32,salesmanPro,child) {
+                   //     return !salesmanPro.showAgreementPdf?
+                   //       Column(
+                   //        children: [
+                   //          sizedBoxHT15,
+                   //          Container(
+                   //            padding: const EdgeInsets.symmetric(
+                   //                horizontal: 11, vertical: 23),
+                   //            decoration: BoxDecoration(
+                   //                color: whiteFFFF,
+                   //                borderRadius: BorderRadius.circular(24)),
+                   //            child: Column(
+                   //              crossAxisAlignment: CrossAxisAlignment.start,
+                   //              children: [
+                   //                Row(
+                   //                  mainAxisAlignment:
+                   //                      MainAxisAlignment.spaceBetween,
+                   //                  children: [
+                   //                    Text_Widget(
+                   //                      text: "Service Agreement",
+                   //                      fontSize: 15,
+                   //                      color: blue3F9D,
+                   //                      fontweight: wt500,
+                   //                    ),
+                   //                    InkWell(
+                   //                      onTap: (){
+                   //
+                   //                      },
+                   //                      child: Container(
+                   //                        padding: const EdgeInsets.symmetric(
+                   //                            horizontal: 11, vertical: 6),
+                   //                        decoration: BoxDecoration(
+                   //                            border: Border.all(
+                   //                                color: blue3F9D, width: 0.5),
+                   //                            borderRadius:
+                   //                                BorderRadius.circular(11)),
+                   //                        child: Row(
+                   //                          children: [
+                   //                            Image.asset(
+                   //                              "assets/images/pdf_Img.png",
+                   //                              scale: 2.3,
+                   //                            ),
+                   //                            sizedBoxWT3,
+                   //                            Text_Widget(
+                   //                              text: "Download PDF",
+                   //                              fontSize: 15,
+                   //                              color: blue3F9D,
+                   //                              fontweight: wt500,
+                   //                            ),
+                   //                          ],
+                   //                        ),
+                   //                      ),
+                   //                    )
+                   //                  ],
+                   //                ),
+                   //                sizedBoxHT10,
+                   //                Row(
+                   //                  children: [
+                   //                    Text_Widget(
+                   //                      text: "Existing Agreement Upgraded",
+                   //                      fontSize: 13,
+                   //                      color: black0000,
+                   //                      fontweight: wt400,
+                   //                    ),
+                   //                    sizedBoxWT5,
+                   //                    const CircleAvatar(
+                   //                      radius: 7,
+                   //                      backgroundColor: greenE100,
+                   //                      child: Center(
+                   //                        child: Icon(
+                   //                          Icons.check,
+                   //                          size: 10,
+                   //                          color: whiteFFFF,
+                   //                        ),
+                   //                      ),
+                   //                    )
+                   //                  ],
+                   //                ),
+                   //              ],
+                   //            ),
+                   //          ),
+                   //        ],
+                   //      ):const SizedBox();
+                   //   }
+                   // ),
               const CoupenRedeemedContainerWidget(),
               sizedBoxHT16,
               Container(

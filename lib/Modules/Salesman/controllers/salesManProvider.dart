@@ -23,17 +23,24 @@ class SalesManProvider extends ChangeNotifier{
     salesExecutiveProvider = newProvider;
     notifyListeners();
   }
+
    Future<Map<String, String?>> getUserData() async {
      final prefs = await SharedPreferences.getInstance();
 
      String? userId = prefs.getString('userId');
      String? userName = prefs.getString('userName');
      String? phoneNumber = prefs.getString('phoneNumber');
+     String? route =  prefs.getString('route');
+     String? region =   prefs.getString('region');
+     String? regionId = prefs.getString('regionId');
 
      return {
        'userId': userId,
        'userName': userName,
        'phoneNumber': phoneNumber,
+       'route': route,
+       'region': region,
+       'regionId': regionId,
      };
    }
 
@@ -518,16 +525,21 @@ clearSaleDetailsControllers(){
   lostAgreementGrandTotal=0;
   cancelAgreementGrandTotal=0;
   dsrSaleCount=0;
+  isAgreementGenerated=false;
   for(var element in petBottlesWithTissueList){
     element.isSelected=false;
     element.salesCount=0;
   }
      notifyListeners();
 }
+notifySalesShowCount(CustomerDetailsModel customerData){
+  showDSRSaleCount=customerData.dsrBottles;
+  notifyListeners();
+}
 salesDetailsGrandTotalSum(CustomerDetailsModel customerData){
   salesDetailsGrandTotal=0;
   double productTotal=petBottlesWithTissueList.where((e)=>e.isSelected).fold(0.0, (total, product) => total + product.price*product.salesCount);
-  salesDetailsGrandTotal=(customerData.customerPrice*dsrSaleCount+productTotal+extraAgreementGrandTotal+returnAgreementGrandTotal+cancelAgreementGrandTotal)-lostAgreementGrandTotal;
+  salesDetailsGrandTotal=(customerData.customerPrice*dsrSaleCount+productTotal+extraAgreementGrandTotal+returnAgreementGrandTotal+cancelAgreementGrandTotal+lostAgreementGrandTotal);
   notifyListeners();
 
 }
@@ -590,6 +602,12 @@ salesDetailsGrandTotalSum(CustomerDetailsModel customerData){
      item.isSelected=false;
      notifyListeners();
    }
+
+   bool isAgreementGenerated=false;
+notifyAgreementPdf(bool value){
+  isAgreementGenerated=value;
+  notifyListeners();
+}
 /// important part of salesman
 
 addDailySales(CustomerDetailsModel customerData) async {
@@ -1015,7 +1033,6 @@ notifyListeners();
      lostAgreementGrandTotal = totalAccessoriesAmount +lostFiveGallonTotalPrice;
      notifyListeners();
    }
-
 /// return service agreements
 List<ProductsModel>returnAccessoriesList=[];
    int fiveGallonReturnQuantity=0;
@@ -1317,7 +1334,9 @@ clearExtraAgreementControllers(){
 
    verifyAgreementOtp(BuildContext context,String enteredOtp,String agreementType,CustomerDetailsModel customerData ){
     if(otpNumber==enteredOtp){
+      notifyAgreementPdf(true);
       salesDetailsGrandTotalSum(customerData);
+      dsrSaleCount=0;
       switch(agreementType){
         case "Cancel":
           cancelReturnGrandTotal(customerData);
@@ -1354,6 +1373,8 @@ clearExtraAgreementControllers(){
      notifyListeners();
    }
    verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData){
+     dsrSaleCount=0;
+     notifyAgreementPdf(true);
      salesDetailsGrandTotalSum(customerData);
      switch(agreementType){
        case "Cancel":

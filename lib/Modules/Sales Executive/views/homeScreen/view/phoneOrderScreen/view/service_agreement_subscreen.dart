@@ -43,10 +43,10 @@ class ServiceAgreementSubscreen extends StatelessWidget {
         return Scaffold(
           backgroundColor: whiteF7F7,
           appBar: Appbar_Widget(title: "Service Agreement", height: height / 15,onBackPressed: (){
-            // salesmanPro.clearLostControllers();
-            // salesmanPro.clearReturnControllers();
-            // salesmanPro.clearExtraAgreementControllers();
-            // salesmanPro.clearCancelAgreement();
+            salesmanPro.clearLostControllers();
+            salesmanPro.clearReturnControllers();
+            salesmanPro.clearExtraAgreementControllers();
+            salesmanPro.clearCancelAgreement();
             finish(context);
           },),
           body: Consumer<ServiceAgreementProvider>(
@@ -104,7 +104,10 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                         text: 'Cancel',
                         fontSize: font14,
                         onPressed: () {
-                          // salesmanPro.clearExtraAgreementControllers();
+                          salesmanPro.clearLostControllers();
+                          salesmanPro.clearReturnControllers();
+                          salesmanPro.clearExtraAgreementControllers();
+                          salesmanPro.clearCancelAgreement();
                           back(context);
                         },
                       ),
@@ -116,7 +119,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                           return PrimaryButton_Widget(
                             text: 'Get OTP',
                             fontSize: font14,
-                                            onPressed: salesmanPro.isOtpLoading
+                            onPressed: salesmanPro.isOtpLoading
                           ? null :() {
                               switch(provider.serviceAgreementCategory){
                                 case "Extra":
@@ -220,17 +223,17 @@ class ServiceAgreementSubscreen extends StatelessWidget {
     return Consumer2<ServiceAgreementProvider,SalesManProvider>(
       builder: (context33,provider,salesmanPro,child) {
         return InkWell(
-          onTap: () {
+          onTap: () async {
             switch(provider.serviceAgreementCategory){
               case "Extra":
                 salesmanPro.clearExtraAgreementControllers();
                 break;
               case "Return":
-                salesmanPro.setReturnAccessoriesList(customerData);
+                await salesmanPro.setReturnAccessoriesList(customerData);
                 salesmanPro.clearReturnControllers();
                 break;
                 case "Lost":
-                  salesmanPro.setLostAccessoriesList(customerData);
+                  await salesmanPro.setLostAccessoriesList(customerData);
                   salesmanPro.clearLostControllers();
                   break;
               default:
