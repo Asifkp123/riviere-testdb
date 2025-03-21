@@ -625,7 +625,7 @@ class Dailyfinalclosingscreen extends StatelessWidget {
                             builder: (context) =>
                                 AlertBox_ProcessCompletedForStoreOperator(
                                   onCancel: () {
-                                    callNext(NavBar_storeOparator(), context);
+                                    callNext(NavBar_storeOparator(addedByPhone: "",addedById: "",addedByName: "",), context);
                                   },
                                   onConfirm: ()async {
 
@@ -633,7 +633,7 @@ class Dailyfinalclosingscreen extends StatelessWidget {
                                        value.updateTransferStatus(transferId, "Approval Pending");
                                     }
                                     Future.delayed(Duration(milliseconds: 500), () {
-                                      callNextReplacement(NavBar_storeOparator(), context);
+                                      callNext(NavBar_storeOparator(addedByPhone: "",addedById: "",addedByName: "",), context);
                                     });
                                   },
                                 ),
