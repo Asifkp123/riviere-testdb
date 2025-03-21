@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/cancel_service_agreement_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/extra_service_agreement_screen.dart';
@@ -37,9 +38,9 @@ class ServiceAgremenScreen extends StatelessWidget {
                       onPressed: () {
                         Navigator.pop(context);
                       },
-                      icon: Icon(Icons.keyboard_arrow_left)),
+                      icon: const Icon(Icons.keyboard_arrow_left)),
                   sizedBoxWT20,
-                  Text_Widget(
+                  const Text_Widget(
                       text: "Service Agreement",
                       fontSize: 14,
                       fontweight: FontWeight.w600)
@@ -47,13 +48,29 @@ class ServiceAgremenScreen extends StatelessWidget {
               ),
             ),
             sizedBoxHT16,
-            ServiceAgreementScreenTabBar(
-              tabNames: ["New", "Extra", "Return", "Lost", "Cancel"],
-              onCategorySelected: (selectedCategory) {
-                categoryModel.selectCategory(selectedCategory);
-              },
+            Consumer<CustomerCareWebMainProvider>(
+              builder: (context,extraProvider,child) {
+                return ServiceAgreementScreenTabBar(
+                  tabNames: const ["New", "Extra", "Return", "Lost", "Cancel"],
+                  onCategorySelected: (selectedCategory) {
+                    categoryModel.selectCategory(selectedCategory);
+
+                    if (selectedCategory == "Extra") {
+                      extraProvider.fetchExtraAgreements();
+                    }
+                  if (selectedCategory == "Return") {
+                  extraProvider.fetchReturnAgreements();
+                  }
+                    if (selectedCategory == "Lost") {
+                      extraProvider.fetchLostAgreements();
+                    }
+
+                  },
+
+                );
+              }
             ),
-            SizedBox(
+            const SizedBox(
               height: 32,
             ),
             Expanded(
@@ -61,17 +78,17 @@ class ServiceAgremenScreen extends StatelessWidget {
                 builder: (context) {
                   switch (categoryModel.selectedCategory) {
                     case "New":
-                      return NewServiceAgreementScreen(); // Replace with your actual widget
+                      return const NewServiceAgreementScreen();
                     case "Extra":
-                      return ExtraServiceAgreementScreen(); // Replace with your actual widget
+                      return const ExtraServiceAgreementScreen();
                     case "Return":
-                      return ReturnServiceAgreementScreen(); // Replace with your actual widget
+                      return const ReturnServiceAgreementScreen();
                     case "Lost":
-                      return LostServiceAgreementScreen(); // Replace with your actual widget
+                      return const LostServiceAgreementScreen();
                     case "Cancel":
-                      return CancelServiceAgreementScreen(); // Replace with your actual widget
+                      return const CancelServiceAgreementScreen();
                     default:
-                      return NewServiceAgreementScreen(); // Fallback widget
+                      return const NewServiceAgreementScreen();
                   }
                 },
               ),

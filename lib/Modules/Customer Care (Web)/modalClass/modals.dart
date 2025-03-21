@@ -33,3 +33,44 @@ class PhoneOrderDetailsClass{
       this.orderTime,
       );
 }
+
+class ServiceAgreementModel {
+  final String agreementId;
+  final String agreementType;
+  final String customerId;
+  final String customerName;
+  final String customerPhone;
+  final String route;
+  final String region;
+  final String buildingName;
+  final String buildingNumber;
+  final String addedById;
+  final String addedByName;
+  final double totalPrice;
+  final int addedByDateMillis;
+  final Map<String, dynamic>? products;
+  final Map<String, dynamic>? fiveGallonBottle;
+
+  ServiceAgreementModel({
+    required this.agreementId,
+    required this.agreementType,
+    required this.customerId,
+    required this.customerName,
+    required this.customerPhone,
+    required this.route,
+    required this.region,
+    required this.buildingName,
+    required this.buildingNumber,
+    required this.addedById,
+    required this.addedByName,
+    required this.totalPrice,
+    required this.addedByDateMillis,
+    this.products,
+    this.fiveGallonBottle,
+  });
+
+  @override
+  String toString() {
+    return 'ServiceAgreementModel(customerId: $customerId, customerName: $customerName, customerPhone: $customerPhone, addedByDateMillis: $addedByDateMillis, totalPrice: $totalPrice, region: $region, route: $route)';
+  }
+}
