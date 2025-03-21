@@ -4,9 +4,9 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 
 class CustomerDetailsModel {
   final String addedByName;
-   final String ? addedById;
-  final String ?addedByPhone;
-  final String ? addedByType;
+  final String? addedById;
+  final String? addedByPhone;
+  final String? addedByType;
   final String enquiryId;
   final String customerId;
   final String name;
@@ -60,6 +60,7 @@ class CustomerDetailsModel {
   double totalAmount;
   int dsrBottles;
   final DateTime? lastServiceDate;
+
   CustomerDetailsModel({
     required this.addedByName,
     required this.enquiryId,
@@ -115,11 +116,12 @@ class CustomerDetailsModel {
     this.fiveGallonBottle,
     this.products = const {},
     this.coupons = const {},
-    this.totalAmount=0,
-    this.dsrBottles=0,
+    this.totalAmount = 0,
+    this.dsrBottles = 0,
     this.lastServiceDate,
   });
-// Factory method to create a dummy CustomerDetailsModel for testing
+
+  // Factory method to create a dummy CustomerDetailsModel for testing
   factory CustomerDetailsModel.dummy() {
     return CustomerDetailsModel(
       addedByName: 'John Smith',
@@ -206,10 +208,263 @@ class CustomerDetailsModel {
         ),
       },
       totalAmount: 124.0,
-      dsrBottles: 1, regionId: 'R1739871714485000',
-      lastServiceDate:DateTime.now(),
+      dsrBottles: 1,
+      regionId: 'R1739871714485000',
+      lastServiceDate: DateTime.now(),
     );
   }
+
+  // Enhanced copyWith method to update specific fields
+  CustomerDetailsModel copyWith({
+    String? addedByName,
+    String? addedById,
+    String? addedByPhone,
+    String? addedByType,
+    String? enquiryId,
+    String? customerId,
+    String? name,
+    String? phone,
+    String? classification,
+    String? isBachelor,
+    String? isExistingCustomer,
+    double? customerPrice,
+    String? buildingName,
+    String? buildingNumber,
+    String? location,
+    String? region,
+    String? regionId,
+    String? route,
+    String? floor,
+    String? roomNumber,
+    DateTime? followUpDate,
+    String? whatsappNumber,
+    String? email,
+    String? buildingLocation,
+    String? streetName,
+    String? mainRoad,
+    String? landMark,
+    String? serviceDay,
+    double? latitude,
+    double? longitude,
+    int? requiredBottles,
+    int? noOfDispensers,
+    String? previousSupplier,
+    double? currentPrice,
+    int? weeklyConsumption,
+    String? dndStatus,
+    String? remarks,
+    String? authorityName,
+    String? designation,
+    String? staffPhone,
+    String? paymentMode,
+    String? paymentTerm,
+    String? creditLimit,
+    String? paymentType,
+    String? customerStatus,
+    DateTime? vacationFrom,
+    DateTime? vacationTo,
+    String? vacationRemarks,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    List<FollowUpHistoryModel>? followUpHistoryList,
+    FiveGallonBottleModel? fiveGallonBottle,
+    Map<String, dynamic>? products,
+    Map<String, dynamic>? coupons,
+    double? totalAmount,
+    int? dsrBottles,
+    DateTime? lastServiceDate,
+  }) {
+    return CustomerDetailsModel(
+      addedByName: addedByName ?? this.addedByName,
+      addedById: addedById ?? this.addedById,
+      addedByPhone: addedByPhone ?? this.addedByPhone,
+      addedByType: addedByType ?? this.addedByType,
+      enquiryId: enquiryId ?? this.enquiryId,
+      customerId: customerId ?? this.customerId,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      classification: classification ?? this.classification,
+      isBachelor: isBachelor ?? this.isBachelor,
+      isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
+      customerPrice: customerPrice ?? this.customerPrice,
+      buildingName: buildingName ?? this.buildingName,
+      buildingNumber: buildingNumber ?? this.buildingNumber,
+      location: location ?? this.location,
+      region: region ?? this.region,
+      regionId: regionId ?? this.regionId,
+      route: route ?? this.route,
+      floor: floor ?? this.floor,
+      roomNumber: roomNumber ?? this.roomNumber,
+      followUpDate: followUpDate ?? this.followUpDate,
+      whatsappNumber: whatsappNumber ?? this.whatsappNumber,
+      email: email ?? this.email,
+      buildingLocation: buildingLocation ?? this.buildingLocation,
+      streetName: streetName ?? this.streetName,
+      mainRoad: mainRoad ?? this.mainRoad,
+      landMark: landMark ?? this.landMark,
+      serviceDay: serviceDay ?? this.serviceDay,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      requiredBottles: requiredBottles ?? this.requiredBottles,
+      noOfDispensers: noOfDispensers ?? this.noOfDispensers,
+      previousSupplier: previousSupplier ?? this.previousSupplier,
+      currentPrice: currentPrice ?? this.currentPrice,
+      weeklyConsumption: weeklyConsumption ?? this.weeklyConsumption,
+      dndStatus: dndStatus ?? this.dndStatus,
+      remarks: remarks ?? this.remarks,
+      authorityName: authorityName ?? this.authorityName,
+      designation: designation ?? this.designation,
+      staffPhone: staffPhone ?? this.staffPhone,
+      paymentMode: paymentMode ?? this.paymentMode,
+      paymentTerm: paymentTerm ?? this.paymentTerm,
+      creditLimit: creditLimit ?? this.creditLimit,
+      paymentType: paymentType ?? this.paymentType,
+      customerStatus: customerStatus ?? this.customerStatus,
+      vacationFrom: vacationFrom ?? this.vacationFrom,
+      vacationTo: vacationTo ?? this.vacationTo,
+      vacationRemarks: vacationRemarks ?? this.vacationRemarks,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      followUpHistoryList: followUpHistoryList ?? List.from(this.followUpHistoryList),
+      fiveGallonBottle: fiveGallonBottle ?? this.fiveGallonBottle,
+      products: products != null ? Map.from(products) : Map.from(this.products),
+      coupons: coupons != null ? Map.from(coupons) : Map.from(this.coupons),
+      totalAmount: totalAmount ?? this.totalAmount,
+      dsrBottles: dsrBottles ?? this.dsrBottles,
+      lastServiceDate: lastServiceDate ?? this.lastServiceDate,
+    );
+  }
+
+  // Method to create a deep clone of CustomerDetailsModel
+  CustomerDetailsModel clone() {
+    // Create a deep copy of followUpHistoryList
+    final List<FollowUpHistoryModel> clonedFollowUpHistory =
+    followUpHistoryList.map((history) =>
+        FollowUpHistoryModel(
+          history.remark,
+          DateTime.fromMillisecondsSinceEpoch(history.followUpDate.millisecondsSinceEpoch),
+          DateTime.fromMillisecondsSinceEpoch(history.addedDate.millisecondsSinceEpoch),
+        )
+    ).toList();
+
+    // Deep copy of fiveGallonBottle if not null
+    FiveGallonBottleModel? clonedFiveGallonBottle;
+    if (fiveGallonBottle != null) {
+      clonedFiveGallonBottle = FiveGallonBottleModel(
+        deposit: fiveGallonBottle!.deposit,
+        facility: fiveGallonBottle!.facility,
+        totalPrice: fiveGallonBottle!.totalPrice,
+        totalCount: fiveGallonBottle!.totalCount,
+        depositPrice: fiveGallonBottle!.depositPrice,
+        facilityPrice: fiveGallonBottle!.facilityPrice,
+      );
+    }
+
+    // Deep copy of products
+    final Map<String, dynamic> clonedProducts = {};
+    products.forEach((key, value) {
+      if (value is ProductsModel) {
+        clonedProducts[key] = ProductsModel(
+          productId: value.productId,
+          productName: value.productName,
+          price: value.price,
+          quantity: value.quantity,
+          plans: value.plans,
+        );
+      }
+    });
+
+    // Deep copy of coupons
+    final Map<String, dynamic> clonedCoupons = {};
+    coupons.forEach((key, value) {
+      if (value is CouponModel) {
+        clonedCoupons[key] = CouponModel(
+          couponId: value.couponId,
+          name: value.name,
+          price: value.price,
+          symbol: value.symbol,
+          offerPrice: value.offerPrice,
+          offer: value.offer,
+          region: value.region,
+          offerPercentage: value.offerPercentage,
+          isSelected: value.isSelected,
+        );
+      }
+    });
+
+    return CustomerDetailsModel(
+      addedByName: addedByName,
+      addedById: addedById,
+      addedByPhone: addedByPhone,
+      addedByType: addedByType,
+      enquiryId: enquiryId,
+      customerId: customerId,
+      name: name,
+      phone: phone,
+      classification: classification,
+      isBachelor: isBachelor,
+      isExistingCustomer: isExistingCustomer,
+      customerPrice: customerPrice,
+      buildingName: buildingName,
+      buildingNumber: buildingNumber,
+      location: location,
+      region: region,
+      regionId: regionId,
+      route: route,
+      floor: floor,
+      roomNumber: roomNumber,
+      followUpDate: followUpDate != null
+          ? DateTime.fromMillisecondsSinceEpoch(followUpDate!.millisecondsSinceEpoch)
+          : null,
+      whatsappNumber: whatsappNumber,
+      email: email,
+      buildingLocation: buildingLocation,
+      streetName: streetName,
+      mainRoad: mainRoad,
+      landMark: landMark,
+      serviceDay: serviceDay,
+      latitude: latitude,
+      longitude: longitude,
+      requiredBottles: requiredBottles,
+      noOfDispensers: noOfDispensers,
+      previousSupplier: previousSupplier,
+      currentPrice: currentPrice,
+      weeklyConsumption: weeklyConsumption,
+      dndStatus: dndStatus,
+      remarks: remarks,
+      authorityName: authorityName,
+      designation: designation,
+      staffPhone: staffPhone,
+      paymentMode: paymentMode,
+      paymentTerm: paymentTerm,
+      creditLimit: creditLimit,
+      paymentType: paymentType,
+      customerStatus: customerStatus,
+      vacationFrom: vacationFrom != null
+          ? DateTime.fromMillisecondsSinceEpoch(vacationFrom!.millisecondsSinceEpoch)
+          : null,
+      vacationTo: vacationTo != null
+          ? DateTime.fromMillisecondsSinceEpoch(vacationTo!.millisecondsSinceEpoch)
+          : null,
+      vacationRemarks: vacationRemarks,
+      createdAt: createdAt != null
+          ? DateTime.fromMillisecondsSinceEpoch(createdAt!.millisecondsSinceEpoch)
+          : null,
+      updatedAt: updatedAt != null
+          ? DateTime.fromMillisecondsSinceEpoch(updatedAt!.millisecondsSinceEpoch)
+          : null,
+      followUpHistoryList: clonedFollowUpHistory,
+      fiveGallonBottle: clonedFiveGallonBottle,
+      products: clonedProducts,
+      coupons: clonedCoupons,
+      totalAmount: totalAmount,
+      dsrBottles: dsrBottles,
+      lastServiceDate: lastServiceDate != null
+          ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
+          : null,
+    );
+  }
+
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
   factory CustomerDetailsModel.fromMap(Map<String, dynamic> map, String id) {
     List<FollowUpHistoryModel>? followUpHistory;
@@ -267,8 +522,8 @@ class CustomerDetailsModel {
       addedByName: map['ADDED_BY_NAME'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
       customerId: map['CUSTOMER_ID']?? '',
-      name: map['NAME'] ?? '',
-      phone: map['PHONE'] ?? id,
+      name: map['CUSTOMER_NAME'] ?? '',
+      phone: map['CUSTOMER_PHONE'] ?? id,
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
@@ -277,7 +532,7 @@ class CustomerDetailsModel {
       buildingNumber: map['BUILDING_NUMBER'] ?? '',
       location: map['LOCATION'] ?? '',
       region: map['REGION'] ?? '',
-      route: map['ROUTE'] ?? '',
+      route: map['ROUTE_NUMBER'] ?? '',
       floor: map['FLOOR'] ?? '',
       roomNumber: map['ROOM_NUMBER'] ?? '',
       followUpDate: map['FOLLOW_UP_DATE'] != null
@@ -341,8 +596,8 @@ class CustomerDetailsModel {
       'ADDED_BY_NAME': addedByName,
       'ENQUIRY_ID': enquiryId,
       'CUSTOMER_ID': customerId,
-      'NAME': name,
-      'PHONE': phone,
+      'CUSTOMER_NAME': name,
+      'CUSTOMER_PHONE': phone,
       'CUSTOMER_CATEGORY': classification,
       'CUSTOMER_BACHELOR': isBachelor,
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
@@ -351,7 +606,7 @@ class CustomerDetailsModel {
       'BUILDING_NUMBER': buildingNumber,
       'LOCATION': location,
       'REGION': region,
-      'ROUTE': route,
+      'ROUTE_NUMBER': route,
       'FLOOR': floor,
       'ROOM_NUMBER': roomNumber,
       'FOLLOW_UP_DATE': followUpDate != null ? Timestamp.fromDate(followUpDate!) : null,

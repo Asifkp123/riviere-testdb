@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -9,729 +10,727 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
+import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 
 class InventoryStoreOperator extends StatelessWidget {
   InventoryStoreOperator({super.key});
+  TextEditingController routeController = TextEditingController();
+  bool isInitialized = false;
 
-  List<String> generateRoutes() {
-    // Generate the list of routes
-    List<String> routes = List.generate(
-      55,
-          (index) => 'Route-${101 + index}',
-    );
+  @override
+  Widget build(BuildContext context) {
 
-    // Set the first element to "All"
-    routes[0] = 'All';
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!isInitialized) {
+        final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
-    return routes;
-  }
-
-  List<String> allColumns = [
-    'Date',
-    'Time',
-    'Route',
-    'Loaded',
-    'Unloaded',
-    // 'Balance'
-  ];
-  List<List<String>> allRows = [
-    ['30/09/2024', '08:00 AM', 'Route-121', '200', ''],
-    ['30/09/2024', '08:05 AM', 'Route-121', '', ''],
-    ['30/09/2024', '08:10 AM', 'Route-122', '180', ''],
-    ['30/09/2024', '08:15 AM', 'Route-122', '', ''],
-    ['30/09/2024', '08:20 AM', 'Route-123', '150', ''],
-    ['30/09/2024', '08:25 AM', 'Route-123', '', ''],
-    ['30/09/2024', '08:30 AM', 'Route-124', '180', ''],
-    ['30/09/2024', '08:35 AM', 'Route-124', '', ''],
-    ['30/09/2024', '08:40 AM', 'Route-125', '210', ''],
-    ['30/09/2024', '08:45 AM', 'Route-125', '', ''],
-    ['Total', '', '', '920', '0'],
-  ];
-
-  List<DataRow> buildDataRows(List<List<String>> rowData, int columnCount) {
-    return rowData.asMap().map((index, row) {
-      // Truncate the row if it exceeds the expected column count
-      if (row.length > columnCount - 1) {
-        row = row.sublist(0, columnCount - 1);
+        final DateTime today = DateTime.now();
+        provider.fromDate = today;
+        provider.toDate = today;
+        provider.getTransferReport();
+        isInitialized = true;
       }
+    });
+    final width = MediaQuery.of(context).size.width;
+    return Consumer<DbProviderForStoreOperator>(
+      builder: (context1,value1,child) {
+        List<String> allColumns = [
+          'Date',
+          'Time',
+          if (value1.selectedOptionForReport == 'SalesExecutive') "SalesExecutive",
+          'Loaded',
+          'Unloaded',
+        ];
+        return Scaffold(
+          backgroundColor: whiteF4F4,
+          body: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [sizedBoxHT10,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: _buildDateField('From Date', true, context),
+                      ),
+                      sizedBoxWT10,
+                      Expanded(
+                        child: _buildDateField('To Date', false, context),
+                      ),
+                    ],
+                  ),
+                  sizedBoxHT10,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
 
-      // Pad the row if it's shorter than the expected column count
-      while (row.length < columnCount - 1) {
-        row.add(""); // Add empty strings to match the column count
-      }
+                      // Products DropDown ..............
 
-      // Determine if the current row is a footer row
-      bool isFooterRow = row[0] == 'Total'; // Adjust condition as needed
+                      Expanded(
+                        flex: 3,
+                        child: Consumer<DbProviderForStoreOperator>(
+                          builder: (context, productProvider, _) {
+                            return Container(
+                              height: 46,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Autocomplete<String>(
+                                optionsBuilder: (TextEditingValue textEditingValue) {
+                                  if (textEditingValue.text.isEmpty) {
+                                    return productProvider.productNamesListForReport;
+                                  }
+                                  return productProvider.productNamesListForReport
+                                      .where((productName) =>
+                                      productName.toLowerCase().contains(textEditingValue.text.toLowerCase()))
+                                      .toList();
+                                },
+                                displayStringForOption: (String option) => option,
+                                fieldViewBuilder: (BuildContext context, TextEditingController fieldTextEditingController,
+                                    FocusNode fieldFocusNode, VoidCallback onFieldSubmitted) {
+                                  // Ensure default value persists
+                                  fieldTextEditingController.text = productProvider.productController.text;
 
-      // Add serial number or blank space at the start of the row
-      if (isFooterRow) {
-        row.insert(0, ""); // Blank space for footer row
-      } else {
-        row.insert(0, (index + 1).toString()); // Serial number for other rows
-      }
+                                  return TextField(
+                                    textAlign: TextAlign.left,
+                                    focusNode: fieldFocusNode,
+                                    controller: fieldTextEditingController,
+                                    decoration: InputDecoration(
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
+                                      border: const OutlineInputBorder(
+                                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                                        borderSide: BorderSide.none,
+                                      ),
+                                      hintText: "Select Product",
+                                      suffixIcon: GestureDetector(
+                                        onTap: () {
+                                          fieldTextEditingController.clear();
+                                          fieldFocusNode.requestFocus();
+                                        },
+                                        child: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+                                      ),
+                                    ),
+                                    style: const TextStyle(fontSize: 14),
+                                  );
+                                },
+                                onSelected: (String selection) {
+                                  productProvider.setSelectedProduct(selection);
+                                },
+                                optionsViewBuilder: (BuildContext context, AutocompleteOnSelected<String> onSelected,
+                                    Iterable<String> options) {
+                                  return Align(
+                                    alignment: Alignment.topLeft,
+                                    child: Material(
+                                      child: Container(
+                                        width: MediaQuery.of(context).size.width - 30,
+                                        height: 200,
+                                        color: Colors.white,
+                                        child: ListView.builder(
+                                          padding: const EdgeInsets.all(10.0),
+                                          itemCount: options.length,
+                                          itemBuilder: (BuildContext context, int index) {
+                                            final String option = options.elementAt(index);
+                                            return ListTile(
+                                              title: Text(option, style: const TextStyle(fontWeight: FontWeight.w500)),
+                                              onTap: () {
+                                                onSelected(option);
+                                              },
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                      ),
 
-      // Ensure row length matches column count
-      assert(row.length == columnCount,
-      'Row length (${row.length}) does not match the expected column count ($columnCount) for row index $index. Row: $row');
+                      // Route or Executive ......
+                      sizedBoxWT10,
+                      Expanded(
+                        flex: 2,
+                        child: Container(
+                          height: 46,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Autocomplete<String>(
+                            optionsBuilder: (TextEditingValue textEditingValue) {
+                              return value1.assignedRoutesForReport
+                                  .where((String item) => item
+                                  .toLowerCase()
+                                  .contains(textEditingValue.text.toLowerCase()))
+                                  .toList();
+                            },
+                            displayStringForOption: (String option) => option,
+                            fieldViewBuilder: (BuildContext context,
+                                TextEditingController fieldTextEditingController,
+                                FocusNode fieldFocusNode,
+                                VoidCallback onFieldSubmitted) {
+                              // Set default value
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (fieldTextEditingController.text.isEmpty) {
+                                  fieldTextEditingController.text = value1.selectedOptionForReport;
+                                }
+                              });
 
-      return MapEntry(
-        index,
-        DataRow(
-          color: MaterialStateProperty.resolveWith(
-                (states) => isFooterRow ? whiteE6E6 : whiteFFFF,
-          ),
-          cells: row.map((cellData) {
-            return DataCell(
-              Text_Widget(
-                text: cellData,
-                fontSize: font14,
-                color: isFooterRow ? black2129 : black2129,
+                              return TextField(
+                                textAlign: TextAlign.left,
+                                focusNode: fieldFocusNode,
+                                controller: fieldTextEditingController,
+                                decoration: InputDecoration(
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 20, vertical: 7),
+                                  border: const OutlineInputBorder(
+                                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  hintText: value1.selectedOptionForReport.isEmpty
+                                      ? "Select Item"
+                                      : value1.selectedOptionForReport,
+                                  hintStyle: TextStyle(
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontFamily: 'Poppins',
+                                    fontWeight: wt500,
+                                    height: 0,
+                                  ),
+                                  suffixIcon: GestureDetector(
+                                    onTap: () {
+                                      fieldTextEditingController.clear();
+                                      fieldFocusNode.requestFocus();
+                                    },
+                                    child: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+                                  ),
+                                ),
+                                style: TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
+                              );
+                            },
+                            onSelected: (String selection) {
+                              value1.selectTypeReport(selection);
+                              // Clear route selection when switching between Route and SalesExecutive
+                              if (value1.selected != null && value1.selected.isNotEmpty) {
+                                value1.selectType('');
+                                routeController.clear();
+                              }
+                              FocusScope.of(context).unfocus();
+                            },
+                            optionsViewBuilder: (BuildContext context,
+                                AutocompleteOnSelected<String> onSelected,
+                                Iterable<String> options) {
+                              return Align(
+                                alignment: Alignment.topLeft,
+                                child: Material(
+                                  child: Container(
+                                    width: MediaQuery.of(context).size.width - 30,
+                                    height: 150,
+                                    color: Colors.white,
+                                    child: ListView.builder(
+                                      padding: const EdgeInsets.all(10.0),
+                                      itemCount: options.length,
+                                      itemBuilder: (BuildContext context, int index) {
+                                        final String option = options.elementAt(index);
+                                        return ListTile(
+                                          title: Text(option,
+                                              style:
+                                              TextStyle(fontWeight: wt500, color: grey5454,fontSize: 15)),
+                                          onTap: () {
+                                            onSelected(option);
+                                          },
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  sizedBoxHT10,
+                  value1.selectedOptionForReport == 'SalesExecutive'
+                      ? SalesExecutiveDropdown()
+                      :
+                  Container(
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+
+                    child: Consumer<DbProviderForStoreOperator>(
+                      builder: (context, provider, child) {
+                        // Initialize route list if empty
+                        if (provider.assignedRoutes.isEmpty) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            provider.getAssignedRoutesForReport();
+                          });
+                        }
+
+                        return Autocomplete<String>(
+                          optionsBuilder: (TextEditingValue textEditingValue) {
+                            if (provider.assignedRoutes.isEmpty) {
+                              return ['No assigned routes'];
+                            }
+                            return provider.assignedRoutes
+                                .where((String route) => route.toLowerCase().contains(
+                                textEditingValue.text.toLowerCase()))
+                                .toList();
+                          },
+                          displayStringForOption: (String option) => option,
+                          fieldViewBuilder: (BuildContext context,
+                              TextEditingController fieldTextEditingController,
+                              FocusNode fieldFocusNode,
+                              VoidCallback onFieldSubmitted) {
+                            routeController = fieldTextEditingController;
+
+                            // Set default value from assignedRoutes if available
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (fieldTextEditingController.text.isEmpty &&
+                                  provider.assignedRoutes.isNotEmpty) {
+                                fieldTextEditingController.text = provider.assignedRoutes.first;
+                                provider.selectType(provider.assignedRoutes.first);
+                              }
+                            });
+
+                            return TextField(
+                              textAlign: TextAlign.left,
+                              focusNode: fieldFocusNode,
+                              controller: fieldTextEditingController,
+                              onTap: () {
+                                if (fieldTextEditingController.text.isEmpty) {
+                                  fieldFocusNode.requestFocus();
+                                }
+                              },
+                              decoration: InputDecoration(
+                                contentPadding:
+                                const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                                border: const OutlineInputBorder(
+                                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                                  borderSide: BorderSide.none,
+                                ),
+                                hintText: "Select Routes",
+                                hintStyle: TextStyle(
+                                  color: grey5454,
+                                  fontSize: 14,
+                                  fontFamily: 'Poppins',
+                                  fontWeight: wt500,
+                                  height: 0,
+                                ),
+                                suffixIcon: provider.selected == null || provider.selected.isEmpty
+                                    ? GestureDetector(
+                                  onTap: () async {
+                                    fieldFocusNode.requestFocus();
+                                  },
+                                  child: const Icon(Icons.keyboard_arrow_down, color: grey5454),
+                                )
+                                    : GestureDetector(
+                                  onTap: () {
+                                    provider.selectType('');
+                                    fieldTextEditingController.clear();
+                                  },
+                                  child: const Icon(Icons.clear, size: 19, color: grey5454),
+                                ),
+                              ),
+                              style: TextStyle(fontWeight: wt400, fontSize: 14),
+                            );
+                          },
+                          onSelected: (String selection) {
+                            provider.selectType(selection);
+                            FocusScope.of(context).unfocus();
+                          },
+                          optionsViewBuilder: (BuildContext context,
+                              AutocompleteOnSelected<String> onSelected,
+                              Iterable<String> options) {
+                            return Align(
+                              alignment: Alignment.topLeft,
+                              child: Material(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color: Colors.white,
+                                  ),
+                                  width: MediaQuery.of(context).size.width - 20,
+                                  height: 200,
+                                  child: ListView.builder(
+                                    padding: const EdgeInsets.all(10.0),
+                                    itemCount: options.length,
+                                    itemBuilder: (BuildContext context, int index) {
+                                      final String option = options.elementAt(index);
+
+                                      return GestureDetector(
+                                        onTap: () {
+                                          onSelected(option);
+                                        },
+                                        child: Container(
+                                          color: Colors.white,
+                                          height: 50,
+                                          width: MediaQuery.of(context).size.width - 30,
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(option,
+                                                  style: TextStyle(
+                                                      fontWeight: wt500, color: grey5454)),
+                                              const SizedBox(height: 10),
+                                            ],
+                                             ),
+                                           ),
+                                         );
+                                       },
+                                     ),
+                                   ),
+                                 ),
+                               );
+                             },
+                           );
+                         },
+                       ),
+
+                     ),
+
+                sizedBoxHT10,
+                  Consumer<DbProviderForStoreOperator>(builder: (context, filterProvider, child) {
+                    return Column(
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            print("Manual search - From: ${value1.fromDate} To: ${value1.toDate}");
+                            value1.getTransferReport();
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.search_sharp, color: whiteFFFF),
+                                sizedBoxWT5,
+                                Text(
+                                  "Search",
+                                  style: TextStyle(
+                                      fontSize: font16,
+                                      fontWeight: FontWeight.w500,
+                                      color: whiteFFFF),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (value1.isLoadinggg)
+                          const Center(child: CircularProgressIndicator())
+                        else if (value1.hasError)
+                          Center(child: Text("Error: ${value1.errorMessage}"))
+                        else if (value1.tableData.isEmpty)
+                            Center(child: Text("No data available"))
+                          else
+                            _buildDataTable(value1.getTableColumns(), value1.tableData)
+                      ],
+                    );
+                  }),
+                ],
               ),
-            );
-          }).toList(),
-        ),
-      );
-    }).values.toList();
+            ),
+          ),
+        );
+      }
+    );
   }
 
+}
 
-  List<DataColumn> buildDataColumns(List<String> columnLabels) {
-    return [
-      DataColumn(
-          label: Text_Widget(text: "SL", fontSize: 16,fontweight: FontWeight.w500,color: whiteFFFF,)
-      ),
-      ...columnLabels.map((label) {
-        return
-          DataColumn(
-            label: Text_Widget(
-              text: label,
-              fontSize: font16,
-              fontweight: wt500,
+
+
+Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
+  return Consumer<DbProviderForStoreOperator>(
+      builder: (context, value1, child) {
+        return GestureDetector(
+          onTap: () async {
+            final DateTime? picked = await showDatePicker(
+              context: context,
+              initialDate: isFromDate ? value1.fromDate ?? DateTime.now() : value1.toDate ?? DateTime.now(),
+              firstDate: DateTime(2020),
+              lastDate: DateTime(2025),
+            );
+            if (picked != null) {
+              if (isFromDate) {
+                value1.fromDate = picked;
+              } else {
+                value1.toDate = picked;
+              }
+              value1.notifyListeners();
+
+              // പ്രധാന മാറ്റം: തീയതി മാറ്റിയശേഷം, ട്രാൻസ്ഫർ റിപ്പോർട്ട് വീണ്ടും ലോഡ് ചെയ്യുക
+              if (!isFromDate || (isFromDate && value1.toDate != null)) {
+                // Print dates to debug
+                print("Selected date range - From: ${value1.fromDate} To: ${value1.toDate}");
+                value1.getTransferReport();
+              }
+            }
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
               color: whiteFFFF,
             ),
-          );
-      }).toList(),
-    ];
+            child: LeftCalendarTextFieldWidget(
+              label: label,
+              iconColor: blue3F9D,
+              isFromDate: isFromDate,
+            ),
+          ),
+        );
+      }
+  );
+}
 
-  }
+List<DataRow> buildDataRows(List<List<String>> rowData, int columnCount) {
+  return rowData.asMap().map((index, row) {
+    // Make a copy of the row to avoid modifying the original data
+    List<String> displayRow = List.from(row);
 
-  Widget _buildCard(String title, String value) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      decoration: const BoxDecoration(
-        borderRadius: BorderRadius.all(Radius.circular(8)),
-        color: blueEDFF,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text_Widget(text: title, fontSize: font10, fontweight: wt500),
-          Text_Widget(text: value, fontSize: font14, fontweight: wt500),
-        ],
+    // Determine if the current row is a footer row
+    bool isFooterRow = displayRow[0] == 'Total';
+
+    // Add serial number at the start of the row
+    if (isFooterRow) {
+      displayRow.insert(0, ""); // Blank space for footer row
+    } else {
+      displayRow.insert(0, (index + 1).toString()); // Serial number for other rows
+    }
+
+    // Create cells for the row
+    List<DataCell> cells = displayRow.map((cellData) {
+      return DataCell(
+        Text_Widget(
+          text: cellData,
+          fontSize: font14,
+          color: isFooterRow ? black2129 : black2129,
+        ),
+      );
+    }).toList();
+
+    return MapEntry(
+      index,
+      DataRow(
+        color: MaterialStateProperty.resolveWith(
+              (states) => isFooterRow ? whiteE6E6 : whiteFFFF,
+        ),
+        cells: cells,
       ),
     );
-  }
+  }).values.toList();
+}
 
-  Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
-    int columnCount = columns.length + 1;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        dividerThickness: 0,
-        border: TableBorder.all(color: whiteF7F7),
-        columns: buildDataColumns(columns),
-        rows: buildDataRows(rows,columnCount),
-        headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
-        dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
-      ),
-    );
+
+
+List<DataColumn> buildDataColumns(List<String> columnLabels) {
+  return [
+    DataColumn(
+        label: Text_Widget(text: "SL", fontSize: 16, fontweight: FontWeight.w500, color: whiteFFFF)
+    ),
+    ...columnLabels.map((label) {
+      return DataColumn(
+        label: Text_Widget(
+          text: label,
+          fontSize: font16,
+          fontweight: wt500,
+          color: whiteFFFF,
+        ),
+      );
+    }).toList(),
+  ];
+}
+
+
+Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
+  // Add SL column to the column count
+  int columnCount = columns.length + 1;
+
+  // Print for debugging
+  print("Number of columns in header: $columnCount");
+
+  // Process rows to ensure each row has the correct number of cells
+  List<List<String>> processedRows = rows.map((row) {
+    print("Original row: $row with length ${row.length}");
+
+    List<String> newRow = List.from(row);
+
+    // Ensure row has the correct number of cells (one less than columnCount because we'll add SL)
+    while (newRow.length < columns.length) {
+      newRow.add('');
+    }
+    if (newRow.length > columns.length) {
+      newRow = newRow.sublist(0, columns.length);
+    }
+
+    print("Processed row: $newRow with length ${newRow.length}");
+    return newRow;
+  }).toList();
+
+  return SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: DataTable(
+      dividerThickness: 0,
+      border: TableBorder.all(color: whiteF7F7),
+      columns: buildDataColumns(columns),
+      rows: buildDataRows(processedRows, columnCount),
+      headingRowColor: MaterialStateProperty.resolveWith((states) => blue8ED0),
+      dataRowColor: MaterialStateProperty.resolveWith((states) => whiteFFFF),
+    ),
+  );
+}
+
+
+
+
+
+
+// dropDown
+class SalesExecutiveDropdown extends StatefulWidget {
+  const SalesExecutiveDropdown({Key? key}) : super(key: key);
+
+  @override
+  State<SalesExecutiveDropdown> createState() => _SalesExecutiveDropdownState();
+}
+
+class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
+  final TextEditingController controller = TextEditingController();
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
-    return Scaffold(
-      backgroundColor: whiteF4F4,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: _buildDateField('From Date', true, context),
-                  ),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: _buildDateField('To Date', false, context),
-                  ),
-                ],
-              ),
-              sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Container(
-                      decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(10)),
-                      child: DropDownButton_Widget(
-                        label: 'Filled 5 Gallon Bottle',
-                        textColor: black1111,
-                        fontSize: font14,
-                        fontWeight: FontWeight.w500,
-                        items: const [
-                          'Filled Five Gallon',
-                          '220 ml x 1 Carton',
-                          '330 ml x 24 Pcs',
-                          '500 ml x 24 Pcs',
-                          '1.5 Ltr x 12 Pcs',
-                          'Hot & Cool Dispenser',
-                          'Bottle Rak',
-                          'Mini Water Dispenser',
-                          'Manual Pump',
-                          'Tissue 1x5 150 Double Ply'
-                        ],
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT10,
-                  Expanded(
-                    flex: 2,
-                    child: Container(
-                      height: 46,
-                      decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(8)),
-                      child: Autocomplete<String>(
-                        optionsBuilder: (TextEditingValue textEditingValue) {
-                          return generateRoutes()
-                              .where((String route) => route
-                              .toLowerCase()
-                              .contains(
-                              textEditingValue.text.toLowerCase()))
-                              .toList();
-                        },
-                        displayStringForOption: (String option) => option,
-                        fieldViewBuilder: (BuildContext context,
-                            TextEditingController fieldTextEditingController,
-                            FocusNode fieldFocusNode,
-                            VoidCallback onFieldSubmitted) {
-                          return TextField(
-                            textAlign: TextAlign.left,
-                            focusNode: fieldFocusNode,
-                            controller: fieldTextEditingController,
-                            decoration: InputDecoration(
-                              contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 7),
-                              border: const OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(8),
-                                  ),
-                                  borderSide: BorderSide.none
-                                // borderSide: BorderSide(
-                                //     width: 0.5, color: Color(0xFF545454)), // grey5454
-                              ),
-                              // focusedBorder: const OutlineInputBorder(
-                              //   borderRadius: BorderRadius.all(Radius.circular(8)),
-                              //   borderSide: BorderSide(
-                              //       width: 0.5, color: Color(0xFF545454)), // grey5454
-                              // ),
-                              // enabledBorder: const OutlineInputBorder(
-                              //   borderRadius: BorderRadius.all(Radius.circular(8)),
-                              //   borderSide: BorderSide(
-                              //       width: 0.5, color: Color(0xFF545454)), // grey5454
-                              // ),
-                              hintText: "Select Routes",
-                              hintStyle: TextStyle(
-                                color: grey5454,
-                                fontSize: 14,
-                                fontFamily: 'Poppins',
-                                fontWeight: wt500,
-                                height: 0,
-                              ),
-                              suffixIcon: GestureDetector(
-                                onTap: () {
-                                  fieldFocusNode.requestFocus();
-                                },
-                                child: const Icon(Icons.keyboard_arrow_down,
-                                    color: grey5454),
-                              ),
-                            ),
-                            style: TextStyle(fontWeight: wt400, fontSize: 14),
-                          );
-                        },
-                        onSelected: (String selection) {
-                          print("Selected route: $selection");
-                        },
-                        optionsViewBuilder: (BuildContext context,
-                            AutocompleteOnSelected<String> onSelected,
-                            Iterable<String> options) {
-                          return Align(
-                            alignment: Alignment.topLeft,
-                            child: Material(
-                              child: Container(
-                                width: width - 30,
-                                height: 200,
-                                color: Colors.white,
-                                child: ListView.builder(
-                                  padding: const EdgeInsets.all(10.0),
-                                  itemCount: options.length,
-                                  itemBuilder:
-                                      (BuildContext context, int index) {
-                                    final String option =
-                                    options.elementAt(index);
-
-                                    return GestureDetector(
-                                      onTap: () {
-                                        onSelected(option);
-                                      },
-                                      child: Container(
-                                        color: Colors.white,
-                                        height: 50,
-                                        width: width - 30,
-                                        child: Column(
-                                          crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                          children: [
-                                            Text(option,
-                                                style: TextStyle(
-                                                    fontWeight: wt500,
-                                                    color: grey5454)),
-                                            const SizedBox(height: 10),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              sizedBoxHT10,
-              Consumer<MainProvider>(builder: (context, filterProvider, child) {
-                return Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.search_sharp, color: whiteFFFF),
-                          sizedBoxWT5,
-                          Text(
-                            "Search",
-                            style: TextStyle(
-                                fontSize: font16,
-                                fontWeight: FontWeight.w500,
-                                color: whiteFFFF),
-                          ),
-                        ],
-                      ),
-                    ),
-                    sizedBoxHT20,
-                    // Row(
-                    //   children: [
-                    //     Expanded(
-                    //       child: _buildCard('Opening Balance', '2,152'),
-                    //     ),
-                    //     sizedBoxWT20,
-                    //     Expanded(
-                    //       child: _buildCard('Closing Balance', '2,000'),
-                    //     ),
-                    //   ],
-                    // ),
-
-                    _buildDataTable(allColumns, allRows),
-                  ],
-                );
-              }),
-            ],
-          ),
-        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white, // whiteFFFF
+        borderRadius: BorderRadius.circular(14),
       ),
-    );
-  }
-
-  Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
-    return GestureDetector(
-      onTap: () {},
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          color: whiteFFFF,
-        ),
-        child: LeftCalendarTextFieldWidget(
-          label: label,
-          iconColor: blue3F9D,
-          isFromDate: isFromDate,
-        ),
+      child: Consumer<StoreManagerWebProvider>(
+        builder: (context, provider, child) {
+          return Autocomplete<String>(
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              if (provider.salesExecutiveNames.isEmpty) {
+                return ['No sales executives found'];
+              }
+              return provider.salesExecutiveNames
+                  .where((String name) =>
+                  name.toLowerCase().contains(textEditingValue.text.toLowerCase()))
+                  .toList();
+            },
+            displayStringForOption: (String option) => option,
+            fieldViewBuilder: (BuildContext context,
+                TextEditingController fieldTextEditingController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted) {
+              return TextField(
+                textAlign: TextAlign.left,
+                focusNode: fieldFocusNode,
+                controller: fieldTextEditingController,
+                onTap: () {
+                  if (fieldTextEditingController.text.isEmpty) {
+                    fieldFocusNode.requestFocus();
+                  }
+                },
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    borderSide: BorderSide.none,
+                  ),
+                  hintText: "Select Sales Executive",
+                  hintStyle: TextStyle(
+                    color: const Color(0xFF545454),
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w500,
+                    height: 0,
+                  ),
+                  suffixIcon: provider.selectedExecutive.isEmpty
+                      ? GestureDetector(
+                    onTap: () async {
+                      fieldFocusNode.requestFocus();
+                    },
+                    child: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF545454)),
+                  )
+                      : GestureDetector(
+                    onTap: () {
+                      provider.selectExecutive('');
+                      fieldTextEditingController.clear();
+                    },
+                    child: const Icon(Icons.clear, size: 19, color: Color(0xFF545454)),
+                  ),
+                ),
+                style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
+              );
+            },
+            onSelected: (String selection) {
+              provider.selectExecutive(selection);
+              FocusScope.of(context).unfocus();
+            },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: Colors.white,
+                    ),
+                    width: MediaQuery.of(context).size.width - 20,
+                    height: 200,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(10.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+                        return GestureDetector(
+                          onTap: () {
+                            onSelected(option);
+                          },
+                          child: Container(
+                            color: Colors.white,
+                            height: 50,
+                            width: MediaQuery.of(context).size.width - 30,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(option,
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w500, color: Color(0xFF545454))),
+                                const SizedBox(height: 10),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }
 }
-///old code
-// import 'package:flutter/material.dart';
-// import 'package:provider/provider.dart';
-//
-// import '../../../../Constants/SizedBox.dart';
-// import '../../../../Constants/fontSize.dart';
-// import '../../../../Constants/fontWeights.dart';
-// import '../../../../Constants/myColors.dart';
-// import '../../../../Providers/MainProvider.dart';
-// import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
-// import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
-// import '../../../../Widgets/textWidget/texts_Widget.dart';
-//
-// class InventoryStoreOperator extends StatelessWidget {
-//   InventoryStoreOperator({super.key});
-//
-//   List<String> generateRoutes() {
-//     // Generate the list of routes
-//     List<String> routes = List.generate(
-//       55,
-//       (index) => 'Route-${101 + index}',
-//     );
-//
-//     // Set the first element to "All"
-//     routes[0] = 'All';
-//
-//     return routes;
-//   }
-//
-//   List<String> allColumns = [
-//     'Date',
-//     'Time',
-//     'Route',
-//     'Loaded',
-//     'Unloaded',
-//     // 'Balance'
-//   ];
-//   List<List<String>> allRows = [
-//     ['30/09/2024', '08:00 AM', 'Route-121', '200', ''],
-//     ['30/09/2024', '08:05 AM', 'Route-121', '200', ''],
-//     ['30/09/2024', '08:10 AM', 'Route-122', '180', ''],
-//     ['30/09/2024', '08:15 AM', 'Route-122', '200', ''],
-//     ['30/09/2024', '08:20 AM', 'Route-123', '150', ''],
-//     ['30/09/2024', '08:25 AM', 'Route-123', '200', ''],
-//     ['30/09/2024', '08:30 AM', 'Route-124', '180', ''],
-//     ['30/09/2024', '08:35 AM', 'Route-124', '200', ''],
-//     ['30/09/2024', '08:40 AM', 'Route-125', '210', ''],
-//     ['30/09/2024', '08:45 AM', 'Route-125', '200', ''],
-//     ['Total', '', '', '1920', '0'],
-//   ];
-//
-//   List<DataRow> buildDataRows(List<List<String>> rowData) {
-//     return rowData.map((row) {
-//       bool isFooterRow = row[0] == 'Total';
-//       return DataRow(
-//         color: MaterialStateProperty.resolveWith(
-//           (states) => isFooterRow ? whiteE6E6 : whiteFFFF,
-//         ),
-//         cells: row.map((cellData) {
-//           return DataCell(
-//             Text_Widget(
-//               text: cellData,
-//               fontSize: font14,
-//               color: isFooterRow ? black2129 : black2129,
-//             ),
-//           );
-//         }).toList(),
-//       );
-//     }).toList();
-//   }
-//
-//   List<DataColumn> buildDataColumns(List<String> columnLabels) {
-//     return columnLabels.map((label) {
-//       return DataColumn(
-//         label: Text_Widget(
-//           text: label,
-//           fontSize: font16,
-//           fontweight: wt500,
-//           color: whiteFFFF,
-//         ),
-//       );
-//     }).toList();
-//   }
-//
-//   Widget _buildCard(String title, String value) {
-//     return Container(
-//       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-//       decoration: const BoxDecoration(
-//         borderRadius: BorderRadius.all(Radius.circular(8)),
-//         color: blueEDFF,
-//       ),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           Text_Widget(text: title, fontSize: font10, fontweight: wt500),
-//           Text_Widget(text: value, fontSize: font14, fontweight: wt500),
-//         ],
-//       ),
-//     );
-//   }
-//
-//   Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
-//     return SingleChildScrollView(
-//       scrollDirection: Axis.horizontal,
-//       child: DataTable(
-//         dividerThickness: 0,
-//         border: TableBorder.all(color: whiteF7F7),
-//         columns: buildDataColumns(columns),
-//         rows: buildDataRows(rows),
-//         headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
-//         dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
-//       ),
-//     );
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final width = MediaQuery.of(context).size.width;
-//     return Scaffold(
-//       backgroundColor: whiteF4F4,
-//       body: Padding(
-//         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-//         child: SingleChildScrollView(
-//           child: Column(
-//             children: [
-//               sizedBoxHT10,
-//               Row(
-//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                 children: [
-//                   Expanded(
-//                     child: _buildDateField('From Date', true, context),
-//                   ),
-//                   sizedBoxWT10,
-//                   Expanded(
-//                     child: _buildDateField('To Date', false, context),
-//                   ),
-//                 ],
-//               ),
-//               sizedBoxHT10,
-//               Row(
-//                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                 children: [
-//                   Expanded(
-//                     flex: 3,
-//                     child: Container(
-//                       decoration: BoxDecoration(
-//                           color: whiteFFFF,
-//                           borderRadius: BorderRadius.circular(10)),
-//                       child: DropDownButton_Widget(
-//                         label: 'Filled 5 Gallon Bottle',
-//                         textColor: black1111,
-//                         fontSize: font14,
-//                         fontWeight: FontWeight.w500,
-//                         items: const [
-//                           'Filled Five Gallon',
-//                           '220 ml x 1 Carton',
-//                           '330 ml x 24 Pcs',
-//                           '500 ml x 24 Pcs',
-//                           '1.5 Ltr x 12 Pcs'
-//                         ],
-//                       ),
-//                     ),
-//                   ),
-//                   sizedBoxWT10,
-//                   Expanded(
-//                     flex: 2,
-//                     child: Container(
-//                       height: 46,
-//                       decoration: BoxDecoration(
-//                           color: whiteFFFF,
-//                           borderRadius: BorderRadius.circular(8)),
-//                       child: Autocomplete<String>(
-//                         optionsBuilder: (TextEditingValue textEditingValue) {
-//                           return generateRoutes()
-//                               .where((String route) => route
-//                                   .toLowerCase()
-//                                   .contains(
-//                                       textEditingValue.text.toLowerCase()))
-//                               .toList();
-//                         },
-//                         displayStringForOption: (String option) => option,
-//                         fieldViewBuilder: (BuildContext context,
-//                             TextEditingController fieldTextEditingController,
-//                             FocusNode fieldFocusNode,
-//                             VoidCallback onFieldSubmitted) {
-//                           return TextField(
-//                             textAlign: TextAlign.left,
-//                             focusNode: fieldFocusNode,
-//                             controller: fieldTextEditingController,
-//                             decoration: InputDecoration(
-//                               contentPadding: const EdgeInsets.symmetric(
-//                                   horizontal: 20, vertical: 7),
-//                               border: const OutlineInputBorder(
-//                                   borderRadius: BorderRadius.all(
-//                                     Radius.circular(8),
-//                                   ),
-//                                   borderSide: BorderSide.none
-//                                   // borderSide: BorderSide(
-//                                   //     width: 0.5, color: Color(0xFF545454)), // grey5454
-//                                   ),
-//                               // focusedBorder: const OutlineInputBorder(
-//                               //   borderRadius: BorderRadius.all(Radius.circular(8)),
-//                               //   borderSide: BorderSide(
-//                               //       width: 0.5, color: Color(0xFF545454)), // grey5454
-//                               // ),
-//                               // enabledBorder: const OutlineInputBorder(
-//                               //   borderRadius: BorderRadius.all(Radius.circular(8)),
-//                               //   borderSide: BorderSide(
-//                               //       width: 0.5, color: Color(0xFF545454)), // grey5454
-//                               // ),
-//                               hintText: "Select Routes",
-//                               hintStyle: TextStyle(
-//                                 color: grey5454,
-//                                 fontSize: 14,
-//                                 fontFamily: 'Poppins',
-//                                 fontWeight: wt500,
-//                                 height: 0,
-//                               ),
-//                               suffixIcon: GestureDetector(
-//                                 onTap: () {
-//                                   fieldFocusNode.requestFocus();
-//                                 },
-//                                 child: const Icon(Icons.keyboard_arrow_down,
-//                                     color: grey5454),
-//                               ),
-//                             ),
-//                             style: TextStyle(fontWeight: wt400, fontSize: 14),
-//                           );
-//                         },
-//                         onSelected: (String selection) {
-//                           print("Selected route: $selection");
-//                         },
-//                         optionsViewBuilder: (BuildContext context,
-//                             AutocompleteOnSelected<String> onSelected,
-//                             Iterable<String> options) {
-//                           return Align(
-//                             alignment: Alignment.topLeft,
-//                             child: Material(
-//                               child: Container(
-//                                 width: width - 30,
-//                                 height: 200,
-//                                 color: Colors.white,
-//                                 child: ListView.builder(
-//                                   padding: const EdgeInsets.all(10.0),
-//                                   itemCount: options.length,
-//                                   itemBuilder:
-//                                       (BuildContext context, int index) {
-//                                     final String option =
-//                                         options.elementAt(index);
-//
-//                                     return GestureDetector(
-//                                       onTap: () {
-//                                         onSelected(option);
-//                                       },
-//                                       child: Container(
-//                                         color: Colors.white,
-//                                         height: 50,
-//                                         width: width - 30,
-//                                         child: Column(
-//                                           crossAxisAlignment:
-//                                               CrossAxisAlignment.start,
-//                                           children: [
-//                                             Text(option,
-//                                                 style: TextStyle(
-//                                                     fontWeight: wt500,
-//                                                     color: grey5454)),
-//                                             const SizedBox(height: 10),
-//                                           ],
-//                                         ),
-//                                       ),
-//                                     );
-//                                   },
-//                                 ),
-//                               ),
-//                             ),
-//                           );
-//                         },
-//                       ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//               sizedBoxHT10,
-//               Consumer<MainProvider>(builder: (context, filterProvider, child) {
-//                 return Column(
-//                   children: [
-//                     Container(
-//                       padding: const EdgeInsets.symmetric(
-//                           horizontal: 10, vertical: 10),
-//                       decoration: BoxDecoration(
-//                         color: blue3F9D,
-//                         borderRadius: BorderRadius.circular(8),
-//                       ),
-//                       child: Row(
-//                         mainAxisAlignment: MainAxisAlignment.center,
-//                         children: [
-//                           const Icon(Icons.search_sharp, color: whiteFFFF),
-//                           sizedBoxWT5,
-//                           Text(
-//                             "Search",
-//                             style: TextStyle(
-//                                 fontSize: font16,
-//                                 fontWeight: FontWeight.w500,
-//                                 color: whiteFFFF),
-//                           ),
-//                         ],
-//                       ),
-//                     ),
-//                     sizedBoxHT20,
-//                     // Row(
-//                     //   children: [
-//                     //     Expanded(
-//                     //       child: _buildCard('Opening Balance', '2,152'),
-//                     //     ),
-//                     //     sizedBoxWT20,
-//                     //     Expanded(
-//                     //       child: _buildCard('Closing Balance', '2,000'),
-//                     //     ),
-//                     //   ],
-//                     // ),
-//
-//                     _buildDataTable(allColumns, allRows),
-//                   ],
-//                 );
-//               }),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-//
-//   Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
-//     return GestureDetector(
-//       onTap: () {},
-//       child: Container(
-//         decoration: BoxDecoration(
-//           borderRadius: BorderRadius.circular(8),
-//           color: whiteFFFF,
-//         ),
-//         child: LeftCalendarTextFieldWidget(
-//           label: label,
-//           iconColor: blue3F9D,
-//           isFromDate: isFromDate,
-//         ),
-//       ),
-//     );
-//   }
-// }

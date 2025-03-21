@@ -122,7 +122,7 @@ class LoginScreenForStoreOperator extends StatelessWidget {
           onPressed: authProvider.isLoading
               ? null
               : () {
-            value.checkStoreOperatorLogin(context,addedById,addedByName,addedByPhone);
+            // value.checkStoreOperatorLogin(context,addedById,addedByName,addedByPhone);
                   authProvider.updateMobileNumber(authProvider.mobileController.text);
                   authProvider.sendOTP(context,addedById,addedByName,addedByPhone);
                 },

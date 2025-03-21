@@ -980,7 +980,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               ? Padding(
                                 padding: const EdgeInsets.only(bottom: 8.0,top: 8),
                                 child: Row(
-                                                            children: [
+                                  children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 4),
                                   decoration: BoxDecoration(
@@ -1315,17 +1315,20 @@ class SalesDetailsScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  SecondaryButton_Widget(
-                      width: width / 2.2,
-                      text: 'Cancel Order',
-                      onPressed: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  orderCancellation_ForSaleExecutive(),
-                            ));
-                      }),
+                  Consumer<SalesManProvider>(
+                    builder: (context15,salesmanPro,child) {
+                      return SecondaryButton_Widget(
+                          width: width / 2.2,
+                          text: 'Cancel Order',
+                          onPressed: () {
+                            salesmanPro.selectedCancelReason="";
+                            salesmanPro.unAvailableReason="";
+                            salesmanPro.selectedCancellationTye("Cancelled");
+                         callNext(OrderCancellationForSalesman(customerData: customerData,), context);
+
+                          });
+                    }
+                  ),
                   Consumer2<SalesManProvider,SalesExecutiveProvider>(
                     builder: (context32,salesManProvider,salesExPro,child) {
                       return PrimaryButton_Widget(
@@ -1333,11 +1336,12 @@ class SalesDetailsScreen extends StatelessWidget {
                           width: width / 2.2,
                           onPressed: () {
                             if(salesManProvider.selectedSalePaymentType.isNotEmpty){
-                              // salesManProvider.addDailySales(customerData);
+                              String key = DateTime.now().microsecondsSinceEpoch.toString();
+                              salesManProvider.addDailySales(customerData,key);
                               showConfirmationDialog(context);
                               Future.delayed(const Duration(seconds:2), () {
                                 back(context);
-                                callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData,), context);
+                                callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone), context);
                               });
                             }else{
                               salesExPro.showSnackbar(context, "Please select payment type");

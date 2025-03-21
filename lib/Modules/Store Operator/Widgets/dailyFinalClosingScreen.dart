@@ -616,29 +616,29 @@ class Dailyfinalclosingscreen extends StatelessWidget {
                   ),
                 ),
                 ),
-                // bottomNavigationBar: Padding(
-                //   padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 23),
-                //   child: PrimaryButton_Widget(
-                //       text: "Daily Final Closing",
-                //       onPressed: () => showDialog(
-                //             context: context,
-                //             builder: (context) =>
-                //                 AlertBox_ProcessCompletedForStoreOperator(
-                //                   onCancel: () {
-                //                     callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
-                //                   },
-                //                   onConfirm: ()async {
-                //
-                //                     for (String transferId in allTransferIds) {
-                //                        value.updateTransferStatus(transferId, "Approval Pending");
-                //                     }
-                //                     Future.delayed(Duration(milliseconds: 500), () {
-                //                       callNextReplacement(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
-                //                     });
-                //                   },
-                //                 ),
-                //           )),
-                // )
+                bottomNavigationBar: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 23),
+                  child: PrimaryButton_Widget(
+                      text: "Daily Final Closing",
+                      onPressed: () => showDialog(
+                            context: context,
+                            builder: (context) =>
+                                AlertBox_ProcessCompletedForStoreOperator(
+                                  onCancel: () {
+                                    callNext(NavBar_storeOparator(addedByPhone: "",addedById: "",addedByName: "",), context);
+                                  },
+                                  onConfirm: ()async {
+
+                                    for (String transferId in allTransferIds) {
+                                       value.updateTransferStatus(transferId, "Approval Pending");
+                                    }
+                                    Future.delayed(Duration(milliseconds: 500), () {
+                                      callNext(NavBar_storeOparator(addedByPhone: "",addedById: "",addedByName: "",), context);
+                                    });
+                                  },
+                                ),
+                          )),
+                )
             );
           }
         );
