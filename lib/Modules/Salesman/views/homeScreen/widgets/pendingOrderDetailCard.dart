@@ -38,14 +38,19 @@ class PendingOrderDetailCard extends StatelessWidget {
           onTap: ()  {
             salesmanPro.toggleDismiss();
             if (!salesmanPro.customerDetailsLoading) {
+              salesmanPro.clearExtraAgreementControllers();
+              salesmanPro.clearReturnControllers();
+              salesmanPro.clearLostControllers();
+              salesmanPro.clearCancelAgreement();
               salesmanPro.clearSaleDetailsControllers();
-              salesmanPro.customerDetailsLoader(true); // Set loading to true
+              salesmanPro.customerDetailsLoader(true);
+              salesmanPro.notifyAgreementPdf(false);
               salesmanPro.getCustomerDetails(items.customerId).then((customerDetailsModel) {
                 salesmanPro.customerDetailsLoader(false); // Set loading to false after completion
                 if (customerDetailsModel != null) {
                   salesmanPro.showOtherProducts(customerDetailsModel);
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                  salesmanPro.showDSRSaleCount=customerDetailsModel.dsrBottles;
+                  salesmanPro.notifySalesShowCount(customerDetailsModel);
                   callNext(SalesDetailsScreen(customerData: customerDetailsModel,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(

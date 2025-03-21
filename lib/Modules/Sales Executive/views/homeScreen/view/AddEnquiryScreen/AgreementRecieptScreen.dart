@@ -10,7 +10,6 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -19,6 +18,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../../../../Constants/pdfGenerate.dart';
 import '../../../../../Salesman/views/navBarScreen/navBarScreen.dart';
+import '../../../../controller/serviceAgreementControllerForSE.dart';
 import '../../../../models/customerDetailsModel.dart';
 
 class AgreementReceiptScreenSE extends StatelessWidget {
@@ -76,8 +76,8 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 provider.selectedIndex == 1
-                    ? AgreementContainer(customerData: customerData, items: items, totalAmount: totalAmount,)
-                    : const AgreementBackContainer(),
+                    ? InvoiceContainer(customerData: customerData, items: items, totalAmount: totalAmount,)
+                    :  AgreementBackContainer(),
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 15.0),
                   child: Row(
@@ -227,11 +227,11 @@ class AgreementReceiptScreenSE extends StatelessWidget {
   }
 }
 
-class AgreementContainer extends StatelessWidget {
+class InvoiceContainer extends StatelessWidget {
   final CustomerDetailsModel customerData;
   final List<Map<String, dynamic>> items;
   final double totalAmount;
-  const AgreementContainer({super.key,required this.customerData,required this.items,required this.totalAmount});
+  const InvoiceContainer({super.key,required this.customerData,required this.items,required this.totalAmount});
 
   @override
   Widget build(BuildContext context) {

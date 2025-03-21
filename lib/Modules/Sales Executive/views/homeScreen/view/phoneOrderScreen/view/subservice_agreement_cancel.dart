@@ -306,8 +306,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                                     InkWell(
                                                       onTap: (){
                                                         salesManPro.decrementAccessoriesSale(item);
-                                                        // salesManPro.lostGrandTotal();
-                                                        salesmanPro.cancelReturnGrandTotal(customerData);
+                                                        salesManPro.cancelReturnGrandTotal(customerData);
                                                       },
                                                       child: const CircleAvatar(
                                                         radius: 15,
@@ -329,8 +328,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                                           return InkWell(
                                                             onTap: (){
                                                               salesManPro.incrementAccessoriesSale(item);
-                                                              // salesManPro.lostGrandTotal();
-                                                              salesmanPro.cancelReturnGrandTotal(customerData);
+                                                              salesManPro.cancelReturnGrandTotal(customerData);
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,
@@ -463,7 +461,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                   fontSize: font13,
                                 ),
                                 Text_Widget(
-                                  text: '${item.price*item.quantity} AED',
+                                  text: '0 AED',
                                   fontSize: font13,
                                 )
                               ],
@@ -549,15 +547,21 @@ class SubserviceAgreementCancel extends StatelessWidget {
                 ],
               ),
             ),
-            TextFormField_Widget(
-              title: "Remarks",
-              titleColor: grey9B9B,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter Remarks';
-                }
-                return null;
-              },
+            Consumer<SalesManProvider>(
+              builder: (context43,salesmanPro,child) {
+                return TextFormField_Widget(
+                  title: "Remarks",
+                  keyboardType: TextInputType.multiline,
+                  controller:salesmanPro.cancelRemarkController,
+                  titleColor: grey9B9B,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Remarks';
+                    }
+                    return null;
+                  },
+                );
+              }
             ),
             sizedBoxHT20,
             Divider(

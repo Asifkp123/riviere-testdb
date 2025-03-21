@@ -11,7 +11,7 @@ import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScr
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/InvoiceScreen.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/orderCancellation_ForSalesman.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/service_agreement_subscreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/showAddOtherProductsDialog.dart';
@@ -157,8 +157,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     ),
                                   ),
                                   Text_Widget(
-                                    text:
-                                        '${salesManPro.dsrSaleCount}',
+                                    text: '${salesManPro.dsrSaleCount}',
                                     fontSize: font22,
                                     fontweight: wt500,
                                   ),
@@ -435,7 +434,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           return InkWell(
                             onTap: () {
                               agreementPro.onCategorySelected("Extra");
-                              // salesmanPro.clearExtraAgreementControllers();
+                              salesmanPro.clearExtraAgreementControllers();
                               callNext(ServiceAgreementSubscreen(customerData: customerData,), context);
                             },
                             child: PrimaryButtonWithIcon_Widget(
@@ -454,84 +453,92 @@ class SalesDetailsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              salesDetailsProvider.showServiveAgreementUpdate == true
-                  ? Column(
-                      children: [
-                        sizedBoxHT15,
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 11, vertical: 23),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(24)),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: "Service Agreement",
-                                    fontSize: 15,
-                                    color: blue3F9D,
-                                    fontweight: wt500,
-                                  ),
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 11, vertical: 6),
-                                    decoration: BoxDecoration(
-                                        border: Border.all(
-                                            color: blue3F9D, width: 0.5),
-                                        borderRadius:
-                                            BorderRadius.circular(11)),
-                                    child: Row(
-                                      children: [
-                                        Image.asset(
-                                          "assets/images/pdf_Img.png",
-                                          scale: 2.3,
-                                        ),
-                                        sizedBoxWT3,
-                                        Text_Widget(
-                                          text: "Download PDF",
-                                          fontSize: 15,
-                                          color: blue3F9D,
-                                          fontweight: wt500,
-                                        ),
-                                      ],
-                                    ),
-                                  )
-                                ],
-                              ),
-                              sizedBoxHT10,
-                              Row(
-                                children: [
-                                  Text_Widget(
-                                    text: "Existing Agreement Upgraded",
-                                    fontSize: 13,
-                                    color: black0000,
-                                    fontweight: wt400,
-                                  ),
-                                  sizedBoxWT5,
-                                  const CircleAvatar(
-                                    radius: 7,
-                                    backgroundColor: greenE100,
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.check,
-                                        size: 10,
-                                        color: whiteFFFF,
-                                      ),
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )
-                  : const SizedBox(),
+                   // Consumer<SalesManProvider>(
+                   //   builder: (context32,salesmanPro,child) {
+                   //     return !salesmanPro.showAgreementPdf?
+                   //       Column(
+                   //        children: [
+                   //          sizedBoxHT15,
+                   //          Container(
+                   //            padding: const EdgeInsets.symmetric(
+                   //                horizontal: 11, vertical: 23),
+                   //            decoration: BoxDecoration(
+                   //                color: whiteFFFF,
+                   //                borderRadius: BorderRadius.circular(24)),
+                   //            child: Column(
+                   //              crossAxisAlignment: CrossAxisAlignment.start,
+                   //              children: [
+                   //                Row(
+                   //                  mainAxisAlignment:
+                   //                      MainAxisAlignment.spaceBetween,
+                   //                  children: [
+                   //                    Text_Widget(
+                   //                      text: "Service Agreement",
+                   //                      fontSize: 15,
+                   //                      color: blue3F9D,
+                   //                      fontweight: wt500,
+                   //                    ),
+                   //                    InkWell(
+                   //                      onTap: (){
+                   //
+                   //                      },
+                   //                      child: Container(
+                   //                        padding: const EdgeInsets.symmetric(
+                   //                            horizontal: 11, vertical: 6),
+                   //                        decoration: BoxDecoration(
+                   //                            border: Border.all(
+                   //                                color: blue3F9D, width: 0.5),
+                   //                            borderRadius:
+                   //                                BorderRadius.circular(11)),
+                   //                        child: Row(
+                   //                          children: [
+                   //                            Image.asset(
+                   //                              "assets/images/pdf_Img.png",
+                   //                              scale: 2.3,
+                   //                            ),
+                   //                            sizedBoxWT3,
+                   //                            Text_Widget(
+                   //                              text: "Download PDF",
+                   //                              fontSize: 15,
+                   //                              color: blue3F9D,
+                   //                              fontweight: wt500,
+                   //                            ),
+                   //                          ],
+                   //                        ),
+                   //                      ),
+                   //                    )
+                   //                  ],
+                   //                ),
+                   //                sizedBoxHT10,
+                   //                Row(
+                   //                  children: [
+                   //                    Text_Widget(
+                   //                      text: "Existing Agreement Upgraded",
+                   //                      fontSize: 13,
+                   //                      color: black0000,
+                   //                      fontweight: wt400,
+                   //                    ),
+                   //                    sizedBoxWT5,
+                   //                    const CircleAvatar(
+                   //                      radius: 7,
+                   //                      backgroundColor: greenE100,
+                   //                      child: Center(
+                   //                        child: Icon(
+                   //                          Icons.check,
+                   //                          size: 10,
+                   //                          color: whiteFFFF,
+                   //                        ),
+                   //                      ),
+                   //                    )
+                   //                  ],
+                   //                ),
+                   //              ],
+                   //            ),
+                   //          ),
+                   //        ],
+                   //      ):const SizedBox();
+                   //   }
+                   // ),
               const CoupenRedeemedContainerWidget(),
               sizedBoxHT16,
               Container(
@@ -1171,102 +1178,111 @@ class SalesDetailsScreen extends StatelessWidget {
                         }
                     ),
                     Consumer<SalesManProvider>(
-                        builder: (context33,salesmanPro,child) {
-                          return salesmanPro.fiveGallonLostDeposit!=0||
-                              salesmanPro.fiveGallonLostFacility!=0||
-                              salesmanPro.getSelectedLostAgreementItems().any((e) => e.saleCount!=0)
-                              ? Padding(
-                            padding: const EdgeInsets.only(bottom: 8,top: 8),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                                  decoration: BoxDecoration(
-                                      color: blueF3FF,
-                                      borderRadius: BorderRadius.circular(26)),
-                                  child: Text_Widget(
-                                    text: 'Cancel Agreement',
-                                    fontSize: font10,
-                                    color: blue3F9D,
-                                  ),
-                                ),
-                              ],
+                      builder: (context32,salesmanPro,child) {
+                        return salesmanPro.isCancelAgreement=="YES"?
+                          Column(
+                          children: [
+                            Consumer<SalesManProvider>(
+                                builder: (context33,salesmanPro,child) {
+                                  return salesmanPro.fiveGallonLostDeposit!=0||
+                                      salesmanPro.fiveGallonLostFacility!=0||
+                                      salesmanPro.getSelectedLostAgreementItems().any((e) => e.saleCount!=0)
+                                      ? Padding(
+                                    padding: const EdgeInsets.only(bottom: 8,top: 8),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                                          decoration: BoxDecoration(
+                                              color: blueF3FF,
+                                              borderRadius: BorderRadius.circular(26)),
+                                          child: Text_Widget(
+                                            text: 'Cancel Agreement',
+                                            fontSize: font10,
+                                            color: blue3F9D,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ):const SizedBox();
+                                }
                             ),
-                          ):const SizedBox();
-                        }
-                    ),
-                    Consumer<SalesManProvider>(
-                        builder: (context34,salesmanPro,child) {
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: 'Five Gallon - Deposit (${customerData.fiveGallonBottle!.deposit})',
-                                fontSize: font13,
-                                fontweight: wt400,
-                                color: Colors.black,
-                              ),
-                              Text_Widget(
-                                text: '${customerData.fiveGallonBottle!.deposit*customerData.fiveGallonBottle!.depositPrice} AED',
-                                fontSize: font13,
-                                fontweight: wt400,
-                                color: Colors.black,
-                              ),
-                            ],
-                          );
-                        }
-                    ),
-                    Consumer<SalesManProvider>(
-                        builder: (context34,salesmanPro,child) {
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 5),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: 'Five Gallon - Facility (${customerData.fiveGallonBottle!.facility})',
-                                  fontSize: font13,
-                                  fontweight: wt400,
-                                  color: Colors.black,
-                                ),
-                                Text_Widget(
-                                  text: '0 AED',
-                                  fontSize: font13,
-                                  fontweight: wt400,
-                                  color: Colors.black,
-                                ),
-                              ],
-                            ),
-                          );
-                        }
-                    ),
-                    Consumer<SalesManProvider>(
-                        builder: (context53,salesmanPro,child) {
-                          return Padding(
-                            padding: const EdgeInsets.only(top: 5),
-                            child: ListView.builder(
-                                itemCount:salesmanPro.getSelectedCancelAgreementItems(customerData).length,
-                                physics: const NeverScrollableScrollPhysics(),
-                                shrinkWrap: true,
-                                itemBuilder: (BuildContext context5,int index){
-                                  var item=salesmanPro.getSelectedCancelAgreementItems(customerData)[index];
-                                  return  Row(
+                            Consumer<SalesManProvider>(
+                                builder: (context34,salesmanPro,child) {
+                                  return Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                        text: '${item.productName} - Facility(${item.quantity})',
+                                        text: 'Five Gallon - Deposit (${customerData.fiveGallonBottle!.deposit})',
                                         fontSize: font13,
+                                        fontweight: wt400,
+                                        color: Colors.black,
                                       ),
                                       Text_Widget(
-                                        text: '${item.price*item.quantity} AED',
+                                        text: '${customerData.fiveGallonBottle!.deposit*customerData.fiveGallonBottle!.depositPrice} AED',
                                         fontSize: font13,
-                                      )
+                                        fontweight: wt400,
+                                        color: Colors.black,
+                                      ),
                                     ],
                                   );
+                                }
+                            ),
+                            Consumer<SalesManProvider>(
+                                builder: (context34,salesmanPro,child) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Five Gallon - Facility (${customerData.fiveGallonBottle!.facility})',
+                                          fontSize: font13,
+                                          fontweight: wt400,
+                                          color: Colors.black,
+                                        ),
+                                        Text_Widget(
+                                          text: '0 AED',
+                                          fontSize: font13,
+                                          fontweight: wt400,
+                                          color: Colors.black,
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }
+                            ),
+                            Consumer<SalesManProvider>(
+                                builder: (context53,salesmanPro,child) {
+                                  return Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: ListView.builder(
+                                        itemCount:salesmanPro.getSelectedCancelAgreementItems(customerData).length,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        shrinkWrap: true,
+                                        itemBuilder: (BuildContext context5,int index){
+                                          var item=salesmanPro.getSelectedCancelAgreementItems(customerData)[index];
+                                          return  Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text_Widget(
+                                                text: '${item.productName} - Facility(${item.quantity})',
+                                                fontSize: font13,
+                                              ),
+                                              Text_Widget(
+                                                text: '0 AED',
+                                                fontSize: font13,
+                                              )
+                                            ],
+                                          );
 
-                                }),
-                          );
-                        }
+                                        }),
+                                  );
+                                }
+                            ),
+                          ],
+                        ):const SizedBox.shrink();
+                      }
                     ),
                     sizedBoxHT5,
                     const Divider(
@@ -1317,8 +1333,12 @@ class SalesDetailsScreen extends StatelessWidget {
                           width: width / 2.2,
                           onPressed: () {
                             if(salesManProvider.selectedSalePaymentType.isNotEmpty){
-                              salesManProvider.addDailySales(customerData,'9876543210','Fazil','8590022047');
-                              callNextReplacement(InvoiceScreenSE(), context);
+                              // salesManProvider.addDailySales(customerData);
+                              showConfirmationDialog(context);
+                              Future.delayed(const Duration(seconds:2), () {
+                                back(context);
+                                callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData,), context);
+                              });
                             }else{
                               salesExPro.showSnackbar(context, "Please select payment type");
                             }
@@ -1337,70 +1357,39 @@ class SalesDetailsScreen extends StatelessWidget {
   void showConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
-      barrierDismissible:
-          false, // Prevents closing the dialog by tapping outside
+      barrierDismissible: true, // Prevents closing the dialog by tapping outside
       builder: (BuildContext context) {
         return AlertDialog(
-          insetPadding: EdgeInsets.symmetric(horizontal: 10),
+          backgroundColor: Colors.white,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(20),
           ),
-          content: Container(
-            color: whiteF7F7,
-            width: 400,
-            padding: EdgeInsets.symmetric(vertical: 1),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  "assets/images/Comfirm_Successfull.gif",
-                  scale: 7,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                "assets/images/Comfirm_Successfull.gif",
+                scale: 7,
+              ),
+              const Text(
+                'Successfully Delivered ',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
                 ),
-                const Text(
-                  'Successfully Delivered ',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
-                ),
-                SizedBox(height: 10),
-                Text_Widget(
-                  text: 'Please Confirm Payment Received ',
-                  fontSize: 11,
-                  fontweight: FontWeight.w400,
-                  color: grey5454,
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 10),
-                Text(
-                  '196.5 AED',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 29,
-                  ),
-                ),
-                SizedBox(height: 7),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                        child: SecondaryButton_Widget(
-                            text: 'Share Invoice',
-                            onPressed: () {
-                              Navigator.pop(context);
-                            })),
-                    sizedBoxWT10,
-                    Expanded(
-                      child: PrimaryButton_Widget(
-                          text: 'Confirm',
-                          onPressed: () {
-                            Navigator.pop(context);
-                          }),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 10),
+              const Text_Widget(
+                text: 'Please verify that the payment has been received.',
+                fontSize: 11,
+                fontweight: FontWeight.w400,
+                color: grey5454,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 10),
+
+            ],
           ),
         );
       },

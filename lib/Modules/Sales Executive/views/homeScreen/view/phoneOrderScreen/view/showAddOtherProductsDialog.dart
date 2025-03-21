@@ -265,8 +265,8 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                     ),
                   ),
                 ),
-                Consumer<SalesExecutiveProvider>(
-                  builder: (context33,salesExPro,child) {
+                Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                  builder: (context33,salesExPro,salesmanPro,child) {
                     return ListView.builder(
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: salesExPro.extraAgreementAccessoriesList.length,
@@ -275,6 +275,7 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                           var item =salesExPro.extraAgreementAccessoriesList[index];
                           return InkWell(
                             onTap: () {
+                              salesmanPro.extraGrandTotal();
                               if(item.isSelected){
                                 salesExPro.unselectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
                               }else{

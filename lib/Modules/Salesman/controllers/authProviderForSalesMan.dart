@@ -225,15 +225,17 @@ class AuthProviderForSalesMan with ChangeNotifier {
        staffPhone= map["STAFF_PHONE_NUMBER"]??"";
        staffRegion= map["STAFF_REGION"]??"";
        staffRegionId= map["STAFF_REGION_ID"]??"";
-
+      prefs.setString('userId', staffId);
+      prefs.setString('userName', staffName);
+      prefs.setString('region', staffRegion);
+      prefs.setString('regionId', staffRegionId);
       if (map.containsKey('STAFF_ROUTE')) {
         List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
         if (staffRouteList.isNotEmpty) {
           staffRoute = staffRouteList.first.toString();
-
         }
       }
-
+      prefs.setString('route', staffRoute);
       switch(packageName){
         case "com.spine.salesman":
           // salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);

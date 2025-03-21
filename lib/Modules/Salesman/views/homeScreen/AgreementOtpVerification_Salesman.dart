@@ -5,6 +5,7 @@ import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/customerDetailsModel.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/sales_details_screen.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
@@ -15,11 +16,13 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
+import '../../controllers/authProviderForSalesMan.dart';
 
 class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
+  CustomerDetailsModel customerDetailsModel;
   final String category;
   final String phoneNumber;
-  AgreementOtpVerificationSalesManScreen({super.key,required this.category,required this.phoneNumber});
+  AgreementOtpVerificationSalesManScreen({super.key,required this.category,required this.phoneNumber,required this.customerDetailsModel});
 
 
   @override
@@ -99,8 +102,8 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              Consumer<SalesManProvider>(
-                builder: (context21,salesmanPro,child) {
+              Consumer2<SalesManProvider,AuthProviderForSalesMan>(
+                builder: (context21,salesmanPro,authProvider,child) {
                   return Pinput(
                     length: 6,
                     keyboardType: TextInputType.number,
@@ -112,7 +115,6 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                       height: 40,
                       width: 40,
                       decoration: BoxDecoration(
-
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(50),
                       ),
@@ -128,9 +130,15 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                     showCursor: true,
                     onChanged: (String pin){
                       if(pin.length==6){
-                        String agreementText = getAgreementTextForCategory(category);
-                        _showCustomBottomSheetAndNavigate(context, agreementText);
-                        salesmanPro.verifyAgreementOtp(context,pin);
+                        if (authProvider.fixedOtpList.contains(phoneNumber)) {
+                          String agreementText = getAgreementTextForCategory(category);
+                          _showCustomBottomSheetAndNavigate(context, agreementText);
+                          salesmanPro.verifyAgreementFixedOtp(context,category,customerDetailsModel);
+                        }else{
+                          String agreementText = getAgreementTextForCategory(category);
+                          _showCustomBottomSheetAndNavigate(context, agreementText);
+                          salesmanPro.verifyAgreementOtp(context,pin,category,customerDetailsModel);
+                        }
                       }
                     },
                   );
@@ -141,7 +149,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                 builder: (context21,salesmanPro,child) {
                   return TextButton(
                     onPressed: !salesmanPro.canResendOtp
-                        ? () => salesmanPro.sendOTPForAgreement(context,phoneNumber,'ResendOtp')
+                        ? () => salesmanPro.sendOTPForAgreement(context,phoneNumber,'ResendOtp',customerDetailsModel)
                         : null,
                     child: Text(
                       'Resend OTP',
@@ -172,8 +180,8 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
           width: width / 1.15,
           height: height / 17,
           onPressed: () {
-            String agreementText = getAgreementTextForCategory(category);
-            _showCustomBottomSheetAndNavigate(context, agreementText);
+            // String agreementText = getAgreementTextForCategory(category);
+            // _showCustomBottomSheetAndNavigate(context, agreementText);
           },
         ),
       ),

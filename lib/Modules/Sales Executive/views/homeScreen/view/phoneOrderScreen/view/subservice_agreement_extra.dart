@@ -150,7 +150,6 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                         onTap: (){
                                           salesmanPro.decrementFiveGallonDeposit(customerData);
                                           salesmanPro.extraGrandTotal();
-                                          salesmanPro.salesDetailsGrandTotalSum(customerData);
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
@@ -177,7 +176,6 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                         onTap: () {
                                           salesmanPro.incrementFiveGallonDeposit(customerData);
                                           salesmanPro.extraGrandTotal();
-                                          salesmanPro.salesDetailsGrandTotalSum(customerData);
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
@@ -227,7 +225,6 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                       return InkWell(
                                         onTap: (){
                                           salesmanPro.decrementFiveGallonFacility();
-                                          salesmanPro.salesDetailsGrandTotalSum(customerData);
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
@@ -253,7 +250,6 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                       return InkWell(
                                         onTap: (){
                                           salesmanPro.incrementFiveGallonFacility();
-                                          salesmanPro.salesDetailsGrandTotalSum(customerData);
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
@@ -417,7 +413,6 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                     return InkWell(
                                                       onTap: (){
                                                         salesManPro.decrementExtraAccessoriesSale(item);
-                                                        salesmanPro.salesDetailsGrandTotalSum(customerData);
                                                       },
                                                       child: const CircleAvatar(
                                                         radius: 15,
@@ -440,7 +435,6 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                     return InkWell(
                                                       onTap: (){
                                                         salesManPro.incrementExtraAccessoriesSale(item);
-                                                        salesmanPro.salesDetailsGrandTotalSum(customerData);
                                                       },
                                                       child: const CircleAvatar(
                                                         radius: 15,
