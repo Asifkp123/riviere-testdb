@@ -3,11 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/web_splashscreen.dart';
+import 'package:riviere/FORTESTING/loopScreen.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
@@ -17,29 +18,26 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementProvider.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/LoginScreen/loginScreenForBM.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart';
-import 'package:riviere/Modules/Cashier(Web)/Views/LoginScreen/loginScreenForCashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
+import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/SplashScreen.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProviderForCustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/LoginScreen/loginScreenForCustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/LoginScreen/loginScreenForCustomerCareManager.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/Provider/authProviderForDriver.dart';
 import 'package:riviere/Modules/Driver/Provider/saleReportScreenController_Driver.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/authProviderForFM.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/loginScreen/loginScreenForFM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/authProviderForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/LoginScreen/loginScreenForGM.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/authProviderForHC.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/LoginScreen/loginScreenForHC.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/authProviderForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
@@ -49,24 +47,27 @@ import 'package:riviere/Modules/SalesManager/controllers/authProviderForSalesMan
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import 'package:riviere/Modules/SalesManager/views/splashScreen/splashScreenForSalesManager.dart';
 import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
-import 'package:riviere/Modules/Salesman/views/splashScreen/splashScreenForDriver.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/authProviderForServiceTechnician.dart';
+import 'package:riviere/Modules/Service%20Technician/views/splashScreen/splashScreenForServiceTechnician.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
-import 'package:riviere/Modules/store%20manager%20(Web)/views/LoginScreen/loginScreenForStoreManager.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
-import 'Modules/Admin(web)/views/offersScreen/offerDetails.dart';
+import 'Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
+import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
@@ -79,13 +80,23 @@ import 'Modules/Sales Executive/splashScreenForSE.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
+import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
+import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
-import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
+import 'Modules/Salesman/views/splashScreen/splashScreenForSalesMan.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
+import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
 import 'Modules/Store Operator/Provider/StoreOperator_provider.dart';
+import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'Modules/Store Operator/views/splashScreen/splashScreenForStoreOperator.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/Stock Transfer/dailyClosingPageForStoreManager.dart';
+import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
+import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -109,8 +120,7 @@ void main() async {
 
   runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
-      create: (context) => PaginationProvider
-      (),
+      create: (context) => PaginationProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => MainProvider(),
@@ -274,9 +284,9 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => ServiceAgreementProviderForSE(),
     ),
-    ChangeNotifierProvider(
-      create: (context) => DatabaseFunctionProvider(),
-    ),
+    // ChangeNotifierProvider(
+    //   create: (context) => DatabaseFunctionProvider(),
+    // ),
     ChangeNotifierProvider(
       create: (context) => SalesManagerReportProvider(),
     ),
@@ -325,6 +335,24 @@ void main() async {
     ChangeNotifierProvider(
       create: (context) => AuthProviderForCustomerCareManager(),
     ),
+    ChangeNotifierProvider(
+      create: (context) => CustomerCareWebMainProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => SalesManagerMainProvider(),
+    ),
+    ChangeNotifierProxyProvider<SalesExecutiveProvider, SalesManProvider>(
+      create: (context) => SalesManProvider(context.read<SalesExecutiveProvider>()),
+      update: (context, salesExecutiveProvider, previous) =>
+      previous!..update(salesExecutiveProvider),
+    ),
+
+    ChangeNotifierProvider(
+      create: (context) => DbProviderForStoreOperator(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => DBProviderForStoreManager(),
+    ),
   ], child: const MyApp()));
 }
 
@@ -338,222 +366,29 @@ class MyApp extends StatelessWidget {
         // Use builder only if you need to use library outside ScreenUtilInit context
         builder: (context, child) {
           return MaterialApp(
-              debugShowCheckedModeBanner: false,
-              builder: (context, child) {
-                return MediaQuery(
-                  data: MediaQuery.of(context)
-                      .copyWith(textScaler: const TextScaler.linear(1.0)),
-                  child: child!,
-                );
-              },
-              // title: 'Flutter Demo',
-              theme: ThemeData(
-                colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-                useMaterial3: true,
-              ),
-
-              // home: BottomNavigationBarForSubscriberCustomer(),
-              // home: LoginScreen_CustomerCare()
-              home: LoginScreenForCustomerCare()
-            // home: HomeScreenForAdmin(),
+            debugShowCheckedModeBanner: false,
+            builder: (context, child) {
+              return MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(1.0)),
+                child: child!,
               );
+            },
+            // title: 'Flutter Demo',
+            theme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+              useMaterial3: true,
+            ),
+
+             // home: LoginScreen(),
+            // home: SplashScreenForDriver()
+            // home: SalesManagerNavBarScreen(),
+            // home: OfferDetails(),
+            //      home: const LoopScreen(),
+                 home: const SplashScreenForSalesMan(),
+            //    home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
+            //   home: SplashscreenCustomerApp(),
+          );
         });
   }
-}
-
-class ResponsiveScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final screenUtil = ScreenUtil(context);
-
-    return Scaffold(
-      body: Center(
-        child: Container(
-          width: screenUtil.dynamicWidth(1.0), // 50% of screen width
-          height: screenUtil.dynamicHeight(0.2), // 20% of screen height
-          color: Colors.blue,
-          child: Center(
-            child: Text(
-              'Screen Width: ${screenUtil.width}\nScreen Height: ${screenUtil.height}',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: screenUtil.dynamicWidth(0.04)),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class FolderCard extends StatelessWidget {
-  final String title;
-  final String date;
-  final double progress;
-
-  const FolderCard({
-    Key? key,
-    required this.title,
-    required this.date,
-    required this.progress,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: CustomPaint(
-        painter: FolderShapePainter(),
-        child: Container(
-          width: 250,
-          padding:
-              const EdgeInsets.only(top: 20, left: 16, right: 16, bottom: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: Colors.pink,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: const Icon(
-                      Icons.stop,
-                      color: Colors.white,
-                      size: 12,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    "Progress",
-                    style: TextStyle(fontSize: 14),
-                  ),
-                  Text(
-                    "${(progress * 100).toInt()}%",
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.blue,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              LinearProgressIndicator(
-                value: progress,
-                backgroundColor: Colors.grey[300],
-                color: Colors.blue,
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    date,
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
-                  ),
-                  Icon(
-                    Icons.edit,
-                    size: 18,
-                    color: Colors.blue[400],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class FolderShapePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.fill;
-
-    final path = Path();
-    const borderRadius = 8.0;
-    path.moveTo(0, 10);
-    path.arcToPoint(
-      const Offset(9, 0),
-      radius: const Radius.circular(9),
-      clockwise: true,
-    );
-    //path.lineTo(0, 0); // Tab top-left corner
-    path.lineTo(80, 0); // Tab width
-    path.lineTo(96, 20); // Tab bottom-right corner
-    path.lineTo(size.width - borderRadius, 20);
-    path.arcToPoint(
-      Offset(size.width, 20 + borderRadius),
-      radius: const Radius.circular(borderRadius),
-      clockwise: true,
-    );
-    path.lineTo(size.width, size.height - borderRadius);
-    path.arcToPoint(
-      Offset(size.width - borderRadius, size.height),
-      radius: const Radius.circular(borderRadius),
-      clockwise: true,
-    );
-    path.lineTo(borderRadius, size.height);
-    path.arcToPoint(
-      Offset(0, size.height - borderRadius),
-      radius: const Radius.circular(borderRadius),
-      clockwise: true,
-    );
-    path.lineTo(0, 20 + borderRadius);
-    path.arcToPoint(
-      const Offset(0, 10),
-      radius: const Radius.circular(0),
-      clockwise: true,
-    );
-
-    canvas.drawPath(path, paint);
-
-    // Add a border
-    final borderPaint = Paint()
-      ..color = Colors.grey[300]!
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-
-    canvas.drawPath(path, borderPaint);
-  }
-
-  @override
-  bool shouldRepaint(CustomPainter oldDelegate) => false;
-}
-
-class ScreenUtil {
-  final BuildContext context;
-
-  ScreenUtil(this.context);
-
-  Size get size => MediaQuery.of(context).size;
-
-  double get width => size.width;
-
-  double get height => size.height;
-
-  double get scale => MediaQuery.of(context).devicePixelRatio;
-
-  double dynamicWidth(double value) => size.width * value;
-
-  double dynamicHeight(double value) => size.height * value;
 }

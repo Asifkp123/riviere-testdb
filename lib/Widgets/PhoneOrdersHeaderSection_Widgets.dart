@@ -25,77 +25,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Consumer<SalesmenHomescreenProvider>(
-              builder: (context, value, child) {
-            return value.selectedCategory == 'Pending'
-                ? Container(
-                    padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(18)),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.list,
-                          color: blue3F9D,
-                          size: 20,
-                        ),
-                        Text(
-                          "100",
-                          style: TextStyle(
-                              color: blue3F9D,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500),
-                        )
-                      ],
-                    ),
-                  )
-                : value.selectedCategory == 'Completed'
-                    ? Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(18)),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.list,
-                              color: blue3F9D,
-                              size: 20,
-                            ),
-                            Text(
-                              "6",
-                              style: TextStyle(
-                                  color: blue3F9D,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500),
-                            )
-                          ],
-                        ),
-                      )
-                    : Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(18)),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.list,
-                              color: blue3F9D,
-                              size: 20,
-                            ),
-                            Text(
-                              "7",
-                              style: TextStyle(
-                                  color: blue3F9D,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w500),
-                            )
-                          ],
-                        ),
-                      );
-          }),
+       
           sizedBoxWT5,
           SizedBox(
             child: Row(
@@ -126,7 +56,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
                 sizedBoxWT3,
                 Text_Widget(
                   text: 'Floor',
-                  fontSize: font12,
+                  fontSize: font11,
                   color: grey8181,
                 ),
               ],
@@ -144,7 +74,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
                 sizedBoxWT3,
                 Text_Widget(
                   text: 'New',
-                  fontSize: font12,
+                  fontSize: font11,
                   color: grey8181,
                 ),
               ],
@@ -162,7 +92,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
               sizedBoxWT3,
               Text_Widget(
                 text: 'DND',
-                fontSize: font12,
+                fontSize: font11,
                 color: grey8181,
               ),
             ],
@@ -185,7 +115,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
               sizedBoxWT3,
               Text_Widget(
                 text: 'Vacation',
-                fontSize: font12,
+                fontSize: font11,
                 color: grey8181,
               ),
             ],

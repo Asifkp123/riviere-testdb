@@ -4,23 +4,21 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 
 class PrimaryButton_Widget extends StatelessWidget {
-
   final String text;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final Color? backgroundColor;
   final OutlinedBorder? shapeBorder;
   final FontWeight? fontweight;
   final Color? textColor;
   final Color? borderColor;
-
-
+  final FocusNode? focusNode;
+  final FocusNode? nextFocusNode;
   double? width;
   double? height;
   double? fontSize;
-
-
-
-  PrimaryButton_Widget({super.key,
+  final Widget? child;
+  PrimaryButton_Widget({
+    super.key,
     required this.text,
     required this.onPressed,
     this.backgroundColor,
@@ -31,29 +29,31 @@ class PrimaryButton_Widget extends StatelessWidget {
     this.width,
     this.height,
     this.fontSize,
-
+    this.focusNode,
+    this.nextFocusNode,
+    this.child,
   });
 
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
-        onPressed:
-          onPressed,
-        style: ElevatedButton.styleFrom(
+      autofocus: true,
+      focusNode: focusNode,
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
           elevation: 0,
-          backgroundColor: backgroundColor??blue3F9D,
-          fixedSize: Size(width??177,height??41),
-          shape:shapeBorder,
-          side: BorderSide(color: borderColor??Colors.transparent)
-        ),
-        child:
-        Text(text,style: GoogleFonts.poppins(
+          backgroundColor: backgroundColor ?? blue3F9D,
+          fixedSize: Size(width ?? 177, height ?? 41),
+          shape: shapeBorder,
+          side: BorderSide(color: borderColor ?? Colors.transparent)),
+      child:child?? Text(text,
+          style: GoogleFonts.poppins(
             textStyle: TextStyle(
-                color: textColor??whiteFFFF,
-                fontWeight: fontweight??wt600,
-                fontSize: fontSize??14),)
-          ),
-        );
+                color: textColor ?? whiteFFFF,
+                fontWeight: fontweight ?? wt600,
+                fontSize: fontSize ?? 14),
+          )),
+    );
   }
 }
 
@@ -108,4 +108,3 @@ class PrimaryButton_Widget_AddProduct extends StatelessWidget {
     );
   }
 }
-

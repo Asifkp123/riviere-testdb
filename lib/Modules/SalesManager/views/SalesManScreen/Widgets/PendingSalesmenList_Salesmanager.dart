@@ -10,7 +10,10 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/my_functions.dart';
 
 class PendingSalesmenList_Salesmanager extends StatelessWidget {
-  const PendingSalesmenList_Salesmanager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   PendingSalesmenList_Salesmanager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -161,6 +164,7 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
                   showDeliveryButton: true,
                   bottleCount: '100',
                   locationName:  buildingNames[index],
+              addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
                 ),
             separatorBuilder: (context, index) => sizedBoxHT10,
             itemCount: buildingNames.length),

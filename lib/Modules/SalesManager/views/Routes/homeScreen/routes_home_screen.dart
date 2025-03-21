@@ -12,7 +12,10 @@ import '../../../Widgets/CustomTabBar_ForRoute.dart';
 import 'normal_view_screen.dart';
 
 class RoutesHomeScreen extends StatelessWidget {
-  const RoutesHomeScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   RoutesHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -57,9 +60,9 @@ class RoutesHomeScreen extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "Normal View":
-        return normalViewScreen(context);
+        return normalViewScreen(context,addedById,addedByName,addedByPhone);
       case "Statistics View":
-        return statisticsViewScreen(context);
+        return statisticsViewScreen(context,addedById,addedByName,addedByPhone);
       default:
         return const Center(child: Text("No Data Available"));
     }

@@ -5,7 +5,6 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -30,7 +29,7 @@ class AddRoutesScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DatabaseFunctionProvider>(context);
+    final provider = Provider.of<AdminProvider>(context);
 
     return Scaffold(
         body: Container(
@@ -95,17 +94,17 @@ class AddRoutesScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10)),
                         height: 50,
                         width: 400,
-                        child: Consumer<DatabaseFunctionProvider>(
+                        child: Consumer<AdminProvider>(
                           builder: (context, categoryProvider, child) {
                             return DropdownButtonHideUnderline(
                               child: DropdownButton<String>(
-                                value:
-                                    categoryProvider.selectedRegion.isNotEmpty
-                                        ? categoryProvider.selectedRegion
-                                        : null,
+                                value: categoryProvider
+                                        .selectedRegionForAddRoute.isNotEmpty
+                                    ? categoryProvider.selectedRegionForAddRoute
+                                    : null,
                                 hint: Text("Select Region"),
-                                items: categoryProvider.regionModelList
-                                    .map((region) {
+                                items:
+                                    categoryProvider.regionList.map((region) {
                                   return DropdownMenuItem<String>(
                                     value: region.regionName,
                                     child: Text(region.regionName,
@@ -114,7 +113,8 @@ class AddRoutesScreen extends StatelessWidget {
                                   );
                                 }).toList(),
                                 onChanged: (value) {
-                                  categoryProvider.updateRegion(value!);
+                                  categoryProvider
+                                      .updateRegionForAddRoute(value!);
                                 },
                                 icon: Icon(Icons.keyboard_arrow_down_outlined,
                                     color: Colors.black),
@@ -144,25 +144,24 @@ class AddRoutesScreen extends StatelessWidget {
                                 borderColor: whiteF5F5,
                                 showTitle: false,
                                 hintText: 'Select Route',
-                                options: provider.selectedRegion.isNotEmpty
+                                options: provider
+                                        .selectedRegionForAddRoute.isNotEmpty
                                     ? provider.routeDetailsList
                                         .where((route) =>
                                             route.region ==
                                             provider
-                                                .selectedRegion) // Filtering by selectedRegion
+                                                .selectedRegionForAddRoute) // Filtering by selectedRegion
                                         .map((route) => route.routeNo)
                                         .toList()
                                     : [],
-                                onSelected: (String selection) {
-                                
-                                }),
+                                onSelected: (String selection) {}),
                           ),
                           InkWell(
                             onTap: () {
                               String routId = DateTime.now()
                                   .millisecondsSinceEpoch
                                   .toString();
-                              provider.selectedRegion.isNotEmpty
+                              provider.selectedRegionForAddRoute.isNotEmpty
                                   ? showDialog(
                                       context: context,
                                       builder: (BuildContext context) {

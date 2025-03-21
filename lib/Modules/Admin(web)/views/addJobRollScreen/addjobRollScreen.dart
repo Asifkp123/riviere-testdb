@@ -6,24 +6,20 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
-import 'package:riviere/Modules/Admin(web)/views/addJobRollScreen/confirmDeleteBox.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
-import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AddJobRollScreen extends StatelessWidget {
   AddJobRollScreen({
     super.key,
   });
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.only(left: 10.0),
-        child: Consumer<DatabaseFunctionProvider>(
-            builder: (context, value, child) {
+        child: Consumer<AdminProvider>(builder: (context, value, child) {
           return Container(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,26 +135,40 @@ class AddJobRollScreen extends StatelessWidget {
                                               onPressed: () {
                                                 showDialog(
                                                   context: context,
-                                                  builder: (BuildContext context) {
+                                                  builder:
+                                                      (BuildContext context) {
                                                     return AlertDialog(
-                                                      title: Text("Confirm Delete"),
-                                                      content: Text("Are you sure you want to delete this jobRoll?"),
+                                                      title: Text(
+                                                          "Confirm Delete"),
+                                                      content: Text(
+                                                          "Are you sure you want to delete this jobRoll?"),
                                                       actions: [
                                                         TextButton(
                                                           onPressed: () {
-                                                            Navigator.of(context).pop();
+                                                            Navigator.of(
+                                                                    context)
+                                                                .pop();
                                                           },
                                                           child: Text("Cancel"),
                                                         ),
                                                         TextButton(
                                                           onPressed: () {
-                                                            value.deleteJobRoll(jobRoll.jobRollId);
+                                                            value.deleteJobRoll(
+                                                                jobRoll
+                                                                    .jobRollId);
                                                             back(context);
-                                                            ScaffoldMessenger.of(context).showSnackBar(
+                                                            ScaffoldMessenger
+                                                                    .of(context)
+                                                                .showSnackBar(
                                                               SnackBar(
-                                                                content: Text("Successfully deleted!"),
-                                                                backgroundColor: Colors.red,
-                                                                duration: Duration(seconds: 2),
+                                                                content: Text(
+                                                                    "Successfully deleted!"),
+                                                                backgroundColor:
+                                                                    Colors.red,
+                                                                duration:
+                                                                    Duration(
+                                                                        seconds:
+                                                                            2),
                                                               ),
                                                             );
                                                           },
@@ -169,7 +179,6 @@ class AddJobRollScreen extends StatelessWidget {
                                                   },
                                                 );
                                               },
-
                                               icon: Image.asset(
                                                   "assets/icons/deletebutton.png",
                                                   scale: 4),

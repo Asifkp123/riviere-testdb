@@ -22,7 +22,10 @@ import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../sales_details_screen.dart';
 
 class ServiceScreenForPhoneOrders extends StatelessWidget {
-  const ServiceScreenForPhoneOrders({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   ServiceScreenForPhoneOrders({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +38,10 @@ class ServiceScreenForPhoneOrders extends StatelessWidget {
 }
 
 class IssueListScreen extends StatelessWidget {
+  late String addedById;
+  late String addedByName;
+  late String addedByPhone;
+
   final List<Map<String, dynamic>> issues = [
     {
       'status': 'Pending',
@@ -72,6 +79,8 @@ class IssueListScreen extends StatelessWidget {
                       title: issue['title'],
                       subtitle: issue['subtitle'],
                       image: issue['image'],
+                      addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+
                     ),
                   );
                 },
@@ -89,12 +98,16 @@ class IssueCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final String image;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
   IssueCard({
     required this.status,
     required this.title,
     required this.subtitle,
     required this.image,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
   List<String> gridname = ["Serviced", "Pick up", "Stand by"];
   List<String> grindsecond = [
@@ -399,15 +412,15 @@ class IssueCard extends StatelessWidget {
                 return InkWell(
                   onTap: () {
                     index == 0
-                        ? showServicedDialog(context)
+                        ? showServicedDialog(context,addedById,addedByName,addedByPhone)
                         : index == 1
-                            ? callNextReplacement(const PickUpScreen(), context)
+                            ? callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context)
                             : index == 2
                                 ? callNextReplacement(
-                                    const ReplaceScreen(), context)
+                                     ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context)
                                 : index == 3
                                     ? callNextReplacement(
-                                        const StandbyForProduct(), context)
+                                         StandbyForProduct(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context)
                                     : null;
                   },
                   child: Container(
@@ -449,7 +462,7 @@ class IssueCard extends StatelessWidget {
               itemBuilder: (context, index) {
                 return InkWell(
                   onTap: () {
-                    index == 0 ? showServicedDialog(context) : null;
+                    index == 0 ? showServicedDialog(context,addedById,addedByName,addedByPhone) : null;
                     index == 1
                         ? showPickUpDialog(context)
                         : index == 2
@@ -482,7 +495,7 @@ class IssueCard extends StatelessWidget {
     );
   }
 
-  void showServicedDialog(BuildContext context) {
+  void showServicedDialog(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     showDialog(
@@ -539,7 +552,7 @@ class IssueCard extends StatelessWidget {
                               context,
                               MaterialPageRoute(
                                   builder: (context) =>
-                                      const PhoneOrderScreen()));
+                                       PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)));
                         },
                         width: width / 3,
                       ),
@@ -622,7 +635,7 @@ class IssueCard extends StatelessWidget {
                               context,
                               MaterialPageRoute(
                                   builder: (context) =>
-                                      const PhoneOrderScreen()));
+                                       PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)));
                         },
                         width: width / 3,
                       ),
@@ -700,7 +713,7 @@ class IssueCard extends StatelessWidget {
                         text: 'Continue',
                         fontSize: font14,
                         onPressed: () {
-                          callNext(const StandbyScreen(), context);
+                          callNext( StandbyScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                         },
                         width: width / 3,
                       ),

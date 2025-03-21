@@ -11,9 +11,13 @@ import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 
 class CompletedSalesDetailsScreen extends StatelessWidget {
-  CompletedSalesDetailsScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  CompletedSalesDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -36,11 +40,11 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT10,
               Container(
-                margin: EdgeInsets.only(top: 16),
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                margin: const EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(24),
@@ -51,7 +55,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
-                          text: 'Order Summery ',
+                          text: 'Order Summary ',
                           fontSize: font14,
                           fontweight: wt500,
                         ),
@@ -72,7 +76,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT5,
-                    Divider(
+                    const Divider(
                       color: grey9B9B,
                       thickness: 1,
                     ),
@@ -202,7 +206,10 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
 }
 
 class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
-  CompletedSalesDetailsScreenForBuilding({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  CompletedSalesDetailsScreenForBuilding({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -225,7 +232,7 @@ class CompletedSalesDetailsScreenForBuilding extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT10,
               Container(
                 margin: EdgeInsets.only(top: 16),

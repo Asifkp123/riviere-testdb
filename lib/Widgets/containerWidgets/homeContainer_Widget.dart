@@ -9,13 +9,13 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/myColors.dart';
+import '../../Modules/Sales Executive/models/EnquiryModel.dart';
 import '../../roomClipper.dart';
 
 class HomeContainer_Widget extends StatelessWidget {
   final VoidCallback? onPressed;
-  const HomeContainer_Widget(
-      {super.key, this.onPressed, required this.customers});
-  final String customers;
+  EnquiryModel? items;
+   HomeContainer_Widget({super.key, this.onPressed,this.items,});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -45,11 +45,11 @@ class HomeContainer_Widget extends StatelessWidget {
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: 3),
                       child: Image.asset(
-                        customers == "Normal Customer"
+                        items!.customerCategory == "Normal Customer"
                             ? "assets/icons/user.png"
-                            : customers == "Corporate Customer"
+                            : items!.customerCategory == "Corporate Customer"
                                 ? "assets/icons/corporate_cust.png"
-                                : customers == "Watchman"
+                                : items!.customerCategory == "Watchman"
                                     ? "assets/icons/watchman_cust.png"
                                     : "assets/icons/shop_cust.png",
 
@@ -60,7 +60,7 @@ class HomeContainer_Widget extends StatelessWidget {
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: customers,
+                        text: items!.customerCategory,
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -68,7 +68,7 @@ class HomeContainer_Widget extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(
+              const SizedBox(
                 child: Row(
                   children: [
                     Icon(
@@ -105,16 +105,19 @@ class HomeContainer_Widget extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 8),
-                child: Text_Widget(
-                  text: 'Demo Building Name',
-                  fontSize: font14,
-                  fontweight: wt500,
+                child: SizedBox(
+                  width: width/1.35,
+                  child: Text_Widget(
+                    text: items!.buildingName,
+                    fontSize: font14,
+                    fontweight: wt500,
+                  ),
                 ),
               ),
             ],
           ),
           sizedBoxHT15,
-          CustomerCardWidget(),
+          CustomerCardWidget(items:items ,),
         ],
       ),
     );

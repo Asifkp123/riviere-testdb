@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Store%20Operator/Widgets/specialOrderSection.dart';
-import 'package:riviere/Modules/Store%20Operator/stockTransfer3_ForStoreOperator.dart';
+
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
@@ -13,9 +13,13 @@ import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 import '../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
+import 'StockTransferDetalPage.dart';
 
 class Route_ForStoreOperator extends StatelessWidget {
-  const Route_ForStoreOperator({super.key, this.routeName});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   Route_ForStoreOperator({super.key, this.routeName,required this.addedById,required this.addedByName,required this.addedByPhone});
   final String? routeName;
   // bool _isDropdownVisible = false;
   @override
@@ -364,7 +368,7 @@ class Route_ForStoreOperator extends StatelessWidget {
             Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                    builder: (_) => const stockTransfer3_ForStoreOperator()));
+                    builder: (_) =>  StockTransferDetailPage(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,)));
           },
           height: height / 18,
           width: 365,

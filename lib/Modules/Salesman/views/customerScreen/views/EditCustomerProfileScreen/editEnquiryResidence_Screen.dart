@@ -231,7 +231,12 @@ class EditEnquiryResidence_Screen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
             TextFormField_Widget(
               title: "Street Name ",
               controller: streetNameController,
@@ -420,15 +425,7 @@ class EditEnquiryResidence_Screen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            Container(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                height: height / 18.7,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const CalendarTextfield_Widget()),
+
             TextFormField_Widget(
               title: "Remarks",
               controller: remarksController,

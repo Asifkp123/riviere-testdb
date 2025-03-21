@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
 import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:provider/provider.dart';
@@ -11,7 +10,6 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
-import '../../controllers/databaseFuctionsController.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
 import '../homeScreen/home_screen.dart';
 import 'EditStaff.dart';
@@ -70,22 +68,21 @@ class StaffDetailsPage extends StatelessWidget {
                           height: 120,
                           width: 120,
                           child: Center(
-                            child: staffImage.isNotEmpty
-                                ?
-                                ClipRRect(
-                                    borderRadius: BorderRadius.circular(30),
-                                    child: Image.network(
-                                      staffImage,
-                                      width: 120,
-                                      height: 120,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ):Icon(
-                              size: 55,
-                              Icons.person,
-                              color: greyEAED,
-                            )
-                          ),
+                              child: staffImage.isNotEmpty
+                                  ? ClipRRect(
+                                      borderRadius: BorderRadius.circular(30),
+                                      child: Image.network(
+                                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$staffImage",
+                                        width: 120,
+                                        height: 120,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    )
+                                  : Icon(
+                                      size: 55,
+                                      Icons.person,
+                                      color: greyEAED,
+                                    )),
                         ),
                         SizedBox(height: 15),
                         InkWell(
@@ -152,7 +149,7 @@ class StaffDetailsPage extends StatelessWidget {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
-                                    child: Consumer<DatabaseFunctionProvider>(
+                                    child: Consumer<AdminProvider>(
                                         builder: (context1, value, child) {
                                       return Consumer<AdminProvider>(
                                         builder:
@@ -317,8 +314,7 @@ class StaffDetailsPage extends StatelessWidget {
                                     ),
                                     child: Consumer<AdminProvider>(
                                       builder: (context1, value1, child) {
-                                        return Consumer<
-                                            DatabaseFunctionProvider>(
+                                        return Consumer<AdminProvider>(
                                           builder: (context, categoryProvider,
                                               child) {
                                             return DropdownButtonHideUnderline(
@@ -419,8 +415,12 @@ class StaffDetailsPage extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: () {
-                                        final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-                                        final currentRoutes = adminProvider.selectedRoutes.join(",");
+                                        final adminProvider =
+                                            Provider.of<AdminProvider>(context,
+                                                listen: false);
+                                        final currentRoutes = adminProvider
+                                            .selectedRoutes
+                                            .join(",");
                                         callNext(
                                             StaffEditPage(
                                               staffImage: staffImage,
@@ -464,7 +464,8 @@ class StaffDetailsPage extends StatelessWidget {
                                       cancelText: "Cancel",
                                       okText: "Delete",
                                       onOkPressed: () {
-                                         staffValue.deletedStaffs(staffId, context);
+                                        staffValue.deletedStaffs(
+                                            staffId, context);
                                         callNextReplacement(
                                             HomeScreenForAdmin(), context);
                                       },

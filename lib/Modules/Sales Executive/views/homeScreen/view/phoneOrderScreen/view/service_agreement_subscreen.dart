@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +10,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
@@ -23,95 +25,255 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Salesman/controllers/authProviderForSalesMan.dart';
+import '../../../../../../Salesman/controllers/salesManProvider.dart';
+import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../../../../Salesman/views/homeScreen/AgreementOtpVerification_Salesman.dart';
+import '../../../../../models/customerDetailsModel.dart';
+
 class ServiceAgreementSubscreen extends StatelessWidget {
-  const ServiceAgreementSubscreen({super.key});
+  final CustomerDetailsModel customerData;
+   ServiceAgreementSubscreen({super.key,required this.customerData});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ServiceAgreementProviderForSE>(
-      builder: (context, provider, child) {
-        var height = MediaQuery.of(context).size.height;
+    final salesmanPro = Provider.of<SalesManProvider>(context);
+
+    var height = MediaQuery.of(context).size.height;
         return Scaffold(
           backgroundColor: whiteF7F7,
-          appBar:
-              Appbar_Widget(title: "Service Agreement", height: height / 15),
-          body: Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                SubserviceScreenTabbar(
-                  onCategorySelected: provider.onCategorySelected,
+          appBar: Appbar_Widget(title: "Service Agreement", height: height / 15,onBackPressed: (){
+            // salesmanPro.clearLostControllers();
+            // salesmanPro.clearReturnControllers();
+            // salesmanPro.clearExtraAgreementControllers();
+            // salesmanPro.clearCancelAgreement();
+            finish(context);
+          },),
+          body: Consumer<ServiceAgreementProvider>(
+              builder: (context56, provider, child) {
+              return Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    Consumer<ServiceAgreementProvider>(
+                      builder: (context56, provider, child) {
+                        return Container(
+                          height: 45,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: whiteE6E6),
+                            borderRadius: BorderRadius.circular(10.91),
+                            color: whiteFFFF,
+                          ),
+                          width: double.infinity,
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Expanded(child: buildTab("Extra")),
+                                const SizedBox(width: 5),
+                                Expanded(child: buildTab("Return")),
+                                const SizedBox(width: 5),
+                                Expanded(child: buildTab("Lost")),
+                                const SizedBox(width: 5),
+                                Expanded(child: buildTab("Cancel")),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    sizedBoxHT10,
+                    getContentForSelectedCategory(provider.serviceAgreementCategory,customerData,context)
+                  ],
                 ),
-                sizedBoxHT10,
-                getContentForSelectedCategory(provider.selectedCategoryy),
-              ],
-            ),
+              );
+            }
           ),
-          floatingActionButtonLocation:
-              FloatingActionButtonLocation.centerDocked,
+          floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
           floatingActionButton: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: SecondaryButton_Widget(
-                    text: 'Cancel',
-                    fontSize: font14,
-                    onPressed: () {
-                      back(context);
-                    },
-                  ),
-                ),
-                const SizedBox(width: 5),
-                Expanded(
-                  child: PrimaryButton_Widget(
-                    text: 'Get OTP',
-                    fontSize: font14,
-                    onPressed: () {
-                      Provider.of<CreatephoneorderscreenProvider>(context,
-                              listen: false)
-                          .showServiceAgreementUpdate();
-                      callNext(
-                        OtpVerificationSalesManScreen(
-                          category: provider.selectedCategoryy,
-                        ),
-                        context,
-                      );
-                    },
-                  ),
-                ),
-              ],
+            child: Consumer3<ServiceAgreementProvider,SalesManProvider,SalesExecutiveProvider>(
+                builder: (context86, provider,salesmanPro,salesExPro,child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: SecondaryButton_Widget(
+                        text: 'Cancel',
+                        fontSize: font14,
+                        onPressed: () {
+                          // salesmanPro.clearExtraAgreementControllers();
+                          back(context);
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Consumer<AuthProviderForSalesMan>(
+                        builder: (context699,authPro,child) {
+                          return PrimaryButton_Widget(
+                            text: 'Get OTP',
+                            fontSize: font14,
+                                            onPressed: salesmanPro.isOtpLoading
+                          ? null :() {
+                              switch(provider.serviceAgreementCategory){
+                                case "Extra":
+                                  bool hasValidationErrors = false;
+                                  if (salesExPro.extraAgreementAccessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
+                                    salesExPro.showSnackbar(context, "Please select product sale type");
+                                    hasValidationErrors = true;
+                                  }
+                                  if(salesmanPro.extraFiveGallonDepositQty!=0|| salesmanPro.extraFiveGallonFacilityQty!=0||
+                                      salesmanPro.getSelectedExtraAgreementItems().any((e) => e.isSelected&&e.salesCount!=0)){
+                                    if (!hasValidationErrors) {
+                                      if (authPro.fixedOtpList.contains("9048521267")){
+                                        callNextReplacement(AgreementOtpVerificationSalesManScreen(category:salesmanPro.selectedCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
+                                      }else{
+                                        salesmanPro.sendOTPForAgreement(context,customerData.phone,'New',customerData);
+                                      }
+                                    }
+                                  }else{
+                                    salesExPro.showSnackbar(context, "Please add the extra agreement count");
+                                  }
+
+                                  break;
+                                case "Return":
+                                  if(salesmanPro.fiveGallonReturnDeposit!=0|| salesmanPro.fiveGallonReturnFacility!=0||
+                                      salesmanPro.getSelectedReturnAgreementItems().any((e) => e.saleCount!=0)){
+                                    if (authPro.fixedOtpList.contains("9048521267")){
+                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:salesmanPro.selectedCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
+                                    }else{
+                                      salesmanPro.sendOTPForAgreement(context,customerData.phone,'New',customerData);
+                                    }
+                                  }else{
+                                    salesExPro.showSnackbar(context, "Please add the return agreement count");
+                                  }
+                                  break;
+                                case "Lost":
+                                  if(salesmanPro.fiveGallonLostDeposit!=0|| salesmanPro.fiveGallonLostFacility!=0||
+                                      salesmanPro.getSelectedLostAgreementItems().any((e) => e.saleCount!=0)){
+                                    if (authPro.fixedOtpList.contains("9048521267")){
+                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:salesmanPro.selectedCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
+                                    }else{
+                                      salesmanPro.sendOTPForAgreement(context,customerData.phone,'New',customerData);
+                                    }
+                                  }else{
+                                    salesExPro.showSnackbar(context, "Please add the return agreement count");
+                                  }
+                                  break;
+                                default:
+                                  if(customerData.fiveGallonBottle!.deposit!=0|| customerData.fiveGallonBottle!.facility!=0||
+                                      salesmanPro.getSelectedCancelAgreementItems(customerData).any((e) => e.saleCount!=0)){
+                                    if (authPro.fixedOtpList.contains("9048521267")){
+                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:salesmanPro.selectedCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
+                                    }else{
+                                      salesmanPro.sendOTPForAgreement(context,customerData.phone,'New',customerData);
+                                    }
+                                  }else{
+                                    salesExPro.showSnackbar(context, "No agreement found");
+                                  }
+                                  break;
+                              }
+                              // Provider.of<CreatephoneorderscreenProvider>(context, listen: false).showServiceAgreementUpdate();
+                              // callNext(OtpVerificationSalesManScreen(category: salesmanPro.selectedCategory,), context,);
+
+                            },
+                            child: salesmanPro.isOtpLoading
+                                ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            )
+                                : null,
+                          );
+                        }
+                      ),
+                    ),
+
+                  ],
+                );
+              }
             ),
           ),
         );
-      },
-    );
   }
 
-  Widget getContentForSelectedCategory(String category) {
+  Widget getContentForSelectedCategory(String category,CustomerDetailsModel customerData,BuildContext context) {
     switch (category) {
-      case "Extra":
-        return SubserviceAgreementExtra();
       case "Return":
-        return SubserviceagreementReturn();
+        return SubServiceAgreementReturn(customerData: customerData,);
       case "Lost":
-        return SubserviceAgreementLost();
+        return SubserviceAgreementLost(customerData: customerData,);
       case "Cancel":
-        return SubserviceAgreementCancel();
+        return SubserviceAgreementCancel(customerData: customerData);
       default:
-        return SubserviceAgreementExtra();
+        return SubserviceAgreementExtra(customerData: customerData,);
     }
+  }
+
+  Widget buildTab(String category) {
+    return Consumer2<ServiceAgreementProvider,SalesManProvider>(
+      builder: (context33,provider,salesmanPro,child) {
+        return InkWell(
+          onTap: () {
+            switch(provider.serviceAgreementCategory){
+              case "Extra":
+                salesmanPro.clearExtraAgreementControllers();
+                break;
+              case "Return":
+                salesmanPro.setReturnAccessoriesList(customerData);
+                salesmanPro.clearReturnControllers();
+                break;
+                case "Lost":
+                  salesmanPro.setLostAccessoriesList(customerData);
+                  salesmanPro.clearLostControllers();
+                  break;
+              default:
+                provider.toggleCancelContainerVisibility(false);
+                salesmanPro.clearCancelAgreement();
+                salesmanPro.cancelReturnGrandTotal(customerData);
+
+                break;
+            }
+            provider.onCategorySelected(category);
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+                horizontal: 10), // Reduced horizontal padding
+            height: 27,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(7),
+              color: provider.serviceAgreementCategory == category ? blue3F9D : greyF3F3,
+            ),
+            child: Center(
+              child: Text_Widget(
+                text: category,
+                fontSize: 12,
+                fontweight: FontWeight.w400,
+                color: provider.serviceAgreementCategory == category
+                    ? Colors.white
+                    : Colors.black,
+              ),
+            ),
+          ),
+        );
+      }
+    );
   }
 }
 
 class OtpVerificationSalesManScreen extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   final String category;
-  OtpVerificationSalesManScreen({super.key, required this.category});
-
-  final TextEditingController otpController =
-      TextEditingController(text: '134899');
+  OtpVerificationSalesManScreen({super.key, required this.category,required this.addedById,required this.addedByName,required this.addedByPhone});
+  final TextEditingController otpController = TextEditingController(text: '134899');
 
   @override
   Widget build(BuildContext context) {
@@ -129,8 +291,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    String otpMessage =
-        'We have sent a 6-digit password on your mobile number +91 98765 43210';
+    String otpMessage = 'We have sent a 6-digit password on your mobile number +91 98765 43210';
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -205,6 +366,16 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
                 )),
                 pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                 showCursor: true,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(6),
+                  FilteringTextInputFormatter.digitsOnly
+                ],
+                keyboardType: TextInputType.number,
+                onChanged: (value) {
+                  if(value.length==6){
+
+                  }
+                },
               ),
               sizedBoxHT25,
               TextButton(
@@ -237,7 +408,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
           height: height / 17,
           onPressed: () {
             String agreementText = getAgreementTextForCategory(category);
-            _showCustomBottomSheetAndNavigate(context, agreementText);
+            _showCustomBottomSheetAndNavigate(context, agreementText,addedById,addedByName,addedByPhone);
           },
         ),
       ),
@@ -245,7 +416,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
   }
 
   void _showCustomBottomSheetAndNavigate(
-      BuildContext context, String agreementText) {
+      BuildContext context, String agreementText,String addedById,String addedByName,String addedByPhone) {
     String gifImage = getGifForCategory(category);
 
     showModalBottomSheet(
@@ -306,7 +477,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
         MaterialPageRoute(
           builder: (_) => category == 'Cancel'
               ? OrderCancelCompletedSalesDetailsScreen()
-              : SalesDetailsScreen(),
+              : SalesDetailsScreen(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
         ),
       );
     });

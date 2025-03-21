@@ -9,11 +9,12 @@ class LocationTextfield_Widget extends StatelessWidget {
   final TextEditingController? controller;
   final VoidCallback? onPressed;
   final bool? readOnly;
-   LocationTextfield_Widget({super.key,this.controller,this.onPressed,  this.readOnly = false,});
+  final String? Function(String?) validator;
+   LocationTextfield_Widget({super.key,this.controller,this.onPressed,  this.readOnly = false,required this.validator});
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return TextFormField(
       onTap:onPressed,
       readOnly: readOnly!,
       controller: controller,
@@ -22,19 +23,32 @@ class LocationTextfield_Widget extends StatelessWidget {
         fontSize: font14,
         color:black0000,
       ),),
-
-
       decoration: InputDecoration(
-        focusedBorder: InputBorder.none,
-        enabledBorder: InputBorder.none,
-        errorBorder: InputBorder.none,
-        disabledBorder: InputBorder.none,
+        filled: true,
+        fillColor: whiteFFFF,
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: whiteFFFF),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: whiteFFFF),
+        ),
+        // errorBorder:InputBorder.none,
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: whiteFFFF),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: whiteFFFF),
+        ),
         suffixIcon: IconButton(
-          icon: Image.asset('assets/mapButton.png'),
+          icon: Image.asset('assets/mapButton.png',scale: 3.5,),
           onPressed: onPressed,
         ),
       ),
-
+      validator: validator,
     );
   }
 }

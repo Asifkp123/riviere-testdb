@@ -13,9 +13,15 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/sale%20Cancel%
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
+
 class ExpandedModeCancelDeliveryList extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   ExpandedModeCancelDeliveryList({
     super.key,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
   List<String> customerType = ["Residence Customer", "Corporate Customer"];
   List<String> customerType2 = ["Shop", "WatchMan"];
@@ -46,7 +52,9 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
                     showFloorToggleButton: false,
                     showDeliveryButton: false,
                     locationName: buildingNames[index],
-                    bottleCount: '100'),
+                    bottleCount: '100',
+                  addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                ),
                 sizedBoxHT10,
                 FloorCard(floorCount: "1", bottleCount: "60"),
                 sizedBoxHT10,
@@ -59,7 +67,7 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      CancelSalesDetailsScreen(),
+                                      CancelSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                                 ));
                           },
                           child: CancelledOrderDetailCard2(
@@ -81,7 +89,7 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
-                                      CustomerDetailsScreenForSalesman(),
+                                      CustomerDetailsScreenForSalesman(customerData: CustomerDetailsModel.dummy(),addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
                                 ));
                           },
                           child: CancelledOrderDetailCard2(

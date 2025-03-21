@@ -256,7 +256,12 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
 
             TextFormField_Widget(
               title: "Street Name ",
@@ -433,7 +438,7 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                   },
                 ),
                 TextFormField2_Widget(
-                  title: "Bottle Prize",
+                  title: "Bottle Price",
                   controller: TextEditingController(
                       text: "12 AED"), // set a predefined value
                   enabled: false, // makes the TextFormField non-editable
@@ -654,7 +659,7 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                 ),
               ),
               TextFormField_Widget(
-                title: "Current Prize",
+                title: "Current Price",
                 keyboardType: TextInputType.phone,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
@@ -662,7 +667,7 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                 ],
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter Prize';
+                    return 'Please enter Price';
                   }
                   return null;
                 },

@@ -1,80 +1,44 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
-import '../../../Constants/fontSize.dart';
-
+import 'package:provider/provider.dart';
+import '../../../Modules/Salesman/controllers/salesManProvider.dart';
 
 class CalendarTextfield_MarckVacationToDate extends StatelessWidget {
-  final String? label;
-  final Color? iconColor;
-  const CalendarTextfield_MarckVacationToDate({
-    super.key,
-    this.label,
-    this.iconColor,
-  });
+  const CalendarTextfield_MarckVacationToDate({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
-      child: InkWell(
-        onTap: () {
-          onTapFunction(context);
-        },
-        child: TextField(
-          onTap: () {
-            onTapFunction(context);
-          },
+    return Consumer<SalesManProvider>(
+      builder: (context, provider, child) {
+        return TextFormField(
           readOnly: true,
-          style: GoogleFonts.poppins(
-            textStyle: TextStyle(
-              fontSize: font14,
-              color: black0000,
-            ),
-          ),
-          controller: marckVacationToDate,
-          //readOnly: true,
           decoration: InputDecoration(
-            contentPadding: EdgeInsets.only(bottom: 8),
-            hintText: label,
-            // label: Text(
-            //   label!,
-            //   style: GoogleFonts.poppins(
-            //     textStyle: TextStyle(
-            //       fontSize: font14,
-            //       color: grey5454,
-            //     ),
-            //   ),
-            // ),
-            focusedBorder: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            errorBorder: InputBorder.none,
-            disabledBorder: InputBorder.none,
-            suffixIcon: Icon(
-              Icons.calendar_month_outlined,
-              color: iconColor ?? blue3F9D,
-            ),
+            border: InputBorder.none,
+            hintText: provider.vacationToDate != null
+                ? DateFormat('dd-MM-yyyy').format(provider.vacationToDate!)
+                : 'Select To Date',
           ),
-        ),
-      ),
+          onTap: () async {
+            if (provider.vacationFromDate == null) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text('Please select from date first'),
+                backgroundColor: Colors.red,
+              ));
+              return;
+            }
+
+            final DateTime? picked = await showDatePicker(
+              context: context,
+              initialDate: provider.vacationFromDate!.add(Duration(days: 1)),
+              firstDate: provider.vacationFromDate!.add(Duration(days: 1)),
+              lastDate: provider.vacationFromDate!.add(Duration(days: 365)),
+            );
+            if (picked != null) {
+              provider.setVacationToDate(picked);
+            }
+          },
+        );
+      },
     );
-  }
-}
-
-TextEditingController marckVacationToDate = TextEditingController();
-
-void onTapFunction(BuildContext context) async {
-  DateTime? pickedDate = await showDatePicker(
-    context: context,
-    lastDate: DateTime.now(),
-    firstDate: DateTime(2015),
-    initialDate: DateTime.now(),
-  );
-
-  if (pickedDate != null) {
-    marckVacationToDate.text = DateFormat('dd-MM-yyyy').format(pickedDate);
   }
 }

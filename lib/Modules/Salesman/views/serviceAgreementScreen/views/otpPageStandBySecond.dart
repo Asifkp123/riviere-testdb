@@ -9,7 +9,10 @@ import 'invoiceServiseAgreement.dart';
 import 'invoiveStandBySecond.dart';
 
 class OtpPageStandBySecond extends StatelessWidget {
-  OtpPageStandBySecond({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  OtpPageStandBySecond({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   final TextEditingController otpController = TextEditingController();
 
@@ -131,7 +134,7 @@ class OtpPageStandBySecond extends StatelessWidget {
           height: 52,
           child: ElevatedButton(
             onPressed: () {
-              _showCustomBottomSheetAndNavigate(context);
+              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone);
             },
             style: ElevatedButton.styleFrom(
               elevation: 0,
@@ -150,7 +153,7 @@ class OtpPageStandBySecond extends StatelessWidget {
     );
   }
 }
-void _showCustomBottomSheetAndNavigate(BuildContext context) {
+void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone) {
   String gifImage = getGifForCategory();
 
   showDialog(
@@ -190,7 +193,7 @@ void _showCustomBottomSheetAndNavigate(BuildContext context) {
 
   Future.delayed(const Duration(seconds: 3), () {
     Navigator.pop(context);
-    callNextReplacement(InvoiceForServiceAgreementStadBy(), context);
+    callNextReplacement(InvoiceForServiceAgreementStadBy(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
   });
 }
 

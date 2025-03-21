@@ -10,11 +10,15 @@ import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
 
 
 
 class OrderCancelCompletedSalesDetailsScreen extends StatelessWidget {
-  const OrderCancelCompletedSalesDetailsScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   OrderCancelCompletedSalesDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +39,7 @@ class OrderCancelCompletedSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              const SalesDetailsContainer_Widget(),
+               SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT10,
               Column(
                 children: [
@@ -217,7 +221,7 @@ class OrderCancelCompletedSalesDetailsScreen extends StatelessWidget {
       builder: (BuildContext context) {
         Future.delayed(const Duration(seconds: 3), () {
           back(context);
-          callNext(const NavBarScreen(), context);
+          callNext(NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '', route: '',), context);
         });
 
         return Container(

@@ -8,7 +8,10 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Routes/homeScreen/edit_saleman_for_route.dart';
 
-Widget VacationedSalesman(BuildContext context) {
+Widget VacationedSalesman(BuildContext context, String addedById,
+String addedByName,
+String addedByPhone) {
+
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
   return Column(
@@ -22,7 +25,7 @@ Widget VacationedSalesman(BuildContext context) {
             padding: const EdgeInsets.only(bottom: 12),
             child: InkWell(
               onTap: () {
-                callNext(VacationedSalesManDetailsScreen(), context);
+                callNext(VacationedSalesManDetailsScreen(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,), context);
               },
               child: Container(
                 padding: const EdgeInsets.all(8),

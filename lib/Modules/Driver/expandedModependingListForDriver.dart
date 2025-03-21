@@ -14,8 +14,12 @@ import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class expandedModependingListForDriver extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   expandedModependingListForDriver({
     super.key,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
   final List<String> demoImage = [
     'assets/icons/person.png',
@@ -53,7 +57,9 @@ class expandedModependingListForDriver extends StatelessWidget {
                     showFloorToggleButton: false,
                     showDeliveryButton: false,
                     locationName: buildingNames[index],
-                    bottleCount: '100'),
+                    bottleCount: '100',
+                  addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                ),
                 sizedBoxHT10,
                 FloorCard(floorCount: '1', bottleCount: '60'),
                 sizedBoxHT10,
@@ -65,7 +71,7 @@ class expandedModependingListForDriver extends StatelessWidget {
                           Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => SalesDetailsScreen(),
+                                builder: (context) => SalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                               ));
                         },
                         child: PendingOrderDetailCard2(
@@ -82,7 +88,7 @@ class expandedModependingListForDriver extends StatelessWidget {
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => SalesDetailsScreen(),
+                            builder: (context) => SalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                           ));
                     },
                     child: PendingOrderDetailCard2(
@@ -95,7 +101,7 @@ class expandedModependingListForDriver extends StatelessWidget {
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => SalesDetailsScreen(),
+                            builder: (context) => SalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                           ));
                     },
                     child: PendingOrderDetailCard2(

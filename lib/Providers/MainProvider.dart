@@ -544,9 +544,14 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Update the selected page index (for page navigation)
   void setPageIndex(int index) {
     _selectedPageIndex = index;
+    notifyListeners();
+  }
+
+  void changeToAssignedTab(BuildContext context) {
+ setRouteForAssignedToMeCategory("Assigned");
+    setPageIndex(1);
     notifyListeners();
   }
 

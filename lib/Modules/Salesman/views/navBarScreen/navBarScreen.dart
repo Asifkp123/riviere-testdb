@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
@@ -11,20 +12,23 @@ import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificat
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../controllers/customerStatusScreenController.dart';
+import '../../controllers/salesManProvider.dart';
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 
 class NavBarScreen extends StatelessWidget {
-  const NavBarScreen({super.key});
+  String userId,userName,userPhone,region,regionId,route;
+   NavBarScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.route,});
 
   @override
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
-    final List<Widget> _pages = [
-      const HomeScreen(),
+    final List<Widget> pages = [
+       HomeScreen(userName: userName,route:route,addedByPhone: userPhone,addedById: userId,),
       const SalesReportScreen(),
       CurrentStatusScreen(),
       const ServiceAgrimetScreen(),
-      const CustomersScreen(),
+       CustomersScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route:route,),
     ];
 
     return Scaffold(
@@ -35,18 +39,18 @@ class NavBarScreen extends StatelessWidget {
         title: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            CircleAvatar(
+            const CircleAvatar(
               radius: 15,
               backgroundImage: AssetImage('assets/person.png'),
             ),
-            SizedBox(
+            const SizedBox(
               width: 8,
             ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text_Widget(
-                  text: "Salesman Name",
+                 Text_Widget(
+                  text: userName,
                   fontSize: 12.73,
                   fontweight: FontWeight.w600,
                   color: blue3F9D,
@@ -55,10 +59,10 @@ class NavBarScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   decoration: BoxDecoration(
                       color: blueF3FF, borderRadius: BorderRadius.circular(4)),
-                  child: Row(
+                  child:  Row(
                     children: [
                       Text(
-                        'Root No :101 A',
+                        'Root No :$route',
                         style: const TextStyle(
                           fontSize: 12.73,
                           fontWeight: FontWeight.w600,
@@ -102,7 +106,7 @@ class NavBarScreen extends StatelessWidget {
               ))
         ],
       ),
-      body: _pages[homeProvider.selectedIndex], // Display the selected page
+      body: pages[homeProvider.selectedIndex], // Display the selected page
       bottomNavigationBar: Container(
         width: 410,
         height: 65,
@@ -117,77 +121,102 @@ class NavBarScreen extends StatelessWidget {
             ),
           ],
         ),
-        child: BottomNavigationBar(
-          currentIndex: homeProvider.selectedIndex,
-          onTap: homeProvider.onItemTapped,
-          backgroundColor: blue3F9D,
-          selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-          unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-          unselectedItemColor: whiteFFFF,
-          selectedItemColor: whiteFFFF,
-          showUnselectedLabels: true,
-          type: BottomNavigationBarType.fixed,
-          items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: homeProvider.selectedIndex == 0 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
-              ),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: homeProvider.selectedIndex == 1 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    scale: 2.5, 'assets/icons/salesReport_Icon.png'),
-              ),
-              label: 'Sales Report',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: homeProvider.selectedIndex == 2 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
-              ),
-              label: 'Current Status',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: homeProvider.selectedIndex == 3 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    scale: 1.2, 'assets/icons/ServiceAgreementIcon.png'),
-              ),
-              label: 'Service Agreements',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 29,
-                width: 29,
-                decoration: BoxDecoration(
-                    color: homeProvider.selectedIndex == 4 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child:
-                    Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
-              ),
-              label: 'Customers',
-            ),
-          ],
+        child: Consumer3<SalesmenHomescreenProvider,SalesExecutiveProvider,SalesManProvider>(
+          builder: (context23,homeProvider,salesExPro,salesManPro,child) {
+            return BottomNavigationBar(
+              currentIndex: homeProvider.selectedIndex,
+              onTap: (index){
+                homeProvider.onItemTapped(index);
+                switch(index){
+                  case 0:
+                    homeProvider.toggleModeBuildingList();
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
+                    break;
+                    case 1:
+                    break;
+                    case 2:
+                    break;
+                    case 3:
+                    break;
+                    case 4:
+                      salesManPro.categorySelection('Customers');
+                      salesExPro.clearCalenderVariables();
+                    break;
+                }
+              },
+              backgroundColor: blue3F9D,
+              selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+              unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+              unselectedItemColor: whiteFFFF,
+              selectedItemColor: whiteFFFF,
+              showUnselectedLabels: true,
+              type: BottomNavigationBarType.fixed,
+              items: <BottomNavigationBarItem>[
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: homeProvider.selectedIndex == 0 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
+                  ),
+                  label: 'Home',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: homeProvider.selectedIndex == 1 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                        scale: 2.5, 'assets/icons/salesReport_Icon.png'),
+                  ),
+                  label: 'Sales Report',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: homeProvider.selectedIndex == 2 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                        scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
+                  ),
+                  label: 'Current Status',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: homeProvider.selectedIndex == 3 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child: Image.asset(
+                        scale: 1.2, 'assets/icons/ServiceAgreementIcon.png'),
+                  ),
+                  label: 'Service Agreements',
+                ),
+                BottomNavigationBarItem(
+                  icon: Container(
+                    height: 29,
+                    width: 29,
+                    decoration: BoxDecoration(
+                        color: homeProvider.selectedIndex == 4 ? blue8ED0 : null,
+                        borderRadius: BorderRadius.circular(9)),
+                    child:
+                        Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
+                  ),
+                  label: 'Customers',
+                ),
+              ],
+            );
+          }
         ),
       ),
     );

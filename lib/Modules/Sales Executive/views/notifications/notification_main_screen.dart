@@ -35,7 +35,7 @@ class NotificationforSalesExecutive extends StatelessWidget {
       ),
       body: ListView.builder(
         padding: EdgeInsets.all(16),
-        itemCount: 10,
+        itemCount: 3,
         itemBuilder: (context, index) {
           return Container(
             margin: EdgeInsets.only(bottom: 10),
@@ -48,23 +48,23 @@ class NotificationforSalesExecutive extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text_Widget(
-                  text: index % 3 == 0
-                      ? 'Order Shipped'
-                      : index % 2 == 0
-                          ? 'New Order Request'
-                          : 'Payment Processed',
+                  text: index == 0
+                      ? 'New Message from Manager'
+                      : index == 1
+                          ? 'New Phone Order'
+                          : 'Customer Enquiry',
                   fontSize: font14,
                   fontweight: wt600,
                   color: black0000,
                 ),
                 sizedBoxHT10,
                 Text_Widget(
-                  text: index % 4 == 0
-                      ? 'Customer feedback: Great service!'
-                      : index % 3 == 0
-                          ? 'Route update: 3 new deliveries added.'
-                          : index % 2 == 0
-                              ? 'Inventory alert: Low stock on item X.'
+                  text: index== 0
+                      ? 'You have received a new message from your manager.'
+                      : index == 1
+                          ? 'You have received a new phone order.'
+                          : index == 2
+                              ? 'You have received a new customer enquiry'
                               : 'Urgent delivery request from Building B.',
                   fontSize: font14,
                   color: grey5454,

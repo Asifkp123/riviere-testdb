@@ -4,7 +4,6 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'package:riviere/Modules/Admin(web)/views/ComplaintsCategory/complaintsCategoryScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/FOC%20RequestScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
@@ -34,13 +33,16 @@ import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 import '../addStaffScreen/StaffListScreen.dart';
 import '../addSupplierScreen/addSupplierScreen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
-import '../customersScreen/cusomerScreen.dart';
+import '../customersScreen/customerScreen.dart';
 import '../dispenserQRcode/dispenserQRcodeScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
 import '../new enquiry/new_enquires_for_admin.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
 
 class HomeScreenForAdmin extends StatelessWidget {
+  late String addedById;
+  late String addedByName;
+  late String addedByPhone;
   final List<Widget> sections = [
     NewEnquiresForAdmin(),
     PhoneOrdersHomeForAdmin(),
@@ -51,21 +53,17 @@ class HomeScreenForAdmin extends StatelessWidget {
     CompanyAdjustmentsForAdmin(),
     FOCRequestScreen(),
     ManageNotificationsScreen(),
-    Consumer<AdminProvider>(
-      builder: (context,offerValue,child) {
-        offerValue.getAllOffers();
-        return OffersScreen();
-      }
-    ),
+    Consumer<AdminProvider>(builder: (context, offerValue, child) {
+      offerValue.getAllOffers();
+      return OffersScreen();
+    }),
     ReportsDashboardScreen(),
     CustomerScreen(),
     SubscriptionPrizeScreen(),
-    Consumer<AdminProvider>(
-      builder: (context,value,child) {
-        value.getComplaintCategory();
-        return ComplaintCategoryScreen();
-      }
-    ),
+    Consumer<AdminProvider>(builder: (context, value, child) {
+      value.getComplaintCategory();
+      return ComplaintCategoryScreen();
+    }),
     RefferalScreen(),
     DispenserQRCodeScreen(),
     AddRoutesScreen(),
@@ -82,7 +80,7 @@ class HomeScreenForAdmin extends StatelessWidget {
       custValue.getCustomerType();
       return AddCustomerTypeScreen();
     }),
-    Consumer<DatabaseFunctionProvider>(builder: (context, regValue, child) {
+    Consumer<AdminProvider>(builder: (context, regValue, child) {
       regValue.getJobRollForAdmin();
       return AddJobRollScreen(
           // from: 'NEW',
@@ -100,7 +98,9 @@ class HomeScreenForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
+    final dbProvider = Provider.of<AdminProvider>(context);
     final admin = Provider.of<AdminProvider>(context);
+
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
         case 0:
@@ -119,7 +119,7 @@ class HomeScreenForAdmin extends StatelessWidget {
           if (sidebarProvider.showBuildSettings == true)
             return BuildingSettingsForAdmin();
           if (sidebarProvider.showRouteDetail == true)
-            return RouteDetailScreenForAdmin();
+             RouteDetailScreenForAdmin(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,);
 
           return sections[2];
         case 4:
@@ -132,7 +132,10 @@ class HomeScreenForAdmin extends StatelessWidget {
           return sections[5];
         case 11:
           if (sidebarProvider.showCustomerDetails == true)
-            return CustomerDetailsForAdmin();
+            return CustomerDetailsForAdmin(
+              customer: dbProvider
+                  .filteredCustomers[sidebarProvider.showCustomerIndex],
+            );
 
           return sections[11];
 

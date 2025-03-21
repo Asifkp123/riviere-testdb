@@ -30,6 +30,9 @@ class ServiceRequestOrderlist extends StatelessWidget {
 }
 
 class IssueListScreen extends StatelessWidget {
+  late String addedById;
+  late String addedByName;
+  late String addedByPhone;
   final List<Map<String, dynamic>> issues = [
     {
       'status': 'Pending',
@@ -58,7 +61,7 @@ class IssueListScreen extends StatelessWidget {
       physics: ScrollPhysics(),
       shrinkWrap: true,
       itemCount: issues.length,
-      itemBuilder: (context, index) {
+      itemBuilder: (context56, index) {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
@@ -69,20 +72,22 @@ class IssueListScreen extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                       builder: (context) =>
-                          const ServiceScreenForPhoneOrders()),
+                           ServiceScreenForPhoneOrders(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
                 );
-              } else if (issue['status'] == 'Serviced') {
+              }
+              else if (issue['status'] == 'Serviced') {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                      builder: (context) => const ServicedForServicedList()),
+                      builder: (context) =>  ServicedForServicedList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
                 );
-              } else if (issue['status'] == 'Returned From Store') {
+              }
+              else if (issue['status'] == 'Returned From Store') {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
                       builder: (context) =>
-                          const ServiceAgreementForStandBySecond()),
+                           ServiceAgreementForStandBySecond(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
                 );
               }
             },
@@ -146,7 +151,7 @@ class IssueCard extends StatelessWidget {
                         size: 24,
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(left: 8),
+                        padding: const EdgeInsets.only(left: 8,right: 2),
                         child: Text_Widget(
                           text: 'Demo Building Name',
                           fontSize: font14,

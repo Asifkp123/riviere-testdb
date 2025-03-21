@@ -1,10 +1,13 @@
-class RegionModel{
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class RegionModel {
   String regionId;
   String regionName;
-  RegionModel(this.regionId,this.regionName);
+  RegionModel(this.regionId, this.regionName);
 }
 
-class BuildingsDetails{
+// Update BuildingsDetails class to include route and location
+class BuildingsDetails {
   String buildingId;
   String buldingRegion;
   String buldingRegionId;
@@ -13,59 +16,63 @@ class BuildingsDetails{
   double buildingLatitude;
   double buildingLongitude;
   String buildingStreetName;
+  String route;       // Add this
+  String location;    // Add this
+
   BuildingsDetails(
-      this.buildingId,
-      this.buldingRegion,
-      this.buldingRegionId,
-      this.buildingName,
-      this.buildingNumber,
-      this.buildingLatitude,
-      this.buildingLongitude,
-      this.buildingStreetName,
-      );
+    this.buildingId,
+    this.buldingRegion,
+    this.buldingRegionId,
+    this.buildingName,
+    this.buildingNumber,
+    this.buildingLatitude,
+    this.buildingLongitude,
+    this.buildingStreetName,
+    this.route ,  // Make optional with default value
+    this.location, // Make optional with default value
+  );
 }
 
 class StaffDetailsClass {
-   String staffJobRole;
-   String staffId;
-   String staffRegion;
-   String staffRegionId;
-   String staffEmployeeId;
-   String staffEmiratesId;
-   String staffName;
-   String staffImage;
-   String staffPhoneNumber;
-   String staffWhatsappNumber;
-   List<String> staffRoute;
-   List<String> staffRouteId;
-   String activeCustomer;
-   bool isDeactivated = false;
+  String staffJobRole;
+  String staffId;
+  String staffRegion;
+  String staffRegionId;
+  String staffEmployeeId;
+  String staffEmiratesId;
+  String staffName;
+  String staffImage;
+  String staffPhoneNumber;
+  String staffWhatsappNumber;
+  List<String> staffRoute;
+  List<String> staffRouteId;
+  String activeCustomer;
+  bool isDeactivated = false;
 
   // Constructor
   StaffDetailsClass(
-     this.staffJobRole,
-     this.staffId,
-     this.staffRegion,
-     this.staffRegionId,
-     this.staffEmployeeId,
-     this.staffEmiratesId,
-     this.staffName,
-     this.staffImage,
-     this.staffPhoneNumber,
-     this.staffWhatsappNumber,
-     this.staffRoute,
-     this.staffRouteId,
-     this.activeCustomer,
-      {this.isDeactivated = false}
-
-  );
-  }
-
+      this.staffJobRole,
+      this.staffId,
+      this.staffRegion,
+      this.staffRegionId,
+      this.staffEmployeeId,
+      this.staffEmiratesId,
+      this.staffName,
+      this.staffImage,
+      this.staffPhoneNumber,
+      this.staffWhatsappNumber,
+      this.staffRoute,
+      this.staffRouteId,
+      this.activeCustomer,
+      {this.isDeactivated = false});
+}
 
 class RouteDetails {
   String routeId;
   String routeNo;
   String region;
+  final String regionId;
+
   String routeName;
   String addedBy;
   DateTime addedDate;
@@ -74,7 +81,8 @@ class RouteDetails {
     this.routeId,
     this.routeNo,
     this.region,
-    this.routeName,
+      this.regionId,
+      this.routeName,
     this.addedBy,
     this.addedDate,
   );
@@ -83,36 +91,38 @@ class RouteDetails {
 class CustomerTypeModel {
   String custId;
   String custName;
-  CustomerTypeModel(this.custId,this.custName);
+  CustomerTypeModel(this.custId, this.custName);
 }
 
 class SupplierModel {
   String supplierId;
   String SupplierName;
-  SupplierModel(this.supplierId,this.SupplierName);
+  SupplierModel(this.supplierId, this.SupplierName);
 }
+
 // Product categories class.....
 class ProductCategoriesClass {
   String productCategoryId;
   String productCategoryName;
 
   ProductCategoriesClass(
-      this.productCategoryId,
-      this.productCategoryName,
-      );
+    this.productCategoryId,
+    this.productCategoryName,
+  );
 }
 
 // product get Class
 class ProductClass {
-  String productId;
-  String productName;
-  String productCategoryName;
-  String productCategoryId;
-  String productImage;
-  String productDescription;
-  String productAddedBy;
-  final dynamic addedTime;
-  String productAddedByName;
+  final String productId;
+  final String productName;
+  final String productCategoryName;
+  final String productCategoryId;
+  final String productImage;
+  final String productDescription;
+  final String productAddedBy;
+  final String productAddedByName;
+  final DateTime addedTime;
+  final Map<String, RegionPrice> regionalPrices;
 
   ProductClass(
       this.productId,
@@ -122,14 +132,61 @@ class ProductClass {
       this.productImage,
       this.productDescription,
       this.productAddedBy,
-      this.addedTime,
       this.productAddedByName,
-
+      this.addedTime,
+      this.regionalPrices,
       );
+
+  factory ProductClass.fromFirestore(Map<String, dynamic> data) {
+    Map<String, dynamic> regionsMap = data["PRODUCTS"] ?? {};
+    Map<String, RegionPrice> regionalPrices = {};
+
+    for (String regionName in regionsMap.keys) {
+      var regionData = regionsMap[regionName];
+      if (regionData is Map) {
+        regionalPrices[regionName] = RegionPrice(
+          price: _extractDouble(regionData, "PRICE"),
+          offerPrice: _extractDouble(regionData, "OFFER_PRICE"),
+          offPrice: _extractDouble(regionData, "OFF_PRICE"),
+        );
+      }
+    }
+
+    return ProductClass(
+      data["PRODUCT_ID"] ?? "",
+      data["PRODUCT_NAME"] ?? "",
+      data["PRODUCT_CATEGORY_NAME"] ?? "",
+      data["PRODUCT_CATEGORY_ID"] ?? "",
+      data["PRODUCT_IMAGE"] ?? "",
+      data["PRODUCT_DESCRIPTION"] ?? "",
+      data["ADDED_BY"] ?? "",
+      data["ADDED_BY_NAME"] ?? "",
+      data["ADDED_TIME"] != null
+          ? (data["ADDED_TIME"] as Timestamp).toDate()
+          : DateTime.now(),
+      regionalPrices,
+    );
+  }
+
+  RegionPrice? getPriceForRegion(String regionName) {
+    return regionalPrices[regionName];
+  }
+
+  static double _extractDouble(Map<dynamic, dynamic> data, String key) {
+    var value = data[key];
+    if (value is double) {
+      return value;
+    } else if (value is num) {
+      return value.toDouble();
+    } else if (value is String) {
+      return double.tryParse(value) ?? 0.0;
+    }
+    return 0.0;
+  }
 }
 
-// location vase product Price Class
 
+// location vase product Price Class
 class LocationPrice {
   String offPrice;
   String price;
@@ -137,6 +194,7 @@ class LocationPrice {
 
   LocationPrice(this.offPrice, this.price, this.offerPrice);
 }
+
 class LocationPrices {
   final LocationPrice dubai;
   final LocationPrice abuDhabi;
@@ -152,30 +210,34 @@ class LocationPrices {
     required this.ajman,
   });
 }
+
 class JobRollModel {
   String jobRollId;
   String jobRollTitle;
   JobRollModel(this.jobRollId, this.jobRollTitle);
 }
 
-class LocationsModel{
+class LocationsModel {
   String locationId;
   String locationName;
   String regionName;
+
   String routeNo;
-  LocationsModel(this.locationId,this.locationName,this.regionName,this.routeNo);
+  LocationsModel(
+      this.locationId, this.locationName, this.regionName, this.routeNo);
 }
 
-class ComplaintModel{
+class ComplaintModel {
   String complaintId;
   String complaintName;
-  ComplaintModel(this.complaintId,this.complaintName);
+  ComplaintModel(this.complaintId, this.complaintName);
 }
-class OfferModel{
+
+class OfferModel {
   String offerId;
   String regionName;
   String offerImage;
-  OfferModel(this.offerId,this.regionName,this.offerImage);
+  OfferModel(this.offerId, this.regionName, this.offerImage);
 }
 
 // notification class
@@ -193,16 +255,208 @@ class NotificationClass {
 
   // Constructor
   NotificationClass(
-      this.notificationId,
-      this.notificationTitle,
-      this.notificationDescription,
-      this.notificationAddedBy,
-      this.notificationAddedTime,
-      this.notificationJobRole,
-      this.notificationRegionId,
-      this.notificationRegionName,
-      this.notificationRouteId,
-      this.notificationRouteName,
-      );
+    this.notificationId,
+    this.notificationTitle,
+    this.notificationDescription,
+    this.notificationAddedBy,
+    this.notificationAddedTime,
+    this.notificationJobRole,
+    this.notificationRegionId,
+    this.notificationRegionName,
+    this.notificationRouteId,
+    this.notificationRouteName,
+  );
 }
 
+class CustomerDetails {
+  final String customerId;
+  final String customerName;
+  final String region;
+  final String routeNumber;
+  final String location;
+  final String streetName;
+  final String mainRoad;
+  final String mobileNumber;
+  final String whatsappNumber;
+  final String buildingName;
+  final String buildingNumber;
+  final String floor;
+  final String roomNumber;
+  final String email;
+  final String currentSupplier;
+  final int weeklyConsumption;
+  final int currentWeeklyConsumption;
+  final double bottlePrice;
+  final int numberOfDispensers;
+  final String landMark;
+  final String remark;
+  final bool isBachelor;
+  final bool isExistingCustomer;
+  final bool doNotDisturb;
+  final DateTime addedDate;
+  final String buildingLocation;
+  final String customerType;
+  final String status;
+  final String addedAdminType; // Add this property
+
+  CustomerDetails({
+    required this.customerType,
+    required this.status,
+    required this.customerId,
+    required this.customerName,
+    required this.region,
+    required this.routeNumber,
+    required this.location,
+    required this.streetName,
+    required this.mainRoad,
+    required this.mobileNumber,
+    required this.whatsappNumber,
+    required this.buildingName,
+    required this.buildingNumber,
+    required this.floor,
+    required this.roomNumber,
+    required this.email,
+    required this.currentSupplier,
+    required this.weeklyConsumption,
+    required this.currentWeeklyConsumption,
+    required this.bottlePrice,
+    required this.numberOfDispensers,
+    required this.landMark,
+    required this.remark,
+    required this.isBachelor,
+    required this.isExistingCustomer,
+    required this.doNotDisturb,
+    required this.addedDate,
+    required this.buildingLocation,
+    required this.addedAdminType,
+  });
+}
+
+// class ProductClassss {
+//   final String productId;
+//   final String productName;
+//   final String productCategoryName;
+//   final String productCategoryId;
+//   final String productImage;
+//   final String productDescription;
+//   final String productAddedBy;
+//   final String productAddedByName;
+//   final DateTime addedTime;
+//   final Map<String, RegionPrice> regionalPrices;
+//
+//   ProductClassss({
+//     required this.productId,
+//     required this.productName,
+//     required this.productCategoryName,
+//     required this.productCategoryId,
+//     required this.productImage,
+//     required this.productDescription,
+//     required this.productAddedBy,
+//     required this.productAddedByName,
+//     required this.addedTime,
+//     required this.regionalPrices,
+//   });
+//
+//   factory ProductClassss.fromFirestore(Map<String, dynamic> data) {
+//     // Extract product data
+//     Map<String, dynamic> regionsMap = data["PRODUCTS"] ?? {};
+//     Map<String, RegionPrice> regionalPrices = {};
+//
+//     // Create regional prices map
+//     for (String regionName in regionsMap.keys) {
+//       var regionData = regionsMap[regionName];
+//       if (regionData is Map) {
+//         regionalPrices[regionName] = RegionPrice(
+//           price: _extractDouble(regionData, "PRICE"),
+//           offerPrice: _extractDouble(regionData, "OFFER_PRICE"),
+//           offPrice: _extractDouble(regionData, "OFF_PRICE"),
+//         );
+//       }
+//     }
+//
+//     return ProductClassss(
+//       productId: data["PRODUCT_ID"] ?? "",
+//       productName: data["PRODUCT_NAME"] ?? "",
+//       productCategoryName: data["PRODUCT_CATEGORY_NAME"] ?? "",
+//       productCategoryId: data["PRODUCT_CATEGORY_ID"] ?? "",
+//       productImage: data["PRODUCT_IMAGE"] ?? "",
+//       productDescription: data["PRODUCT_DESCRIPTION"] ?? "",
+//       productAddedBy: data["ADDED_BY"] ?? "",
+//       productAddedByName: data["ADDED_BY_NAME"] ?? "",
+//       addedTime: data["ADDED_TIME"] != null
+//           ? (data["ADDED_TIME"] as Timestamp).toDate()
+//           : DateTime.now(),
+//       regionalPrices: regionalPrices,
+//     );
+//   }
+//
+//   // Helper method to get price for a specific region
+//   RegionPrice? getPriceForRegion(String regionName) {
+//     return regionalPrices[regionName];
+//   }
+//
+//   // Helper method to safely convert various types to double
+//   static double _extractDouble(Map<dynamic, dynamic> data, String key) {
+//     var value = data[key];
+//     if (value is double) {
+//       return value;
+//     } else if (value is num) {
+//       return value.toDouble();
+//     } else if (value is String) {
+//       return double.tryParse(value) ?? 0.0;
+//     }
+//     return 0.0;
+//   }
+// }
+
+class RegionPrice {
+  final double price;
+  final double offerPrice;
+  final double offPrice;
+
+  RegionPrice({
+    required this.price,
+    required this.offerPrice,
+    required this.offPrice,
+  });
+}
+
+class CustomerComplaintModel {
+  final String complaintId;
+  final String customerId;
+  final String customerName;
+  final List<String> complaintTypes;
+  final String bottleType;
+  final int bottleCount;
+  final String complaintDetails;
+  final String status;
+  final Timestamp addedDate;
+  final String addedBy;
+  final List<String> waterQualityIssues;
+  final List<String> bottleQualityIssues;
+  final List<String> deliveryProblems;
+  final List<String> salesmanBehavior;
+  final List<String> subscriptionIssues;
+  final List<String> coolerProblems;
+  final List<String> bottleDispenserIssues;
+
+  CustomerComplaintModel({
+    required this.complaintId,
+    required this.customerId,
+    required this.customerName,
+    required this.complaintTypes,
+    required this.bottleType,
+    required this.bottleCount,
+    required this.complaintDetails,
+    required this.status,
+    required this.addedDate,
+    required this.addedBy,
+    this.waterQualityIssues = const [],
+    this.bottleQualityIssues = const [],
+    this.deliveryProblems = const [],
+    this.salesmanBehavior = const [],
+    this.subscriptionIssues = const [],
+    this.coolerProblems = const [],
+    this.bottleDispenserIssues = const [],
+  });
+}

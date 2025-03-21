@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/createPhoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrdersList.dart';
@@ -11,29 +12,40 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.d
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
+import '../../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/advancedCreatePhoneOrderScreen.dart';
 import '../../widgets/service_request_orderlist.dart';
 
 class PhoneOrderScreen extends StatelessWidget {
-  const PhoneOrderScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   PhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
     final phoneOrderProvider = Provider.of<SalesmenHomescreenProvider>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: phoneOrderProvider.currentTabPhoneOrder == "Pending"
-          ? FloatingActionButton(
-              onPressed: () {
-                back(context);
-              },
-              backgroundColor: blue3F9D,
-              shape: const CircleBorder(),
-              child: Icon(
-                Icons.add,
-                color: whiteFFFF,
-              ),
-            )
-          : SizedBox.shrink(),
+      floatingActionButton:
+          Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+            builder: (context25,salesmanPro,salesHomePro,child) {
+              return salesHomePro.currentTabPhoneOrder == "Pending"?
+                FloatingActionButton(
+                  onPressed: () {
+                    salesmanPro.clearPhoneOrderControllers();
+                    callNext(CreatePhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                    // back(context);
+                  },
+                  backgroundColor: blue3F9D,
+                  shape: const CircleBorder(),
+                  child: const Icon(
+                    Icons.add,
+                    color: whiteFFFF,
+                  ),
+                ):const SizedBox.shrink();
+            }
+          ),
+
       appBar: AppBar(
         backgroundColor: whiteFFFF,
         leading: IconButton(
@@ -81,15 +93,15 @@ class PhoneOrderScreen extends StatelessWidget {
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Pending":
-        return PendingOrdersList();
+        return PendingOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Service Requests":
         return IssueListScreen();
       case "Cancelled":
-        return CancelledOrdersList();
+        return CancelledOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Completed":
-        return CompletedOrdersList();
+        return CompletedOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       default:
-        return PendingOrdersList();
+        return PendingOrdersList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
     }
   }
 }

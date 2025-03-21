@@ -60,14 +60,17 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
       }
 
       Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+        locationSettings: AndroidSettings(accuracy:LocationAccuracy.bestForNavigation),
+        desiredAccuracy: LocationAccuracy.bestForNavigation,
+
       );
 
       final LatLng location = LatLng(position.latitude, position.longitude);
       _updateSelectedLocation(location);
       _mapController?.animateCamera(CameraUpdate.newLatLngZoom(location, 15));
     } catch (e) {
-      _showSnackBar('Error getting location: $e');
+      // _showSnackBar('Error getting location: $e');
+      _showSnackBar('Error getting location');
     } finally {
       setState(() => _isLoading = false);
     }
@@ -304,6 +307,7 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
               padding: const EdgeInsets.all(16.0),
               child: Column(
                 children: [
+
                   Card(
                     elevation: 4,
                     color: Colors.white,
@@ -311,7 +315,18 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 8.0),
                       child: Row(
                         children: [
+                          IconButton(
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                            icon: const Icon(
+                              Icons.arrow_back_ios,
+                              size: 18,
+                              color: Colors.black,
+                            ),
+                          ),
                           Expanded(
+                            flex: 1,
                             child: TextField(
                               controller: _searchController,
                               decoration: const InputDecoration(
@@ -340,6 +355,7 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
               left: 30,
               right: 50,
               child: Container(
+                height: 50,
                 decoration: BoxDecoration(
                   // Add shadow behind the button
                   boxShadow: [
@@ -354,7 +370,7 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
                 child: ElevatedButton(
                   onPressed: _showConfirmationDialog,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue, // Primary button color
+                    backgroundColor: violet3F9D, // Primary button color
                     foregroundColor: Colors.white, // Text color
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(

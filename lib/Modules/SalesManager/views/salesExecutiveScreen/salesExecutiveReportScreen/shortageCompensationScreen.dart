@@ -64,7 +64,6 @@ class Shortagecompensationscreen extends StatelessWidget {
                         color: black0000,
                       ),
                     ),
-                    controller: datePickerController,
                     //readOnly: true,
                     decoration: const InputDecoration(
                       focusedBorder: InputBorder.none,

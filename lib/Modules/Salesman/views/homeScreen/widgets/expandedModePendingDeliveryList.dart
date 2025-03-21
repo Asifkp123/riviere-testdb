@@ -14,8 +14,12 @@ import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ExpandedModePendingDeliveryList extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   ExpandedModePendingDeliveryList({
     super.key,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
   final List<String> demoImage = [
     'assets/icons/person.png',
@@ -53,7 +57,9 @@ class ExpandedModePendingDeliveryList extends StatelessWidget {
                     showFloorToggleButton: false,
                     showDeliveryButton: true,
                     locationName: buildingNames[index],
-                    bottleCount: '100'),
+                    bottleCount: '100',
+                  addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                ),
                 sizedBoxHT10,
                 FloorCard(floorCount: '1', bottleCount: '60'),
                 sizedBoxHT10,
@@ -65,7 +71,7 @@ class ExpandedModePendingDeliveryList extends StatelessWidget {
                           Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => SalesDetailsScreen(),
+                                builder: (context) => SalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                               ));
                         },
                         child: PendingOrderDetailCard2(
@@ -82,7 +88,7 @@ class ExpandedModePendingDeliveryList extends StatelessWidget {
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => SalesDetailsScreen(),
+                            builder: (context) => SalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                           ));
                     },
                     child: PendingOrderDetailCard2(
@@ -95,7 +101,7 @@ class ExpandedModePendingDeliveryList extends StatelessWidget {
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => SalesDetailsScreen(),
+                            builder: (context) => SalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                           ));
                     },
                     child: PendingOrderDetailCard2(
@@ -211,10 +217,10 @@ class PendingOrderDetailCard2 extends StatelessWidget {
                     ),
                     Padding(
                       padding:
-                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                          const EdgeInsets.only(top: 3, bottom: 3, left: 3),
                       child: Text_Widget(
                         text: customerType,
-                        fontSize: font11,
+                        fontSize: font10,
                         color: blue3F9D,
                       ),
                     ),
@@ -224,7 +230,7 @@ class PendingOrderDetailCard2 extends StatelessWidget {
               Spacer(),
               customerType == 'Corporate Customer'
                   ? Container(
-                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
                       decoration: BoxDecoration(
                           color: const Color.fromARGB(30, 255, 58, 48),
                           borderRadius: BorderRadius.circular(18)),
@@ -232,13 +238,13 @@ class PendingOrderDetailCard2 extends StatelessWidget {
                       Row(
                         children: [
                           Text_Widget(
-                            fontSize: 12,
+                            fontSize: 10,
                             fontweight: wt400,
                             text: 'Overdue : ',
                             color: red3B30,
                           ),
                           Text_Widget(
-                            fontSize: 12,
+                            fontSize: 10,
                             fontweight: wt400,
                             text: '2 Months',
                             color: red3B30,
@@ -246,7 +252,7 @@ class PendingOrderDetailCard2 extends StatelessWidget {
                         ],
                       ),
                     )
-                  : SizedBox.shrink(),
+                  : const SizedBox.shrink(),
               Stack(
                 children: [
                   const SizedBox(

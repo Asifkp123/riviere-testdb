@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
+import 'package:sms_autofill/sms_autofill.dart';
+
+// Import your necessary constants and provider
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -9,56 +12,60 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOperator.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:sms_autofill/sms_autofill.dart';
 
 class OtpVerificationScreenStoreOperator extends StatefulWidget {
-  const OtpVerificationScreenStoreOperator({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   OtpVerificationScreenStoreOperator({Key? key,required this.addedById,required this.addedByName,required this.addedByPhone}) : super(key: key);
 
   @override
-  State<OtpVerificationScreenStoreOperator> createState() =>
+  _OtpVerificationScreenStoreOperatorState createState() =>
       _OtpVerificationScreenStoreOperatorState();
 }
 
 class _OtpVerificationScreenStoreOperatorState
     extends State<OtpVerificationScreenStoreOperator> with CodeAutoFill {
-  TextEditingController otpController = TextEditingController();
-  String? appSignature;
-  bool isListening = false;
-
   @override
   void initState() {
     super.initState();
-    _listenOtp();
+
+    // Start listening for SMS code
+    _startListeningForCode();
   }
 
-  void _listenOtp() async {
-    appSignature = await SmsAutoFill().getAppSignature;
+  void _startListeningForCode() async {
+    // Get app signature (optional but can help in SMS retrieval)
+    String? appSignature = await SmsAutoFill().getAppSignature;
+    print("App Signature: $appSignature");
+
+    // Listen for SMS code
     await SmsAutoFill().listenForCode();
-    print("APP SIGNATURE: $appSignature");
-    setState(() {
-      isListening = true;
-    });
+  }
+
+  @override
+  void codeUpdated() {
+    // This method is called when an SMS code is detected
+    if (code != null) {
+      final authProvider =
+          Provider.of<AuthProviderForStoreOperator>(context, listen: false);
+
+      // Automatically update OTP and attempt login
+      authProvider.updateOTP(code!);
+      authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
+    }
   }
 
   @override
   void dispose() {
+    // Always unregister the SMS listener to prevent memory leaks
     SmsAutoFill().unregisterListener();
     super.dispose();
   }
 
   @override
-  void codeUpdated() {
-    if (code != null) {
-      final authProvider =
-          Provider.of<AuthProviderForStoreOperator>(context, listen: false);
-      authProvider.updateOTP(code!);
-      // Automatically verify when OTP is received
-      authProvider.login(context);
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
+    // Pinput theming
     final defaultPinTheme = PinTheme(
       width: 56,
       height: 56,
@@ -80,9 +87,14 @@ class _OtpVerificationScreenStoreOperatorState
         color: const Color.fromRGBO(234, 239, 243, 1),
       ),
     );
+
+    // Get the auth provider
     final authProvider = Provider.of<AuthProviderForStoreOperator>(context);
+
+    // Get screen dimensions
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
     return Scaffold(
       backgroundColor: whiteFFFF,
       appBar: PreferredSize(
@@ -93,6 +105,7 @@ class _OtpVerificationScreenStoreOperatorState
       ),
       body: Column(
         children: [
+          // Internet connection status indicator
           if (!authProvider.isConnected)
             Container(
               color: Colors.orange,
@@ -109,6 +122,7 @@ class _OtpVerificationScreenStoreOperatorState
                 ],
               ),
             ),
+
           Expanded(
             child: Container(
               width: width,
@@ -116,8 +130,6 @@ class _OtpVerificationScreenStoreOperatorState
               color: whiteFFFF,
               child: ListView(
                 physics: const NeverScrollableScrollPhysics(),
-
-                // crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   sizedBoxHT35,
                   Image(
@@ -148,6 +160,8 @@ class _OtpVerificationScreenStoreOperatorState
                       ],
                     ),
                   ),
+
+                  // Pinput OTP Input Field
                   Pinput(
                     length: 6,
                     defaultPinTheme: defaultPinTheme,
@@ -158,19 +172,22 @@ class _OtpVerificationScreenStoreOperatorState
                     showCursor: true,
                     onCompleted: (pin) {
                       authProvider.updateOTP(pin);
-                      //authProvider.login(context);
+                      authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
                     },
                     onChanged: (pin) {
                       if (pin.length == 6) {
                         authProvider.updateOTP(pin);
-                        authProvider.login(context);
+                        authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
                       }
                     },
                   ),
+
                   sizedBoxHT25,
+
+                  // Resend OTP Button
                   TextButton(
                     onPressed: authProvider.canResendOtp
-                        ? () => authProvider.sendOTP(context)
+                        ? () => authProvider.sendOTP(context,widget.addedById,widget.addedByName,widget.addedByPhone)
                         : null,
                     child: Text('Resend OTP',
                         style: GoogleFonts.poppins(
@@ -189,6 +206,7 @@ class _OtpVerificationScreenStoreOperatorState
                           ),
                         )),
                   ),
+
                   sizedBoxHT25,
                 ],
               ),
@@ -196,6 +214,8 @@ class _OtpVerificationScreenStoreOperatorState
           ),
         ],
       ),
+
+      // Verify Button
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
         child: PrimaryButton_Widget_AddProduct(
@@ -206,7 +226,7 @@ class _OtpVerificationScreenStoreOperatorState
           onPressed: authProvider.isLoading
               ? null
               : () {
-                  authProvider.login(context);
+                  authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
                 },
           child: authProvider.isLoading
               ? const SizedBox(

@@ -277,12 +277,9 @@ class SalesmenHomescreenProvider with ChangeNotifier {
 
   String _selectedMode = "Expand";
   String get selectedMode => _selectedMode;
-  String _selectedCategory = "Pending";
-
-  String get selectedCategory => _selectedCategory;
-
+  String selectedStatusCategory = "Pending";
   void selectCategory(String category) {
-    _selectedCategory = category;
+    selectedStatusCategory = category;
     notifyListeners();
   }
 
@@ -322,6 +319,10 @@ class SalesmenHomescreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  void toggleModeBuildingList() {
+    _selectedMode ='Compact';
+    notifyListeners();
+  }
   int _saleCount = 5;
 
   int get saleCount => _saleCount;

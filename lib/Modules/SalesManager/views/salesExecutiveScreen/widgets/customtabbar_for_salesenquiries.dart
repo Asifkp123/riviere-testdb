@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/models/EnquiryModel.dart';
 
 class CustomtabbarForSalesenquiries extends StatefulWidget {
   final Function(String) onCategorySelected;
@@ -36,48 +38,55 @@ class _CustomtabbarForSalesenquiriesState extends State<CustomtabbarForSalesenqu
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Container(
-      height: 45,
-      decoration: BoxDecoration(
-        border: Border.all(color: whiteE6E6),
-        borderRadius: BorderRadius.circular(10.91),
-        color: whiteFFFF,
-      ),
-      width: double.infinity,
-      child: Padding(
-        padding:  EdgeInsets.symmetric(horizontal: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Expanded(
-              child: _buildTab(
-                title: "Enquiries",
-                count: widget.EnquiriesCount,
-                isSelected: selectedCategory == "Enquiries",
-                onTap: () => selectCategory("Enquiries"),
-              ),
+    return Consumer<SalesManagerMainProvider>(
+      builder: (context1,value,child) {
+        return Container(
+          height: 45,
+          decoration: BoxDecoration(
+            border: Border.all(color: whiteE6E6),
+            borderRadius: BorderRadius.circular(10.91),
+            color: whiteFFFF,
+          ),
+          width: double.infinity,
+          child: Padding(
+            padding:  EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: _buildTab(
+                    title: "Enquiries",
+                    count: widget.EnquiriesCount,
+                    isSelected: selectedCategory == "Enquiries",
+                    onTap: () => selectCategory("Enquiries"),
+                  ),
+                ),
+                sizedBoxWT10,
+                Expanded(
+                  child: _buildTab(
+                    title: "Sales",
+                    count: widget.SalesCount,
+                    isSelected: selectedCategory == "Sales",
+                    onTap:() {
+                      selectCategory("Sales");
+
+                    }
+                  ),
+                ),
+                sizedBoxWT10,
+                Expanded(
+                  child: _buildTab(
+                    title: "Follow-Up",
+                    count: widget.Follow_UpCount,
+                    isSelected: selectedCategory == "Follow-Up",
+                    onTap: () => selectCategory("Follow-Up"),
+                  ),
+                ),
+              ],
             ),
-            sizedBoxWT10,
-            Expanded(
-              child: _buildTab(
-                title: "Sales",
-                count: widget.SalesCount,
-                isSelected: selectedCategory == "Sales",
-                onTap: () => selectCategory("Sales"),
-              ),
-            ),
-            sizedBoxWT10,
-            Expanded(
-              child: _buildTab(
-                title: "Follow-Up",
-                count: widget.Follow_UpCount,
-                isSelected: selectedCategory == "Follow-Up",
-                onTap: () => selectCategory("Follow-Up"),
-              ),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      }
     );
   }
 
@@ -119,6 +128,193 @@ class _CustomtabbarForSalesenquiriesState extends State<CustomtabbarForSalesenqu
                   child: Center(
                     child: Text_Widget(
                       text: count.toString(),
+                      fontSize: 12,
+                      fontweight: FontWeight.w400,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+
+// bar foe salesExecutive.......
+
+class CustomTabbarForSalesExecutiveEnquiries extends StatefulWidget {
+  final Function(String) onCategorySelected;
+  final int EnquiriesCount;
+  final int SalesCount;
+  final String staffId;
+  final int followUpCount;
+  const CustomTabbarForSalesExecutiveEnquiries(
+      {super.key,
+        required this.onCategorySelected,
+        required this.EnquiriesCount,
+        required this.SalesCount,
+        required this.staffId,
+        required this.followUpCount});
+
+  @override
+  State<CustomTabbarForSalesExecutiveEnquiries> createState() => _CustomTabbarForSalesExecutiveEnquiriesState();
+}
+
+class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarForSalesExecutiveEnquiries> {
+  String selectedCategory = "Enquiries";
+
+  @override
+  void initState() {
+    super.initState();
+    // Load counts for all tabs on initialization
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<SalesManagerMainProvider>(context, listen: false)
+          .countAllTabsData(widget.staffId);
+    });
+  }
+
+
+  void selectCategory(String category) {
+    setState(() {
+      selectedCategory = category;
+    });
+    widget.onCategorySelected(category);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Consumer<SalesManagerMainProvider>(
+        builder: (context1,value,child) {
+          return Container(
+            height: 45,
+            decoration: BoxDecoration(
+              border: Border.all(color: whiteE6E6),
+              borderRadius: BorderRadius.circular(10.91),
+              color: whiteFFFF,
+            ),
+            width: double.infinity,
+            child: Padding(
+              padding:  EdgeInsets.symmetric(horizontal: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: _buildTab(
+                      title: "Enquiries",
+                      count: widget.EnquiriesCount,
+                      isSelected: selectedCategory == "Enquiries",
+                      onTap: () {
+                        value.resetAllCounts();
+                        selectCategory("Enquiries");
+                        value.getSalesExecutiveEnquiry(
+                            widget.staffId,
+                            "SAVED",
+                          filterByDate: !value.isDateFilterActive,
+                        );
+                        value.clearSelectedDate();
+                      }
+                    ),
+                  ),
+                  sizedBoxWT10,
+                  Expanded(
+                    child: _buildTab(
+                        title: "Sales",
+
+                        count: widget.SalesCount,
+                        isSelected: selectedCategory == "Sales",
+                        onTap:() {
+                          value.resetAllCounts();
+                          selectCategory("Sales");
+                          value.getSalesExecutiveEnquiry(
+                              widget.staffId,
+                              "SALE", filterByDate: !value.isDateFilterActive,
+                          );
+                          value.clearSelectedDate();
+
+                        }
+                    ),
+                  ),
+                  sizedBoxWT10,
+                  Expanded(
+                    child: _buildTab(
+                        title: "Follow-Up",
+                        count: widget.followUpCount,
+                        isSelected: selectedCategory == "Follow-Up",
+                        onTap:() {
+                          value.resetAllCounts();
+                          selectCategory("Follow-Up");
+
+                          value.getSalesExecutiveEnquiry(
+                            widget.staffId, "FOLLOW_UP",
+                            filterByDate: !value.isDateFilterActive,
+                          );
+
+
+                          setState(() {});
+                          value.clearSelectedDate();
+                        }
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+    );
+  }
+
+  Widget _buildTab({
+    required String title,
+    required int count,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    final provider = Provider.of<SalesManagerMainProvider>(context, listen: true); // Changed to listen: true
+
+    // Simplified logic for displaying count
+    final displayCount = title == "Enquiries" ? provider.enquiriesCount :
+    title == "Sales" ? provider.salesCount :
+    provider.followUpCount;
+
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        height: 27,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(7),
+          color: isSelected ? blue3F9D : greyF3F3,
+        ),
+        child: Center(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text_Widget(
+                text: title,
+                fontSize: 12,
+                fontweight: FontWeight.w400,
+                color: isSelected ? Colors.white : Colors.black,
+              ),
+
+              if (isSelected && !provider.isLoading && displayCount > 0) ...[
+                sizedBoxWT10,
+                Container(
+                  height: 20,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: const Color.fromARGB(29, 255, 255, 255),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Center(
+                    child: Text_Widget(
+                      text: displayCount.toString(),
                       fontSize: 12,
                       fontweight: FontWeight.w400,
                       color: Colors.white,

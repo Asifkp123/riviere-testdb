@@ -5,7 +5,10 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/views/sales_details_sc
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 
 class PendingOrdersList extends StatelessWidget {
-  PendingOrdersList({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  PendingOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
   List<String> customerName = [
     'Customer Name 1',
     'Customer Name 2',
@@ -27,6 +30,7 @@ class PendingOrdersList extends StatelessWidget {
               },
               child: PendingOrderDetailCard_PhoneOrder(
                 customerName: customerName[index],
+                addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
               ),
             ),
         separatorBuilder: (context, index) => sizedBoxHT10,

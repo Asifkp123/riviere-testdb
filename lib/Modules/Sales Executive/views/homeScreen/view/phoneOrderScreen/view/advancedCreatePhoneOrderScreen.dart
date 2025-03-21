@@ -105,9 +105,7 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                                   ),
                                 ));
                           },
-                          child: Salesmanorderscard(
-                              showRedGreenIcon: true,
-                              customerType: customerType[index]),
+                          child: SalesmanOrderCard(),
                         ),
                     separatorBuilder: (context, index) => SizedBox(
                           height: 16,

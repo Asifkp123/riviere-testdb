@@ -18,8 +18,8 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/routsScreen/route_
 import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/store_operators_info_screen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/store_operators_screen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBar.dart';
-
 import '../../../../Constants/myColors.dart';
+import '../Stock Transfer/dailyClosingPageForStoreManager.dart';
 
 class HomeScreenHorStoreManagerWeb extends StatelessWidget {
   final List<Widget> sections = [
@@ -47,9 +47,14 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
             sizedBoxWT10,
             // Main Content
             Expanded(
-              child: sidebarProvider.showRouteBottleStoreWeb == true &&
+              child:
+              sidebarProvider.showDailyClosing == true &&
+                  sidebarProvider.selectedIndex == 0
+                  ? DailyClosingPageStoreManagerWeb():
+              sidebarProvider.showRouteBottleStoreWeb == true &&
                       sidebarProvider.selectedIndex == 0
                   ? RouteBottleStoreweb()
+
                   : sidebarProvider.showEditMOQ == true &&
                           sidebarProvider.selectedIndex == 4
                       ? EditMoqScreen_storeManager()

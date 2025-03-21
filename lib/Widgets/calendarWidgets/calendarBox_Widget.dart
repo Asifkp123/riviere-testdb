@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
 import '../../Constants/myColors.dart';
+import '../../Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 
 class CalenderBox_Widget extends StatelessWidget {
   final Color? iconColor;
@@ -50,33 +52,43 @@ class CalenderBox_Widget extends StatelessWidget {
 }
 
 class CalenderBoxWithDate_Widget extends StatelessWidget {
+
+  final String userId;
+  final String enquiryStatus;
+  final String regionId;
+  final String route;
   final Color? iconColor;
-  const CalenderBoxWithDate_Widget({super.key, this.iconColor});
+  const CalenderBoxWithDate_Widget({super.key,required this.userId,required this.regionId,required this.enquiryStatus,required this.route,this.iconColor});
 
   @override
   Widget build(BuildContext context) {
-    TextEditingController datePickerController = TextEditingController(
-        text: DateFormat('dd-MM-yyyy').format(DateTime.now()));
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
 
     void onTapFunction(BuildContext context) async {
       DateTime? pickedDate = await showDatePicker(
         context: context,
-        lastDate: DateTime.now(),
+        lastDate: enquiryStatus=="FOLLOWUP"?DateTime(2100):DateTime.now(),
         firstDate: DateTime(2015),
         initialDate: DateTime.now(),
       );
 
       if (pickedDate != null) {
-        datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+        salesExecutiveProvider.datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+        DateTime startDate = DateTime.now();
+        DateTime endDate = DateTime.now();
+        startDate = pickedDate;
+        endDate = startDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+        salesExecutiveProvider.fetchEnquiries(userId, enquiryStatus,regionId,route,startDate, endDate);
       }
     }
 
     return InkWell(
       onTap: () => onTapFunction(context),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 11),
         height: 50,
         width: 110,
         decoration: BoxDecoration(
@@ -86,15 +98,17 @@ class CalenderBoxWithDate_Widget extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Container(
-                child: Text(
-                  datePickerController.text,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontFamily: 'Poppins',
-                    package: 'google_fonts',
-                  ),
-                ),
+              child: Consumer<SalesExecutiveProvider>(
+                builder: (context12,provider,child) {
+                  return Text(
+                    provider.datePickerController.text,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontFamily: 'Poppins',
+                      package: 'google_fonts',
+                    ),
+                  );
+                }
               ),
             ),
             InkWell(

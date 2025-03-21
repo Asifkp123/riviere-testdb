@@ -112,17 +112,15 @@ class _AdvancedCreatePhoneOrderScreenState
                     physics: NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) => InkWell(
                           onTap: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => PhoneOrderScreen2(
-                                    customerType: widget.customerType[index],
-                                  ),
-                                ));
+                            // Navigator.push(
+                            //     context,
+                            //     MaterialPageRoute(
+                            //       builder: (context) => PhoneOrderScreen2(
+                            //         customerType: widget.customerType[index],
+                            //       ),
+                            //     ));
                           },
-                          child: Salesmanorderscard(
-                              showRedGreenIcon: true,
-                              customerType: widget.customerType[index]),
+                          child: SalesmanOrderCard(),
                         ),
                     separatorBuilder: (context, index) => SizedBox(
                           height: 16,

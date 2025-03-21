@@ -17,7 +17,10 @@ import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/Agree
 import 'invoiveStandBySecond.dart';
 
 class InvoiceForServiceAgreementStadByLast extends StatelessWidget {
-  const InvoiceForServiceAgreementStadByLast({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   InvoiceForServiceAgreementStadByLast({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +72,7 @@ class InvoiceForServiceAgreementStadByLast extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: "Continue",
                 onPressed: () {
-                  callNextReplacement(PhoneOrderScreen(), context);
+                  callNextReplacement(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                   // showDialog(
                   //   context: context,
                   //   builder: (BuildContext context) {
@@ -176,7 +179,7 @@ class InvoiceForServiceAgreementStadByLast extends StatelessWidget {
                   //     );
                   //   },
                   // );
-                  callNext(PhoneOrderScreen(), context);
+                  callNext(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                 },
               ),
             ),

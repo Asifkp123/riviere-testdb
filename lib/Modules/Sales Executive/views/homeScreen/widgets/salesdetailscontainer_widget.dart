@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -58,7 +59,8 @@ class _SalesdetailscontainerWidgetState
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<MainProvider>(builder: (context, value, child) {
+    return Consumer<MainProvider>(
+        builder: (context55, value, child) {
       return AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -214,18 +216,11 @@ class _SalesdetailscontainerWidgetState
                   sizedBoxHT10,
                   InkWell(
                     onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => CustomerDetailsScreen(
-                              customerType: '',
-                            ),
-                          ));
+                     callNext(CustomerDetailsScreen(), context);
                     },
                     child: AnimatedContainer(
-                      duration: Duration(milliseconds: 300),
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      duration: const Duration(milliseconds: 300),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       width: width / 1,
                       decoration: BoxDecoration(
                         color: Colors.white,

@@ -3,13 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Sales%20Executive/loginScreen.dart';
 import 'package:riviere/Modules/Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 
-class SplashScreenForSalesMan extends StatefulWidget {
+import '../loginScreen/loginScreenForDriver.dart';
+
+class SplashScreenForDriver extends StatefulWidget {
   @override
-  _SplashScreenForSalesManState createState() =>
-      _SplashScreenForSalesManState();
+  _SplashScreenForDriverState createState() =>
+      _SplashScreenForDriverState();
 }
 
-class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
+class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
   @override
   void initState() {
     super.initState();
@@ -28,7 +30,7 @@ class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
       //   // 🔹 If user is not logged in, go to Login Screen
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => LoginScreenForSalesMan()),
+        MaterialPageRoute(builder: (context) => LoginScreenForDriver()),
       );
     }
         // }

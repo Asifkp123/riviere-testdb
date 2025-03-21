@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
 import '../Constants/myColors.dart';
+import '../Modules/SalesManager/modalClass/modalClass.dart';
 import '../Modules/Salesman/controllers/customerDetailScreenController.dart';
 
 class SearchBar_Widget extends StatelessWidget {
@@ -19,6 +20,7 @@ class SearchBar_Widget extends StatelessWidget {
   final void Function()? onTap;
   final void Function(String)? onSubmitted;
   final void Function(String)? onChanged;
+  final void Function(String)? onClear;
   final Widget? suffixIcon;
   final String? selectedContainer; // New parameter
   final Widget? containerWidget;
@@ -26,26 +28,30 @@ class SearchBar_Widget extends StatelessWidget {
   final double? borderRadius;
   final double? iconSize;
   final double? fontSize;
+  final bool? readOnly;
 
-  const SearchBar_Widget(
-      {super.key,
-      this.length,
-      this.boxHeight,
-      this.iconColor,
-      this.label,
-      this.textColor,
-      this.hintText,
-      this.suffixIcon,
-      this.controller,
-      this.onChanged,
-      this.selectedContainer,
-      this.containerWidget,
-      this.borderRadius,
-      this.borderColor,
-      this.iconSize,
-      this.fontSize,
-      this.onTap,
-      this.onSubmitted});
+  const SearchBar_Widget({
+    super.key,
+    this.length,
+    this.boxHeight,
+    this.iconColor,
+    this.label,
+    this.textColor,
+    this.hintText,
+    this.suffixIcon,
+    this.controller,
+    this.onChanged,
+    this.selectedContainer,
+    this.containerWidget,
+    this.borderRadius,
+    this.borderColor,
+    this.iconSize,
+    this.fontSize,
+    this.onTap,
+    this.onSubmitted,
+    this.readOnly,
+    this.onClear,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +62,7 @@ class SearchBar_Widget extends StatelessWidget {
         width: length ?? width / 1,
         child: TextField(
           onSubmitted: onSubmitted,
+          readOnly: readOnly ?? false,
           onTap: onTap,
           controller: controller,
           onChanged: onChanged,

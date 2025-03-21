@@ -1,15 +1,25 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../SalesManager/modalClass/coupenModel.dart';
+
 class CustomerDetailsModel {
   final String addedByName;
+   final String ? addedById;
+  final String ?addedByPhone;
+  final String ? addedByType;
   final String enquiryId;
+  final String customerId;
   final String name;
   final String phone;
   final String classification;
-  final double bottlePrice;
+  final String isBachelor;
+  final String isExistingCustomer;
+  final double customerPrice;
   final String buildingName;
+  final String buildingNumber;
   final String location;
   final String region;
+  final String regionId;
   final String route;
   final String floor;
   final String roomNumber;
@@ -19,31 +29,55 @@ class CustomerDetailsModel {
   final String buildingLocation;
   final String streetName;
   final String mainRoad;
+  final String landMark;
   final String serviceDay;
   final double latitude;
   final double longitude;
   final int requiredBottles;
   final int noOfDispensers;
   final String previousSupplier;
-  final double currentPrize;
+  final double currentPrice;
   final int weeklyConsumption;
+  final String dndStatus;
   final String remarks;
+  final String authorityName;
+  final String designation;
+  final String staffPhone;
+  final String paymentMode;
+  final String paymentTerm;
+  final String creditLimit;
   final String paymentType;
+  final String customerStatus;
+  final DateTime? vacationFrom;
+  final DateTime? vacationTo;
+  final String vacationRemarks;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<FollowUpHistoryModel> followUpHistoryList;
-  final FiveGallonBottleModel? fiveGallonBottle; // Added new field
+  final FiveGallonBottleModel? fiveGallonBottle;
   final Map<String, dynamic> products;
+  final Map<String, dynamic> coupons;
+  double totalAmount;
+  int dsrBottles;
+  final DateTime? lastServiceDate;
   CustomerDetailsModel({
     required this.addedByName,
     required this.enquiryId,
+    required this.customerId,
     required this.name,
     required this.phone,
+    this.addedById,
+    this.addedByType,
+    this.addedByPhone,
     this.classification = 'Residence Customer',
-    this.bottlePrice = 0.0,
+    this.isBachelor = 'NO',
+    this.isExistingCustomer = 'NO',
+    this.customerPrice = 0.0,
     this.buildingName = '',
+    this.buildingNumber = '',
     this.location = '',
     this.region = '',
+    required this.regionId,
     this.route = '',
     this.floor = '',
     this.roomNumber = '',
@@ -53,29 +87,136 @@ class CustomerDetailsModel {
     this.buildingLocation = '',
     this.streetName = '',
     this.mainRoad = '',
+    this.landMark = '',
     this.serviceDay = '',
     this.latitude = 0,
     this.longitude = 0,
     this.requiredBottles = 0,
     this.noOfDispensers = 0,
     this.previousSupplier = '',
-    this.currentPrize = 0,
+    this.currentPrice = 0,
     this.weeklyConsumption = 0,
+    this.dndStatus = '',
     this.remarks = '',
+    this.authorityName = '',
+    this.designation = '',
+    this.staffPhone = '',
+    this.paymentMode = '',
+    this.paymentTerm = '',
+    this.creditLimit = '',
     this.paymentType = '',
+    this.customerStatus = '',
+    this.vacationFrom,
+    this.vacationTo,
+    this.vacationRemarks = '',
     this.createdAt,
     this.updatedAt,
     required this.followUpHistoryList,
     this.fiveGallonBottle,
     this.products = const {},
+    this.coupons = const {},
+    this.totalAmount=0,
+    this.dsrBottles=0,
+    this.lastServiceDate,
   });
-
+// Factory method to create a dummy CustomerDetailsModel for testing
+  factory CustomerDetailsModel.dummy() {
+    return CustomerDetailsModel(
+      addedByName: 'John Smith',
+      enquiryId: 'ENQ-20250311-001',
+      customerId: 'CUST-0012345',
+      name: 'Ahmed Al Mansouri',
+      phone: '+97150123456',
+      classification: 'Residence Customer',
+      isBachelor: 'NO',
+      isExistingCustomer: 'NO',
+      customerPrice: 15.5,
+      buildingName: 'Al Fattan Tower',
+      buildingNumber: 'B-123',
+      location: 'Dubai Marina',
+      region: 'Dubai',
+      route: 'Marina Route 3',
+      floor: '15',
+      roomNumber: '1503',
+      followUpDate: DateTime.now().add(const Duration(days: 7)),
+      whatsappNumber: '+97150123456',
+      email: 'ahmed.mansouri@example.com',
+      buildingLocation: 'Marina Walk',
+      streetName: 'Marina Promenade',
+      mainRoad: 'Sheikh Zayed Road',
+      landMark: 'Near Marina Mall',
+      serviceDay: 'Monday',
+      latitude: 25.0657,
+      longitude: 55.1417,
+      requiredBottles: 8,
+      noOfDispensers: 2,
+      previousSupplier: 'Aqua Fresh',
+      currentPrice: 16.0,
+      weeklyConsumption: 10,
+      dndStatus: 'NO',
+      remarks: 'Customer prefers delivery before 10 AM',
+      authorityName: 'Fatima Hassan',
+      designation: 'Office Manager',
+      staffPhone: '+97150789101',
+      paymentMode: 'Card',
+      paymentTerm: 'Monthly',
+      creditLimit: '2000',
+      paymentType: 'Postpaid',
+      customerStatus: 'Active',
+      vacationFrom: DateTime.now().add(const Duration(days: 10)),
+      vacationTo: DateTime.now().add(const Duration(days: 20)),
+      vacationRemarks: 'Customer on vacation',
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+      followUpHistoryList: [
+        FollowUpHistoryModel(
+          'Initial contact made. Customer interested in our service',
+          DateTime.now(),
+          DateTime.now(),
+        ),
+      ],
+      fiveGallonBottle: FiveGallonBottleModel(
+        deposit: 2,
+        facility: 2,
+        totalPrice: 140.0,
+        totalCount: 8.0,
+        depositPrice: 50.0,
+        facilityPrice: 40.0,
+      ),
+      products: {
+        'product1': ProductsModel(
+          productId: '123456789',
+          productName: '5 Gallon Water Bottle',
+          price: 15.5,
+          quantity: 8,
+          plans: 'Weekly',
+        ),
+      },
+      coupons: {
+        'coupon1': CouponModel(
+          couponId: 'COUP001',
+          name: 'New Customer Discount',
+          price: 15.5,
+          symbol: 'AED',
+          offerPrice: 14.0,
+          offer: 'Get 10% off on first order',
+          region: 'Dubai',
+          offerPercentage: '10',
+          isSelected: true,
+        ),
+      },
+      totalAmount: 124.0,
+      dsrBottles: 1, regionId: 'R1739871714485000',
+      lastServiceDate:DateTime.now(),
+    );
+  }
   // Factory constructor for creating a CustomerModel from a map (Firestore document)
   factory CustomerDetailsModel.fromMap(Map<String, dynamic> map, String id) {
     List<FollowUpHistoryModel>? followUpHistory;
     if (map['FOLLOWUP_HISTORY'] != null) {
       try {
-        followUpHistory = (map['FOLLOWUP_HISTORY'] as List<dynamic>).map((item) {
+        followUpHistory =
+            (map['FOLLOWUP_HISTORY'] as List<dynamic>).map((item) {
           final itemMap = item as Map<String, dynamic>;
           return FollowUpHistoryModel(
             itemMap['REMARKS'] ?? '',
@@ -89,18 +230,17 @@ class CustomerDetailsModel {
         followUpHistory = [];
       }
     }
-
     // Parse FiveGallonBottleModel
     FiveGallonBottleModel? fiveGallonBottle;
     if (map['FIVE_GALLON_BOTTLE'] != null) {
       try {
         fiveGallonBottle = FiveGallonBottleModel.fromMap(
-            map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>
-        );
+            map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
       } catch (e) {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
     }
+
     Map<String, ProductsModel> products = {};
     if (map['PRODUCTS'] != null) {
       try {
@@ -112,15 +252,29 @@ class CustomerDetailsModel {
         print('Error parsing PRODUCTS: $e');
       }
     }
-
+    Map<String, CouponModel> coupons = {};
+    if (map['COUPONS'] != null) {
+      try {
+        final couponMap = map['COUPONS'] as Map<String, dynamic>;
+        couponMap.forEach((key, value) {
+          coupons[key] = CouponModel.fromJson(value as Map<String, dynamic>);
+        });
+      } catch (e) {
+        print('Error parsing COUPONS: $e');
+      }
+    }
     return CustomerDetailsModel(
       addedByName: map['ADDED_BY_NAME'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
+      customerId: map['CUSTOMER_ID']?? '',
       name: map['NAME'] ?? '',
       phone: map['PHONE'] ?? id,
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
-      bottlePrice: (map['BOTTLE_PRIZE'] ?? 0.0).toDouble(),
+      isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
+      isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
+      customerPrice: (map['CUSTOMER_PRICE'] ?? 0.0).toDouble(),
       buildingName: map['BUILDING_NAME'] ?? '',
+      buildingNumber: map['BUILDING_NUMBER'] ?? '',
       location: map['LOCATION'] ?? '',
       region: map['REGION'] ?? '',
       route: map['ROUTE'] ?? '',
@@ -134,24 +288,48 @@ class CustomerDetailsModel {
       buildingLocation: map['BUILDING_LOCATION'] ?? '',
       streetName: map['STREET_NAME'] ?? '',
       mainRoad: map['MAIN_ROAD'] ?? '',
+      landMark: map['LAND_MARK'] ?? '',
       serviceDay: map['DELIVERY_DAY'] ?? '',
-      latitude: (map['LATITUDE']??0).toDouble(),
-      longitude: (map['LONGITUDE']??0).toDouble(),
+      latitude: (map['LATITUDE'] ?? 0).toDouble(),
+      longitude: (map['LONGITUDE'] ?? 0).toDouble(),
       requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
       noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0).toInt(),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
-      currentPrize: (map['CURRENT_PRIZE'] ?? 0.0).toDouble(),
-      weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ??0).toInt(),
-      remarks: map['REMARKS'] ??'',
-      paymentType: map['PAYMENT_TYPE'] ??'',
-      createdAt: map['ENQUIRY_DATE'] != null ? (map['ENQUIRY_DATE'] as Timestamp).toDate() : null,
-      updatedAt: map['FOLLOW_UP_DATE'] != null ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate() : null,
-      followUpHistoryList: followUpHistory??[],
+      currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
+      weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ?? 0).toInt(),
+      dndStatus: map['DND_STATUS'] ?? '',
+      remarks: map['REMARKS'] ?? '',
+      authorityName: map['AUTHORITY_NAME'] ?? '',
+      designation: map['DESIGNATION'] ?? '',
+      staffPhone: map['STAFF_PHONE'] ?? '',
+      paymentMode: map['PAYMENT_MODE'] ?? '',
+      paymentTerm: map['PAYMENT_TERM'] ?? '',
+      creditLimit: map['CREDIT_LIMIT'] ?? '',
+      paymentType: map['PAYMENT_TYPE'] ?? '',
+      customerStatus: map['CUSTOMER_STATUS'] ?? '',
+      vacationFrom: map['VACATION_FROM'] != null
+          ? (map['VACATION_FROM'] as Timestamp).toDate()
+          : null,
+      vacationTo: map['VACATION_TO'] != null
+          ? (map['VACATION_TO'] as Timestamp).toDate()
+          : null,
+      vacationRemarks: map['VACATION_REMARKS'] ?? '',
+      createdAt: map['ENQUIRY_DATE'] != null
+          ? (map['ENQUIRY_DATE'] as Timestamp).toDate()
+          : null,
+      updatedAt: map['FOLLOW_UP_DATE'] != null
+          ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+          : null,
+      followUpHistoryList: followUpHistory ?? [],
       fiveGallonBottle: fiveGallonBottle,
-     products: products,
+      products: products,
+      coupons: coupons,
+      totalAmount:(map["TOTAL_AMOUNT"]??0).toDouble(),
+      dsrBottles:(map["DSR_BOTTLES"]??0).toInt(),
+      regionId:  map['REGION_ID'] ?? '',
+      lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
     );
   }
-
 
   // Convert CustomerModel to a map for storing in Firestore
   Map<String, dynamic> toMap() {
@@ -162,11 +340,15 @@ class CustomerDetailsModel {
     return {
       'ADDED_BY_NAME': addedByName,
       'ENQUIRY_ID': enquiryId,
+      'CUSTOMER_ID': customerId,
       'NAME': name,
       'PHONE': phone,
       'CUSTOMER_CATEGORY': classification,
-      'BOTTLE_PRIZE': bottlePrice,
+      'CUSTOMER_BACHELOR': isBachelor,
+      'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
+      'CUSTOMER_PRICE': customerPrice,
       'BUILDING_NAME': buildingName,
+      'BUILDING_NUMBER': buildingNumber,
       'LOCATION': location,
       'REGION': region,
       'ROUTE': route,
@@ -178,25 +360,45 @@ class CustomerDetailsModel {
       'BUILDING_LOCATION': buildingLocation,
       'STREET_NAME': streetName,
       'MAIN_ROAD': mainRoad,
+      'LAND_MARK': landMark,
       'DELIVERY_DAY': serviceDay,
       'LATITUDE': latitude,
       'LONGITUDE': longitude,
       'REQUIRED_BOTTLES': requiredBottles,
       'NUMBER_OF_DISPENSER': noOfDispensers,
       'CURRENT_SUPPLIER': previousSupplier,
-      'CURRENT_PRIZE': currentPrize,
+      'CURRENT_PRICE': currentPrice,
       'CURRENT_WEEKLY_CONSUMPTION': weeklyConsumption,
+      'DND_STATUS': dndStatus,
       'REMARKS': remarks,
+      'AUTHORITY_NAME': authorityName,
+      'DESIGNATION': designation,
+      'STAFF_PHONE': staffPhone,
+      'PAYMENT_MODE': paymentMode,
+      'PAYMENT_TERM': paymentTerm,
+      'CREDIT_LIMIT': creditLimit,
       'PAYMENT_TYPE': paymentType,
-      'ENQUIRY_DATE': createdAt != null ? Timestamp.fromDate(createdAt!) : FieldValue.serverTimestamp(),
-      'FOLLOW_UP_DATE': updatedAt != null ? Timestamp.fromDate(updatedAt!) : FieldValue.serverTimestamp(),
+      'CUSTOMER_STATUS': customerStatus,
+      'VACATION_FROM':
+          vacationFrom != null ? Timestamp.fromDate(vacationFrom!) : null,
+      'VACATION_TO':
+          vacationTo != null ? Timestamp.fromDate(vacationTo!) : null,
+      'VACATION_REMARKS': vacationRemarks,
+      'ENQUIRY_DATE': createdAt != null
+          ? Timestamp.fromDate(createdAt!)
+          : FieldValue.serverTimestamp(),
+      'FOLLOW_UP_DATE': updatedAt != null
+          ? Timestamp.fromDate(updatedAt!)
+          : FieldValue.serverTimestamp(),
       'FOLLOWUP_HISTORY': followUpHistoryList,
       'FIVE_GALLON_BOTTLE': fiveGallonBottle?.toMap(),
       'PRODUCTS': products,
+      'COUPONS': coupons,
+      'TOTAL_AMOUNT': totalAmount,
+      'DSR_BOTTLES': dsrBottles,
     };
   }
 }
-
 
 class FollowUpHistoryModel {
   String remark;
@@ -213,11 +415,17 @@ class FiveGallonBottleModel {
   final int deposit;
   final int facility;
   final double totalPrice;
+  final double totalCount;
+  final double depositPrice;
+  final double facilityPrice;
 
   FiveGallonBottleModel({
     required this.deposit,
     required this.facility,
     required this.totalPrice,
+    required this.totalCount,
+    required this.depositPrice,
+    required this.facilityPrice,
   });
 
   factory FiveGallonBottleModel.fromMap(Map<String, dynamic> map) {
@@ -225,6 +433,9 @@ class FiveGallonBottleModel {
       deposit: (map['DEPOSIT'] ?? 0).toInt(),
       facility: (map['FACILITY'] ?? 0).toInt(),
       totalPrice: (map['TOTAL_PRICE'] ?? 0.0).toDouble(),
+      totalCount: (map['TOTAL_COUNT'] ?? 0.0).toDouble(),
+      depositPrice: (map['DEPOSIT_PRICE'] ?? 0.0).toDouble(),
+      facilityPrice: (map['FACILITY_PRICE'] ?? 0.0).toDouble(),
     );
   }
 
@@ -233,39 +444,53 @@ class FiveGallonBottleModel {
       'DEPOSIT': deposit,
       'FACILITY': facility,
       'TOTAL_PRICE': totalPrice,
+      'TOTAL_COUNT': totalCount,
+      'DEPOSIT_PRICE': totalCount,
+      'FACILITY_PRICE': totalCount,
     };
   }
 }
 
 class ProductsModel {
+  final String productId;
   final String productName;
-  final String price;
-  int salesCount;
+  final double price;
+  int quantity;
   String plans;
+  String category;
+  int saleCount;
 
   ProductsModel({
+    required this.productId,
     required this.productName,
     required this.price,
-    this.salesCount = 0,
+    this.quantity = 0,
     this.plans = '',
+    this.category = '',
+    this.saleCount = 0,
   });
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
     return ProductsModel(
-      productName: map['name'] ?? '',
-      price: map['price']??'',
-      salesCount: (map['quantity'] ?? 1).toInt(),
-      plans: map['plan'] ?? '',
+      productId: map['PRODUCT_ID'] ?? '',
+      productName: map['NAME'] ?? '',
+      price: (map['PRICE']??0).toDouble(),
+      quantity: (map['QUANTITY'] ?? 1).toInt(),
+      plans: map['PLAN'] ?? '',
+      category: map['CATEGORY'] ?? '',
+      saleCount:0,
     );
   }
 
   // Convert to map for Firestore
   Map<String, dynamic> toMap() {
     return {
-      'name': productName,
-      'price': price,
-      'quantity': salesCount,
-      'plan': plans,
+      'PRODUCT_ID': productId,
+      'NAME': productName,
+      'PRICE': price,
+      'QUANTITY': quantity,
+      'PLAN': plans,
+      'CATEGORY': category,
     };
   }
   }

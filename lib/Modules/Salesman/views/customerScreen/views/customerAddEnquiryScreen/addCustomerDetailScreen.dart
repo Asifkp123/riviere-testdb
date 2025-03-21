@@ -297,7 +297,12 @@ class Addcustomerdetailscreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
 
             TextFormField_Widget(
               title: "Street Name ",
@@ -478,7 +483,7 @@ class Addcustomerdetailscreen extends StatelessWidget {
                   },
                 ),
                 TextFormField2_Widget(
-                  title: "Bottle Prize",
+                  title: "Bottle Price",
                   controller: TextEditingController(
                       text: "45 AED"), // set a predefined value
                   enabled: false, // makes the TextFormField non-editable
@@ -654,7 +659,7 @@ class Addcustomerdetailscreen extends StatelessWidget {
                 ),
               ),
               TextFormField_Widget(
-                title: "Current Prize",
+                title: "Current Price",
                 keyboardType: TextInputType.phone,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
@@ -662,7 +667,7 @@ class Addcustomerdetailscreen extends StatelessWidget {
                 ],
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter Prize';
+                    return 'Please enter Price';
                   }
                   return null;
                 },

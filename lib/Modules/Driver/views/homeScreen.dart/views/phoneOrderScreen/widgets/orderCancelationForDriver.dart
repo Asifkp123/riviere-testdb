@@ -12,7 +12,10 @@ import '../../../../../../../Widgets/customerUnavailable_Widget.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class OrderCancellation_ForDriver extends StatefulWidget {
-  const OrderCancellation_ForDriver({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   OrderCancellation_ForDriver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   State<OrderCancellation_ForDriver> createState() =>
@@ -110,7 +113,7 @@ class _OrderCancellation_ForDriverState
                   showDialog(
                     context: context,
                     builder: (BuildContext context) {
-                      return const AlertBoxOrderCancellationForDriver();
+                      return  AlertBoxOrderCancellationForDriver(addedByName:widget.addedByName , addedById: widget.addedById,addedByPhone: widget.addedByPhone,);
                     },
                   );
                 },

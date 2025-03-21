@@ -20,7 +20,10 @@ import 'otpPageStandBySecond.dart';
 
 // second screen areement
 class ServiceAgreementForStandBySecond extends StatelessWidget {
-  const ServiceAgreementForStandBySecond({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   ServiceAgreementForStandBySecond({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +244,7 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text_Widget(
-                            text: 'Total Prize',
+                            text: 'Total Price',
                             fontSize: font14,
                             fontweight: wt600,
                           ),
@@ -333,7 +336,7 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
                       child: PrimaryButton_Widget(
                         text: "Submit",
                         onPressed: () {
-                          callNext(OtpPageForRetrun(), context);
+                          callNext(OtpPageForRetrun(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                         },
                       ),
                     ),
@@ -349,7 +352,10 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
 }
 
 class OtpPageForRetrun extends StatelessWidget {
-  OtpPageForRetrun({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  OtpPageForRetrun({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   final TextEditingController otpController = TextEditingController();
 
@@ -469,7 +475,7 @@ class OtpPageForRetrun extends StatelessWidget {
           height: 52,
           child: ElevatedButton(
             onPressed: () {
-              _showCustomBottomSheetAndNavigate(context);
+              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone);
             },
             style: ElevatedButton.styleFrom(
               elevation: 0,
@@ -489,7 +495,7 @@ class OtpPageForRetrun extends StatelessWidget {
   }
 }
 
-void _showCustomBottomSheetAndNavigate(BuildContext context) {
+void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone) {
   String gifImage = getGifForCategory();
 
   showDialog(
@@ -529,6 +535,6 @@ void _showCustomBottomSheetAndNavigate(BuildContext context) {
 
   Future.delayed(const Duration(seconds: 3), () {
     Navigator.pop(context);
-    callNextReplacement(InvoiceFor_Retrun(), context);
+    callNextReplacement(InvoiceFor_Retrun(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
   });
 }

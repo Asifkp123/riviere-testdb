@@ -15,7 +15,10 @@ import '../../../controllers/salesmanHomeScreenController.dart';
 import 'otp page For ServiceAgreement.dart'; // Import the provider
 
 class ServiceAgreementForPhoneOrder extends StatelessWidget {
-  const ServiceAgreementForPhoneOrder({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   ServiceAgreementForPhoneOrder({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -232,7 +235,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text_Widget(
-                            text: 'Total Prize',
+                            text: 'Total Price',
                             fontSize: font13,
                             fontweight: wt600,
                           ),
@@ -325,7 +328,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                         text: "Submit",
                         onPressed: () {
                           callNextReplacement(
-                              OtpPageServiceAgreement(), context);
+                              OtpPageServiceAgreement(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                         },
                       ),
                     ),

@@ -4,7 +4,10 @@ import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScr
 import 'package:riviere/Modules/Salesman/widgets/completedSalesDetails.dart';
 
 class CompletedOrdersList_Driver extends StatelessWidget {
-  const CompletedOrdersList_Driver({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   CompletedOrdersList_Driver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +19,7 @@ class CompletedOrdersList_Driver extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => CompletedSalesDetailsScreen(),
+                    builder: (context) => CompletedSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                   ));
             },
             child: const CompletedOrderDetailCard_Driver(

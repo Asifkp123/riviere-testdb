@@ -12,12 +12,15 @@ import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 
 
 class PickUpScreen extends StatelessWidget {
-  const PickUpScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   PickUpScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertPickUpScanQr(context);
+      alertPickUpScanQr(context,addedById,addedByName,addedByPhone);
     });
 
     return Scaffold(
@@ -95,7 +98,7 @@ class PickUpScreen extends StatelessWidget {
     );
   }
 
-  void alertPickUpScanQr(BuildContext context) {
+  void alertPickUpScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
@@ -156,7 +159,7 @@ class PickUpScreen extends StatelessWidget {
                     onTap: () {
                       Navigator.of(context).pop();
                       // pickupSuccessAlertDialog(context);
-                      callNextReplacement(ServiceAgreementForPhoneOrder(), context);
+                      callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -184,14 +187,14 @@ class PickUpScreen extends StatelessWidget {
     );
   }
 
-  void pickupSuccessAlertDialog(BuildContext context) {
+  void pickupSuccessAlertDialog(BuildContext context,String addedById,String addedByName,String addedByPhone) {
     showDialog(
       context: context,
       builder: (context) {
         Future.delayed(const Duration(seconds: 3), () {
 
           Navigator.of(context).pop();
-          callNextReplacement(const PhoneOrderScreen(), context);
+          callNextReplacement(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
         });
 
         return AlertDialog(

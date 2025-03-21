@@ -18,7 +18,7 @@ class CustomTabBarThree extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
     final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context);
-    String selectedCategory = categoryProvider.selectedCategory;
+    String selectedCategory = categoryProvider.selectedStatusCategory;
     return Container(
       width: width / 1,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

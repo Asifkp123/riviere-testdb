@@ -17,7 +17,10 @@ import 'invoiveStandBySecond.dart';
 import 'otp page For ServiceAgreement.dart'; // Import the provider
 
 class ServiceAgreementForPhoneOrderLastStandBy extends StatelessWidget {
-  const ServiceAgreementForPhoneOrderLastStandBy({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   ServiceAgreementForPhoneOrderLastStandBy({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +241,7 @@ class ServiceAgreementForPhoneOrderLastStandBy extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text_Widget(
-                            text: 'Total Prize',
+                            text: 'Total Price',
                             fontSize: font13,
                             fontweight: wt600,
                           ),
@@ -331,7 +334,7 @@ class ServiceAgreementForPhoneOrderLastStandBy extends StatelessWidget {
                         text: "Continue",
                         onPressed: () {
                           callNextReplacement(
-                              OtpPageServiceAgreementStandByLast(), context);
+                              OtpPageServiceAgreementStandByLast(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                         },
                       ),
                     ),
@@ -347,7 +350,10 @@ class ServiceAgreementForPhoneOrderLastStandBy extends StatelessWidget {
 }
 
 class OtpPageServiceAgreementStandByLast extends StatelessWidget {
-  OtpPageServiceAgreementStandByLast({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  OtpPageServiceAgreementStandByLast({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   final TextEditingController otpController = TextEditingController();
 
@@ -468,7 +474,7 @@ class OtpPageServiceAgreementStandByLast extends StatelessWidget {
           child: ElevatedButton(
             onPressed: () {
               callNextReplacement(
-                  InvoiceForServiceAgreementStadByLast(), context);
+                  InvoiceForServiceAgreementStadByLast(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
             },
             style: ElevatedButton.styleFrom(
               elevation: 0,

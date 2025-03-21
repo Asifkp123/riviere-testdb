@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/allCustomers_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reportSalesReport_Screen.dart';
 
@@ -12,12 +14,15 @@ import '../../Providers/MainProvider.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import '../Driver/views/specialOrderRequest.dart';
+import '../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import 'customerNotReachable_Screen.dart';
 import 'customerRefused_Screen.dart';
 
 
 class CustomersScreen extends StatelessWidget {
-  const CustomersScreen({super.key});
+  String userId,userName,userPhone,region,regionId;
+   CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -25,17 +30,11 @@ class CustomersScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-
-      // appBar:
-      // Appbar_Widget(
-      //   title: 'Customers',
-      //   onBackPressed: (){},
-      //   height: height/12.7,),
-
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer3<MainProvider,SalesExecutiveProvider,SalesExecutiveHomeScreenProvider>(
+                builder: (context48, value,salesExPro,salesExHomePro,child) {
               return Padding(
                 padding: const EdgeInsets.only(top: 16),
                 child: Container(
@@ -53,10 +52,12 @@ class CustomersScreen extends StatelessWidget {
                       children: [
                         IconTextButton_Widget(
                           onPressed: () {
+                            salesExPro.clearCustomerSearch();
                             value.updateCustomersScreenTab('Customers');
                           },
                           image: 'assets/icons/customers_Icon.png',
-                          scale: 3,
+                          scale: 3.3,
+                          fontSize: 12,
                           label: 'All Customers',
                           iconColor:
                               value.currentCustomersScreenTabItem == 'Customers'
@@ -77,10 +78,17 @@ class CustomersScreen extends StatelessWidget {
                         sizedBoxWT10,
                         IconTextButton_Widget(
                           onPressed: () {
+                            salesExPro.clearCustomerSearch();
                             value.updateCustomersScreenTab('My Referrals');
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesExPro.clearCalenderVariables();
+                            salesExPro.fetchCustomers(firstDate,endDate,"Referral",userId,salesExPro.selectedRoute);
                           },
                           image: 'assets/refferal.png',
-                          scale: 3,
+                          scale: 3.3,
+                          fontSize: 12,
                           iconColor: value.currentCustomersScreenTabItem ==
                                   'My Referrals'
                               ? whiteFFFF
@@ -102,15 +110,22 @@ class CustomersScreen extends StatelessWidget {
                         sizedBoxWT10,
                         IconTextButton_Widget(
                           onPressed: () {
+                            salesExPro.clearCustomerSearch();
                             value.updateCustomersScreenTab('Inactive');
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesExPro.clearCalenderVariables();
+                            salesExPro.fetchCustomers(firstDate,endDate,"INACTIVE",userId,salesExPro.selectedRoute);
                           },
                           image: 'assets/icons/inactive.png',
+                          fontSize: 12,
                           iconColor:
                               value.currentCustomersScreenTabItem == 'Inactive'
                                   ? whiteFFFF
                                   : blue3F9D,
                           label: 'Inactive',
-                          scale: 2.8,
+                          scale: 3.3,
                           borderRadius: 8,
                           backgroundColor:
                               value.currentCustomersScreenTabItem == 'Inactive'
@@ -129,12 +144,14 @@ class CustomersScreen extends StatelessWidget {
                 ),
               );
             }),
-            Consumer<MainProvider>(builder: (context, value, child) {
-              return value.currentCustomersScreenTabItem == 'Customers'
-                  ? AllCustomersScreen()
+            Consumer<MainProvider>(
+                builder: (context15, value, child) {
+              return
+                value.currentCustomersScreenTabItem == 'Customers'
+                  ? AllCustomersScreen(userId:userId, region: region,regionId:regionId,)
                   : value.currentCustomersScreenTabItem == 'My Referrals'
-                      ? CustomerRefused_Screen()
-                      : CustomerNotReacheble_Screen();
+                  ? CustomerReferral_Screen(userId: userId,region: region,regionId:regionId)
+                  : CustomerInactive_Screen(userId: userId,region: region,regionId:regionId);
             }),
           ],
         ),

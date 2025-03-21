@@ -4,7 +4,10 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/completedOrder
 import 'package:riviere/Modules/Salesman/widgets/completedSalesDetails.dart';
 
 class CompletedOrdersList extends StatelessWidget {
-  const CompletedOrdersList({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   CompletedOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +19,7 @@ class CompletedOrdersList extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => CompletedSalesDetailsScreen(),
+                    builder: (context) => CompletedSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                   ));
             },
             child: const CompletedOrderDetailCard(DeliveredTime: "12:10 PM")),

@@ -13,13 +13,22 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../homeScreen/view/informationScreen/information_Screen.dart';
 
 class StockTransferScreen extends StatelessWidget {
-  const StockTransferScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   StockTransferScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
+    CustomAlertDialogNewScreen alertDialog = CustomAlertDialogNewScreen();
+    alertDialog.show(
+      context: context,
+      message: "This section will commence only after the successful completion of all tasks and functionalities related to the Store module, ensuring that all required processes are fully implemented and operational",
+    );
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -46,10 +55,11 @@ class StockTransferScreen extends StatelessWidget {
                       flex: 1,
                       child: InkWell(
                         onTap: () {
-                          callNext(TransferForSalesExecutives(), context);
+                          callNext(TransferForSalesExecutives(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                         },
                         child: PrimaryButtonWithIcon_Widget(
                           onPressed: () {},
+                          fontSize: 12,
                           text: 'Transfer',
                         ),
                       ),
@@ -116,7 +126,7 @@ class StockTransferScreen extends StatelessWidget {
               );
             }),
             sizedBoxHT20,
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<MainProvider>(builder: (context56, value, child) {
               return value.currentStockTransferTab == 'Pending'
                   ? const StockTransferPending_Screen()
                   : const StockTransferApproved_Screen();

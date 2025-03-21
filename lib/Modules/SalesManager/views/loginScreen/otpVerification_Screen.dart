@@ -12,7 +12,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 
 class OtpVerificationScreenSalesManager extends StatefulWidget {
-  OtpVerificationScreenSalesManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  OtpVerificationScreenSalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   State<OtpVerificationScreenSalesManager> createState() =>
@@ -53,7 +56,7 @@ class _OtpVerificationScreenSalesManagerState
           Provider.of<AuthProviderForSalesManager>(context, listen: false);
       authProvider.updateOTP(code!);
       // Automatically verify when OTP is received
-      authProvider.login(context);
+      authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
     }
   }
 
@@ -163,14 +166,14 @@ class _OtpVerificationScreenSalesManagerState
                     onChanged: (pin) {
                       if (pin.length == 6) {
                         authProvider.updateOTP(pin);
-                        authProvider.login(context);
+                        authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
                       }
                     },
                   ),
                   sizedBoxHT25,
                   TextButton(
                     onPressed: authProvider.canResendOtp
-                        ? () => authProvider.sendOTP(context)
+                        ? () => authProvider.sendOTP(context,widget.addedById,widget.addedByName,widget.addedByPhone)
                         : null,
                     child: Text('Resend OTP',
                         style: GoogleFonts.poppins(
@@ -206,14 +209,14 @@ class _OtpVerificationScreenSalesManagerState
           onPressed: authProvider.isLoading
               ? null
               : () {
-                  authProvider.login(context);
+                  authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
                 },
           child: authProvider.isLoading
               ? const SizedBox(
                   height: 20,
                   width: 20,
                   child: CircularProgressIndicator(
-                    color: Colors.white,
+                    color: Colors.blueAccent,
                     strokeWidth: 2,
                   ),
                 )

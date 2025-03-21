@@ -10,6 +10,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/orderCancellation.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/pendingOrderCard_salesExicutive.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomerdDetailCard.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
@@ -21,30 +22,20 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
 import '../../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
+import '../../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../controllers/authProviderForSalesMan.dart';
 // import 'provider/phone_order_provider.dart';
 
-class PhoneOrderScreen2 extends StatefulWidget {
+class PhoneOrderScreen2 extends StatelessWidget {
   final String customerType;
-
-  const PhoneOrderScreen2({super.key, required this.customerType});
-
-  @override
-  State<PhoneOrderScreen2> createState() => _PhoneOrderScreen2State();
-}
-
-class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
-  String? selectedDate;
-  String? selectedTime;
-  final List<String> timeOptions = [
-    '9:00 AM - 11:00 AM',
-    '11:00 AM - 1:00 PM',
-    '2:00 PM - 4:00 PM',
-    '4:00 PM - 6:00 PM'
-  ];
+  final CustomerDetailsModel customerData;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   PhoneOrderScreen2({super.key, required this.customerType,required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone});
   @override
   Widget build(BuildContext context) {
-    final phoneOrderProvider = Provider.of<SalesmenHomescreenProvider>(context);
-
+    final width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -58,104 +49,113 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
         padding: const EdgeInsets.all(11.0),
         child: ListView(
           children: [
-            SalesDetailsContainer_Widget(),
+             SalesDetailsContainer_Widget(customerData: customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName),
             const SizedBox(height: 20),
             Row(
               children: [
                 Expanded(
-                  child: InkWell(
-                    onTap: () async {
-                      final DateTime? pickedDate = await showDatePicker(
-                        context: context,
-                        initialDate: DateTime.now(),
-                        firstDate:
-                            DateTime(2000), // Earliest date the user can pick
-                        lastDate: DateTime.now(), // Latest date is today
-                      );
-
-                      if (pickedDate != null) {
-                        setState(() {
-                          selectedDate =
-                              DateFormat('dd-MM-yyyy').format(pickedDate);
-                        });
-                      }
-                    },
-                    child: SelectDateTimeContainer(
-                      text: selectedDate ?? 'Select Date',
-                      icon: const Icon(
-                        Icons.calendar_month_outlined,
-                        size: 18,
+                  child: Consumer<SalesManProvider>(
+                    builder: (context23,salesManPro,child) {
+                      return InkWell(
+                        onTap: () async {
+                          salesManPro.selectDateDialogue(context: context,
+                           lastDate: DateTime(2100),
+                           firstDate: DateTime.now(),
+                           initialDate: DateTime.now(),
+                           onDateSelected: (DateTime selectedDate) {
+                             salesManPro.phoneOrderSelectDatetime=selectedDate;
+                             String dateFormat= DateFormat('dd-MM-yyyy').format(selectedDate);
+                             salesManPro.phoneDateSelected(dateFormat);
+                           },
+                          );
+                        },
+                        child:Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(12),
                       ),
-                    ),
+                      child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                      Text(salesManPro.phoneOrderSelectDate.isEmpty?
+                      'Select Date':salesManPro.phoneOrderSelectDate,style: TextStyle(
+                        color: salesManPro.phoneOrderSelectDate.isEmpty
+                            ? Colors.grey
+                            : Colors.black, fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),),
+                      const SizedBox(width: 8),
+                      const Icon(
+                      Icons.calendar_month_outlined,
+                      color: grey5454,
+                      ),
+                      ],
+                      ),),
+                      );
+                    }
                   ),
                 ),
                 const SizedBox(width: 6),
-                // Expanded(
-                //   child: SelectDateTimeContainer(
-                //     text: 'Delivery Time',
-                //     icon: const Icon(
-                //       Icons.keyboard_arrow_down,
-                //       size: 20,
-                //     ),
-                //   ),
-                // ),
                 Expanded(
-                  child: Container(
-                    height: 44,
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: Theme(
-                      data: Theme.of(context).copyWith(
-                        popupMenuTheme: PopupMenuThemeData(
-                          position: PopupMenuPosition.under,
+                  child: Consumer<SalesManProvider>(
+                    builder: (context53, salesManPro, child) {
+                      return Container(
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(13),
                         ),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          value: selectedTime,
-                          isExpanded: true, // Added this
-                          hint: Center(
-                            // Wrapped with Center
-                            child: Text(
-                              'Delivery Time',
-                              style: TextStyle(
-                                color: Colors.grey,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                              ),
-                            ),
-                          ),
-                          icon: const Icon(
-                            Icons.keyboard_arrow_down,
-                            size: 20,
-                          ),
-                          dropdownColor: whiteFFFF,
-                          menuMaxHeight: 200,
-                          alignment:
-                              AlignmentDirectional.center, // Changed to center
-                          items: timeOptions.map((String time) {
-                            return DropdownMenuItem<String>(
-                              value: time,
-                              child: Text(
-                                time,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w400,
+                        child: PopupMenuButton<String>(
+                          color: Colors.white,
+                          initialValue: salesManPro.selectedDeliveryTime,
+                          offset: const Offset(15, 0),
+                          position: PopupMenuPosition.under,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SizedBox(
+                                width: width*.32,
+                                child: Text(
+                                  salesManPro.selectedDeliveryTime.isEmpty
+                                      ? 'Delivery Time'
+                                      : salesManPro.selectedDeliveryTime,
+                                  style: TextStyle(
+                                    color: salesManPro.selectedDeliveryTime.isEmpty
+                                        ? Colors.grey
+                                        : Colors.black,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w400,
+                                  ),
                                 ),
                               ),
-                            );
-                          }).toList(),
-                          onChanged: (String? newValue) {
-                            setState(() {
-                              selectedTime = newValue;
-                            });
+                              const Icon(
+                                Icons.keyboard_arrow_down,
+                                size: 20,
+                              ),
+                            ],
+                          ),
+                          onSelected: (String newValue) {
+                            salesManPro.deliveryTimeSelection(newValue);
+                          },
+                          itemBuilder: (BuildContext context) {
+                            return salesManPro.timeOptions.map((String time) {
+                              return PopupMenuItem<String>(
+                                value: time,
+                                child: Text(
+                                  time,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              );
+                            }).toList();
                           },
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ),
               ],
@@ -179,7 +179,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                         color: blue3F9D,
                       ),
                       Text_Widget(
-                        text: '50 AED / Bottle',
+                        text: '${customerData.fiveGallonBottle!.facilityPrice} AED / Bottle',
                         fontSize: font16,
                         fontweight: FontWeight.w500,
                         color: blue3F9D,
@@ -207,39 +207,43 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                       ),
                       SizedBox(
                         width: 107,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            InkWell(
-                              onTap: phoneOrderProvider.decrementSale,
-                              child: const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.minus,
-                                  color: blue3F9D,
-                                  size: 18,
+                        child: Consumer<SalesManProvider>(
+                          builder: (context34,salesmanPro,child) {
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                InkWell(
+                                  onTap: salesmanPro.decrementSale,
+                                  child: const CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: blueF3FF,
+                                    child: Icon(
+                                      CupertinoIcons.minus,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                            Text_Widget(
-                              text: '${phoneOrderProvider.saleCount}',
-                              fontSize: font22,
-                              fontweight: wt500,
-                            ),
-                            InkWell(
-                              onTap: phoneOrderProvider.incrementSale,
-                              child: const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.plus,
-                                  color: blue3F9D,
-                                  size: 18,
+                                Text_Widget(
+                                  text: '${salesmanPro.dsrSaleCount}',
+                                  fontSize: font22,
+                                  fontweight: wt500,
                                 ),
-                              ),
-                            ),
-                          ],
+                                InkWell(
+                                  onTap: salesmanPro.incrementSale,
+                                  child: const CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: blueF3FF,
+                                    child: Icon(
+                                      CupertinoIcons.plus,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          }
                         ),
                       ),
                     ],
@@ -264,25 +268,32 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                 const SizedBox(
                   height: 2,
                 ),
-                TextFormField(
-                  decoration: InputDecoration(
-                    contentPadding: EdgeInsets.symmetric(horizontal: 10),
-                    fillColor: whiteFFFF,
-                    filled: true,
-                    border: OutlineInputBorder(
-                      borderSide: BorderSide.none,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    hintStyle: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 14,
-                    ),
-                  ),
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                  ),
-                  maxLines: 1,
+                Consumer<SalesManProvider>(
+                  builder: (context23,salesmanPro,child) {
+                    return TextFormField(
+                      controller:salesmanPro.phoneOrderRemarkCt,
+                      keyboardType: TextInputType.multiline,
+
+                      decoration: InputDecoration(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                        fillColor: whiteFFFF,
+                        filled: true,
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        hintStyle: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 14,
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      maxLines: 5,
+                    );
+                  }
                 ),
               ],
             ),
@@ -291,30 +302,40 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 10, left: 10, right: 10),
+        padding: const EdgeInsets.only(bottom: 10, left: 13, right: 13),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
+
             Expanded(
-              child: SecondaryButton_Widget(
-                text: 'Cancel',
-                onPressed: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => orderCancellation_ForSalesman(),
-                      ));
-                },
-              ),
-            ),
-            sizedBoxWT10,
-            Expanded(
-              child: PrimaryButton_Widget(
-                text: "Create Order",
-                onPressed: () {
-                  showConfirmationDialog(context);
-                  //Navigator.pop(context);
-                },
+              child: Consumer2<SalesManProvider,AuthProviderForSalesMan>(
+                builder: (context23,salesManPro,authPro,child) {
+                  return PrimaryButton_Widget(
+                    text: "Create Order",
+                    onPressed: () {
+                      if (salesManPro.phoneOrderSelectDatetime != null) {
+                        if (salesManPro.selectedDeliveryTime.isNotEmpty) {
+                          if (salesManPro.dsrSaleCount > 0) {
+                            salesManPro.createPhoneOrderBySalesMan(
+                              customerData,
+                              authPro.staffId,
+                              authPro.staffName,
+                              authPro.staffPhone,
+                            );
+                            showConfirmationDialog(context, addedById,addedByName,addedByPhone);
+                          } else {
+                            showSnackbar(context, "Please select sales count");
+                          }
+                        } else {
+                          showSnackbar(context, "Please select delivery time");
+                        }
+                      } else {
+                        showSnackbar(context, "Please select date");
+                      }
+                    },
+
+                  );
+                }
               ),
             ),
           ],
@@ -323,12 +344,17 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
     );
   }
 
-  void showConfirmationDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (BuildContext context) {
-        return AlertDialog(
+
+}
+
+void showConfirmationDialog(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (BuildContext context) {
+      return PopScope(
+        canPop:false,
+        child: AlertDialog(
           insetPadding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
@@ -348,29 +374,22 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                 ),
               ),
               const SizedBox(height: 10),
-              // Text_Widget(
-              //   text: 'Please Confirm Your Phone Order',
-              //   fontSize: 11,
-              //   fontweight: FontWeight.w400,
-              //   color: grey5454,
-              //   textAlign: TextAlign.center,
-              // ),
-              // const SizedBox(height: 7),
+
               PrimaryButton_Widget(
                 text: "Continue",
                 onPressed: () {
-                  callNext(PhoneOrderScreen(), context);
+                  // callNext(PhoneOrderScreen(), context);
+                  callNextReplacement(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                 },
               ),
             ],
           ),
           backgroundColor: whiteFFFF,
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
 }
-// For date formatting
 
 class SelectDateTimeContainer extends StatefulWidget {
   const SelectDateTimeContainer({
@@ -383,8 +402,7 @@ class SelectDateTimeContainer extends StatefulWidget {
   final Icon icon;
 
   @override
-  State<SelectDateTimeContainer> createState() =>
-      _SelectDateTimeContainerState();
+  State<SelectDateTimeContainer> createState() => _SelectDateTimeContainerState();
 }
 
 class _SelectDateTimeContainerState extends State<SelectDateTimeContainer> {

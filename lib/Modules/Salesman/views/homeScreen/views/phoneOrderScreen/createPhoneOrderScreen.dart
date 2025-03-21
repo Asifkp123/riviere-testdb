@@ -1,12 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/advancedCreatePhoneOrderScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Constants/my_functions.dart';
+import '../../../../controllers/authProviderForSalesMan.dart';
+
 class CreatePhoneOrderScreen extends StatelessWidget {
-  CreatePhoneOrderScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  CreatePhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   final List<String> customerTypes = [
     'Residence Customer',
@@ -52,40 +62,60 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       Expanded(
-                        child: SizedBox(
-                          height: 45,
-                          child: TextFormField(
-                            decoration: InputDecoration(
-                              hintText: "Search Mobile Number or Customer ID",
-                              hintStyle: const TextStyle(color: grey5454),
-                              filled: true,
-                              fillColor: whiteFFFF,
-                              contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 15.0, horizontal: 20.0),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(14.0),
-                                borderSide: BorderSide.none,
+                        child: Consumer<SalesManProvider>(
+                            builder: (context12,salesManPro,child) {
+                            return SizedBox(
+                              height: 45,
+                              child: TextFormField(
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(10)
+                                ],
+                                controller: salesManPro.searchController,
+                                decoration: InputDecoration(
+                                  hintText: "Search Mobile Number or Customer ID",
+                                  hintStyle: const TextStyle(color: grey5454,fontSize: 12.5),
+                                  filled: true,
+                                  fillColor: whiteFFFF,
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 15.0),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(14.0),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
+                            );
+                          }
                         ),
                       ),
                       sizedBoxWT10,
-                      FloatingActionButton(
-                        onPressed: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => PhoneOrderScreen2(
-                                    customerType: customerTypes[index]),
-                              ));
-                        },
-                        backgroundColor: blue3F9D,
-                        shape: const CircleBorder(),
-                        child: Icon(
-                          Icons.search,
-                          color: whiteFFFF,
-                        ),
+                      Consumer2<SalesManProvider,AuthProviderForSalesMan>(
+                        builder: (context12,salesManPro,authPro,child) {
+                          return FloatingActionButton(
+                            onPressed: () {
+                              if(salesManPro.searchController.text.isNotEmpty){
+                                salesManPro.searchPhoneOrCustomerIdForDetails(authPro.staffRoute,authPro.staffRegionId,salesManPro.searchController.text).then((customerDetailsModel) {
+                                  if (customerDetailsModel != null) {
+                                    callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                                    // callNext(PhoneOrderScreen2(data: customerDetailsModel, customerType: '',), context);
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Customer details not found'))
+                                    );
+                                  }
+                                });
+                              }else{
+                                showSnackbar(context, "Please enter mobile number or customer id");
+                              }
+
+                            },
+                            backgroundColor: blue3F9D,
+                            shape: const CircleBorder(),
+                            child: const Icon(
+                              Icons.search,
+                              color: whiteFFFF,
+                            ),
+                          );
+                        }
                       ),
                     ],
                   ),

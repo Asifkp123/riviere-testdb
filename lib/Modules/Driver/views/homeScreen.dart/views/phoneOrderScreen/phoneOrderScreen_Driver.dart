@@ -12,7 +12,10 @@ import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class PhoneOrderScreen_Driver extends StatelessWidget {
-  const PhoneOrderScreen_Driver({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   PhoneOrderScreen_Driver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +30,7 @@ class PhoneOrderScreen_Driver extends StatelessWidget {
                       context,
                       MaterialPageRoute(
                         builder: (context) =>
-                            const CreatePhoneOrderScreen_Driver(),
+                             CreatePhoneOrderScreen_Driver(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
                       ),
                     );
                   },
@@ -82,11 +85,11 @@ class PhoneOrderScreen_Driver extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category) {
     switch (category) {
       case "Pending":
-        return PendingOrdersList_Driver();
+        return PendingOrdersList_Driver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Completed":
-        return const CompletedOrdersList_Driver();
+        return  CompletedOrdersList_Driver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       case "Cancelled":
-        return const CancelledOrdersList_Driver();
+        return  CancelledOrdersList_Driver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
       default:
         return const Center(child: Text("No Orders Available"));
     }

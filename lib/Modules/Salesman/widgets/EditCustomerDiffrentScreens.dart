@@ -253,7 +253,12 @@ class EditCustomerResidence_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
             TextFormField_Widget(
               star: true,
               title: "Street Name ",
@@ -867,7 +872,12 @@ class EditCustomerWatchman_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
             TextFormField_Widget(
               star: true,
               title: "Street Name ",
@@ -1529,7 +1539,12 @@ class EditCustomerCorporate_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
             TextFormField_Widget(
               star: true,
               title: "Street Name ",
@@ -2252,7 +2267,12 @@ class EditCustomerShop_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
             TextFormField_Widget(
               star: true,
               title: "Street Name ",

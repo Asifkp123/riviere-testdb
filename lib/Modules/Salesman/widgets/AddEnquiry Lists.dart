@@ -20,32 +20,27 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../General Manager(Web)/Views/Sales/New Customer/CustomAutoComplete_GM.dart';
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../controllers/customerDetailScreenController.dart';
 import '../views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
 
 // residence
-class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
-  EditEnquiryResidence_Screen_SalseMen({super.key});
-  final TextEditingController residenceCustomerNameController =
-      TextEditingController();
+class AddEnquiryResidenceSalesMan extends StatelessWidget {
+  AddEnquiryResidenceSalesMan({super.key});
+  final TextEditingController residenceCustomerNameController = TextEditingController();
   final TextEditingController mobileNumberController = TextEditingController();
-  final TextEditingController whatsappNumberController =
-      TextEditingController();
+  final TextEditingController whatsappNumberController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController streetNameController = TextEditingController();
   final TextEditingController mainRoadController = TextEditingController();
   final TextEditingController landmarkController = TextEditingController();
   final TextEditingController buildingNameController = TextEditingController();
-  final TextEditingController deliveryDayController =
-      TextEditingController(text: 'Monday');
-  final TextEditingController buildingNumberController =
-      TextEditingController();
+  final TextEditingController deliveryDayController = TextEditingController(text: 'Monday');
+  final TextEditingController buildingNumberController = TextEditingController();
   final TextEditingController floorController = TextEditingController();
   final TextEditingController roomNumberController = TextEditingController();
-  final TextEditingController requiredBottlesController =
-      TextEditingController();
-  final TextEditingController numberOfDispenserController =
-      TextEditingController();
+  final TextEditingController requiredBottlesController = TextEditingController();
+  final TextEditingController numberOfDispenserController = TextEditingController();
   final TextEditingController remarksController = TextEditingController();
 
   @override
@@ -244,7 +239,12 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
             TextFormField_Widget(
               star: true,
               title: "Street Name ",
@@ -433,15 +433,19 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            Container(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                height: height / 18.7,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const CalendarTextfield_Widget()),
+            Consumer<SalesExecutiveProvider>(
+                builder: (context23,provider,child) {
+                return Container(
+                    padding: const EdgeInsets.only(left: 12, top: 2),
+                    height: height / 18.7,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child:  CalendarTextfield_Widget(controller: provider.enquiryCustomerFollowUpDateCt,));
+              }
+            ),
 
             // do not Button..............
             sizedBoxHT15,
@@ -594,8 +598,8 @@ class EditEnquiryResidence_Screen_SalseMen extends StatelessWidget {
 }
 
 //watchman
-class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
-  EditEnquiryWatchman_Screen_SalseMen({super.key});
+class AddEnquiryWatchmanSalesMan extends StatelessWidget {
+  AddEnquiryWatchmanSalesMan({super.key});
   final TextEditingController watchmanNameController = TextEditingController();
   final TextEditingController mobileNumberController = TextEditingController();
   final TextEditingController whatsappNumberController =
@@ -808,7 +812,12 @@ class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
             TextFormField_Widget(
               star: true,
               title: "Street Name ",
@@ -1038,7 +1047,7 @@ class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child: const CalendarTextfield_Widget()),
+                child:  CalendarTextfield_Widget()),
 
             // do not botton
             sizedBoxHT15,
@@ -1192,8 +1201,8 @@ class EditEnquiryWatchman_Screen_SalseMen extends StatelessWidget {
 }
 
 // corporate
-class EditEnquiryCorporate_Screen_SalseMen extends StatelessWidget {
-  EditEnquiryCorporate_Screen_SalseMen({super.key});
+class AddEnquiryCorporateSalesMan extends StatelessWidget {
+  AddEnquiryCorporateSalesMan({super.key});
   final TextEditingController companyNameController = TextEditingController();
   final TextEditingController companyMobileNumberController =
       TextEditingController();
@@ -1420,7 +1429,12 @@ class EditEnquiryCorporate_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
             TextFormField_Widget(
               star: true,
               title: "Street Name ",
@@ -1710,7 +1724,7 @@ class EditEnquiryCorporate_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child: const CalendarTextfield_Widget()),
+                child:  CalendarTextfield_Widget()),
 
             sizedBoxHT15,
             Padding(
@@ -1853,10 +1867,9 @@ class EditEnquiryCorporate_Screen_SalseMen extends StatelessWidget {
     );
   }
 }
-
 // shop
-class EditEnquiryShop_Screen_SalseMen extends StatelessWidget {
-  EditEnquiryShop_Screen_SalseMen({super.key});
+class AddEnquiryShopSalesMan extends StatelessWidget {
+  AddEnquiryShopSalesMan({super.key});
   final TextEditingController shopNameController = TextEditingController();
   final TextEditingController shopMobileNumberController =
       TextEditingController();
@@ -2085,7 +2098,12 @@ class EditEnquiryShop_Screen_SalseMen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
             TextFormField_Widget(
               star: true,
               title: "Street Name ",

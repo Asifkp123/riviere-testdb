@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 
+import '../../../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../../../Salesman/views/homeScreen/views/sales_details_screen.dart';
 
 class PendingOrdersList_Driver extends StatelessWidget {
-  PendingOrdersList_Driver({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  PendingOrdersList_Driver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   List<String> customerName = [
     'Customer Name 1',
@@ -23,11 +27,12 @@ class PendingOrdersList_Driver extends StatelessWidget {
                 Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => SalesDetailsScreen(),
+                      builder: (context) => SalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                     ));
               },
               child: PendingOrderDetailCard(
-                customerName: customerName[index],
+                customerName: customerName[index], items: EnquiryModel.dummy(),
+                addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
               ),
             ),
         separatorBuilder: (context, index) => sizedBoxHT10,

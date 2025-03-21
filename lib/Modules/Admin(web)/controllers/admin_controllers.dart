@@ -1,37 +1,75 @@
 import 'dart:collection';
 import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:dio/dio.dart';
-import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:http/http.dart' as http;
-import 'package:file_picker/file_picker.dart';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/databaseFuctionsController.dart';
-import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/hotCoolDispenser.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
 import '../../../Constants/my_functions.dart';
+import '../../SalesManager/modalClass/modalClass.dart';
 import '../models/adminModels.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
+    getAllProducts();
     getBuildingDetails();
     getRegionsForAdmin();
     getCustomerType();
     getStaffDetails();
     getProductCategories();
-    getAllProducts();
     getProductsPriceByCategory();
     getComplaintCategory();
     getAllOffers();
     getNotification();
+    getJobRollForAdmin();
+    fetchRegions();
+    getRouteDetails();
+    getRegionsForAddRoute();
+    getLocations();
+    getSuppliers();
+    getBuildings();
+    getCustomerTypes();
+    getCustomers();
+    fetchJobRoles();
+    _filterCustomers();
+    getBuildingNamesForSelectedLocationRouteAndRegion();
+    getRegion();
+
+    // Initialize FocusNodes
+    customerNameFocus = FocusNode();
+    mobileNumberFocus = FocusNode();
+    whatsappNumberFocus = FocusNode();
+    emailFocus = FocusNode();
+    streetNameFocus = FocusNode();
+    mainRoadFocus = FocusNode();
+    landMarkFocus = FocusNode();
+    buildingNameFocus = FocusNode();
+    buildingNumberFocus = FocusNode();
+    floorFocus = FocusNode();
+    roomNumberFocus = FocusNode();
+    weeklyConsumptionFocus = FocusNode();
+    currentWeeklyConsumptionFocus = FocusNode();
+    numberOfDispenserFocus = FocusNode();
+    remarkFocus = FocusNode();
+    buildingLocationFocus = FocusNode();
+    bottlePrizeFocus = FocusNode();
+    routeFocusNode = FocusNode();
+    locationFocusNode = FocusNode();
+    currentSupplierFocusNode = FocusNode();
+    enterButtonFocusNode = FocusNode();
+    customerTypeFocusNode = FocusNode();
+    homeFocusNode = FocusNode();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -344,6 +382,10 @@ class AdminProvider with ChangeNotifier {
             regionModelList.add(
                 RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
           }
+          if (selectedRegion != null &&
+              regionModelList.any((region) => region.regionId == selectedRegion)) {
+            selectedRegionId = selectedRegion;
+          }
         }
         notifyListeners();
       },
@@ -487,8 +529,8 @@ class AdminProvider with ChangeNotifier {
       delRegions["DELETED_TIME"] = DateTime.now();
       await db.collection("DELETED_CUSTOMER_TYPES").doc(custId).set(delRegions);
       await db.collection("CUSTOMER_TYPES").doc(custId).delete();
-      if(selectedCustId==custId){
-        selectedCustId=null;
+      if (selectedCustId == custId) {
+        selectedCustId = null;
       }
       customerTypeList.removeWhere(
         (item) => item.custId == custId,
@@ -630,7 +672,7 @@ class AdminProvider with ChangeNotifier {
   String? editingSupplierId; //editing an existing region or adding a new one.
   void editSupplierForAdmin(BuildContext context, String supplierId) {
     db.collection("SUPPLIERS").doc(supplierId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> supplier = value.data() as Map;
         if (value.exists) {
           supplierNameController.text = supplier["SUPPLIER_NAME"].toString();
@@ -665,20 +707,98 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedBuildingRegion = '';
+  String get selectedBuildingRegion => _selectedBuildingRegion;
+
+  void updateBuildingRegion(String newRegion) {
+    _selectedBuildingRegion = newRegion;
+    _selectedBuildingRoute = ''; // Clear the selected route when region changes
+    _selectedBuildingLocation = ''; // Clear location when region changes
+    notifyListeners();
+  }
+
+  String _selectedBuildingRoute = '';
+  String get selectedBuildingRoute => _selectedBuildingRoute;
+
+  void updateBuildingRoute(String route) {
+    _selectedBuildingRoute = route;
+    _selectedBuildingLocation = '';
+    loadLocationsForRoute(route);
+    notifyListeners();
+  }
+
+  String _selectedBuildingLocation = '';
+  String get selectedBuildingLocation => _selectedBuildingLocation;
+
+  void updateBuildingLocation(String location) {
+    print("Updating location to: $location");
+    _selectedBuildingLocation = location;
+    notifyListeners();
+  }
+
+  String? locationId;
+  List<LocationsModel> locationDetailsList = [];
 // Add function to get routes for a specific region
   List<String> getRoutesByRegion(BuildContext context, String region) {
-    DatabaseFunctionProvider dbPro =
-        Provider.of<DatabaseFunctionProvider>(context, listen: false);
-
     if (region.isEmpty) {
       // If no region is selected, return an empty list
       return [];
     } else {
       // Filter routes by the selected region
-      return dbPro.routeDetailsList
+      return routeDetailsList
           .where((route) => route.region == region)
           .map((route) => route.routeNo)
           .toList();
+    }
+  }
+
+  List<String> getLocationByRoute(BuildContext context, String route) {
+    // Print for debugging
+    print("Getting locations for route: $route");
+    print("Available locations: ${locationDetailsList.length}");
+
+    if (route.isEmpty) {
+      return [];
+    } else {
+      // Filter locations by the selected route
+      List<String> locations = locationDetailsList
+          .where((location) => location.routeNo == route)
+          .map((location) => location.locationName)
+          .toList();
+
+      // Print filtered locations for debugging
+      print("Filtered locations: $locations");
+      return locations;
+    }
+  }
+
+  Future<void> loadLocationsForRoute(String route) async {
+    if (route.isEmpty) return;
+
+    try {
+      print("Loading locations for route: $route");
+
+      var value = await db
+          .collection("LOCATIONS")
+          .where("LOCATION_ROUTE", isEqualTo: route)
+          .get();
+
+      locationDetailsList.clear();
+
+      for (var element in value.docs) {
+        Map<String, dynamic> loc = element.data();
+        locationDetailsList.add(LocationsModel(
+          element.id,
+          loc["LOCATION_NAME"].toString(),
+          loc["LOCATION_REGION"].toString(),
+          loc["LOCATION_ROUTE"].toString(),
+        ));
+      }
+
+      print("Loaded ${locationDetailsList.length} locations for route $route");
+      notifyListeners();
+    } catch (e) {
+      print("Error loading locations for route: $e");
     }
   }
 
@@ -879,16 +999,13 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> getRouteNumbers(BuildContext context, String selectedRegion) {
-    DatabaseFunctionProvider dbPro =
-        Provider.of<DatabaseFunctionProvider>(context, listen: false);
-
     // Fix: Use the parameter selectedRegion instead of the class property
     if (selectedRegion == "All") {
       // If "All" is selected, return all routes
-      return dbPro.routeDetailsList.map((route) => route.routeNo).toList();
+      return routeDetailsList.map((route) => route.routeNo).toList();
     } else {
       // Otherwise filter by the selected region
-      return dbPro.routeDetailsList
+      return routeDetailsList
           .where((route) => route.region == selectedRegion)
           .map((route) => route.routeNo)
           .toList();
@@ -960,50 +1077,68 @@ class AdminProvider with ChangeNotifier {
     // get RegionId............
     String regionId = '';
     for (RegionModel region in regionModelList) {
-      // region id matches the selected region name
-      if (region.regionName == _selectedRegion) {
+      if (region.regionName == _selectedBuildingRegion) {
+        // Updated to use _selectedBuildingRegion
         regionId = region.regionId;
         break;
       }
     }
-    String buildingId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
+
+    // Validate required fields
+    if (_selectedBuildingRegion.isEmpty ||
+        _selectedBuildingRoute.isEmpty ||
+        _selectedBuildingLocation.isEmpty) {
+      print("Region, route and location are required");
+      return;
+    }
+
+    String buildingId = DateTime.now().millisecondsSinceEpoch.toString();
     Map<String, dynamic> addBuildings = {
       "BUILDING_ID": buildingId,
-      "REGION": _selectedRegion,
+      "REGION": _selectedBuildingRegion,
       "REGION_ID": regionId,
+      "ROUTE": _selectedBuildingRoute,
+      "LOCATION": _selectedBuildingLocation,
       "BUILDING_NAME": buildingNameController.text,
       "BUILDING_NUMBER": buildingNumberController.text,
       "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
       "LONGITUDE": double.tryParse(buildingLongitudeController.text) ?? 0.0,
       "BUILDING_STREET_NAME": buildingStreetNameController.text,
-      "ADDED_BY": "",
+      "ADDED_BY": "Admin",
       "ADDED_DATE": DateTime.now(),
     };
 
+    // Add to local list first for immediate UI update
     buldingDetailsList.insert(
       0,
       BuildingsDetails(
         buildingId,
-        _selectedRegion,
+        _selectedBuildingRegion,
         regionId,
         buildingNameController.text,
         buildingNumberController.text,
         double.tryParse(buildingLatitudeController.text) ?? 0.0,
         double.tryParse(buildingLongitudeController.text) ?? 0.0,
         buildingStreetNameController.text,
+        _selectedBuildingRoute,
+        _selectedBuildingLocation,
       ),
     );
+
+    // Then save to Firebase
+    db
+        .collection("BUILDINGS")
+        .doc(buildingId)
+        .set(addBuildings, SetOptions(merge: true));
+
     notifyListeners();
-    db.collection("BUILDINGS").doc(buildingId).set(
-        addBuildings, SetOptions(merge: true));
   }
 
   // clear AddBuilding values.......
   void clearBuildingValues() {
-    _selectedRegion = '';
+    _selectedBuildingRegion = '';
+    _selectedBuildingRoute = '';
+    _selectedBuildingLocation = '';
     buildingNameController.clear();
     buildingNumberController.clear();
     buildingLatitudeController.clear();
@@ -1040,6 +1175,8 @@ class AdminProvider with ChangeNotifier {
           double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
           double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
           map["BUILDING_STREET_NAME"] ?? '',
+          map["ROUTE"] ?? '',
+          map["LOCATION"] ?? '',
         ));
       }
       notifyListeners();
@@ -1050,65 +1187,81 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> editBuilding(String buildingId) async {
     try {
-      String regionId = '';
-      for (RegionModel region in regionModelList) {
-        if (region.regionName == _selectedRegion) {
-          regionId = region.regionId;
-          break;
-        }
+      // Basic validation
+      if (buildingNameController.text.isEmpty ||
+          buildingNumberController.text.isEmpty ||
+          buildingLatitudeController.text.isEmpty ||
+          buildingLongitudeController.text.isEmpty ||
+          buildingStreetNameController.text.isEmpty ||
+          _selectedBuildingRegion.isEmpty ||
+          _selectedBuildingRoute.isEmpty ||
+          _selectedBuildingLocation.isEmpty) {
+        throw Exception('All fields are required');
       }
 
-      // check the building id inside the list........
-      int index = buldingDetailsList.indexWhere((b) =>
-      b.buildingId == buildingId);
-      if (index != -1) { // check that id in the list...............
+      // Get region ID
+      final region = regionModelList.firstWhere(
+        (region) => region.regionName == _selectedBuildingRegion,
+        orElse: () => throw Exception('Region not found'),
+      );
+
+      // Create building data
+      final Map<String, dynamic> updateData = {
+        "BUILDING_ID": buildingId,
+        "REGION_ID": region.regionId,
+        "REGION": _selectedBuildingRegion,
+        "ROUTE": _selectedBuildingRoute,
+        "LOCATION": _selectedBuildingLocation,
+        "BUILDING_NAME": buildingNameController.text,
+        "BUILDING_NUMBER": buildingNumberController.text,
+        "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
+        "LONGITUDE": double.tryParse(buildingLongitudeController.text) ?? 0.0,
+        "BUILDING_STREET_NAME": buildingStreetNameController.text,
+        "LAST_UPDATED": DateTime.now(),
+      };
+
+      // Update Firestore first
+      await db
+          .collection("BUILDINGS")
+          .doc(buildingId)
+          .set(updateData, SetOptions(merge: true));
+
+      // Update local list after successful Firestore update
+      final index =
+          buldingDetailsList.indexWhere((b) => b.buildingId == buildingId);
+      if (index != -1) {
         buldingDetailsList[index] = BuildingsDetails(
           buildingId,
-          _selectedRegion,
-          regionId,
+          _selectedBuildingRegion,
+          region.regionId,
           buildingNameController.text,
           buildingNumberController.text,
           double.tryParse(buildingLatitudeController.text) ?? 0.0,
           double.tryParse(buildingLongitudeController.text) ?? 0.0,
           buildingStreetNameController.text,
+          _selectedBuildingRoute,
+          _selectedBuildingLocation,
         );
-        notifyListeners();
       }
 
-      Map<String, dynamic> updateData = {
-        "BUILDING_ID": buildingId,
-        "REGION_ID": regionId,
-        "REGION": _selectedRegion,
-        "BUILDING_NAME": buildingNameController.text,
-        "BUILDING_NUMBER": buildingNumberController.text,
-        "LATITUDE": buildingLatitudeController.text,
-        "LONGITUDE": buildingLongitudeController.text,
-        "BUILDING_STREET_NAME": buildingStreetNameController.text,
-      };
-
-      Future.microtask(() async {
-        await db.collection("BUILDINGS").doc(buildingId).set(
-            updateData, SetOptions(merge: true));
-      });
-
-
-      // sub collection LOGS
-      String logId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
-      await db.collection("BUILDINGS").doc(buildingId).collection("LOGS").doc(
-          logId).set({
+      // Add edit log
+      String logId = DateTime.now().millisecondsSinceEpoch.toString();
+      await db
+          .collection("BUILDINGS")
+          .doc(buildingId)
+          .collection("LOGS")
+          .doc(logId)
+          .set({
         "EDITED_BY": "",
         "EDITED_TIME": DateTime.now(),
       });
 
       notifyListeners();
-    } catch (erorrrrrrrrrrrrr) {
-      print("Error updating building: $erorrrrrrrrrrrrr");
+    } catch (error) {
+      print("Error updating building: $error");
+      rethrow;
     }
   }
-
 
 // DeletedBuildings Collection.........
 
@@ -1126,10 +1279,9 @@ class AdminProvider with ChangeNotifier {
         });
       });
 
-
       // delete function
-      int index = buldingDetailsList.indexWhere((b) =>
-      b.buildingId == buildingId);
+      int index =
+          buldingDetailsList.indexWhere((b) => b.buildingId == buildingId);
       if (index != -1) {
         buldingDetailsList.removeAt(index);
         notifyListeners();
@@ -1149,16 +1301,15 @@ class AdminProvider with ChangeNotifier {
   TextEditingController staffWhatsappController = TextEditingController();
   TextEditingController staffEmiratesIdController = TextEditingController();
 
+  bool isStaffLoading = false;
 
   Future<void> addStaffDetails(BuildContext context) async {
     try {
-
+      isStaffLoading = true;
+      notifyListeners();
       // Upload image first
       staffImageUrl = await uploadStaffImageToFirebase();
-      String staffId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String staffId = DateTime.now().millisecondsSinceEpoch.toString();
 
       // Get region ID
       String regionId = '';
@@ -1169,12 +1320,10 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      final routeValue = Provider.of<DatabaseFunctionProvider>(
-          context, listen: false);
       // Get route ID.... and store database to list array.........
       List<String> selectedRouteIds = [];
       for (String routeNo in _selectedRoutes) {
-        for (RouteDetails route in routeValue.routeDetailsList) {
+        for (RouteDetails route in routeDetailsList) {
           if (route.routeNo == routeNo) {
             selectedRouteIds.add(route.routeId);
             break;
@@ -1189,6 +1338,8 @@ class AdminProvider with ChangeNotifier {
         "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
         "STAFF_REGION_ID": regionId,
         "STAFF_REGION": _selectedRegion,
+        "STAFF_REGION_UPPERCASE":
+            _selectedRegion.toUpperCase().replaceAll(' ', '_'),
         "STAFF_NAME": staffNameController.text,
         "STAFF_IMAGE": staffImageUrl,
         "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
@@ -1200,12 +1351,15 @@ class AdminProvider with ChangeNotifier {
         "ADDED_TIME": DateTime.now(),
       };
 
-      await db.collection("STAFF_DETAILS").doc(staffId).set(
-          staffDetails, SetOptions(merge: true));
+      await db
+          .collection("STAFF_DETAILS")
+          .doc(staffId)
+          .set(staffDetails, SetOptions(merge: true));
 
       print("Staff details added successfully");
 
       await getStaffDetails();
+      isStaffLoading = false;
       notifyListeners();
     } catch (e) {
       print("Error adding staff details: $e");
@@ -1249,7 +1403,8 @@ class AdminProvider with ChangeNotifier {
 
       String fileName = DateTime.now().millisecondsSinceEpoch.toString();
       SettableMetadata metadata = SettableMetadata(contentType: 'image/jpeg');
-      Reference ref = FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
+      Reference ref =
+          FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
 
       UploadTask uploadTask = ref.putData(selectedStaffImage!, metadata);
       TaskSnapshot taskSnapshot = await uploadTask;
@@ -1270,7 +1425,8 @@ class AdminProvider with ChangeNotifier {
         return;
       }
 
-      DocumentSnapshot staffDoc = await db.collection("STAFF_DETAILS").doc(staffId).get();
+      DocumentSnapshot staffDoc =
+          await db.collection("STAFF_DETAILS").doc(staffId).get();
       if (staffDoc.exists) {
         String? oldImageUrl = staffDoc["STAFF_IMAGE"];
         if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
@@ -1279,9 +1435,11 @@ class AdminProvider with ChangeNotifier {
       }
 
       String fileName = DateTime.now().millisecondsSinceEpoch.toString();
-      Reference ref = FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
+      Reference ref =
+          FirebaseStorage.instance.ref().child("staff/$fileName.jpg");
 
-      UploadTask uploadTask = ref.putData(selectedStaffImage!, SettableMetadata(contentType: 'image/jpeg'));
+      UploadTask uploadTask = ref.putData(
+          selectedStaffImage!, SettableMetadata(contentType: 'image/jpeg'));
       TaskSnapshot taskSnapshot = await uploadTask;
       String newImageUrl = await taskSnapshot.ref.getDownloadURL();
 
@@ -1297,8 +1455,6 @@ class AdminProvider with ChangeNotifier {
       print("Error updating staff image: $e");
     }
   }
-
-
 
   // select Route .............
 
@@ -1334,13 +1490,11 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   // region selection Function...........
 
   String _selectedRegion = '';
   bool _regionEditable = true;
   bool _showAllStaff = true;
-
 
   String get selectedRegion => _selectedRegion;
 
@@ -1355,12 +1509,11 @@ class AdminProvider with ChangeNotifier {
     // Clear routes
     _selectedRoutes = [];
 
-    final databaseProvider = Provider.of<DatabaseFunctionProvider>(
-        context, listen: false);
-    databaseProvider.updateRegion(newRegion);
+    updateRegionForAddCustomer(newRegion);
 
     notifyListeners();
   }
+
   //for pass the region to detail page......
   String detailsPageRegion = '';
 
@@ -1390,11 +1543,11 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
   // Get Staff Details.............
 
   List<StaffDetailsClass> addStaffDetailsList = [];
   List<StaffDetailsClass> _filteredStaffList = [];
+
   bool _isLoading = false;
 
   bool get isLoading => _isLoading;
@@ -1404,12 +1557,13 @@ class AdminProvider with ChangeNotifier {
       _isLoading = true;
       notifyListeners();
 
-
       addStaffDetailsList.clear();
       _filteredStaffList.clear();
 
-      var datas = await db.collection("STAFF_DETAILS").orderBy(
-          "STAFF_ID", descending: true).get();
+      var datas = await db
+          .collection("STAFF_DETAILS")
+          .orderBy("STAFF_ID", descending: true)
+          .get();
 
       if (datas.docs.isNotEmpty) {
         for (var element in datas.docs) {
@@ -1430,7 +1584,6 @@ class AdminProvider with ChangeNotifier {
             routeIds = [map["STAFF_ROUTE_ID"].toString()];
           }
 
-
           StaffDetailsClass staff = StaffDetailsClass(
             map["STAFF_JOB_ROLE"]?.toString() ?? '',
             map["STAFF_ID"]?.toString() ?? '',
@@ -1449,6 +1602,11 @@ class AdminProvider with ChangeNotifier {
           );
 
           addStaffDetailsList.add(staff);
+
+          // for salesManager app .......
+          // if (staff.staffJobRole == "Sales Executive") {
+          //   salesExecutiveList.add(staff);
+          // }
         }
 
         // Initialize filtered list with all staff
@@ -1474,7 +1632,6 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   // Deleted Staffss...........
 
   Future<void> deletedStaffs(String stafId, BuildContext context) async {
@@ -1495,15 +1652,12 @@ class AdminProvider with ChangeNotifier {
         notifyListeners();
       }
 
-
       await db.collection("STAFF_DETAILS").doc(stafId).delete();
-
 
       await getStaffDetails();
       notifyListeners();
     }
   }
-
 
   // Staff List Filtter Based On Region Selection..............
   void clearRegionSelection() {
@@ -1516,8 +1670,8 @@ class AdminProvider with ChangeNotifier {
   void filterStaffList(String? region, BuildContext context) {
     if (region == null) return;
 
-    final dashProvider = Provider.of<DashboardScreenProviderForAdmin>(
-        context, listen: false);
+    final dashProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     final selectedRole = dashProvider.selectedEmployee;
 
     if (region == 'All') {
@@ -1539,7 +1693,8 @@ class AdminProvider with ChangeNotifier {
       if (selectedRole != null && selectedRole != 'All') {
         _filteredStaffList = addStaffDetailsList
             .where((staff) =>
-        staff.staffRegion == region && staff.staffJobRole == selectedRole)
+                staff.staffRegion == region &&
+                staff.staffJobRole == selectedRole)
             .toList();
       } else {
         _filteredStaffList = addStaffDetailsList
@@ -1551,12 +1706,11 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   void updateFilteredStaffListByRole(String role, String? region) {
     if (region != null && region.isNotEmpty && region != 'All') {
       _filteredStaffList = addStaffDetailsList
           .where((staff) =>
-      staff.staffJobRole == role && staff.staffRegion == region)
+              staff.staffJobRole == role && staff.staffRegion == region)
           .toList();
     } else {
       _filteredStaffList = addStaffDetailsList
@@ -1582,12 +1736,13 @@ class AdminProvider with ChangeNotifier {
             .where((staff) => staff.staffRegion == region)
             .length;
       } else {
-        return addStaffDetailsList.where((staff) =>
-        staff.staffRegion == region && staff.staffJobRole == jobRole).length;
+        return addStaffDetailsList
+            .where((staff) =>
+                staff.staffRegion == region && staff.staffJobRole == jobRole)
+            .length;
       }
     }
   }
-
 
   // Edit StaffDetails...........
 
@@ -1600,12 +1755,10 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    final routeValue = Provider.of<DatabaseFunctionProvider>(context, listen: false);
-
     // Get route ID
     List<String> selectedRouteIds = [];
     for (String routeNo in _selectedRoutes) {
-      for (RouteDetails route in routeValue.routeDetailsList) {
+      for (RouteDetails route in routeDetailsList) {
         if (route.routeNo == routeNo) {
           selectedRouteIds.add(route.routeId);
           break;
@@ -1621,7 +1774,7 @@ class AdminProvider with ChangeNotifier {
       "STAFF_REGION_ID": regionId,
       "STAFF_REGION": _selectedRegion,
       "STAFF_NAME": staffNameController.text,
-      "STAFF_IMAGE":staffImageUrl,
+      "STAFF_IMAGE": staffImageUrl,
       "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
       "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
       "STAFF_ROUTE": _selectedRoutes,
@@ -1632,14 +1785,18 @@ class AdminProvider with ChangeNotifier {
     };
 
     Future.microtask(() {
-      db.collection("STAFF_DETAILS").doc(staffId).set(
-          editStaff, SetOptions(merge: true));
+      db
+          .collection("STAFF_DETAILS")
+          .doc(staffId)
+          .set(editStaff, SetOptions(merge: true));
     });
-
 
     // Log Collection,
     String logId = DateTime.now().millisecondsSinceEpoch.toString();
-    db.collection("STAFF_DETAILS").doc(staffId).collection("LOGS")
+    db
+        .collection("STAFF_DETAILS")
+        .doc(staffId)
+        .collection("LOGS")
         .doc(logId)
         .set({
       "EDITED_BY": '',
@@ -1673,7 +1830,8 @@ class AdminProvider with ChangeNotifier {
   // get Deactivate Status for EditStaff Page...........
 
   Future<void> fetchDeactivationStatus(String staffId) async {
-    var datas = await FirebaseFirestore.instance.collection("STAFF_DETAILS")
+    var datas = await FirebaseFirestore.instance
+        .collection("STAFF_DETAILS")
         .doc(staffId)
         .get();
 
@@ -1685,25 +1843,22 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
   Future<void> updateDeactivationStatus(String staffId) async {
     try {
-      var staffIndex = addStaffDetailsList.indexWhere((staff) =>
-      staff.staffId == staffId);
+      var staffIndex =
+          addStaffDetailsList.indexWhere((staff) => staff.staffId == staffId);
       if (staffIndex != -1) {
         addStaffDetailsList[staffIndex].isDeactivated = _tempDeactivationStatus;
         addStaffDetailsList[staffIndex].activeCustomer =
-        _tempDeactivationStatus ? "NO" : "YES";
+            _tempDeactivationStatus ? "NO" : "YES";
 
         // Update Firebase
-        await db.collection("STAFF_DETAILS").doc(staffId).update({
-          "ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"
-        });
+        await db.collection("STAFF_DETAILS").doc(staffId).update(
+            {"ACTIVE_CUSTOMER": _tempDeactivationStatus ? "NO" : "YES"});
       }
 
       _isDeactivated = _tempDeactivationStatus;
       notifyListeners();
-
     } catch (erorrrrrr) {
       print("Error updating deactivation status: $erorrrrrr");
     }
@@ -1713,7 +1868,6 @@ class AdminProvider with ChangeNotifier {
   bool isSameAsMobileTwo = false;
   String whatsappNumber = '';
   String mobileNumber = '';
-
 
   void toggleSameAsMobileTwo(bool value) {
     isSameAsMobileTwo = value;
@@ -1739,34 +1893,38 @@ class AdminProvider with ChangeNotifier {
   // for AddStaff Botton Clck then open list item route missing...
   void handleAddNewStaff(BuildContext context) {
     Future.microtask(() {
-      List<String> savedRoutes = List.from(
-          _selectedRoutes); // Creates a new list....copy
+      List<String> savedRoutes =
+          List.from(_selectedRoutes); // Creates a new list....copy
       clearStaffField(); // Clearing copy not  affect original routes....
       _selectedRoutes = savedRoutes; // restore the list ...
       notifyListeners();
     });
   }
 
-
-
   // ProductsCategory DropDown value..........
   String _selectedCategoryForProducts = 'Select Category';
 
   String get selectedCategoryForProducts => _selectedCategoryForProducts;
-
 
   void updateCategoryForProducts(String newCategory) {
     _selectedCategoryForProducts = newCategory;
     notifyListeners();
   }
 
+  void setSelectedCategory(String category) {
+    _selectedCategoryForProducts = category;
+    notifyListeners();
+  }
+
+  set selectedCategoryForProducts(String value) {
+    _selectedCategoryForProducts = value;
+    notifyListeners();
+  }
+
   //  Add Product Category Map............
 
   void addProductCategory() {
-    String categoryId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
+    String categoryId = DateTime.now().millisecondsSinceEpoch.toString();
 
     //  category mapping.........
     Map<String, String> categoryKeys = {
@@ -1785,11 +1943,11 @@ class AdminProvider with ChangeNotifier {
       "CATEGORY_ID": categoryId,
     };
 
-    db.collection("DEFAULTS").doc("PRODUCTS").set(
-        {categoryKey: categoryData,}, SetOptions(merge: true));
+    db.collection("DEFAULTS").doc("PRODUCTS").set({
+      categoryKey: categoryData,
+    }, SetOptions(merge: true));
     notifyListeners();
   }
-
 
   // get productCategories........
 
@@ -1803,7 +1961,6 @@ class AdminProvider with ChangeNotifier {
 
       if (data != null) {
         productCategoriesList.clear();
-
 
         data.forEach((key, value) {
           if (value is Map<String, dynamic>) {
@@ -1819,90 +1976,73 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
+  void clearProductForm() {
+    productNameController.clear();
+    productDescriptionController.clear();
+
+    for (var region in _regionsList) {
+      getPriceController(region.regionId).clear();
+      getDiscountController(region.regionId).clear();
+      getOfferPriceController(region.regionId).clear();
+    }
+
+    selectedProductImage = null;
+    _selectedCategoryForProducts = 'Select Category';
+    notifyListeners();
+  }
 
   // Add Products...........
   bool isAddProductLoading = false;
 
-  void addProduct(BuildContext context) async {
+  Future<void> addProduct() async {
+    try {
+      String productId = DateTime.now().millisecondsSinceEpoch.toString();
 
-    isAddProductLoading = true;
-    notifyListeners();
+      Map<String, dynamic> regionsMap = {};
+      productImageUrl = await uploadProductImageToFirebase();
 
-    // Upload image first
-    productImageUrl = await uploadProductImageToFirebase();
-
-    await getProductCategories();
-    String productId = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
-
-    String selectedCategoryId = '';
-    for (ProductCategoriesClass category in productCategoriesList) {
-      if (category.productCategoryName == _selectedCategoryForProducts) {
-        selectedCategoryId = category.productCategoryId;
-        break;
+      String selectedCategoryId = '';
+      for (ProductCategoriesClass category in productCategoriesList) {
+        if (category.productCategoryName == _selectedCategoryForProducts) {
+          selectedCategoryId = category.productCategoryId;
+          break;
+        }
       }
+
+      for (var region in _regionsList) {
+        String regionName = region.regionName;
+        regionsMap[regionName] = {
+          'PRICE':
+              double.tryParse(getPriceController(region.regionId).text) ?? 0.0,
+          'OFF_PRICE':
+              double.tryParse(getDiscountController(region.regionId).text) ??
+                  0.0,
+          'OFFER_PRICE':
+              double.tryParse(getOfferPriceController(region.regionId).text) ??
+                  0.0,
+        };
+      }
+
+      // Create the product document with the specified ID
+      await db.collection("PRODUCTS").doc(productId).set({
+        "PRODUCT_ID": productId,
+        "PRODUCT_NAME": productNameController.text,
+        "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+        "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        "PRODUCT_IMAGE": productImageUrl,
+        "PRODUCT_DESCRIPTION": productDescriptionController.text,
+        "ADDED_BY": "",
+        "ADDED_BY_NAME": "",
+        "ADDED_TIME": DateTime.now(),
+        'PRODUCTS': regionsMap
+      });
+    } catch (e) {
+      print('Error saving product: $e');
     }
-
-    Map<String, dynamic> addProduct = {
-      "PRODUCT_ID": productId,
-      "PRODUCT_NAME": productNameController.text,
-      "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-      "PRODUCT_CATEGORY_ID": selectedCategoryId,
-      "PRODUCT_IMAGE": productImageUrl,
-      "PRODUCT_DESCRIPTION": productDescriptionController.text,
-      "ADDED_BY": "",
-      "ADDED_BY_NAME": "",
-      "ADDED_TIME": DateTime.now(),
-      "PRODUCT_PRICE": {
-        "DUBAI": {
-          "OFF_PRICE": productOffPriceDubaiController.text,
-          "PRICE": productPriceDubaiController.text,
-          "OFFER_PRICE": productOfferPriceDubaiController.text,
-        },
-        "ABU_DHABI": {
-          "OFF_PRICE": productOffPriceAbuDhabiController.text,
-          "PRICE": productPriceAbuDhabiController.text,
-          "OFFER_PRICE": productOfferPriceAbuDhabiController.text,
-        },
-        "AL_AIN": {
-          "OFF_PRICE": productOffPriceAlAinController.text,
-          "PRICE": productPriceAlAinController.text,
-          "OFFER_PRICE": productOfferPriceAlAinController.text,
-        },
-        "SHARJAH": {
-          "OFF_PRICE": productOffPriceSharjahController.text,
-          "PRICE": productPriceSharjaController.text,
-          "OFFER_PRICE": productOfferPriceSharjahController.text,
-        },
-        "AJMAN": {
-          "OFF_PRICE": productOffPriceAjmanController.text,
-          "PRICE": productPriceAjmanController.text,
-          "OFFER_PRICE": productOfferPriceAjmanController.text,
-        },
-      },
-    };
-
-
-    Future.microtask(() {
-      db.collection("PRODUCTS").doc(productId).set(
-          addProduct, SetOptions(merge: true));
-    });
-
-    getAllProducts();
-
-    getProductCategories();
-
-    getProductsPriceByCategory();
-
-
-    // Reset the image after successful upload
     selectedProductImage = null;
-
-    isAddProductLoading = false;
+    getAllProducts();
+    clearProductForm();
     notifyListeners();
-
   }
 
   // product image pick Function..........
@@ -1950,7 +2090,8 @@ class AdminProvider with ChangeNotifier {
       );
 
       // Create a reference with the file name
-      Reference ref = FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+      Reference ref =
+          FirebaseStorage.instance.ref().child("products/$fileName.jpg");
 
       // Upload with metadata
       UploadTask uploadTask = ref.putData(selectedProductImage!, metadata);
@@ -1959,7 +2100,6 @@ class AdminProvider with ChangeNotifier {
       String imageUrl = await taskSnapshot.ref.getDownloadURL();
 
       return imageUrl;
-
     } catch (e) {
       print("Error uploading image: $e");
       throw e;
@@ -1974,7 +2114,8 @@ class AdminProvider with ChangeNotifier {
         return;
       }
 
-      DocumentSnapshot productDoc = await db.collection("PRODUCTS").doc(productId).get();
+      DocumentSnapshot productDoc =
+          await db.collection("PRODUCTS").doc(productId).get();
       if (productDoc.exists) {
         String? oldImageUrl = productDoc["PRODUCT_IMAGE"];
         if (oldImageUrl != null && oldImageUrl.isNotEmpty) {
@@ -1983,9 +2124,11 @@ class AdminProvider with ChangeNotifier {
       }
 
       String fileName = DateTime.now().millisecondsSinceEpoch.toString();
-      Reference ref = FirebaseStorage.instance.ref().child("products/$fileName.jpg");
+      Reference ref =
+          FirebaseStorage.instance.ref().child("products/$fileName.jpg");
 
-      UploadTask uploadTask = ref.putData(selectedProductImage!, SettableMetadata(contentType: 'image/jpeg'));
+      UploadTask uploadTask = ref.putData(
+          selectedProductImage!, SettableMetadata(contentType: 'image/jpeg'));
 
       TaskSnapshot taskSnapshot = await uploadTask;
       String newImageUrl = await taskSnapshot.ref.getDownloadURL();
@@ -1995,74 +2138,224 @@ class AdminProvider with ChangeNotifier {
       });
 
       selectedProductImage = null;
+      await getAllProducts();
       notifyListeners();
 
       print("Product image updated successfully!");
-
     } catch (e) {
       print("Error updating product image: $e");
     }
   }
-
 
   void removeProductImage() {
     selectedProductImage = null;
     notifyListeners();
   }
 
-
-
 // get Product Details................
-
-  List<ProductClass> accessoriesList = [];
-  List<ProductClass> petBottlesList = [];
   List<ProductClass> fiveGallonList = [];
-
+  List<ProductClass> petBottlesList = [];
+  List<ProductClass> accessoriesList = [];
+  List<String> accessoriesNames = [];
+  List<String> petBottlesNames = [];
   Future<void> getAllProducts() async {
     try {
-      accessoriesList.clear();
-      petBottlesList.clear();
+      // Clear existing lists
       fiveGallonList.clear();
+      petBottlesList.clear();
+      accessoriesList.clear();
+      accessoriesNames.clear();
+      petBottlesNames.clear();
 
-      var productData = await db.collection("PRODUCTS").orderBy(
-          'PRODUCT_ID', descending: true).get();
+      // Fetch products from Firestore
+      QuerySnapshot querySnapshot = await db.collection("PRODUCTS").get();
 
-      if (productData.docs.isNotEmpty) {
-        for (var doc in productData.docs) {
-          Map<String, dynamic> productData = doc.data();
+      // Process each document
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        // for customerWeb......
+        if (data['PRODUCT_CATEGORY_NAME'] == 'Accessories') {
+          accessoriesNames.add(data['PRODUCT_NAME'] ?? '');
+        }
+        if (data['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
+          petBottlesNames.add(data['PRODUCT_NAME'] ?? '');
+        }
 
-          ProductClass product = ProductClass(
-            productData['PRODUCT_ID'] ?? '',
-            productData['PRODUCT_NAME'] ?? '',
-            productData['PRODUCT_CATEGORY_NAME'] ?? '',
-            productData['PRODUCT_CATEGORY_ID'] ?? '',
-            productData['PRODUCT_IMAGE'] ?? '',
-            productData['PRODUCT_DESCRIPTION'] ?? '',
-            productData['ADDED_BY'] ?? '',
-            productData['ADDED_BY_NAME'] ?? '',
-            productData['ADDED_TIME']?.toString() ?? '',
+        // Create ProductClass object using factory constructor
+        ProductClass product = ProductClass.fromFirestore(data);
 
+        // Add product to appropriate category list
+        if (product.productCategoryName == "Five Gallon Bottle") {
+          fiveGallonList.add(product);
+        } else if (product.productCategoryName == "Pet Bottles") {
+          petBottlesList.add(product);
+          print('Pet Bottle products ${petBottlesList.length}');
+        } else if (product.productCategoryName == "Accessories") {
+          accessoriesList.add(product);
+        }
+      }
+    } catch (e) {
+      print('Error fetching products: $e');
+      // print('Total products: ${querySnapshot.docs.length}');
+    }
+    notifyListeners();
+  }
 
+  // Region list for dropdown
+  List<RegionModel> _regionsList = [];
+  List<RegionModel> get regionsList => _regionsList;
+
+  // Controllers for each region
+  final Map<String, Map<String, TextEditingController>> _regionalControllers =
+      {};
+
+  // Get region data from Firebase
+  Future<void> getRegion() async {
+    try {
+      final QuerySnapshot snapshot = await db
+          .collection("REGIONS")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _regionsList = snapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return RegionModel(
+            doc.id,
+            data['REGION_NAME'] ?? '',
           );
+        }).toList();
 
-
-          switch (productData['PRODUCT_CATEGORY_NAME']) {
-            case 'Accessories':
-              accessoriesList.add(product);
-              break;
-            case 'Pet Bottles':
-              petBottlesList.add(product);
-              break;
-            case 'Five Gallon Bottle':
-              fiveGallonList.add(product);
-              break;
+        // Initialize controllers for each region
+        for (var region in _regionsList) {
+          if (!_regionalControllers.containsKey(region.regionId)) {
+            _regionalControllers[region.regionId] = {
+              'price': TextEditingController(),
+              'discount': TextEditingController(),
+              'offerPrice': TextEditingController(),
+            };
           }
         }
+
         notifyListeners();
       }
-    } catch (error) {
-      print("Error fetching products: $error");
+    } catch (e) {
+      print('Error fetching regions: $e');
+      _regionsList = [];
+      notifyListeners();
     }
+  }
+
+  // Get controller functions
+  TextEditingController getPriceController(String regionId) {
+    if (!_regionalControllers.containsKey(regionId)) {
+      _regionalControllers[regionId] = {
+        'price': TextEditingController(),
+        'discount': TextEditingController(),
+        'offerPrice': TextEditingController(),
+      };
+    }
+    return _regionalControllers[regionId]!['price']!;
+  }
+
+  TextEditingController getDiscountController(String regionId) {
+    if (!_regionalControllers.containsKey(regionId)) {
+      _regionalControllers[regionId] = {
+        'price': TextEditingController(),
+        'discount': TextEditingController(),
+        'offerPrice': TextEditingController(),
+      };
+    }
+    return _regionalControllers[regionId]!['discount']!;
+  }
+
+  TextEditingController getOfferPriceController(String regionId) {
+    if (!_regionalControllers.containsKey(regionId)) {
+      _regionalControllers[regionId] = {
+        'price': TextEditingController(),
+        'discount': TextEditingController(),
+        'offerPrice': TextEditingController(),
+      };
+    }
+    return _regionalControllers[regionId]!['offerPrice']!;
+  }
+
+  // Calculate offer price based on price and discount
+  void calculateOfferPrice(String regionId) {
+    try {
+      final price = double.parse(getPriceController(regionId).text);
+      final discount = double.parse(getDiscountController(regionId).text);
+      final offerPrice = price - (price * discount / 100);
+      getOfferPriceController(regionId).text = offerPrice.toStringAsFixed(2);
+    } catch (e) {
+      print('Error calculating offer price: $e');
+    }
+  }
+
+  String getRegionIdByName(String regionName) {
+    for (var region in regionsList) {
+      if (region.regionName == regionName) {
+        return region.regionId;
+      }
+    }
+    return '';
+  }
+
+  // edit products........
+  Future<void> editProductDetails(String productId) async {
+    try {
+      // Update category ID based on selected category name
+      String selectedCategoryId = '';
+      for (ProductCategoriesClass category in productCategoriesList) {
+        if (category.productCategoryName == _selectedCategoryForProducts) {
+          selectedCategoryId = category.productCategoryId;
+          break;
+        }
+      }
+
+      DocumentSnapshot productSnapshot =
+          await db.collection("PRODUCTS").doc(productId).get();
+      String existingImageUrl = productSnapshot.get("PRODUCT_IMAGE") ?? '';
+
+      String updatedImageUrl =
+          (productImageUrl != null && productImageUrl!.isNotEmpty)
+              ? productImageUrl!
+              : existingImageUrl;
+
+      // Regional price update map....
+      Map<String, dynamic> regionsMap = {};
+
+      for (var region in _regionsList) {
+        String regionName = region.regionName;
+        regionsMap[regionName] = {
+          'PRICE':
+              double.tryParse(getPriceController(region.regionId).text) ?? 0.0,
+          'OFF_PRICE':
+              double.tryParse(getDiscountController(region.regionId).text) ??
+                  0.0,
+          'OFFER_PRICE':
+              double.tryParse(getOfferPriceController(region.regionId).text) ??
+                  0.0,
+        };
+      }
+
+      // Update product document in Firestore
+      await db.collection("PRODUCTS").doc(productId).update({
+        "PRODUCT_NAME": productNameController.text,
+        "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+        "PRODUCT_CATEGORY_ID": selectedCategoryId,
+        "PRODUCT_IMAGE": updatedImageUrl,
+        "PRODUCT_DESCRIPTION": productDescriptionController.text,
+        "PRODUCTS": regionsMap
+      });
+
+      await getAllProducts();
+
+      print("Product updated successfully!");
+    } catch (e) {
+      print('Error updating product: $e');
+    }
+    notifyListeners();
   }
 
   // get Location based Price List.................
@@ -2078,8 +2371,10 @@ class AdminProvider with ChangeNotifier {
       fiveGallonLocationPrices.clear();
 
       // Get all products.............
-      var productPriceData = await db.collection("PRODUCTS").orderBy(
-          'PRODUCT_ID', descending: true).get();
+      var productPriceData = await db
+          .collection("PRODUCTS")
+          .orderBy('PRODUCT_ID', descending: true)
+          .get();
 
       if (productPriceData.docs.isNotEmpty) {
         for (var doc in productPriceData.docs) {
@@ -2089,7 +2384,6 @@ class AdminProvider with ChangeNotifier {
 
           Map<String, dynamic> priceData = productData['PRODUCT_PRICE'] ?? {};
 
-
           // Create location price objects with proper null checking
           LocationPrice getPriceForLocation(String location) {
             var locationData = priceData[location] ?? {};
@@ -2097,17 +2391,15 @@ class AdminProvider with ChangeNotifier {
             return LocationPrice(
                 locationData['OFF_PRICE']?.toString() ?? '0.0',
                 locationData['PRICE']?.toString() ?? '0.0',
-                locationData['OFFER_PRICE']?.toString() ?? '0.0'
-            );
+                locationData['OFFER_PRICE']?.toString() ?? '0.0');
           }
 
           LocationPrices prices = LocationPrices(
-              dubai: getPriceForLocation('DUBAI'),
-              abuDhabi: getPriceForLocation('ABU_DHABI'),
-              alAin: getPriceForLocation('AL_AIN'),
-              sharjah: getPriceForLocation('SHARJAH'),
-              ajman: getPriceForLocation('AJMAN')
-          );
+              dubai: getPriceForLocation('Dubai'),
+              abuDhabi: getPriceForLocation('Abu Dhabi'),
+              alAin: getPriceForLocation('Al Ain'),
+              sharjah: getPriceForLocation('Sharjah'),
+              ajman: getPriceForLocation('Ajman'));
 
           // Add to the appropriate list in the same order as products
           switch (productData['PRODUCT_CATEGORY_NAME']) {
@@ -2123,7 +2415,6 @@ class AdminProvider with ChangeNotifier {
           }
         }
 
-
         notifyListeners();
       }
     } catch (error) {
@@ -2136,41 +2427,44 @@ class AdminProvider with ChangeNotifier {
   // Dhubai Calculate.......
 
   void calculateDubaiOfferPrice() {
-    String priceText = productPriceDubaiController.text.replaceAll('AED', '')
-        .trim();
-    String offText = productOffPriceDubaiController.text.replaceAll('AED', '')
-        .trim();
+    if (productOffPriceDubaiController.text.isEmpty) return;
 
-    if (priceText.isNotEmpty && offText.isNotEmpty) {
-      double price = double.tryParse(priceText) ?? 0.0;
-      double offPercentage = double.tryParse(offText) ?? 0.0;
+    String priceText = productPriceDubaiController.text;
+    String offText = productOffPriceDubaiController.text;
 
+    // Clean and parse values
+    String cleanedPriceText = priceText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double price = double.tryParse(cleanedPriceText) ?? 0.0;
+
+    String cleanedOffText = offText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double offPercentage = double.tryParse(cleanedOffText) ?? 0.0;
+
+    if (price > 0 && offPercentage > 0) {
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceDubaiController.text =
-      "${offerPrice.toStringAsFixed(2)} AED";
-    } else {
-      productOfferPriceDubaiController.text = "0 AED";
+      productOfferPriceDubaiController.text = offerPrice.toStringAsFixed(2);
     }
+
     notifyListeners();
   }
 
   // AbhuDhabi Calculate......
 
   void calculateAbuDhabiOfferPrice() {
-    String priceText = productPriceAbuDhabiController.text.replaceAll('AED', '')
-        .trim();
-    String offText = productOffPriceAbuDhabiController.text.replaceAll(
-        'AED', '').trim();
+    if (productOffPriceAbuDhabiController.text.isEmpty) return;
 
-    if (priceText.isNotEmpty && offText.isNotEmpty) {
-      double price = double.tryParse(priceText) ?? 0.0;
-      double offPercentage = double.tryParse(offText) ?? 0.0;
+    String priceText = productPriceAbuDhabiController.text;
+    String offText = productOffPriceAbuDhabiController.text;
 
+    // Clean and parse values
+    String cleanedPriceText = priceText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double price = double.tryParse(cleanedPriceText) ?? 0.0;
+
+    String cleanedOffText = offText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double offPercentage = double.tryParse(cleanedOffText) ?? 0.0;
+
+    if (price > 0 && offPercentage > 0) {
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceAbuDhabiController.text =
-      "${offerPrice.toStringAsFixed(2)} AED";
-    } else {
-      productOfferPriceAbuDhabiController.text = "0 AED";
+      productOfferPriceAbuDhabiController.text = offerPrice.toStringAsFixed(2);
     }
     notifyListeners();
   }
@@ -2178,20 +2472,21 @@ class AdminProvider with ChangeNotifier {
   // AlAin Calculate........
 
   void calculateAlAinOfferPrice() {
-    String priceText = productPriceAlAinController.text.replaceAll('AED', '')
-        .trim();
-    String offText = productOffPriceAlAinController.text.replaceAll('AED', '')
-        .trim();
+    if (productOffPriceAlAinController.text.isEmpty) return;
 
-    if (priceText.isNotEmpty && offText.isNotEmpty) {
-      double price = double.tryParse(priceText) ?? 0.0;
-      double offPercentage = double.tryParse(offText) ?? 0.0;
+    String priceText = productPriceAlAinController.text;
+    String offText = productOffPriceAlAinController.text;
 
+    // Clean and parse values
+    String cleanedPriceText = priceText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double price = double.tryParse(cleanedPriceText) ?? 0.0;
+
+    String cleanedOffText = offText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double offPercentage = double.tryParse(cleanedOffText) ?? 0.0;
+
+    if (price > 0 && offPercentage > 0) {
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceAlAinController.text =
-      "${offerPrice.toStringAsFixed(2)} AED";
-    } else {
-      productOfferPriceAlAinController.text = "0 AED";
+      productOfferPriceAlAinController.text = offerPrice.toStringAsFixed(2);
     }
     notifyListeners();
   }
@@ -2199,20 +2494,21 @@ class AdminProvider with ChangeNotifier {
   // Sharja Calculate.......
 
   void calculateSharjahOfferPrice() {
-    String priceText = productPriceSharjaController.text.replaceAll('AED', '')
-        .trim();
-    String offText = productOffPriceSharjahController.text.replaceAll('AED', '')
-        .trim();
+    if (productOffPriceSharjahController.text.isEmpty) return;
 
-    if (priceText.isNotEmpty && offText.isNotEmpty) {
-      double price = double.tryParse(priceText) ?? 0.0;
-      double offPercentage = double.tryParse(offText) ?? 0.0;
+    String priceText = productPriceSharjaController.text;
+    String offText = productOffPriceSharjahController.text;
 
+    // Clean and parse values
+    String cleanedPriceText = priceText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double price = double.tryParse(cleanedPriceText) ?? 0.0;
+
+    String cleanedOffText = offText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double offPercentage = double.tryParse(cleanedOffText) ?? 0.0;
+
+    if (price > 0 && offPercentage > 0) {
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceSharjahController.text =
-      "${offerPrice.toStringAsFixed(2)} AED";
-    } else {
-      productOfferPriceSharjahController.text = "0 AED";
+      productOfferPriceSharjahController.text = offerPrice.toStringAsFixed(2);
     }
     notifyListeners();
   }
@@ -2220,96 +2516,22 @@ class AdminProvider with ChangeNotifier {
   // Ajman Calculate......
 
   void calculateAjmanOfferPrice() {
-    String priceText = productPriceAjmanController.text.replaceAll('AED', '')
-        .trim();
-    String offText = productOffPriceAjmanController.text.replaceAll('AED', '')
-        .trim();
+    if (productOffPriceAjmanController.text.isEmpty) return;
 
-    if (priceText.isNotEmpty && offText.isNotEmpty) {
-      double price = double.tryParse(priceText) ?? 0.0;
-      double offPercentage = double.tryParse(offText) ?? 0.0;
+    String priceText = productPriceAjmanController.text;
+    String offText = productOffPriceAjmanController.text;
 
+    // Clean and parse values
+    String cleanedPriceText = priceText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double price = double.tryParse(cleanedPriceText) ?? 0.0;
+
+    String cleanedOffText = offText.replaceAll(RegExp(r'[^0-9.]'), '');
+    double offPercentage = double.tryParse(cleanedOffText) ?? 0.0;
+
+    if (price > 0 && offPercentage > 0) {
       double offerPrice = price - (price * offPercentage / 100);
-      productOfferPriceAjmanController.text =
-      "${offerPrice.toStringAsFixed(2)} AED";
-    } else {
-      productOfferPriceAjmanController.text = "0 AED";
+      productOfferPriceAjmanController.text = offerPrice.toStringAsFixed(2);
     }
-    notifyListeners();
-  }
-
-
-  // Edit Product ...................
-
-  void editProductDetails(String productId) {
-    String selectedCategoryId = '';
-    for (ProductCategoriesClass category in productCategoriesList) {
-      if (category.productCategoryName == _selectedCategoryForProducts) {
-        selectedCategoryId = category.productCategoryId;
-        break;
-      }
-    }
-
-    Map<String, dynamic> editProduct = {
-      "PRODUCT_ID": productId,
-      "PRODUCT_NAME": productNameController.text,
-      "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
-      "PRODUCT_CATEGORY_ID": selectedCategoryId,
-      "PRODUCT_IMAGE": productImageUrl,
-      "PRODUCT_DESCRIPTION": productDescriptionController.text,
-      "ADDED_BY": "",
-      "ADDED_BY_NAME": "",
-      "ADDED_TIME": DateTime.now(),
-      "PRODUCT_PRICE": {
-        "DUBAI": {
-          "OFF_PRICE": productOffPriceDubaiController.text,
-          "PRICE": productPriceDubaiController.text,
-          "OFFER_PRICE": productOfferPriceDubaiController.text,
-        },
-        "ABU_DHABI": {
-          "OFF_PRICE": productOffPriceAbuDhabiController.text,
-          "PRICE": productPriceAbuDhabiController.text,
-          "OFFER_PRICE": productOfferPriceAbuDhabiController.text,
-        },
-        "AL_AIN": {
-          "OFF_PRICE": productOffPriceAlAinController.text,
-          "PRICE": productPriceAlAinController.text,
-          "OFFER_PRICE": productOfferPriceAlAinController.text,
-        },
-        "SHARJAH": {
-          "OFF_PRICE": productOffPriceSharjahController.text,
-          "PRICE": productPriceSharjaController.text,
-          "OFFER_PRICE": productOfferPriceSharjahController.text,
-        },
-        "AJMAN": {
-          "OFF_PRICE": productOffPriceAjmanController.text,
-          "PRICE": productPriceAjmanController.text,
-          "OFFER_PRICE": productOfferPriceAjmanController.text,
-        },
-      },
-    };
-
-    Future.microtask(() {
-      db.collection("PRODUCTS").doc(productId).set(
-          editProduct, SetOptions(merge: true));
-    });
-
-
-    String logIdForProductEdit = DateTime
-        .now()
-        .millisecondsSinceEpoch
-        .toString();
-    db.collection("PRODUCTS").doc(productId).collection("LOGS").doc(
-        logIdForProductEdit).set({
-      "EDITED_BY": '',
-      "EDITED_TIME": DateTime.now(),
-    });
-
-    getAllProducts();
-    notifyListeners();
-    getProductCategories();
-    notifyListeners();
-    getProductsPriceByCategory();
     notifyListeners();
   }
 
@@ -2342,34 +2564,8 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
-
   // clear product clear
   bool showAddProduct = false;
-
-  void clearAddProductField() {
-
-    productNameController.clear();
-    productDescriptionController.clear();
-    productOffPriceDubaiController.clear();
-    productPriceDubaiController.clear();
-    productOfferPriceDubaiController.clear();
-    productOffPriceAbuDhabiController.clear();
-    productPriceAbuDhabiController.clear();
-    productOfferPriceAbuDhabiController.clear();
-    productOffPriceAlAinController.clear();
-    productPriceAlAinController.clear();
-    productOfferPriceAlAinController.clear();
-    productOffPriceSharjahController.clear();
-    productPriceSharjaController.clear();
-    productOfferPriceSharjahController.clear();
-    productOffPriceAjmanController.clear();
-    productPriceAjmanController.clear();
-    productOfferPriceAjmanController.clear();
-    _selectedCategoryForProducts = 'Select Category';
-    showAddProduct = true;
-    notifyListeners();
-  }
 
   void showAddProductScreen() {
     showAddProduct = true;
@@ -2380,7 +2576,6 @@ class AdminProvider with ChangeNotifier {
     showAddProduct = false;
     notifyListeners();
   }
-
 
   // Controllers................
 
@@ -2393,30 +2588,40 @@ class AdminProvider with ChangeNotifier {
   TextEditingController productDescriptionController = TextEditingController();
 
 // Dubai-specific Controllers
-  TextEditingController productOffPriceDubaiController = TextEditingController();
+  TextEditingController productOffPriceDubaiController =
+      TextEditingController();
   TextEditingController productPriceDubaiController = TextEditingController();
-  TextEditingController productOfferPriceDubaiController = TextEditingController();
+  TextEditingController productOfferPriceDubaiController =
+      TextEditingController();
 
 // Abu Dhabi-specific Controllers
-  TextEditingController productOffPriceAbuDhabiController = TextEditingController();
-  TextEditingController productPriceAbuDhabiController = TextEditingController();
-  TextEditingController productOfferPriceAbuDhabiController = TextEditingController();
+  TextEditingController productOffPriceAbuDhabiController =
+      TextEditingController();
+  TextEditingController productPriceAbuDhabiController =
+      TextEditingController();
+  TextEditingController productOfferPriceAbuDhabiController =
+      TextEditingController();
 
 // Al Ain-specific Controllers
-  TextEditingController productOffPriceAlAinController = TextEditingController();
+  TextEditingController productOffPriceAlAinController =
+      TextEditingController();
   TextEditingController productPriceAlAinController = TextEditingController();
-  TextEditingController productOfferPriceAlAinController = TextEditingController();
+  TextEditingController productOfferPriceAlAinController =
+      TextEditingController();
 
 // Sharjah-specific Controllers
-  TextEditingController productOffPriceSharjahController = TextEditingController();
+  TextEditingController productOffPriceSharjahController =
+      TextEditingController();
   TextEditingController productPriceSharjaController = TextEditingController();
-  TextEditingController productOfferPriceSharjahController = TextEditingController();
+  TextEditingController productOfferPriceSharjahController =
+      TextEditingController();
 
 // Ajman-specific Controllers
-  TextEditingController productOffPriceAjmanController = TextEditingController();
+  TextEditingController productOffPriceAjmanController =
+      TextEditingController();
   TextEditingController productPriceAjmanController = TextEditingController();
-  TextEditingController productOfferPriceAjmanController = TextEditingController();
-
+  TextEditingController productOfferPriceAjmanController =
+      TextEditingController();
 
   ///-----------ADD COMPLAINT CATEGORY--------------------------------------------------
 
@@ -2554,12 +2759,10 @@ class AdminProvider with ChangeNotifier {
     );
   }
 
-   /// ------------------------ADD OFFER----------------------------------
-
+  /// ------------------------ADD OFFER----------------------------------
 
   String _selectedOfferRegion = '';
   String get selectedOfferRegion => _selectedOfferRegion;
-
 
   void updateOfferRegion(String newRegion) {
     _selectedOfferRegion = newRegion;
@@ -2588,6 +2791,7 @@ class AdminProvider with ChangeNotifier {
       throw Exception('Failed to pick image: $e');
     }
   }
+
   ///correct code but issue in editing
   // Future <void> addOffer(BuildContext context, String from, String oldId) async {
   //   try {
@@ -2691,7 +2895,9 @@ class AdminProvider with ChangeNotifier {
       isLoadingOffer = true;
       notifyListeners();
 
-      String id = from == "NEW" ? DateTime.now().microsecondsSinceEpoch.toString() : oldId;
+      String id = from == "NEW"
+          ? DateTime.now().microsecondsSinceEpoch.toString()
+          : oldId;
       HashMap<String, dynamic> offerMap = HashMap();
       offerMap["OFFER_ID"] = id;
       offerMap["ADDED_DATE"] = DateTime.now();
@@ -2711,7 +2917,8 @@ class AdminProvider with ChangeNotifier {
         try {
           Uint8List compressedImage = await compressImage(offerImage!);
           String time = DateTime.now().millisecondsSinceEpoch.toString();
-          Reference reference = FirebaseStorage.instance.ref().child('Images/offers/$time');
+          Reference reference =
+              FirebaseStorage.instance.ref().child('Images/offers/$time');
 
           await reference.putData(
             compressedImage,
@@ -2732,24 +2939,23 @@ class AdminProvider with ChangeNotifier {
       }
 
       // Validate that at least one field is being updated for edits
-      if (from == "EDIT" && offerMap.length <= 3) {  // 3 is the count of default fields (ID, DATE, ADDED_BY)
+      if (from == "EDIT" && offerMap.length <= 3) {
+        // 3 is the count of default fields (ID, DATE, ADDED_BY)
         throw Exception('Please make at least one change to update');
       }
 
       // Use batch write for faster execution
       WriteBatch batch = db.batch();
-      batch.set(db.collection("OFFERS").doc(id), offerMap, SetOptions(merge: true));
+      batch.set(
+          db.collection("OFFERS").doc(id), offerMap, SetOptions(merge: true));
 
       // Add edit log if editing
       if (from == "EDIT") {
         HashMap<String, Object> logmap = HashMap();
         logmap["EDITED_BY"] = "";
         logmap["EDITED_TIME"] = DateTime.now();
-        batch.set(
-            db.collection("OFFERS").doc(oldId).collection("LOGS").doc(id),
-            logmap,
-            SetOptions(merge: true)
-        );
+        batch.set(db.collection("OFFERS").doc(oldId).collection("LOGS").doc(id),
+            logmap, SetOptions(merge: true));
       }
 
       await batch.commit();
@@ -2757,10 +2963,7 @@ class AdminProvider with ChangeNotifier {
       // Update local state if new offer
       if (from == "NEW" && offerMap.containsKey("OFFER_IMAGE")) {
         OfferModel newOffer = OfferModel(
-            id,
-            offerMap["OFFER_REGION"] ?? "",
-            offerMap["OFFER_IMAGE"]
-        );
+            id, offerMap["OFFER_REGION"] ?? "", offerMap["OFFER_IMAGE"]);
         offerModelList.insert(0, newOffer);
       }
 
@@ -2777,11 +2980,12 @@ class AdminProvider with ChangeNotifier {
         SnackBar(
           backgroundColor: Colors.green,
           content: Text_Widget(
-              text: from == "NEW" ? "Successfully created a new offer." : "The existing offer has been successfully updated.",
+              text: from == "NEW"
+                  ? "Successfully created a new offer."
+                  : "The existing offer has been successfully updated.",
               fontSize: 14,
               fontweight: FontWeight.w400,
-              color: Colors.white
-          ),
+              color: Colors.white),
         ),
       );
 
@@ -2807,9 +3011,9 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  void clearOffer(){
-    _selectedOfferRegion="";
-    offerImage=null;
+  void clearOffer() {
+    _selectedOfferRegion = "";
+    offerImage = null;
   }
 
   Future<Uint8List> compressImage(Uint8List imageBytes) async {
@@ -2821,25 +3025,23 @@ class AdminProvider with ChangeNotifier {
     );
   }
 
-  List<OfferModel> offerModelList=[];
+  List<OfferModel> offerModelList = [];
   Future<void> getAllOffers() async {
-    db.collection("OFFERS").orderBy("ADDED_DATE",descending: true).get().then((value) {
+    db
+        .collection("OFFERS")
+        .orderBy("ADDED_DATE", descending: true)
+        .get()
+        .then((value) {
       print("Fetched ${value.docs.length} offers from Firestore");
       offerModelList.clear();
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
           Map<String, dynamic> offer = element.data() as Map<String, dynamic>;
 
-          offerModelList.add(OfferModel(
-              element.id,
-              offer["OFFER_REGION"] ?? "",
-              offer["OFFER_IMAGE"] ?? ""
-          ));
-
-
+          offerModelList.add(OfferModel(element.id, offer["OFFER_REGION"] ?? "",
+              offer["OFFER_IMAGE"] ?? ""));
         }
         print("Processed ${offerModelList.length} offers");
-
       }
       notifyListeners();
     }).catchError((error) {
@@ -2847,28 +3049,21 @@ class AdminProvider with ChangeNotifier {
     });
   }
 
-
-  Future<void> deleteOffer(
-      BuildContext context, String offerId) async {
+  Future<void> deleteOffer(BuildContext context, String offerId) async {
     try {
-      DocumentSnapshot value =
-      await db.collection("OFFERS").doc(offerId).get();
+      DocumentSnapshot value = await db.collection("OFFERS").doc(offerId).get();
 
       if (value.exists) {
         Map<String, dynamic> delRegions =
-        Map<String, dynamic>.from(value.data() as Map);
+            Map<String, dynamic>.from(value.data() as Map);
         delRegions["DELETED_BY"] = "";
         delRegions["DELETED_TIME"] = DateTime.now();
 
-        await db
-            .collection("DELETED_OFFERS")
-            .doc(offerId)
-            .set(delRegions);
+        await db.collection("DELETED_OFFERS").doc(offerId).set(delRegions);
         await db.collection("OFFERS").doc(offerId).delete();
 
         // Remove the item from the local list
-        offerModelList
-            .removeWhere((item) => item.offerId == offerId);
+        offerModelList.removeWhere((item) => item.offerId == offerId);
 
         notifyListeners();
 
@@ -2884,7 +3079,7 @@ class AdminProvider with ChangeNotifier {
     try {
       // Find the offer in the current list
       final offerToEdit = offerModelList.firstWhere(
-            (offer) => offer.offerId == offerId,
+        (offer) => offer.offerId == offerId,
         orElse: () => throw Exception("Offer not found"),
       );
 
@@ -2894,7 +3089,8 @@ class AdminProvider with ChangeNotifier {
       // Load the image from network
       if (offerToEdit.offerImage.isNotEmpty) {
         try {
-          final http.Response response = await http.get(Uri.parse(offerToEdit.offerImage));
+          final http.Response response =
+              await http.get(Uri.parse(offerToEdit.offerImage));
           if (response.statusCode == 200) {
             offerImage = response.bodyBytes;
           } else {
@@ -2911,12 +3107,18 @@ class AdminProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(backgroundColor: Colors.red,
-            content: Text_Widget(text: 'Error preparing offer for edit: $e',color: whiteFFFF, fontweight: FontWeight.w400,fontSize: 15,),)
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: Colors.red,
+        content: Text_Widget(
+          text: 'Error preparing offer for edit: $e',
+          color: whiteFFFF,
+          fontweight: FontWeight.w400,
+          fontSize: 15,
+        ),
+      ));
     }
   }
+
   ///-----------------------------------------------------------------------------------------------------------------
 // list mouse Pointer container selection..............
   int _hoveredIndex = -1;
@@ -2955,6 +3157,7 @@ class AdminProvider with ChangeNotifier {
     _selectedJobRoleNotification = jobRole;
     notifyListeners();
   }
+
   void updateJobRoleNotification(String newJobRole) {
     if (_jobRoleEditableNotification) {
       _selectedJobRoleNotification = newJobRole;
@@ -2963,7 +3166,6 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   // Region Multiple..........
 
@@ -3010,8 +3212,6 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
-
   // Route DropDown..........
   String _selectedNotificationRoute = '';
   bool _isNotificationEditablee = false;
@@ -3019,7 +3219,6 @@ class AdminProvider with ChangeNotifier {
   String get selectedNotificationRoute => _selectedNotificationRoute;
 
   bool get isNotificationEditablee => _isNotificationEditablee;
-
 
   List<String> _selectedNotificationRoutes = [];
 
@@ -3047,11 +3246,11 @@ class AdminProvider with ChangeNotifier {
 
   // Add Notification................
   TextEditingController notificationTitleController = TextEditingController();
-  TextEditingController notificationDescriptionController = TextEditingController();
+  TextEditingController notificationDescriptionController =
+      TextEditingController();
 
   void addNotification(BuildContext context) {
     String notificationId = DateTime.now().millisecondsSinceEpoch.toString();
-
 
     List<String> selectedRegionIdsForNotification = [];
     for (String regionName in _selectedNotificationRegions) {
@@ -3063,12 +3262,10 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    final routeValue = Provider.of<DatabaseFunctionProvider>(
-        context, listen: false);
     // Get route IDs
     List<String> selectedRouteIdForNotification = [];
     for (String routeNo in _selectedNotificationRoutes) {
-      for (RouteDetails route in routeValue.routeDetailsList) {
+      for (RouteDetails route in routeDetailsList) {
         if (route.routeNo == routeNo) {
           selectedRouteIdForNotification.add(route.routeId);
           break;
@@ -3076,12 +3273,13 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    Map<String,dynamic> addNotifications = {
+    Map<String, dynamic> addNotifications = {
       "NOTIFICATION_ADDED_BY": "",
       "NOTIFICATION_ADDED_TIME": DateTime.now(),
       "NOTIFICATION_ID": notificationId,
       "NOTIFICATION_ROUTES_ID": selectedRouteIdForNotification,
-      "NOTIFICATION_REGION_ID": selectedRegionIdsForNotification, // Changed to list
+      "NOTIFICATION_REGION_ID":
+          selectedRegionIdsForNotification, // Changed to list
       "NOTIFICATION_REGION": _selectedNotificationRegions,
       "NOTIFICATION_JOB_ROLE": _selectedJobRoleNotification,
       "NOTIFICATION_ROUTES": _selectedNotificationRoutes,
@@ -3089,11 +3287,13 @@ class AdminProvider with ChangeNotifier {
       "NOTIFICATION_DESCRIPTION": notificationDescriptionController.text.trim(),
     };
 
-    db.collection("NOTIFICATIONS").doc(notificationId).set(addNotifications, SetOptions(merge: true));
+    db
+        .collection("NOTIFICATIONS")
+        .doc(notificationId)
+        .set(addNotifications, SetOptions(merge: true));
     getNotification();
     notifyListeners();
   }
-
 
   // get the NOtification ..........
 
@@ -3101,12 +3301,14 @@ class AdminProvider with ChangeNotifier {
   List<NotificationClass> _filteredStaffListForNotification = [];
 
   Future<void> getNotification() async {
-    var datas = await db.collection("NOTIFICATIONS").orderBy("NOTIFICATION_ID",descending: true).get();
+    var datas = await db
+        .collection("NOTIFICATIONS")
+        .orderBy("NOTIFICATION_ID", descending: true)
+        .get();
 
-    if(datas.docs.isNotEmpty){
+    if (datas.docs.isNotEmpty) {
       notificationList.clear();
-      for(var element in datas.docs){
-
+      for (var element in datas.docs) {
         Map<String, dynamic> map = element.data();
 
         List<String> routesNameForNotification = [];
@@ -3116,52 +3318,56 @@ class AdminProvider with ChangeNotifier {
 
         // Extract NOTIFICATION_ROUTES
         if (map["NOTIFICATION_ROUTES"] is List) {
-          routesNameForNotification = List<String>.from(map["NOTIFICATION_ROUTES"]);
+          routesNameForNotification =
+              List<String>.from(map["NOTIFICATION_ROUTES"]);
         } else if (map["NOTIFICATION_ROUTES"] != null) {
           routesNameForNotification = [map["NOTIFICATION_ROUTES"].toString()];
         }
 
         // Extract NOTIFICATION_ROUTES_ID
         if (map["NOTIFICATION_ROUTES_ID"] is List) {
-          routeIdsForNotification = List<String>.from(map["NOTIFICATION_ROUTES_ID"]);
+          routeIdsForNotification =
+              List<String>.from(map["NOTIFICATION_ROUTES_ID"]);
         } else if (map["NOTIFICATION_ROUTES_ID"] != null) {
           routeIdsForNotification = [map["NOTIFICATION_ROUTES_ID"].toString()];
         }
 
         // Extract NOTIFICATION_REGION
         if (map["NOTIFICATION_REGION"] is List) {
-          regionNameForNotification = List<String>.from(map["NOTIFICATION_REGION"]);
+          regionNameForNotification =
+              List<String>.from(map["NOTIFICATION_REGION"]);
         } else if (map["NOTIFICATION_REGION"] != null) {
           regionNameForNotification = [map["NOTIFICATION_REGION"].toString()];
         }
 
         // Extract NOTIFICATION_REGION_ID
         if (map["NOTIFICATION_REGION_ID"] is List) {
-          regionIdsForNotification = List<String>.from(map["NOTIFICATION_REGION_ID"]);
+          regionIdsForNotification =
+              List<String>.from(map["NOTIFICATION_REGION_ID"]);
         } else if (map["NOTIFICATION_REGION_ID"] != null) {
           regionIdsForNotification = [map["NOTIFICATION_REGION_ID"].toString()];
         }
-
 
         String formattedTime = "";
         if (map["NOTIFICATION_ADDED_TIME"] != null) {
           Timestamp? timestamp = map["NOTIFICATION_ADDED_TIME"];
           if (timestamp != null) {
             DateTime dateTime = timestamp.toDate();
-            formattedTime = DateFormat("dd-MM-yyyy hh:mm a").format(dateTime); // Format DateTime
+            formattedTime = DateFormat("dd-MM-yyyy hh:mm a")
+                .format(dateTime); // Format DateTime
           }
         }
         notificationList.add(NotificationClass(
-            map["NOTIFICATION_ID"]?? '',
-            map["NOTIFICATION_TITLE"]?? '',
-            map["NOTIFICATION_DESCRIPTION"]?? '',
-            map["NOTIFICATION_ADDED_BY"]?? '',
-            formattedTime,
-            map["NOTIFICATION_JOB_ROLE"]?? '',
-            regionIdsForNotification,
-            regionNameForNotification,
-            routeIdsForNotification,
-            routesNameForNotification,
+          map["NOTIFICATION_ID"] ?? '',
+          map["NOTIFICATION_TITLE"] ?? '',
+          map["NOTIFICATION_DESCRIPTION"] ?? '',
+          map["NOTIFICATION_ADDED_BY"] ?? '',
+          formattedTime,
+          map["NOTIFICATION_JOB_ROLE"] ?? '',
+          regionIdsForNotification,
+          regionNameForNotification,
+          routeIdsForNotification,
+          routesNameForNotification,
         ));
       }
       _filteredStaffListForNotification = List.from(notificationList);
@@ -3171,14 +3377,15 @@ class AdminProvider with ChangeNotifier {
 
   // filtter list for notification.........
 
-  List<NotificationClass> get filteredStaffListForNotification => _filteredStaffListForNotification;
+  List<NotificationClass> get filteredStaffListForNotification =>
+      _filteredStaffListForNotification;
 
   void filterForNotification(String? region, BuildContext context) {
     if (region == null) return;
     _showAllNotification = false;
     _selectedNotificationRegion = '';
-    final dashProvider = Provider.of<DashboardScreenProviderForAdmin>(
-        context, listen: false);
+    final dashProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     final selectedRole = dashProvider.selectedEmployee;
 
     // Update region selection state
@@ -3221,7 +3428,7 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-// get Count for JobRole tab......
+// get Count for Jobrole tab......
   int getCountForJobroleNotificationFilter(String regionName, String? jobRole) {
     if (regionName == 'All') {
       if (jobRole == null || jobRole == "All") {
@@ -3246,10 +3453,10 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-
   // get count for region tab..........
 
-  int getCountForRegionForNotificationRegion(String regionName, String? jobRole) {
+  int getCountForRegionForNotificationRegion(
+      String regionName, String? jobRole) {
     try {
       if (regionName == 'All') {
         if (jobRole == null || jobRole == 'All') {
@@ -3277,13 +3484,13 @@ class AdminProvider with ChangeNotifier {
       return 0;
     }
   }
+
   // clear tab .........
   void clearRegionSelectionNotification() {
     _showAllNotification = true;
     _selectedNotificationRegion = '';
     notifyListeners();
   }
-
 
   // pass the list page to edit page ............
   void setSelectedNotificationRegions(List<String> regions) {
@@ -3298,8 +3505,7 @@ class AdminProvider with ChangeNotifier {
 
   // Update Notifications.......
 
-  void editNotifications(BuildContext context,String notificationId){
-
+  void editNotifications(BuildContext context, String notificationId) {
     List<String> selectedRegionIdsForNotification = [];
     for (String regionName in _selectedNotificationRegions) {
       for (RegionModel region in regionModelList) {
@@ -3310,12 +3516,10 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    final routeValue = Provider.of<DatabaseFunctionProvider>(
-        context, listen: false);
     // Get route IDs
     List<String> selectedRouteIdForNotification = [];
     for (String routeNo in _selectedNotificationRoutes) {
-      for (RouteDetails route in routeValue.routeDetailsList) {
+      for (RouteDetails route in routeDetailsList) {
         if (route.routeNo == routeNo) {
           selectedRouteIdForNotification.add(route.routeId);
           break;
@@ -3323,12 +3527,13 @@ class AdminProvider with ChangeNotifier {
       }
     }
 
-    Map<String,dynamic> addNotifications = {
+    Map<String, dynamic> addNotifications = {
       "NOTIFICATION_ADDED_BY": "",
       "NOTIFICATION_ADDED_TIME": DateTime.now(),
       "NOTIFICATION_ID": notificationId,
       "NOTIFICATION_ROUTES_ID": selectedRouteIdForNotification,
-      "NOTIFICATION_REGION_ID": selectedRegionIdsForNotification, // Changed to list
+      "NOTIFICATION_REGION_ID":
+          selectedRegionIdsForNotification, // Changed to list
       "NOTIFICATION_REGION": _selectedNotificationRegions,
       "NOTIFICATION_JOB_ROLE": _selectedJobRoleNotification,
       "NOTIFICATION_ROUTES": _selectedNotificationRoutes,
@@ -3336,14 +3541,18 @@ class AdminProvider with ChangeNotifier {
       "NOTIFICATION_DESCRIPTION": notificationDescriptionController.text.trim(),
     };
     Future.microtask(() {
-      db.collection("NOTIFICATIONS").doc(notificationId).set(
-          addNotifications, SetOptions(merge: true));
+      db
+          .collection("NOTIFICATIONS")
+          .doc(notificationId)
+          .set(addNotifications, SetOptions(merge: true));
     });
-
 
     // Log Collection,
     String logId = DateTime.now().millisecondsSinceEpoch.toString();
-    db.collection("NOTIFICATIONS").doc(logId).collection("LOGS")
+    db
+        .collection("NOTIFICATIONS")
+        .doc(logId)
+        .collection("LOGS")
         .doc(logId)
         .set({
       "EDITED_BY": '',
@@ -3353,8 +3562,10 @@ class AdminProvider with ChangeNotifier {
     getNotification();
   }
 
-  Future<void> deletedNotifications(String notificationId, BuildContext context) async {
-    var notificationData = await db.collection("NOTIFICATIONS").doc(notificationId).get();
+  Future<void> deletedNotifications(
+      String notificationId, BuildContext context) async {
+    var notificationData =
+        await db.collection("NOTIFICATIONS").doc(notificationId).get();
 
     if (notificationData.exists) {
       Map<String, dynamic> notificatios = notificationData.data()!;
@@ -3365,12 +3576,10 @@ class AdminProvider with ChangeNotifier {
         "DELETED_TIME": DateTime.now(),
       });
 
-      await db.collection("NOTIFICATIONS").doc(notificationId).delete();
-
       await getNotification();
-
     }
   }
+
   String notificationRegion = '';
 
   void setNotificationPageRegion(String region) {
@@ -3378,13 +3587,12 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
- String notificationRoutes = '';
+  String notificationRoutes = '';
 
   void setNotificationPageRoutes(String region) {
     notificationRoutes = region;
     notifyListeners();
   }
-
 
 // clear notification ...
   void clearNotificationFields() {
@@ -3395,6 +3603,1226 @@ class AdminProvider with ChangeNotifier {
     _selectedJobRoleNotification = "";
     notifyListeners();
   }
+
+  //TextEditingControllersFor Add Customer
+  final TextEditingController streetNameControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController currentWeeklyConsumptionControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController customerNameControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController mainRoadControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController weeklyConsumptionControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController bottlePrizeControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController mobileNumberControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController landMarkControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController numberOfDispenserControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController whatsappNumberControllerForAddCustomer =
+      TextEditingController();
+
+  final TextEditingController emailControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController buildingNumberControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController floorControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController roomNumberControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController remarkControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController locatrionControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController buildingLocationControllerForAddCustomer =
+      TextEditingController();
+
+  final TextEditingController addNewRouteController = TextEditingController();
+  TextEditingController jobRollNameController = TextEditingController();
+  final TextEditingController _locationController = TextEditingController();
+  final TextEditingController currentSupplierController =
+      TextEditingController();
+  final TextEditingController buildingNameControllerForAddCustomer =
+      TextEditingController();
+  final TextEditingController searchControllerForAddCustomer =
+      TextEditingController();
+
+  int? customersCount;
+
+  int customerIndex = 0;
+  List<SupplierModel> _suppliersList = [];
+  List<SupplierModel> get suppliersList => _suppliersList;
+  List<CustomerTypeModel> _customerTypes = [];
+  List<String> get customerTypeNames =>
+      _customerTypes.map((type) => type.custName).toList();
+  List<String> _jobRoles = [];
+  List<String> get jobRoles => _jobRoles;
+  // List<RegionModel> _regionsList = [];
+  // List<RegionModel> get regionsList => _regionsList;
+  List<RouteDetails> routeDetailsList = [];
+  List<RouteDetails> _filteredRoutes = [];
+  List<RouteDetails> get filteredRoutesForSelectCustomer => _filteredRoutes;
+
+  String _selectedRoute = '';
+  String get selectedRouteForAddCustomer => _selectedRoute;
+  String _selectedLocation = '';
+  String get selectedLocation => _selectedLocation;
+  String _selectedSupplier = '';
+  String get selectedSupplier => _selectedSupplier;
+  String _selectedBuilding = '';
+  String get selectedBuilding => _selectedBuilding;
+
+  String _selectedBuildingLocationForAddCustomer = '';
+  String get selectedBuildingLocationForAddCustomer =>
+      _selectedBuildingLocationForAddCustomer;
+
+  String _selectedCustomerType = '';
+  String get selectedCustomerType => _selectedCustomerType;
+  List<LocationsModel> _locationsList = [];
+  List<LocationsModel> _filteredLocations = [];
+  List<LocationsModel> get filteredLocations => _filteredLocations;
+  List<BuildingsDetails> _filteredBuildings = [];
+  List<BuildingsDetails> get filteredBuildings => _filteredBuildings;
+  List<BuildingsDetails> _buildingsList = [];
+  List<CustomerDetails> _filteredCustomers = [];
+  List<CustomerDetails> get filteredCustomers => _filteredCustomers;
+  List<CustomerDetails> _customersList = [];
+  List<int> customersDetail = [];
+  String _selectedEnquiryBy = '';
+  String get selectedEnquiryBy => _selectedEnquiryBy;
+  bool isLoadingCustomers = false;
+  String _selectedCityForShowCustomer = 'All';
+
+  String get selectedCityForShowCustomer => _selectedCityForShowCustomer;
+  String _selectedRegionForAddRoute = '';
+  String get selectedRegionForAddRoute => _selectedRegionForAddRoute;
+  String _selectedRegionForAddCustomer = 'All';
+  String get selectedRegionForAddCustomer => _selectedRegionForAddCustomer;
+  String? routeId;
+  String? editingJobRollId; //editing an existing region or adding a new one.
+  String? selectedJobRollId;
+
+  List<JobRollModel> jobRollModelList = [];
+  List<String> getLocationNamesForSelectedRouteAndRegion() {
+    if (_selectedRegionForAddCustomer.isEmpty || _selectedRoute.isEmpty) {
+      return [];
+    }
+
+    return _locationsList
+        .where((location) =>
+            location.regionName == _selectedRegionForAddCustomer &&
+            location.routeNo == _selectedRoute)
+        .map((location) => location.locationName)
+        .toList();
+  }
+
+  List<String> getRouteNumbersForRegion(String region) {
+    if (region.isEmpty) return [];
+
+    if (region == 'All') {
+      return routeDetailsList.map((route) => route.routeNo).toList();
+    }
+
+    return routeDetailsList
+        .where((route) => route.region == region)
+        .map((route) => route.routeNo)
+        .toList();
+  }
+
+  List<RegionModel> regionList = [];
+  void getRegionsForAddRoute() {
+    db.collection("REGIONS").get().then(
+      (value) {
+        if (value.docs.isNotEmpty) {
+          regionList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> reg = element.data();
+            regionList.add(
+                RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
+          }
+        }
+        notifyListeners();
+      },
+    );
+  }
+
+  String _getRegionId(String regionName) {
+    final region = regionList.firstWhere(
+      (r) => r.regionName == regionName,
+      orElse: () => RegionModel('', ''),
+    );
+    return region.regionId;
+  }
+
+  List<String> getBuildingNames() {
+    return _filteredBuildings.map((building) => building.buildingName).toList();
+  }
+
+  List<String> getBuildingNamesForSelectedLocationRouteAndRegion() {
+    if (selectedRegionForAddCustomer.isEmpty ||
+        selectedRouteForAddCustomer.isEmpty ||
+        selectedLocation.isEmpty) {
+      return [];
+    }
+
+    return _buildingsList
+        .where((building) =>
+            building.buldingRegion == selectedRegionForAddCustomer &&
+            building.route == selectedRouteForAddCustomer &&
+            building.location == selectedLocation)
+        .map((building) => building.buildingName)
+        .toList();
+  }
+
+  Future<void> getCustomerTypes() async {
+    try {
+      final QuerySnapshot snapshot =
+          await db.collection("CUSTOMER_TYPES").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _customerTypes.clear();
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _customerTypes.add(CustomerTypeModel(
+            doc.id,
+            data['CUSTOMER_NAME'] ?? '',
+          ));
+        }
+
+        print('Fetched ${_customerTypes.length} customer types');
+      } else {
+        print('No customer types found in Firestore');
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching customer types: $e');
+      _customerTypes = [];
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchJobRoles() async {
+    try {
+      final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
+      _jobRoles.clear();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (data['JOBROLL_TITLE'] != null) {
+            _jobRoles.add(data['JOBROLL_TITLE'].toString());
+          }
+        }
+        print('Fetched ${_jobRoles.length} job roles');
+      } else {
+        print('No job roles found in Firestore');
+      }
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching job roles: $e');
+      _jobRoles = [];
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchRegions() async {
+    try {
+      final QuerySnapshot snapshot = await db
+          .collection("REGIONS")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _regionsList.clear();
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _regionsList.add(RegionModel(
+            doc.id,
+            data['REGION_NAME'] ?? '',
+          ));
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error fetching regions: $e');
+      _regionsList = [];
+      notifyListeners();
+    }
+  }
+
+  void addRoute() {
+    String routeId = 'Route${DateTime.now().millisecondsSinceEpoch.toString()}';
+    String regionId = '';
+    for (RegionModel region in regionList) {
+      // region id matches the selected region name
+      if (region.regionName == _selectedRegionForAddRoute) {
+        regionId = region.regionId;
+        break;
+      }
+    }
+    Map<String, dynamic> RouteData = {
+      "ROUTE_ID": routeId,
+      "ROUTE_NO": addNewRouteController.text.trim(),
+      "REGION_NAME": _selectedRegionForAddRoute,
+      "REGION_ID": regionId,
+      "ROUTE_NAME": "",
+      "ADDED_BY": "",
+      "ADDED_DATE": DateTime.now()
+      //"Region_Name": _selectedRegionForAddCustomer,
+    };
+    db.collection("ROUTES").doc(routeId).set(RouteData);
+    getRouteDetails();
+    notifyListeners();
+  }
+
+  Future<void> getRouteDetails() async {
+    try {
+      QuerySnapshot querySnapshot = await db.collection("ROUTES").get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        routeDetailsList.clear(); // ✅ Clear old data
+
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+          routeDetailsList.add(RouteDetails(
+            map["ROUTE_ID"] ?? '',
+            map["ROUTE_NO"] ?? '',
+            map["REGION_NAME"] ?? '',
+            map["REGION_ID"] ?? '',
+            map["ROUTE_NAME"] ?? '',
+            map["ADDED_BY"] ?? '',
+            (map["ADDED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+          ));
+        }
+        _filterRoutes(); // Add this line to filter routes after fetching
+        notifyListeners(); // ✅ Notify UI updates
+      } else {
+        print("No routes found in Firestore.");
+      }
+    } catch (e) {
+      print("Error fetching routes: $e");
+    }
+    notifyListeners();
+  }
+
+  void _filterRoutes() {
+    if (_selectedRegionForAddCustomer.isEmpty) {
+      _filteredRoutes = [];
+    } else if (_selectedRegionForAddCustomer == 'All') {
+      _filteredRoutes = routeDetailsList;
+    } else {
+      _filteredRoutes = routeDetailsList
+          .where((route) => route.region == _selectedRegionForAddCustomer)
+          .toList();
+    }
+    print(
+        'Filtered ${_filteredRoutes.length} routes for region $_selectedRegionForAddCustomer');
+  }
+
+  void updateRouteForAddCustomer(String newRoute) {
+    _selectedRoute = newRoute;
+    _selectedLocation = '';
+    _filterLocations();
+    _filterBuildings();
+    _filterCustomers();
+    notifyListeners();
+  }
+
+  void updateLocation(String newLocation) {
+    _selectedLocation = newLocation;
+    _filterBuildings();
+    notifyListeners();
+  }
+
+  void updateSupplier(String newSupplier) {
+    _selectedSupplier = newSupplier;
+    notifyListeners();
+  }
+
+  void updateBuilding(String newBuilding) {
+    _selectedBuilding = newBuilding;
+    notifyListeners();
+  }
+
+  void updateBuildingLocationForAddCustomer(String location) {
+    _selectedBuildingLocationForAddCustomer = location;
+    notifyListeners();
+  }
+
+  void updateCustomerType(String customerType) {
+    _selectedCustomerType = customerType;
+    notifyListeners();
+  }
+
+  void _filterLocations() {
+    if (_selectedRegionForAddCustomer.isEmpty || _selectedRoute.isEmpty) {
+      _filteredLocations = [];
+      return;
+    }
+
+    _filteredLocations = _locationsList.where((location) {
+      bool matches = location.regionName == _selectedRegionForAddCustomer &&
+          location.routeNo == _selectedRoute;
+      return matches;
+    }).toList();
+
+    print(
+        'Filtered locations: ${_filteredLocations.length} for region: $_selectedRegionForAddCustomer and route: $_selectedRoute');
+  }
+
+  void _filterBuildings() {
+    if (_selectedRegionForAddCustomer.isEmpty) {
+      _filteredBuildings = [];
+      return;
+    }
+
+    var buildings = _buildingsList
+        .where((building) =>
+            building.buldingRegion == _selectedRegionForAddCustomer)
+        .toList();
+
+    if (_selectedRoute.isNotEmpty) {
+      buildings = buildings
+          .where((building) => building.route == _selectedRoute)
+          .toList();
+    }
+
+    if (_selectedLocation.isNotEmpty) {
+      buildings = buildings
+          .where((building) => building.location == _selectedLocation)
+          .toList();
+    }
+
+    _filteredBuildings = buildings;
+  }
+
+  void _filterCustomers() {
+    if (_selectedRegionForAddCustomer.isEmpty ||
+        _selectedRegionForAddCustomer == 'All') {
+      _filteredCustomers = List.from(
+          _customersList); // Show all customers when 'All' is selected
+      return;
+    }
+
+    // Start with all customers
+    var filtered = _customersList;
+
+    // Filter by region if not 'All'
+    if (_selectedRegionForAddCustomer != 'All') {
+      filtered = filtered
+          .where((customer) => customer.region == _selectedRegionForAddCustomer)
+          .toList();
+    }
+
+    // Filter by route if selected
+    if (_selectedRoute.isNotEmpty) {
+      filtered = filtered
+          .where((customer) => customer.routeNumber == _selectedRoute)
+          .toList();
+    }
+
+    // Filter by ADDED_ADMIN_TYPE if selected
+    if (_selectedEnquiryBy.isNotEmpty) {
+      String adminType = '';
+      switch (_selectedEnquiryBy) {
+        case 'Sales Executives':
+          adminType = 'SALES_EXECUTIVE';
+          break;
+        case 'Call Center':
+          adminType = 'CUSTOMER_CARE';
+          break;
+        case 'SalesMan':
+          adminType = 'SALESMAN';
+          break;
+      }
+
+      if (adminType.isNotEmpty) {
+        filtered = filtered
+            .where((customer) => customer.addedAdminType == adminType)
+            .toList();
+      }
+    }
+
+    _filteredCustomers = filtered;
+    print(
+        'Filtered ${_filteredCustomers.length} customers for region: $_selectedRegionForAddCustomer, route: $_selectedRoute, enquiry by: $_selectedEnquiryBy');
+  }
+
+  void updateEnquiryBy(String value) {
+    _selectedEnquiryBy = value;
+    _filterCustomers();
+    notifyListeners();
+  }
+
+  Future<void> deleteCustomer(String customerId) async {
+    try {
+      // Delete from Firestore
+      await db.collection('CUSTOMERS').doc(customerId).delete();
+
+      // Remove from local lists
+      _customersList
+          .removeWhere((customer) => customer.customerId == customerId);
+      _filteredCustomers
+          .removeWhere((customer) => customer.customerId == customerId);
+
+      notifyListeners();
+    } catch (e) {
+      print('Error deleting customer: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> getCustomers() async {
+    try {
+      isLoadingCustomers = true;
+      notifyListeners();
+
+      final QuerySnapshot snapshot = await db.collection("CUSTOMERS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _customersList.clear();
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _customersList.add(CustomerDetails(
+            customerId: doc.id, addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
+            customerName: data['NAME'] ?? '',
+            region: data['REGION'] ?? '',
+            routeNumber: data['ROUTE'] ?? '', // Changed from ROUTE_NUMBER
+            location: data['LOCATION'] ?? '',
+            streetName: data['STREET_NAME'] ?? '',
+            mainRoad: data['MAIN_ROAD'] ?? '',
+            mobileNumber: data['PHONE'] ?? '', // Changed from MOBILE_NUMBER
+            whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
+            buildingName: data['BUILDING_NAME'] ?? '',
+            buildingNumber: data['BUILDING_NUMBER'] ?? '',
+            floor: data['FLOOR'] ?? '',
+            roomNumber: data['ROOM_NUMBER'] ?? '',
+            email: data['EMAIL_ID'] ?? '', // Changed from EMAIL
+            currentSupplier: data['CURRENT_SUPPLIER'] ?? '',
+            weeklyConsumption: data['REQUIRED_BOTTLES'] ??
+                0, // Changed from WEEKLY_CONSUMPTION
+            currentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
+            bottlePrice: (data['BOTTLE_PRICE'] ?? 0.0)
+                .toDouble(), // Changed from BOTTLE_PRICE
+            numberOfDispensers: data['NUMBER_OF_DISPENSER'] ??
+                0, // Changed from NUMBER_OF_DISPENSERS
+            landMark: data['LAND_MARK'] ?? '', // Changed from LANDMARK
+            remark: data['REMARKS'] ?? '', // Changed from REMARK
+            isBachelor: data['BACHELOR'] == 'YES', // Changed from IS_BACHELOR
+            isExistingCustomer: data['EXISTING_CUSTOMER'] ==
+                'YES', // Changed from IS_EXISTING_CUSTOMER
+            doNotDisturb:
+                data['DND_STATUS'] == 'YES', // Changed from DO_NOT_DISTURB
+            addedDate:
+                (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            buildingLocation: data['BUILDING_LOCATION'] ?? '',
+            customerType:
+                data['CUSTOMER_CATEGORY'] ?? '', // Changed from CUSTOMER_TYPE
+            status: data['CUSTOMER_STATUS'] ?? 'ACTIVE',
+          ));
+        }
+        _filterCustomers();
+        print('Fetched ${_customersList.length} customers');
+      }
+    } catch (e) {
+      print('Error fetching customers: $e');
+      _customersList = [];
+    } finally {
+      isLoadingCustomers = false;
+      notifyListeners();
+    }
+  }
+
+  void setSelectedCityForShowCustomer(String city) {
+    _selectedCityForShowCustomer = city;
+    notifyListeners();
+  }
+
+  List<String> getRegionNames() {
+    return _regionsList.map((region) => region.regionName).toList();
+  }
+
+  void updateRegionForAddRoute(String newRegion) {
+    _selectedRegionForAddRoute = newRegion;
+
+    notifyListeners();
+  }
+
+  void updateRegionForAddCustomer(String newRegion) {
+    _selectedRegionForAddCustomer = newRegion;
+    _selectedRoute = '';
+    _selectedLocation = '';
+    _filterRoutes();
+    _filterLocations();
+    _filterBuildings();
+    _filterCustomers();
+    notifyListeners();
+  }
+
+  Future<void> getLocations() async {
+    try {
+      final QuerySnapshot snapshot = await db.collection("LOCATIONS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _locationsList.clear(); // Clear existing list first
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _locationsList.add(LocationsModel(
+            doc.id,
+            data['LOCATION_NAME'] ?? '',
+            data['LOCATION_REGION'] ?? '',
+            data['LOCATION_ROUTE'] ?? '',
+          ));
+        }
+
+        print('Fetched ${_locationsList.length} locations'); // Debug log
+        _filterLocations();
+      } else {
+        print('No locations found in Firestore');
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching locations: $e');
+      _locationsList = [];
+      _filteredLocations = [];
+      notifyListeners();
+    }
+  }
+
+  Future<void> addCustomer({
+    required String customerName,
+    required String mobileNumber,
+    required String whatsappNumber,
+    required String email,
+    required String streetName,
+    required String mainRoad,
+    required String landmark,
+    required String buildingName,
+    required String buildingNumber,
+    required String floor,
+    required String roomNumber,
+    required int requiredBottles,
+    required int numberOfDispensers,
+    required String currentSupplier,
+    required String remark,
+    required bool isBachelor,
+    required bool isExistingCustomer,
+    required bool doNotDisturb,
+    required String buildingLocation,
+    required String deliveryDay,
+    required double currentPrize,
+    required double currentWeeklyConsumption,
+    required String enquiryId,
+    required String addedByName,
+    required String addedByPhone,
+  }) async {
+    try {
+      if (_selectedRegionForAddCustomer.isEmpty || _selectedRoute.isEmpty) {
+        throw Exception('Please select region and route first');
+      }
+
+      final String customerId = 'CUST${DateTime.now().millisecondsSinceEpoch}';
+      final DateTime now = DateTime.now();
+
+      final Map<String, dynamic> customerData = {
+        'CUSTOMER_ID': customerId,
+        'NAME': customerName,
+        'PHONE': mobileNumber,
+        'EMAIL_ID': email,
+        'BACHELOR': isBachelor ? "YES" : "NO",
+        'EXISTING_CUSTOMER': isExistingCustomer ? "YES" : "NO",
+        'SAME_AS_MOBILE': whatsappNumber == mobileNumber,
+        'WHATSAPP_NUMBER': whatsappNumber,
+        'REGION': _selectedRegionForAddCustomer,
+        'REGION_ID': _getRegionId(_selectedRegionForAddCustomer),
+        'ROUTE': _selectedRoute,
+        'STREET_NAME': streetName,
+        'MAIN_ROAD': mainRoad,
+        'LAND_MARK': landmark,
+        'BUILDING_NAME': buildingName,
+        'BUILDING_NUMBER': buildingNumber,
+        'REQUIRED_BOTTLES': requiredBottles,
+        'FLOOR': floor,
+        'ROOM_NUMBER': roomNumber,
+        'NUMBER_OF_DISPENSER': numberOfDispensers,
+        'DND_STATUS': doNotDisturb ? "YES" : "NO",
+        'REMARKS': remark,
+        'DELIVERY_DAY': deliveryDay,
+        'LOCATION': _selectedLocation,
+        'BOTTLE_PRICE': 6.5,
+        'CURRENT_WEEKLY_CONSUMPTION': currentWeeklyConsumption,
+        'CURRENT_PRIZE': currentPrize,
+        'BUILDING_LOCATION': buildingLocation,
+        'CURRENT_SUPPLIER': currentSupplier,
+        'CUSTOMER_CATEGORY': _selectedCustomerType,
+        'ADDED_DATE': now,
+        'ADDED_BY_DATE': now,
+        'ADDED_ADMIN_TYPE': "ADMIN",
+        'ADDED_BY_NAME': addedByName,
+        'ADDED_BY_PHONE': addedByPhone,
+        'CUSTOMER_STATUS': "ACTIVE",
+        'ENQUIRY_ID': enquiryId,
+        'ENQUIRY_DATE': now,
+      };
+
+      await db.collection('CUSTOMERS').doc(customerId).set(customerData);
+      print('Customer added successfully');
+    } catch (e) {
+      print('Error adding customer: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> updateCustomer({
+    required String customerId,
+    required String customerName,
+    required String mobileNumber,
+    required String whatsappNumber,
+    required String email,
+    required String streetName,
+    required String mainRoad,
+    required String landmark,
+    required String buildingName,
+    required String buildingNumber,
+    required String floor,
+    required String roomNumber,
+    required int weeklyConsumption,
+    required int numberOfDispensers,
+    required String currentSupplier,
+    required String remark,
+    required bool isBachelor,
+    required bool isExistingCustomer,
+    required bool doNotDisturb,
+    required String buildingLocation,
+  }) async {
+    try {
+      final Map<String, dynamic> updateData = {
+        'NAME': customerName,
+        'PHONE': mobileNumber,
+        'WHATSAPP_NUMBER': whatsappNumber,
+        'EMAIL_ID': email,
+        'STREET_NAME': streetName,
+        'MAIN_ROAD': mainRoad,
+        'LAND_MARK': landmark,
+        'BUILDING_NAME': buildingName,
+        'BUILDING_NUMBER': buildingNumber,
+        'FLOOR': floor,
+        'ROOM_NUMBER': roomNumber,
+        'REQUIRED_BOTTLES': weeklyConsumption,
+        'NUMBER_OF_DISPENSER': numberOfDispensers,
+        'CURRENT_SUPPLIER': currentSupplier,
+        'REMARKS': remark,
+        'BACHELOR': isBachelor ? "YES" : "NO",
+        'EXISTING_CUSTOMER': isExistingCustomer ? "YES" : "NO",
+        'DND_STATUS': doNotDisturb ? "YES" : "NO",
+        'BUILDING_LOCATION': buildingLocation,
+        'LAST_UPDATED': DateTime.now(),
+      };
+
+      // Update in Firestore
+      await db.collection('CUSTOMERS').doc(customerId).update(updateData);
+
+      // Update in local list
+      final index =
+          _customersList.indexWhere((c) => c.customerId == customerId);
+      if (index != -1) {
+        final oldCustomer = _customersList[index];
+        _customersList[index] = CustomerDetails(
+          customerId: customerId,
+          customerName: customerName,
+          region: oldCustomer.region,
+          routeNumber: oldCustomer.routeNumber,
+          location: oldCustomer.location,
+          streetName: streetName,
+          mainRoad: mainRoad,
+          mobileNumber: mobileNumber,
+          whatsappNumber: whatsappNumber,
+          buildingName: buildingName,
+          buildingNumber: buildingNumber,
+          floor: floor,
+          roomNumber: roomNumber,
+          email: email,
+          currentSupplier: currentSupplier,
+          weeklyConsumption: weeklyConsumption,
+          currentWeeklyConsumption: oldCustomer.currentWeeklyConsumption,
+          bottlePrice: oldCustomer.bottlePrice,
+          numberOfDispensers: numberOfDispensers,
+          landMark: landmark,
+          remark: remark,
+          isBachelor: isBachelor,
+          isExistingCustomer: isExistingCustomer,
+          doNotDisturb: doNotDisturb,
+          addedDate: oldCustomer.addedDate,
+          buildingLocation: buildingLocation,
+          customerType: oldCustomer.customerType,
+          status: oldCustomer.status,
+          addedAdminType: oldCustomer.addedAdminType,
+        );
+      }
+
+      _filterCustomers();
+      notifyListeners();
+    } catch (e) {
+      print('Error updating customer: $e');
+      rethrow;
+    }
+  }
+
+  void searchCustomers(String query) {
+    if (query.isEmpty) {
+      _filterCustomers(); // Reset to normal filtered list
+      return;
+    }
+
+    query = query.toLowerCase();
+    _filteredCustomers = _customersList.where((customer) {
+      return customer.customerName.toLowerCase().contains(query) ||
+          customer.customerId.toLowerCase().contains(query) ||
+          customer.mobileNumber.toLowerCase().contains(query);
+    }).toList();
+
+    notifyListeners();
+  }
+
+  void clearSearch() {
+    searchControllerForAddCustomer.clear();
+    _filterCustomers(); // Reset filters
+    notifyListeners();
+  }
+
+  Future<void> getBuildings() async {
+    try {
+      final QuerySnapshot snapshot = await db.collection("BUILDINGS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _buildingsList.clear();
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _buildingsList.add(BuildingsDetails(
+            doc.id,
+            data['REGION'] ?? '',
+            data['REGION_ID'] ?? '',
+            data['BUILDING_NAME'] ?? '',
+            data['BUILDING_NUMBER'] ?? '',
+            (data['LATITUDE'] ?? 0.0).toDouble(),
+            (data['LONGITUDE'] ?? 0.0).toDouble(),
+            data['STREET_NAME'] ?? '',
+            data["ROUTE"] ?? '',
+            data["LOCATION"] ?? '',
+          ));
+        }
+        _filterBuildings();
+        print('Fetched ${_buildingsList.length} buildings');
+      }
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching buildings: $e');
+      _buildingsList = [];
+      _filteredBuildings = [];
+      notifyListeners();
+    }
+  }
+
+  List<String> getSupplierNames() {
+    return _suppliersList.map((supplier) => supplier.SupplierName).toList();
+  }
+
+  Future<void> deleteRoute(String routeId) async {
+    try {
+      await db.collection("ROUTES").doc(routeId).delete();
+
+      // ✅ Remove from local list
+      routeDetailsList.removeWhere((route) => route.routeId == routeId);
+
+      notifyListeners(); // ✅ Notify UI to update
+
+      print("Route deleted successfully.");
+    } catch (e) {
+      print("Error deleting route: $e");
+    }
+  }
+
+  void editJobRollForAdmin(BuildContext context, String jobRollId) {
+    db.collection("JOBROLLS").doc(jobRollId).get().then(
+      (value) {
+        Map<dynamic, dynamic> region = value.data() as Map;
+        if (value.exists) {
+          jobRollNameController.text = region["JOBROLL_TITLE"].toString();
+          editingJobRollId = jobRollId;
+        }
+      },
+    );
+  }
+
+  void getJobRollForAdmin() {
+    db.collection("JOBROLLS").get().then(
+      (value) {
+        if (value.docs.isNotEmpty) {
+          jobRollModelList.clear();
+          // print("Fetched Job Roles from Firebase");
+
+          value.docs.forEach((element) {
+            Map<String, dynamic> reg = element.data();
+
+            // Add to list
+            jobRollModelList.add(JobRollModel(
+                element.id, reg["JOBROLL_TITLE"].toString() ?? ""));
+
+            // // Print Each Job Roll
+            // print("JobRoll ID: ${element.id}, Title: ${reg["JOBROLL_TITLE"]}");
+          });
+
+          // print("Total Job Roles: ${jobRollModelList.length}");
+        } else {
+          print("No Job Roles found in Firebase.");
+        }
+      },
+    ).catchError((error) {
+      print("Error fetching Job Roles: $error");
+    });
+  }
+
+  void toggleJobRollSelection(String jobRollId) {
+    if (selectedJobRollId == jobRollId) {
+      selectedJobRollId = null;
+    } else {
+      selectedJobRollId = jobRollId;
+    }
+    notifyListeners();
+  }
+
+  void deleteJobRoll(String jobRollId) async {
+    await db.collection("JOBROLLS").doc(jobRollId).delete();
+    getJobRollForAdmin();
+    notifyListeners();
+  }
+
+  void addJobRollsForAdmin(BuildContext context, String from, String oldId) {
+    String id = oldId;
+    HashMap<String, Object> addJobRoll = HashMap();
+
+    if (from == "NEW") {
+      id = 'JOBROLL${DateTime.now().microsecondsSinceEpoch.toString()}';
+      addJobRoll["JOBROLL_ID"] = "R" + id;
+      addJobRoll["ADDED_DATE"] = DateTime.now();
+    }
+    addJobRoll["JOBROLL_TITLE"] = jobRollNameController.text;
+    addJobRoll["ADDED_BY"] = "";
+
+    db
+        .collection("JOBROLLS")
+        .doc(id)
+        .set(addJobRoll, SetOptions(merge: true))
+        .then(
+      (value) {
+        if (from == "NEW") {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text("Successfully Added New Job Roll"),
+            backgroundColor: Colors.grey,
+          ));
+        } else {
+          HashMap<String, Object> logmap = HashMap();
+          logmap["EDITED_BY"] = "";
+          logmap["EDITED_TIME"] = DateTime.now();
+          db
+              .collection("JOBROLLS")
+              .doc(oldId)
+              .collection("LOGS")
+              .doc(id)
+              .set(logmap, SetOptions(merge: true));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text("Job Roll Edited successfully"),
+            backgroundColor: Colors.grey,
+          ));
+        }
+      },
+    );
+
+    // getJobRollForAdmin();
+    notifyListeners();
+  }
+
+  void clearJobRollForAdmin() {
+    jobRollNameController.clear();
+  }
+
+  Future<void> addNewLocation(String locationName) async {
+    try {
+      if (_selectedRegionForAddCustomer.isEmpty || _selectedRoute.isEmpty) {
+        throw Exception('Please select region and route first');
+      }
+
+      String locationId =
+          'LOC${DateTime.now().millisecondsSinceEpoch.toString()}';
+
+      Map<String, dynamic> locationData = {
+        "LOCATION_ID": locationId,
+        "LOCATION_NAME": locationName,
+        "REGION_NAME": _selectedRegionForAddCustomer,
+        "ROUTE_NO": _selectedRoute,
+        "ADDED_DATE": DateTime.now(),
+      };
+
+      await db.collection("LOCATIONS").doc(locationId).set(locationData);
+
+      // Add to local list
+      _locationsList.add(LocationsModel(
+        locationId,
+        locationName,
+        _selectedRegionForAddCustomer,
+        _selectedRoute,
+      ));
+
+      // Update filtered locations
+      _filterLocations();
+      notifyListeners();
+    } catch (e) {
+      print('Error adding new location: $e');
+      rethrow; // Rethrow to handle in UI
+    }
+  }
+
+  Future<void> getSuppliers() async {
+    try {
+      final QuerySnapshot snapshot = await db.collection("SUPPLIERS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _suppliersList.clear();
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          _suppliersList.add(SupplierModel(
+            doc.id,
+            data['SUPPLIER_NAME'] ?? '',
+          ));
+        }
+
+        print('Fetched ${_suppliersList.length} suppliers');
+      } else {
+        print('No suppliers found in Firestore');
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching suppliers: $e');
+      _suppliersList = [];
+      notifyListeners();
+    }
+  }
+
+  void updateSelectedRoute(String newRoute) {
+    _selectedRoute = newRoute;
+    _filterLocations();
+    notifyListeners();
+  }
+
+  // Add FocusNodes
+  late FocusNode customerNameFocus;
+  late FocusNode mobileNumberFocus;
+  late FocusNode whatsappNumberFocus;
+  late FocusNode emailFocus;
+  late FocusNode streetNameFocus;
+  late FocusNode mainRoadFocus;
+  late FocusNode landMarkFocus;
+  late FocusNode buildingNameFocus;
+  late FocusNode buildingNumberFocus;
+  late FocusNode floorFocus;
+  late FocusNode roomNumberFocus;
+  late FocusNode weeklyConsumptionFocus;
+  late FocusNode currentWeeklyConsumptionFocus;
+  late FocusNode numberOfDispenserFocus;
+  late FocusNode remarkFocus;
+  late FocusNode buildingLocationFocus;
+  late FocusNode bottlePrizeFocus;
+  late FocusNode routeFocusNode;
+  late FocusNode locationFocusNode;
+  late FocusNode currentSupplierFocusNode;
+  late FocusNode enterButtonFocusNode;
+  late FocusNode customerTypeFocusNode;
+  late FocusNode homeFocusNode;
+
+  // Add keyboard shortcut combinations
+  bool isAltPressed = false;
+  bool isCtrlPressed = false;
+
+  @override
+  void dispose() {
+    // Dispose FocusNodes
+    customerNameFocus.dispose();
+    mobileNumberFocus.dispose();
+    whatsappNumberFocus.dispose();
+    emailFocus.dispose();
+    streetNameFocus.dispose();
+    mainRoadFocus.dispose();
+    landMarkFocus.dispose();
+    buildingNameFocus.dispose();
+    buildingNumberFocus.dispose();
+    floorFocus.dispose();
+    roomNumberFocus.dispose();
+    weeklyConsumptionFocus.dispose();
+    currentWeeklyConsumptionFocus.dispose();
+    numberOfDispenserFocus.dispose();
+    remarkFocus.dispose();
+    buildingLocationFocus.dispose();
+    bottlePrizeFocus.dispose();
+    routeFocusNode.dispose();
+    locationFocusNode.dispose();
+    currentSupplierFocusNode.dispose();
+    enterButtonFocusNode.dispose();
+    customerTypeFocusNode.dispose();
+    homeFocusNode.dispose();
+    super.dispose();
+  }
+
+///addCustomer Complaint
+  void addCustomerComplaint(
+      String userId,
+      String userName,
+      List<String> selectedComplaints,
+      String bottleType,
+      int bottleCount,
+      String complaintDetails,
+      {Map<String, dynamic>? additionalData}
+      ) {
+    String complaintId = 'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
+
+    // Create the complaint data map
+    Map<String, dynamic> complaintData = {
+      "COMPLAINT_ID": complaintId,
+      "COMPLAINT_TYPES": selectedComplaints,
+      "BOTTLE_TYPE": bottleType,
+      "BOTTLE_COUNT": bottleCount,
+      "COMPLAINT_DETAILS": complaintDetails,
+      "STATUS": "PENDING",
+      "CUSTOMER_ID": userId,
+      "CUSTOMER_NAME": userName,
+      "ADDED_DATE": DateTime.now(),
+      "ADDED_BY": userId
+    };
+
+    // Add any additional data if provided
+    if (additionalData != null) {
+      complaintData.addAll(additionalData);
+    }
+
+    // For specific complaint types, include the appropriate issues lists
+    if (bottleType == 'Water Quality') {
+      complaintData['WATER_QUALITY_ISSUES'] = additionalData?['waterQualityIssues'] ?? [];
+    } else if (bottleType == 'Bottle Quality') {
+      complaintData['BOTTLE_QUALITY_ISSUES'] = additionalData?['bottleQualityIssues'] ?? [];
+    } else if (bottleType == 'Delivery Problems') {
+      complaintData['DELIVERY_PROBLEMS'] = additionalData?['deliveryProblems'] ?? [];
+    } else if (bottleType == 'Salesman Behavior') {
+      complaintData['SALESMAN_BEHAVIOR_ISSUES'] = additionalData?['salesmanBehavior'] ?? [];
+    } else if (bottleType == 'Subscription Issues') {
+      complaintData['SUBSCRIPTION_ISSUES'] = additionalData?['subscriptionIssues'] ?? [];
+    } else if (bottleType == 'Cooler Problems') {
+      complaintData['COOLER_PROBLEMS'] = additionalData?['coolerProblems'] ?? [];
+    } else if (bottleType == 'Bottle Dispenser Issues') {
+      complaintData['BOTTLE_DISPENSER_ISSUES'] = additionalData?['bottleDispenserIssue'] ?? [];
+    }
+
+    db.collection("CUSTOMER_COMPLAINTS").doc(complaintId).set(complaintData, SetOptions(merge: true));
+
+    // getCustomerComplaints();
+    notifyListeners();
+  }
+
+
+///fetch CustomerComplaint
+
+  List<CustomerComplaintModel> customerComplaints = [];
+  bool isLoadingComplaints = false;
+
+  void getCustomerComplaints() async {
+    customerComplaints.clear();
+    isLoadingComplaints = true;
+    notifyListeners();
+
+    try {
+      QuerySnapshot snapshot = await db.collection('CUSTOMER_COMPLAINTS').get();
+      for (int i = 0; i < snapshot.docs.length; i++) {
+        var doc = snapshot.docs[i];
+        Map map = doc.data() as Map;
+
+        String complaintId = map["COMPLAINT_ID"] ?? "-";
+        String customerId = map["CUSTOMER_ID"] ?? "-";
+        String customerName = map["CUSTOMER_NAME"] ?? "-";
+        List<String> complaintTypes = List<String>.from(map["COMPLAINT_TYPES"] ?? []);
+        String bottleType = map["BOTTLE_TYPE"] ?? "-";
+        int bottleCount = map["BOTTLE_COUNT"] ?? 0;
+        String complaintDetails = map["COMPLAINT_DETAILS"] ?? "-";
+        String status = map["STATUS"] ?? "PENDING";
+        Timestamp addedDate = map["ADDED_DATE"] ?? Timestamp.now();
+        String addedBy = map["ADDED_BY"] ?? "-";
+
+        // Handle specific complaint type data
+        List<String> waterQualityIssues = [];
+        List<String> bottleQualityIssues = [];
+        List<String> deliveryProblems = [];
+        List<String> salesmanBehavior = [];
+        List<String> subscriptionIssues = [];
+        List<String> coolerProblems = [];
+        List<String> bottleDispenserIssues = [];
+
+        if (bottleType == 'Water Quality' && map.containsKey('WATER_QUALITY_ISSUES')) {
+          waterQualityIssues = List<String>.from(map["WATER_QUALITY_ISSUES"] ?? []);
+        } else if (bottleType == 'Bottle Quality' && map.containsKey('BOTTLE_QUALITY_ISSUES')) {
+          bottleQualityIssues = List<String>.from(map["BOTTLE_QUALITY_ISSUES"] ?? []);
+        } else if (bottleType == 'Delivery Problems' && map.containsKey('DELIVERY_PROBLEMS')) {
+          deliveryProblems = List<String>.from(map["DELIVERY_PROBLEMS"] ?? []);
+        } else if (bottleType == 'Salesman Behavior' && map.containsKey('SALESMAN_BEHAVIOR_ISSUES')) {
+          salesmanBehavior = List<String>.from(map["SALESMAN_BEHAVIOR_ISSUES"] ?? []);
+        } else if (bottleType == 'Subscription Issues' && map.containsKey('SUBSCRIPTION_ISSUES')) {
+          subscriptionIssues = List<String>.from(map["SUBSCRIPTION_ISSUES"] ?? []);
+        } else if (bottleType == 'Cooler Problems' && map.containsKey('COOLER_PROBLEMS')) {
+          coolerProblems = List<String>.from(map["COOLER_PROBLEMS"] ?? []);
+        } else if (bottleType == 'Bottle Dispenser Issues' && map.containsKey('BOTTLE_DISPENSER_ISSUES')) {
+          bottleDispenserIssues = List<String>.from(map["BOTTLE_DISPENSER_ISSUES"] ?? []);
+        }
+
+        CustomerComplaintModel complaintModel = CustomerComplaintModel(
+          complaintId: complaintId,
+          customerId: customerId,
+          customerName: customerName,
+          complaintTypes: complaintTypes,
+          bottleType: bottleType,
+          bottleCount: bottleCount,
+          complaintDetails: complaintDetails,
+          status: status,
+          addedDate: addedDate,
+          addedBy: addedBy,
+          waterQualityIssues: waterQualityIssues,
+          bottleQualityIssues: bottleQualityIssues,
+          deliveryProblems: deliveryProblems,
+          salesmanBehavior: salesmanBehavior,
+          subscriptionIssues: subscriptionIssues,
+          coolerProblems: coolerProblems,
+          bottleDispenserIssues: bottleDispenserIssues,
+        );
+
+        customerComplaints.add(complaintModel);
+      }
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching customer complaints: $e");
+    } finally {
+      isLoadingComplaints = false;
+      notifyListeners();
+    }
+  }
+
 
 
 }

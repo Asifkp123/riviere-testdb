@@ -8,7 +8,7 @@ import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 // for Pending
 class DeliveryInfoCardWidgets extends StatefulWidget {
-  const DeliveryInfoCardWidgets({
+   DeliveryInfoCardWidgets({
     super.key,
     required this.locationName,
     required this.bottleCount,
@@ -18,6 +18,7 @@ class DeliveryInfoCardWidgets extends StatefulWidget {
     this.sharetoDrivebuttonColor,
     this.sharetoDrivebuttontextColor,
     this.sharetoDrivebuttonIconColor,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
   final String locationName;
   final String bottleCount;
@@ -27,6 +28,9 @@ class DeliveryInfoCardWidgets extends StatefulWidget {
   final Color? sharetoDrivebuttonColor;
   final Color? sharetoDrivebuttontextColor;
   final Color? sharetoDrivebuttonIconColor;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
   @override
   _DeliveryInfoCardWidgetsState createState() =>
@@ -116,7 +120,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                               )
                             ],
                           ),
-                          SizedBox(
+                          const SizedBox(
                             width: 0,
                           ),
                           Spacer(),
@@ -147,7 +151,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                                             context,
                                             MaterialPageRoute(
                                               builder: (context) =>
-                                                  ShareToDriverScreen(),
+                                                  ShareToDriverScreen(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
                                             ));
                                       },
                                     )
@@ -235,7 +239,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                             if (_isOrderListVisible)
                               SizedBox(
                                 height: orderListexpandedHeight,
-                                child: OrderCardList(),
+                                child: OrderCardList(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
                               ),
                           ],
                         ),
@@ -245,7 +249,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
           if (_isOrderListVisible)
             SizedBox(
               height: orderListexpandedHeight,
-              child: OrderCardList(),
+              child: OrderCardList(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
             ),
         ],
       ),
@@ -319,7 +323,7 @@ class OrderToggleButton extends StatelessWidget {
 //For Complete
 
 class DeliveryInfoCardWidgetsComplete extends StatefulWidget {
-  const DeliveryInfoCardWidgetsComplete({
+   DeliveryInfoCardWidgetsComplete({
     super.key,
     required this.locationName,
     required this.bottleCount,
@@ -329,6 +333,7 @@ class DeliveryInfoCardWidgetsComplete extends StatefulWidget {
     this.sharetoDrivebuttonColor,
     this.sharetoDrivebuttontextColor,
     this.sharetoDrivebuttonIconColor,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
   final String locationName;
   final String bottleCount;
@@ -338,6 +343,9 @@ class DeliveryInfoCardWidgetsComplete extends StatefulWidget {
   final Color? sharetoDrivebuttonColor;
   final Color? sharetoDrivebuttontextColor;
   final Color? sharetoDrivebuttonIconColor;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
   @override
   _DeliveryInfoCardWidgetsCompleteState createState() =>
@@ -458,7 +466,7 @@ class _DeliveryInfoCardWidgetsCompleteState extends State<DeliveryInfoCardWidget
                                             context,
                                             MaterialPageRoute(
                                               builder: (context) =>
-                                                  ShareToDriverScreen(),
+                                                  ShareToDriverScreen(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
                                             ));
                                       },
                                     )
@@ -546,7 +554,7 @@ class _DeliveryInfoCardWidgetsCompleteState extends State<DeliveryInfoCardWidget
                             if (_isOrderListVisible)
                               SizedBox(
                                 height: orderListexpandedHeight,
-                                child: OrderCardList_Complete(),
+                                child: OrderCardList_Complete(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
                               ),
                           ],
                         ),
@@ -556,7 +564,7 @@ class _DeliveryInfoCardWidgetsCompleteState extends State<DeliveryInfoCardWidget
           if (_isOrderListVisible)
             SizedBox(
               height: orderListexpandedHeight,
-              child: OrderCardList_Complete(),
+              child: OrderCardList_Complete(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
             ),
         ],
       ),
@@ -631,7 +639,7 @@ class OrderToggleButtonComplete extends StatelessWidget {
 //For Cancel
 
 class DeliveryInfoCardWidgetsCancel extends StatefulWidget {
-  const DeliveryInfoCardWidgetsCancel({
+   DeliveryInfoCardWidgetsCancel({
     super.key,
     required this.locationName,
     required this.bottleCount,
@@ -641,6 +649,7 @@ class DeliveryInfoCardWidgetsCancel extends StatefulWidget {
     this.sharetoDrivebuttonColor,
     this.sharetoDrivebuttontextColor,
     this.sharetoDrivebuttonIconColor,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
   final String locationName;
   final String bottleCount;
@@ -650,6 +659,9 @@ class DeliveryInfoCardWidgetsCancel extends StatefulWidget {
   final Color? sharetoDrivebuttonColor;
   final Color? sharetoDrivebuttontextColor;
   final Color? sharetoDrivebuttonIconColor;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
 
   @override
   _DeliveryInfoCardWidgetsCanceleState createState() =>
@@ -770,7 +782,7 @@ class _DeliveryInfoCardWidgetsCanceleState extends State<DeliveryInfoCardWidgets
                                             context,
                                             MaterialPageRoute(
                                               builder: (context) =>
-                                                  ShareToDriverScreen(),
+                                                  ShareToDriverScreen(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
                                             ));
                                       },
                                     )
@@ -858,7 +870,7 @@ class _DeliveryInfoCardWidgetsCanceleState extends State<DeliveryInfoCardWidgets
                             if (_isOrderListVisible)
                               SizedBox(
                                 height: orderListexpandedHeight,
-                                child: OrderCardList_Cancel(),
+                                child: OrderCardList_Cancel(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
                               ),
                           ],
                         ),
@@ -868,7 +880,7 @@ class _DeliveryInfoCardWidgetsCanceleState extends State<DeliveryInfoCardWidgets
           if (_isOrderListVisible)
             SizedBox(
               height: orderListexpandedHeight,
-              child: OrderCardList_Cancel(),
+              child: OrderCardList_Cancel(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
             ),
         ],
       ),

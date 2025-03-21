@@ -272,7 +272,12 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child:  LocationTextfield_Widget()),
+                child:  LocationTextfield_Widget( validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
+                  return null;
+                },)),
 
             TextFormField_Widget(
               title: "Street Name ",
@@ -458,7 +463,7 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                   },
                 ),
                 TextFormField2_Widget(
-                  title: "Bottle Prize",
+                  title: "Bottle Price",
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter Price';
@@ -638,7 +643,7 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                 ),
               ),
               TextFormField_Widget(
-                title: "Current Prize",
+                title: "Current Price",
                 keyboardType: TextInputType.phone,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
@@ -646,7 +651,7 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                 ],
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Please enter Prize';
+                    return 'Please enter Price';
                   }
                   return null;
                 },

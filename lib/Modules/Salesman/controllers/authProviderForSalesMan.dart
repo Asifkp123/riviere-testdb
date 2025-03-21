@@ -1,18 +1,28 @@
 import 'dart:async';
 import 'dart:math';
 import 'dart:io';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:riviere/Modules/Salesman/views/loginScreen/otpVerification_Screen.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:riviere/Modules/Salesman/views/loginScreen/otpVerificationForSalesMan.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 
 class AuthProviderForSalesMan with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
+  final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
 
@@ -31,7 +41,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
   final Connectivity _connectivity = Connectivity();
   StreamSubscription<ConnectivityResult>? _connectivitySubscription;
 
-  AuthProviderForSE() {
+  AuthProviderForSalesMan() {
+    getPackageName();
     otpController = TextEditingController();
     initConnectivity();
   }
@@ -122,8 +133,136 @@ class AuthProviderForSalesMan with ChangeNotifier {
     final Random random = Random();
     return (100000 + random.nextInt(900000)).toString();
   }
+  /// for fixed otp
+  List<String> fixedOtpList = [];
+  void fixedOtpChecking() {
+    fixedOtpList.clear();
+    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (databaseEvent.snapshot.exists) {
+        fixedOtpList.clear();
+        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+        map.forEach((key, value) {
+          fixedOtpList.add(key.toString());
+        });
+        notifyListeners();
+      }
+      notifyListeners();
+    });
 
-  Future<void> sendOTP(BuildContext context) async {
+  }
+  void checkValueForKey(String targetKey, String pin, BuildContext context) {
+    _isLoading = true;
+    notifyListeners();
+    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (databaseEvent.snapshot.exists) {
+        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+
+        map.forEach((key, value) {
+          debugPrint("entered to collection sales man");
+          String keyControllerValue = key.toString();
+          String valueControllerValue = value.toString();
+
+          if (keyControllerValue == targetKey) {
+            debugPrint("entered to targetKey");
+            if (valueControllerValue == pin) {
+              userAuthorizedForSalesMan(mobileController.text, context);
+            }else{
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  backgroundColor: Colors.red,
+                  content: Text("Invalid OTP. Please check your entered code"),
+                ),
+              );
+              _isLoading = false;
+              otpController.clear();
+              notifyListeners();
+            }
+          }
+        });
+      }
+    });
+
+  }
+  String? packageName;
+  Future<void> getPackageName() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    packageName = packageInfo.packageName;
+    notifyListeners();
+    print("${packageName}  packagenameee");
+
+  }
+
+  String staffId="";
+  String staffName="";
+  String staffPhone= "";
+  String staffRegion= "";
+  String staffRegionId="";
+  String staffRoute = "";
+  Future<void> userAuthorizedForSalesMan(String? phoneNumber, BuildContext context) async {
+    print("salesman phone "+phoneNumber!);
+     staffId="";
+     staffName="";
+     staffPhone= "";
+     staffRegion= "";
+     staffRegionId="";
+     staffRoute = "";
+    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
+    SalesmenHomescreenProvider salesmanHomeProvider=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
+    SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+
+    final QuerySnapshot staffSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
+        .get();
+    if (staffSnapshot.docs.isNotEmpty) {
+      debugPrint("exist data "+phoneNumber);
+      Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      prefs.setString('phoneNumber', phoneNumber);
+       staffId= map["STAFF_ID"]??"";
+       staffName= map["STAFF_NAME"]??"";
+       staffPhone= map["STAFF_PHONE_NUMBER"]??"";
+       staffRegion= map["STAFF_REGION"]??"";
+       staffRegionId= map["STAFF_REGION_ID"]??"";
+      prefs.setString('userId', staffId);
+      prefs.setString('userName', staffName);
+      if (map.containsKey('STAFF_ROUTE')) {
+        List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
+        if (staffRouteList.isNotEmpty) {
+          staffRoute = staffRouteList.first.toString();
+
+        }
+      }
+
+      switch(packageName){
+        case "com.spine.salesman":
+          // salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
+
+          DateTime day = DateTime.now();
+          DateTime firstDate = DateTime(day.year, day.month, day.day);
+          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          // salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",firstDate,endDate);
+          salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
+          salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
+          salesmanHomeProvider.toggleModeBuildingList();
+          salesManProvider.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
+          callNextReplacement(NavBarScreen(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,), context);
+          break;
+        default:
+          break;
+      }
+
+
+
+    }else{
+      debugPrint("not exist  "+phoneNumber);
+
+    }
+
+  }
+
+  Future<void> sendOTP(BuildContext context,String mobileNumber) async {
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -167,7 +306,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
 
     final QuerySnapshot adminSnapshot = await db
         .collection("STAFF_DETAILS")
-        .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
+        .where("STAFF_PHONE_NUMBER", isEqualTo: mobileNumber)
         .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
         .get();
 
@@ -188,9 +327,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
       _otp = generatedOTP;
       print("Generated OTP: $_otp"); // Debug print
 
-      String template =
-          "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
-
+      String template = "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
       final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
           '?token=140634824266559c35cb5aa4.81948085'
           '&user_id=76595417'
@@ -199,7 +336,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           '&sender_id=SPINEO'
           '&language=EN'
           '&template=$template'
-          '&contact_numbers=$_mobileNumber');
+          '&contact_numbers=$mobileNumber');
 
       print("API URL: $uri"); // Debug print
 
@@ -211,7 +348,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
         _startTimer();
 
         await db.collection("LOGINS").doc(adminId).set({
-          'MOBILE': _mobileNumber,
+          'MOBILE': mobileNumber,
           'OTP': generatedOTP,
           'DESIGNATION':'Salesman',
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
@@ -226,12 +363,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
             backgroundColor: Colors.green,
           ),
         );
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-              builder: (context) => OtpVerificationScreenSalesMan()),
-        );
+          callNextReplacement(OtpVerificationScreenSalesMan(phone: mobileNumber,), context);
       } else {
         throw Exception('HTTP Error: ${response.statusCode}');
       }
@@ -248,8 +380,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
       notifyListeners();
     }
   }
-
-  Future<void> login(BuildContext context) async {
+  Future<void> verifyOtp(BuildContext context,String mobileNumber) async {
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -266,7 +397,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    if (_mobileNumber.isEmpty) {
+    if (mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Please enter your mobile number"),
@@ -295,16 +426,14 @@ class AuthProviderForSalesMan with ChangeNotifier {
     if (enteredOTP == _otp) {
       try {
         await db.collection("LOGINS").doc(adminId).set({
-          'MOBILE': _mobileNumber,
+          'MOBILE': mobileNumber,
           'OTP': _otp,
           'DESIGNATION':'Salesman',
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
+        userAuthorizedForSalesMan(mobileNumber,context);
 
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => NavBarScreen()),
-        );
+       // callNext(NavBarScreen(userId: '', userName: '', userPhone: '', region: '', regionId: '',), context);
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

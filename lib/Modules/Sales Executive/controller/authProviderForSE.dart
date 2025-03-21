@@ -18,13 +18,19 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Constants/myColors.dart';
+import '../../../updateScreen.dart';
+import '../loginScreen.dart';
+
 class AuthProviderForSE with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
   AuthProviderForSE(){
+    lockApp();
     getPackageName();
+    getAppVersion();
     otpController = TextEditingController();
     initConnectivity();
   }
@@ -197,8 +203,7 @@ class AuthProviderForSE with ChangeNotifier {
       _otp = generatedOTP;
       print("Generated OTP: $_otp"); // Debug print
 
-      String template =
-          "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
+      String template = "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
 
       final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
           '?token=140634824266559c35cb5aa4.81948085'
@@ -308,7 +313,7 @@ class AuthProviderForSE with ChangeNotifier {
           'DESIGNATION': "Sales Executive",
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
-userAuthorized(phoneNumber, context);
+userAuthorizedForSE(phoneNumber, context);
         // Navigator.pushReplacement(
         //   context,
         //   MaterialPageRoute(builder: (context) => BottomNavigation()),
@@ -394,7 +399,6 @@ userAuthorized(phoneNumber, context);
   }
   /// for fixed otp
   List<String> fixedOtpList = [];
-
   void fixedOtpChecking() {
     fixedOtpList.clear();
     mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
@@ -410,7 +414,6 @@ userAuthorized(phoneNumber, context);
     });
 
   }
-
   void checkValueForKey(String targetKey, String pin, BuildContext context) {
     _isLoading = true;
     notifyListeners();
@@ -426,7 +429,7 @@ userAuthorized(phoneNumber, context);
           if (keyControllerValue == targetKey) {
             if (valueControllerValue == pin) {
 
-              userAuthorized(mobileController.text, context);
+              userAuthorizedForSE(mobileController.text, context);
             }else{
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -444,15 +447,31 @@ userAuthorized(phoneNumber, context);
     });
 
   }
+
   String? packageName;
+
   Future<void> getPackageName() async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
     packageName = packageInfo.packageName;
+    notifyListeners();
     print("${packageName}  packagenameee");
 
   }
-  Future<void> userAuthorized(String? phoneNumber, BuildContext context) async {
 
+  String staffEmployeeId="";
+  String staffId= "";
+  String staffName="";
+  String staffPhone= "";
+  String staffRegion= "";
+  String staffRegionId= "";
+
+  Future<void> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
+     staffEmployeeId="";
+     staffId= "";
+     staffName="";
+     staffPhone= "";
+     staffRegion= "";
+     staffRegionId= "";
     debugPrint("ddddddddddd "+phoneNumber!);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
 
@@ -464,17 +483,31 @@ userAuthorized(phoneNumber, context);
     if (staffSnapshot.docs.isNotEmpty) {
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      prefs.setString('phoneNumber', phoneNumber);
+
            String staffId= map["STAFF_ID"]??"";
            String staffName= map["STAFF_NAME"]??"";
            String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
            String staffRegion= map["STAFF_REGION"]??"";
            String staffRegionId= map["STAFF_REGION_ID"]??"";
+            staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
+      prefs.setString('employeeId', staffEmployeeId);
+      prefs.setString('phoneNumber', phoneNumber);
+      prefs.setString('region', staffRegion);
+      prefs.setString('regionId', staffRegionId);
 
+      List<dynamic> salesExecutiveRouteList=[];
+      salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
+          ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
+      salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
+      String staffRoute=salesExecutiveRouteList.first;
                   switch(packageName){
                    case "com.spine.salesexecutive":
                      salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
-                     salesExecutiveProvider.fetchEnquiry(staffId,"SAVED");
+                     DateTime day = DateTime.now();
+                     DateTime firstDate = DateTime(day.year, day.month, day.day);
+                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                     salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
+                     salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                      break;
                    default:
@@ -486,6 +519,114 @@ userAuthorized(phoneNumber, context);
     }
 
   }
+  logOutAlert(BuildContext context,) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    AlertDialog alert = AlertDialog(
+      backgroundColor: Colors.white,
+      scrollable: true,
+      title: const Text(
+        "Do you want to Logout",
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.black),
+                  borderRadius: BorderRadius.circular(
+                    10,
+                  ),
+                ),
+                child: TextButton(
+                    child:
+                    const Text('No', style: TextStyle(color: Colors.black)),
+                    onPressed: () {
+                      finish(context);
+                      // finish(context);
+                    }),
+              ),
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: violet3F9D),
+                  color: violet3F9D,
+                  borderRadius: BorderRadius.circular(
+                    10,
+                  ),
+                ),
+                child: TextButton(
+                    child: const Text(
+                      'Yes',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    onPressed: () async {
+                      SharedPreferences prefs =
+                      await SharedPreferences.getInstance();
+                      prefs.clear();
+                      Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(builder: (context) => LoginScreenForSEApp()),
+                              (Route<dynamic> route) => false);
+                      notifyListeners();
+                    }),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return alert;
+      },
+    );
+  }
+  void lockApp() {
+    mRoot.child("0").onValue.listen((event) {
+      if (event.snapshot.value != null) {
+        Map<dynamic, dynamic> map = event.snapshot.value as Map;
+        List<String> versions = map[!Platform.isIOS ? 'AppVersion' : 'iOSVersion'].toString().split(',');
+        print(versions);
+        print(appVersion.toString()+"app version");
+        if (!versions.contains(appVersion)) {
+          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+          String button = map['BUTTON'].toString();
+          String text = map['TEXT'].toString();
+          runApp(MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Update(
+              ADDRESS: ADDRESS,
+              button: button,
+              text: text,
+            ),
+          ));
+        }
+      }
+    });
+  }
+  String? appVersion;
+  String currentVersion='';
+  String buildNumber="";
+  Future<void> getAppVersion() async {
+    PackageInfo.fromPlatform().then((value) {
+      currentVersion=value.version;
+      buildNumber = value.buildNumber;
+      appVersion=buildNumber;
+
+      print(appVersion.toString()+"edfesappversion");
 
 
+      notifyListeners();
+    });
+
+  }
 }

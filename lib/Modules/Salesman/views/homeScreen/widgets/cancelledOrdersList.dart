@@ -12,7 +12,10 @@ import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CancelledOrdersList extends StatelessWidget {
-  CancelledOrdersList({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  CancelledOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
   List<String> customerType = ["Residence Customer", "Corporate Customer"];
   List<String> customerType2 = ["Shop", "WatchMan"];
   @override
@@ -25,7 +28,7 @@ class CancelledOrdersList extends StatelessWidget {
               Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => CancelSalesDetailsScreenForPhoneOrder()
+                    builder: (context) => CancelSalesDetailsScreenForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)
                   ));
             },
             child: CancelledOrderDetailCard()),

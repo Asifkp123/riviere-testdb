@@ -1,8 +1,20 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
+
+import '../../Admin(web)/models/adminModels.dart';
 
 class CustomerdetailscreenProvider with ChangeNotifier {
+
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+
+
   DateTime? _selectedfromDate; // Default to current date
 
   // Getter
@@ -15,7 +27,6 @@ class CustomerdetailscreenProvider with ChangeNotifier {
   }
 
   DateTime? _selectedToDate; // Default to current date
-
   // Getter
   DateTime? get selectedToDate => _selectedToDate;
 
@@ -144,10 +155,10 @@ class CustomerdetailscreenProvider with ChangeNotifier {
   }
 
   // Add Enquiry
-  int currentIndexEnqu = 0;
+  String currentIndexEnquiry = "";
 
-  void updateIndexCustomerEnqu(int index) {
-    currentIndexEnqu = index;
+  void updateIndexCustomerEnquiry(String  type) {
+    currentIndexEnquiry = type;
     notifyListeners();
   }
 
@@ -226,5 +237,118 @@ class CustomerdetailscreenProvider with ChangeNotifier {
     _selectedCategory = category;
     notifyListeners(); // Notify listeners to rebuild the UI
   }
+
+
+  ///Submit Shift Location Request
+
+  TextEditingController regionCt = TextEditingController();
+  TextEditingController routeCt = TextEditingController();
+  TextEditingController locationCt = TextEditingController();
+  TextEditingController buildingNameCt = TextEditingController();
+  TextEditingController buildingNumberCt = TextEditingController();
+  TextEditingController roomNumberCt = TextEditingController();
+  TextEditingController roadNameCt = TextEditingController();
+  TextEditingController streetNameCt = TextEditingController();
+  TextEditingController floorCt = TextEditingController();
+  TextEditingController remarksCt = TextEditingController();
+
+  Future<void> submitShiftLocation(BuildContext context, String requestId,String customerId,
+      String regionId,String addedById,String addedByPhone,String addedByType,String addedByName) async {
+    try {
+
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        },
+      );
+
+      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+
+
+      final Map<String, dynamic> requestData = {
+        'REQUEST_ID': requestId,
+        'CUSTOMER_ID': customerId,
+        'REGION': adminProvider.selectedBuildingRegion,
+        'REGION_ID':regionId,
+        'ROUTE_NUMBER': adminProvider.selectedBuildingRoute,
+        'LOCATION': adminProvider.selectedBuildingLocation,
+        'STREET_NAME': streetNameCt.text.trim(),
+        'MAIN_ROAD': roadNameCt.text.trim(),
+        'BUILDING_NAME': buildingNameCt.text.trim(),
+        'BUILDING_NUMBER': buildingNumberCt.text.trim(),
+        'FLOOR': floorCt.text.trim(),
+        'ROOM_NUMBER': roomNumberCt.text.trim(),
+        'LOCATION_REMARKS': remarksCt.text.trim(),
+        'REQUEST_STATUS': 'PENDING',
+        'REQUESTED_DATE': DateTime.now(),
+        'ADDED_BY_TYPE':addedByType,
+        'ADDED_BY_NAME':addedByName,
+        'ADDED_BY_PHONE':addedByPhone,
+        'ADDED_BY_ID':addedById
+      };
+
+
+      await db
+          .collection('SHIFT_LOCATION_REQUEST')
+          .doc(requestId)
+          .set(requestData);
+
+
+      Navigator.pop(context);
+
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Shift Location Request send successfully'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      clearLocationFormFields(context);
+
+      Navigator.pop(context);
+    } catch (e) {
+
+      Navigator.pop(context);
+
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error sending shift location request: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      print('Error submitting location shift request: $e');
+    }
+  }
+
+  ///Clear Submit Shift Location Request
+
+  void clearLocationFormFields(BuildContext context) {
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+    streetNameCt.clear();
+    roadNameCt.clear();
+    regionCt.clear();
+    adminProvider.updateBuildingRegion('');
+    adminProvider.updateBuildingRoute('');
+    adminProvider.updateBuildingLocation('');
+    routeCt.clear();
+    locationCt.clear();
+    buildingNameCt.clear();
+    buildingNumberCt.clear();
+    floorCt.clear();
+    roomNumberCt.clear();
+    remarksCt.clear();
+    locationCt.clear();
+    routeCt.clear();
+    notifyListeners();
+  }
+
+
+
 }
 

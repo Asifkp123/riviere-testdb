@@ -1,29 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/SalesmanOrdersCard.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
+import '../../../../../Widgets/searchBar_Widget.dart';
+import '../../../../Sales Executive/views/homeScreen/salesDetailsScreenForHomeScreenTabSalesCustomers.dart';
+import '../../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import '../../../widgets/CustomerDetailCardForEnquiries.dart';
 
-class Salesmanenqirieslist extends StatelessWidget {
-  Salesmanenqirieslist({super.key});
-  final List<String> customerType = [
-    'Residence Customer',
-    'Corparate Customer',
-    'Watchman',
-    'Shop',
-  ];
+class SalesmanEnquiriesList extends StatelessWidget {
+  String userId,userName,userPhone,region,regionId;
+  SalesmanEnquiriesList({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return ListView(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            // Building Icon and Text
             SizedBox(
               child: Row(
                 children: [
@@ -41,7 +46,7 @@ class Salesmanenqirieslist extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(
+            const SizedBox(
               width: 7,
             ),
 
@@ -62,7 +67,7 @@ class Salesmanenqirieslist extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(
+            const SizedBox(
               width: 7,
             ),
             SizedBox(
@@ -82,7 +87,7 @@ class Salesmanenqirieslist extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(
+            const SizedBox(
               width: 7,
             ),
             SizedBox(
@@ -103,34 +108,123 @@ class Salesmanenqirieslist extends StatelessWidget {
             )),
           ],
         ),
-        sizedBoxHT15,
-        ListView.separated(
-            shrinkWrap: true,
-            physics: NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) => InkWell(
-                  onTap: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              CustomerDetailsScreenForSalesmanForEnqiries(
-                            showEditButton: true,
-
-                                // CustomerDetailsScreenForSalesman /// previous page
-
-                          ),
-                        ),
-
-                    );
+        Consumer<SalesExecutiveProvider>(
+            builder: (context12,salesExPro,child) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 10),
+                child: SearchBar_Widget(
+                  label: 'Search',
+                  controller: salesExPro.homeSearchController,
+                  onChanged: (text) {
+                    salesExPro.searchEnquiriesList(text);
                   },
-                  child: Salesmanorderscard(
-                      showRedGreenIcon: false,
-                      customerType: customerType[index]),
+                  suffixIcon: salesExPro.isSearching
+                      ? IconButton(
+                    icon: const Icon(Icons.close, color: blue3F9D),
+                    onPressed: () {
+                      salesExPro.clearTextField();
+                    },
+                  )
+                      : null,
                 ),
-            separatorBuilder: (context, index) => SizedBox(
-                  height: 14,
-                ),
-            itemCount: customerType.length),
+              );
+            }),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Expanded(
+              flex: 1,
+              child: Consumer<SalesExecutiveProvider>(
+                  builder: (context32,salesExProvider,child) {
+                    return  Padding(
+                      padding: const EdgeInsets.only(right: 0,left: 3),
+                      child: CalendarDateTextFieldWidget(
+                        controller:salesExProvider.customerFromDateCt,
+                        label:salesExProvider.customerFromDateCt.text.isEmpty?'From Date':'',
+                        iconColor: black0000,
+                        onPressed: () {
+                        salesExProvider.customerFilterDateWise(context,"FROM_DATE","SAVED",userId,salesExProvider.selectedRoute,regionId,'salesMan');
+                      },
+                      ),
+                    );
+                  }
+              ),
+            ),
+            Expanded(
+              flex: 1,
+              child: Consumer<SalesExecutiveProvider>(
+                  builder: (context02,salesExProv,child) {
+                    return Padding(
+                      padding: const EdgeInsets.only(left: 5,right: 10),
+                      child: CalendarDateTextFieldWidget(
+                        controller:salesExProv.customerToDateCt,
+                        label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
+                        iconColor: black0000, onPressed: () {
+                        salesExProv.customerFilterDateWise(context,"TO_DATE","SAVED",userId,salesExProv.selectedRoute,regionId,'salesMan');
+                      },
+                      ),
+                    );
+                  }
+              ),
+            ),
+          ],
+        ),
+        sizedBoxHT10,
+        Consumer2<SalesExecutiveProvider,MainProvider>(
+          builder: (context23,salesExPro,mainPro,child) {
+            return salesExPro.isHomeListLoading?
+            Image.asset('assets/loading.gif', scale: 4.5,):
+            salesExPro.filterEnquiriesList.isEmpty?SizedBox(
+              height: height/2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+                  Text_Widget(
+                    text: "No Enquiries yet!",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+
+                ],
+              ),
+            ): ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                separatorBuilder: (context, index) => const SizedBox(height: 14,),
+                itemCount:salesExPro.filterEnquiriesList.length,
+                itemBuilder: (context89, index) {
+                  var item =salesExPro.filterEnquiriesList[index];
+                  return InkWell(
+                    onTap: () {
+                      salesExPro.clearPickUpControllers();
+                      mainPro.toggleDismiss();
+                      salesExPro.setFollowupNotRequired(false);
+                      salesExPro.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                        if (customerDetailsModel != null) {
+                          if(item.enquiryStatus!="SALE"){
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                          }else{
+                            callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
+                            salesExPro.downloadLoaderOff();
+                          }
+
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Customer details not found'))
+                          );
+                        }
+                      });
+                    },
+                    child: SalesmanOrderCard(enquiry: item,),
+                  );
+                },
+
+            );
+          }
+        ),
       ],
     );
   }

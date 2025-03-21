@@ -9,9 +9,13 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
 
 class CancelSalesDetailsScreen extends StatelessWidget {
-  CancelSalesDetailsScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  CancelSalesDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +38,7 @@ class CancelSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT5,
               Container(
                 margin: EdgeInsets.only(top: 16),
@@ -132,7 +136,10 @@ class CancelSalesDetailsScreen extends StatelessWidget {
 }
 
 class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
-  CancelSalesDetailsScreenForBuilding({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  CancelSalesDetailsScreenForBuilding({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +162,7 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT5,
               Container(
                 margin: EdgeInsets.only(top: 16),
@@ -253,7 +260,10 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
 }
 
 class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
-  CancelSalesDetailsScreenForPhoneOrder({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  CancelSalesDetailsScreenForPhoneOrder({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +286,7 @@ class CancelSalesDetailsScreenForPhoneOrder extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(),
+              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT5,
               Container(
                 margin: EdgeInsets.only(top: 16),

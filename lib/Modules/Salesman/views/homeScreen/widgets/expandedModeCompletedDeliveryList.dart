@@ -14,8 +14,12 @@ import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ExpandedModeCompletedDeliveryList extends StatelessWidget {
+  String addedById;
+  String addedByName;
+  String addedByPhone;
   ExpandedModeCompletedDeliveryList({
     super.key,
+    required this.addedById,required this.addedByName,required this.addedByPhone
   });
   final List<String> demoImage = [
     'assets/icons/person.png',
@@ -45,7 +49,9 @@ class ExpandedModeCompletedDeliveryList extends StatelessWidget {
                     showFloorToggleButton: false,
                     showDeliveryButton: false,
                     locationName: buildingNames[index],
-                    bottleCount: '100'),
+                    bottleCount: '100',
+                  addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                ),
                 sizedBoxHT10,
                 FloorCard(floorCount: "1", bottleCount: "50"),
                 sizedBoxHT10,
@@ -58,7 +64,7 @@ class ExpandedModeCompletedDeliveryList extends StatelessWidget {
                               context,
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    CompletedSalesDetailsScreen(),
+                                    CompletedSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                               ));
                         },
                         child: CompletedOrderDetailCard2(
@@ -78,7 +84,7 @@ class ExpandedModeCompletedDeliveryList extends StatelessWidget {
                               context,
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    CompletedSalesDetailsScreen(),
+                                    CompletedSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                               ));
                         },
                         child: CompletedOrderDetailCard2(

@@ -8,8 +8,12 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'Driver_provider.dart';
 
 class AuthProviderForDriver with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -249,7 +253,7 @@ class AuthProviderForDriver with ChangeNotifier {
     }
   }
 
-  Future<void> login(BuildContext context) async {
+  Future<void> login(BuildContext context,String addedById,String addedByName,String addedByPhone) async {
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -301,30 +305,38 @@ class AuthProviderForDriver with ChangeNotifier {
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => NavBarScreen_Driver()),
-        );
+        final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+        bool loginSuccess = await driverProvider.checkDriverLogin(context);
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setString('staff_phone', _mobileNumber);
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Login successful!"),
-            backgroundColor: Colors.green,
-          ),
-        );
+        if (loginSuccess) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => NavBarScreen_Driver(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)),
+          );
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Login successful!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Driver details not found!"),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       } catch (e) {
         print("Error updating login data: $e");
       }
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Invalid OTP. Please try again."),
-          backgroundColor: Colors.red,
-        ),
-      );
     }
     _isLoading = false;
     notifyListeners();
+
   }
 
   void startSmsListener() async {

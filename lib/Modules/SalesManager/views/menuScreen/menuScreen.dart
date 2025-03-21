@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -8,6 +9,7 @@ import 'package:riviere/Modules/SalesManager/views/drivers/drivers_main_screen.d
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../Customer Care Manager(web)/views/newCustomers.dart';
+import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import 'new_customers.dart';
 
 class MenuScreen extends StatelessWidget {
@@ -15,6 +17,8 @@ class MenuScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final admin = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
     return Scaffold(
         backgroundColor: whiteF7F7,
         body: Padding(
@@ -38,16 +42,29 @@ class MenuScreen extends StatelessWidget {
                   scale: 4.5,
                   onPressed: () {
                     Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => DriversMainScreen(),
-                        ));
-                  }),
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) {
+                          if (admin.driverList.isEmpty) {
+                            admin.getDriver("Abu Dhabi"
+                            );
+                          }
+                          return DriversMainScreen();
+                        },
+                      ),
+                    );
+                  }
+
+              ),
               sizedBoxHT10,
               ListContainer(
                   text: "New Customers",
                   icon: "assets/icons/user-group.png",
                   onPressed: () {
+                    admin.getSalesExecutiveNames();
+                    admin.getRouteNumbers();
+                    admin.clearAllSelections();
+                    admin.getSalesExecutiveCustomerDetails();
                     callNext(NewCustomersForSalesManager(), context);
                   })
             ],

@@ -10,7 +10,6 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/tabbars.dart';
 
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../controllers/databaseFuctionsController.dart';
 import '../../models/adminModels.dart';
 import 'StaffDetailsScreen.dart';
 
@@ -189,15 +188,14 @@ class EmployeeDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
         builder: (BuildContext context, BoxConstraints constraints) {
-      return Consumer<AdminProvider>(
-          builder: (context1, staffDetails, child) {
+      return Consumer<AdminProvider>(builder: (context1, staffDetails, child) {
         return staffDetails.filteredStaffList.isNotEmpty
             ? GridView.builder(
                 itemCount: staffDetails.filteredStaffList.length,
                 shrinkWrap: true,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
-                    mainAxisExtent: 190,
+                    mainAxisExtent: 180,
                     mainAxisSpacing: 16,
                     crossAxisSpacing: 16),
                 itemBuilder: (context, index) {
@@ -215,18 +213,23 @@ class EmployeeDetailScreen extends StatelessWidget {
                     },
                     child: InkWell(
                       onTap: () {
-                        Future.microtask((){
+                        Future.microtask(() {
                           staffDetails.updateRoutes(staff.staffRoute);
                           staffDetails.setSelectedJobRole(staff.staffJobRole);
                           // staffDetails.setSelectedRegion(staff.staffRegion);
                           staffDetails.setDetailsPageRegion(staff.staffRegion);
-                          staffDetails.staffEmployeeIdController.text = staff.staffEmployeeId;
-                          staffDetails.staffRoteController.text = staff.staffRoute.join(", ");
-                          staffDetails.staffNameController.text = staff.staffName;
-                          staffDetails.staffPhoneNumberController.text = staff.staffPhoneNumber;
-                          staffDetails.staffWhatsappController.text = staff.staffWhatsappNumber;
-                          staffDetails.staffEmiratesIdController.text = staff.staffEmiratesId;
-
+                          staffDetails.staffEmployeeIdController.text =
+                              staff.staffEmployeeId;
+                          staffDetails.staffRoteController.text =
+                              staff.staffRoute.join(", ");
+                          staffDetails.staffNameController.text =
+                              staff.staffName;
+                          staffDetails.staffPhoneNumberController.text =
+                              staff.staffPhoneNumber;
+                          staffDetails.staffWhatsappController.text =
+                              staff.staffWhatsappNumber;
+                          staffDetails.staffEmiratesIdController.text =
+                              staff.staffEmiratesId;
                         });
 
                         Future.delayed(Duration(milliseconds: 100), () {
@@ -242,8 +245,8 @@ class EmployeeDetailScreen extends StatelessWidget {
                         });
                       },
                       child: Container(
-                        padding: const EdgeInsets.all(8),
-                        margin: EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        //margin: EdgeInsets.only(bottom: 10),
                         decoration: BoxDecoration(
                           color: backgroundColor,
                           borderRadius: BorderRadius.circular(14),
@@ -257,39 +260,50 @@ class EmployeeDetailScreen extends StatelessWidget {
                                   width: 100,
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(17),
-                                    child: staff.staffImage != null && staff.staffImage.isNotEmpty
+                                    child: staff.staffImage != null &&
+                                            staff.staffImage.isNotEmpty
                                         ? Image.network(
-                                      staff.staffImage,
-                                      fit: BoxFit.contain,
-                                      loadingBuilder: (context, child, loadingProgress) {
-                                        if (loadingProgress == null) return child;
-                                        return Center(
-                                          child: CircularProgressIndicator(
-                                            value: loadingProgress.expectedTotalBytes != null
-                                                ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
-                                                : null,
-                                          ),
-                                        );
-                                      },
-                                      errorBuilder: (context, error, stackTrace) {
-                                        print("Error loading image for staff ${staff.staffName}: $error");
-                                        return Image.asset(
-                                          "assets/images/Ahsan.png",
-                                          fit: BoxFit.cover,
-                                        );
-                                      },
-                                    )
+                                            "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${staff.staffImage}",
+                                            fit: BoxFit.contain,
+                                            loadingBuilder: (context, child,
+                                                loadingProgress) {
+                                              if (loadingProgress == null)
+                                                return child;
+                                              return Center(
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  value: loadingProgress
+                                                              .expectedTotalBytes !=
+                                                          null
+                                                      ? loadingProgress
+                                                              .cumulativeBytesLoaded /
+                                                          loadingProgress
+                                                              .expectedTotalBytes!
+                                                      : null,
+                                                ),
+                                              );
+                                            },
+                                            errorBuilder:
+                                                (context, error, stackTrace) {
+                                              print(
+                                                  "Error loading image for staff ${staff.staffName}: $error");
+                                              return Image.asset(
+                                                "assets/images/Ahsan.png",
+                                                fit: BoxFit.cover,
+                                              );
+                                            },
+                                          )
                                         : Image.asset(
-                                      "assets/images/Ahsan.png",
-                                      fit: BoxFit.cover,
-                                    ),
+                                            "assets/images/Ahsan.png",
+                                            fit: BoxFit.cover,
+                                          ),
                                   ),
                                 ),
-
                                 sizedBoxWT5,
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Row(
                                         mainAxisAlignment:
@@ -302,11 +316,10 @@ class EmployeeDetailScreen extends StatelessWidget {
                                             color: black1111,
                                           ),
                                           Text_Widget(
-                                                  text: staff.staffJobRole,
-                                                  fontSize: 14,
-                                                  fontweight: wt400,
+                                            text: staff.staffJobRole,
+                                            fontSize: 14,
+                                            fontweight: wt400,
                                           )
-
                                         ],
                                       ),
                                       Row(
@@ -331,8 +344,8 @@ class EmployeeDetailScreen extends StatelessWidget {
                                                         ),
                                                       ),
                                                       TextSpan(
-                                                        text:
-                                                            staff.staffEmployeeId,
+                                                        text: staff
+                                                            .staffEmployeeId,
                                                         style:
                                                             GoogleFonts.poppins(
                                                           fontSize: 12,
@@ -397,11 +410,15 @@ class EmployeeDetailScreen extends StatelessWidget {
                                         height: 30,
                                         child: Consumer<AdminProvider>(builder:
                                             (context2, adminProvider, child) {
-                                          return Consumer<
-                                                  DatabaseFunctionProvider>(
-                                              builder: (context1, routeProvider, child) {
-                                                List<RouteDetails> filteredRoutes = routeProvider.routeDetailsList
-                                                    .where((route) => staff.staffRouteId.contains(route.routeId))
+                                          return Consumer<AdminProvider>(
+                                              builder: (context1, routeProvider,
+                                                  child) {
+                                            List<RouteDetails> filteredRoutes =
+                                                routeProvider.routeDetailsList
+                                                    .where((route) => staff
+                                                        .staffRouteId
+                                                        .contains(
+                                                            route.routeId))
                                                     .toList();
                                             return ListView.builder(
                                               scrollDirection: Axis.horizontal,
@@ -411,8 +428,9 @@ class EmployeeDetailScreen extends StatelessWidget {
                                                 final route =
                                                     filteredRoutes[index];
                                                 return Padding(
-                                                  padding: const EdgeInsets.only(
-                                                      left: 5),
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          left: 5),
                                                   child: Container(
                                                     padding: const EdgeInsets
                                                         .symmetric(
@@ -500,37 +518,4 @@ class EmployeeDetailScreen extends StatelessWidget {
       });
     });
   }
-
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

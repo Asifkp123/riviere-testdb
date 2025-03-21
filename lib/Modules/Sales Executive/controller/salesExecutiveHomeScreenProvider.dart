@@ -145,25 +145,13 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
     }
   }
 
-  TextEditingController textController = TextEditingController();
 
   bool isTextFieldNotEmpty = false;
-  void updateTextField(String text) {
-    isTextFieldNotEmpty = text.isNotEmpty;
-    notifyListeners();
-  }
 
-  bool isTextFieldIsActivated = false;
-  void showSearchFilters() {
-    isTextFieldIsActivated = true;
-    notifyListeners();
-  }
 
-  void clearTextField() {
-    textController.clear();
-    isTextFieldNotEmpty = false;
-    notifyListeners();
-  }
+
+
+
 
   int _depositCount = 0;
   int _saleCount = 0;
@@ -353,51 +341,41 @@ class SalesExecutiveHomeScreenProvider with ChangeNotifier {
 
   ///for customer
   String _selectedCategory = "Customers";
-  String _selectedContainer = "";
-  TextEditingController _searchController = TextEditingController();
-
   String get selectedCategory => _selectedCategory;
-  String get selectedContainer => _selectedContainer;
-  TextEditingController get searchController => _searchController;
-  bool get isSearching => _searchController.text.isNotEmpty;
-
-  void onContainerSelected(String container) {
-    _selectedContainer = container;
-    notifyListeners();
-  }
-
   void onCategorySelected(String category) {
     _selectedCategory = category;
     notifyListeners();
   }
 
-  void clearContainer() {
-    _selectedContainer = "";
-    _searchController.clear();
-    // isTextFieldIsActivated = false;
-    notifyListeners();
-  }
+
 
   // date Picker for sales Report DashBoard
 
-  final TextEditingController datePickerDashBoardController =
-      TextEditingController();
+  final TextEditingController datePickerDashBoardController = TextEditingController();
 
   DateTime _selectedDate = DateTime.now();
 
   DateTime get selectedDate => _selectedDate;
 
+  updateDateController(String text){
+    datePickerDashBoardController.text =text;
+
+  }
   void updateDate(DateTime newDate) {
     _selectedDate = newDate;
     notifyListeners();
   }
 
-  bool _isDashBoardContainerVisible = false;
+  bool isDashBoardContainerVisible = false;
 
-  bool get isDashBoardContainerVisible => _isDashBoardContainerVisible;
+notifyDateCt(){
+  datePickerDashBoardController.clear();
+  print("notyddddddddddddd");
+  notifyListeners();
 
-  void toggleDashBoardContainerVisibility() {
-    _isDashBoardContainerVisible = !_isDashBoardContainerVisible;
+}
+  void toggleDashBoardContainerVisibility(bool value) {
+    isDashBoardContainerVisible = value;
     notifyListeners();
   }
 

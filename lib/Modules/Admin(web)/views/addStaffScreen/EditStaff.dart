@@ -15,11 +15,9 @@ import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
-import '../../controllers/databaseFuctionsController.dart';
 import '../homeScreen/home_screen.dart';
 
 class StaffEditPage extends StatelessWidget {
-
   final String staffId;
   final String staffImage;
   final String staffRegion;
@@ -36,7 +34,6 @@ class StaffEditPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: AppBar(
@@ -58,549 +55,596 @@ class StaffEditPage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Consumer<AdminProvider>(
-                    builder: (context, staffValue, child) {
+                      builder: (context, staffValue, child) {
+                    // Initialize routes  page loads........
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      final adminProvider =
+                          Provider.of<AdminProvider>(context, listen: false);
+                      final databaseProvider =
+                          Provider.of<AdminProvider>(context, listen: false);
 
-                      // Initialize routes  page loads........
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-                        final databaseProvider = Provider.of<DatabaseFunctionProvider>(context, listen: false);
+                      // Initialize region only if empty
+                      if (adminProvider.selectedRegion.isEmpty) {
+                        adminProvider.setSelectedRegion(staffRegion);
+                        databaseProvider
+                            .updateRegionForAddCustomer(staffRegion);
 
-                        // Initialize region only if empty
-                        if (adminProvider.selectedRegion.isEmpty) {
-                          adminProvider.setSelectedRegion(staffRegion);
-                          databaseProvider.updateRegion(staffRegion);
-
-                          // Initialize routes ONLY on first load
-                          if (adminProvider.selectedRoutes.isEmpty && staffRoute.isNotEmpty) {
-                            adminProvider.updateRoutes(staffRoute.split(","));
-                          }
+                        // Initialize routes ONLY on first load
+                        if (adminProvider.selectedRoutes.isEmpty &&
+                            staffRoute.isNotEmpty) {
+                          adminProvider.updateRoutes(staffRoute.split(","));
                         }
-                      });
+                      }
+                    });
 
-                      return Column(
-                        children: [
-                          Container(
+                    return Column(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            color: Colors.white,
+                          ),
+                          height: 120,
+                          width: 120,
+                          child: Center(
+                            child: staffValue.selectedStaffImage != null
+                                ? ClipRRect(
+                                    borderRadius: BorderRadius.circular(30),
+                                    child: Image.memory(
+                                      staffValue.selectedStaffImage!,
+                                      width: 120,
+                                      height: 120,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  )
+                                : staffImage.isNotEmpty
+                                    ? ClipRRect(
+                                        borderRadius: BorderRadius.circular(30),
+                                        child: Image.network(
+                                          "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$staffImage",
+                                          width: 120,
+                                          height: 120,
+                                          fit: BoxFit.cover,
+                                          errorBuilder:
+                                              (context, error, stackTrace) =>
+                                                  Icon(
+                                            Icons.person,
+                                            size: 55,
+                                            color: greyEAED,
+                                          ),
+                                        ),
+                                      )
+                                    : Icon(
+                                        Icons.person,
+                                        size: 55,
+                                        color: greyEAED,
+                                      ),
+                          ),
+                        ),
+                        SizedBox(height: 15),
+                        InkWell(
+                          onTap: () async {
+                            await staffValue.pickStaffImage(context);
+                          },
+                          child: Container(
+                            width: 130,
+                            padding: EdgeInsets.symmetric(
+                                vertical: 8, horizontal: 10),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
+                              border: Border.all(color: greyDADA, width: .5),
+                              borderRadius: BorderRadius.circular(8),
                               color: Colors.white,
                             ),
-                            height: 120,
-                            width: 120,
                             child: Center(
-                              child: staffValue.selectedStaffImage != null
-                                  ? ClipRRect(
-                                borderRadius: BorderRadius.circular(30),
-                                child: Image.memory(
-                                  staffValue.selectedStaffImage!,
-                                  width: 120,
-                                  height: 120,
-                                  fit: BoxFit.cover,
-                                ),
-                              )
-                                  : staffImage.isNotEmpty
-                                  ? ClipRRect(
-                                borderRadius: BorderRadius.circular(30),
-                                child: Image.network(
-                                  staffImage,
-                                  width: 120,
-                                  height: 120,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) => Icon(
-                                    Icons.person,
-                                    size: 55,
-                                    color: greyEAED,
+                              child: Text_Widget(
+                                text: 'Upload Photo',
+                                fontSize: 14,
+                                fontweight: wt500,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 8.0),
+                                    child: RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: 'Job Role ',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey[600],
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: '*',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.red,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              )
-                                  : Icon(
-                                Icons.person,
-                                size: 55,
-                                color: greyEAED,
-                              ),
-                            ),
-                          ),
-
-                          SizedBox(height: 15),
-                          InkWell(
-                            onTap: () async {
-                              await staffValue.pickStaffImage(context);
-                            },
-                            child: Container(
-                              width: 130,
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 8, horizontal: 10),
-                              decoration: BoxDecoration(
-                                border: Border.all(color: greyDADA, width: .5),
-                                borderRadius: BorderRadius.circular(8),
-                                color: Colors.white,
-                              ),
-                              child: Center(
-                                child: Text_Widget(
-                                  text: 'Upload Photo',
-                                  fontSize: 14,
-                                  fontweight: wt500,
-                                  color: blue3F9D,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 16),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 8.0),
-                                      child: RichText(
-                                        text: TextSpan(
-                                          children: [
-                                            TextSpan(
-                                              text: 'Job Role ',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.grey[600],
-                                              ),
-                                            ),
-                                            TextSpan(
-                                              text: '*',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.red,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
+                                  SizedBox(height: 1),
+                                  Container(
+                                    height: 59,
+                                    width: 500,
+                                    margin: EdgeInsets.symmetric(horizontal: 4),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 3, vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
                                     ),
-                                    SizedBox(height: 1),
-                                    Container(
-                                      height: 59,
-                                      width: 500,
-                                      margin: EdgeInsets.symmetric(horizontal: 4),
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 3, vertical: 8),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(14),
-                                      ),
-                                      child: Consumer<DatabaseFunctionProvider>(
-                                          builder: (context1,value,child) {
-                                            return Consumer<AdminProvider>(
-                                              builder:
-                                                  (context, categoryProvider, child) {
-                                                return DropdownButtonHideUnderline(
-                                                  child: DropdownButton<String>(
-                                                    value: value.jobRollModelList.map((e) => e.jobRollTitle).contains(categoryProvider.selectedJobRole)
-                                                        ? categoryProvider.selectedJobRole
-                                                        : null,
-                                                    hint: Text("Select JobRole",
-                                                        style: TextStyle(
-                                                            color: Colors.black)),
-                                                    items: value
-                                                        .jobRollModelList
-                                                        .map((region) {
-                                                      return DropdownMenuItem<String>(
-                                                        value: region.jobRollTitle,
-                                                        child: Text(region.jobRollTitle,
-                                                            style: TextStyle(
-                                                                fontSize: 16,
-                                                                color: Colors.black)),
-                                                      );
-                                                    }).toList(),
-                                                    onChanged: (value) {
-                                                      categoryProvider.updateJobRole(value!);
-                                                    },
-                                                    icon: Icon(
-                                                        Icons
-                                                            .keyboard_arrow_down_outlined,
-                                                        color: Colors.black),
-                                                  ),
-                                                );
-                                              },
-                                            );
-                                          }
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 8.0),
-                                      child: RichText(
-                                        text: TextSpan(
-                                          children: [
-                                            TextSpan(
-                                              text: 'Region',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.grey[600],
-                                              ),
-                                            ),
-                                            TextSpan(
-                                              text: '*',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.red,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(height: 1),
-                                    Container(
-                                      height: 59,
-                                      width: 500,
-                                      margin: EdgeInsets.symmetric(horizontal: 4),
-                                      padding: EdgeInsets.symmetric(vertical: 3, horizontal: 8),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(14),
-                                      ),
-                                      child: Consumer<AdminProvider>(
-                                        builder: (context, adminProvider, child) {
+                                    child: Consumer<AdminProvider>(
+                                        builder: (context1, value, child) {
+                                      return Consumer<AdminProvider>(
+                                        builder:
+                                            (context, categoryProvider, child) {
                                           return DropdownButtonHideUnderline(
                                             child: DropdownButton<String>(
-                                              value: adminProvider.selectedRegion.isNotEmpty
-                                                  ? adminProvider.selectedRegion
+                                              value: value.jobRollModelList
+                                                      .map(
+                                                          (e) => e.jobRollTitle)
+                                                      .contains(categoryProvider
+                                                          .selectedJobRole)
+                                                  ? categoryProvider
+                                                      .selectedJobRole
                                                   : null,
-                                              hint: Text("Select Region",
-                                                  style: TextStyle(color: Colors.black)),
-                                              items: adminProvider.regionModelList.map((region) {
+                                              hint: Text("Select JobRole",
+                                                  style: TextStyle(
+                                                      color: Colors.black)),
+                                              items: value.jobRollModelList
+                                                  .map((region) {
                                                 return DropdownMenuItem<String>(
-                                                  value: region.regionName,
+                                                  value: region.jobRollTitle,
                                                   child: Text(
-                                                      region.regionName,
-                                                      style: TextStyle(fontSize: 16, color: Colors.black)
-                                                  ),
+                                                      region.jobRollTitle,
+                                                      style: TextStyle(
+                                                          fontSize: 16,
+                                                          color: Colors.black)),
                                                 );
                                               }).toList(),
                                               onChanged: (value) {
-                                                if (value != null) {
-                                                  adminProvider.updateRegion(value, context);
-                                                }
+                                                categoryProvider
+                                                    .updateJobRole(value!);
                                               },
-                                              icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+                                              icon: Icon(
+                                                  Icons
+                                                      .keyboard_arrow_down_outlined,
+                                                  color: Colors.black),
                                             ),
                                           );
                                         },
-                                      ),
-                                    ),
-
-                                  ],
-                                ),
+                                      );
+                                    }),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                          SizedBox(height: 14),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: buildTextFieldAddStaff(
-                                  'Employee ID',
-                                  'Enter employee id',
-                                  staffValue.staffEmployeeIdController,
-                                ),
-                              ),
-                              SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 8.0),
-                                      child: RichText(
-                                        text: TextSpan(
-                                          children: [
-                                            TextSpan(
-                                              text: 'Route',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.grey[600],
-                                              ),
-                                            ),
-                                            TextSpan(
-                                              text: '*',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: Colors.red,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(height: 1),
-                                    Container(
-                                      height: 59,
-                                      width: 500,
-                                      margin: EdgeInsets.symmetric(horizontal: 4),
-                                      padding: EdgeInsets.symmetric(
-                                          vertical: 3, horizontal: 3),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(14),
-                                      ),
-                                      child: Consumer<DatabaseFunctionProvider>(
-                                        builder: (context, databaseProvider, child) {
-                                          return Consumer<AdminProvider>(
-                                            builder: (context, adminProvider, child) {
-                                              // Filter routes based on selected region
-                                              List<String> filteredRoutes = databaseProvider.routeDetailsList
-                                                  .where((route) => route.region == adminProvider.selectedRegion)
-                                                  .map((route) => route.routeNo)
-                                                  .toList();
-
-                                              return Container(
-
-                                                width: 500,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  borderRadius: BorderRadius.circular(14),
-                                                ),
-                                                child: Padding(
-                                                  padding: const EdgeInsets.symmetric(vertical: 4),
-                                                  child: MultiSelectDialogField(
-
-                                                    items: filteredRoutes
-                                                        .map((routeNo) => MultiSelectItem<String>(routeNo, routeNo))
-                                                        .toList(),
-                                                    initialValue: adminProvider.selectedRoutes,
-                                                    title: Text("Select Routes"),
-                                                    buttonText: Text(
-                                                      adminProvider.selectedRoutes.isNotEmpty
-                                                          ? adminProvider.selectedRoutes.join(", ")
-                                                          : "Select Routes",
-                                                      style: TextStyle(color: Colors.black,fontSize: 16),
-                                                      overflow: TextOverflow.ellipsis,
-                                                    ),
-                                                    onConfirm: (values) {
-                                                      adminProvider.updateRoutes(values.cast<String>());
-                                                    },
-                                                    chipDisplay: MultiSelectChipDisplay.none(),
-                                                    decoration: BoxDecoration(),
-                                                    buttonIcon: Icon(Icons.keyboard_arrow_down_sharp, color: Colors.black),
-                                                    dialogWidth: MediaQuery.of(context).size.width * 0.3,
-                                                    dialogHeight: MediaQuery.of(context).size.height * 0.3,
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                          );
-                                        },
-                                      ),
-
-
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 14),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: buildTextFieldAddStaffValidator(
-                                  'Staff Name',
-                                  'Enter staff name',
-                                  staffValue.staffNameController,
-                                  isInteger: false,
-                                ),
-                              ),
-                              SizedBox(width: 16),
-                              Expanded(
-                                child: buildTextFieldAddStaff(
-                                  'Emirates ID',
-                                  'Enter emirates id',
-                                  staffValue.staffEmiratesIdController,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 14),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: buildTextFieldAddStaff(
-                                  'Phone Number',
-                                  'Enter phone number',
-                                  staffValue.staffPhoneNumberController,
-                                ),
-                              ),
-                              const SizedBox(width: 35),
-
-                              // Radio Button with Label
-                              Expanded(
-                                child: Consumer<AdminProvider>(
-                                  builder: (context, staffProvider, child) {
-                                    return Row(
-                                      children: [
-                                        Text( staffProvider.isDeactivated?
-                                        "Deactivated Customer":"Deactivate Customer",
-                                          style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w500,
-                                              color: Colors.red),
-                                        ),
-                                        sizedBoxWT30,
-                                        GestureDetector(
-                                          onTap: () {
-                                            showDeactivationDialog(
-                                                context, staffProvider, staffId);
-                                          },
-                                          child: Container(
-                                            margin:
-                                            const EdgeInsets.only(left: 8),
-                                            width: 24,
-                                            height: 24,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: staffProvider.isDeactivated
-                                                  ? Colors.red
-                                                  : Colors.white,
-                                              border: Border.all(
-                                                color: Colors.red,
-                                                width: 2,
-                                              ),
-                                            ),
-                                            child: staffProvider.isDeactivated
-                                                ? const Icon(
-                                              Icons.check,
-                                              size: 16,
-                                              color: Colors.white,
-                                            )
-                                                : null,
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                ),
-                              )
-                            ],
-                          ),
-                          SizedBox(height: 14),
-                          Consumer<AdminProvider>(
-                            builder: (context, value, child) {
-                              return Row(
+                            ),
+                            SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Transform.scale(
-                                    scale: 0.9,
-                                    child: Checkbox(
-                                      value: value.isSameAsMobileTwo,
-                                      onChanged: (bool? value1) {
-                                        value.toggleSameAsMobileTwo(value1!);
-                                        if (value1) {
-                                          staffValue
-                                              .staffWhatsappController.text =
-                                              staffValue
-                                                  .staffPhoneNumberController
-                                                  .text;
-                                        } else {
-                                          staffValue.staffWhatsappController
-                                              .clear();
-                                        }
-                                      },
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(4.0),
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 8.0),
+                                    child: RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: 'Region',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey[600],
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: '*',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.red,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      activeColor: blue3F9D,
-                                      checkColor: Colors.white,
-                                      side: BorderSide(color: grey9F9F),
                                     ),
                                   ),
-                                  Text('WhatsApp number same as above',
-                                      style: GoogleFonts.poppins(
-                                        textStyle: TextStyle(
-                                          color: black0000,
-                                          fontWeight: wt500,
-                                          fontSize: font12,
-                                        ),
-                                      )),
+                                  SizedBox(height: 1),
+                                  Container(
+                                    height: 59,
+                                    width: 500,
+                                    margin: EdgeInsets.symmetric(horizontal: 4),
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: 3, horizontal: 8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: Consumer<AdminProvider>(
+                                      builder: (context, adminProvider, child) {
+                                        return DropdownButtonHideUnderline(
+                                          child: DropdownButton<String>(
+                                            value: adminProvider
+                                                    .selectedRegion.isNotEmpty
+                                                ? adminProvider.selectedRegion
+                                                : null,
+                                            hint: Text("Select Region",
+                                                style: TextStyle(
+                                                    color: Colors.black)),
+                                            items: adminProvider.regionModelList
+                                                .map((region) {
+                                              return DropdownMenuItem<String>(
+                                                value: region.regionName,
+                                                child: Text(region.regionName,
+                                                    style: TextStyle(
+                                                        fontSize: 16,
+                                                        color: Colors.black)),
+                                              );
+                                            }).toList(),
+                                            onChanged: (value) {
+                                              if (value != null) {
+                                                adminProvider.updateRegion(
+                                                    value, context);
+                                              }
+                                            },
+                                            icon: Icon(
+                                                Icons
+                                                    .keyboard_arrow_down_outlined,
+                                                color: Colors.black),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
                                 ],
-                              );
-                            },
-                          ),
-                          SizedBox(height: 14),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: buildTextFieldAddStaff(
-                                  'Whatsapp Number',
-                                  'Enter whatsapp number',
-                                  staffValue.staffWhatsappController,
-                                ),
                               ),
-                              SizedBox(width: 16),
-                              Expanded(child: SizedBox()),
-                            ],
-                          ),
-                          SizedBox(height: 24),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: SecondaryButton_Widget(
-                                  text: 'Cancel',
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                  },
-                                ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: buildTextFieldAddStaff(
+                                'Employee ID',
+                                'Enter employee id',
+                                staffValue.staffEmployeeIdController,
                               ),
-                              SizedBox(width: 16),
-                              Expanded(
-                                child: PrimaryButton_Widget(
-                                  text: 'Update',
-                                  onPressed: () {
-                                    if (staffValue.staffEmployeeIdController.text.isEmpty ||
-                                        staffValue.staffEmiratesIdController.text
-                                            .isEmpty ||
-                                        staffValue
-                                            .staffNameController.text.isEmpty ||
-                                        staffValue.staffPhoneNumberController.text
-                                            .isEmpty ||
-                                        staffValue.staffWhatsappController.text
-                                            .isEmpty ||
-                                        staffValue.selectedRegion.isEmpty ||
-                                        staffValue.selectedRoutes.isEmpty ||
-                                        staffValue.selectedEmployeeType.isEmpty) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content:
-                                          Text('Please fill all fields!'),
-                                          backgroundColor: Colors.red,
-                                        ),
-                                      );
-                                    } else {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content: Text('Staff details updated'),
-                                          backgroundColor: Colors.green,
-                                        ),
-                                      );
-                                      staffValue.updateStaffImage(staffId);
-                                      staffValue.editStaffDetails(
-                                          context, staffId);
-                                      callNextReplacement(
-                                          HomeScreenForAdmin(), context);
-                                    }
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      );
-                    }
+                            ),
+                            SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 8.0),
+                                    child: RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: 'Route',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey[600],
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: '*',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.red,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 1),
+                                  Container(
+                                    height: 59,
+                                    width: 500,
+                                    margin: EdgeInsets.symmetric(horizontal: 4),
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: 3, horizontal: 3),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: Consumer<AdminProvider>(
+                                      builder:
+                                          (context, databaseProvider, child) {
+                                        return Consumer<AdminProvider>(
+                                          builder:
+                                              (context, adminProvider, child) {
+                                            // Filter routes based on selected region
+                                            List<String> filteredRoutes =
+                                                databaseProvider
+                                                    .routeDetailsList
+                                                    .where((route) =>
+                                                        route.region ==
+                                                        adminProvider
+                                                            .selectedRegion)
+                                                    .map((route) =>
+                                                        route.routeNo)
+                                                    .toList();
 
-                  ),
+                                            return Container(
+                                              width: 500,
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius:
+                                                    BorderRadius.circular(14),
+                                              ),
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 4),
+                                                child: MultiSelectDialogField(
+                                                  items: filteredRoutes
+                                                      .map((routeNo) =>
+                                                          MultiSelectItem<
+                                                                  String>(
+                                                              routeNo, routeNo))
+                                                      .toList(),
+                                                  initialValue: adminProvider
+                                                      .selectedRoutes,
+                                                  title: Text("Select Routes"),
+                                                  buttonText: Text(
+                                                    adminProvider.selectedRoutes
+                                                            .isNotEmpty
+                                                        ? adminProvider
+                                                            .selectedRoutes
+                                                            .join(", ")
+                                                        : "Select Routes",
+                                                    style: TextStyle(
+                                                        color: Colors.black,
+                                                        fontSize: 16),
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                  onConfirm: (values) {
+                                                    adminProvider.updateRoutes(
+                                                        values.cast<String>());
+                                                  },
+                                                  chipDisplay:
+                                                      MultiSelectChipDisplay
+                                                          .none(),
+                                                  decoration: BoxDecoration(),
+                                                  buttonIcon: Icon(
+                                                      Icons
+                                                          .keyboard_arrow_down_sharp,
+                                                      color: Colors.black),
+                                                  dialogWidth:
+                                                      MediaQuery.of(context)
+                                                              .size
+                                                              .width *
+                                                          0.3,
+                                                  dialogHeight:
+                                                      MediaQuery.of(context)
+                                                              .size
+                                                              .height *
+                                                          0.3,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: buildTextFieldAddStaffValidator(
+                                'Staff Name',
+                                'Enter staff name',
+                                staffValue.staffNameController,
+                                isInteger: false,
+                              ),
+                            ),
+                            SizedBox(width: 16),
+                            Expanded(
+                              child: buildTextFieldAddStaff(
+                                'Emirates ID',
+                                'Enter emirates id',
+                                staffValue.staffEmiratesIdController,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: buildTextFieldAddStaff(
+                                'Phone Number',
+                                'Enter phone number',
+                                staffValue.staffPhoneNumberController,
+                              ),
+                            ),
+                            const SizedBox(width: 35),
+
+                            // Radio Button with Label
+                            Expanded(
+                              child: Consumer<AdminProvider>(
+                                builder: (context, staffProvider, child) {
+                                  return Row(
+                                    children: [
+                                      Text(
+                                        staffProvider.isDeactivated
+                                            ? "Deactivated Customer"
+                                            : "Deactivate Customer",
+                                        style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w500,
+                                            color: Colors.red),
+                                      ),
+                                      sizedBoxWT30,
+                                      GestureDetector(
+                                        onTap: () {
+                                          showDeactivationDialog(
+                                              context, staffProvider, staffId);
+                                        },
+                                        child: Container(
+                                          margin:
+                                              const EdgeInsets.only(left: 8),
+                                          width: 24,
+                                          height: 24,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: staffProvider.isDeactivated
+                                                ? Colors.red
+                                                : Colors.white,
+                                            border: Border.all(
+                                              color: Colors.red,
+                                              width: 2,
+                                            ),
+                                          ),
+                                          child: staffProvider.isDeactivated
+                                              ? const Icon(
+                                                  Icons.check,
+                                                  size: 16,
+                                                  color: Colors.white,
+                                                )
+                                              : null,
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            )
+                          ],
+                        ),
+                        SizedBox(height: 14),
+                        Consumer<AdminProvider>(
+                          builder: (context, value, child) {
+                            return Row(
+                              children: [
+                                Transform.scale(
+                                  scale: 0.9,
+                                  child: Checkbox(
+                                    value: value.isSameAsMobileTwo,
+                                    onChanged: (bool? value1) {
+                                      value.toggleSameAsMobileTwo(value1!);
+                                      if (value1) {
+                                        staffValue
+                                                .staffWhatsappController.text =
+                                            staffValue
+                                                .staffPhoneNumberController
+                                                .text;
+                                      } else {
+                                        staffValue.staffWhatsappController
+                                            .clear();
+                                      }
+                                    },
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(4.0),
+                                    ),
+                                    activeColor: blue3F9D,
+                                    checkColor: Colors.white,
+                                    side: BorderSide(color: grey9F9F),
+                                  ),
+                                ),
+                                Text('WhatsApp number same as above',
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                        color: black0000,
+                                        fontWeight: wt500,
+                                        fontSize: font12,
+                                      ),
+                                    )),
+                              ],
+                            );
+                          },
+                        ),
+                        SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: buildTextFieldAddStaff(
+                                'Whatsapp Number',
+                                'Enter whatsapp number',
+                                staffValue.staffWhatsappController,
+                              ),
+                            ),
+                            SizedBox(width: 16),
+                            Expanded(child: SizedBox()),
+                          ],
+                        ),
+                        SizedBox(height: 24),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: SecondaryButton_Widget(
+                                text: 'Cancel',
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                },
+                              ),
+                            ),
+                            SizedBox(width: 16),
+                            Expanded(
+                              child: PrimaryButton_Widget(
+                                text: 'Update',
+                                onPressed: () {
+                                  if (staffValue.staffEmployeeIdController.text.isEmpty ||
+                                      staffValue.staffEmiratesIdController.text
+                                          .isEmpty ||
+                                      staffValue
+                                          .staffNameController.text.isEmpty ||
+                                      staffValue.staffPhoneNumberController.text
+                                          .isEmpty ||
+                                      staffValue.staffWhatsappController.text
+                                          .isEmpty ||
+                                      staffValue.selectedRegion.isEmpty ||
+                                      staffValue.selectedRoutes.isEmpty ||
+                                      staffValue.selectedEmployeeType.isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content:
+                                            Text('Please fill all fields!'),
+                                        backgroundColor: Colors.red,
+                                      ),
+                                    );
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('Staff details updated'),
+                                        backgroundColor: Colors.green,
+                                      ),
+                                    );
+                                    staffValue.updateStaffImage(staffId);
+                                    staffValue.editStaffDetails(
+                                        context, staffId);
+                                    callNextReplacement(
+                                        HomeScreenForAdmin(), context);
+                                  }
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    );
+                  }),
                 ],
               ),
             ),
@@ -619,27 +663,35 @@ void showDeactivationDialog(
     context: context,
     builder: (context) => AlertDialog(
       backgroundColor: whiteFFFF,
-      title: Text(isCurrentlyDeactivated
-          ? "Activate Customer"
-          : "Confirm Deactivation",style: GoogleFonts.poppins(fontWeight: wt400),),
-      content: Text(isCurrentlyDeactivated
-          ? "Do you want to activate this customer?"
-          : "Are you sure you want to deactivate this customer?",style: GoogleFonts.poppins(color: Colors.black),),
+      title: Text(
+        isCurrentlyDeactivated ? "Activate Customer" : "Confirm Deactivation",
+        style: GoogleFonts.poppins(fontWeight: wt400),
+      ),
+      content: Text(
+        isCurrentlyDeactivated
+            ? "Do you want to activate this customer?"
+            : "Are you sure you want to deactivate this customer?",
+        style: GoogleFonts.poppins(color: Colors.black),
+      ),
       actions: [
-        SecondaryButton_Widget(text: "Cancel", onPressed: () {
-          back(context);
-        },
+        SecondaryButton_Widget(
+          text: "Cancel",
+          onPressed: () {
+            back(context);
+          },
         ),
 
-        PrimaryButton_Widget(text: "Ok", onPressed: () async {
-          staffProvider.setTemporaryDeactivation(!isCurrentlyDeactivated);
+        PrimaryButton_Widget(
+          text: "Ok",
+          onPressed: () async {
+            staffProvider.setTemporaryDeactivation(!isCurrentlyDeactivated);
 
-          await staffProvider.updateDeactivationStatus(staffId);
+            await staffProvider.updateDeactivationStatus(staffId);
 
-          staffProvider.notifyListeners();
+            staffProvider.notifyListeners();
 
-          Navigator.pop(context);
-        },
+            Navigator.pop(context);
+          },
         ),
 
         // TextButton(

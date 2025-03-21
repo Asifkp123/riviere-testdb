@@ -2,61 +2,98 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/ActiveSalesman.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/vacationedSalesMan.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/widgets/driversTabbar.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
+import '../../../Customers/widgets/searchWidgetWithAutoComplete.dart';
+
 class SalesmanHomeScreen_SalesManager extends StatelessWidget {
-  const SalesmanHomeScreen_SalesManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+   SalesmanHomeScreen_SalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
+    final admin = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   admin.getAllStaffActive("Abu Dhabi","Salesman");
+    //   admin.getActiveAndVacationCount();
+    // });
+
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF4F4,
-      body: Consumer<MainProvider>(builder: (context, value, child) {
-        String selected = value.selectedSalesMenCategory;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                DriverTabBar(
-                  categories: const ["Active", "Vacation"],
-                  selectedCategory: selected,
-                  onCategorySelected: (category) {
-                    value.setSalesMenCategory(category);
-                  },
-                  onTabIndexChanged: (index) {
-                    value.setPageIndex;
-                  },
+      body: Consumer<SalesManagerMainProvider>(
+        builder: (context1,admin,child) {
+          return Consumer<MainProvider>(builder: (context, value, child) {
+            String selected = value.selectedSalesMenCategory;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    SalesMenTabBar(
+                      categories: const ["Active", "Vacation"],
+                      selectedCategory: selected,
+                      onCategorySelected: (category) {
+                        value.setSalesMenCategory(category);
+                      },
+                      onTabIndexChanged: (index) {
+                        value.setPageIndex;
+                      },
+                    ),
+                    sizedBoxHT10,
+                    SalesMenSearchBarForSalesManager(
+                      staffListSalesMen: admin.salesMenList,
+                      label: "Search Name EMP ID",
+                      textColor: grey9B9B,
+                      onCustomerSelected: (salseMen) {
+                        // Navigate to customer details page when selected
+                        callNext(SalesmanDetailsWithThreeTab(
+                          staffEMPID: salseMen.staffEmployeeId ?? '',
+                          staffEID: salseMen.staffEmiratesId??'',
+                          staffPhoneNumber: salseMen.staffPhoneNumber??'',
+                          staffImage: salseMen.staffImage??'',
+                          staffName: salseMen.staffName??'',
+                          staffRoutes: salseMen.staffRoute.join(",")??"",
+                          staffId: salseMen.staffId??'',
+                          status: salseMen.staffPhoneNumber??"",
+                          addedByPhone: addedByPhone,
+                          addedByName: addedByName,
+                          addedById: addedById,
+                        ), context);
+                      },
+                    ),
+                    sizedBoxHT10,
+                    _getContentForSelectedCategory(selected, context,addedById,addedByName,addedByPhone),
+                  ],
                 ),
-                sizedBoxHT10,
-                const SearchBar_Widget(
-                  label: "Search Name, EMP ID,",
-                  textColor: grey9B9B,
-                ),
-                sizedBoxHT10,
-                _getContentForSelectedCategory(selected, context),
-              ],
-            ),
-          ),
-        );
-      }),
+              ),
+            );
+          });
+        }
+      ),
     );
   }
 
-  Widget _getContentForSelectedCategory(String category, BuildContext context) {
+  Widget _getContentForSelectedCategory(String category, BuildContext context, String addedById,String addedByName,String addedByPhone) {
     switch (category) {
       case "Active":
-        return ActiveSalesman(context);
+        return ActiveSalesman(context,addedById,addedByName,addedByPhone);
       case "Vacation":
-        return VacationedSalesman(context);
+        return VacationedSalesman(context,addedById,addedByName,addedByPhone);
       default:
-        return ActiveSalesman(context);
+        return ActiveSalesman(context,addedById,addedByName,addedByPhone);
       // const Center(child: Text("No Data Available"));
     }
   }
