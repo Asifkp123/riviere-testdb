@@ -1333,11 +1333,12 @@ class SalesDetailsScreen extends StatelessWidget {
                           width: width / 2.2,
                           onPressed: () {
                             if(salesManProvider.selectedSalePaymentType.isNotEmpty){
-                              // salesManProvider.addDailySales(customerData);
+                              String key = DateTime.now().microsecondsSinceEpoch.toString();
+                              salesManProvider.addDailySales(customerData,key);
                               showConfirmationDialog(context);
                               Future.delayed(const Duration(seconds:2), () {
                                 back(context);
-                                callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData,), context);
+                                callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone), context);
                               });
                             }else{
                               salesExPro.showSnackbar(context, "Please select payment type");

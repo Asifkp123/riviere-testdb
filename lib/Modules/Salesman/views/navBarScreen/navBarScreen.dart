@@ -62,7 +62,7 @@ class NavBarScreen extends StatelessWidget {
                   child:  Row(
                     children: [
                       Text(
-                        'Root No :$route',
+                        'Route No :$route',
                         style: const TextStyle(
                           fontSize: 12.73,
                           fontWeight: FontWeight.w600,
