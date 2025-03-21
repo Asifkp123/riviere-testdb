@@ -17,11 +17,11 @@ import '../views/shareToDriverScreen.dart/shareToDriverScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-class CompactModePendingDeliveryCardList extends StatelessWidget {
+class BuildingWithFloorsCardList extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   CompactModePendingDeliveryCardList({Key? key,required this.addedById,required this.addedByName,required this.addedByPhone}) : super(key: key,);
+   BuildingWithFloorsCardList({Key? key,required this.addedById,required this.addedByName,required this.addedByPhone}) : super(key: key,);
 
   @override
   Widget build(BuildContext context) {

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -135,13 +136,13 @@ class CustomerCanceledWidget extends StatelessWidget {
             children: [
               Transform.scale(
                 scale: 1.1,
-                child: Consumer<MainProvider>(
+                child: Consumer<SalesManProvider>(
                   builder: (context, provider, child) {
                     return Radio<String>(
                       value: 'Financial Constraints',
-                      groupValue: provider.selectedReason,
+                      groupValue: provider.selectedCancelReason,
                       onChanged: (value) {
-                        provider.setSelectedReason(value); // Update provider's state
+                        provider.setSelectedReason(value!); // Update provider's state
                       },
                     );
                   },
@@ -160,13 +161,13 @@ class CustomerCanceledWidget extends StatelessWidget {
             children: [
               Transform.scale(
                 scale: 1.1,
-                child: Consumer<MainProvider>(
+                child: Consumer<SalesManProvider>(
                   builder: (context, provider, child) {
                     return Radio<String>(
                       value: 'Dissatisfied with delivery time',
-                      groupValue: provider.selectedReason,
+                      groupValue: provider.selectedCancelReason,
                       onChanged: (value) {
-                        provider.setSelectedReason(value); // Update provider's state
+                        provider.setSelectedReason(value!); // Update provider's state
                       },
                     );
                   },
@@ -185,13 +186,13 @@ class CustomerCanceledWidget extends StatelessWidget {
             children: [
               Transform.scale(
                 scale: 1.1,
-                child: Consumer<MainProvider>(
+                child: Consumer<SalesManProvider>(
                   builder: (context, provider, child) {
                     return Radio<String>(
                       value: 'Customer On Vacation',
-                      groupValue: provider.selectedReason,
+                      groupValue: provider.selectedCancelReason,
                       onChanged: (value) {
-                        provider.setSelectedReason(value); // Update provider's state
+                        provider.setSelectedReason(value!); // Update provider's state
                       },
                     );
                   },
@@ -210,13 +211,13 @@ class CustomerCanceledWidget extends StatelessWidget {
             children: [
               Transform.scale(
                 scale: 1.1,
-                child: Consumer<MainProvider>(
+                child: Consumer<SalesManProvider>(
                   builder: (context, provider, child) {
                     return Radio<String>(
                       value: 'Other Reason',
-                      groupValue: provider.selectedReason,
+                      groupValue: provider.selectedCancelReason,
                       onChanged: (value) {
-                        provider.setSelectedReason(value); // Update provider's state
+                        provider.setSelectedReason(value!); // Update provider's state
                       },
                     );
                   },

@@ -81,7 +81,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
   focMap["NUMBER_OF_BOTTLES"]=numberBottlesFOC;
   focMap["REGION"]=region;
   focMap["REGION_ID"]=regionId;
-  focMap["ROUTE"]=route;
+  focMap["ROUTE_NUMBER"]=route;
   focMap["CUSTOMER_ID"]=customerId;
   focMap["ADDED_BY"]=addedId;
   focMap["ADDED_BY_NAME"]=addedName;
@@ -707,8 +707,8 @@ if(addedType=="Continue"){
       addNewBuildingName(route,region,regionId,userId,userName,userPhone);
     }
 
-    enquiryMap["NAME"]=enquiryCustomerNameCt.text;
-    enquiryMap["PHONE"]=enquiryCustomerPhoneCt.text;
+    enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
+    enquiryMap["CUSTOMER_PHONE"]=enquiryCustomerPhoneCt.text;
     enquiryMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
@@ -720,7 +720,7 @@ if(addedType=="Continue"){
     }
     enquiryMap["REGION"]=region;
     enquiryMap["REGION_ID"]=regionId;
-    enquiryMap["ROUTE"]=route;
+    enquiryMap["ROUTE_NUMBER"]=route;
     enquiryMap["STREET_NAME"]=enquiryCustomerStreetCt.text;
     enquiryMap["MAIN_ROAD"]=enquiryCustomerMainRoadCt.text;
     enquiryMap["LAND_MARK"]=enquiryCustomerLandmarkCt.text;
@@ -812,9 +812,9 @@ if(addedType=="Continue"){
       customerMap["ADDED_ADMIN_TYPE"]=loginUserType;
       customerMap["ADDED_BY_DATE"]=now;
       customerMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().millisecondsSinceEpoch;
-      customerMap["NAME"] = enquiryCustomerNameCt.text;
+      customerMap["CUSTOMER_NAME"] = enquiryCustomerNameCt.text;
       customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
-      customerMap["PHONE"] = enquiryCustomerPhoneCt.text;
+      customerMap["CUSTOMER_PHONE"] = enquiryCustomerPhoneCt.text;
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
@@ -826,7 +826,7 @@ if(addedType=="Continue"){
       }
       customerMap["REGION"] = region;
       customerMap["REGION_ID"] = regionId;
-      customerMap["ROUTE"] = route;
+      customerMap["ROUTE_NUMBER"] = route;
       customerMap["STREET_NAME"] = enquiryCustomerStreetCt.text;
       customerMap["MAIN_ROAD"] = enquiryCustomerMainRoadCt.text;
       customerMap["LAND_MARK"] = enquiryCustomerLandmarkCt.text;
@@ -1330,7 +1330,7 @@ editFollowUpDate(DateTime followUpDate){
             data["BUILDING_ID"]??"",
             data["BUILDING_NAME"]?? "",
             data["BUILDING_NUMBER"] ?? "",
-            data["ROUTE"] ?? "",
+            data["ROUTE_NUMBER"] ?? "",
             data["BUILDING_LOCATION"] ?? "",
             data["DELIVERY_DAY"] ?? "",
             data["REGION"] ?? "",
@@ -1410,7 +1410,7 @@ addNewBuildingName(String route,String region,String regionId,String userId,Stri
   addMap["BUILDING_NUMBER"] =enquiryCustomerBuildingNumberCt.text;
   addMap["REGION"] =region;
   addMap["REGION_ID"] =regionId;
-  addMap["ROUTE"] =route;
+  addMap["ROUTE_NUMBER"] =route;
   addMap["STREET_NAME"] =enquiryCustomerStreetCt.text;
   addMap["LATITUDE"] =enquiryBuildingLocationLatitude;
   addMap["LONGITUDE"] =enquiryBuildingLocationLongitude;
@@ -1566,7 +1566,7 @@ homeListLoaderOn(){
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE", isEqualTo: route)
+            .where("ROUTE_NUMBER", isEqualTo: route)
             .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
             .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
             .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
@@ -1577,7 +1577,7 @@ homeListLoaderOn(){
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE", isEqualTo: route)
+            .where("ROUTE_NUMBER", isEqualTo: route)
             .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
@@ -1588,7 +1588,7 @@ homeListLoaderOn(){
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE", isEqualTo: route)
+            .where("ROUTE_NUMBER", isEqualTo: route)
             .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
@@ -1599,7 +1599,7 @@ homeListLoaderOn(){
         querySnapshot = await db.collection("ENQUIRIES")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ROUTE", isEqualTo: route)
+            .where("ROUTE_NUMBER", isEqualTo: route)
             .where("ENQUIRY_STATUS", isEqualTo: "SALE")
             .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
             .where("SALE_DATE", isLessThanOrEqualTo: endDate)
@@ -1629,10 +1629,10 @@ homeListLoaderOn(){
           element.id,
           map["CUSTOMER_CATEGORY"] ?? "",
           map["BUILDING_NAME"] ?? "",
-          map["NAME"] ?? "",
-          map["PHONE"] ?? "",
+          map["CUSTOMER_NAME"] ?? "",
+          map["CUSTOMER_PHONE"] ?? "",
           map["CUSTOMER_ID"] ?? "",
-          map["ROUTE"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
           map["BUILDING_NUMBER"] ?? "",
           map["DND_STATUS"] ?? "",
           map["RECENTLY_ADDED"] ?? "",
@@ -1776,12 +1776,12 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
   QuerySnapshot querySnapshot;
   switch(fromWhere){
     case "Referral":
-        querySnapshot= await db.collection("CUSTOMERS").where("ADDED_BY_ID",isEqualTo: userId).where("ROUTE",isEqualTo: route)
+        querySnapshot= await db.collection("CUSTOMERS").where("ADDED_BY_ID",isEqualTo: userId).where("ROUTE_NUMBER",isEqualTo: route)
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate).where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate).
         orderBy('ADDED_BY_DATE',descending: true).get();
         break;
     default:
-      querySnapshot= await db.collection("CUSTOMERS").where("CUSTOMER_STATUS",isEqualTo: "INACTIVE").where("ROUTE",isEqualTo: route).get();
+      querySnapshot= await db.collection("CUSTOMERS").where("CUSTOMER_STATUS",isEqualTo: "INACTIVE").where("ROUTE_NUMBER",isEqualTo: route).get();
       break;
   }
 
@@ -1804,10 +1804,10 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
             map["ENQUIRY_ID"] ?? "",
             map["CUSTOMER_CATEGORY"] ?? "",
             map["BUILDING_NAME"] ?? "",
-            map["NAME"] ?? "",
-            map["PHONE"] ?? "",
+            map["CUSTOMER_NAME"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
            element.id,
-            map["ROUTE"] ?? "",
+            map["ROUTE_NUMBER"] ?? "",
             map["BUILDING_NUMBER"] ?? "",
             map["DND_STATUS"] ?? "",
             map["RECENTLY_ADDED"] ?? "",
@@ -1885,7 +1885,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           final nameSnapshot = await db
               .collection('CUSTOMERS')
               .where("REGION_ID", isEqualTo: regionId)
-              .where("ROUTE", isEqualTo: route)
+              .where("ROUTE_NUMBER", isEqualTo: route)
               .where('NAME_SEARCH', isGreaterThanOrEqualTo: query.toLowerCase().trim())
               .where('NAME_SEARCH', isLessThanOrEqualTo: '${query.toLowerCase()}\uf8ff'.trim())
               .get();
@@ -1893,7 +1893,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           final numberSnapshot = await db
               .collection('CUSTOMERS')
               .where("REGION_ID", isEqualTo: regionId)
-              .where("ROUTE", isEqualTo: route)
+              .where("ROUTE_NUMBER", isEqualTo: route)
               .where('PHONE', isGreaterThanOrEqualTo: query.trim())
               .where('PHONE', isLessThanOrEqualTo: '$query\uf8ff'.trim())
               .get();
@@ -1951,10 +1951,10 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["ENQUIRY_ID"] ?? "",
           map["CUSTOMER_CATEGORY"] ?? "",
           map["BUILDING_NAME"] ?? "",
-          map["NAME"] ?? "",
-          map["PHONE"] ?? "",
+          map["CUSTOMER_NAME"] ?? "",
+          map["CUSTOMER_PHONE"] ?? "",
           element.id,
-          map["ROUTE"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
           map["BUILDING_NUMBER"] ?? "",
           map["DND_STATUS"] ?? "",
           map["RECENTLY_ADDED"] ?? "",
@@ -2267,11 +2267,11 @@ loadSalesReport(bool value){
 
           salesReportListForSe.add(SalesReportModelForSe(
             map["CUSTOMER_ID"] ?? "",
-            map["NAME"] ?? "",
+            map["CUSTOMER_NAME"] ?? "",
             map["CUSTOMER_CATEGORY"] ?? "",
             map["BUILDING_NAME"] ?? "",
             map["INVOICE_NUMBER"] ?? "",
-            map["PHONE"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
             map["FLOOR"] ?? "",
             map["ROOM_NUMBER"] ?? "",
             map["REQUIRED_BOTTLES"] ?? 0,
@@ -2370,11 +2370,11 @@ loadSalesReport(bool value){
         }
         salesReportListForSe.add(SalesReportModelForSe(
             map["CUSTOMER_ID"] ?? "",
-            map["NAME"] ?? "",
+            map["CUSTOMER_NAME"] ?? "",
             map["CUSTOMER_CATEGORY"] ?? "",
             map["BUILDING_NAME"] ?? "",
             map["INVOICE_NUMBER"] ?? "",
-            map["PHONE"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
             map["FLOOR"] ?? "",
             map["ROOM_NUMBER"] ?? "",
             map["REQUIRED_BOTTLES"] ?? 0,
@@ -2454,11 +2454,11 @@ loadSalesReport(bool value){
          }
          salesReportListForSe.add(SalesReportModelForSe(
              map["CUSTOMER_ID"] ?? "",
-             map["NAME"] ?? "",
+             map["CUSTOMER_NAME"] ?? "",
              map["CUSTOMER_CATEGORY"] ?? "",
              map["BUILDING_NAME"] ?? "",
              map["INVOICE_NUMBER"] ?? "",
-             map["PHONE"] ?? "",
+             map["CUSTOMER_PHONE"] ?? "",
              map["FLOOR"] ?? "",
              map["ROOM_NUMBER"] ?? "",
              map["REQUIRED_BOTTLES"] ?? 0,

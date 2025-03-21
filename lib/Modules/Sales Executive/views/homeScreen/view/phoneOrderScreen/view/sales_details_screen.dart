@@ -980,7 +980,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               ? Padding(
                                 padding: const EdgeInsets.only(bottom: 8.0,top: 8),
                                 child: Row(
-                                                            children: [
+                                  children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 4),
                                   decoration: BoxDecoration(
@@ -1315,17 +1315,20 @@ class SalesDetailsScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  SecondaryButton_Widget(
-                      width: width / 2.2,
-                      text: 'Cancel Order',
-                      onPressed: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  orderCancellation_ForSaleExecutive(),
-                            ));
-                      }),
+                  Consumer<SalesManProvider>(
+                    builder: (context15,salesmanPro,child) {
+                      return SecondaryButton_Widget(
+                          width: width / 2.2,
+                          text: 'Cancel Order',
+                          onPressed: () {
+                            salesmanPro.selectedCancelReason="";
+                            salesmanPro.unAvailableReason="";
+                            salesmanPro.selectedCancellationTye("Cancelled");
+                         callNext(OrderCancellationForSalesman(customerData: customerData,), context);
+
+                          });
+                    }
+                  ),
                   Consumer2<SalesManProvider,SalesExecutiveProvider>(
                     builder: (context32,salesManProvider,salesExPro,child) {
                       return PrimaryButton_Widget(

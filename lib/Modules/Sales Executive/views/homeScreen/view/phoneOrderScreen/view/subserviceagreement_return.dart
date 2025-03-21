@@ -377,7 +377,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: (){
-                                        salesManPro.decrementAccessoriesSale(item);
+                                        salesManPro.returnDecrementAccessoriesSale(item);
                                       },
                                       child: const CircleAvatar(
                                         radius: 15,
@@ -398,7 +398,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                         builder: (context32,salesManPro,child) {
                                         return InkWell(
                                           onTap: (){
-                                            salesManPro.incrementAccessoriesSale(item);
+                                            salesManPro.returnIncrementAccessoriesSale(item);
                                           },
                                           child: const CircleAvatar(
                                             radius: 15,
