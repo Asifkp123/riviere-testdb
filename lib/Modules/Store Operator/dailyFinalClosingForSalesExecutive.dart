@@ -28,11 +28,9 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-
     // Initialize these lists
-    List<Map<String, dynamic>> fiveGallonLoadingList = [];
-    List<Map<String, dynamic>> fiveGallonUnloadingList = [];
+    List<Map<String, dynamic>> fiveGallonLoadingListt = [];
+    List<Map<String, dynamic>> fiveGallonUnloadingListt = [];
 
     final List<String> gallonBottleImg = [
       'assets/bottleFilled_Img.png',
@@ -44,8 +42,6 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
       'Empty Five Gallon',
     ];
 
-
-
     final List<String> petBottleImg = [
       "assets/petBottles/220ml.png",
       "assets/petBottles/b330ml.png",
@@ -53,47 +49,43 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
       'assets/petBottles/petBottle.png'
     ];
 
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<DbProviderForStoreOperator>(
-        builder: (context2,value,child) {
-
-          fiveGallonLoadingList = value.fiveGallonLoadingListt;
-          fiveGallonUnloadingList = value.fiveGallonUnloadingListt;
-
-
-          List<String> allTransferIds = value.getAllTransferIds();
-
-          List<String> getAllUniqueProductNames(List<Map<String, dynamic>> list1, List<Map<String, dynamic>> list2) {
-            Set<String> productNames = {};
-
-            for (var item in list1) {
-              productNames.add(item["productName"]);
-            }
-
-            for (var item in list2) {
-              productNames.add(item["productName"]);
-            }
-
-            return productNames.toList();
-          }
-
-          // Get all unique pet bottle product names
-          List<String> allPetBottleProducts = getAllUniqueProductNames(
-              value.petBottlesLoadingList,
-              value.petBottlesUnloadingList
-          );
-
-          // Get all unique accessory product names
-          List<String> allAccessoryProducts = getAllUniqueProductNames(
-              value.accessoriesLoadingList,
-              value.accessoriesUnloadingList
-          );
-
 
           return Consumer<DbProviderForStoreOperator>(
               builder: (context1,value,child) {
+                fiveGallonLoadingListt = value.fiveGallonLoadingListt;
+                fiveGallonUnloadingListt = value.fiveGallonUnloadingListt;
+
+
+                List<String> allTransferIds = value.getAllTransferIds();
+
+                List<String> getAllUniqueProductNames(List<Map<String, dynamic>> list1, List<Map<String, dynamic>> list2) {
+                  Set<String> productNames = {};
+
+                  for (var item in list1) {
+                    productNames.add(item["productName"]);
+                  }
+
+                  for (var item in list2) {
+                    productNames.add(item["productName"]);
+                  }
+
+                  return productNames.toList();
+                }
+
+                // Get all unique pet bottle product names
+                List<String> allPetBottleProducts = getAllUniqueProductNames(
+                    value.petBottlesLoadingList,
+                    value.petBottlesUnloadingList
+                );
+
+                // Get all unique accessory product names
+                List<String> allAccessoryProducts = getAllUniqueProductNames(
+                    value.accessoriesLoadingList,
+                    value.accessoriesUnloadingList
+                );
+
 
                 return Scaffold(
                     backgroundColor: whiteF7F7,
@@ -167,7 +159,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
 
                                 // Find loaded quantity
                                 int loadedCount = 0;
-                                var loadedItem = fiveGallonLoadingList.firstWhere(
+                                var loadedItem = fiveGallonLoadingListt.firstWhere(
                                         (e) => e["productName"] == productName,
                                     orElse: () => {"quantity": 0}
                                 );
@@ -177,7 +169,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
 
 
                                 int unloadedCount = 0;
-                                var unloadedItem = fiveGallonUnloadingList.firstWhere(
+                                var unloadedItem = fiveGallonUnloadingListt.firstWhere(
                                         (e) => e["productName"] == productName,
                                     orElse: () => {"quantity": 0}
                                 );
@@ -643,16 +635,15 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                                     }
                                   },
                                 ),
-                          )
+                          ),
                       ),
                     )
                 );
               }
           );
         }
-    );
   }
-}
+
 
 class AlertBox_ProcessCompletedForStoreOperator extends StatelessWidget {
   final VoidCallback onCancel;

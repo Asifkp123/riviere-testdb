@@ -178,7 +178,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                   fontWeight: wt500,
                                   height: 0,
                                 ),
-                                suffixIcon: provider.selected.isEmpty
+                                suffixIcon: provider.selectedForStock.isEmpty
                                     ? GestureDetector(
                                   onTap: () async {
                                     //  provider.getRoutes();
@@ -789,7 +789,7 @@ class SalesExecutiveDropdown extends StatelessWidget {
                     fontWeight: wt500,
                     height: 0,
                   ),
-                  suffixIcon: provider.selectedExecutive.isEmpty
+                  suffixIcon: provider.selectedExecutiveForStock.isEmpty
                       ? GestureDetector(
                     onTap: () async {
                       fieldFocusNode.requestFocus();

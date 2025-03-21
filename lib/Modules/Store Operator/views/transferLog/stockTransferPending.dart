@@ -44,7 +44,10 @@ class StockTransferPending_storeOperator extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+      provider.fetchPendingTransfers();
+    });
 
     return Consumer<DbProviderForStoreOperator>(
         builder: (context, provider, child) {
@@ -100,7 +103,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                                     ],
                                   ),
                                   Text_Widget(
-                                    text: transfer.addedDate ?? '08/12/2024',
+                                    text:  '08/12/2024',
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -118,7 +121,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                                     color: red30000,
                                   ),
                                   Text_Widget(
-                                    text: DateFormat('h:mm a').format(transfer.addedDate as DateTime),
+                                    text:  '08/12/2024',
                                     fontSize: font14,
                                     fontweight: wt500,
                                     color: grey5454,
@@ -210,7 +213,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                                     ],
                                   ),
                                   Text_Widget(
-                                    text: transfer.addedDate ?? '08/12/2024',
+                                    text:  '08/12/2024',
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -337,7 +340,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                                     ],
                                   ),
                                   Text_Widget(
-                                    text: transfer.addedDate ?? '08/12/2024',
+                                    text: '08/12/2024',
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
