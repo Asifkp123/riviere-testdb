@@ -176,6 +176,8 @@ class SalesManProvider extends ChangeNotifier{
       cancelMap["REASON"]=unAvailableReason;
     }
     cancelMap["DSR_BOTTLES"]=customerData.dsrBottles;
+    cancelMap["REQUIRED_BOTTLES"]=customerData.dsrBottles;
+    cancelMap["CUSTOMER_PRICE"]=customerData.customerPrice;
     cancelMap["LAST_SERVICE_QUANTITY"]=0;
     cancelMap["RETURN_BOTTLES"]=0;
     cancelMap["TOTAL_FIVE_GALLON_BOTTLE_PRICE"]=customerData.customerPrice*dsrSaleCount;

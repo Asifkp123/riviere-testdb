@@ -505,7 +505,7 @@ Future<void> bulkAddEnquiriesToFirestore(
       // Add data to the batch
       batch.set(docRef, {
         ...updatedEnquiry, // Spread the updated enquiry data
-        'ROUTE': currentRoute,
+        'ROUTE_NUMBER': currentRoute,
         'REGION': currentRegion,
         'REGION_ID': currentRegionId,
         'loggedInUserName': loggedInUserName,
@@ -517,7 +517,7 @@ Future<void> bulkAddEnquiriesToFirestore(
 
       batch.set(customerRef, {
         ...updatedEnquiry, // Spread the updated enquiry data
-        'ROUTE': currentRoute,
+        'ROUTE_NUMBER': currentRoute,
         'REGION': currentRegion,
         'REGION_ID': currentRegionId,
         'loggedInUserName': loggedInUserName,
