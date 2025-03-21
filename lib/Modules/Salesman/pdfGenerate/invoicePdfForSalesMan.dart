@@ -1,0 +1,790 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../controllers/salesManProvider.dart';
+
+class InvoicePdfExport {
+  // Method to generate and share PDF
+  static Future<void> generateAndSharePdf({
+    required BuildContext context,
+    required CustomerDetailsModel customerData,
+    required String billId,
+    required SalesManProvider salesmanPro,
+    required double totalAmount,
+  }) async {
+    // Create a PDF document
+    final pdf = pw.Document();
+
+    // Load the logo image for PDF
+    final logoImage = await _loadLogoImage();
+
+    // Add a page to the PDF
+    pdf.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        build: (pw.Context context) {
+          return pw.AspectRatio(
+            aspectRatio: 1 / 1.41,
+            child: pw.Container(
+              width: double.infinity,
+              padding: const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+              decoration: pw.BoxDecoration(
+                color: PdfColors.white,
+                boxShadow: [
+                  pw.BoxShadow(
+                    color: PdfColors.grey300,
+                    offset: const PdfPoint(0, 0),
+                    blurRadius: 6,
+                    spreadRadius: 0,
+                  ),
+                ],
+              ),
+              child: pw.Column(
+                children: [
+                  // Header with Invoice and Logo
+                  pw.Row(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
+                            "Invoice",
+                            style: pw.TextStyle(
+                              fontSize: 14,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.bold,
+                            ),
+                          ),
+                          pw.SizedBox(height: 3),
+                          pw.Text(
+                            "TRN: ${customerData.route}_$billId",
+                            style: pw.TextStyle(
+                              fontSize: 11,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.end,
+                        children: [
+                          logoImage != null
+                              ? pw.Image(logoImage, width: 80)
+                              : pw.Container(),
+                          pw.SizedBox(height: 2),
+                          pw.Text(
+                            "Mineral-Water",
+                            style: const pw.TextStyle(fontSize: 8, color: PdfColors.black),
+                          ),
+                          pw.Text(
+                            "Desalination & Filling Factory ",
+                            style: const pw.TextStyle(fontSize: 8, color: PdfColors.black),
+                          ),
+                          pw.Text(
+                            "Toll Free 800 50005",
+                            style: const pw.TextStyle(fontSize: 8, color: PdfColors.black),
+                          ),
+                          pw.Text(
+                            "E-mail: info@rivierewater.com",
+                            style: const pw.TextStyle(fontSize: 8, color: PdfColors.black),
+                          )
+                        ],
+                      ),
+                    ],
+                  ),
+
+                  pw.SizedBox(height: 3),
+                  pw.Divider(color: PdfColors.grey300),
+                  pw.SizedBox(height: 5),
+
+                  // Customer Information
+                  pw.Row(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    mainAxisAlignment: pw.MainAxisAlignment.start,
+                    children: [
+                      pw.Expanded(
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(
+                              customerData.name,
+                              style: pw.TextStyle(
+                                fontSize: 10,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                            pw.Text(
+                              "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
+                              style: const pw.TextStyle(fontSize: 8, color: PdfColors.black),
+                              maxLines: 1,
+                            ),
+                            pw.Text(
+                              customerData.phone,
+                              style: const pw.TextStyle(fontSize: 8, color: PdfColors.black),
+                            ),
+                            pw.Text(
+                              customerData.email,
+                              style: const pw.TextStyle(fontSize: 8, color: PdfColors.black),
+                            ),
+                            pw.SizedBox(height: 5),
+                            pw.Text(
+                              'Invoice No          : ${customerData.route}_$billId',
+                              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+                            ),
+                            pw.Text(
+                              'Payment Mode  : ${salesmanPro.selectedSalePaymentType}',
+                              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+                            ),
+                            pw.Text(
+                              'Date & Time       : ${DateTime.now().toString()}',
+                              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  pw.SizedBox(height: 10),
+
+                  // Items Table
+                  pw.Container(
+                    padding: const pw.EdgeInsets.all(1),
+                    decoration: pw.BoxDecoration(
+                      borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
+                      border: pw.Border.all(color: PdfColors.grey300),
+                    ),
+                    child: pw.Column(
+                      children: [
+                        _buildItemsTable(salesmanPro, customerData),
+                        pw.SizedBox(height: 10),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.only(right: 8),
+                          child: pw.Row(
+                            mainAxisAlignment: pw.MainAxisAlignment.end,
+                            children: [
+                              pw.RichText(
+                                text: pw.TextSpan(
+                                  children: [
+                                    pw.TextSpan(
+                                      text: "Total Amount",
+                                      style: pw.TextStyle(
+                                        fontSize: 9,
+                                        color: PdfColors.black,
+                                        fontWeight: pw.FontWeight.bold,
+                                      ),
+                                    ),
+                                    pw.TextSpan(
+                                      text: ":     ",
+                                      style: pw.TextStyle(
+                                        fontSize: 9,
+                                        color: PdfColors.black,
+                                        fontWeight: pw.FontWeight.bold,
+                                      ),
+                                    ),
+                                    pw.TextSpan(
+                                      text: "AED $totalAmount",
+                                      style: pw.TextStyle(
+                                        fontSize: 9,
+                                        color: PdfColors.black,
+                                        fontWeight: pw.FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                        pw.SizedBox(height: 5),
+                      ],
+                    ),
+                  ),
+
+                  pw.Spacer(),
+
+                  // Thank you message
+                  pw.Center(
+                    child: pw.Text(
+                      "Thank you",
+                      style: pw.TextStyle(
+                        fontSize: 7,
+                        color: PdfColors.black,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+
+    // Generate random number for the filename
+    var random = Random();
+    int randomNumber = random.nextInt(99);
+
+    // Get the PDF as bytes
+    final pdfBytes = await pdf.save();
+
+    // Share the PDF using Printing package
+    await Printing.sharePdf(bytes: pdfBytes, filename: 'invoice$randomNumber.pdf');
+  }
+
+  // Helper method to build the items table
+  static pw.Widget _buildItemsTable(SalesManProvider salesmanPro, CustomerDetailsModel customerData) {
+    List<List<String>> tableData = [];
+
+    // Add table headers
+    tableData.add(["ITEM", "TYPE", "PRICE", "QTY", "AMOUNT"]);
+
+    // Add sales items
+    if (salesmanPro.dsrSaleCount > 0) {
+      tableData.add([
+        'Water',
+        'Sale',
+        customerData.customerPrice.toStringAsFixed(2),
+        salesmanPro.dsrSaleCount.toString(),
+        (customerData.customerPrice * salesmanPro.dsrSaleCount).toStringAsFixed(2)
+      ]);
+    }
+
+    // Add five gallon deposit items
+    if (salesmanPro.extraFiveGallonDepositQty != 0) {
+      tableData.add([
+        'Five Gallon -Deposit',
+        'Extra',
+        (salesmanPro.extraFiveGallonTotalPrice / salesmanPro.extraFiveGallonDepositQty).toStringAsFixed(2),
+        salesmanPro.extraFiveGallonDepositQty.toString(),
+        salesmanPro.extraFiveGallonTotalPrice.toStringAsFixed(2)
+      ]);
+    }
+
+    // Add facility items
+    if (salesmanPro.extraFiveGallonFacilityQty != 0) {
+      tableData.add([
+        'Five Gallon-Facility',
+        'Extra',
+        '0.00',
+        salesmanPro.extraFiveGallonFacilityQty.toString(),
+        '0.00'
+      ]);
+    }
+
+    // Add products items
+    for (var item in salesmanPro.getSelectedProductsItems()) {
+      tableData.add([
+        item.productName,
+        item.plans,
+        item.price.toStringAsFixed(2),
+        item.salesCount.toString(),
+        (item.price * item.salesCount).toStringAsFixed(2)
+      ]);
+    }
+
+    // Add extra agreement items
+    for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
+      tableData.add([
+        item.productName,
+        item.plans,
+        item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0.00',
+        item.salesCount.toString(),
+        item.plans == "Sale" ? (item.price * item.salesCount).toStringAsFixed(2) : '0.00'
+      ]);
+    }
+
+    // Add return deposit items
+    if (salesmanPro.fiveGallonReturnDeposit != 0) {
+      tableData.add([
+        'Five Gallon - Deposit',
+        'Return',
+        customerData.fiveGallonBottle!.depositPrice.toStringAsFixed(2),
+        salesmanPro.fiveGallonReturnDeposit.toString(),
+        (salesmanPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle!.depositPrice).toStringAsFixed(2)
+      ]);
+    }
+
+    // Add all other items as needed from the original code
+
+    // Create the table
+    return pw.Table.fromTextArray(
+      border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
+      headerDecoration: const pw.BoxDecoration(
+        color: PdfColors.white,
+      ),
+      headerHeight: 20,
+      cellHeight: 18,
+      cellAlignments: {
+        0: pw.Alignment.centerLeft,
+        1: pw.Alignment.center,
+        2: pw.Alignment.center,
+        3: pw.Alignment.center,
+        4: pw.Alignment.center,
+      },
+      headerStyle: pw.TextStyle(
+        color: PdfColors.black,
+        fontSize: 8,
+        fontWeight: pw.FontWeight.bold,
+      ),
+      cellStyle: const pw.TextStyle(
+        color: PdfColors.black,
+        fontSize: 7,
+      ),
+      data: tableData,
+    );
+  }
+
+  // Helper method to load the logo image
+  static Future<pw.ImageProvider?> _loadLogoImage() async {
+    try {
+      final ByteData data = await rootBundle.load('assets/images/Logo.png');
+      final Uint8List bytes = data.buffer.asUint8List();
+      return pw.MemoryImage(bytes);
+    } catch (e) {
+      print('Error loading logo image: $e');
+      return null;
+    }
+  }
+}
+class AgreementPdfExport {
+  // Method to generate and share PDF
+  static Future<void> generateAndShareAgreementPdf({
+    required SalesManProvider salesmanPro,
+    required CustomerDetailsModel customerData,
+    required double totalAmount,
+    required String userPhone,
+  }) async {
+    // Create a PDF document
+    final pdf = pw.Document();
+
+    // Load the logo image for PDF
+    final logoImage = await _loadLogoImage();
+
+    // Add a page to the PDF
+    pdf.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        build: (pw.Context context) {
+          return pw.AspectRatio(
+            aspectRatio: 1 / 1.41,
+            child: pw.Container(
+              width: double.infinity,
+              padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 20),
+              decoration: const pw.BoxDecoration(
+                color: PdfColors.white,
+                boxShadow: [
+                  pw.BoxShadow(
+                    color: PdfColors.grey300,
+                    blurRadius: 6,
+                    spreadRadius: 0,
+                  ),
+                ],
+              ),
+              child: pw.Column(
+                children: [
+                  // Header with Logo and Details
+                  pw.Row(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          logoImage != null
+                              ? pw.Image(logoImage, width: 50)
+                              : pw.Container(),
+                          pw.SizedBox(height: 2),
+                          pw.Text(
+                            "Riviere-Mineral-Water",
+                            style: pw.TextStyle(
+                              fontSize: 8,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.bold,
+                            ),
+                          ),
+                          pw.Text(
+                            "Inside (ICAD - Building #504 - Al Jazair St - 1)",
+                            style: pw.TextStyle(
+                              fontSize: 7,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.normal,
+                            ),
+                          ),
+                          pw.Text(
+                            "Toll Free 800 50005",
+                            style: pw.TextStyle(
+                              fontSize: 8,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.normal,
+                            ),
+                          ),
+                          pw.Text(
+                            "email: info@rivierawater.com",
+                            style: pw.TextStyle(
+                              fontSize: 8,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
+                            "Service Agreement",
+                            style: pw.TextStyle(
+                              fontSize: 13,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.bold,
+                            ),
+                          ),
+                          pw.Text(
+                            "${customerData.region}-${customerData.route}",
+                            style: pw.TextStyle(
+                              fontSize: 11,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.normal,
+                            ),
+                          ),
+                          pw.Text(
+                            customerData.landMark,
+                            style: pw.TextStyle(
+                              fontSize: 8,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+
+                  pw.SizedBox(height: 5),
+                  pw.Divider(color: PdfColors.grey300),
+                  pw.SizedBox(height: 5),
+
+                  // Customer Information
+                  pw.Row(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      pw.Expanded(
+                        child: pw.Column(
+                          crossAxisAlignment: pw.CrossAxisAlignment.start,
+                          children: [
+                            pw.Text(
+                              customerData.name,
+                              style: pw.TextStyle(
+                                fontSize: 10,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.bold,
+                              ),
+                            ),
+                            pw.Text(
+                              customerData.customerId,
+                              style: pw.TextStyle(
+                                fontSize: 8,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
+                              ),
+                              maxLines: 1,
+                            ),
+                            pw.Text(
+                              customerData.phone,
+                              style: pw.TextStyle(
+                                fontSize: 8,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
+                              ),
+                            ),
+                            pw.Text(
+                              customerData.email,
+                              style: pw.TextStyle(
+                                fontSize: 8,
+                                color: PdfColors.black,
+                                fontWeight: pw.FontWeight.normal,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
+                            "Building Name  : ${customerData.buildingName}",
+                            style: pw.TextStyle(
+                              fontSize: 8,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.normal,
+                            ),
+                          ),
+                          pw.Text(
+                            "Building Number: ${customerData.buildingNumber}",
+                            style: pw.TextStyle(
+                              fontSize: 8,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.normal,
+                            ),
+                          ),
+                          pw.Text(
+                            "Floor Number    : ${customerData.floor}",
+                            style: pw.TextStyle(
+                              fontSize: 8,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.normal,
+                            ),
+                          ),
+                          pw.Text(
+                            "Room Number   : ${customerData.roomNumber}",
+                            style: pw.TextStyle(
+                              fontSize: 8,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.normal,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+
+                  pw.SizedBox(height: 10),
+
+                  // Items Table
+                  pw.Container(
+                    padding: const pw.EdgeInsets.all(1),
+                    decoration: pw.BoxDecoration(
+                      borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
+                      border: pw.Border.all(color: PdfColors.grey300),
+                    ),
+                    child: pw.Column(
+                      children: [
+                        _buildItemsTable( salesmanPro,customerData, totalAmount),
+                        pw.SizedBox(height: 10),
+                      ],
+                    ),
+                  ),
+
+                  pw.SizedBox(height: 10),
+
+                  // Agreement Text
+                  pw.RichText(
+                    text: pw.TextSpan(
+                      children: [
+                        pw.TextSpan(
+                          text: "This agreed between both parties mentioned here under on the ",
+                          style: pw.TextStyle(
+                            fontSize: 8,
+                            color: PdfColors.black,
+                            fontWeight: pw.FontWeight.normal,
+                          ),
+                        ),
+                        pw.TextSpan(
+                          text: "Date of ${DateTime.now().toString()}",
+                          style: pw.TextStyle(
+                            fontSize: 8,
+                            color: PdfColors.black,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
+                        ),
+                        pw.TextSpan(
+                          text:
+                          " Riviere Mineral Water desalination & filling factory shall be called first party and Muhammed Faris KK Shall be called as second party.",
+                          style: pw.TextStyle(
+                            fontSize: 8,
+                            color: PdfColors.black,
+                            fontWeight: pw.FontWeight.normal,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  pw.SizedBox(height: 15),
+
+                  // Customer Signed Verification
+                  pw.Container(
+                    width: double.infinity,
+                    padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: pw.BoxDecoration(
+                      borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
+                      border: pw.Border.all(color: PdfColors.grey300),
+                    ),
+                    child: pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text(
+                          "Customer signed and verified details through OTP",
+                          style: pw.TextStyle(
+                            fontSize: 9,
+                            color: PdfColors.black,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  pw.Spacer(),
+
+                  // Footer
+                  pw.Row(
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
+                            "Area Salesman Mob No : $userPhone",
+                            style: pw.TextStyle(
+                              fontSize: 7,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.end,
+                        children: [
+                          pw.Text(
+                            "Service Day : ${customerData.serviceDay}",
+                            style: pw.TextStyle(
+                              fontSize: 7,
+                              color: PdfColors.black,
+                              fontWeight: pw.FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+
+    // Generate random number for the filename
+    var random = Random();
+    int randomNumber = random.nextInt(99);
+
+    // Get the PDF as bytes
+    final pdfBytes = await pdf.save();
+
+    // Share the PDF using Printing package
+    await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
+  }
+
+  // Helper method to build the items table
+  static pw.Widget _buildItemsTable(SalesManProvider salesmanPro, CustomerDetailsModel customerData, double totalAmount) {
+
+    List<List<String>> tableData = [];
+
+    // Add table headers
+    tableData.add(["ITEM", "TYPE", "PRICE", "QTY"]);
+
+    // Add sales items
+    if (salesmanPro.extraFiveGallonDepositQty != 0) {
+      tableData.add([
+        'Five Gallon -Deposit',
+        'Extra',
+        (salesmanPro.extraFiveGallonTotalPrice / salesmanPro.extraFiveGallonDepositQty).toStringAsFixed(2),
+        salesmanPro.extraFiveGallonDepositQty.toString(),
+      ]);
+    }
+
+    // Add facility items
+    if (salesmanPro.extraFiveGallonFacilityQty != 0) {
+      tableData.add([
+        'Five Gallon-Facility',
+        'Extra',
+        '0.00',
+        salesmanPro.extraFiveGallonFacilityQty.toString(),
+      ]);
+    }
+
+    // Add products items
+    for (var item in salesmanPro.getSelectedProductsItems()) {
+      tableData.add([
+        item.productName,
+        item.plans,
+        item.price.toStringAsFixed(2),
+        item.salesCount.toString(),
+      ]);
+    }
+
+    // Add extra agreement items
+    for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
+      tableData.add([
+        item.productName,
+        item.plans,
+        item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0.00',
+        item.salesCount.toString(),
+      ]);
+    }
+
+    // Add return deposit items
+    if (salesmanPro.fiveGallonReturnDeposit != 0) {
+      tableData.add([
+        'Five Gallon - Deposit',
+        'Return',
+        customerData.fiveGallonBottle!.depositPrice.toStringAsFixed(2),
+        salesmanPro.fiveGallonReturnDeposit.toString(),
+      ]);
+    }
+
+    // Create the table
+    return pw.Table.fromTextArray(
+      border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
+      headerDecoration: const pw.BoxDecoration(
+        color: PdfColors.white,
+      ),
+      headerHeight: 20,
+      cellHeight: 18,
+      cellAlignments: {
+        0: pw.Alignment.centerLeft,
+        1: pw.Alignment.center,
+        2: pw.Alignment.center,
+        3: pw.Alignment.center,
+      },
+      headerStyle: pw.TextStyle(
+        color: PdfColors.black,
+        fontSize: 8,
+        fontWeight: pw.FontWeight.bold,
+      ),
+      cellStyle: const pw.TextStyle(
+        color: PdfColors.black,
+        fontSize: 7,
+      ),
+      data: tableData,
+    );
+  }
+
+  // Helper method to load the logo image
+  static Future<pw.ImageProvider?> _loadLogoImage() async {
+    try {
+      final ByteData data = await rootBundle.load('assets/images/Logo.png');
+      final Uint8List bytes = data.buffer.asUint8List();
+      return pw.MemoryImage(bytes);
+    } catch (e) {
+      print('Error loading logo image: $e');
+      return null;
+    }
+  }
+}

@@ -25,6 +25,7 @@ import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../../../controller/serviceAgreementControllerForSE.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class SalesDetailsScreen extends StatelessWidget {
@@ -824,7 +825,6 @@ class SalesDetailsScreen extends StatelessWidget {
                         );
                       }
                     ),
-
                     Consumer<SalesManProvider>(
                         builder: (context33,salesmanPro,child) {
                         return salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected&&e.salesCount!=0)?
@@ -877,6 +877,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           ):const SizedBox.shrink();
                         }
                     ),
+                    /// extra
                     Consumer<SalesManProvider>(
                         builder: (context33,salesmanPro,child) {
                           return salesmanPro.extraFiveGallonDepositQty!=0||
@@ -902,6 +903,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           ):const SizedBox();
                         }
                     ),
+
                     Consumer<SalesManProvider>(
                         builder: (context23,salesManPro,child) {
                           return salesManPro.extraFiveGallonDepositQty!=0?
@@ -972,6 +974,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           ):const SizedBox.shrink();
                         }
                     ),
+                    /// return
                     Consumer<SalesManProvider>(
                         builder: (context33,salesmanPro,child) {
                           return salesmanPro.fiveGallonReturnDeposit!=0||
@@ -997,6 +1000,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               ):const SizedBox();
                         }
                     ),
+
                     Consumer<SalesManProvider>(
                         builder: (context34,salesmanPro,child) {
                           return salesmanPro.fiveGallonReturnDeposit!=0?Row(
@@ -1075,11 +1079,12 @@ class SalesDetailsScreen extends StatelessWidget {
                           ):const SizedBox.shrink();
                         }
                     ),
+                    /// lost
                     Consumer<SalesManProvider>(
                         builder: (context33,salesmanPro,child) {
                           return salesmanPro.fiveGallonLostDeposit!=0||
-                              salesmanPro.fiveGallonLostFacility!=0||
-                              salesmanPro.getSelectedLostAgreementItems().any((e) => e.saleCount!=0)
+                              salesmanPro.fiveGallonLostFacility!=0
+                              || salesmanPro.getSelectedLostAgreementItems().any((e) => e.saleCount!=0)
                               ? Padding(
                             padding: const EdgeInsets.only(bottom: 8.0,top: 8),
                             child: Row(
@@ -1329,12 +1334,13 @@ class SalesDetailsScreen extends StatelessWidget {
                           });
                     }
                   ),
-                  Consumer2<SalesManProvider,SalesExecutiveProvider>(
-                    builder: (context32,salesManProvider,salesExPro,child) {
+                  Consumer3<SalesManProvider,SalesExecutiveProvider,ServiceAgreementProviderForSE>(
+                    builder: (context32,salesManProvider,salesExPro,agreementPro,child) {
                       return PrimaryButton_Widget(
                           text: 'Submit',
                           width: width / 2.2,
                           onPressed: () {
+                            agreementPro.updateIndexforinvoice(1);
                             if(salesManProvider.selectedSalePaymentType.isNotEmpty){
                               String key = DateTime.now().microsecondsSinceEpoch.toString();
                               salesManProvider.addDailySales(customerData,key);

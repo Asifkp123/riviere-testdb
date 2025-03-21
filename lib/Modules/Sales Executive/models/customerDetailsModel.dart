@@ -729,11 +729,11 @@ class ProductsModel {
     return ProductsModel(
       productId: map['PRODUCT_ID'] ?? '',
       productName: map['NAME'] ?? '',
-      price: (map['PRICE']??0).toDouble(),
+      price: (map['PRICE'] ?? 0).toDouble(),
       quantity: (map['QUANTITY'] ?? 1).toInt(),
       plans: map['PLAN'] ?? '',
       category: map['CATEGORY'] ?? '',
-      saleCount:0,
+      saleCount: 0,
     );
   }
 
@@ -746,6 +746,28 @@ class ProductsModel {
       'QUANTITY': quantity,
       'PLAN': plans,
       'CATEGORY': category,
+      'SALE_COUNT': saleCount,
     };
   }
+
+  // CopyWith method
+  ProductsModel copyWith({
+    String? productId,
+    String? productName,
+    double? price,
+    int? quantity,
+    String? plans,
+    String? category,
+    int? saleCount,
+  }) {
+    return ProductsModel(
+      productId: productId ?? this.productId,
+      productName: productName ?? this.productName,
+      price: price ?? this.price,
+      quantity: quantity ?? this.quantity,
+      plans: plans ?? this.plans,
+      category: category ?? this.category,
+      saleCount: saleCount ?? this.saleCount,
+    );
   }
+}
