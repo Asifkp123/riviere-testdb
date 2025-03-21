@@ -167,6 +167,7 @@ class HomeScreenProvider with ChangeNotifier {
 
   void selectCategory(String category) {
     _selectedCategory = category;
+
     notifyListeners();
   }
 

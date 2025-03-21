@@ -11,6 +11,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
     getCustomerTypes();
     getCustomerPhoneOrder();
+     fetchData();
+
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
 // customer message controller...........
@@ -333,5 +335,241 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _customerTypes = [];
       notifyListeners();
     }
+  }
+
+
+  Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type, {String? customerId}) async {
+    print("return");
+    try {
+      // Build the query with conditional filtering
+      Query query = db.collection("SERVICE_AGREEMENTS")
+          .where("AGREEMENT_TYPE", isEqualTo: type);
+
+      print("return1");
+      if (customerId?.isNotEmpty ?? false) {
+        query = query.where("CUSTOMER_ID", isEqualTo: customerId);
+        print("return2");
+      }
+
+      QuerySnapshot querySnapshot = await query.get();
+
+      // Map Firestore data to model objects
+      List<ServiceAgreementModel> serviceAgreements = querySnapshot.docs.map((doc) {
+        print("return3");
+        final data = doc.data() as Map<String, dynamic>? ?? {};
+
+        return ServiceAgreementModel(
+          agreementId: data["AGREEMENT_ID"] as String? ?? "",
+          agreementType: data["AGREEMENT_TYPE"] as String? ?? "",
+          customerId: data["CUSTOMER_ID"] as String? ?? "",
+          customerName: data["CUSTOMER_NAME"] as String? ?? "",
+          customerPhone: data["CUSTOMER_PHONE"] as String? ?? "",
+          route: data["ROUTE"] as String? ?? "",
+          region: data["REGION"] as String? ?? "",
+          buildingName: data["BUILDING_NAME"] as String? ?? "",
+          buildingNumber: data["BUILDING_NUMBER"] as String? ?? "",
+          addedById: data["ADDED_BY_ID"] as String? ?? "",
+          addedByName: data["ADDED_BY_NAME"] as String? ?? "",
+          totalPrice: (data["TOTAL_PRICE"] as num?)?.toDouble() ?? 0.0,
+          addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] as int? ?? 0,
+          products: (data["PRODUCTS"] as Map<String, dynamic>?) ?? {},
+          fiveGallonBottle: (data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?) ?? {},
+        );
+      }).toList();
+
+      // Sort by date, newest first
+      serviceAgreements.sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+      print("return4");
+      return serviceAgreements;
+
+    } catch (e) {
+      debugPrint("Error fetching $type agreements: $e");
+      rethrow;  // Allows error to propagate further for better debugging
+    }
+  }
+
+
+  Future<List<ServiceAgreementModel>> fetchExtraAgreements({String? customerId}) {
+    return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
+  }
+
+  Future<List<ServiceAgreementModel>> fetchReturnAgreements({String? customerId}) {
+    print("returndfndfnr");
+    return fetchServiceAgreementsByType("RETURN", customerId: customerId);
+  }
+
+  Future<List<ServiceAgreementModel>> fetchLostAgreements({String? customerId}) {
+    return fetchServiceAgreementsByType("LOST", customerId: customerId);
+  }
+
+  Future<Map<String, List<ServiceAgreementModel>>> fetchAllAgreementsForCustomer(String customerId) async {
+    if (customerId.isEmpty) {
+      return {
+        "EXTRA": [],
+        "RETURN": [],
+        "LOST": [],
+        "CANCEL": []
+      };
+    }
+
+    Map<String, List<ServiceAgreementModel>> result = {};
+
+    result["EXTRA"] = await fetchExtraAgreements(customerId: customerId);
+    result["RETURN"] = await fetchReturnAgreements(customerId: customerId);
+    result["LOST"] = await fetchLostAgreements(customerId: customerId);
+
+
+    Query query = db.collection("SERVICE_AGREEMENTS")
+        .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+        .where("CUSTOMER_ID", isEqualTo: customerId);
+
+    QuerySnapshot querySnapshot = await query.get();
+    List<ServiceAgreementModel> cancelAgreements = [];
+
+    for (var doc in querySnapshot.docs) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+      cancelAgreements.add(
+          ServiceAgreementModel(
+            agreementId: data["AGREEMENT_ID"] ?? "",
+            agreementType: data["AGREEMENT_TYPE"] ?? "",
+            customerId: data["CUSTOMER_ID"] ?? "",
+            customerName: data["CUSTOMER_NAME"] ?? "",
+            customerPhone: data["CUSTOMER_PHONE"] ?? "",
+            route: data["ROUTE"] ?? "",
+            region: data["REGION"] ?? "",
+            buildingName: data["BUILDING_NAME"] ?? "",
+            buildingNumber: data["BUILDING_NUMBER"] ?? "",
+            addedById: data["ADDED_BY_ID"] ?? "",
+            addedByName: data["ADDED_BY_NAME"] ?? "",
+            totalPrice: (data["TOTAL_PRICE"] ?? 0).toDouble(),
+            addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] ?? 0,
+            products: data["PRODUCTS"] as Map<String, dynamic>?,
+            fiveGallonBottle: data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?,
+          )
+      );
+    }
+
+    cancelAgreements.sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+    result["CANCEL"] = cancelAgreements;
+
+    return result;
+  }
+  List<ServiceAgreementModel> _extraAgreements = [];
+  List<ServiceAgreementModel> _returnAgreements = [];
+  List<ServiceAgreementModel> _lostAgreements = [];
+  bool _isLoading = true;
+  String? _searchQuery;
+  String? _selectedRegion = 'Selected Region';
+  String? _selectedRoute = 'Selected Rout';
+
+  // Getters
+  List<ServiceAgreementModel> get extraAgreements => _extraAgreements;
+  List<ServiceAgreementModel> get returnAgreements => _returnAgreements;
+  List<ServiceAgreementModel> get lo => _lostAgreements;
+  bool get isLoading => _isLoading;
+  String? get searchQuery => _searchQuery;
+  String? get selectedRegion => _selectedRegion;
+  String? get selectedRoute => _selectedRoute;
+
+
+
+  // Set search query
+  void setSearchQuery(String? query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
+
+  // Set selected region
+  void setSelectedRegion(String? region) {
+    _selectedRegion = region;
+    notifyListeners();
+  }
+
+  // Set selected route
+  void setSelectedRoute(String? route) {
+    _selectedRoute = route;
+    notifyListeners();
+  }
+
+  // Fetch data with optional filters
+  Future<void> fetchData1() async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      // Build filter parameters based on search and selections
+      String? customerId;
+      if (_searchQuery != null && _searchQuery!.isNotEmpty) {
+        // You might need additional logic to determine if search is ID or name
+        customerId = _searchQuery;
+      }
+
+      // Fetch agreements from the database
+      final agreements = await fetchExtraAgreements(customerId: customerId);
+
+      // Apply additional filters that couldn't be done at database level
+      var filteredAgreements = agreements;
+
+      if (_selectedRegion != null && _selectedRegion != 'All' && _selectedRegion != 'Selected Region') {
+        filteredAgreements = filteredAgreements.where((agreement) =>
+        agreement.region == _selectedRegion).toList();
+      }
+
+      if (_selectedRoute != null && _selectedRoute != 'All' && _selectedRoute != 'Selected Rout') {
+        filteredAgreements = filteredAgreements.where((agreement) =>
+        agreement.route == _selectedRoute).toList();
+      }
+
+      _extraAgreements = filteredAgreements;
+
+    } catch (e) {
+      debugPrint("Error fetching extra agreements: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchData() async {
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+
+      String? customerId;
+
+
+      final agreements = await fetchExtraAgreements(customerId: customerId);
+      final agreementsReturn = await fetchReturnAgreements(customerId: customerId);
+      final agreementsLost = await fetchLostAgreements(customerId: customerId);
+
+      var filteredAgreements = agreements;
+      var filteredAgreementsReturn = agreementsReturn;
+      var filteredAgreementsLost = agreementsLost;
+
+
+      _extraAgreements = filteredAgreements;
+      _returnAgreements = filteredAgreementsReturn;
+
+
+    } catch (e) {
+      debugPrint("Error fetching extra agreements: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+  // Search agreements with current filters
+  void searchAgreements() {
+    fetchData();
+  }
+
+  // Reset all filters and fetch data
+  void resetFilters() {
+    _searchQuery = null;
+    _selectedRegion = 'Selected Region';
+    _selectedRoute = 'Selected Rout';
+    notifyListeners();
+    fetchData();
   }
 }

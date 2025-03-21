@@ -5,12 +5,15 @@ import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_
 
 class DropdownButtonExample extends StatelessWidget {
   final List<String> options; // List of options for the dropdown
-  final String initialValue; // Initial selected value
+  final String initialValue;// Initial selected value
+  final ValueChanged<String>? onChanged;
+
 
   const DropdownButtonExample({
     Key? key,
     required this.options,
     required this.initialValue,
+     this.onChanged,
   }) : super(key: key);
 
   @override
