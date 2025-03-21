@@ -61,6 +61,9 @@ class ServiceAgremenScreen extends StatelessWidget {
                   if (selectedCategory == "Return") {
                   extraProvider.fetchReturnAgreements();
                   }
+                    if (selectedCategory == "Lost") {
+                      extraProvider.fetchLostAgreements();
+                    }
 
                   },
 

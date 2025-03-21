@@ -364,7 +364,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerId: data["CUSTOMER_ID"] as String? ?? "",
           customerName: data["CUSTOMER_NAME"] as String? ?? "",
           customerPhone: data["CUSTOMER_PHONE"] as String? ?? "",
-          route: data["ROUTE"] as String? ?? "",
+          route: data["ROUTE_NUMBER"] as String? ?? "",
           region: data["REGION"] as String? ?? "",
           buildingName: data["BUILDING_NAME"] as String? ?? "",
           buildingNumber: data["BUILDING_NUMBER"] as String? ?? "",
@@ -436,7 +436,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             customerId: data["CUSTOMER_ID"] ?? "",
             customerName: data["CUSTOMER_NAME"] ?? "",
             customerPhone: data["CUSTOMER_PHONE"] ?? "",
-            route: data["ROUTE"] ?? "",
+            route: data["ROUTE_NUMBER"] ?? "",
             region: data["REGION"] ?? "",
             buildingName: data["BUILDING_NAME"] ?? "",
             buildingNumber: data["BUILDING_NUMBER"] ?? "",
@@ -466,7 +466,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // Getters
   List<ServiceAgreementModel> get extraAgreements => _extraAgreements;
   List<ServiceAgreementModel> get returnAgreements => _returnAgreements;
-  List<ServiceAgreementModel> get lo => _lostAgreements;
+  List<ServiceAgreementModel> get lostAgreements => _lostAgreements;
   bool get isLoading => _isLoading;
   String? get searchQuery => _searchQuery;
   String? get selectedRegion => _selectedRegion;
@@ -543,6 +543,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final agreementsReturn = await fetchReturnAgreements(customerId: customerId);
       final agreementsLost = await fetchLostAgreements(customerId: customerId);
 
+
       var filteredAgreements = agreements;
       var filteredAgreementsReturn = agreementsReturn;
       var filteredAgreementsLost = agreementsLost;
@@ -550,7 +551,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       _extraAgreements = filteredAgreements;
       _returnAgreements = filteredAgreementsReturn;
-
+      _lostAgreements = filteredAgreementsLost;
 
     } catch (e) {
       debugPrint("Error fetching extra agreements: $e");
