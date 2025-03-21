@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/registrationScreen.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20App/widget/containerWidget.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -13,7 +15,8 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import 'otpScreen.dart';
 
 class Getotpscreen extends StatelessWidget {
-  const Getotpscreen({super.key});
+
+   Getotpscreen({super.key,});
 
   @override
   Widget build(BuildContext context) {
@@ -97,32 +100,42 @@ class Getotpscreen extends StatelessWidget {
                         ),
                       ),
                       sizedBoxHT20,
-                      CustomTextFormField_Widget(
-                        title: 'Mobile Number',
-                        keyboardType: TextInputType.phone,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(10),
-                        ],
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your phone number';
-                          } else if (value.length != 10) {
-                            return 'Phone number must be 10 digits long';
-                          }
-                          return null;
-                        },
+                      Consumer<LoginProvider>(
+                        builder: (context,value,child) {
+                          return CustomTextFormField_Widget(
+                            title: 'Mobile Number',
+                            controller: value.mobileNumberController,
+                            keyboardType: TextInputType.phone,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(10),
+                            ],
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please enter your phone number';
+                              } else if (value.length != 10) {
+                                return 'Phone number must be 10 digits long';
+                              }
+                              return null;
+                            },
+                          );
+                        }
                       ),
                       sizedBoxHT10,
 
-                      InkWell(
-                        onTap: () {
-                          callNext(OtpScreenCA(), context);
-                        },
-                          child: RoundedBlueButton(width: width, text: "Get OTP")),
+                      Consumer<LoginProvider>(
+                        builder: (context,value,child) {
+                          return InkWell(
+                            onTap: () {
+                              value.getOtpApi(value.mobileNumberController.text, '', '', context);
+                              // callNext(OtpScreenCA(customerId: '', customerName: '', phoneNumber: '', from: '',), context);
+                            },
+                              child: RoundedBlueButton(width: width, text: "Get OTP"));
+                        }
+                      ),
 
                       sizedBoxHT15,
-                      Center(
+                      const Center(
                         child: Text_Widget(
                           text: "Don't You Have Account?",
                           fontSize: 14,

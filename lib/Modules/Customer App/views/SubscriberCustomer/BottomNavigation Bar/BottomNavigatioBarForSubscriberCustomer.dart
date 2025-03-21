@@ -11,7 +11,10 @@ import '../Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 import '../Profile/profilescreen.dart';
 
 class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
-  BottomNavigationBarForSubscriberCustomer({super.key});
+  String userId;
+  String userName;
+
+  BottomNavigationBarForSubscriberCustomer({super.key,required this.userId,required this.userName});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +31,7 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
               HomeScreenForSubscriberApp(),
               CouponPageSubscriberApp(),
               addToCartSubApp(),
-              ProfilescreenSubscriber(),
+              ProfilescreenSubscriber(customerId: userId,),
             ],
           ),
 

@@ -67,6 +67,7 @@ import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -382,8 +383,9 @@ class MyApp extends StatelessWidget {
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             //      home: const SplashScreenForSalesMan(),
-            //    home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
-              home: SplashscreenCustomerApp(),
+            //     home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
+            //    home: SplashscreenCustomerApp(),
+            home: LoginScreen_CustomerCare(),
           );
         });
   }

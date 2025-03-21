@@ -12,7 +12,8 @@ import '../../../widget/containerWidget.dart';
 import 'markVacationScreen.dart';
 
 class PreviousVacationScreen extends StatelessWidget {
-  const PreviousVacationScreen({super.key});
+  String customerId;
+   PreviousVacationScreen({super.key,required this.customerId});
 
   @override
   Widget build(BuildContext context) {
@@ -180,7 +181,7 @@ class PreviousVacationScreen extends StatelessWidget {
           width: width,
           text: "Mark Vacation",
           onPressed: () {
-            callNext(YouAreOnVacationScreen(), context);
+            callNext(YouAreOnVacationScreen(customerId: customerId,), context);
           },
         ),
       ),

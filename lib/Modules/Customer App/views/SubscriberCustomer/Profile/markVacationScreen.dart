@@ -15,6 +15,7 @@ import '../../../widget/containerWidget.dart';
 import '../../Login Screen/getOtpScreen.dart';
 
 class MarkVacationScreen extends StatelessWidget {
+
   const MarkVacationScreen({super.key});
 
   @override
@@ -81,7 +82,7 @@ class MarkVacationScreen extends StatelessWidget {
                               )),
                               InkWell(
                                 onTap: () {
-                                  callNext(PreviousVacationScreen(), context);
+                                  callNext(PreviousVacationScreen(customerId: '',), context);
                                 },
                                 child: Container(
                                   height: height / 16,
@@ -267,7 +268,7 @@ class MarkVacationScreen extends StatelessWidget {
                   width: MediaQuery.of(context).size.width / 2.1,
                   text: "Submit",
                   onPressed: () {
-                    callNext(PreviousVacationScreen(), context);
+                    callNext(PreviousVacationScreen(customerId: '',), context);
                   },
                 ),
               ),

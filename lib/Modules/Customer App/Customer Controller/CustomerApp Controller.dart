@@ -1,16 +1,33 @@
-import 'package:ant_design_flutter/ant_design_flutter.dart';
-import 'package:flutter/material.dart';
-import 'package:riviere/Constants/my_functions.dart';
+import 'dart:io';
 
+import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:firebase_storage/firebase_storage.dart' as firebase_storage;
+
+import '../../../Providers/MainProvider.dart';
 import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
 import '../views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 import '../views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
 import '../views/SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import '../views/SubscriberCustomer/Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
+import '../views/SubscriberCustomer/PreviousComplaints/PreviousComplaintPage.dart';
+import 'package:flutter/material.dart' as MaterialColors;
 
 class CustomerProvider extends ChangeNotifier {
   // Bottom Navigation Bar For GuestCutomerApp
+
+  FirebaseAuth auth = FirebaseAuth.instance;
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+  final DatabaseReference mRootReference = FirebaseDatabase.instance.ref();
+
+
   int _currentIndex = 0;
   int get currentIndex => _currentIndex;
 
@@ -188,9 +205,9 @@ class CustomerProvider extends ChangeNotifier {
     if (enterOtp == firstOtp.toString()) {
       callNextReplacement(BottomNavigationBarForGuestCustomerApp(), context);
     } else if (enterOtp == secondOtp.toString()) {
-      callNextReplacement(BottomNavigationBarForLoginCustomer(), context);
+      callNextReplacement(BottomNavigationBarForLoginCustomer(userId: '', userName: '',), context);
     } else if (enterOtp == thirdOtp.toString()) {
-      callNextReplacement(BottomNavigationBarForSubscriberCustomer(), context);
+      callNextReplacement(BottomNavigationBarForSubscriberCustomer(userId: '', userName: '',), context);
     }
   }
 
@@ -251,4 +268,156 @@ class CustomerProvider extends ChangeNotifier {
     _buttonText = newText;
     notifyListeners();
   }
+
+
+
+
+  // Add these controllers at the top of your class alongside other controllers
+  final complaintTitleController = TextEditingController();
+  final complaintDetailsController = TextEditingController();
+  final photoUrlController = TextEditingController(); // Will store the URL after upload
+
+  bool serviceRequestLoad = false;
+
+  void setServiceRequestLoad(bool value) {
+    serviceRequestLoad = value;
+    notifyListeners();
+  }
+
+  Future<void> addServiceRequest(BuildContext context,String customerId) async {
+    final mainProvider = Provider.of<MainProvider>(context, listen: false);
+
+
+    String complaintTitle = complaintTitleController.text.trim();
+    String complaintDetails = complaintDetailsController.text.trim();
+    String photoUrl = photoUrlController.text.trim();
+
+    // Validate inputs
+    if (complaintTitle.isEmpty || complaintDetails.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: MaterialColors.Colors.red,
+        content: Text("Please provide both title and details for your complaint"),
+        duration: Duration(milliseconds: 3000),
+      ));
+      return;
+    }
+
+    // Set loading state
+    setServiceRequestLoad(true);
+
+    try {
+      // First, fetch the customer details from Firestore
+      DocumentSnapshot customerDoc = await db
+          .collection('CUSTOMERS')
+          .doc(customerId)
+          .get();
+
+      if (!customerDoc.exists) {
+        throw Exception("Customer not found");
+      }
+
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+
+      String serviceRequestId = DateTime.now().millisecondsSinceEpoch.toString();
+
+
+      Map<String, dynamic> serviceRequestMap = {
+        "SERVICE_REQUEST_ID": serviceRequestId,
+        "CUSTOMER_ID": customerId,
+        "REQUEST_STATUS": "PENDING",
+        "CREATED_DATE": Timestamp.now(),
+        "CREATED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+
+        // Complaint details
+        "COMPLAINT_TITLE": complaintTitle,
+        "COMPLAINT_DETAILS": complaintDetails,
+        "PHOTO_URL": photoUrl,
+
+        // Customer details
+        "CUSTOMER_NAME": customerData["NAME"] ?? "",
+        "CUSTOMER_PHONE": customerData["PHONE"] ?? "",
+        "CUSTOMER_WHATSAPP": customerData["WHATSAPP_NUMBER"] ?? "",
+
+        // Location details from customer
+        "REGION": customerData["REGION"] ?? "",
+        "BUILDING_NAME": customerData["BUILDING_NAME"] ?? "",
+        "FLOOR": customerData["FLOOR"] ?? "",
+        "ROOM_NUMBER": customerData["ROOM_NUMBER"] ?? "",
+
+      };
+
+      await db
+          .collection("SERVICE_REQUESTS")
+          .doc(serviceRequestId)
+          .set(serviceRequestMap, SetOptions(merge: true));
+
+      await db
+          .collection("CUSTOMERS")
+          .doc(customerId)
+          .update({
+        "SERVICE_REQUESTS": FieldValue.arrayUnion([serviceRequestId])
+      });
+
+      // Success message
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: MaterialColors.Colors.green,
+        content: Text("Service request submitted successfully!"),
+        duration: Duration(milliseconds: 3000),
+      ));
+
+      // Clear form fields
+      complaintTitleController.clear();
+      complaintDetailsController.clear();
+      photoUrlController.clear();
+
+
+      callNext(PreviousComplaintPage(), context);
+
+    } catch (e) {
+      print("Error submitting service request: $e");
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: MaterialColors.Colors.red,
+        content: const Text("Failed to submit service request. Please try again."),
+        duration: const Duration(milliseconds: 3000),
+      ));
+    } finally {
+      // Hide loading indicator
+      setServiceRequestLoad(false);
+    }
+  }
+
+// Add this function to handle photo upload
+
+
+
+
+  Future<void> uploadPhoto(File imageFile) async {
+    try {
+      // Generate a unique filename
+      String fileName = 'service_requests/${DateTime
+          .now()
+          .millisecondsSinceEpoch}.jpg';
+
+      // Create a reference to the Firebase Storage location
+      firebase_storage.Reference ref = firebase_storage.FirebaseStorage.instance
+          .ref().child(fileName);
+
+      // Upload the file
+      await ref.putFile(imageFile);
+
+      // Get the download URL
+      String downloadURL = await ref.getDownloadURL();
+
+      // Set the URL to the controller
+      photoUrlController.text = downloadURL;
+
+      // Notify listeners to update UI
+      notifyListeners();
+    } catch (e) {
+      print("Error uploading image: $e");
+      // Handle error
+    }
+  }
+
 }
