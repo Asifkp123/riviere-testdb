@@ -43,6 +43,7 @@ class AddCustomerTypeScreen extends StatelessWidget {
                         text: "Add Customer Type",
                         fontSize: 22,
                         fontweight: wt500,
+                        color: black1111,
                       ),
                     ],
                   ),
@@ -181,7 +182,7 @@ class AddCustomerTypeScreen extends StatelessWidget {
                           if (custValue.customerNameController.text.trim().isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text("Customer type cannot be empty!"),
+                                content: Text_Widget(text: "Customer type cannot be empty!",fontSize: 14,color: whiteFFFF,fontweight: FontWeight.w400,),
                                 backgroundColor: Colors.red,
                               ),
                             );
