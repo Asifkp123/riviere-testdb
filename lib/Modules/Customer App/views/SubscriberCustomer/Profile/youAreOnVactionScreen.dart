@@ -11,7 +11,8 @@ import '../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../widget/containerWidget.dart';
 
 class YouAreOnVacationScreen extends StatelessWidget {
-  const YouAreOnVacationScreen({super.key});
+  String customerId;
+   YouAreOnVacationScreen({super.key,required this.customerId});
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +74,7 @@ class YouAreOnVacationScreen extends StatelessWidget {
               Expanded(
                 child: GestureDetector(
                   onTap: () {
-                    showLocationWithDrawalAlert(context);
+                    showLocationWithDrawalAlert(context,customerId);
                   },
                   child: RoundedBlueButton(
                     width: MediaQuery.of(context).size.width / 2.1,
@@ -91,6 +92,7 @@ class YouAreOnVacationScreen extends StatelessWidget {
 
 void showLocationWithDrawalAlert(
   BuildContext context,
+    String customerId
 ) {
   List<String> names = [
     "Urgent, needed right today.",
@@ -263,7 +265,7 @@ void showLocationWithDrawalAlert(
               Expanded(
                 child: TextButton(
                   onPressed: () {
-                    callNext(ProfilescreenSubscriber(), context);
+                    callNext(ProfilescreenSubscriber(customerId: customerId,), context);
                     // callNext(MarkVacationScreen(), context);
                   },
                   child: Container(

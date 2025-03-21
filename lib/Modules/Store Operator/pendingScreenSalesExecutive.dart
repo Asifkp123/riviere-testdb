@@ -35,14 +35,11 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
 
     final executiveName = ModalRoute.of(context)?.settings.arguments as String? ?? "";
 
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // ...
       final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
       provider.getStockTransferForExecutive(executiveName);
-      // provider.getAllProducts();
-      // ...
     });
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final List<Map<String, dynamic>> accessoriesData = [
@@ -62,15 +59,6 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
       },
     ];
 
-    return Consumer<DbProviderForStoreOperator>(
-        builder: (context1, value, child) {
-          List<LoadedClass> petBottlesLoadingList = value.loadingList
-              .where((item) => item.productCategory == "Pet Bottles")
-              .toList();
-
-          List<LoadedClass> accessoriesLoadingList = value.loadingList
-              .where((item) => item.productCategory == "Accessories")
-              .toList();
 
 
           return Scaffold(
@@ -83,6 +71,18 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                 height: height / 12.7),
             body: Consumer<DbProviderForStoreOperator>(
                 builder: (context2,value,child) {
+
+                  List<LoadedClass> petBottlesToShow = value.petBottlesBalanceListUI;
+                  List<LoadedClass> accessoriesToShow = value.accessoriesBalanceListUI;
+
+                  print("UI Building: PET bottles count: ${petBottlesToShow.length}");
+                  print("UI Building: Accessories count: ${accessoriesToShow.length}");
+
+
+                  for (var item in petBottlesToShow) {
+                    print("PET UI item: ${item.productName}, Quantity: ${item.quantity}");
+                  }
+
                   int loadedFiveGallon = value.stockTransferData?.fiveGallonBottle ?? 0;
                   int loadedEmptyFiveGallon = value.stockTransferData?.emptyFiveGallonBottle ?? 0;
                   return SingleChildScrollView(
@@ -193,10 +193,10 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
 
                           Bottlestatus_Widget(
                               showDamagedSection: true,
-                              title: '5 Gallon Bottles - 34',
+                              title: '5 Gallon Bottles',
                               filledCount: '$loadedFiveGallon',
                               emptyCount: '$loadedEmptyFiveGallon',
-                              damagedCount: '13'
+                              damagedCount: '0'
                           ),
 
                           sizedBoxHT15,
@@ -206,13 +206,13 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                             fontweight: wt600,
                           ),
                           Container(
-                              child: petBottlesLoadingList.isNotEmpty
+                              child: petBottlesToShow.isNotEmpty
                                   ? ListView.builder(
                                 physics: const NeverScrollableScrollPhysics(),
-                                itemCount: petBottlesLoadingList.length,
+                                itemCount: petBottlesToShow.length,
                                 shrinkWrap: true,
                                 itemBuilder: (context, index) {
-                                  final item = petBottlesLoadingList[index];
+                                  final item = petBottlesToShow[index];
                                   // print("Item: ${item.productName}, Quantity: ${item.quantity}");
                                   return Container(
                                     padding: const EdgeInsets.symmetric(
@@ -253,9 +253,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                         ),
                                         const Spacer(),
                                         Text_Widget(
-                                          text: item.controller.text.isNotEmpty
-                                              ? item.controller.text
-                                              : "0",
+                                          text: "${petBottlesToShow[index].quantity}",
                                           fontSize: font16,
                                           fontweight: wt600,
                                         ),
@@ -272,14 +270,13 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                           ),
                           sizedBoxHT5,
                           Container(
-                              child: accessoriesLoadingList.isNotEmpty
+                              child: accessoriesToShow.isNotEmpty
                                   ? ListView.builder(
                                 physics: const NeverScrollableScrollPhysics(),
-                                itemCount: accessoriesLoadingList.length,
+                                itemCount: accessoriesToShow.length,
                                 shrinkWrap: true,
                                 itemBuilder: (context, index) {
-                                  final item = accessoriesLoadingList[index];
-                                  // print("Item: ${item.productName}, Quantity: ${item.quantity}");
+                                  final item = accessoriesToShow[index];
                                   return Container(
                                     padding: const EdgeInsets.symmetric(
                                         vertical: 10, horizontal: 10),
@@ -319,9 +316,7 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                         ),
                                         const Spacer(),
                                         Text_Widget(
-                                          text: item.controller.text.isNotEmpty
-                                              ? item.controller.text
-                                              : "0",
+                                          text: "${accessoriesToShow[index].quantity}",
                                           fontSize: font16,
                                           fontweight: wt600,
                                         ),
@@ -430,6 +425,5 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                 }
             ),
           );
-        });
   }
 }

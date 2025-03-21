@@ -568,7 +568,7 @@ void alertloc(
               child: TextButton(
                 onPressed: () {
                   // back(context);
-                  callNext(BottomNavigationBarForSubscriberCustomer(), context);
+                  callNext(BottomNavigationBarForSubscriberCustomer(userName: '',userId: '',), context);
                 },
                 child: Container(
                   width: width / 2,

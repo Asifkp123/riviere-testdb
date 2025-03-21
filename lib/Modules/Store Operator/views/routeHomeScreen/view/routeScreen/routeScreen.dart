@@ -179,10 +179,10 @@ class RouteScreen_StoreOperator extends StatelessWidget {
 
                      Bottlestatus_Widget(
                         showDamagedSection: true,
-                        title: '5 Gallon Bottles - 34',
+                        title: '5 Gallon Bottles',
                          filledCount: '$loadedFiveGallon',
                          emptyCount: '$loadedEmptyFiveGallon',
-                        damagedCount: '13'
+                        damagedCount: '0'
                     ),
 
                     sizedBoxHT15,

@@ -3245,9 +3245,9 @@ class AdminProvider with ChangeNotifier {
   }
 
   // Add Notification................
+
   TextEditingController notificationTitleController = TextEditingController();
-  TextEditingController notificationDescriptionController =
-      TextEditingController();
+  TextEditingController notificationDescriptionController = TextEditingController();
 
   void addNotification(BuildContext context) {
     String notificationId = DateTime.now().millisecondsSinceEpoch.toString();

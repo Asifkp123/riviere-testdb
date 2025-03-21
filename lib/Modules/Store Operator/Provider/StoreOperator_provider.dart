@@ -57,4 +57,11 @@ class StoreOperator_provider with ChangeNotifier {
     notifyListeners();
   }
 
+
+
+
+
+
+
+
 }

@@ -787,7 +787,7 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                                         0.0, 0.0, bounds.width, bounds.height)),
                                     blendMode: BlendMode.srcIn,
                                     child: Text_Widget(
-                                      text: "40",
+                                      text: "1",
                                       fontSize: font24,
                                       fontweight: FontWeight.w800,
                                     ),
@@ -863,7 +863,7 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                                     blendMode: BlendMode.srcIn,
                                     child: FittedBox(
                                       child: Text_Widget(
-                                        text: "20", // Pending count
+                                        text: "2", // Pending count
                                         fontSize: font24,
                                         fontweight: FontWeight.w800,
                                       ),
@@ -943,7 +943,7 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                                     blendMode: BlendMode.srcIn,
                                     child: FittedBox(
                                       child: Text_Widget(
-                                        text: "20",
+                                        text: "1",
                                         fontSize: font24,
                                         fontweight: FontWeight.w800,
                                       ),
