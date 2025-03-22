@@ -947,6 +947,7 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
     await db.collection("customers_test").doc(customerData.customerId).update(salesMap);
   }
   if(isCancelAgreement=="YES"){
+    // First process the lost agreement
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
     for (var accessories in getSelectedLostAgreementItems()) {
@@ -972,6 +973,8 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
     if (fiveGallonLostDeposit != 0 || fiveGallonLostFacility != 0) {
       updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] = FieldValue.increment(-(fiveGallonLostDeposit+fiveGallonLostFacility));
     }
+
+    // Record lost agreement if there's something to record
     if (updateLostFiveGallonBottleMap.isNotEmpty && customerData.customerId.isNotEmpty||lostAccessoriesList.any((product) => product.saleCount!=0)) {
       salesMap["PRODUCTS"]=lostProductsMap;
       lostAgreementMap["PRODUCTS"]=lostProductsMap;
@@ -986,7 +989,10 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
       } else {
         lostAgreementMap["FIVE_GALLON_BOTTLE"] = {};
       }
+
+      // Apply the lost agreement updates to the customer
       db.collection("customers_test").doc(customerData.customerId).update({...updateLostFiveGallonBottleMap,"ACTIVE_ACCESSORIES":lostProductsMap},);
+
       salesMap["BILL_ID"]="${customerData.route}_$key";
       salesMap["TOTAL_PRICE"]=lostAgreementGrandTotal;
 
@@ -1015,10 +1021,9 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
       lostAgreementMap["PAYMENT_TYPE"]=selectedSalePaymentType;
       lostAgreementMap["TOTAL_PRICE"]=lostAgreementGrandTotal;
       db.collection("SERVICE_AGREEMENTS").doc(agreementId).set(lostAgreementMap);
-
     }
 
-    Map<String, dynamic> updateCancelFiveGallonBottleMap = {};
+    // Now process the cancel agreement using the same lost values
     Map<String, dynamic> cancelProductsMap = {};
     for(var product in getSelectedCancelAgreementItems(customerData)){
       cancelProductsMap[product.productName] = {
@@ -1031,65 +1036,58 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
         'CATEGORY': product.category,
       };
     }
-    if (customerData.fiveGallonBottle!.deposit != 0) {
-      updateCancelFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT'] = FieldValue.increment(-customerData.fiveGallonBottle!.deposit);
-    }
-    if (customerData.fiveGallonBottle!.facility != 0) {
-      updateCancelFiveGallonBottleMap['FIVE_GALLON_BOTTLE.FACILITY'] = FieldValue.increment(-customerData.fiveGallonBottle!.facility);
-    }
-    double cancelFiveGallonTotalPrice=customerData.fiveGallonBottle!.deposit*customerData.fiveGallonBottle!.depositPrice;
-    if (cancelFiveGallonTotalPrice != 0) {
-      updateCancelFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_PRICE'] = FieldValue.increment(-cancelFiveGallonTotalPrice);
-    }
-    if (customerData.fiveGallonBottle!.deposit != 0 || customerData.fiveGallonBottle!.facility != 0) {
-      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.TOTAL_COUNT'] = FieldValue.increment(-(customerData.fiveGallonBottle!.deposit+customerData.fiveGallonBottle!.facility));
-    }
-    if (updateCancelFiveGallonBottleMap.isNotEmpty && customerData.customerId.isNotEmpty||getSelectedCancelAgreementItems(customerData).any((product) => product.saleCount!=0)) {
-      salesMap["PRODUCTS"]=cancelProductsMap;
-      cancelAgreementMap["PRODUCTS"]=cancelProductsMap;
 
-      salesMap["FIVE_GALLON_BOTTLE"]={
-        "DEPOSIT":customerData.fiveGallonBottle!.deposit,
-        "FACILITY":customerData.fiveGallonBottle!.facility,
-        "TOTAL_PRICE":cancelFiveGallonTotalPrice,
-        "TOTAL_COUNT":customerData.fiveGallonBottle!.deposit+customerData.fiveGallonBottle!.facility,
+    // Process cancel agreement if there's something to cancel
+    if ((updateLostFiveGallonBottleMap.isNotEmpty || getSelectedCancelAgreementItems(customerData).any((product) => product.saleCount!=0)) && customerData.customerId.isNotEmpty) {
+      salesMap["PRODUCTS"] = cancelProductsMap;
+      cancelAgreementMap["PRODUCTS"] = cancelProductsMap;
+
+      // Use lost agreement values for the cancel agreement
+      salesMap["FIVE_GALLON_BOTTLE"] = {
+        "DEPOSIT": fiveGallonLostDeposit,
+        "FACILITY": fiveGallonLostFacility,
+        "TOTAL_PRICE": lostFiveGallonTotalPrice,
+        "TOTAL_COUNT": fiveGallonLostDeposit + fiveGallonLostFacility,
       };
+
       if (salesMap["FIVE_GALLON_BOTTLE"] case Map<dynamic, dynamic> existingMap) {
-        updateCancelFiveGallonBottleMap["FIVE_GALLON_BOTTLE"] = Map.from(existingMap);
+        cancelAgreementMap["FIVE_GALLON_BOTTLE"] = Map.from(existingMap);
       } else {
-        updateCancelFiveGallonBottleMap["FIVE_GALLON_BOTTLE"] = {};
-      }      db.collection("customers_test").doc(customerData.customerId).update({...updateCancelFiveGallonBottleMap,"ACTIVE_ACCESSORIES":cancelProductsMap},);
-      salesMap["BILL_ID"]="${customerData.route}_$key";
-      salesMap["TOTAL_PRICE"]=cancelAgreementGrandTotal;
+        cancelAgreementMap["FIVE_GALLON_BOTTLE"] = {};
+      }
 
-      String agreementId="Cl$key";
-      salesMap["AGREEMENT_TYPE"]="CANCEL";
-      cancelAgreementMap["AGREEMENT_TYPE"]="CANCEL";
-      cancelAgreementMap["DSR_BOTTLES"]=showDSRSaleCount;
-      cancelAgreementMap["REQUIRED_BOTTLES"]=customerData.dsrBottles;
-      cancelAgreementMap["CUSTOMER_TYPE"]=customerData.classification;
-      cancelAgreementMap["CUSTOMER_ID"]=customerData.customerId;
-      cancelAgreementMap["CUSTOMER_NAME"]=customerData.name;
-      cancelAgreementMap["CUSTOMER_PHONE"]=customerData.phone;
-      cancelAgreementMap["STREET"]=customerData.streetName;
-      cancelAgreementMap["BUILDING_NAME"]=customerData.buildingName;
-      cancelAgreementMap["BUILDING_NUMBER"]=customerData.buildingNumber;
-      cancelAgreementMap["LANDMARK"]=customerData.landMark;
-      cancelAgreementMap["REGION"]=customerData.region;
-      cancelAgreementMap["ROUTE_NUMBER"]=customerData.route;
-      cancelAgreementMap["AGREEMENT_ID"]=agreementId;
-      cancelAgreementMap["ADDED_BY_ID"]=userData["userId"]??"";
-      cancelAgreementMap["ADDED_BY_NAME"]=userData["userName"]??"";
-      cancelAgreementMap["ADDED_BY_PHONE"]=userData["phoneNumber"]??"";
-      cancelAgreementMap["ADDED_BY_DATE"]=FieldValue.serverTimestamp();
-      cancelAgreementMap["ADDED_ADMIN_TYPE"]="SALESMAN";
-      cancelAgreementMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
-      cancelAgreementMap["PAYMENT_TYPE"]=selectedSalePaymentType;
-      cancelAgreementMap["TOTAL_PRICE"]=cancelAgreementGrandTotal;
+      // We already updated the customer with the lost values, so no need to update again
+      // Just creating the cancel agreement record
+
+      salesMap["BILL_ID"] = "${customerData.route}_$key";
+      salesMap["TOTAL_PRICE"] = cancelAgreementGrandTotal;
+
+      String agreementId = "Cl$key";
+      salesMap["AGREEMENT_TYPE"] = "CANCEL";
+      cancelAgreementMap["AGREEMENT_TYPE"] = "CANCEL";
+      cancelAgreementMap["DSR_BOTTLES"] = showDSRSaleCount;
+      cancelAgreementMap["REQUIRED_BOTTLES"] = customerData.dsrBottles;
+      cancelAgreementMap["CUSTOMER_TYPE"] = customerData.classification;
+      cancelAgreementMap["CUSTOMER_ID"] = customerData.customerId;
+      cancelAgreementMap["CUSTOMER_NAME"] = customerData.name;
+      cancelAgreementMap["CUSTOMER_PHONE"] = customerData.phone;
+      cancelAgreementMap["STREET"] = customerData.streetName;
+      cancelAgreementMap["BUILDING_NAME"] = customerData.buildingName;
+      cancelAgreementMap["BUILDING_NUMBER"] = customerData.buildingNumber;
+      cancelAgreementMap["LANDMARK"] = customerData.landMark;
+      cancelAgreementMap["REGION"] = customerData.region;
+      cancelAgreementMap["ROUTE_NUMBER"] = customerData.route;
+      cancelAgreementMap["AGREEMENT_ID"] = agreementId;
+      cancelAgreementMap["ADDED_BY_ID"] = userData["userId"]??"";
+      cancelAgreementMap["ADDED_BY_NAME"] = userData["userName"]??"";
+      cancelAgreementMap["ADDED_BY_PHONE"] = userData["phoneNumber"]??"";
+      cancelAgreementMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+      cancelAgreementMap["ADDED_ADMIN_TYPE"] = "SALESMAN";
+      cancelAgreementMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().microsecondsSinceEpoch;
+      cancelAgreementMap["PAYMENT_TYPE"] = selectedSalePaymentType;
+      cancelAgreementMap["TOTAL_PRICE"] = cancelAgreementGrandTotal;
       db.collection("SERVICE_AGREEMENTS").doc(agreementId).set(cancelAgreementMap);
-
     }
-
   }
   else{
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
@@ -1457,6 +1455,7 @@ clearExtraAgreementControllers(){
    TextEditingController cancelRemarkController = TextEditingController();
 
    clearCancelAgreement(){
+     lostFiveGallonTotalPrice=0;
     lostDepositQuantity=0;
     cancelRemarkController.clear();
     cancelAgreementGrandTotal=0;
@@ -1468,7 +1467,9 @@ clearExtraAgreementControllers(){
    cancelReturnGrandTotal(CustomerDetailsModel customerData){
      cancelAgreementGrandTotal=0;
      double totalLostAccessoriesAmount = lostAccessoriesList.where((product) => product.saleCount != 0).fold(0.0, (total, product) => total + product.price*product.saleCount);
-     cancelAgreementGrandTotal=(customerData.fiveGallonBottle!.deposit*customerData.fiveGallonBottle!.depositPrice)-(lostAgreementGrandTotal+totalLostAccessoriesAmount);
+     print("totalLostAccessoriesAmount : $totalLostAccessoriesAmount");
+     print("lostAgreementGrandTotal : $lostAgreementGrandTotal");
+     cancelAgreementGrandTotal=(customerData.fiveGallonBottle!.deposit*customerData.fiveGallonBottle!.depositPrice)-(lostFiveGallonTotalPrice+totalLostAccessoriesAmount);
      notifyListeners();
    }
    List getSelectedCancelAgreementItems(CustomerDetailsModel customerData) {
