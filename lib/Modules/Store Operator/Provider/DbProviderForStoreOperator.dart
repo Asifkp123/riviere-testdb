@@ -13,6 +13,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   DbProviderForStoreOperator() {
+    getAssignedRoutesForReport();
     getRoutes();
     getAllProducts();
     getAllStaffDetails();
@@ -157,13 +158,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<LoadedClass> loadingList = [];
   List<UnloadedClass> unloadedList = [];
 
-
   Future<void> getAllProducts() async {
+
+
     try {
       accessoriesList.clear();
       petBottlesList.clear();
       fiveGallonList.clear();
-
 
       var productData = await db.collection("PRODUCTS").get();
       print("Total Products: ${productData.docs.length}");
@@ -171,6 +172,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
       // Check if there are any documents
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
+
+
+
           // Convert document to map....
           Map<String, dynamic> productMap = doc.data();
 
@@ -259,6 +263,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           }
         }
       }
+      notifyListeners();
     } catch (error) {
       print("Error fetching products: $error");
     }
@@ -502,23 +507,23 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
 
   // get salesExecutive......................
+
   List<Map<String, dynamic>> petBottlesBalanceList = [];
   List<Map<String, dynamic>> accessoriesBalanceList = [];
   List<LoadedClass> petBottlesBalanceListUI = [];
   List<LoadedClass> accessoriesBalanceListUI = [];
   Map<String, dynamic> _originalLoadedData = {};
   Map<String, dynamic> _originalUnloadedData = {};
-
   Map<String, dynamic> get originalLoadedData => _originalLoadedData;
-
   Map<String, dynamic> get originalUnloadedData => _originalUnloadedData;
+
 
   Future<void> getStockTransferForExecutive(String executiveName) async {
     try {
       isLoading = true;
       print("Starting to fetch data for executive: $executiveName");
 
-      // Clear existing data
+
       loadingList.clear();
       unloadedList.clear();
       fiveGallonLoadingListt.clear();
@@ -533,11 +538,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
       accessoriesBalanceListUI.clear();
       notifyListeners();
 
-      // Get all documents for this executive
       var querySnapshot = await db.collection("STOCK_TRANSFER")
           .where("SALES_EXECUTIVE_NAME", isEqualTo: executiveName)
           .get();
-
 
       print("Query returned ${querySnapshot.docs.length} documents");
 
@@ -548,334 +551,305 @@ class DbProviderForStoreOperator with ChangeNotifier {
         return;
       }
 
+      int totalFiveGallon = 0;
+      int totalEmptyFiveGallon = 0;
+      int totalUnloadedFiveGallon = 0;
+      int totalUnloadedEmptyFiveGallon = 0;
 
-      List<Map<String, dynamic>> loadedDocs = [];
-      List<Map<String, dynamic>> unloadedDocs = [];
+      Map<String, int> petBottleLoaded = {};
+      Map<String, int> accessoriesLoaded = {};
+      Map<String, int> petBottleUnloaded = {};
+      Map<String, int> accessoriesUnloaded = {};
 
+      // Process each document
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> docData = doc.data() as Map<String, dynamic>;
-
-        String transferType = docData["TRANSFER_TYPE"] ?? "";
         String transferId = docData["TRANSFER_ID"] ?? "";
+        String transferType = docData["TRANSFER_TYPE"] ?? "";
+
+        // Process five gallon bottles
         if (transferType == "LOADED") {
-          for (var product in docData["OTHER_PRODUCTS"] ?? []) {
-            if (product is Map) {
-              product["transferId"] = transferId;
+          // Add to loaded totals
+          int loadedFiveGallon = int.tryParse(docData["LOADED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+          int loadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+
+          totalFiveGallon += loadedFiveGallon;
+          totalEmptyFiveGallon += loadedEmptyFiveGallon;
+
+          // Add to UI lists
+          if (loadedFiveGallon > 0) {
+            fiveGallonLoadingListt.add({
+              'productName': "Five Gallon Bottle",
+              'quantity': loadedFiveGallon,
+              'transferType': 'LOADED',
+              'transferId': transferId
+            });
+          }
+
+          if (loadedEmptyFiveGallon > 0) {
+            fiveGallonLoadingListt.add({
+              'productName': "Empty Five Gallon",
+              'quantity': loadedEmptyFiveGallon,
+              'transferType': 'LOADED',
+              'isEmpty': true,
+              'transferId': transferId
+            });
+          }
+
+          // Process PET bottles and accessories for LOADED
+          var otherProducts = docData["OTHER_PRODUCTS"];
+          if (otherProducts is List) {
+            for (var product in otherProducts) {
+              if (product is Map) {
+                String category = product["productCategory"] ?? "";
+                String productName = product["productName"] ?? "";
+                int quantity = product["quantity"] ?? 0;
+
+                if (category.toLowerCase() == "pet bottles") {
+                  // Add to loaded pet bottles map
+                  petBottleLoaded[productName] = (petBottleLoaded[productName] ?? 0) + quantity;
+
+                  // Add to UI loading list
+                  loadingList.add(LoadedClass(
+                      productId: product["productId"] ?? "",
+                      productName: productName,
+                      productCategory: "Pet Bottles",
+                      quantity: quantity,
+                      transferType: "LOADED",
+                      transferId: transferId
+                  ));
+
+                  // Add to pet bottles loading list
+                  petBottlesLoadingList.add({
+                    'productId': product["productId"] ?? "",
+                    'productName': productName,
+                    'quantity': quantity,
+                    'transferType': 'LOADED',
+                    'transferId': transferId
+                  });
+                }
+                else if (category.toLowerCase() == "accessories") {
+                  // Add to loaded accessories map
+                  accessoriesLoaded[productName] = (accessoriesLoaded[productName] ?? 0) + quantity;
+
+                  // Add to UI loading list
+                  loadingList.add(LoadedClass(
+                      productId: product["productId"] ?? "",
+                      productName: productName,
+                      productCategory: "Accessories",
+                      quantity: quantity,
+                      transferType: "LOADED",
+                      transferId: transferId
+                  ));
+
+                  // Add to accessories loading list
+                  accessoriesLoadingList.add({
+                    'productId': product["productId"] ?? "",
+                    'productName': productName,
+                    'quantity': quantity,
+                    'transferType': 'LOADED',
+                    'transferId': transferId
+                  });
+                }
+              }
             }
           }
         }
-        if (transferType == "LOADED") {
-          loadedDocs.add(docData);
-        } else if (transferType == "UNLOADED") {
-          unloadedDocs.add(docData);
-        }
-      }
+        else if (transferType == "UNLOADED") {
+          // Add to unloaded totals
+          int unloadedFiveGallon = int.tryParse(docData["LOADED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+          int unloadedEmptyFiveGallon = int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
+          totalUnloadedFiveGallon += unloadedFiveGallon;
+          totalUnloadedEmptyFiveGallon += unloadedEmptyFiveGallon;
 
-      // Process loaded documents
-      List<Map<String, dynamic>> loadedPetBottles = [];
-      List<Map<String, dynamic>> loadedAccessories = [];
-      int loadedFiveGallon = 0;
-      int loadedEmptyFiveGallon = 0;
+          // Add to UI lists
+          if (unloadedFiveGallon > 0) {
+            fiveGallonUnloadingListt.add({
+              'productName': "Five Gallon Bottle",
+              'quantity': unloadedFiveGallon,
+              'transferType': 'UNLOADED',
+              'transferId': transferId
+            });
+          }
 
-      for (var docData in loadedDocs) {
-        loadedFiveGallon +=
-            int.tryParse(docData["LOADED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
-        loadedEmptyFiveGallon +=
-            int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+          if (unloadedEmptyFiveGallon > 0) {
+            fiveGallonUnloadingListt.add({
+              'productName': "Empty Five Gallon",
+              'quantity': unloadedEmptyFiveGallon,
+              'transferType': 'UNLOADED',
+              'isEmpty': true,
+              'transferId': transferId
+            });
+          }
 
-        var otherProducts = docData["OTHER_PRODUCTS"];
-        if (otherProducts is List) {
-          for (var product in otherProducts) {
-            if (product is Map) {
-              String category = product["productCategory"] ?? "";
-              if (category.toLowerCase() == "pet bottles") {
-                loadedPetBottles.add(Map<String, dynamic>.from(product));
-              } else if (category.toLowerCase() == "accessories") {
-                loadedAccessories.add(Map<String, dynamic>.from(product));
+          // Process accessories and PET bottles for UNLOADED
+          var otherProducts = docData["OTHER_PRODUCTS"];
+          if (otherProducts is List) {
+            for (var product in otherProducts) {
+              if (product is Map) {
+                String category = product["productCategory"] ?? "";
+                String productName = product["productName"] ?? "";
+                int quantity = product["quantity"] ?? 0;
+
+                if (category.toLowerCase() == "pet bottles") {
+                  // Add to unloaded pet bottles map
+                  petBottleUnloaded[productName] = (petBottleUnloaded[productName] ?? 0) + quantity;
+
+                  // Add to UI unloading list
+                  unloadedList.add(UnloadedClass(
+                      productId: product["productId"] ?? "",
+                      productName: productName,
+                      productCategory: "Pet Bottles",
+                      quantity: quantity,
+                      transferType: "UNLOADED",
+                      transferId: transferId
+                  ));
+
+                  // Add to pet bottles unloading list
+                  petBottlesUnloadingList.add({
+                    'productId': product["productId"] ?? "",
+                    'productName': productName,
+                    'quantity': quantity,
+                    'transferType': 'UNLOADED',
+                    'transferId': transferId
+                  });
+                }
+                else if (category.toLowerCase() == "accessories") {
+                  // Add to unloaded accessories map
+                  accessoriesUnloaded[productName] = (accessoriesUnloaded[productName] ?? 0) + quantity;
+
+                  // Add to UI unloading list
+                  unloadedList.add(UnloadedClass(
+                      productId: product["productId"] ?? "",
+                      productName: productName,
+                      productCategory: "Accessories",
+                      quantity: quantity,
+                      transferType: "UNLOADED",
+                      transferId: transferId
+                  ));
+
+                  // Add to accessories unloading list
+                  accessoriesUnloadingList.add({
+                    'productId': product["productId"] ?? "",
+                    'productName': productName,
+                    'quantity': quantity,
+                    'transferType': 'UNLOADED',
+                    'transferId': transferId
+                  });
+                }
               }
             }
           }
         }
       }
 
-      // Process unloaded documents
-      List<Map<String, dynamic>> unloadedPetBottles = [];
-      List<Map<String, dynamic>> unloadedAccessories = [];
-      int unloadedFiveGallon = 0;
-      int unloadedEmptyFiveGallon = 0;
+      // Calculate balances for PET bottles
+      petBottleLoaded.forEach((productName, loadedQuantity) {
+        int unloadedQuantity = petBottleUnloaded[productName] ?? 0;
+        int balance = loadedQuantity - unloadedQuantity;
 
-      for (var docData in unloadedDocs) {
-        unloadedFiveGallon +=
-            int.tryParse(docData["LOADED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
-        unloadedEmptyFiveGallon +=
-            int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
-
-        var otherProducts = docData["OTHER_PRODUCTS"];
-        if (otherProducts is List) {
-          for (var product in otherProducts) {
-            if (product is Map) {
-              String category = product["productCategory"] ?? "";
-              if (category.toLowerCase() == "pet bottles") {
-                unloadedPetBottles.add(Map<String, dynamic>.from(product));
-              } else if (category.toLowerCase() == "accessories") {
-                unloadedAccessories.add(Map<String, dynamic>.from(product));
-              }
+        if (balance > 0) {
+          // Find product ID from one of the loaded items
+          String productId = "";
+          for (var item in petBottlesLoadingList) {
+            if (item['productName'] == productName) {
+              productId = item['productId'] ?? "";
+              break;
             }
           }
+
+          petBottlesBalanceList.add({
+            'productId': productId,
+            'productName': productName,
+            'quantity': balance,
+          });
+
+          petBottlesBalanceListUI.add(LoadedClass(
+              productId: productId,
+              productName: productName,
+              productCategory: "Pet Bottles",
+              quantity: balance,
+              transferType: "BALANCE"
+          ));
         }
-      }
+      });
+
+      // Calculate balances for accessories
+      accessoriesLoaded.forEach((productName, loadedQuantity) {
+        int unloadedQuantity = accessoriesUnloaded[productName] ?? 0;
+        int balance = loadedQuantity - unloadedQuantity;
+
+        if (balance > 0) {
+          // Find product ID from one of the loaded items
+          String productId = "";
+          for (var item in accessoriesLoadingList) {
+            if (item['productName'] == productName) {
+              productId = item['productId'] ?? "";
+              break;
+            }
+          }
+
+          accessoriesBalanceList.add({
+            'productId': productId,
+            'productName': productName,
+            'quantity': balance,
+          });
+
+          accessoriesBalanceListUI.add(LoadedClass(
+              productId: productId,
+              productName: productName,
+              productCategory: "Accessories",
+              quantity: balance,
+              transferType: "BALANCE"
+          ));
+        }
+      });
+
+      // Set stock transfer data with totals
+      _stockTransferData = StockTransferClass(
+        fiveGallonBottle: totalFiveGallon,
+        emptyFiveGallonBottle: totalEmptyFiveGallon,
+        unloadedFiveGallonBottle: totalUnloadedFiveGallon,
+        unloadedEmptyFiveGallonBottle: totalUnloadedEmptyFiveGallon,
+      );
 
       // Store original data for reference
       _originalLoadedData = {
-        'fiveGallon': loadedFiveGallon,
-        'emptyFiveGallon': loadedEmptyFiveGallon,
-        'petBottles': loadedPetBottles,
-        'accessories': loadedAccessories
+        'fiveGallon': totalFiveGallon,
+        'emptyFiveGallon': totalEmptyFiveGallon,
+        'petBottles': petBottlesLoadingList,
+        'accessories': accessoriesLoadingList
       };
 
       _originalUnloadedData = {
-        'fiveGallon': unloadedFiveGallon,
-        'emptyFiveGallon': unloadedEmptyFiveGallon,
-        'petBottles': unloadedPetBottles,
-        'accessories': unloadedAccessories
+        'fiveGallon': totalUnloadedFiveGallon,
+        'emptyFiveGallon': totalUnloadedEmptyFiveGallon,
+        'petBottles': petBottlesUnloadingList,
+        'accessories': accessoriesUnloadingList
       };
 
-
-      // For 5 gallon bottles
-      if (loadedFiveGallon > 0) {
-        fiveGallonLoadingListt.add({
-          'productName': "Five Gallon Bottle",
-          'quantity': loadedFiveGallon,
-          'transferType': 'LOADED'
-        });
+      // Set view mode based on available data
+      if (petBottlesBalanceListUI.isNotEmpty || accessoriesBalanceListUI.isNotEmpty) {
+        // ബാലൻസ് ഡാറ്റ ഉണ്ടെങ്കിൽ, അത് കാണിക്കുക
+        setViewMode(loaded: false, unloaded: false, balance: true);
+      } else if (petBottlesLoadingList.isNotEmpty || accessoriesLoadingList.isNotEmpty) {
+        // ലോഡഡ് ഡാറ്റ ഉണ്ടെങ്കിൽ, അത് കാണിക്കുക
+        setViewMode(loaded: true, unloaded: false, balance: false);
+      } else if (petBottlesUnloadingList.isNotEmpty || accessoriesUnloadingList.isNotEmpty) {
+        // അൺലോഡഡ് ഡാറ്റ ഉണ്ടെങ്കിൽ, അത് കാണിക്കുക
+        setViewMode(loaded: false, unloaded: true, balance: false);
+      } else {
+        // ഡിഫോൾട്ടായി ലോഡഡ് കാണിക്കുക
+        setViewMode(loaded: true, unloaded: false, balance: false);
       }
 
-      if (loadedEmptyFiveGallon > 0) {
-        fiveGallonLoadingListt.add({
-          'productName': "Empty Five Gallon",
-          'quantity': loadedEmptyFiveGallon,
-          'transferType': 'LOADED',
-          'isEmpty': true
-        });
-      }
-
-      if (unloadedFiveGallon > 0) {
-        fiveGallonUnloadingListt.add({
-          'productName': "Five Gallon Bottle",
-          'quantity': unloadedFiveGallon,
-          'transferType': 'UNLOADED'
-        });
-      }
-
-      if (unloadedEmptyFiveGallon > 0) {
-        fiveGallonUnloadingListt.add({
-          'productName': "Empty Five Gallon",
-          'quantity': unloadedEmptyFiveGallon,
-          'transferType': 'UNLOADED',
-          'isEmpty': true
-        });
-      }
-
-      // For pet bottles - original loading data
-      for (var product in loadedPetBottles) {
-        String productId = product["productId"] ?? "";
-        String productName = product["productName"] ?? "";
-        int quantity = product["quantity"] ?? 0;
-        String transferId = product["transferId"] ?? "";
-
-        petBottlesLoadingList.add({
-          'productId': productId,
-          'productName': productName,
-          'quantity': quantity,
-          'transferType': 'LOADED',
-          'transferId': transferId
-        });
-
-        // Add to loadingList for UI display
-        loadingList.add(LoadedClass(
-            productId: productId,
-            productName: productName,
-            productCategory: "Pet Bottles",
-            quantity: quantity,
-            transferType: "LOADED"
-        ));
-      }
-
-      // For pet bottles - original unloading data
-      for (var product in unloadedPetBottles) {
-        String productId = product["productId"] ?? "";
-        String productName = product["productName"] ?? "";
-        int quantity = product["quantity"] ?? 0;
-
-        petBottlesUnloadingList.add({
-          'productId': productId,
-          'productName': productName,
-          'quantity': quantity,
-          'transferType': 'UNLOADED'
-        });
-
-        // Add to unloadedList for UI display
-        unloadedList.add(UnloadedClass(
-            productId: productId,
-            productName: productName,
-            productCategory: "Pet Bottles",
-            quantity: quantity,
-            transferType: "UNLOADED"
-        ));
-      }
-
-      // For accessories - original loading data
-      for (var product in loadedAccessories) {
-        String productId = product["productId"] ?? "";
-        String productName = product["productName"] ?? "";
-        int quantity = product["quantity"] ?? 0;
-
-        accessoriesLoadingList.add({
-          'productId': productId,
-          'productName': productName,
-          'quantity': quantity,
-          'transferType': 'LOADED'
-        });
-
-        // Add to loadingList for UI display
-        loadingList.add(LoadedClass(
-            productId: productId,
-            productName: productName,
-            productCategory: "Accessories",
-            quantity: quantity,
-            transferType: "LOADED"
-        ));
-      }
-
-      // For accessories - original unloading data
-      for (var product in unloadedAccessories) {
-        String productId = product["productId"] ?? "";
-        String productName = product["productName"] ?? "";
-        int quantity = product["quantity"] ?? 0;
-
-        accessoriesUnloadingList.add({
-          'productId': productId,
-          'productName': productName,
-          'quantity': quantity,
-          'transferType': 'UNLOADED'
-        });
-
-        // Add to unloadedList for UI display
-        unloadedList.add(UnloadedClass(
-            productId: productId,
-            productName: productName,
-            productCategory: "Accessories",
-            quantity: quantity,
-            transferType: "UNLOADED"
-        ));
-      }
-
-      int finalFiveGallon = loadedFiveGallon - unloadedFiveGallon;
-      int finalEmptyFiveGallon = loadedEmptyFiveGallon -
-          unloadedEmptyFiveGallon;
-
-
-      _stockTransferData = StockTransferClass(
-        fiveGallonBottle: finalFiveGallon,
-        emptyFiveGallonBottle: finalEmptyFiveGallon,
-        unloadedFiveGallonBottle: unloadedFiveGallon,
-        unloadedEmptyFiveGallonBottle: unloadedEmptyFiveGallon,
-
-      );
-
-
-      Map<String, dynamic> remainingInventory = calculateRemainingInventory(
-          StockTransferClass(
-            fiveGallonBottle: loadedFiveGallon,
-            emptyFiveGallonBottle: loadedEmptyFiveGallon,
-            unloadedFiveGallonBottle: unloadedFiveGallon,
-            unloadedEmptyFiveGallonBottle: unloadedEmptyFiveGallon,
-          ),
-          loadedPetBottles,
-          unloadedPetBottles,
-          loadedAccessories,
-          unloadedAccessories
-      );
-
-
-      List<Map<String, dynamic>> petBottleBalance = [];
-      for (var loadedProduct in loadedPetBottles) {
-        String productId = loadedProduct["productId"] ?? "";
-        String productName = loadedProduct["productName"] ?? "";
-        int loadedQuantity = loadedProduct["quantity"] ?? 0;
-        int unloadedQuantity = 0;
-
-        // Find matching unloaded product by product name instead of productId
-        for (var unloadedProduct in unloadedPetBottles) {
-          if (unloadedProduct["productName"] == productName) {
-            unloadedQuantity = unloadedProduct["quantity"] ?? 0;
-            break;
-          }
-        }
-
-        int balance = loadedQuantity - unloadedQuantity;
-        if (balance != 0) {
-          petBottleBalance.add({
-            'productId': productId,
-            'productName': productName,
-            'quantity': balance,
-          });
-        }
-      }
-
-
-      List<Map<String, dynamic>> accessoryBalance = [];
-      for (var loadedProduct in loadedAccessories) {
-        String productId = loadedProduct["productId"] ?? "";
-        String productName = loadedProduct["productName"] ?? "";
-        int loadedQuantity = loadedProduct["quantity"] ?? 0;
-        int unloadedQuantity = 0;
-
-        // Find matching unloaded product by product name instead of productId
-        for (var unloadedProduct in unloadedAccessories) {
-          if (unloadedProduct["productName"] == productName) {
-            unloadedQuantity = unloadedProduct["quantity"] ?? 0;
-            break;
-          }
-        }
-
-        int balance = loadedQuantity - unloadedQuantity;
-        if (balance != 0) {
-          accessoryBalance.add({
-            'productId': productId,
-            'productName': productName,
-            'quantity': balance,
-          });
-        }
-      }
-
-
-      petBottlesBalanceList = petBottleBalance;
-      accessoriesBalanceList = accessoryBalance;
-
-      petBottlesBalanceListUI.clear();
-      accessoriesBalanceListUI.clear();
-
-      for (var product in petBottleBalance) {
-        petBottlesBalanceListUI.add(LoadedClass(
-            productId: product["productId"] ?? "",
-            productName: product["productName"] ?? "",
-            productCategory: "Pet Bottles",
-            quantity: product["quantity"] ?? 0,
-            transferType: "BALANCE"
-        ));
-      }
-
-      for (var product in accessoryBalance) {
-        accessoriesBalanceListUI.add(LoadedClass(
-            productId: product["productId"] ?? "",
-            productName: product["productName"] ?? "",
-            productCategory: "Accessories",
-            quantity: product["quantity"] ?? 0,
-            transferType: "BALANCE"
-        ));
-      }
+      print("Pet Bottles loading list length: ${petBottlesLoadingList.length}");
+      print("Accessories loading list length: ${accessoriesLoadingList.length}");
+      print("Pet Bottles unloading list length: ${petBottlesUnloadingList.length}");
+      print("Accessories unloading list length: ${accessoriesUnloadingList.length}");
+      print("Pet Bottles balance list length: ${petBottlesBalanceListUI.length}");
+      print("Accessories balance list length: ${accessoriesBalanceListUI.length}");
 
       isLoading = false;
       notifyListeners();
@@ -887,6 +861,26 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
+
+
+  // hiding........
+  bool showLoaded = true;
+  bool showUnloaded = false;
+  bool showBalance = false;
+  bool dataInitialized = false;
+
+  void setDataInitialized(bool value) {
+    dataInitialized = value;
+    notifyListeners();
+  }
+
+
+  void setViewMode({required bool loaded, required bool unloaded, required bool balance}) {
+    showLoaded = loaded;
+    showUnloaded = unloaded;
+    showBalance = balance;
+    notifyListeners();
+  }
 
   // update status ...........
   Future<void> updateExecutiveStatus(List<String> transferIds) async {
@@ -954,33 +948,51 @@ class DbProviderForStoreOperator with ChangeNotifier {
     required List<Map<String, dynamic>> accessoriesLoadingList,
     required List<Map<String, dynamic>> accessoriesUnloadingList,
   }) {
-    // Update all the lists
+
     this.fiveGallonLoadingListt = fiveGallonLoadingList;
     this.fiveGallonUnloadingListt = fiveGallonUnloadingList;
-    this.petBottlesLoadingList = petBottlesLoadingList;
-    this.petBottlesUnloadingList = petBottlesUnloadingList;
-    this.accessoriesLoadingList = accessoriesLoadingList;
-    this.accessoriesUnloadingList = accessoriesUnloadingList;
+    this.petBottlesLoadingListt = petBottlesLoadingList;
+    this.petBottlesUnloadingListt = petBottlesUnloadingList;
+    this.accessoriesLoadingListt = accessoriesLoadingList;
+    this.accessoriesUnloadingListt = accessoriesUnloadingList;
 
-    // Store the transfer IDs for reference
-    _transferIds = [];
-    if (fiveGallonLoadingList.isNotEmpty || petBottlesLoadingList.isNotEmpty ||
-        accessoriesLoadingList.isNotEmpty) {
-      _transferIds.add("loaded-${DateTime
-          .now()
-          .millisecondsSinceEpoch}");
-    }
-    if (fiveGallonUnloadingList.isNotEmpty ||
-        petBottlesUnloadingList.isNotEmpty ||
-        accessoriesUnloadingList.isNotEmpty) {
-      _transferIds.add("unloaded-${DateTime
-          .now()
-          .millisecondsSinceEpoch}");
-    }
+
+    _originalLoadedData = {
+      'fiveGallon': _calculateTotalFiveGallon(fiveGallonLoadingList),
+      'emptyFiveGallon': _calculateTotalEmptyFiveGallon(fiveGallonLoadingList),
+      'petBottles': petBottlesLoadingList,
+      'accessories': accessoriesLoadingList
+    };
+
+    _originalUnloadedData = {
+      'fiveGallon': _calculateTotalFiveGallon(fiveGallonUnloadingList),
+      'emptyFiveGallon': _calculateTotalEmptyFiveGallon(fiveGallonUnloadingList),
+      'petBottles': petBottlesUnloadingList,
+      'accessories': accessoriesUnloadingList
+    };
+
 
     notifyListeners();
   }
 
+
+  int _calculateTotalFiveGallon(List<Map<String, dynamic>> list) {
+    for (var item in list) {
+      if (item['productName'] == "Five Gallon Bottle") {
+        return item['quantity'] ?? 0;
+      }
+    }
+    return 0;
+  }
+
+  int _calculateTotalEmptyFiveGallon(List<Map<String, dynamic>> list) {
+    for (var item in list) {
+      if (item['productName'] == "Empty Five Gallon") {
+        return item['quantity'] ?? 0;
+      }
+    }
+    return 0;
+  }
 
   List<String> getAllTransferIdsss() {
     return _transferIds;

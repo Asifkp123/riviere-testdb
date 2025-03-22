@@ -17,6 +17,7 @@ import '../../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
 import '../../../../../../Widgets/petBottlesWidget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../Admin(web)/models/adminModels.dart';
+import 'Route_ForStoreOperator.dart';
 import 'dailyFinalClosingForSalesExecutive.dart';
 import 'modals/class.dart';
 
@@ -32,14 +33,15 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-
     final executiveName = ModalRoute.of(context)?.settings.arguments as String? ?? "";
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-      provider.getStockTransferForExecutive(executiveName);
+      if (!provider.dataInitialized) {
+        provider.getStockTransferForExecutive(executiveName);
+        provider.setDataInitialized(true);
+      }
     });
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final List<Map<String, dynamic>> accessoriesData = [
@@ -72,19 +74,30 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
             body: Consumer<DbProviderForStoreOperator>(
                 builder: (context2,value,child) {
 
-                  List<LoadedClass> petBottlesToShow = value.petBottlesBalanceListUI;
-                  List<LoadedClass> accessoriesToShow = value.accessoriesBalanceListUI;
+                  List<Map<String, dynamic>> petBottlesLoaded = value.petBottlesLoadingList;
+                  List<Map<String, dynamic>> accessoriesLoaded = value.accessoriesLoadingList;
+                  List<Map<String, dynamic>> petBottlesUnloaded = value.petBottlesUnloadingList;
+                  List<Map<String, dynamic>> accessoriesUnloaded = value.accessoriesUnloadingList;
 
-                  print("UI Building: PET bottles count: ${petBottlesToShow.length}");
-                  print("UI Building: Accessories count: ${accessoriesToShow.length}");
-
-
-                  for (var item in petBottlesToShow) {
-                    print("PET UI item: ${item.productName}, Quantity: ${item.quantity}");
-                  }
-
+                  // Loaded gallon bottles data
                   int loadedFiveGallon = value.stockTransferData?.fiveGallonBottle ?? 0;
                   int loadedEmptyFiveGallon = value.stockTransferData?.emptyFiveGallonBottle ?? 0;
+
+                  // Unloaded gallon bottles data
+                  int unloadedFiveGallon = value.stockTransferData?.unloadedFiveGallonBottle ?? 0;
+                  int unloadedEmptyFiveGallon = value.stockTransferData?.unloadedEmptyFiveGallonBottle ?? 0;
+
+                  // Calculate balances
+                  int balanceFiveGallon = loadedFiveGallon - unloadedFiveGallon;
+                  int balanceEmptyFiveGallon = loadedEmptyFiveGallon - unloadedEmptyFiveGallon;
+
+
+                  bool showLoaded = value.showLoaded;
+                  bool showUnloaded = value.showUnloaded;
+                  bool showBalance = value.showBalance;
+
+
+
                   return SingleChildScrollView(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -191,6 +204,9 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
 
                           // SpecialOrderRequestForStoreOperator(),
 
+
+                          // loaded only section...........
+                        if (showLoaded) ...[
                           Bottlestatus_Widget(
                               showDamagedSection: true,
                               title: '5 Gallon Bottles',
@@ -205,64 +221,61 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                             fontSize: font14,
                             fontweight: wt600,
                           ),
-                          Container(
-                              child: petBottlesToShow.isNotEmpty
-                                  ? ListView.builder(
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: petBottlesToShow.length,
-                                shrinkWrap: true,
-                                itemBuilder: (context, index) {
-                                  final item = petBottlesToShow[index];
-                                  // print("Item: ${item.productName}, Quantity: ${item.quantity}");
-                                  return Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 10, horizontal: 10),
-                                    margin: EdgeInsets.symmetric(
-                                        horizontal: 3, vertical: 8),
-                                    width: width / 1.1,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(15),
-                                      color: whiteFFFF,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Container(
-                                          height: 50,
-                                          width: 50,
-                                          margin: EdgeInsets.only(right: 10),
-                                          padding: EdgeInsets.all(3),
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                            BorderRadius.circular(10),
-                                            boxShadow: const [
-                                              BoxShadow(
-                                                color: grey0D0D,
-                                                blurRadius: 1,
-                                                spreadRadius: 1,
-                                              ),
-                                            ],
-                                            color: whiteFFFF,
+                          petBottlesLoaded.isNotEmpty
+                              ? ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: petBottlesLoaded.length,
+                            shrinkWrap: true,
+                            itemBuilder: (context, index) {
+                              final item = petBottlesLoaded[index];
+                              return Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                width: width / 1.1,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  color: whiteFFFF,
+                                  border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      height: 50,
+                                      width: 50,
+                                      margin: EdgeInsets.only(right: 10),
+                                      padding: EdgeInsets.all(3),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: grey0D0D,
+                                            blurRadius: 1,
+                                            spreadRadius: 1,
                                           ),
-                                          child: Image.asset(
-                                              "assets/petBottles/petBottle.png",
-                                              scale: 3),
-                                        ),
-                                        Text_Widget(
-                                          text: item.productName,
-                                          fontSize: font14,
-                                        ),
-                                        const Spacer(),
-                                        Text_Widget(
-                                          text: "${petBottlesToShow[index].quantity}",
-                                          fontSize: font16,
-                                          fontweight: wt600,
-                                        ),
-                                      ],
+                                        ],
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Image.asset("assets/petBottles/petBottle.png", scale: 3),
                                     ),
-                                  );
-                                },
-                              )
-                                  : Text("no stock")),
+                                    Text_Widget(
+                                      text: item["productName"] ?? "",
+                                      fontSize: font14,
+                                    ),
+                                    const Spacer(),
+                                    Text_Widget(
+                                      text: "${item['quantity'] ?? 0}",
+                                      fontSize: font16,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          )
+                              : Container(
+                              padding: EdgeInsets.all(10),
+                              child: Text("No pet bottles loaded", style: TextStyle(color: Colors.grey))
+                          ),
                           Text_Widget(
                             text: 'Accessories',
                             fontSize: font14,
@@ -270,13 +283,13 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                           ),
                           sizedBoxHT5,
                           Container(
-                              child: accessoriesToShow.isNotEmpty
+                              child:accessoriesLoaded.isNotEmpty
                                   ? ListView.builder(
                                 physics: const NeverScrollableScrollPhysics(),
-                                itemCount: accessoriesToShow.length,
+                                itemCount: accessoriesLoaded.length,
                                 shrinkWrap: true,
                                 itemBuilder: (context, index) {
-                                  final item = accessoriesToShow[index];
+                                  final item = accessoriesLoaded[index];
                                   return Container(
                                     padding: const EdgeInsets.symmetric(
                                         vertical: 10, horizontal: 10),
@@ -311,12 +324,12 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                               scale: 3),
                                         ),
                                         Text_Widget(
-                                          text: item.productName,
+                                          text: item["productName"] ?? "",
                                           fontSize: font14,
                                         ),
                                         const Spacer(),
                                         Text_Widget(
-                                          text: "${accessoriesToShow[index].quantity}",
+                                          text: "${item['quantity'] ?? 0}",
                                           fontSize: font16,
                                           fontweight: wt600,
                                         ),
@@ -325,7 +338,291 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                   );
                                 },
                               )
-                                  : Text("no stock")),
+                                  : Text("no stock")),],
+
+
+                          // unloaded only..............
+                  if (showUnloaded) ...[
+                          Bottlestatus_Widget(
+                              showDamagedSection: true,
+                              title: '5 Gallon Bottles',
+                              filledCount: '$unloadedFiveGallon',
+                              emptyCount: '$unloadedEmptyFiveGallon',
+                              damagedCount: '0'
+                          ),
+
+                          sizedBoxHT15,
+                          Text_Widget(
+                            text: 'Pet Bottles',
+                            fontSize: font14,
+                            fontweight: wt600,
+                          ),
+
+                          // Pet Bottles - Unloaded
+                          petBottlesUnloaded.isNotEmpty
+                              ? ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: petBottlesUnloaded.length,
+                            shrinkWrap: true,
+                            itemBuilder: (context, index) {
+                              final item = petBottlesUnloaded[index];
+                              return Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                width: width / 1.1,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  color: whiteFFFF,
+                                  border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      height: 50,
+                                      width: 50,
+                                      margin: EdgeInsets.only(right: 10),
+                                      padding: EdgeInsets.all(3),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: grey0D0D,
+                                            blurRadius: 1,
+                                            spreadRadius: 1,
+                                          ),
+                                        ],
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Image.asset("assets/petBottles/petBottle.png", scale: 3),
+                                    ),
+                                    Text_Widget(
+                                      text: item["productName"] ?? "",
+                                      fontSize: font14,
+                                    ),
+                                    const Spacer(),
+                                    Text_Widget(
+                                      text: "${item['quantity'] ?? 0}",
+                                      fontSize: font16,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          )
+                              : Container(
+                              padding: EdgeInsets.all(10),
+                              child: Text("No pet bottles unloaded", style: TextStyle(color: Colors.grey))
+                          ),
+
+                          sizedBoxHT15,
+                          Text_Widget(
+                            text: 'Accessories',
+                            fontSize: font14,
+                            fontweight: wt600,
+                          ),
+
+                          // Accessories - Unloaded
+                          accessoriesUnloaded.isNotEmpty
+                              ? ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: accessoriesUnloaded.length,
+                            shrinkWrap: true,
+                            itemBuilder: (context, index) {
+                              final item = accessoriesUnloaded[index];
+                              return Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                width: width / 1.1,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  color: whiteFFFF,
+                                  border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      height: 50,
+                                      width: 50,
+                                      margin: EdgeInsets.only(right: 10),
+                                      padding: EdgeInsets.all(3),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: grey0D0D,
+                                            blurRadius: 1,
+                                            spreadRadius: 1,
+                                          ),
+                                        ],
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Image.asset("assets/accessories/${item['productName']}.png",
+                                          scale: 3,
+                                          errorBuilder: (context, error, stackTrace) =>
+                                              Image.asset("assets/petBottles/petBottle.png", scale: 3)),
+                                    ),
+                                    Text_Widget(
+                                      text: item["productName"] ?? "",
+                                      fontSize: font14,
+                                    ),
+                                    const Spacer(),
+                                    Text_Widget(
+                                      text: "${item['quantity'] ?? 0}",
+                                      fontSize: font16,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          )
+                              : Container(
+                              padding: EdgeInsets.all(10),
+                              child: Text("No accessories unloaded", style: TextStyle(color: Colors.grey))
+                          ),],
+
+
+                          // loaded and unloaded means balance.....
+                         if (showBalance) ...[
+                          Bottlestatus_Widget(
+                              showDamagedSection: true,
+                              title: '5 Gallon Bottles',
+                              filledCount: '$balanceFiveGallon',
+                              emptyCount: '$balanceEmptyFiveGallon',
+                              damagedCount: '0'
+                          ),
+                          sizedBoxHT15,
+                          Text_Widget(
+                            text: 'Pet Bottles ',
+                            fontSize: font14,
+                            fontweight: wt600,
+                          ),
+
+
+                          value.petBottlesBalanceListUI.isNotEmpty
+                              ? ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: value.petBottlesBalanceListUI.length,
+                            shrinkWrap: true,
+                            itemBuilder: (context, index) {
+                              final item = value.petBottlesBalanceListUI[index];
+                              return Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                width: width / 1.1,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  color: whiteFFFF,
+                                  border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      height: 50,
+                                      width: 50,
+                                      margin: EdgeInsets.only(right: 10),
+                                      padding: EdgeInsets.all(3),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: grey0D0D,
+                                            blurRadius: 1,
+                                            spreadRadius: 1,
+                                          ),
+                                        ],
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Image.asset("assets/petBottles/petBottle.png", scale: 3),
+                                    ),
+                                    Text_Widget(
+                                      text: item.productName ?? "",
+                                      fontSize: font14,
+                                    ),
+                                    const Spacer(),
+                                    Text_Widget(
+                                      text: "${item.quantity ?? 0}",
+                                      fontSize: font16,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          )
+                              : Container(
+                              padding: EdgeInsets.all(10),
+                              child: Text("No pet bottles balance", style: TextStyle(color: Colors.grey))
+                          ),
+
+                          sizedBoxHT15,
+                          Text_Widget(
+                            text: 'Accessories Balance',
+                            fontSize: font14,
+                            fontweight: wt600,
+                          ),
+
+                     //  Accessories - Balance........
+                          value.accessoriesBalanceListUI.isNotEmpty
+                              ? ListView.builder(
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: value.accessoriesBalanceListUI.length,
+                            shrinkWrap: true,
+                            itemBuilder: (context, index) {
+                              final item = value.accessoriesBalanceListUI[index];
+                              return Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                margin: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                width: width / 1.1,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(15),
+                                  color: whiteFFFF,
+                                  border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      height: 50,
+                                      width: 50,
+                                      margin: EdgeInsets.only(right: 10),
+                                      padding: EdgeInsets.all(3),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(10),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: grey0D0D,
+                                            blurRadius: 1,
+                                            spreadRadius: 1,
+                                          ),
+                                        ],
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Image.asset("assets/accessories/${item.productName}.png",
+                                          scale: 3,
+                                          errorBuilder: (context, error, stackTrace) =>
+                                              Image.asset("assets/petBottles/petBottle.png", scale: 3)),
+                                    ),
+                                    Text_Widget(
+                                      text: item.productName ?? "",
+                                      fontSize: font14,
+                                    ),
+                                    const Spacer(),
+                                    Text_Widget(
+                                      text: "${item.quantity ?? 0}",
+                                      fontSize: font16,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          )
+                              : Container(
+                              padding: EdgeInsets.all(10),
+                              child: Text("No accessories balance", style: TextStyle(color: Colors.grey))
+                          ),],
+
                           // Shortagelistsection(),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
@@ -334,14 +631,14 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                 width: width / 1.1,
                                 height: height / 16,
                                 onPressed: () {
-                                  // Navigator.push(
-                                  //     context,
-                                  //     MaterialPageRoute(
-                                  //       builder: (context) => Route_ForStoreOperator(
-                                  //         routeName: "Route -108",
-                                  //       ),
-                                  //     )
-                                  // );
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => DetailsPageStockTransfer(
+                                        addedByName: '',addedById: '',addedByPhone: "",executivename: executiveName,
+                                        ),
+                                      )
+                                  );
                                 }),
                           ),
                           Padding(

@@ -40,6 +40,7 @@ class ServiceAgreementModel {
   final String customerId;
   final String customerName;
   final String customerPhone;
+  final String customerType;
   final String route;
   final String region;
   final String buildingName;
@@ -47,9 +48,28 @@ class ServiceAgreementModel {
   final String addedById;
   final String addedByName;
   final double totalPrice;
+  final int dsrBottle;
+  final int requiredBottle;
   final int addedByDateMillis;
   final Map<String, dynamic>? products;
   final Map<String, dynamic>? fiveGallonBottle;
+
+  String get derivedSaleType {
+    if (fiveGallonBottle == null) return "";
+
+    final int deposit = fiveGallonBottle!["DEPOSIT"] ?? 0;
+    final int facility = fiveGallonBottle!["FACILITY"] ?? 0;
+
+    if (deposit > 0 && facility > 0) {
+      return "DEPOSIT, FACILITY";
+    } else if (deposit > 0) {
+      return "DEPOSIT";
+    } else if (facility > 0) {
+      return "FACILITY";
+    } else {
+      return "";
+    }
+  }
 
   ServiceAgreementModel({
     required this.agreementId,
@@ -57,6 +77,7 @@ class ServiceAgreementModel {
     required this.customerId,
     required this.customerName,
     required this.customerPhone,
+    required this.customerType,
     required this.route,
     required this.region,
     required this.buildingName,
@@ -64,6 +85,8 @@ class ServiceAgreementModel {
     required this.addedById,
     required this.addedByName,
     required this.totalPrice,
+    required this.dsrBottle,
+    required this.requiredBottle,
     required this.addedByDateMillis,
     this.products,
     this.fiveGallonBottle,
