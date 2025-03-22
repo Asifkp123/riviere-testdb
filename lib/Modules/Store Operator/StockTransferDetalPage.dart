@@ -121,12 +121,16 @@ import 'modals/class.dart';
 
         petBottlesToShow = remainingInventory['remainingPetBottles'] as List<Map<String, dynamic>>;
         accessoriesToShow = remainingInventory['remainingAccessories'] as List<Map<String, dynamic>>;
+
       }
+
       var height = MediaQuery.of(context).size.height;
       var width = MediaQuery.of(context).size.width;
       return Consumer<DbProviderForStoreOperator>(
         builder: (context3,store,child) {
-
+          int loaded = int.tryParse(store.loadingFiveGallonBottleController.text) ?? 0;
+          int unloaded = int.tryParse(store.unloadedFiveGallonBottleController.text) ?? 0;
+          int filledCount = (loaded - unloaded).abs();
           return Scaffold(
             backgroundColor: whiteF7F7,
           appBar: Appbar_Widget(
@@ -269,7 +273,7 @@ import 'modals/class.dart';
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: "13",
+                                        text: "0",
                                         color: violet3F9D,
                                         fontSize: font14,
                                         fontweight: wt600,
@@ -294,6 +298,7 @@ import 'modals/class.dart';
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
+
                                       Text_Widget(
                                         text: ((int.tryParse(store.loadedEmptyFiveGallonBottleController.text) ?? 0) -
                                             (int.tryParse(store.unloadedEmptyFiveGallonBottleController.text) ?? 0)).toString(),

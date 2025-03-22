@@ -151,7 +151,7 @@ class AlertBox_ClosingCompleted extends StatelessWidget {
                                         InkWell(
                                           onTap: () {
                                             Navigator.pop(context);
-                                            callNext(Route_ForStoreOperator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+                                            callNext(DetailsPageStockTransfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
                                                 context);
                                           },
                                           child: Container(

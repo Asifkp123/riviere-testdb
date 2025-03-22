@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 
 // Import your necessary constants and provider
@@ -226,6 +227,7 @@ class _OtpVerificationScreenStoreOperatorState
           onPressed: authProvider.isLoading
               ? null
               : () {
+
                   authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
                 },
           child: authProvider.isLoading

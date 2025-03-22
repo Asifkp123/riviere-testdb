@@ -358,12 +358,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("return3");
         final data = doc.data() as Map<String, dynamic>? ?? {};
 
+        // Extract FIVE_GALLON_BOTTLE data with null safety
+        Map<String, dynamic> fiveGallonBottleData = {};
+        if (data["FIVE_GALLON_BOTTLE"] is Map) {
+          final bottleData = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
+          // Only include fields that exist in the data
+          if (bottleData.containsKey("DEPOSIT")) {
+            fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
+          }
+          if (bottleData.containsKey("FACILITY")) {
+            fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
+          }
+          if (bottleData.containsKey("TOTAL_PRICE")) {
+            fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
+          }
+          if (bottleData.containsKey("TOTAL_COUNT")) {
+            fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
+          }
+        }
+
         return ServiceAgreementModel(
           agreementId: data["AGREEMENT_ID"] as String? ?? "",
           agreementType: data["AGREEMENT_TYPE"] as String? ?? "",
           customerId: data["CUSTOMER_ID"] as String? ?? "",
           customerName: data["CUSTOMER_NAME"] as String? ?? "",
           customerPhone: data["CUSTOMER_PHONE"] as String? ?? "",
+          customerType: data["CUSTOMER_TYPE"] as String? ?? "",
           route: data["ROUTE_NUMBER"] as String? ?? "",
           region: data["REGION"] as String? ?? "",
           buildingName: data["BUILDING_NAME"] as String? ?? "",
@@ -373,7 +393,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           totalPrice: (data["TOTAL_PRICE"] as num?)?.toDouble() ?? 0.0,
           addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] as int? ?? 0,
           products: (data["PRODUCTS"] as Map<String, dynamic>?) ?? {},
-          fiveGallonBottle: (data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?) ?? {},
+          fiveGallonBottle: fiveGallonBottleData,
+          dsrBottle: data["DSR_BOTTLES"] ?? 0,
+          requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
         );
       }).toList();
 
@@ -387,7 +409,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       rethrow;  // Allows error to propagate further for better debugging
     }
   }
-
 
   Future<List<ServiceAgreementModel>> fetchExtraAgreements({String? customerId}) {
     return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
@@ -418,7 +439,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     result["RETURN"] = await fetchReturnAgreements(customerId: customerId);
     result["LOST"] = await fetchLostAgreements(customerId: customerId);
 
-
     Query query = db.collection("SERVICE_AGREEMENTS")
         .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
         .where("CUSTOMER_ID", isEqualTo: customerId);
@@ -429,6 +449,25 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     for (var doc in querySnapshot.docs) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
+      // Extract FIVE_GALLON_BOTTLE data with null safety
+      Map<String, dynamic> fiveGallonBottleData = {};
+      if (data["FIVE_GALLON_BOTTLE"] is Map) {
+        final bottleData = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
+        // Only include fields that exist in the data
+        if (bottleData.containsKey("DEPOSIT")) {
+          fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
+        }
+        if (bottleData.containsKey("FACILITY")) {
+          fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
+        }
+        if (bottleData.containsKey("TOTAL_PRICE")) {
+          fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
+        }
+        if (bottleData.containsKey("TOTAL_COUNT")) {
+          fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
+        }
+      }
+
       cancelAgreements.add(
           ServiceAgreementModel(
             agreementId: data["AGREEMENT_ID"] ?? "",
@@ -436,6 +475,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             customerId: data["CUSTOMER_ID"] ?? "",
             customerName: data["CUSTOMER_NAME"] ?? "",
             customerPhone: data["CUSTOMER_PHONE"] ?? "",
+            customerType: data["CUSTOMER_TYPE"] ?? "",
             route: data["ROUTE_NUMBER"] ?? "",
             region: data["REGION"] ?? "",
             buildingName: data["BUILDING_NAME"] ?? "",
@@ -445,7 +485,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             totalPrice: (data["TOTAL_PRICE"] ?? 0).toDouble(),
             addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] ?? 0,
             products: data["PRODUCTS"] as Map<String, dynamic>?,
-            fiveGallonBottle: data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?,
+            fiveGallonBottle: fiveGallonBottleData,
+            dsrBottle: data["DSR_BOTTLES"] ?? 0,
+            requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
           )
       );
     }
@@ -455,6 +497,77 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     return result;
   }
+
+
+  // Future<List<ServiceAgreementModel>> fetchExtraAgreements({String? customerId}) {
+  //   return fetchServiceAgreementsByType("EXTRA", customerId: customerId);
+  // }
+  //
+  // Future<List<ServiceAgreementModel>> fetchReturnAgreements({String? customerId}) {
+  //   print("returndfndfnr");
+  //   return fetchServiceAgreementsByType("RETURN", customerId: customerId);
+  // }
+  //
+  // Future<List<ServiceAgreementModel>> fetchLostAgreements({String? customerId}) {
+  //   return fetchServiceAgreementsByType("LOST", customerId: customerId);
+  // }
+  //
+  // Future<Map<String, List<ServiceAgreementModel>>> fetchAllAgreementsForCustomer(String customerId) async {
+  //   if (customerId.isEmpty) {
+  //     return {
+  //       "EXTRA": [],
+  //       "RETURN": [],
+  //       "LOST": [],
+  //       "CANCEL": []
+  //     };
+  //   }
+  //
+  //   Map<String, List<ServiceAgreementModel>> result = {};
+  //
+  //   result["EXTRA"] = await fetchExtraAgreements(customerId: customerId);
+  //   result["RETURN"] = await fetchReturnAgreements(customerId: customerId);
+  //   result["LOST"] = await fetchLostAgreements(customerId: customerId);
+  //
+  //
+  //   Query query = db.collection("SERVICE_AGREEMENTS")
+  //       .where("AGREEMENT_TYPE", isEqualTo: "CANCEL")
+  //       .where("CUSTOMER_ID", isEqualTo: customerId);
+  //
+  //   QuerySnapshot querySnapshot = await query.get();
+  //   List<ServiceAgreementModel> cancelAgreements = [];
+  //
+  //   for (var doc in querySnapshot.docs) {
+  //     Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //
+  //     cancelAgreements.add(
+  //         ServiceAgreementModel(
+  //           agreementId: data["AGREEMENT_ID"] ?? "",
+  //           agreementType: data["AGREEMENT_TYPE"] ?? "",
+  //           customerId: data["CUSTOMER_ID"] ?? "",
+  //           customerName: data["CUSTOMER_NAME"] ?? "",
+  //           customerPhone: data["CUSTOMER_PHONE"] ?? "",
+  //           customerType: data["CUSTOMER_TYPE"] ?? "",
+  //           route: data["ROUTE_NUMBER"] ?? "",
+  //           region: data["REGION"] ?? "",
+  //           buildingName: data["BUILDING_NAME"] ?? "",
+  //           buildingNumber: data["BUILDING_NUMBER"] ?? "",
+  //           addedById: data["ADDED_BY_ID"] ?? "",
+  //           addedByName: data["ADDED_BY_NAME"] ?? "",
+  //           totalPrice: (data["TOTAL_PRICE"] ?? 0).toDouble(),
+  //           addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] ?? 0,
+  //           products: data["PRODUCTS"] as Map<String, dynamic>?,
+  //           fiveGallonBottle: data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?,
+  //           dsrBottle: data["DSR_BOTTLES"] ?? 0 ,
+  //           requiredBottle: data["REQUIRED_BOTTLES"] ?? 0,
+  //         )
+  //     );
+  //   }
+  //
+  //   cancelAgreements.sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
+  //   result["CANCEL"] = cancelAgreements;
+  //
+  //   return result;
+  // }
   List<ServiceAgreementModel> _extraAgreements = [];
   List<ServiceAgreementModel> _returnAgreements = [];
   List<ServiceAgreementModel> _lostAgreements = [];

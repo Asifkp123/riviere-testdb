@@ -1039,21 +1039,25 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                   extraQuantity = agreement.products![firstProductKey]["QUANTITY"]?.toString() ?? "";
                 }
 
+                final saleType = agreement.derivedSaleType.isNotEmpty
+                    ? agreement.derivedSaleType
+                    : "";
+
                 final List<String> rowData = [
                   (index + 1).toString(),
                   agreement.region,
                   agreement.route,
                   formattedDate,
                   formattedTime,
-                  "Residence Customer", // You might need to determine this from your data
+                 agreement.customerType,
                   agreement.customerName,
                   agreement.customerId,
                   agreement.customerPhone,
-                  "", // DSR field
+                  agreement.dsrBottle.toString(), // DSR field
                   productType,
                   extraQuantity,
                   agreement.addedByName,
-                  "Deposit", // Sale Type
+                  saleType, // Sale Type
                   "${agreement.totalPrice} AED",
                   "", // Remarks field
                   "Download"
