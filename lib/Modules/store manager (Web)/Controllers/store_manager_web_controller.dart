@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
 
 import '../../../Constants/myColors.dart';
@@ -15,6 +16,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     getRegion();
     getStoreManagerApprovalPending();
     fetchSalesExecutives();
+    getPendingStockTransfers();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -404,8 +406,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
   void clearSelection() {
     _selected = '';
-    _selectedRoute = '';
-    _isRouteSelected = false;
+    // _selectedRoute = '';
+    // _isRouteSelected = false;
     notifyListeners();
   }
 
@@ -540,6 +542,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // add StockTranfer..............
   void addStockTranferStoreManager() {
+    String currentRoute = this.selectedRoute;
     String documentId = DateTime.now().millisecondsSinceEpoch.toString();
     String loadedTransferId =
     DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
@@ -601,7 +604,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     // Create document(s) in Firebase
     if (loadedProductsWithQuantity.isNotEmpty) {
       db.collection("STOCK_TRANSFER_STORE_MANAGER").doc(documentId).set({
-        "ROUTE_NUMBER": selectedRoute,
+        "ROUTE_NUMBER": currentRoute,
         "REGION_NAME": '',
         "REGION_ID": '',
         "TRANSFER_TYPE": "LOADED",
@@ -629,7 +632,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       db.collection("STOCK_TRANSFER_STORE_MANAGER")
           .doc(DateTime.now().millisecondsSinceEpoch.toString())
           .set({
-        "ROUTE_NUMBER": selectedRoute,
+        "ROUTE_NUMBER": currentRoute,
         "REGION_NAME": '',
         "REGION_ID": '',
         "TRANSFER_TYPE": "UNLOADED",
@@ -654,40 +657,172 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  List<StockTransferClassForStoreManager> stockTranferList = [];
 
-  Future<void> getStockTranfer() async {
+  // get StockTransfer data pending Aprove .............
+
+  List<StockTransferClass> loadedOnlyPendingList = [];
+  List<StockTransferClass> unloadedOnlyPendingList = [];
+  List<StockTransferClass> loadedAndUnloadedList = [];
+
+  Future<void> getPendingStockTransfers() async {
+    loadedOnlyPendingList.clear();
+    unloadedOnlyPendingList.clear();
+    loadedAndUnloadedList.clear();
+
     try {
-      var data = await db.collection("STOCK_TRANSFER_STORE_MANAGER").get();
+      // Fetch all pending transfers
+      QuerySnapshot querySnapshot = await db
+          .collection("STOCK_TRANSFER_WARE_HOUSE")
+          .where("TRANSFER_STATUS", isEqualTo: "Pending")
+          .get();
 
-      stockTranferList.clear();
-      for (var doc in data.docs) {
-        stockTranferList.add(StockTransferClassForStoreManager(
-          routeNumber: doc["ROUTE_NUMBER"] ?? '',
-          regionName: doc["REGION_NAME"] ?? '',
-          regionId: doc["REGION_ID"] ?? '',
-          transferType: doc["TRANSFER_TYPE"] ?? '',
-          transferId: doc["TRANSFER_ID"] ?? '',
-          id: doc["ID"] ?? '',
-          fiveGallonBottle: doc["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
-          emptyFiveGallonBottle: doc["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-          otherProducts: doc["OTHER_PRODUCTS"] ?? [],
-          addedBy: doc["ADDED_BY"] ?? '',
-          addedByType: doc["ADDED_BY_TYPE"] ?? '',
-          addedDate: doc["ADDED_DATE"] ?? '',
-          transferTo: doc["TRANSFER_TO"] ?? '',
-          transferStatus: doc["TRANSFER_STATUS"] ?? '',
-          approvedDate: doc["APPROVED_DATE"] ?? '',
-          approvedBy: doc["APPROVED_BY"] ?? '',
-          approvedUserType: doc["APPROVED_USER_TYPE"] ?? '',
-        ));
+      if (querySnapshot.docs.isEmpty) {
+        print("No pending transfers found");
+        notifyListeners();
+        return;
       }
 
-      print("Stock Transfer Data Loaded ${stockTranferList.length}");
+      // Convert to StockTransferClassForManager objects
+      List<StockTransferClass> allPendingTransfers = [];
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        // Properly handle the OTHER_PRODUCTS field - this is where the error was
+        List<Map<String, dynamic>> otherProductsList = [];
+        if (data["OTHER_PRODUCTS"] != null && data["OTHER_PRODUCTS"] is List) {
+          otherProductsList = (data["OTHER_PRODUCTS"] as List)
+              .map((item) =>
+          Map<String, dynamic>.from(item as Map<dynamic, dynamic>)
+          ).toList();
+        }
+
+
+        StockTransferClass transfer = StockTransferClass(
+          routeNumber: data["ROUTE_NUMBER"],
+          regionName: data["REGION_NAME"] ?? "",
+          regionId: data["REGION_ID"] ?? "",
+          transferType: data["TRANSFER_TYPE"],
+          transferId: data["TRANSFER_ID"],
+          id: data["ID"],
+          fiveGallonBottle: data["TRANSFER_TYPE"] == "LOADED" ?
+          data["LOADED_FIVE_GALLON_BOTTLE"] : 0,
+          emptyFiveGallonBottle: data["TRANSFER_TYPE"] == "LOADED" ?
+          data["EMPTY_FIVE_GALLON_BOTTLE"] : 0,
+          unloadedFiveGallonBottle: data["TRANSFER_TYPE"] == "UNLOADED" ?
+          data["LOADED_FIVE_GALLON_BOTTLE"] : 0,
+          unloadedEmptyFiveGallonBottle: data["TRANSFER_TYPE"] == "UNLOADED" ?
+          data["EMPTY_FIVE_GALLON_BOTTLE"] : 0,
+          otherProducts: otherProductsList,
+          addedBy: data["ADDED_BY"] ?? data["ADDED BY"] ?? "",
+          addedByType: data["ADDED_BY_TYPE"] ?? data["ADDED_BY TYPE"] ?? "",
+          addedDate: data["ADDED_DATE"]?.toString(),
+          transferTo: data["TRANSFER_TO"] ?? "",
+          transferStatus: data["TRANSFER_STATUS"],
+          approvedDate: data["APPROVED_DATE"]?.toString() ?? "",
+          approvedBy: data["APPROVED_BY"] ?? "",
+          approvedUserType: data["APPROVED_USER_TYPE"] ?? data["APPROVED_USER TYPE"] ?? "",
+        );
+
+        allPendingTransfers.add(transfer);
+      }
+
+      // Create a map to identify transfers with the same TRANSFER_ID
+      Map<String, List<StockTransferClass>> transferGroups = {};
+
+      for (var transfer in allPendingTransfers) {
+        if (!transferGroups.containsKey(transfer.transferId)) {
+          transferGroups[transfer.transferId!] = [];
+        }
+        transferGroups[transfer.transferId!]!.add(transfer);
+      }
+
+      // Categorize transfers based on whether they are part of a pair or standalone
+      for (var entry in transferGroups.entries) {
+        List<StockTransferClass> group = entry.value;
+
+        if (group.length > 1) {
+          // This means we have both LOADED and UNLOADED with the same TRANSFER_ID
+          loadedAndUnloadedList.addAll(group);
+        } else {
+          // This is a standalone transfer
+          StockTransferClass transfer = group.first;
+          if (transfer.transferType == "LOADED") {
+            loadedOnlyPendingList.add(transfer);
+          } else if (transfer.transferType == "UNLOADED") {
+            unloadedOnlyPendingList.add(transfer);
+          }
+        }
+      }
+
+      print("Found ${loadedOnlyPendingList.length} loaded-only transfers");
+      print("Found ${unloadedOnlyPendingList.length} unloaded-only transfers");
+      print("Found ${loadedAndUnloadedList.length} paired transfers");
+
+      notifyListeners();
     } catch (e) {
-      print("Error get  stock transfers $e");
+      print("Error fetching pending transfers: $e");
     }
   }
+
+  // formate time date for pending ..........
+  String formatDate(String dateString) {
+
+    try {
+      DateTime date = DateTime.parse(dateString);
+      return "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}";
+    } catch (e) {
+      return dateString;
+    }
+  }
+
+  String formatTime(String dateString) {
+    try {
+      DateTime date = DateTime.parse(dateString);
+      String period = date.hour >= 12 ? "PM" : "AM";
+      int hour = date.hour > 12 ? date.hour - 12 : date.hour;
+      hour = hour == 0 ? 12 : hour; // Handle midnight (0:00)
+      return "${hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')} $period";
+    } catch (e) {
+      return "";
+    }
+  }
+
+
+  // List<StockTransferClassForStoreManager> stockTranferList = [];
+  //
+  // Future<void> getStockTranfer() async {
+  //   try {
+  //     var data = await db.collection("STOCK_TRANSFER_STORE_MANAGER").get();
+  //
+  //     stockTranferList.clear();
+  //     for (var doc in data.docs) {
+  //       stockTranferList.add(StockTransferClassForStoreManager(
+  //         routeNumber: doc["ROUTE_NUMBER"] ?? '',
+  //         regionName: doc["REGION_NAME"] ?? '',
+  //         regionId: doc["REGION_ID"] ?? '',
+  //         transferType: doc["TRANSFER_TYPE"] ?? '',
+  //         transferId: doc["TRANSFER_ID"] ?? '',
+  //         id: doc["ID"] ?? '',
+  //         fiveGallonBottle: doc["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
+  //         emptyFiveGallonBottle: doc["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+  //         otherProducts: doc["OTHER_PRODUCTS"] ?? [],
+  //         addedBy: doc["ADDED_BY"] ?? '',
+  //         addedByType: doc["ADDED_BY_TYPE"] ?? '',
+  //         addedDate: doc["ADDED_DATE"] ?? '',
+  //         transferTo: doc["TRANSFER_TO"] ?? '',
+  //         transferStatus: doc["TRANSFER_STATUS"] ?? '',
+  //         approvedDate: doc["APPROVED_DATE"] ?? '',
+  //         approvedBy: doc["APPROVED_BY"] ?? '',
+  //         approvedUserType: doc["APPROVED_USER_TYPE"] ?? '',
+  //       ));
+  //     }
+  //
+  //     print("Stock Transfer Data Loaded ${stockTranferList.length}");
+  //   } catch (e) {
+  //     print("Error get  stock transfers $e");
+  //   }
+  // }
 
   // for All product SLoaded ND unloaded calculation ................
   List<Map<String, dynamic>> calculateProductRemaining(

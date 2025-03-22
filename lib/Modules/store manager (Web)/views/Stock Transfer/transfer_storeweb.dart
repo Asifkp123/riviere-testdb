@@ -349,6 +349,7 @@ class TransferStoreWeb extends StatelessWidget {
                               },
                               onSelected: (String selection) {
                                 provider.selectType(selection);
+                                provider.setSelectedRoute(selection);
                                 FocusScope.of(context).unfocus();
                               },
                               optionsViewBuilder: (BuildContext context,

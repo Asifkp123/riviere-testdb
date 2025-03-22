@@ -362,9 +362,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           'productId': product.productId,
           'quantity': int.parse(product.controller.text),
           'transferType': 'LOADED',
-          'transferId': (unloadedProductsWithQuantity.isNotEmpty)
-              ? commonId
-              : loadedDocId,
+          'transferId': (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedDocId,
         });
       }
 
@@ -372,9 +370,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "REGION_NAME": currentStaffDetails!.staffRegion,
         "REGION_ID": currentStaffDetails!.staffRegionId,
         "TRANSFER_TYPE": "LOADED",
-        "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty)
-            ? commonId
-            : loadedDocId,
+        "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty) ? commonId : loadedDocId,
         "ID": loadedDocId,
         "LOADED_FIVE_GALLON_BOTTLE": loadedBottles,
         "EMPTY_FIVE_GALLON_BOTTLE": loadedEmptyBottles,
