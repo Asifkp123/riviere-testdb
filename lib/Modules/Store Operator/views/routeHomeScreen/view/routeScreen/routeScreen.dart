@@ -328,8 +328,8 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                             Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => Route_ForStoreOperator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-                                    routeName: "Route -108",
+                                  builder: (context) => DetailsPageStockTransfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                                  executivename: routeName,
                                   ),
                                 ));
                           }),

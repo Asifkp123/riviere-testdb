@@ -380,11 +380,11 @@ class MyApp extends StatelessWidget {
             ),
 
              // home: LoginScreen(),
-            // home: SplashScreenForDriver()
+            // home: SplashScreenForDriver(),
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             // home: SplashScreenForStoreOperator(),
-            home: SplashScreenForStoreOperator(),
+            home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
           );
         });
   }

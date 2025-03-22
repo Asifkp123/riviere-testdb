@@ -3,14 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Store%20Operator/views/loginScreen/loginScreenForStoreOperator.dart';
 
 class SplashScreenForStoreOperator extends StatefulWidget {
-  late String addedById;
-  late String addedByName;
-  late String addedByPhone;
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+
+  // Add a constructor to initialize the fields
+  SplashScreenForStoreOperator({
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+  });
+
   @override
   _SplashScreenForStoreOperatorState createState() =>
       _SplashScreenForStoreOperatorState();
 }
-
 class _SplashScreenForStoreOperatorState
     extends State<SplashScreenForStoreOperator> {
   @override
