@@ -48,7 +48,7 @@ class CustomTabBar extends StatelessWidget {
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
-                    salesmanPro.updateHomeDate(formattedDate);
+                    salesmanPro.updateHomeDate(formattedDate,day);
                     salesmanPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
                   },
                   backgroundColor: homeProvider.selectedStatusCategory == "Pending"
@@ -75,7 +75,7 @@ class CustomTabBar extends StatelessWidget {
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
-                    salesmanPro.updateHomeDate(formattedDate);
+                    salesmanPro.updateHomeDate(formattedDate,day);
                     salesmanPro.fetchRequiredBottlesForCompleteBuilding(firstDate,endDate);
                   },
                   backgroundColor: homeProvider.selectedStatusCategory == "Completed"
@@ -102,7 +102,7 @@ class CustomTabBar extends StatelessWidget {
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
-                    salesmanPro.updateHomeDate(formattedDate);
+                    salesmanPro.updateHomeDate(formattedDate,day);
                     await salesmanPro.fetchCancelledForBuilding(firstDate, endDate);
 
                   },

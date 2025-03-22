@@ -602,8 +602,26 @@ class AgreementPdfExport {
                         ),
                         pw.TextSpan(
                           text:
-                          " Riviere Mineral Water desalination & filling factory shall be called first party and Muhammed Faris KK Shall be called as second party.",
+                          " Riviere Mineral Water desalination & filling factory shall be called first party and ",
                           style: pw.TextStyle(
+                            fontSize: 8,
+                            color: PdfColors.black,
+                            fontWeight: pw.FontWeight.normal,
+                          ),
+                        ),
+                        pw.TextSpan(
+                          text:
+                          customerData.name,
+                          style:pw.TextStyle(
+                            fontSize: 8,
+                            color: PdfColors.black,
+                            fontWeight: pw.FontWeight.bold,
+                          )
+                        ),
+                        pw.TextSpan(
+                          text:
+                          " Shall be called as second party.",
+                          style:pw.TextStyle(
                             fontSize: 8,
                             color: PdfColors.black,
                             fontWeight: pw.FontWeight.normal,
