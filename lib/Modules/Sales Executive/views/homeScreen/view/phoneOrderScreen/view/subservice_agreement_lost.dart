@@ -322,7 +322,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                                         children: [
                                           InkWell(
                                             onTap: (){
-                                              salesManPro.lostDecrementAccessoriesSale(item);
+                                              salesManPro.lostDecrementAccessoriesSale(item.productId);
                                               salesManPro.lostGrandTotal();
                                             },
                                             child: const CircleAvatar(
@@ -344,7 +344,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                                               builder: (context32,salesManPro,child) {
                                                 return InkWell(
                                                   onTap: (){
-                                                    salesManPro.returnIncrementAccessoriesSale(item);
+                                                    salesManPro.lostIncrementAccessoriesSale(item.productId);
                                                     salesManPro.lostGrandTotal();
                                                   },
                                                   child: const CircleAvatar(

@@ -172,10 +172,13 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["CANCELLATION_TYPE"]=cancellationTye;
     if(cancellationTye=="Cancelled"){
       cancelMap["REASON"]=selectedCancelReason;
-    }else{
+    }
+    else{
       cancelMap["REASON"]=unAvailableReason;
     }
     cancelMap["DSR_BOTTLES"]=customerData.dsrBottles;
+    cancelMap["REQUIRED_BOTTLES"]=customerData.dsrBottles;
+    cancelMap["CUSTOMER_PRICE"]=customerData.customerPrice;
     cancelMap["LAST_SERVICE_QUANTITY"]=0;
     cancelMap["RETURN_BOTTLES"]=0;
     cancelMap["TOTAL_FIVE_GALLON_BOTTLE_PRICE"]=customerData.customerPrice*dsrSaleCount;
@@ -1142,15 +1145,21 @@ notifyListeners();
      }
      notifyListeners();
    }
-   void lostIncrementAccessoriesSale(ProductsModel item) {
-     if(item.quantity>item.saleCount){
-       item.saleCount++;
+   void lostIncrementAccessoriesSale(String productId) {
+     int index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
+     if (index != -1 && lostAccessoriesList[index].quantity > lostAccessoriesList[index].saleCount) {
+       lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(
+         saleCount: lostAccessoriesList[index].saleCount + 1,
+       );
+       notifyListeners();
      }
-     notifyListeners();
    }
-   void lostDecrementAccessoriesSale(ProductsModel item) {
-     if (item.saleCount > 0) {
-       item.saleCount--;
+   void lostDecrementAccessoriesSale(String productId) {
+     int index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
+     if (index != -1 && lostAccessoriesList[index].saleCount > 0) {
+       lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(
+         saleCount: lostAccessoriesList[index].saleCount - 1,
+       );
        notifyListeners();
      }
    }
@@ -1242,18 +1251,26 @@ List<ProductsModel>returnAccessoriesList=[];
      notifyListeners();
    }
 
-   void returnIncrementAccessoriesSale(ProductsModel item) {
-     if(item.quantity>item.saleCount){
-       item.saleCount++;
-     }
-     notifyListeners();
-   }
-   void returnDecrementAccessoriesSale(ProductsModel item) {
-     if (item.saleCount > 0) {
-       item.saleCount--;
+   void returnIncrementAccessoriesSale(String productId) {
+     int index = returnAccessoriesList.indexWhere((item) => item.productId == productId);
+     if (index != -1 && returnAccessoriesList[index].quantity > returnAccessoriesList[index].saleCount) {
+       returnAccessoriesList[index] = returnAccessoriesList[index].copyWith(
+         saleCount: returnAccessoriesList[index].saleCount + 1,
+       );
        notifyListeners();
      }
    }
+
+   void returnDecrementAccessoriesSale(String productId) {
+     int index = returnAccessoriesList.indexWhere((item) => item.productId == productId);
+     if (index != -1 && returnAccessoriesList[index].saleCount > 0) {
+       returnAccessoriesList[index] = returnAccessoriesList[index].copyWith(
+         saleCount: returnAccessoriesList[index].saleCount - 1,
+       );
+       notifyListeners();
+     }
+   }
+
 
    returnGrandTotal(){
      returnAgreementGrandTotal=0;

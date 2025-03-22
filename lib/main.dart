@@ -383,10 +383,10 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            //      home: const LoopScreen(),home: const SplashScreenForSalesMan(),
-            //     home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
-            //     home: SplashscreenCustomerApp(),
-            home: const HomeScreen_CustomerCare(),
+            // home: SplashScreenForStoreOperator(),
+            // home: SplashScreenForStoreOperator(),
+            home: SplashScreenForSalesMan(),
+            // home: LoopScreen(),
           );
         });
   }
