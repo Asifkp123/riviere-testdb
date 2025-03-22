@@ -171,12 +171,12 @@ class LostServiceAgreementScreen extends StatelessWidget {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(
+                                  const Icon(
                                     Icons.calendar_month,
                                     color: grey5454,
                                     size: 24,
                                   ),
-                                  SizedBox(width: 5),
+                                  const SizedBox(width: 5),
                                   Text(
                                     homeProvider.formattedSelectedWeek,
                                     style: TextStyle(fontSize: 15),
@@ -311,7 +311,7 @@ class LostServiceAgreementScreen extends StatelessWidget {
           builder: (context,lostProvider,child) {
             return Flexible(
               fit: FlexFit.tight,
-              child : _buildAgreementsTable(lostProvider.returnAgreements),
+              child : _buildAgreementsTable(lostProvider.lostAgreements),
             );
           }
         ),
@@ -387,21 +387,36 @@ class LostServiceAgreementScreen extends StatelessWidget {
                   extraQuantity = agreement.products![firstProductKey]["QUANTITY"]?.toString() ?? "";
                 }
 
+                String saleType = "";
+                if (agreement.fiveGallonBottle != null) {
+                  final int deposit = agreement.fiveGallonBottle!["DEPOSIT"] ?? 0;
+                  final int facility = agreement.fiveGallonBottle!["FACILITY"] ?? 0;
+
+                  if (deposit > 0 && facility > 0) {
+                    saleType = "DEPOSIT, FACILITY";
+                  } else if (deposit > 0) {
+                    saleType = "DEPOSIT";
+                  } else if (facility > 0) {
+                    saleType = "FACILITY";
+                  }
+                }
+
+
                 final List<String> rowData = [
                   (index + 1).toString(),
                   agreement.region,
                   agreement.route,
                   formattedDate,
                   formattedTime,
-                  "Residence Customer",
+                  agreement.customerType,
                   agreement.customerName,
                   agreement.customerId,
                   agreement.customerPhone,
-                  "", // DSR field
+                  agreement.dsrBottle.toString(), // DSR field
                   productType,
                   extraQuantity,
                   agreement.addedByName,
-                  "Deposit", // Sale Type
+                  saleType, // Sale Type
                   "${agreement.totalPrice} AED",
                   "", // Remarks field
                   "Download"
