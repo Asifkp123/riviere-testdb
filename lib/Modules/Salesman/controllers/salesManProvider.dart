@@ -14,6 +14,8 @@ import '../../Sales Executive/models/EnquiryModel.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/buildingDataModel.dart';
+import '../models/salesDetailsModel.dart';
+import '../views/homeScreen/widgets/sale Cancel Page.dart';
 
 class SalesManProvider extends ChangeNotifier{
    SalesExecutiveProvider salesExecutiveProvider;
@@ -348,14 +350,17 @@ notifyListeners();
 
     if (pickedDate != null) {
       String formattedDate = DateFormat('E,dd MMM').format(pickedDate);
-      updateHomeDate(formattedDate);
+      updateHomeDate(formattedDate,pickedDate);
       if (onDateSelected != null) {
         onDateSelected(pickedDate);
       }
     }
     return;
   }
-updateHomeDate(String formattedDate){
+
+  DateTime salesManHomeDateTime=DateTime.now();
+updateHomeDate(String formattedDate,DateTime dateTime){
+  salesManHomeDateTime=dateTime;
   dateController.text = formattedDate;
   notifyListeners();
 }
@@ -473,8 +478,60 @@ bool customerDetailsLoading=false;
        return null;
      }
    }
+   Future<CancelledModel?> getCancelledDetails(String customerId,var startDate,var endDate) async {
+     try {
+       debugPrint('Fetching details for Customer ID: $customerId');
+       final querySnapshot = await FirebaseFirestore.instance
+           .collection("BILLS")
+           .where('CUSTOMER_ID', isEqualTo: customerId)
+           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+           .get();
+       if (querySnapshot.docs.isNotEmpty) {
+         debugPrint('Customer with ID $customerId exists');
+         // Get the first document (or loop through all if needed)
+         final doc = querySnapshot.docs.first;
+         return CancelledModel.fromMap(doc.data(), doc.id);
+       } else {
+         debugPrint('Customer with ID $customerId does not exist');
+         return null;
+       }
+     } catch (e) {
+       debugPrint('Error fetching customer details: $e');
+       return null;
+     }
+   }
+   Future<void> fetchCustomerAndCancelledDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName) async {
+     try {
+       DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
+       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+       final customerDetailsModel = await getCustomerDetails(customerId);
+       if (customerDetailsModel == null) {
+         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
+         return;
+       }
+       final cancelledDetails = await getCancelledDetails(customerId, firstDate, endDate);
+       if (cancelledDetails != null) {
+         callNext(
+           CancelSalesDetailsScreenForBuilding(
+             addedByPhone: addedByPhone,
+             addedById: addedById,
+             addedByName: addedByName,
+             customerData: customerDetailsModel, cancelledData: cancelledDetails,
+           ),
+           context,
+         );
+       } else {
+         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cancelled details not found')));
+       }
+     } catch (error) {
+       customerDetailsLoader(false); // Ensure loading state is updated
+       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
+     }
+   }
 
-createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
+
+   createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
 
   HashMap<String, Object> phoneMap = HashMap();
   String key = "PHORD${DateTime.now().millisecondsSinceEpoch}";
@@ -772,6 +829,7 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
     salesMap["TOTAL_PRICE"]=extraAgreementGrandTotal;
 
     String agreementId="Ex$key";
+    salesMap["AGREEMENT_TYPE"]="EXTRA";
     extraAgreementMap["AGREEMENT_TYPE"]="EXTRA";
     extraAgreementMap["DSR_BOTTLES"]=showDSRSaleCount;
     extraAgreementMap["REQUIRED_BOTTLES"]=customerData.dsrBottles;
@@ -843,6 +901,7 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
     salesMap["TOTAL_PRICE"]=returnAgreementGrandTotal;
 
     String agreementId="Rt$key";
+    salesMap["AGREEMENT_TYPE"]="RETURN";
     returnAgreementMap["AGREEMENT_TYPE"]="RETURN";
     returnAgreementMap["DSR_BOTTLES"]=showDSRSaleCount;
     returnAgreementMap["REQUIRED_BOTTLES"]=customerData.dsrBottles;
@@ -932,6 +991,7 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
       salesMap["TOTAL_PRICE"]=lostAgreementGrandTotal;
 
       String agreementId="Lt$key";
+      salesMap["AGREEMENT_TYPE"]="LOST";
       lostAgreementMap["AGREEMENT_TYPE"]="LOST";
       lostAgreementMap["DSR_BOTTLES"]=showDSRSaleCount;
       lostAgreementMap["REQUIRED_BOTTLES"]=customerData.dsrBottles;
@@ -1003,6 +1063,7 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
       salesMap["TOTAL_PRICE"]=cancelAgreementGrandTotal;
 
       String agreementId="Cl$key";
+      salesMap["AGREEMENT_TYPE"]="CANCEL";
       cancelAgreementMap["AGREEMENT_TYPE"]="CANCEL";
       cancelAgreementMap["DSR_BOTTLES"]=showDSRSaleCount;
       cancelAgreementMap["REQUIRED_BOTTLES"]=customerData.dsrBottles;
@@ -1075,6 +1136,7 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
       salesMap["TOTAL_PRICE"]=lostAgreementGrandTotal;
 
       String agreementId="Lt$key";
+      salesMap["AGREEMENT_TYPE"]="LOST";
       lostAgreementMap["AGREEMENT_TYPE"]="LOST";
       lostAgreementMap["DSR_BOTTLES"]=showDSRSaleCount;
       lostAgreementMap["REQUIRED_BOTTLES"]=customerData.dsrBottles;

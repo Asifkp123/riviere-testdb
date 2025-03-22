@@ -492,7 +492,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: customerData.streetName, fontSize: font14),
+                              text:customerData.streetName.isNotEmpty? customerData.streetName:"Nil", fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Main Road",
@@ -500,7 +500,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: customerData.mainRoad, fontSize: font14),
+                              text: customerData.mainRoad.isNotEmpty?customerData.mainRoad:'Nil', fontSize: font14),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [

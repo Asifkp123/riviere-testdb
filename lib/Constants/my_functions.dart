@@ -48,3 +48,4 @@ void showSnackbar(BuildContext context, String message) {
 var outputDateFormat = DateFormat('dd-MM-yyyy');
 var outputDateTimeFormat = DateFormat('dd-MM-yyyy hh:mm aa');
 var outputDateTimeInvoiceFormat = DateFormat("MMM d, y 'at' h:mm a");
+var outputTimeFormat = DateFormat("h:mm a");

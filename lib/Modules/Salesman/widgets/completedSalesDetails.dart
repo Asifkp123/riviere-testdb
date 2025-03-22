@@ -17,7 +17,8 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  CompletedSalesDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  final CustomerDetailsModel customerData;
+  CompletedSalesDetailsScreen({super.key, required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +41,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+              SalesDetailsContainer_Widget(customerData: customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT10,
               Container(
                 margin: const EdgeInsets.only(top: 16),
