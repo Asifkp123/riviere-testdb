@@ -55,11 +55,20 @@ class HomeScreen extends StatelessWidget {
                                       iconColor: blue3F9D,
                                       onDateSelected: (DateTime selectedDate) async {
                                         DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                        if(homeProvider.selectedStatusCategory=="Pending"){
-                                          await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate);
-                                        }else{
-                                          await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate);
+                                        DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                        // DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                        // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                        switch(homeProvider.selectedStatusCategory){
+                                          case "Pending":
+                                            await salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate, endDate);
+                                            break;
+                                          case "Completed":
+                                            await salesManPro.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate);
+                                            break;
+                                          default:
+                                            await salesManPro.fetchCancelledForBuilding(firstDate, endDate);
+                                            break;
+
                                         }
                                         if(salesManPro.buildingsData!.buildings.isNotEmpty){
                                           print("list data is not empty ");
@@ -193,27 +202,27 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget getContentForSelectedCategory(SalesmenHomescreenProvider provider,SalesManProvider salesmanPro,String addedById,String addedByName,String addedByPhone) {
-    salesmanPro.fetchPetBottlesAndTissue();
     switch (provider.selectedStatusCategory) {
       case "Pending":
-        return  CompactModePendingDeliveryCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
+        return  BuildingWithFloorsCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
 
       case "Completed":
-        return CompactModePendingDeliveryCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
+        return BuildingWithFloorsCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
         // if (provider.selectedMode == "Compact") {
         //   return const CompactModeCompletedDeliveryCardList();
         // }
         // return ExpandedModeCompletedDeliveryList();
 
       case "Cancelled":
-        if (provider.selectedMode == "Compact") {
-          return  CompactModeCancelledDeliveryCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
-        }
-        return ExpandedModeCancelDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
+        return BuildingWithFloorsCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
+        // if (provider.selectedMode == "Compact") {
+        //   return  CompactModeCancelledDeliveryCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: userName,);
+        // }
+        // return ExpandedModeCancelDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
 
       default:
         if (provider.selectedMode == "Compact") {
-          return  CompactModePendingDeliveryCardList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
+          return  BuildingWithFloorsCardList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
         }
         return ExpandedModePendingDeliveryList(addedById: addedById,addedByName: userName,addedByPhone: addedByPhone,);
     }

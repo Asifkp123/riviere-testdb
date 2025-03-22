@@ -249,13 +249,13 @@ class NewServiceAgreementScreen extends StatelessWidget {
                                 width: 160,
                                 child: DropdownButtonExample(
                                   options: [
-                                    'Selected Rout',
+                                    'Selected Route',
                                     'All',
                                     'Rout 1',
                                     'Rout 2',
                                     'Rout 3'
                                   ],
-                                  initialValue: 'Selected Rout',
+                                  initialValue: 'Selected Route',
                                 ),
                               ),
                             ],

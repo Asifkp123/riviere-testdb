@@ -305,7 +305,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                                   children: [
                                                     InkWell(
                                                       onTap: (){
-                                                        salesManPro.decrementAccessoriesSale(item);
+                                                        salesManPro.lostDecrementAccessoriesSale(item.productId);
                                                         salesManPro.cancelReturnGrandTotal(customerData);
                                                       },
                                                       child: const CircleAvatar(
@@ -327,7 +327,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                                         builder: (context32,salesManPro,child) {
                                                           return InkWell(
                                                             onTap: (){
-                                                              salesManPro.incrementAccessoriesSale(item);
+                                                              salesManPro.lostIncrementAccessoriesSale(item.productId);
                                                               salesManPro.cancelReturnGrandTotal(customerData);
                                                             },
                                                             child: const CircleAvatar(

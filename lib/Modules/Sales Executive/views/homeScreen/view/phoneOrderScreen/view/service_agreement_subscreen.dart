@@ -229,7 +229,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                 salesmanPro.clearExtraAgreementControllers();
                 break;
               case "Return":
-                await salesmanPro.setReturnAccessoriesList(customerData);
+                 salesmanPro.setReturnAccessoriesList(customerData);
                 salesmanPro.clearReturnControllers();
                 break;
                 case "Lost":
