@@ -41,9 +41,15 @@ class HomeScreenProvider with ChangeNotifier {
       ? "${_selectedMonth!.month}/${_selectedMonth!.year}"
       : "Select Month";
 
-  String get formattedSelectedWeek => _selectedWeek != null
-      ? "Week ${(_selectedWeek!.day / 7).ceil()} of ${_selectedWeek!.year}"
-      : "Select Week";
+  String get formattedSelectedWeek {
+    if (_selectedWeek == null) return "Select Week";
+    // Get the start of the week (Monday)
+    final startOfWeek =
+        _selectedWeek!.subtract(Duration(days: _selectedWeek!.weekday));
+    // Get the end of the week (Sunday)
+    final endOfWeek = startOfWeek.add(const Duration(days: 6));
+    return "${startOfWeek.day} to ${endOfWeek.day}";
+  }
 
   String get formattedSelectedDay => _selectedDay != null
       ? "${_selectedDay!.day}/${_selectedDay!.month}/${_selectedDay!.year}"
@@ -75,13 +81,13 @@ class HomeScreenProvider with ChangeNotifier {
 
     if (pickedDate != null) {
       _selectedMonth = pickedDate;
+      _activeDateFilter = 'month';
       notifyListeners();
     }
   }
 
   // Method to select week (you can customize this as needed)
   Future<void> selectWeek(BuildContext context) async {
-    // For simplicity, we'll just use a date picker to select a day
     DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: _selectedWeek ?? DateTime.now(),
@@ -91,6 +97,7 @@ class HomeScreenProvider with ChangeNotifier {
 
     if (pickedDate != null) {
       _selectedWeek = pickedDate; // This could be the start of the week
+      _activeDateFilter = 'week';
       notifyListeners();
     }
   }
@@ -119,6 +126,7 @@ class HomeScreenProvider with ChangeNotifier {
 
     if (pickedDate != null) {
       _selectedFromDate = pickedDate;
+      _activeDateFilter = 'range';
       notifyListeners();
     }
   }
@@ -133,6 +141,7 @@ class HomeScreenProvider with ChangeNotifier {
 
     if (pickedDate != null) {
       _selectedToDate = pickedDate;
+      _activeDateFilter = 'range';
       notifyListeners();
     }
   }
@@ -178,5 +187,59 @@ class HomeScreenProvider with ChangeNotifier {
   void selectCallLoggTabCategory(String category) {
     _selectedCallLoggTabCategory = category;
     notifyListeners();
+  }
+
+  // Active date filter type
+  String _activeDateFilter = ''; // '', 'range', 'week', 'month'
+
+  // Get filtered date range based on active filter
+  DateTimeRange? getActiveDateRange() {
+    switch (_activeDateFilter) {
+      case 'range':
+        if (_selectedFromDate != null && _selectedToDate != null) {
+          return DateTimeRange(
+              start: _selectedFromDate!, end: _selectedToDate!);
+        }
+        break;
+      case 'week':
+        if (_selectedWeek != null) {
+          // Get start and end of week
+          final startOfWeek = _selectedWeek!
+              .subtract(Duration(days: _selectedWeek!.weekday - 1));
+          final endOfWeek = startOfWeek.add(const Duration(days: 6));
+          return DateTimeRange(start: startOfWeek, end: endOfWeek);
+        }
+        break;
+      case 'month':
+        if (_selectedMonth != null) {
+          // Get start and end of month
+          final startOfMonth =
+              DateTime(_selectedMonth!.year, _selectedMonth!.month, 1);
+          final endOfMonth =
+              DateTime(_selectedMonth!.year, _selectedMonth!.month + 1, 0);
+          return DateTimeRange(start: startOfMonth, end: endOfMonth);
+        }
+        break;
+    }
+    return null;
+  }
+
+  // Clear all date filters
+  void clearDateFilters() {
+    _selectedFromDate = null;
+    _selectedToDate = null;
+    _selectedWeek = null;
+    _selectedMonth = null;
+    _activeDateFilter = '';
+    notifyListeners();
+  }
+
+  // Check if date falls within active filter range
+  bool isDateInRange(DateTime date) {
+    final activeRange = getActiveDateRange();
+    if (activeRange == null) return true;
+
+    return date.isAfter(activeRange.start.subtract(const Duration(days: 1))) &&
+        date.isBefore(activeRange.end.add(const Duration(days: 1)));
   }
 }

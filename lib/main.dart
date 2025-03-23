@@ -341,9 +341,10 @@ void main() async {
       create: (context) => SalesManagerMainProvider(),
     ),
     ChangeNotifierProxyProvider<SalesExecutiveProvider, SalesManProvider>(
-      create: (context) => SalesManProvider(context.read<SalesExecutiveProvider>()),
+      create: (context) =>
+          SalesManProvider(context.read<SalesExecutiveProvider>()),
       update: (context, salesExecutiveProvider, previous) =>
-      previous!..update(salesExecutiveProvider),
+          previous!..update(salesExecutiveProvider),
     ),
 
     ChangeNotifierProvider(
@@ -379,13 +380,12 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-             // home: LoginScreen(),
-            // home: SplashScreenForDriver(),
+            // home: LoginScreen(),
+            // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             // home: SplashScreenForStoreOperator(),
-            // home: SplashScreenForStoreOperator(addedByPhone: "",addedById: "",addedByName: "",),
-            home: SplashScreenForSalesMan(),
+            home: HomeScreen_CustomerCare(),
           );
         });
   }
