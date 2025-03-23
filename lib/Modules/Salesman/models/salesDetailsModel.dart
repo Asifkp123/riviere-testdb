@@ -29,22 +29,38 @@ class CancelledModel {
 class SummaryDetailsModel {
   String agreementType;
   int dsrBottles;
+  int returnBottles;
   double grandTotal;
   double customerPrice;
-  final FiveGallonBottleModel? fiveGallonBottle;
+  final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, dynamic> products;
 
-  SummaryDetailsModel(
-      this.agreementType,
-      this.dsrBottles,
-      this.grandTotal,
-      this.customerPrice,
-      this.fiveGallonBottle,
-      this.products,
-      );
+  SummaryDetailsModel({
+    required this.agreementType,
+    required this.dsrBottles,
+    required this.returnBottles,
+    required this.grandTotal,
+    required this.customerPrice,
+    FiveGallonBottleModel? fiveGallonBottle,
+    required this.products,
+  }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
+    deposit: 0,
+    facility: 0,
+    totalPrice: 0,
+    totalCount: 0,
+    depositPrice: 0,
+    facilityPrice: 0,
+  ); // Default value assigned
 
   factory SummaryDetailsModel.fromMap(Map<String, dynamic> map, String id) {
-    FiveGallonBottleModel? fiveGallonBottle;
+    FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
+      deposit: 0,
+      facility: 0,
+      totalPrice: 0,
+      totalCount: 0,
+      depositPrice: 0,
+      facilityPrice: 0,
+    );
     if (map['FIVE_GALLON_BOTTLE'] != null) {
       try {
         fiveGallonBottle = FiveGallonBottleModel.fromMap(
@@ -53,7 +69,6 @@ class SummaryDetailsModel {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
     }
-
     Map<String, ProductsModel> products = {};
     if (map['PRODUCTS'] != null) {
       try {
@@ -65,33 +80,31 @@ class SummaryDetailsModel {
         print('Error parsing PRODUCTS: $e');
       }
     }
-
     return SummaryDetailsModel(
-      map['AGREEMENT_TYPE'] ?? '',
-      map['DSR_BOTTLES'] ?? 0,
-      (map['GRAND_TOTAL'] is String)
+      agreementType: map['AGREEMENT_TYPE'] ?? '',
+      dsrBottles: map['DSR_BOTTLES'] ?? 0,
+      returnBottles: map['RETURN_BOTTLES'] ?? 0,
+      grandTotal: (map['GRAND_TOTAL'] is String)
           ? double.tryParse(map['GRAND_TOTAL'] ?? '0') ?? 0.0
           : (map['GRAND_TOTAL'] ?? 0.0),
-      (map['CUSTOMER_PRICE'] is String)
+      customerPrice: (map['CUSTOMER_PRICE'] is String)
           ? double.tryParse(map['CUSTOMER_PRICE'] ?? '0') ?? 0.0
           : (map['CUSTOMER_PRICE'] ?? 0.0),
-      fiveGallonBottle,
-      products,
+      fiveGallonBottle:fiveGallonBottle,
+      products:products, // Default empty map
     );
   }
 
   Map<String, dynamic> toMap() {
-    final Map<String, dynamic> productsMap = {};
-    products.forEach((key, value) {
-      productsMap[key] = value.toMap();
-    });
-
     return {
       'AGREEMENT_TYPE': agreementType,
       'DSR_BOTTLES': dsrBottles,
+      'RETURN_BOTTLES': returnBottles,
       'GRAND_TOTAL': grandTotal,
-      'FIVE_GALLON_BOTTLE': fiveGallonBottle?.toMap(),
-      'PRODUCTS': productsMap,
+      'CUSTOMER_PRICE': customerPrice,
+      'FIVE_GALLON_BOTTLE': fiveGallonBottle.toMap(), // No null check needed
+      'PRODUCTS': products,
     };
   }
 }
+

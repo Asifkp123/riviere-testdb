@@ -20,10 +20,7 @@ class InvoicePdfExport {
   }) async {
     // Create a PDF document
     final pdf = pw.Document();
-
-    // Load the logo image for PDF
     final logoImage = await _loadLogoImage();
-
     // Add a page to the PDF
     pdf.addPage(
       pw.Page(
@@ -34,12 +31,12 @@ class InvoicePdfExport {
             child: pw.Container(
               width: double.infinity,
               padding: const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-              decoration: pw.BoxDecoration(
+              decoration: const pw.BoxDecoration(
                 color: PdfColors.white,
                 boxShadow: [
                   pw.BoxShadow(
                     color: PdfColors.grey300,
-                    offset: const PdfPoint(0, 0),
+                    offset: PdfPoint(0, 0),
                     blurRadius: 6,
                     spreadRadius: 0,
                   ),
@@ -260,7 +257,6 @@ class InvoicePdfExport {
         (customerData.customerPrice * salesmanPro.dsrSaleCount).toStringAsFixed(2)
       ]);
     }
-
     // Add five gallon deposit items
     if (salesmanPro.extraFiveGallonDepositQty != 0) {
       tableData.add([
@@ -271,7 +267,6 @@ class InvoicePdfExport {
         salesmanPro.extraFiveGallonTotalPrice.toStringAsFixed(2)
       ]);
     }
-
     // Add facility items
     if (salesmanPro.extraFiveGallonFacilityQty != 0) {
       tableData.add([
@@ -282,7 +277,6 @@ class InvoicePdfExport {
         '0.00'
       ]);
     }
-
     // Add products items
     for (var item in salesmanPro.getSelectedProductsItems()) {
       tableData.add([
@@ -293,8 +287,6 @@ class InvoicePdfExport {
         (item.price * item.salesCount).toStringAsFixed(2)
       ]);
     }
-
-    // Add extra agreement items
     for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
       tableData.add([
         item.productName,
@@ -304,19 +296,25 @@ class InvoicePdfExport {
         item.plans == "Sale" ? (item.price * item.salesCount).toStringAsFixed(2) : '0.00'
       ]);
     }
-
-    // Add return deposit items
     if (salesmanPro.fiveGallonReturnDeposit != 0) {
       tableData.add([
         'Five Gallon - Deposit',
         'Return',
-        customerData.fiveGallonBottle!.depositPrice.toStringAsFixed(2),
+        customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
         salesmanPro.fiveGallonReturnDeposit.toString(),
-        (salesmanPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle!.depositPrice).toStringAsFixed(2)
+        (salesmanPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice).toStringAsFixed(2)
+      ]);
+    }
+    if (salesmanPro.fiveGallonReturnFacility != 0) {
+      tableData.add([
+        'Five Gallon - Facility',
+        'Return',
+        '0',
+        salesmanPro.fiveGallonReturnFacility.toString(),
+        '0'
       ]);
     }
 
-    // Add all other items as needed from the original code
 
     // Create the table
     return pw.Table.fromTextArray(
@@ -358,6 +356,7 @@ class InvoicePdfExport {
     }
   }
 }
+
 class AgreementPdfExport {
   // Method to generate and share PDF
   static Future<void> generateAndShareAgreementPdf({
@@ -698,14 +697,9 @@ class AgreementPdfExport {
       ),
     );
 
-    // Generate random number for the filename
     var random = Random();
     int randomNumber = random.nextInt(99);
-
-    // Get the PDF as bytes
     final pdfBytes = await pdf.save();
-
-    // Share the PDF using Printing package
     await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
   }
 
@@ -736,7 +730,6 @@ class AgreementPdfExport {
         salesmanPro.extraFiveGallonFacilityQty.toString(),
       ]);
     }
-
     // Add products items
     for (var item in salesmanPro.getSelectedProductsItems()) {
       tableData.add([
@@ -746,7 +739,6 @@ class AgreementPdfExport {
         item.salesCount.toString(),
       ]);
     }
-
     // Add extra agreement items
     for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
       tableData.add([
@@ -762,11 +754,76 @@ class AgreementPdfExport {
       tableData.add([
         'Five Gallon - Deposit',
         'Return',
-        customerData.fiveGallonBottle!.depositPrice.toStringAsFixed(2),
+        customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
         salesmanPro.fiveGallonReturnDeposit.toString(),
       ]);
     }
-
+    if (salesmanPro.fiveGallonReturnFacility != 0) {
+      tableData.add([
+        'Five Gallon - Facility',
+        'Return',
+        '0',
+        salesmanPro.fiveGallonReturnFacility.toString(),
+      ]);
+    }
+    for (var item in salesmanPro.getSelectedReturnAgreementItems()) {
+      tableData.add([
+        '${item.productName} - Facility',
+        'Return',
+        item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0.00',
+        item.saleCount.toString(),
+      ]);
+    }
+    if (salesmanPro.fiveGallonLostDeposit != 0) {
+      tableData.add([
+        'Five Gallon -Deposit',
+        'Lost',
+        customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+        salesmanPro.fiveGallonLostDeposit.toString(),
+      ]);
+    }
+    if (salesmanPro.fiveGallonLostFacility != 0) {
+      tableData.add([
+        'Five Gallon -Facility',
+        'Lost',
+       '0',
+        salesmanPro.fiveGallonLostFacility.toString(),
+      ]);
+    }
+    for (var item in salesmanPro.getSelectedLostAgreementItems()) {
+      tableData.add([
+        '${item.productName} - Facility',
+        'Lost',
+        item.price.toStringAsFixed(2),
+        item.saleCount.toString(),
+      ]);
+    }
+    if( salesmanPro.isCancelAgreement=="YES"){
+      if (customerData.fiveGallonBottle.deposit != 0) {
+        tableData.add([
+          'Five Gallon -Deposit',
+          'Cancel',
+          customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+          customerData.fiveGallonBottle.deposit.toString(),
+        ]);
+      }
+      if (customerData.fiveGallonBottle.facility != 0) {
+        tableData.add([
+          'Five Gallon -Facility',
+          'Cancel',
+          '0',
+          customerData.fiveGallonBottle.facility.toString(),
+        ]);
+      }
+      for (var item in salesmanPro.getSelectedCancelAgreementItems(customerData)) {
+        tableData.add([
+          '${item.productName} - Facility',
+          'Cancel',
+          item.price.toStringAsFixed(2),
+          item.quantity.toString(),
+        ]);
+      }
+    }
     // Create the table
     return pw.Table.fromTextArray(
       border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),

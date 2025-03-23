@@ -385,6 +385,7 @@ List<ProductModel>productsList=[];
       petBottleList.clear();
       productsList.clear();
       accessoriesList.clear();
+      extraAgreementAccessoriesList.clear();
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
       if (snapshot.docs.isNotEmpty) {
         for (var document in snapshot.docs) {
@@ -2111,6 +2112,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
       ),
     );
   }
+
 double totalSalesAmount=0;
 double totalSalesByCardAmount=0;
 int totalCountByCard=0;

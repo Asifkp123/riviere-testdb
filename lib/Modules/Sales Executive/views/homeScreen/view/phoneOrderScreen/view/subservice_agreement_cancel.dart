@@ -88,7 +88,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                   child: Text_Widget(
-                                    text: 'Deposit ${customerData.fiveGallonBottle!.deposit}',
+                                    text: 'Deposit ${customerData.fiveGallonBottle.deposit}',
                                     fontSize: font12,
                                     color: Colors.black,
                                   ),
@@ -102,7 +102,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                   child: Text_Widget(
-                                    text: 'Facility ${customerData.fiveGallonBottle!.facility}',
+                                    text: 'Facility ${customerData.fiveGallonBottle.facility}',
                                     fontSize: font12,
                                     color: Colors.black,
                                   ),
@@ -142,8 +142,8 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                       children: [
                                         InkWell(
                                           onTap: (){
-                                            salesmanPro.decrementLostQuantity(customerData.fiveGallonBottle!.depositPrice);
-                                            salesmanPro.cancelReturnGrandTotal(customerData);
+                                            salesmanPro.decrementLostQuantity(customerData.fiveGallonBottle.depositPrice);
+                                            salesmanPro.cancelGrandTotal(customerData);
                                           },
                                           child: const CircleAvatar(
                                             radius: 15,
@@ -162,8 +162,8 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                         ),
                                         InkWell(
                                           onTap:(){
-                                            salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData.fiveGallonBottle!.depositPrice);
-                                            salesmanPro.cancelReturnGrandTotal(customerData);
+                                            salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData.fiveGallonBottle!.depositPrice);
+                                            salesmanPro.cancelGrandTotal(customerData);
                                             },
                                           child: const CircleAvatar(
                                             radius: 15,
@@ -306,7 +306,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                                     InkWell(
                                                       onTap: (){
                                                         salesManPro.lostDecrementAccessoriesSale(item.productId);
-                                                        salesManPro.cancelReturnGrandTotal(customerData);
+                                                        salesManPro.cancelGrandTotal(customerData);
                                                       },
                                                       child: const CircleAvatar(
                                                         radius: 15,
@@ -328,7 +328,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                                           return InkWell(
                                                             onTap: (){
                                                               salesManPro.lostIncrementAccessoriesSale(item.productId);
-                                                              salesManPro.cancelReturnGrandTotal(customerData);
+                                                              salesManPro.cancelGrandTotal(customerData);
                                                             },
                                                             child: const CircleAvatar(
                                                               radius: 15,

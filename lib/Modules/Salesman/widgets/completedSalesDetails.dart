@@ -11,7 +11,9 @@ import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Constants/my_functions.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../controllers/salesManProvider.dart';
 import '../models/salesDetailsModel.dart';
 
 class CompletedSalesDetailsScreen extends StatelessWidget {
@@ -45,6 +47,96 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
             children: [
               SalesDetailsContainer_Widget(customerData: customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT10,
+              Consumer<SalesManProvider>(
+                builder: (context32,salesmanPro,child) {
+                  return Column(
+                    children: [
+                      sizedBoxHT15,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 11, vertical: 23),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(24)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment:
+                              MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: "Service Agreement",
+                                  fontSize: 15,
+                                  color: blue3F9D,
+                                  fontweight: wt500,
+                                ),
+                                Consumer<SalesManProvider>(
+                                  builder: (context23,salesManPro,child) {
+                                    return InkWell(
+                                      onTap: (){
+                                        // salesManPro.
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 11, vertical: 6),
+                                        decoration: BoxDecoration(
+                                            border: Border.all(
+                                                color: blue3F9D, width: 0.5),
+                                            borderRadius:
+                                            BorderRadius.circular(11)),
+                                        child: Row(
+                                          children: [
+                                            Image.asset(
+                                              "assets/images/pdf_Img.png",
+                                              scale: 2.3,
+                                            ),
+                                            sizedBoxWT3,
+                                            Text_Widget(
+                                              text: "Download PDF",
+                                              fontSize: 15,
+                                              color: blue3F9D,
+                                              fontweight: wt500,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                )
+                              ],
+                            ),
+                            sizedBoxHT10,
+                            Row(
+                              children: [
+                                Text_Widget(
+                                  text: "Existing Agreement Upgraded",
+                                  fontSize: 13,
+                                  color: black0000,
+                                  fontweight: wt400,
+                                ),
+                                sizedBoxWT5,
+                                const CircleAvatar(
+                                  radius: 7,
+                                  backgroundColor: greenE100,
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.check,
+                                      size: 10,
+                                      color: whiteFFFF,
+                                    ),
+                                  ),
+                                )
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                }
+              ),
+              sizedBoxHT10,
               Container(
                 margin: const EdgeInsets.only(top: 16),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -64,7 +156,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    sizedBoxHT10,
+                    sizedBoxHT5,
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -74,15 +166,13 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                         ),
                         Text_Widget(
                           text:"${summaryData.customerPrice*summaryData.dsrBottles} AED",
-                          // text: '26 AED',
                           fontSize: font14,
                         ),
                       ],
                     ),
-                    sizedBoxHT5,
-                    summaryData.agreementType.isNotEmpty?
+                    summaryData.products.values.where((e)=>e.category == "Pet Bottles").toList().isNotEmpty?
                     Padding(
-                      padding: const EdgeInsets.only(top: 10),
+                      padding: const EdgeInsets.only(top: 5),
                       child: Row(
                         children: [
                           Container(
@@ -91,7 +181,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                 color: blueF3FF,
                                 borderRadius: BorderRadius.circular(26)),
                             child: Text_Widget(
-                              text: '${summaryData.agreementType} Agreement',
+                              text: 'Other Items',
                               fontSize: font10,
                               color: blue3F9D,
                             ),
@@ -99,25 +189,107 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                         ],
                       ),
                     ):const SizedBox.shrink(),
-                    sizedBoxHT5,
-                    summaryData.fiveGallonBottle!.deposit!=0?Padding(
+                    summaryData.products.values.where((e)=>e.category == "Pet Bottles").toList().isNotEmpty?
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: ListView.builder(
+                          itemCount:summaryData.products.values.where((e)=>e.category == "Pet Bottles").length,
+                          physics: const NeverScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          itemBuilder: (BuildContext context5,int index){
+                            var item=summaryData.products.values.where((e)=>e.category == "Pet Bottles").toSet().toList()[index];
+                            return  Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: '${item.productName}(${item.quantity})',
+                                  fontSize: font13,
+                                ),
+                                Text_Widget(
+                                  text: '${item.price*item.quantity} AED',
+                                  fontSize: font13,
+                                )
+                              ],
+                            );
+
+                          }),
+                    ):const SizedBox.shrink(),
+                    summaryData.agreementType.isNotEmpty?
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(26)),
+                            child: Text_Widget(
+                              text: '${capitalizeFirstLetter(summaryData.agreementType)} Agreement',
+                              fontSize: font10,
+                              color: blue3F9D,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ):const SizedBox.shrink(),
+                    summaryData.fiveGallonBottle.deposit!=0?Padding(
                       padding: const EdgeInsets.only(top: 5),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text_Widget(
-                            text: 'Five Gallon - Deposit (${summaryData.fiveGallonBottle!.deposit})',
-                            fontSize: font14,
+                            text: 'Five Gallon - Deposit (${summaryData.fiveGallonBottle.deposit})',
+                            fontSize: font13,
                           ),
                           Text_Widget(
-                            text: '${summaryData.fiveGallonBottle!.depositPrice} AED',
-                            fontSize: font14,
+                            text: '${summaryData.fiveGallonBottle.deposit*summaryData.fiveGallonBottle.depositPrice} AED',
+                            fontSize: font13,
                           )
                         ],
                       ),
                     ):const SizedBox.shrink(),
+                    summaryData.fiveGallonBottle.facility!=0?Padding(
+                      padding: const EdgeInsets.only(top: 5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: 'Five Gallon - Facility (${summaryData.fiveGallonBottle.facility})',
+                            fontSize: font13,
+                          ),
+                          Text_Widget(
+                            text: '0 AED',
+                            fontSize: font13,
+                          )
+                        ],
+                      ),
+                    ):const SizedBox.shrink(),
+                    summaryData.products.values.where((e)=>e.category == "Accessories").toList().isNotEmpty?
+                    ListView.builder(
+                        itemCount:summaryData.products.values.where((e)=>e.category == "Accessories").length,
+                        physics: const NeverScrollableScrollPhysics(),
+                        shrinkWrap: true,
+                        itemBuilder: (BuildContext context5,int index){
+                          var item=summaryData.products.values.where((e)=>e.category == "Accessories").toSet().toList()[index];
+                          return  Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: '${item.productName}(${item.quantity})',
+                                  fontSize: font13,
+                                ),
+                                Text_Widget(
+                                  text: '${item.price*item.quantity} AED',
+                                  fontSize: font13,
+                                )
+                              ],
+                            ),
+                          );
 
-                    sizedBoxHT5,
+                        }):const SizedBox.shrink(),
                     const Divider(
                       color: grey9B9B,
                       thickness: 1,

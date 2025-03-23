@@ -814,11 +814,11 @@ class SalesDetailsScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: 'Water (${salesManPro.dsrSaleCount} Item)',
+                              text: 'Water (${salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)} Item)',
                               fontSize: font14,
                             ),
                             Text_Widget(
-                              text:"${customerData.customerPrice*salesManPro.dsrSaleCount} AED",
+                              text:"${customerData.customerPrice*(salesManPro.dsrSaleCount+salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)} AED",
                               fontSize: font14,
                             ),
                           ],
@@ -903,7 +903,6 @@ class SalesDetailsScreen extends StatelessWidget {
                           ):const SizedBox();
                         }
                     ),
-
                     Consumer<SalesManProvider>(
                         builder: (context23,salesManPro,child) {
                           return salesManPro.extraFiveGallonDepositQty!=0?
@@ -1013,7 +1012,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 color: Colors.black,
                               ),
                               Text_Widget(
-                                text: '${salesmanPro.fiveGallonReturnDeposit*customerData.fiveGallonBottle!.depositPrice} AED',
+                                text: '${salesmanPro.fiveGallonReturnDeposit*customerData.fiveGallonBottle.depositPrice} AED',
                                 fontSize: font13,
                                 fontweight: wt400,
                                 color: Colors.black,
@@ -1141,7 +1140,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 color: Colors.black,
                               ),
                               Text_Widget(
-                                text: '${salesmanPro.fiveGallonLostFacility*customerData.fiveGallonBottle!.depositPrice} AED',
+                                text: '${salesmanPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice} AED',
                                 fontSize: font13,
                                 fontweight: wt400,
                                 color: Colors.black,
@@ -1218,13 +1217,13 @@ class SalesDetailsScreen extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                        text: 'Five Gallon - Deposit (${customerData.fiveGallonBottle!.deposit})',
+                                        text: 'Five Gallon - Deposit (${customerData.fiveGallonBottle.deposit})',
                                         fontSize: font13,
                                         fontweight: wt400,
                                         color: Colors.black,
                                       ),
                                       Text_Widget(
-                                        text: '${customerData.fiveGallonBottle!.deposit*customerData.fiveGallonBottle!.depositPrice} AED',
+                                        text: '${customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice} AED',
                                         fontSize: font13,
                                         fontweight: wt400,
                                         color: Colors.black,
@@ -1241,7 +1240,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(
-                                          text: 'Five Gallon - Facility (${customerData.fiveGallonBottle!.facility})',
+                                          text: 'Five Gallon - Facility (${customerData.fiveGallonBottle.facility})',
                                           fontSize: font13,
                                           fontweight: wt400,
                                           color: Colors.black,
@@ -1341,7 +1340,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           width: width / 2.2,
                           onPressed: () {
                             agreementPro.updateIndexforinvoice(1);
-                            if(salesManProvider.selectedSalePaymentType.isNotEmpty){
+                            if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
                               String key = DateTime.now().microsecondsSinceEpoch.toString();
                               salesManProvider.addDailySales(customerData,key);
                               showConfirmationDialog(context);

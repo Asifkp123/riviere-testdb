@@ -96,7 +96,24 @@ class _LoopScreenState extends State<LoopScreen> {
       );
     }
   }
-  
+
+  void addStaffToFirestore() async {
+    FirebaseFirestore firestore = FirebaseFirestore.instance;
+    String timestamp = DateTime.now().millisecondsSinceEpoch.toString();
+    await firestore.collection('STAFF_DETAILS').doc(timestamp).set({
+      'STAFF_ID': timestamp,
+      'STAFF_JOB_ROLE': 'Sales Executive',
+      'STAFF_NAME': 'Dubai',
+      'STAFF_PHONE_NUMBER': '998765425',
+      'STAFF_REGION': 'Dubai',
+      'STAFF_REGION_ID': '1739338744262000',
+      'STAFF_ROUTE': ['106'], // Since it's an array
+    }).then((_) {
+      print('Staff added successfully');
+    }).catchError((error) {
+      print('Failed to add staff: $error');
+    });
+  }
   deleteCustomers(){
     final firestore = FirebaseFirestore.instance;
     WriteBatch batch = firestore.batch();
@@ -322,7 +339,8 @@ class _LoopScreenState extends State<LoopScreen> {
                 backgroundColor:WidgetStatePropertyAll(Color(0xffFF0000))
               ),
               // onPressed: deleteCustomers,
-              onPressed: importPredefinedData,
+              // onPressed: importPredefinedData,
+              onPressed: addStaffToFirestore,
               // onPressed:() async {
               //   await bulkUploadFixedServiceAgreements();
               // },
