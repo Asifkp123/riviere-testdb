@@ -16,6 +16,7 @@ import '../models/SalesManPhoneOrderModel.dart';
 import '../models/buildingDataModel.dart';
 import '../models/salesDetailsModel.dart';
 import '../views/homeScreen/widgets/sale Cancel Page.dart';
+import '../widgets/completedSalesDetails.dart';
 
 class SalesManProvider extends ChangeNotifier{
    SalesExecutiveProvider salesExecutiveProvider;
@@ -478,6 +479,59 @@ bool customerDetailsLoading=false;
        return null;
      }
    }
+   Future<SummaryDetailsModel?> getCompletedSalesSummaryDetails(String customerId,var startDate,var endDate) async {
+     try {
+       debugPrint('Fetching details for Customer ID: $customerId');
+       final querySnapshot = await FirebaseFirestore.instance
+           .collection("BILLS")
+           .where('CUSTOMER_ID', isEqualTo: customerId)
+           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+           .get();
+       if (querySnapshot.docs.isNotEmpty) {
+         debugPrint('Customer with ID $customerId exists');
+         // Get the first document (or loop through all if needed)
+         final doc = querySnapshot.docs.first;
+         return SummaryDetailsModel.fromMap(doc.data(), doc.id);
+       } else {
+         debugPrint('Customer with ID $customerId does not exist');
+         return null;
+       }
+     } catch (e) {
+       debugPrint('Error fetching customer details: $e');
+       return null;
+     }
+   }
+   Future<void> fetchSalesCompletedDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName) async {
+     try {
+       DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
+       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+       final customerDetailsModel = await getCustomerDetails(customerId);
+       if (customerDetailsModel == null) {
+         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
+         return;
+       }
+       final completedDetails = await getCompletedSalesSummaryDetails(customerId, firstDate, endDate);
+       if (completedDetails != null) {
+         callNext(
+           CompletedSalesDetailsScreen(
+             addedByPhone: addedByPhone,
+             addedById: addedById,
+             addedByName: addedByName,
+             customerData: customerDetailsModel, summaryData: completedDetails,
+           ),
+           context,
+         );
+       } else {
+         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Completed details not found')));
+       }
+     } catch (error) {
+       customerDetailsLoader(false); // Ensure loading state is updated
+       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
+     }
+   }
+
+
    Future<CancelledModel?> getCancelledDetails(String customerId,var startDate,var endDate) async {
      try {
        debugPrint('Fetching details for Customer ID: $customerId');
@@ -529,8 +583,6 @@ bool customerDetailsLoading=false;
        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: ${error.toString()}')));
      }
    }
-
-
    createPhoneOrderBySalesMan(CustomerDetailsModel customerData,String addedById,String addedByName,String addedByPhone){
 
   HashMap<String, Object> phoneMap = HashMap();
@@ -676,10 +728,12 @@ notifySalesShowCount(CustomerDetailsModel customerData){
   showDSRSaleCount=customerData.dsrBottles;
   notifyListeners();
 }
+
 salesDetailsGrandTotalSum(CustomerDetailsModel customerData){
   salesDetailsGrandTotal=0;
   double productTotal=petBottlesWithTissueList.where((e)=>e.isSelected).fold(0.0, (total, product) => total + product.price*product.salesCount);
   salesDetailsGrandTotal=(customerData.customerPrice*dsrSaleCount+productTotal+extraAgreementGrandTotal+returnAgreementGrandTotal+cancelAgreementGrandTotal+lostAgreementGrandTotal);
+
   notifyListeners();
 
 }
@@ -776,6 +830,7 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
   salesMap["BUILDING_NAME"]=customerData.buildingName;
   salesMap["BUILDING_NUMBER"]=customerData.buildingNumber;
   salesMap["BUILDING_LOCATION"]=customerData.buildingLocation;
+  salesMap["CUSTOMER_PRICE"]=customerData.customerPrice;
   salesMap["REGION"]=customerData.region;
   salesMap["FLOOR"]=customerData.floor;
   salesMap["ADDED_DATE"]=FieldValue.serverTimestamp();
@@ -795,6 +850,12 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
       'PLAN': accessories.plans,
       'CATEGORY': accessories.productCategory,
     };
+  }
+  if (customerData.fiveGallonBottle!.depositPrice != 0) {
+    updateExtraFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT_PRICE'] =customerData.fiveGallonBottle!.depositPrice;
+  }
+  if (customerData.fiveGallonBottle!.facilityPrice != 0) {
+    updateExtraFiveGallonBottleMap['FIVE_GALLON_BOTTLE.FACILITY_PRICE'] =customerData.fiveGallonBottle!.facilityPrice;
   }
   if (extraFiveGallonDepositQty != 0) {
     updateExtraFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT'] = FieldValue.increment(extraFiveGallonDepositQty);
@@ -869,6 +930,12 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
       'CATEGORY': accessories.category,
     };
   }
+  if (customerData.fiveGallonBottle!.depositPrice != 0) {
+    updateReturnFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT_PRICE'] =customerData.fiveGallonBottle!.depositPrice;
+  }
+  if (customerData.fiveGallonBottle!.facilityPrice != 0) {
+    updateReturnFiveGallonBottleMap['FIVE_GALLON_BOTTLE.FACILITY_PRICE'] =customerData.fiveGallonBottle!.facilityPrice;
+  }
   if (fiveGallonReturnDeposit != 0) {
     updateReturnFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT'] = FieldValue.increment(-fiveGallonReturnDeposit);
   }
@@ -928,7 +995,7 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
 
   }
 
-  /// lost agreements
+  /// pet bottles
 
   if(petBottlesWithTissueList.any((e)=>e.isSelected&&e.salesCount!=0)){
     Map<String, dynamic> productsMap = {};
@@ -960,6 +1027,12 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
         'PLAN': accessories.plans,
         'CATEGORY': accessories.category,
       };
+    }
+    if (customerData.fiveGallonBottle!.depositPrice != 0) {
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT_PRICE'] =customerData.fiveGallonBottle!.depositPrice;
+    }
+    if (customerData.fiveGallonBottle!.facilityPrice != 0) {
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.FACILITY_PRICE'] =customerData.fiveGallonBottle!.facilityPrice;
     }
     if (fiveGallonLostDeposit != 0) {
       updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT'] = FieldValue.increment(-fiveGallonLostDeposit);
@@ -1044,6 +1117,8 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
 
       // Use lost agreement values for the cancel agreement
       salesMap["FIVE_GALLON_BOTTLE"] = {
+        "DEPOSIT_PRICE": customerData.fiveGallonBottle!.depositPrice,
+        "FACILITY_PRICE": customerData.fiveGallonBottle!.facilityPrice,
         "DEPOSIT": fiveGallonLostDeposit,
         "FACILITY": fiveGallonLostFacility,
         "TOTAL_PRICE": lostFiveGallonTotalPrice,
@@ -1052,7 +1127,8 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
 
       if (salesMap["FIVE_GALLON_BOTTLE"] case Map<dynamic, dynamic> existingMap) {
         cancelAgreementMap["FIVE_GALLON_BOTTLE"] = Map.from(existingMap);
-      } else {
+      }
+      else {
         cancelAgreementMap["FIVE_GALLON_BOTTLE"] = {};
       }
 
@@ -1103,6 +1179,12 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
         'CATEGORY': accessories.category,
       };
     }
+    if (customerData.fiveGallonBottle!.depositPrice != 0) {
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT_PRICE'] =customerData.fiveGallonBottle!.depositPrice;
+    }
+    if (customerData.fiveGallonBottle!.facilityPrice != 0) {
+      updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.FACILITY_PRICE'] =customerData.fiveGallonBottle!.facilityPrice;
+    }
     if (fiveGallonLostDeposit != 0) {
       updateLostFiveGallonBottleMap['FIVE_GALLON_BOTTLE.DEPOSIT'] = FieldValue.increment(-fiveGallonLostDeposit);
     }
@@ -1119,6 +1201,8 @@ addDailySales(CustomerDetailsModel customerData,String key) async {
       salesMap["PRODUCTS"]=lostProductsMap;
       lostAgreementMap["PRODUCTS"]=lostProductsMap;
       salesMap["FIVE_GALLON_BOTTLE"]={
+        "DEPOSIT_PRICE":customerData.fiveGallonBottle!.depositPrice,
+        "FACILITY_PRICE":customerData.fiveGallonBottle!.facilityPrice,
         "DEPOSIT":fiveGallonLostDeposit,
         "FACILITY":fiveGallonLostFacility,
         "TOTAL_PRICE":lostFiveGallonTotalPrice,

@@ -71,7 +71,6 @@ class HomeScreen extends StatelessWidget {
 
                                         }
                                         if(salesManPro.buildingsData!.buildings.isNotEmpty){
-                                          print("list data is not empty ");
                                           salesManPro.expandAllBuildings();
                                         }
                                       },

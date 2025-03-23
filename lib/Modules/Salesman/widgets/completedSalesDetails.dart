@@ -12,13 +12,15 @@ import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../models/salesDetailsModel.dart';
 
 class CompletedSalesDetailsScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
   final CustomerDetailsModel customerData;
-  CompletedSalesDetailsScreen({super.key, required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone});
+  final SummaryDetailsModel summaryData;
+  CompletedSalesDetailsScreen({super.key, required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone,required this.summaryData});
 
   @override
   Widget build(BuildContext context) {
@@ -67,15 +69,54 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                          text: 'Five Gallon Bottle',
+                          text: 'Water (${summaryData.dsrBottles})',
                           fontSize: font14,
                         ),
                         Text_Widget(
-                          text: '26 AED',
+                          text:"${summaryData.customerPrice*summaryData.dsrBottles} AED",
+                          // text: '26 AED',
                           fontSize: font14,
                         ),
                       ],
                     ),
+                    sizedBoxHT5,
+                    summaryData.agreementType.isNotEmpty?
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(26)),
+                            child: Text_Widget(
+                              text: '${summaryData.agreementType} Agreement',
+                              fontSize: font10,
+                              color: blue3F9D,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ):const SizedBox.shrink(),
+                    sizedBoxHT5,
+                    summaryData.fiveGallonBottle!.deposit!=0?Padding(
+                      padding: const EdgeInsets.only(top: 5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: 'Five Gallon - Deposit (${summaryData.fiveGallonBottle!.deposit})',
+                            fontSize: font14,
+                          ),
+                          Text_Widget(
+                            text: '${summaryData.fiveGallonBottle!.depositPrice} AED',
+                            fontSize: font14,
+                          )
+                        ],
+                      ),
+                    ):const SizedBox.shrink(),
+
                     sizedBoxHT5,
                     const Divider(
                       color: grey9B9B,
@@ -91,7 +132,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                           fontweight: wt600,
                         ),
                         Text_Widget(
-                          text: '26 AED',
+                          text: '${summaryData.grandTotal} AED',
                           fontSize: font14,
                           fontweight: wt600,
                         ),
