@@ -1008,7 +1008,6 @@ notifyAgreementPdf(bool value){
          );
        }
 
-
        Map<String, dynamic> fiveGallonData = {
          "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
          "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
