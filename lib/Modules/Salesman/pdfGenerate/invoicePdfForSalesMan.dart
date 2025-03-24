@@ -771,7 +771,7 @@ class AgreementPdfExport {
         '${item.productName} - Facility',
         'Return',
         item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0.00',
-        item.saleCount.toString(),
+        item.salesCount.toString(),
       ]);
     }
     if (salesmanPro.fiveGallonLostDeposit != 0) {
@@ -795,7 +795,7 @@ class AgreementPdfExport {
         '${item.productName} - Facility',
         'Lost',
         item.price.toStringAsFixed(2),
-        item.saleCount.toString(),
+        item.salesCount.toString(),
       ]);
     }
     if( salesmanPro.isCancelAgreement=="YES"){

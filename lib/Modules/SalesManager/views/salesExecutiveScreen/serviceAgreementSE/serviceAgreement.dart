@@ -19,7 +19,7 @@ class ServiceAgreementSEmain extends StatelessWidget {
       backgroundColor: whiteF7F7,
       body: Padding(
         padding: const EdgeInsets.all(12.0),
-        child: Consumer<ServiceAgreementProvider>(
+        child: Consumer<ServiceAgreementProviderForSalesMan>(
           builder: (context, categoryProvider, child) {
             return Column(
               children: [
@@ -36,7 +36,7 @@ class ServiceAgreementSEmain extends StatelessWidget {
                 sizedBoxHT10,
                 Expanded(
                   child: getContentForSelectedCategory(
-                      categoryProvider.selectedCategory),
+                      categoryProvider.selectedServiceCategory),
                 ),
               ],
             );

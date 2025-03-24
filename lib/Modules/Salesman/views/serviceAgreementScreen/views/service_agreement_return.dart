@@ -16,7 +16,7 @@ class ServiceAgrementReturn extends StatelessWidget {
 
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<ServiceAgreementProvider>(context, listen: false);
+        Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedDateReturn,
@@ -34,7 +34,7 @@ class ServiceAgrementReturn extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<ServiceAgreementProvider>(context);
+    final homeProvider = Provider.of<ServiceAgreementProviderForSalesMan>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Padding(
@@ -64,7 +64,7 @@ class ServiceAgrementReturn extends StatelessWidget {
             ),
           ),
           sizedBoxHT10,
-          Consumer<ServiceAgreementProvider>(
+          Consumer<ServiceAgreementProviderForSalesMan>(
               builder: (context, provider, child) {
             return ListView.builder(
                 itemCount: Servicename.length,

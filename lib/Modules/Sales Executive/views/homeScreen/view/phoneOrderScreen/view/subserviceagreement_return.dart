@@ -19,7 +19,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<ServiceAgreementProvider>(
+    return Consumer<ServiceAgreementProviderForSalesMan>(
         builder: (context1, value1, child) {
       return Column(
         children: [
@@ -390,7 +390,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                       ),
                                     ),
                                     Text_Widget(
-                                      text: item.saleCount.toString(),
+                                      text: item.salesCount.toString(),
                                       fontSize: font22,
                                       fontweight: wt500,
                                     ),
@@ -502,7 +502,7 @@ class SubServiceAgreementReturn extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
-                                  text: '${item.productName} - Facility(${item.saleCount})',
+                                  text: '${item.productName} - Facility(${item.salesCount})',
                                   fontSize: font12,
                                 ),
                                 Text_Widget(

@@ -1,5 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../Sales Executive/models/salesReportModelForSe.dart';
 
 class SaleReportScreenProvider with ChangeNotifier {
   String _selectedCategory = "Dashboard"; // Default value
@@ -27,7 +30,14 @@ class SaleReportScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
+  TextEditingController dateController = TextEditingController(
+    text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+  );
+  void resetToToday() {
+    dateController =  TextEditingController(
+      text: DateFormat('dd-MM-yyyy').format(DateTime.now()),);
+    notifyListeners();
+  }
   double totalSalesAmount=0;
   double totalSalesByCardAmount=0;
   int totalCountByCard=0;
@@ -38,7 +48,7 @@ class SaleReportScreenProvider with ChangeNotifier {
 
   bool isFetchingSalesReport = false;
 
-  Future<void> fetchSalesReportForSalesman(String userId,var startDate,var endDate) async {
+  Future<void> fetchDashboardReportForSalesman(String userId,var startDate,var endDate) async {
     // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
       return;
@@ -57,11 +67,11 @@ class SaleReportScreenProvider with ChangeNotifier {
       // Use Future.wait to run queries in parallel
       final results = await Future.wait([
         // Get total sales amount
-        db.collection("ENQUIRIES")
+        db.collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ENQUIRY_STATUS", isEqualTo: "SALE")
-            .where("SALE_DATE",isGreaterThanOrEqualTo:startDate)
-            .where("SALE_DATE",isLessThanOrEqualTo:endDate)
+            .where("STATUS", isEqualTo: "ACTIVE")
+            .where("ADDED_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_DATE",isLessThanOrEqualTo:endDate)
             .aggregate(sum('TOTAL_AMOUNT'))
             .get(),
 
@@ -138,5 +148,141 @@ class SaleReportScreenProvider with ChangeNotifier {
       isFetchingSalesReport = false;
     }
   }
+  loadSalesReport(bool value){
+    isLoadSalesReport=value;
+    notifyListeners();
+  }
+  List<SalesReportModelForSe>salesReportListForSalesman=[];
+  List<SalesReportModelForSe>filterSalesReportListForSalesman=[];
+  bool isLoadSalesReport=false;
+  fetchSalesReportForSalesman(String userId,var startDate,var endDate) {
+    loadSalesReport(true);
+    if (!isLoadSalesReport) {
+      return;
+    }
+    filterSalesReportListForSalesman.clear();
+    salesReportListForSalesman.clear();
+    db.collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: userId)
+        .where("STATUS", isEqualTo: "ACTIVE").where("ADDED_DATE",isGreaterThanOrEqualTo:startDate)
+        .where("ADDED_DATE",isLessThanOrEqualTo:endDate).orderBy('ADDED_DATE',descending: true)
+        .get().then((value) {
+      if (value.docs.isNotEmpty) {
+        filterSalesReportListForSalesman.clear();
+        salesReportListForSalesman.clear();
+        for (var element in value.docs) {
+          Map<dynamic, dynamic> map = element.data();
+          DateTime saleDate = DateTime.now();
+          if (map['ADDED_DATE'] != null) {
+            Timestamp timestamp = map['ADDED_DATE'];
+            saleDate = timestamp.toDate();
+          }
+
+          salesReportListForSalesman.add(SalesReportModelForSe(
+              map["CUSTOMER_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["INVOICE_NUMBER"] ?? "",
+              map["CUSTOMER_PHONE"] ?? "",
+              map["FLOOR"] ?? "",
+              map["ROOM_NUMBER"] ?? "",
+              map["DSR_BOTTLES"] ?? 0,
+              map["PAYMENT_TYPE"] ?? "",
+              saleDate,
+              (map["TOTAL_AMOUNT"] ?? 0).toDouble(),
+              0,
+              false,[]
+          ));
+        }
+        filterSalesReportListForSalesman=salesReportListForSalesman;
+        loadSalesReport(false);
+        notifyListeners();
+      }
+      else{
+        loadSalesReport(false);
+      }
+    });
+  }
+  searchSaleReport(String query){
+    filterSalesReportListForSalesman = salesReportListForSalesman.where((element) =>
+    element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerType.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(query.toLowerCase()) ||
+        element.phone.toString().contains(query.toString()) ||
+        element.roomNumber.toString().contains(query) ||
+        element.floorNumber.toString().contains(query)).toList();
+    notifyListeners();
+  }
+  salesReportListExpand(int index){
+    filterSalesReportListForSalesman[index].isExpandedList=!filterSalesReportListForSalesman[index].isExpandedList;
+    notifyListeners();
+  }
+
+  bool isLoadCreditSalesReport=false;
+  loadCreditSalesReport(bool value){
+    isLoadCreditSalesReport=value;
+    notifyListeners();
+  }
+
+  List<SalesReportModelForSe>salesCreditReportListForSalesman=[];
+  List<SalesReportModelForSe>filterSalesCreditReportListForSalesman=[];
+
+  Future<void> fetchCreditReportForSalesman(String userId, DateTime startDate, DateTime endDate) async {
+    if (!isLoadCreditSalesReport) {
+      return;
+    }
+    loadCreditSalesReport(true);
+    salesCreditReportListForSalesman.clear();
+    filterSalesCreditReportListForSalesman.clear();
+    try {
+      QuerySnapshot value = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("PAYMENT_TYPE", isEqualTo: "Credit")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ADDED_DATE", descending: true)  // Ensure index exists
+          .get();
+
+      if (value.docs.isNotEmpty) {
+        salesCreditReportListForSalesman.clear();
+        filterSalesCreditReportListForSalesman.clear();
+
+        for (var element in value.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+          DateTime saleDate = DateTime.now();
+          if (map['ADDED_DATE'] != null) {
+            saleDate = (map['ADDED_DATE'] as Timestamp).toDate();
+          }
+
+          salesCreditReportListForSalesman.add(SalesReportModelForSe(
+              map["CUSTOMER_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["INVOICE_NUMBER"] ?? "",
+              map["CUSTOMER_PHONE"] ?? "",
+              map["FLOOR"] ?? "",
+              map["ROOM_NUMBER"] ?? "",
+              map["DSR_BOTTLES"] ?? 0,
+              map["PAYMENT_TYPE"] ?? "",
+              saleDate,
+              (map["TOTAL_AMOUNT"] ?? 0).toDouble(),
+              0,
+              false,
+              []
+          ));
+        }
+        filterSalesCreditReportListForSalesman = List.from(salesCreditReportListForSalesman);
+      }
+    } catch (e) {
+      print("Error fetching credit report: $e");
+    } finally {
+      loadCreditSalesReport(false);
+      notifyListeners();
+    }
+  }
+
 
 }

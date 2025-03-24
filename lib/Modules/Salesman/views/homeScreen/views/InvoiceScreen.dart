@@ -316,7 +316,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                   itemName: '${item.productName} - Facility',
                                                   saleType: 'Return',
                                                   price: 0,
-                                                  quantity: item.saleCount,
+                                                  quantity: item.salesCount,
                                                   amount: 0,
                                                 ),
                                               );
@@ -350,8 +350,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                   itemName: '${item.productName} - Facility',
                                                   saleType: 'Lost',
                                                   price: item.price,
-                                                  quantity: item.saleCount,
-                                                  amount: item.price*item.saleCount,
+                                                  quantity: item.salesCount,
+                                                  amount: item.price*item.salesCount,
                                                 ),
                                               );
                                             }
@@ -857,7 +857,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                   itemName: '${item.productName} - Facility',
                                                   saleType: 'Return',
                                                   price: 0,
-                                                  quantity: item.saleCount,
+                                                  quantity: item.salesCount,
                                                   amount: 0,
                                                 ),
                                               );
@@ -891,8 +891,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                   itemName: '${item.productName} - Facility',
                                                   saleType: 'Lost',
                                                   price: item.price,
-                                                  quantity: item.saleCount,
-                                                  amount: item.price*item.saleCount,
+                                                  quantity: item.salesCount,
+                                                  amount: item.price*item.salesCount,
                                                 ),
                                               );
                                             }
@@ -1203,7 +1203,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                     text: "Submit",
                     onPressed: () async {
                       final userData = await salesmanPro.getUserData();
-                      pushAndRemoveUntil(NavBarScreen(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
+                      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
                     },
                   );
                 }
@@ -1300,7 +1300,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Consumer<ServiceAgreementProvider>(
+                    Consumer<ServiceAgreementProviderForSalesMan>(
                       builder: (context32,agreementPro,child) {
                         return Text(
                           "${agreementPro.serviceAgreementCategory} Agreement",
@@ -1518,7 +1518,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                           itemName: '${item.productName} - Facility',
                           saleType: 'Return',
                           price: 0,
-                          quantity: item.saleCount,
+                          quantity: item.salesCount,
                           amount: 0,
                         ),
                       );
@@ -1552,8 +1552,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                           itemName: '${item.productName} - Facility',
                           saleType: 'Lost',
                           price: item.price,
-                          quantity: item.saleCount,
-                          amount: item.price*item.saleCount,
+                          quantity: item.salesCount,
+                          amount: item.price*item.salesCount,
                         ),
                       );
                     }

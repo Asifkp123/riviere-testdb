@@ -170,7 +170,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    summaryData.products.values.where((e)=>e.category == "Pet Bottles").toList().isNotEmpty?
+                    summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().isNotEmpty?
                     Padding(
                       padding: const EdgeInsets.only(top: 5),
                       child: Row(
@@ -189,15 +189,15 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                         ],
                       ),
                     ):const SizedBox.shrink(),
-                    summaryData.products.values.where((e)=>e.category == "Pet Bottles").toList().isNotEmpty?
+                    summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").toList().isNotEmpty?
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: ListView.builder(
-                          itemCount:summaryData.products.values.where((e)=>e.category == "Pet Bottles").length,
+                          itemCount:summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").length,
                           physics: const NeverScrollableScrollPhysics(),
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context5,int index){
-                            var item=summaryData.products.values.where((e)=>e.category == "Pet Bottles").toSet().toList()[index];
+                            var item=summaryData.products.values.where((e)=>e.productCategory == "Pet Bottles").toSet().toList()[index];
                             return  Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -265,13 +265,13 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                         ],
                       ),
                     ):const SizedBox.shrink(),
-                    summaryData.products.values.where((e)=>e.category == "Accessories").toList().isNotEmpty?
+                    summaryData.products.values.where((e)=>e.productCategory == "Accessories").toList().isNotEmpty?
                     ListView.builder(
-                        itemCount:summaryData.products.values.where((e)=>e.category == "Accessories").length,
+                        itemCount:summaryData.products.values.where((e)=>e.productCategory == "Accessories").length,
                         physics: const NeverScrollableScrollPhysics(),
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context5,int index){
-                          var item=summaryData.products.values.where((e)=>e.category == "Accessories").toSet().toList()[index];
+                          var item=summaryData.products.values.where((e)=>e.productCategory == "Accessories").toSet().toList()[index];
                           return  Padding(
                             padding: const EdgeInsets.only(top: 5),
                             child: Row(

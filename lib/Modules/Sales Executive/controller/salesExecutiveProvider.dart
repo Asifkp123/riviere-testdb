@@ -2228,15 +2228,22 @@ int totalCountByCard=0;
     return NumberFormat('#,##,###.##').format(totalCollection);
   }
 
-  List<SalesReportModelForSe>salesReportListForSe=[];
-  List<SalesReportModelForSe>filterSalesReportListForSe=[];
-bool isLoadSalesReport=false;
 
+   TextEditingController dateController = TextEditingController(
+    text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+  );
+  void resetToToday() {
+    dateController =  TextEditingController(
+      text: DateFormat('dd-MM-yyyy').format(DateTime.now()),);
+    notifyListeners();
+  }
 loadSalesReport(bool value){
   isLoadSalesReport=value;
   notifyListeners();
 }
-
+  List<SalesReportModelForSe>salesReportListForSe=[];
+  List<SalesReportModelForSe>filterSalesReportListForSe=[];
+  bool isLoadSalesReport=false;
   fetchSalesReportForSe(String userId,var startDate,var endDate) {
     loadSalesReport(true);
     filterSalesReportListForSe.clear();
@@ -2303,7 +2310,7 @@ loadSalesReport(bool value){
     notifyListeners();
   }
   salesReportListExpand(int index){
-    salesReportListForSe[index].isExpandedList=!salesReportListForSe[index].isExpandedList;
+    filterSalesReportListForSe[index].isExpandedList=!filterSalesReportListForSe[index].isExpandedList;
     notifyListeners();
   }
 

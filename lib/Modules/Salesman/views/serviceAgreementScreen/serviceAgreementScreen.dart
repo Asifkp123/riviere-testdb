@@ -12,8 +12,9 @@ import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/widget/ser
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 
-class ServiceAgrimetScreen extends StatelessWidget {
-  const ServiceAgrimetScreen({super.key});
+class ServiceAgreementScreenForSalesMan extends StatelessWidget {
+  String userName,route,userId,userPhone;
+   ServiceAgreementScreenForSalesMan({super.key,required this.userName,required this.route,required this.userId,required this.userPhone});
 
   @override
   Widget build(BuildContext context) {
@@ -21,12 +22,16 @@ class ServiceAgrimetScreen extends StatelessWidget {
       backgroundColor: whiteF7F7,
       body: Padding(
         padding: const EdgeInsets.all(12.0),
-        child: Consumer<ServiceAgreementProvider>(
-          builder: (context, categoryProvider, child) {
+        child: Consumer<ServiceAgreementProviderForSalesMan>(
+          builder: (context58, categoryProvider, child) {
             return Column(
               children: [
                 ServiceScreenTabbar(
                   onCategorySelected: (category) {
+                    DateTime day =DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                    categoryProvider.fetchServiceAgreementsForSalesMan(userId,category.toUpperCase(),firstDate,endDate);
                     categoryProvider.setSelectedCategory(category);
                   },
                   ServiceNew: 1,
@@ -37,8 +42,7 @@ class ServiceAgrimetScreen extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 Expanded(
-                  child: getContentForSelectedCategory(
-                      categoryProvider.selectedCategory),
+                  child: getContentForSelectedCategory(categoryProvider.selectedServiceCategory),
                 ),
               ],
             );

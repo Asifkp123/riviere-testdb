@@ -249,7 +249,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           salesmanHomeProvider.toggleModeBuildingList();
          await salesManProvider.fetchPetBottlesAndTissue();
           salesManProvider.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
-          callNextReplacement(NavBarScreen(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,), context);
+          callNextReplacement(NavBarScreenForSaleMan(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,), context);
           break;
         default:
           break;

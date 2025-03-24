@@ -430,7 +430,7 @@ class SalesDetailsScreen extends StatelessWidget {
                     ),
                     sizedBoxWT5,
                     Expanded(
-                      child: Consumer2<SalesManProvider,ServiceAgreementProvider>(
+                      child: Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
                         builder: (context23,salesmanPro,agreementPro,child) {
                           return InkWell(
                             onTap: () {
@@ -978,7 +978,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         builder: (context33,salesmanPro,child) {
                           return salesmanPro.fiveGallonReturnDeposit!=0||
                               salesmanPro.fiveGallonReturnFacility!=0||
-                              salesmanPro.getSelectedReturnAgreementItems().any((e) => e.saleCount!=0)
+                              salesmanPro.getSelectedReturnAgreementItems().any((e) => e.salesCount!=0)
                               ? Padding(
                                 padding: const EdgeInsets.only(bottom: 8.0,top: 8),
                                 child: Row(
@@ -1062,7 +1062,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(
-                                          text: '${item.productName} - Facility(${item.saleCount})',
+                                          text: '${item.productName} - Facility(${item.salesCount})',
                                           fontSize: font13,
                                         ),
                                         Text_Widget(
@@ -1083,7 +1083,7 @@ class SalesDetailsScreen extends StatelessWidget {
                         builder: (context33,salesmanPro,child) {
                           return salesmanPro.fiveGallonLostDeposit!=0||
                               salesmanPro.fiveGallonLostFacility!=0
-                              || salesmanPro.getSelectedLostAgreementItems().any((e) => e.saleCount!=0)
+                              || salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount!=0)
                               ? Padding(
                             padding: const EdgeInsets.only(bottom: 8.0,top: 8),
                             child: Row(
@@ -1166,11 +1166,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(
-                                          text: '${item.productName} - Facility(${item.saleCount})',
+                                          text: '${item.productName} - Facility(${item.salesCount})',
                                           fontSize: font13,
                                         ),
                                         Text_Widget(
-                                          text: '${item.price*item.saleCount} AED',
+                                          text: '${item.price*item.salesCount} AED',
                                           fontSize: font13,
                                         )
                                       ],
@@ -1190,7 +1190,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 builder: (context33,salesmanPro,child) {
                                   return salesmanPro.fiveGallonLostDeposit!=0||
                                       salesmanPro.fiveGallonLostFacility!=0||
-                                      salesmanPro.getSelectedLostAgreementItems().any((e) => e.saleCount!=0)
+                                      salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount!=0)
                                       ? Padding(
                                     padding: const EdgeInsets.only(bottom: 8,top: 8),
                                     child: Row(

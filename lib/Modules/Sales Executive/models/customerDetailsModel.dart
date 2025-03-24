@@ -717,8 +717,8 @@ class ProductsModel {
   final double price;
   int quantity;
   String plans;
-  String category;
-  int saleCount;
+  String productCategory;
+  int salesCount;
 
   ProductsModel({
     required this.productId,
@@ -726,8 +726,8 @@ class ProductsModel {
     required this.price,
     this.quantity = 0,
     this.plans = '',
-    this.category = '',
-    this.saleCount = 0,
+    this.productCategory = '',
+    this.salesCount = 0,
   });
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
@@ -737,8 +737,8 @@ class ProductsModel {
       price: (map['PRICE'] ?? 0).toDouble(),
       quantity: (map['QUANTITY'] ?? 1).toInt(),
       plans: map['PLAN'] ?? '',
-      category: map['CATEGORY'] ?? '',
-      saleCount: 0,
+      productCategory: map['CATEGORY'] ?? '',
+      salesCount: 0,
     );
   }
 
@@ -750,8 +750,8 @@ class ProductsModel {
       'PRICE': price,
       'QUANTITY': quantity,
       'PLAN': plans,
-      'CATEGORY': category,
-      'SALE_COUNT': saleCount,
+      'CATEGORY': productCategory,
+      'SALE_COUNT': salesCount,
     };
   }
 
@@ -771,8 +771,8 @@ class ProductsModel {
       price: price ?? this.price,
       quantity: quantity ?? this.quantity,
       plans: plans ?? this.plans,
-      category: category ?? this.category,
-      saleCount: saleCount ?? this.saleCount,
+      productCategory: category ?? this.productCategory,
+      salesCount: saleCount ?? this.salesCount,
     );
   }
 }

@@ -12,7 +12,8 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 
 class SalesReportScreen extends StatelessWidget {
-  const SalesReportScreen({super.key, this.showAppBar});
+  String userId;
+   SalesReportScreen({super.key, this.showAppBar,required this.userId});
   final bool? showAppBar;
   @override
   Widget build(BuildContext context) {
@@ -20,7 +21,7 @@ class SalesReportScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: showAppBar == true
-          ? Appbar_Widget(
+          ? const Appbar_Widget(
               title: "Sales Report",
               fontSize: 16,
             )
@@ -32,7 +33,7 @@ class SalesReportScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 5),
               child: Consumer<SaleReportScreenProvider>(
-                  builder: (context, provider, child) {
+                  builder: (context45, provider, child) {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -65,7 +66,14 @@ class SalesReportScreen extends StatelessWidget {
                       labelColor: provider.selectedCategory == 'Sales Reports'
                           ? whiteFFFF
                           : grey5454,
-                      onPressed: () => provider.selectCategory('Sales Reports'),
+                      onPressed: () {
+                        provider.selectCategory('Sales Reports');
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        provider.fetchSalesReportForSalesman(userId,firstDate,endDate);
+                        provider.resetToToday();
+                    }
                     ),
                     ContainerButton_Widget(
                       label: 'Credit Report',
@@ -81,21 +89,27 @@ class SalesReportScreen extends StatelessWidget {
                       labelColor: provider.selectedCategory == 'Credit Report'
                           ? whiteFFFF
                           : grey5454,
-                      onPressed: () => provider.selectCategory('Credit Report'),
+                      onPressed: () {
+                        DateTime day = DateTime.now();
+                        DateTime firstDate = DateTime(day.year, day.month, day.day);
+                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                        provider.selectCategory('Credit Report');
+                        provider.fetchCreditReportForSalesman(userId,firstDate,endDate);
+                    }
                     ),
                   ],
                 );
               }),
             ),
             Consumer<SaleReportScreenProvider>(
-                builder: (context, provider, child) {
+                builder: (context56, provider, child) {
               switch (provider.selectedCategory) {
                 case 'Dashboard':
                   return salesReport_dashboardScreen();
                 case 'Sales Reports':
-                  return salesReports_salesReportScreen();
+                  return SalesReportForSalesMan(userId: userId,);
                 case 'Credit Report':
-                  return salesReport_creditReportScreen();
+                  return CreditReportScreenForSalesMan();
                 default:
                   return const Center(child: Text('Invalid Selection'));
               }

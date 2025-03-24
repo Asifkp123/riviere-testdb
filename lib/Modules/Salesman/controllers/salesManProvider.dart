@@ -830,7 +830,7 @@ notifyAgreementPdf(bool value){
        Map<String, dynamic> cancelAgreementMap = {};
 
        // Base sales data
-       populateBaseSalesData(salesMap, userData, customerData);
+       populateBaseSalesData(salesMap, userData, customerData,key);
 
        // Process different agreement types
        await processExtraAgreement(salesMap, extraAgreementMap, customerData, key, userData);
@@ -839,7 +839,7 @@ notifyAgreementPdf(bool value){
 
        if (isCancelAgreement == "YES") {
          // Check if there are any lost items
-         bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.saleCount > 0) || lostDepositQuantity != 0;
+         bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.salesCount > 0) || lostDepositQuantity != 0;
          if (hasLostItems) {
            await processCancelWithLostAgreement(db, salesMap, lostAgreementMap, cancelAgreementMap, customerData, key, userData);
          } else {
@@ -868,13 +868,14 @@ notifyAgreementPdf(bool value){
    }
 
    void populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
-       CustomerDetailsModel customerData) {
+       CustomerDetailsModel customerData, String key) {
      salesMap.addAll({
        "ADDED_BY_ID": userData["userId"] ?? "",
        "ADDED_BY_NAME": userData["userName"] ?? "",
        "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
        "ADDED_BY_DESIGNATION": "SALESMAN",
        "STATUS": "ACTIVE",
+       "BILL_ID": "${customerData.route}_$key",
        "DSR_BOTTLES": showDSRSaleCount,
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
        "RETURN_BOTTLES": dsrSaleCount,
@@ -889,6 +890,8 @@ notifyAgreementPdf(bool value){
        "BUILDING_LOCATION": customerData.buildingLocation,
        "CUSTOMER_PRICE": customerData.customerPrice,
        "REGION": customerData.region,
+       "REGION_ID": customerData.regionId,
+       "ROOM_NUMBER": customerData.roomNumber,
        "FLOOR": customerData.floor,
        "ADDED_DATE": FieldValue.serverTimestamp(),
        "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
@@ -922,7 +925,7 @@ notifyAgreementPdf(bool value){
      Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
      Map<String, dynamic> returnProductsMap = {};
 
-     for (var accessory in getSelectedReturnAgreementItems().where((item) => item.saleCount > 0)) {
+     for (var accessory in getSelectedReturnAgreementItems().where((item) => item.salesCount > 0)) {
        returnProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key, isReturn: true);
      }
 
@@ -964,7 +967,7 @@ notifyAgreementPdf(bool value){
      Map<String, dynamic> lostProductsMap = {};
      Map<String, dynamic> cancelProductsMap = {};
 
-     for (var accessory in getSelectedLostAgreementItems().where((item) => item.saleCount > 0)) {
+     for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
        lostProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
      }
 
@@ -979,7 +982,7 @@ notifyAgreementPdf(bool value){
      }
 
      // Process cancel agreement
-     for (var product in getSelectedCancelAgreementItems(customerData).where((item) => item.saleCount > 0)) {
+     for (var product in getSelectedCancelAgreementItems(customerData).where((item) => item.salesCount > 0)) {
        cancelProductsMap[product.productName] = createProductMap(product, customerData.route, key);
      }
 
@@ -998,7 +1001,6 @@ notifyAgreementPdf(bool value){
        Map<String, dynamic> userData) async {
      try {
        salesMap["STATUS"] = "CANCELLED";
-
        Map<String, dynamic> activeProductsMap = {};
        for (var accessory in getSelectedCancelAgreementItems(customerData)) {
          activeProductsMap[accessory.productName] = createProductMap(
@@ -1007,7 +1009,6 @@ notifyAgreementPdf(bool value){
            key,
          );
        }
-
        Map<String, dynamic> fiveGallonData = {
          "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
          "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
@@ -1077,7 +1078,7 @@ notifyAgreementPdf(bool value){
      Map<String, dynamic> updateLostFiveGallonBottleMap = {};
      Map<String, dynamic> lostProductsMap = {};
 
-     for (var accessory in getSelectedLostAgreementItems().where((item) => item.saleCount > 0)) {
+     for (var accessory in getSelectedLostAgreementItems().where((item) => item.salesCount > 0)) {
        lostProductsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
      }
 
@@ -1098,9 +1099,9 @@ notifyAgreementPdf(bool value){
        'NAME': item.productName,
        'PRICE': isReturn ? 0 : item.price,
        if (isReturn) 'ORIGINAL_PRICE': item.price,
-       'QUANTITY': item.saleCount ?? item.salesCount,
+       'QUANTITY': item.salesCount ?? item.salesCount,
        'PLAN': item.plans,
-       'CATEGORY': item.category ?? item.productCategory,
+       'CATEGORY': item.productCategory ?? item.productCategory,
      };
    }
 
@@ -1226,18 +1227,18 @@ notifyAgreementPdf(bool value){
    }
    void lostIncrementAccessoriesSale(String productId) {
      int index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
-     if (index != -1 && lostAccessoriesList[index].quantity > lostAccessoriesList[index].saleCount) {
+     if (index != -1 && lostAccessoriesList[index].quantity > lostAccessoriesList[index].salesCount) {
        lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(
-         saleCount: lostAccessoriesList[index].saleCount + 1,
+         saleCount: lostAccessoriesList[index].salesCount + 1,
        );
        notifyListeners();
      }
    }
    void lostDecrementAccessoriesSale(String productId) {
      int index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
-     if (index != -1 && lostAccessoriesList[index].saleCount > 0) {
+     if (index != -1 && lostAccessoriesList[index].salesCount > 0) {
        lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(
-         saleCount: lostAccessoriesList[index].saleCount - 1,
+         saleCount: lostAccessoriesList[index].salesCount - 1,
        );
        notifyListeners();
      }
@@ -1249,7 +1250,7 @@ notifyAgreementPdf(bool value){
      lostAgreementGrandTotal=0;
      lostFiveGallonTotalPrice=0;
      for(var element in lostAccessoriesList){
-       element.saleCount=0;
+       element.salesCount=0;
      }
      notifyListeners();
 
@@ -1259,27 +1260,27 @@ notifyAgreementPdf(bool value){
 
      lostAccessoriesList.addAll(
        customerData.products.values
-           .where((e) => e.category == "Accessories" && e.plans != "Sale")
+           .where((e) => e.productCategory == "Accessories" && e.plans != "Sale")
            .cast<ProductsModel>(), // Safe type casting
      );
 
      // Reset saleCount for each item
      for (var element in lostAccessoriesList) {
-       element.saleCount = 0;
+       element.salesCount = 0;
      }
 
      notifyListeners();
    }
 
    List<ProductsModel> getSelectedLostAgreementItems() {
-     return lostAccessoriesList.where((e) => e.saleCount!=0).toList();
+     return lostAccessoriesList.where((e) => e.salesCount!=0).toList();
    }
 
    void lostGrandTotal() {
      lostAgreementGrandTotal = 0.0;
      double totalAccessoriesAmount = lostAccessoriesList
-         .where((product) => product.saleCount != 0)
-         .fold(0.0, (total, product) => total + (product.price * product.saleCount));
+         .where((product) => product.salesCount != 0)
+         .fold(0.0, (total, product) => total + (product.price * product.salesCount));
      lostAgreementGrandTotal = totalAccessoriesAmount + lostFiveGallonTotalPrice;
      notifyListeners();
    }
@@ -1326,13 +1327,13 @@ List<ProductsModel>returnAccessoriesList=[];
      returnAccessoriesList.addAll(
        clonedCustomerData.products.values
            .where((e) => e is ProductsModel &&
-           e.category == "Accessories" &&
+           e.productCategory == "Accessories" &&
            e.plans == "Facility" &&
            e.quantity != 0)
            .cast<ProductsModel>(), // Safe type casting
      );
      for (var element in returnAccessoriesList) {
-       element.saleCount = 0;
+       element.salesCount = 0;
      }
 
      notifyListeners();
@@ -1341,9 +1342,9 @@ List<ProductsModel>returnAccessoriesList=[];
 
    void returnIncrementAccessoriesSale(String productId) {
      int index = returnAccessoriesList.indexWhere((item) => item.productId == productId);
-     if (index != -1 && returnAccessoriesList[index].quantity > returnAccessoriesList[index].saleCount) {
+     if (index != -1 && returnAccessoriesList[index].quantity > returnAccessoriesList[index].salesCount) {
        returnAccessoriesList[index] = returnAccessoriesList[index].copyWith(
-         saleCount: returnAccessoriesList[index].saleCount + 1,
+         saleCount: returnAccessoriesList[index].salesCount + 1,
        );
        notifyListeners();
      }
@@ -1351,9 +1352,9 @@ List<ProductsModel>returnAccessoriesList=[];
 
    void returnDecrementAccessoriesSale(String productId) {
      int index = returnAccessoriesList.indexWhere((item) => item.productId == productId);
-     if (index != -1 && returnAccessoriesList[index].saleCount > 0) {
+     if (index != -1 && returnAccessoriesList[index].salesCount > 0) {
        returnAccessoriesList[index] = returnAccessoriesList[index].copyWith(
-         saleCount: returnAccessoriesList[index].saleCount - 1,
+         saleCount: returnAccessoriesList[index].salesCount - 1,
        );
        notifyListeners();
      }
@@ -1374,13 +1375,13 @@ List<ProductsModel>returnAccessoriesList=[];
        returnAgreementGrandTotal=0;
        returnFiveGallonTotalPrice=0;
       for(var element in returnAccessoriesList){
-        element.saleCount=0;
+        element.salesCount=0;
       }
       notifyListeners();
 
    }
    List<ProductsModel> getSelectedReturnAgreementItems() {
-     return returnAccessoriesList.where((e) => e.saleCount!=0).toList();
+     return returnAccessoriesList.where((e) => e.salesCount!=0).toList();
    }
 
 /// Extra service agreements
@@ -1480,15 +1481,15 @@ clearExtraAgreementControllers(){
     cancelRemarkController.clear();
     cancelAgreementGrandTotal=0;
     for(var element in lostAccessoriesList){
-      element.saleCount=0;
+      element.salesCount=0;
     }
     notifyListeners();
   }
    void cancelGrandTotal(CustomerDetailsModel customerData) {
      cancelAgreementGrandTotal = 0.0;
      double totalLostAccessoriesAmount = lostAccessoriesList
-         .where((product) => product.saleCount != 0)
-         .fold(0.0, (total, product) => total + (product.price * product.saleCount));
+         .where((product) => product.salesCount != 0)
+         .fold(0.0, (total, product) => total + (product.price * product.salesCount));
      num deposit = customerData.fiveGallonBottle.deposit ?? 0.0;
      double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
      cancelAgreementGrandTotal = (deposit * depositPrice) -
@@ -1499,7 +1500,7 @@ clearExtraAgreementControllers(){
 
 
    List getSelectedCancelAgreementItems(CustomerDetailsModel customerData) {
-     return customerData.products.values.where((e)=>e.category == "Accessories"&&e.plans!="Sale").toList();
+     return customerData.products.values.where((e)=>e.productCategory == "Accessories"&&e.plans!="Sale").toList();
    }
 
    String isCancelAgreement="";

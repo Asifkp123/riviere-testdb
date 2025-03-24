@@ -13,21 +13,22 @@ import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesRepor
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../controllers/customerStatusScreenController.dart';
+import '../../controllers/saleReportScreenController.dart';
 import '../../controllers/salesManProvider.dart';
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 
-class NavBarScreen extends StatelessWidget {
+class NavBarScreenForSaleMan extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route;
-   NavBarScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.route,});
+   NavBarScreenForSaleMan({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,required this.route,});
 
   @override
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     final List<Widget> pages = [
-       HomeScreen(userName: userName,route:route,addedByPhone: userPhone,addedById: userId,),
-      const SalesReportScreen(),
+       HomeScreenForSalesMan(userName: userName,route:route,userPhone: userPhone,userId: userId,),
+       SalesReportScreen(userId:userId,),
       CurrentStatusScreen(),
-      const ServiceAgrimetScreen(),
+       ServiceAgreementScreenForSalesMan(userName: userName,route:route,userPhone: userPhone,userId: userId,),
        CustomersScreen(userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route:route,),
     ];
 
@@ -121,8 +122,8 @@ class NavBarScreen extends StatelessWidget {
             ),
           ],
         ),
-        child: Consumer3<SalesmenHomescreenProvider,SalesExecutiveProvider,SalesManProvider>(
-          builder: (context23,homeProvider,salesExPro,salesManPro,child) {
+        child: Consumer4<SalesmenHomescreenProvider,SalesExecutiveProvider,SalesManProvider,SaleReportScreenProvider>(
+          builder: (context23,homeProvider,salesExPro,salesManPro,salesReportPro,child) {
             return BottomNavigationBar(
               currentIndex: homeProvider.selectedIndex,
               onTap: (index){
@@ -136,6 +137,7 @@ class NavBarScreen extends StatelessWidget {
                     salesManPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
                     break;
                     case 1:
+                      salesReportPro.selectCategory('Dashboard');
                     break;
                     case 2:
                     break;

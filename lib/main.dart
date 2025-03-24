@@ -129,7 +129,7 @@ void main() async {
       create: (context) => SalesmenHomescreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceAgreementProvider(),
+      create: (context) => ServiceAgreementProviderForSalesMan(),
     ),
     ChangeNotifierProvider(
       create: (context) => SaleReportScreenProvider(),
@@ -219,7 +219,7 @@ void main() async {
       create: (context) => InventoryProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceAgreementProvider(),
+      create: (context) => ServiceAgreementProviderForSalesMan(),
     ),
     ChangeNotifierProvider(
       create: (context) => DashboardScreenProviderForBM(),
