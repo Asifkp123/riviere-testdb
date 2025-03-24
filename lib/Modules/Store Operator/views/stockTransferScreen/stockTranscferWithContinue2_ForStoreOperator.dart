@@ -31,7 +31,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
 
-    TextEditingController routeController = TextEditingController();
+
 
     return Consumer<DbProviderForStoreOperator>(
       builder: (context1,value,child) {
@@ -159,7 +159,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                               TextEditingController fieldTextEditingController,
                               FocusNode fieldFocusNode,
                               VoidCallback onFieldSubmitted) {
-                            routeController = fieldTextEditingController;
+                            value.routeController = fieldTextEditingController;
                             return TextField(
                               textAlign: TextAlign.left,
                               focusNode: fieldFocusNode,

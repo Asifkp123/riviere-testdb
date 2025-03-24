@@ -3,6 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
@@ -336,6 +338,369 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  String _selectedRoute= '';
+  // String get selectedRoute => _selectedRoute;
+  void updateRoute(String route) {
+    _selectedRoute = route;
+    notifyListeners();
+  }
+  List<LocationsModel> _route = [];
+  List<String> get route=>
+      _route.map((type) => type.routeNo).toList();
+  Future<void> getRoutes() async {
+    try {
+      final QuerySnapshot snapshot =
+      await db.collection("LOCATIONS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _route.clear();
+
+        for (var doc in snapshot.docs) {
+          final loc = doc.data() as Map<String, dynamic>;
+          _route.add(LocationsModel(
+            doc.id,
+            loc["LOCATION_NAME"].toString(),
+            loc["LOCATION_REGION"].toString(),
+            loc["LOCATION_ROUTE"].toString(),
+          ));
+        }
+
+        print('Fetched ${_route.length} customer types');
+      } else {
+        print('No customer types found in Firestore');
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching customer types: $e');
+      _route = [];
+      notifyListeners();
+    }
+  }
+
+  TextEditingController customerMsgController=TextEditingController();
+  TextEditingController customerTypeController=TextEditingController();
+  TextEditingController buildingNumberController=TextEditingController();
+  TextEditingController floorController=TextEditingController();
+  TextEditingController roomController=TextEditingController();
+  TextEditingController customerNameController=TextEditingController();
+  TextEditingController buildingLocationController=TextEditingController();
+  TextEditingController currentSupplierController=TextEditingController();
+  TextEditingController mobileNumberController=TextEditingController();
+  TextEditingController whatsAppNumberController=TextEditingController();
+  TextEditingController streetNameController=TextEditingController();
+  TextEditingController currentWeeklyConsumptionAmountController=TextEditingController();
+  TextEditingController mainRoadController=TextEditingController();
+  TextEditingController weeklyConsumptionController=TextEditingController();
+  TextEditingController bottlePriceController=TextEditingController();
+  TextEditingController landMarkController=TextEditingController();
+  TextEditingController noOfDispenserController=TextEditingController();
+  TextEditingController emailController=TextEditingController();
+  TextEditingController remarkController=TextEditingController();
+
+  bool _isDoNotDistrub=false;
+  bool get isDoNotDistrub=>_isDoNotDistrub;
+  void toggleDND(bool value){
+    _isDoNotDistrub=value;
+    notifyListeners();
+  }
+
+  bool _isUrgent = false;
+
+  bool get isUrgent => _isUrgent;
+
+  void toggleUrgency(bool value) {
+    _isUrgent = value;
+    notifyListeners();
+  }
+
+  String _selectedPaymentMethod = 'Cash'; // Default method
+
+  String get selectedPaymentMethod => _selectedPaymentMethod;
+
+  void toggleSetPayment(String method) {
+    _selectedPaymentMethod = method;
+    notifyListeners();
+  }
+
+  String _assignedTo = 'Sales Manager'; // Default method
+
+  String get assignedTo => _assignedTo;
+
+  void toggleAssignedTo(String method) {
+    _assignedTo = method;
+    notifyListeners();
+  }
+
+  String _regionName = ''; // Default method
+
+  String get regionName => _regionName;
+
+  void toggleRegion(String method) {
+    _regionName = method;
+    notifyListeners();
+  }
+  List<RegionModel> regionList = [];
+  void getRegionsForAddNewCustomer() {
+    db.collection("REGIONS").get().then(
+          (value) {
+        if (value.docs.isNotEmpty) {
+          regionList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> reg = element.data();
+            regionList.add(
+                RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
+          }
+        }
+        notifyListeners();
+      },
+    );
+  }
+
+
+  DateTime _selectedDeliveryDate = DateTime.now(); // Default to today's date
+
+  DateTime get selectedDeliveryDate => _selectedDeliveryDate;
+
+  void setDeliveryDate(DateTime newDate) {
+    _selectedDeliveryDate = newDate;
+    notifyListeners();
+  }
+
+  String? _selectedRoutes; // Store selected route
+
+  String? get selectedRoutes => _selectedRoutes;
+
+  void setRouteSelection(String selection) {
+    // Update controller directly
+    routeController.text = selection;
+
+    // Notify listeners
+    notifyListeners();
+
+    updateSelectedRoutes(selection);
+    print("Set route selection:$selection");
+  }
+
+  void updateSelectedRoutes(String selection) {
+
+    _selectedRoutes = selection;
+
+    if (routeController.text != selection) {
+      routeController.text = selection;
+    }
+    notifyListeners();
+
+    print("Set route selection: $selection");
+  }
+  ///3
+
+  final TextEditingController routeController = TextEditingController();
+  final TextEditingController locationController = TextEditingController();
+  List<Map<String, dynamic>> _buildings = [];
+
+  List<Map<String, dynamic>> get buildings => _buildings;
+
+  Future<void> fetchBuildings(String region) async {
+    try {
+      QuerySnapshot querySnapshot = await db
+          .collection('BUILDINGS')
+          .where('REGION', isEqualTo: region)
+          .get();
+      _buildings = querySnapshot.docs.map((doc) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        return {
+          "route": data.containsKey("ROUTE") ? data["ROUTE"] : "-",
+          "location": data.containsKey("LOCATION") ? data["LOCATION"] : "-",
+          "buildingName": data.containsKey("BUILDING_NAME") ? data["BUILDING_NAME"] : "-",
+        };
+      }).toList();
+      print("Fetched Buildings: $_buildings");
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching buildings: $e");
+    }
+  }
+  Future<void> addNewCustomerForCC() async {
+    try{
+      print("Started");
+      String id="CCE"+DateTime.now().microsecondsSinceEpoch.toString();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String ?userName= prefs.getString('user_name');
+      if (_buildings.isEmpty) {
+        print("Error: No buildings available");
+        return;
+      }
+      Map<String, dynamic> selectedBuilding = _buildings.first;
+      Map<String,dynamic>map=Map();
+      map["CUSTOMER_ID"]=id;
+      map["CUSTOMER_MESSAGE"]=customerMsgController.text;
+      map["CUSTOMER_CATEGORY"]=selectedCustomerType;
+      map["NAME"]=customerNameController.text;
+      map["CURRENT_SUPPLIER"]=currentSupplierController.text;
+      map["PHONE"]=mobileNumberController.text;
+      map["WHATSAPP_NUMBER"]=whatsAppNumberController.text;
+
+      map["CURRENT_WEEKLY_CONSUMPTION"]=currentWeeklyConsumptionAmountController.text;
+      map["WEEKLY_CONSUMPTION"]=weeklyConsumptionController.text;
+      map["BOTTLE_PRIZE"]=bottlePriceController.text;
+
+      map["NUMBER_OF_DISPENSER"]=noOfDispenserController.text;
+      map["EMAIL_ID"]=emailController.text;
+      map["REMARKS"]=remarkController.text;
+      map["ADDED_BY_NAME"]=userName;
+      map["REGION"]=regionName;
+      map["ROUTE"]=_selectedRoutes;
+      map["LOCATION"]=selectedBuilding["location"];
+      map["BUILDING_LOCATION"]=buildingLocationController.text;
+      map["STREET_NAME"]=streetNameController.text;
+      map["MAIN_ROAD"]=mainRoadController.text;
+      map["LAND_MARK"]=landMarkController.text;
+      map["BUILDING_NAME"]=selectedBuilding["buildingName"];
+      map["BUILDING_NUMBER"]=buildingNumberController.text;
+      map["FLOOR"]=floorController.text;
+      map["ROOM_NUMBER"]=roomController.text;
+
+
+      map["DND_STATUS"]=isDoNotDistrub;
+      map["URGENT_ORDER"]=isUrgent;
+      map["PAYMENT_METHOD"]=selectedPaymentMethod;
+      map["ASSIGNED_TO"]=assignedTo;
+      map["DELIVARY_DATE"]=selectedDeliveryDate;
+      db.collection("CUSTOMERS").doc(id).set(map,SetOptions(merge: true));
+      print(map);
+      print("ID  :"+id);
+      notifyListeners();
+    }
+    catch(e){
+      print("Failed to add the customer $e" );
+    }
+
+  }
+  // Future<void> fetchBuildings(String region) async {
+  //   try {
+  //     QuerySnapshot querySnapshot = await db
+  //         .collection('BUILDINGS')
+  //         .where('REGION', isEqualTo: region)     // Filter by region
+  //         .get();
+  //     _buildings = querySnapshot.docs.map((doc) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //
+  //       return {
+  //         "route": data.containsKey("ROUTE") ? data["ROUTE"] : "-",
+  //         "location": data.containsKey("LOCATION") ? data["LOCATION"] : "-",
+  //         "buildingName": data.containsKey("BUILDING_NAME") ? data["BUILDING_NAME"] : "-",
+  //       };
+  //     }).toList();
+  //     print("Fetched Buildings: $_buildings");
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error fetching buildings: $e");
+  //   }
+  // }
+
+
+
+
+  ///for searching
+   TextEditingController searchController = TextEditingController();
+  bool isTyping = false;
+  Map<String, dynamic>? customerDetails;
+  String errorMessage = '';
+  Future<void> fetchCustomerDetails(String id) async {
+    try{
+      print("Fetchingg");
+      print(searchController);
+      errorMessage = '';
+      notifyListeners();
+     var querySnapshot=await db.collection("CUSTOMERS").where("PHONE",isEqualTo: id).get();
+
+
+     if(querySnapshot.docs.isNotEmpty){
+       Map<String,dynamic>data=querySnapshot.docs.first.data() as Map<String,dynamic>;
+       customerDetails=data;
+       print("datass:${data}");
+       notifyListeners();
+
+     }
+     else{
+       customerDetails=null;
+       errorMessage="Customer not found.";
+       notifyListeners();
+     }
+
+
+    }
+        catch(e){
+      errorMessage="Unable to fetch customer details.";
+      print("Unable to fetch the customerDetails");
+      notifyListeners();
+        }
+  }
+
+  String getCustomerValue(String key, String defaultValue) {
+    if (customerDetails == null) {
+      return "no customer found";
+    }
+
+    if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
+      String value = customerDetails![key].toString();
+      return value.trim().isNotEmpty ? value : defaultValue;
+    }
+
+    return defaultValue;
+  }
+
+  TextEditingController messageController = TextEditingController();
+
+  Future<void> addCustomerMessage() async {
+    try {
+      if (customerDetails == null || searchController.text.isEmpty) {
+        errorMessage = "No customer selected.";
+        notifyListeners();
+        return;
+      }
+
+      String message = messageController.text.trim();
+      if (message.isEmpty) {
+        errorMessage = "Please enter a message.";
+        notifyListeners();
+        return;
+      }
+
+      // Get the document reference from the query
+      var querySnapshot = await db.collection("CUSTOMERS").where("PHONE", isEqualTo: searchController.text).get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        String docId = querySnapshot.docs.first.id;
+
+        // Update the existing document with the new message
+        await db.collection("CUSTOMERS").doc(docId).update({
+          "CUSTOMER_MESSAGE": message
+        });
+
+        // Clear the message field after successful update
+        messageController.clear();
+
+        // Refresh customer details to show updated data
+        await fetchCustomerDetails(searchController.text);
+
+        // Optional: Show success message
+        errorMessage = "Message saved successfully.";
+        notifyListeners();
+      } else {
+        errorMessage = "Customer not found.";
+        notifyListeners();
+      }
+    } catch (e) {
+      errorMessage = "Failed to save message: ${e.toString()}";
+      print("Error saving customer message: $e");
+      notifyListeners();
+    }
+  }
+
 
 
   Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type, {String? customerId}) async {
@@ -574,7 +939,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool _isLoading = true;
   String? _searchQuery;
   String? _selectedRegion = 'Selected Region';
-  String? _selectedRoute = 'Selected Rout';
+  // String? _selectedRoute = 'Selected Rout';
 
   // Getters
   List<ServiceAgreementModel> get extraAgreements => _extraAgreements;
@@ -601,7 +966,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   // Set selected route
   void setSelectedRoute(String? route) {
-    _selectedRoute = route;
+    _selectedRoute = route!;
     notifyListeners();
   }
 

@@ -71,7 +71,7 @@ class DBProviderForStoreManager with ChangeNotifier {
           .where('STAFF_JOB_ROLE', isEqualTo: 'Store Operator')
           .where('STAFF_REGION', isEqualTo: 'Dubai')
           .where('STAFF_ROUTE',
-              arrayContains: '102') // 'arrayContains' ഉപയോഗിക്കുക, ലിസ്റ്റിനായി
+              arrayContains: '102')
           .get();
 
       _storeOperators = querySnapshot.docs.map((doc) {

@@ -40,8 +40,13 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
       if (!provider.dataInitialized) {
         provider.getStockTransferForExecutive(executiveName);
         provider.setDataInitialized(true);
-      }
-    });
+      }});
+
+
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    //     provider.getStockTransferForExecutive(executiveName);
+    // });
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final List<Map<String, dynamic>> accessoriesData = [
@@ -631,11 +636,16 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                 width: width / 1.1,
                                 height: height / 16,
                                 onPressed: () {
+                                  final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+                                  provider.resetSelections();
+                                  provider.selectStaffType("SalesExecutive");
+                                  provider.setSelectedRoute(executiveName);
                                   Navigator.push(
                                       context,
                                       MaterialPageRoute(
                                         builder: (context) => DetailsPageStockTransfer(
-                                        addedByName: '',addedById: '',addedByPhone: "",executivename: executiveName,
+                                        addedByName:
+                                        addedByName,addedById: addedById,addedByPhone: addedByPhone,executivename: executiveName,
                                         ),
                                       )
                                   );
@@ -643,75 +653,96 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
-                            child:PrimaryButton_Widget(
-                                text: 'Daily Final Closing',
-                                width: width / 1.1,
-                                height: height / 16,
-                                onPressed: () async {
-                                  final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+                            child: PrimaryButton_Widget(
+                              text: 'Daily Final Closing',
+                              width: width / 1.1,
+                              height: height / 16,
+                              onPressed: () async {
+                                final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
+                                List<Map<String, dynamic>> fiveGallonLoadingList = [];
+                                if (loadedFiveGallon > 0) {
+                                  fiveGallonLoadingList.add({
+                                    'productName': "Five Gallon Bottle",
+                                    'quantity': loadedFiveGallon,
+                                    'transferType': 'LOADED'
+                                  });
+                                }
+                                if (loadedEmptyFiveGallon > 0) {
+                                  fiveGallonLoadingList.add({
+                                    'productName': "Empty Five Gallon",
+                                    'quantity': loadedEmptyFiveGallon,
+                                    'transferType': 'LOADED',
+                                    'isEmpty': true
+                                  });
+                                }
 
-                                  await provider.getStockTransferForExecutive(executiveName!);
+                                List<Map<String, dynamic>> fiveGallonUnloadingList = [];
+                                if (unloadedFiveGallon > 0) {
+                                  fiveGallonUnloadingList.add({
+                                    'productName': "Five Gallon Bottle",
+                                    'quantity': unloadedFiveGallon,
+                                    'transferType': 'UNLOADED'
+                                  });
+                                }
+                                if (unloadedEmptyFiveGallon > 0) {
+                                  fiveGallonUnloadingList.add({
+                                    'productName': "Empty Five Gallon",
+                                    'quantity': unloadedEmptyFiveGallon,
+                                    'transferType': 'UNLOADED',
+                                    'isEmpty': true
+                                  });
+                                }
 
+                                // നിഷ്കർഷയായി പകർപ്പ് എടുക്കുക - ഇതാണ് അഭിലഷണീയമായ സമീപനം
+                                List<Map<String, dynamic>> petBottlesLoadedCopy = [];
+                                for (var item in petBottlesLoaded) {
+                                  petBottlesLoadedCopy.add(Map<String, dynamic>.from(item));
+                                }
 
-                                  List<Map<String, dynamic>> fiveGallonLoadingList = [];
-                                  if (provider.originalLoadedData['fiveGallon'] > 0) {
-                                    fiveGallonLoadingList.add({
-                                      "productName": "Five Gallon Bottle",
-                                      "quantity": provider.originalLoadedData['fiveGallon'],
-                                    });
-                                  }
+                                List<Map<String, dynamic>> petBottlesUnloadedCopy = [];
+                                for (var item in petBottlesUnloaded) {
+                                  petBottlesUnloadedCopy.add(Map<String, dynamic>.from(item));
+                                }
 
-                                  if (provider.originalLoadedData['emptyFiveGallon'] > 0) {
-                                    fiveGallonLoadingList.add({
-                                      "productName": "Empty Five Gallon",
-                                      "quantity": provider.originalLoadedData['emptyFiveGallon'],
-                                    });
-                                  }
+                                List<Map<String, dynamic>> accessoriesLoadedCopy = [];
+                                for (var item in accessoriesLoaded) {
+                                  accessoriesLoadedCopy.add(Map<String, dynamic>.from(item));
+                                }
 
+                                List<Map<String, dynamic>> accessoriesUnloadedCopy = [];
+                                for (var item in accessoriesUnloaded) {
+                                  accessoriesUnloadedCopy.add(Map<String, dynamic>.from(item));
+                                }
 
-                                  List<Map<String, dynamic>> fiveGallonUnloadingList = [];
-                                  if (provider.originalUnloadedData['fiveGallon'] > 0) {
-                                    fiveGallonUnloadingList.add({
-                                      "productName": "Five Gallon Bottle",
-                                      "quantity": provider.originalUnloadedData['fiveGallon'],
-                                    });
-                                  }
+                                // ഡാറ്റ അപ്ഡേറ്റ് ചെയ്യുക - എല്ലാ ഡാറ്റയും നിങ്ങൾ പകർത്തിയതാണ് ഉപയോഗിക്കുന്നത്
+                                provider.updateLists(
+                                    fiveGallonLoadingList: fiveGallonLoadingList,
+                                    fiveGallonUnloadingList: fiveGallonUnloadingList,
+                                    petBottlesLoadingList: petBottlesLoadedCopy,
+                                    petBottlesUnloadingList: petBottlesUnloadedCopy,
+                                    accessoriesLoadingList: accessoriesLoadedCopy,
+                                    accessoriesUnloadingList: accessoriesUnloadedCopy
+                                );
 
-                                  if (provider.originalUnloadedData['emptyFiveGallon'] > 0) {
-                                    fiveGallonUnloadingList.add({
-                                      "productName": "Empty Five Gallon",
-                                      "quantity": provider.originalUnloadedData['emptyFiveGallon'],
-                                    });
-                                  }
+                                // Debug prints to verify data before navigation
+                                print("Five Gallon Loading: ${provider.fiveGallonLoadingListt.length}");
+                                print("Five Gallon Unloading: ${provider.fiveGallonUnloadingListt.length}");
+                                print("PET Bottles Loading: ${provider.petBottlesLoadingListt.length}");
+                                print("PET Bottles Unloading: ${provider.petBottlesUnloadingListt.length}");
 
-
-                                  List<Map<String, dynamic>> petBottlesLoadingList = provider.originalLoadedData['petBottles'];
-                                  List<Map<String, dynamic>> accessoriesLoadingList = provider.originalLoadedData['accessories'];
-                                  List<Map<String, dynamic>> petBottlesUnloadingList = provider.originalUnloadedData['petBottles'];
-                                  List<Map<String, dynamic>> accessoriesUnloadingList = provider.originalUnloadedData['accessories'];
-
-
-                                  provider.updateLists(
-                                      fiveGallonLoadingList: fiveGallonLoadingList,
-                                      fiveGallonUnloadingList: fiveGallonUnloadingList,
-                                      petBottlesLoadingList: petBottlesLoadingList,
-                                      petBottlesUnloadingList: petBottlesUnloadingList,
-                                      accessoriesLoadingList: accessoriesLoadingList,
-                                      accessoriesUnloadingList: accessoriesUnloadingList
-                                  );
-
-
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => DailyfinalclosingscreenForSalesExecutive(
-                                          addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => DailyfinalclosingscreenForSalesExecutive(
+                                        addedByPhone: addedByPhone,
+                                        addedById: addedById,
+                                        addedByName: addedByName,
                                         salesExecutiveName: executiveName,
                                       ),
                                     )
-                                  );
-                                }
+                                );
+                              },
                             ),
                           ),
                           sizedBoxHT20,

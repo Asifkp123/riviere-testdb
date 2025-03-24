@@ -42,6 +42,7 @@ class ComplaintCategoryScreen extends StatelessWidget {
                         text: "Complaints Category",
                         fontSize: 22,
                         fontweight: wt500,
+                        color: black1111,
                       ),
                     ],
                   ),
@@ -184,7 +185,7 @@ class ComplaintCategoryScreen extends StatelessWidget {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content:
-                                    Text_Widget(text: "Complaint category cannot be empty!", fontSize: 12,color: whiteFFFF,),
+                                    Text_Widget(text: "Complaint category cannot be empty!", fontSize: 14,color: whiteFFFF,fontweight: FontWeight.w400,),
                                 backgroundColor: Colors.red,
                               ),
                             );
