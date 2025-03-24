@@ -69,6 +69,8 @@ import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
+import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
@@ -341,9 +343,10 @@ void main() async {
       create: (context) => SalesManagerMainProvider(),
     ),
     ChangeNotifierProxyProvider<SalesExecutiveProvider, SalesManProvider>(
-      create: (context) => SalesManProvider(context.read<SalesExecutiveProvider>()),
+      create: (context) =>
+          SalesManProvider(context.read<SalesExecutiveProvider>()),
       update: (context, salesExecutiveProvider, previous) =>
-      previous!..update(salesExecutiveProvider),
+          previous!..update(salesExecutiveProvider),
     ),
 
     ChangeNotifierProvider(
@@ -380,7 +383,7 @@ class MyApp extends StatelessWidget {
             ),
 
              // home: LoginScreen(),
-            // home: SplashScreenForDriver(),
+            // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
             // home: SplashScreenForStoreOperator(),

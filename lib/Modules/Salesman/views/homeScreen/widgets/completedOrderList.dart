@@ -16,11 +16,11 @@ class CompletedOrdersList extends StatelessWidget {
         shrinkWrap: true,
         itemBuilder: (context, index) => InkWell(
             onTap: () {
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => CompletedSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
-                  ));
+              // Navigator.push(
+              //     context,
+              //     MaterialPageRoute(
+              //       builder: (context) => CompletedSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+              //     ));
             },
             child: const CompletedOrderDetailCard(DeliveredTime: "12:10 PM")),
         separatorBuilder: (context, index) => sizedBoxHT10,

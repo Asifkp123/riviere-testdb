@@ -7,9 +7,11 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../models/salesDetailsModel.dart';
 
 class CancelSalesDetailsScreen extends StatelessWidget {
   String addedById;
@@ -139,7 +141,9 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  CancelSalesDetailsScreenForBuilding({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  final CustomerDetailsModel customerData;
+  final CancelledModel cancelledData;
+  CancelSalesDetailsScreenForBuilding({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.customerData,required this.cancelledData});
 
   @override
   Widget build(BuildContext context) {
@@ -150,7 +154,7 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Canceled',
+        title: 'Cancelled',
         fontSize: font16,
         fontWeight: wt600,
         onBackPressed: () {
@@ -162,11 +166,11 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
-              SalesDetailsContainer_Widget(customerData: CustomerDetailsModel.dummy(),addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+              SalesDetailsContainer_Widget(customerData: customerData,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
               sizedBoxHT5,
               Container(
-                margin: EdgeInsets.only(top: 16),
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                margin: const EdgeInsets.only(top: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(20),
@@ -187,7 +191,7 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
                     ),
                     sizedBoxHT5,
                     Text_Widget(
-                      text: 'Customer on vacation',
+                      text: cancelledData.cancelReason,
                       fontSize: font13,
                       color: Colors.red,
                     ),
@@ -196,8 +200,8 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
               ),
               // sizedBoxHT5,
               Container(
-                margin: EdgeInsets.only(top: 16),
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                margin: const EdgeInsets.only(top: 15),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(20),
@@ -214,9 +218,9 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
                           fontSize: font13,
                           fontweight: wt500,
                         ),
-                        Spacer(),
+                        const Spacer(),
                         Text_Widget(
-                          text: '10:00 Am',
+                          text: outputTimeFormat.format(cancelledData.cancelDate),
                           color: Colors.black,
                           fontSize: font13,
                           fontweight: wt500,
@@ -226,31 +230,6 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
                   ],
                 ),
               ),
-              // sizedBoxHT20,
-              // PrimaryButtonWithIcon_Widget(
-              //     text: 'Scan Barcode and Redeem',
-              //     image: 'assets/icons/barcodeAndRedeem_Icon.png',
-              //     iconColor: blue3F9D,
-              //     textColor: blue3F9D,
-              //     backgroundColor: blueF3FF,
-              //     fontSize: font12,
-              //     fontweight: wt400,
-              //     width: width / 1.1,
-              //     onPressed: () {}),
-              // sizedBoxHT20,
-              // Row(
-              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              //   children: [
-              //     SecondaryButton_Widget(
-              //         width: width / 2.2, text: 'Cancel', onPressed: () {}),
-              //     PrimaryButton_Widget(
-              //         text: 'Submit',
-              //         width: width / 2.2,
-              //         onPressed: () {
-              //           showConfirmationDialog(context);
-              //         }),
-              //   ],
-              // ),
             ],
           ),
         ),

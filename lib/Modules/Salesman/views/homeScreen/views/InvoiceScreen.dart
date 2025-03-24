@@ -1749,7 +1749,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                               ),
                                TextSpan(
                                 text:
-                                " Riviere Mineral Water desalination & filling factory shall be called first party and Muhammed Faris KK Shall be called as second party.",
+                                " Riviere Mineral Water desalination & filling factory shall be called first party and ",
                                 style: GoogleFonts.inter(
                                   fontWeight: FontWeight.w400,
                                   color: Colors.black,
@@ -1758,7 +1758,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                               ),
                                TextSpan(
                                 text:
-                                " Muhammed Faris KK ",
+                                customerData.name,
                                 style: GoogleFonts.inter(
                                   fontWeight: FontWeight.bold,
                                   color: Colors.black,
@@ -1767,7 +1767,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                               ),
                                  TextSpan(
                                 text:
-                                "Shall be called as second party.",
+                                " Shall be called as second party.",
                                    style: GoogleFonts.inter(
                                      fontWeight: FontWeight.w400,
                                      color: Colors.black,

@@ -24,7 +24,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
     return Consumer<ServiceAgreementProvider>(
         builder: (context1, value3, child) {
       return Consumer<SalesmenHomescreenProvider>(
-          builder: (context, value, child) {
+          builder: (context48, value, child) {
         return Column(
           children: [
             Row(

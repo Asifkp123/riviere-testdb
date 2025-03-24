@@ -8,7 +8,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/compactModeCompletedDeliveryCard.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/compactModeDeliveryCardList.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/salesmanSalesBuildings.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/complactModeCancelledDEliveryCard.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/expandedModeCancelDeliveryList.dart';

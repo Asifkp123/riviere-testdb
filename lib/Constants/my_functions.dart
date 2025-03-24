@@ -45,6 +45,15 @@ void showSnackbar(BuildContext context, String message) {
     ),
   );
 }
+void showGreenSnackbar(BuildContext context, String message) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      backgroundColor: Colors.green,
+      content: Text(message),
+    ),
+  );
+}
 var outputDateFormat = DateFormat('dd-MM-yyyy');
 var outputDateTimeFormat = DateFormat('dd-MM-yyyy hh:mm aa');
 var outputDateTimeInvoiceFormat = DateFormat("MMM d, y 'at' h:mm a");
+var outputTimeFormat = DateFormat("h:mm a");
