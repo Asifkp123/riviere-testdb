@@ -344,39 +344,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _selectedRoute = route;
     notifyListeners();
   }
-  List<LocationsModel> _route = [];
-  List<String> get route=>
-      _route.map((type) => type.routeNo).toList();
-  Future<void> getRoutes() async {
-    try {
-      final QuerySnapshot snapshot =
-      await db.collection("LOCATIONS").get();
 
-      if (snapshot.docs.isNotEmpty) {
-        _route.clear();
 
-        for (var doc in snapshot.docs) {
-          final loc = doc.data() as Map<String, dynamic>;
-          _route.add(LocationsModel(
-            doc.id,
-            loc["LOCATION_NAME"].toString(),
-            loc["LOCATION_REGION"].toString(),
-            loc["LOCATION_ROUTE"].toString(),
-          ));
-        }
-
-        print('Fetched ${_route.length} customer types');
-      } else {
-        print('No customer types found in Firestore');
-      }
-
-      notifyListeners();
-    } catch (e) {
-      print('Error fetching customer types: $e');
-      _route = [];
-      notifyListeners();
-    }
-  }
+  // Future<void> getRoutes() async {
+  //   try {
+  //     final QuerySnapshot snapshot =
+  //     await db.collection("LOCATIONS").get();
+  //
+  //     if (snapshot.docs.isNotEmpty) {
+  //       _route.clear();
+  //
+  //       for (var doc in snapshot.docs) {
+  //         final loc = doc.data() as Map<String, dynamic>;
+  //         _route.add(LocationsModel(
+  //           doc.id,
+  //           loc["LOCATION_NAME"].toString(),
+  //           loc["LOCATION_REGION"].toString(),
+  //           loc["LOCATION_ROUTE"].toString(),
+  //         ));
+  //       }
+  //
+  //       print('Fetched ${_route.length} customer types');
+  //     } else {
+  //       print('No customer types found in Firestore');
+  //     }
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print('Error fetching customer types: $e');
+  //     _route = [];
+  //     notifyListeners();
+  //   }
+  // }
 
   TextEditingController customerMsgController=TextEditingController();
   TextEditingController customerTypeController=TextEditingController();
@@ -457,6 +456,106 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     );
   }
 
+  Future<List<String>> getRoutesByRegionCC(BuildContext context, String region) async {
+    if (region.isEmpty) {
+      print("No region selected, no routes to display");
+      return [];
+    } else {
+      try {
+        // Query Firestore for routes matching the region
+        final querySnapshot = await db.collection("ROUTES")
+            .where("REGION_NAME", isEqualTo: region)
+            .get();
+
+        // Process the results
+        List<String> routesList = [];
+
+        for (var doc in querySnapshot.docs) {
+          // Assuming ROUTE_NO is the field you want to extract
+          String routeNo = doc.data()["ROUTE_NO"];
+          routesList.add(routeNo);
+        }
+
+        print("Routes for region $region: $routesList");
+        return routesList;
+      } catch (e) {
+        print("Error fetching routes for region $region: $e");
+        return [];
+      }
+    }
+  }
+  String  _routeNo = "";
+  String get routeNo => _routeNo;
+
+  void setroute(String route){
+    _routeNo=route;
+    notifyListeners();
+  }
+  Future<List<String>> getLocationByRoutesCC(BuildContext context, String route) async {
+    if (route.isEmpty) {
+      print("No Routes selected, no Location to display");
+      return [];
+    } else {
+      try {
+        // Query Firestore for routes matching the region
+        final querySnapshot = await db.collection("LOCATIONS")
+            .where("LOCATION_ROUTE", isEqualTo: route)
+            .get();
+
+        // Process the results
+        List<String> locationList = [];
+
+        for (var doc in querySnapshot.docs) {
+          // Assuming ROUTE_NO is the field you want to extract
+          String location = doc.data()["LOCATION_NAME"]??"-";
+          locationList.add(location);
+        }
+
+        print("Location for Routes $route: $locationList");
+        return locationList;
+      } catch (e) {
+        print("Error fetching Location for Routes $route: $e");
+        return [];
+      }
+    }
+  }
+  String  _buildingName = "";
+  String get buildingName => _buildingName;
+
+  void setBuildingNAme(String building){
+    _buildingName=building;
+    notifyListeners();
+  }
+  Future<List<String>> getBuldingNameByLocationCC(BuildContext context, String loc) async {
+    if (loc.isEmpty) {
+      print("No Locations selected, no Buldingname to display");
+      return [];
+    } else {
+      try {
+        // Query Firestore for routes matching the region
+        final querySnapshot = await db.collection("BUILDINGS")
+            .where("LOCATION", isEqualTo: loc)
+            .get();
+
+        // Process the results
+
+        List<String> buldingNameList = [];
+
+        for (var doc in querySnapshot.docs) {
+          // Assuming ROUTE_NO is the field you want to extract
+          String building = doc.data()["BUILDING_NAME"]??"NA";
+          buldingNameList.add(building);
+        }
+
+
+        print("building for Location $loc: $buldingNameList");
+        return buldingNameList;
+      } catch (e) {
+        print("Error fetching building for Location $loc: $e");
+        return [];
+      }
+    }
+  }
 
   DateTime _selectedDeliveryDate = DateTime.now(); // Default to today's date
 
@@ -472,16 +571,34 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedRoutes => _selectedRoutes;
 
   void setRouteSelection(String selection) {
-    // Update controller directly
-    routeController.text = selection;
 
-    // Notify listeners
+    routeController.text = selection;
     notifyListeners();
 
     updateSelectedRoutes(selection);
     print("Set route selection:$selection");
   }
+  String? _selectedLocations; // Store selected route
 
+  String? get selectedLocations => _selectedLocations;
+  void setLocationSelection(String selection){
+    locationController.text=selection;
+    _selectedLocations=selection;
+    notifyListeners();
+    updateSelectedLocations(selection);
+    print("Set location selection:$selection");
+  }
+  void updateSelectedLocations(String selection) {
+
+    _selectedLocations = selection;
+
+    if (locationController.text != selection) {
+      locationController.text = selection;
+    }
+    notifyListeners();
+
+    print("Set location selection: $selection");
+  }
   void updateSelectedRoutes(String selection) {
 
     _selectedRoutes = selection;
@@ -494,34 +611,55 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("Set route selection: $selection");
   }
   ///3
+  String? _selectedBuildingName;
+  String? get selectedBuildingName => _selectedBuildingName;
+  void setBuildingNameSelection(String selection){
+    buildingNameController.text=selection;
+    _selectedBuildingName=selection;
+    notifyListeners();
+    updateSelectedBuildingName(selection);
+    print("Set Building name selection:$selection");
+  }
+  void updateSelectedBuildingName(String selection) {
+
+    _selectedBuildingName = selection;
+
+    if (buildingNameController.text != selection) {
+      buildingNameController.text = selection;
+    }
+    notifyListeners();
+
+    print("Set Building name  selection: $selection");
+  }
 
   final TextEditingController routeController = TextEditingController();
   final TextEditingController locationController = TextEditingController();
-  List<Map<String, dynamic>> _buildings = [];
-
-  List<Map<String, dynamic>> get buildings => _buildings;
-
-  Future<void> fetchBuildings(String region) async {
-    try {
-      QuerySnapshot querySnapshot = await db
-          .collection('BUILDINGS')
-          .where('REGION', isEqualTo: region)
-          .get();
-      _buildings = querySnapshot.docs.map((doc) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-        return {
-          "route": data.containsKey("ROUTE") ? data["ROUTE"] : "-",
-          "location": data.containsKey("LOCATION") ? data["LOCATION"] : "-",
-          "buildingName": data.containsKey("BUILDING_NAME") ? data["BUILDING_NAME"] : "-",
-        };
-      }).toList();
-      print("Fetched Buildings: $_buildings");
-      notifyListeners();
-    } catch (e) {
-      print("Error fetching buildings: $e");
-    }
-  }
+  final TextEditingController buildingNameController = TextEditingController();
+  // List<Map<String, dynamic>> _buildings = [];
+  //
+  // List<Map<String, dynamic>> get buildings => _buildings;
+  //
+  // Future<void> fetchBuildings(String region) async {
+  //   try {
+  //     QuerySnapshot querySnapshot = await db
+  //         .collection('BUILDINGS')
+  //         .where('REGION', isEqualTo: region)
+  //         .get();
+  //     _buildings = querySnapshot.docs.map((doc) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //
+  //       return {
+  //         "route": data.containsKey("ROUTE") ? data["ROUTE"] : "-",
+  //         "location": data.containsKey("LOCATION") ? data["LOCATION"] : "-",
+  //         "buildingName": data.containsKey("BUILDING_NAME") ? data["BUILDING_NAME"] : "-",
+  //       };
+  //     }).toList();
+  //     print("Fetched Buildings: $_buildings");
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error fetching buildings: $e");
+  //   }
+  // }
   Future<void> addNewCustomerForCC() async {
     try{
       print("Started");
@@ -529,11 +667,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       String ?userName= prefs.getString('user_name');
-      if (_buildings.isEmpty) {
-        print("Error: No buildings available");
-        return;
-      }
-      Map<String, dynamic> selectedBuilding = _buildings.first;
+
+
       Map<String,dynamic>map=Map();
       map["CUSTOMER_ID"]=id;
       map["CUSTOMER_MESSAGE"]=customerMsgController.text;
@@ -553,12 +688,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ADDED_BY_NAME"]=userName;
       map["REGION"]=regionName;
       map["ROUTE"]=_selectedRoutes;
-      map["LOCATION"]=selectedBuilding["location"];
+      map["LOCATION"]=_selectedLocations;
       map["BUILDING_LOCATION"]=buildingLocationController.text;
       map["STREET_NAME"]=streetNameController.text;
       map["MAIN_ROAD"]=mainRoadController.text;
       map["LAND_MARK"]=landMarkController.text;
-      map["BUILDING_NAME"]=selectedBuilding["buildingName"];
+      map["BUILDING_NAME"]=_selectedBuildingName;
       map["BUILDING_NUMBER"]=buildingNumberController.text;
       map["FLOOR"]=floorController.text;
       map["ROOM_NUMBER"]=roomController.text;
@@ -579,27 +714,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
   }
-  // Future<void> fetchBuildings(String region) async {
-  //   try {
-  //     QuerySnapshot querySnapshot = await db
-  //         .collection('BUILDINGS')
-  //         .where('REGION', isEqualTo: region)     // Filter by region
-  //         .get();
-  //     _buildings = querySnapshot.docs.map((doc) {
-  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-  //
-  //       return {
-  //         "route": data.containsKey("ROUTE") ? data["ROUTE"] : "-",
-  //         "location": data.containsKey("LOCATION") ? data["LOCATION"] : "-",
-  //         "buildingName": data.containsKey("BUILDING_NAME") ? data["BUILDING_NAME"] : "-",
-  //       };
-  //     }).toList();
-  //     print("Fetched Buildings: $_buildings");
-  //     notifyListeners();
-  //   } catch (e) {
-  //     print("Error fetching buildings: $e");
-  //   }
-  // }
+
 
 
 

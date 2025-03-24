@@ -262,20 +262,40 @@ class Information_TransparentContainer extends StatelessWidget {
             ],
           ),
           sizedBoxHT27,
-          Container(
-            height: height / 18,
-            width: width / 5.8,
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              borderRadius: BorderRadius.circular(25),
-            ),
-            child: Center(
-                child: Text_Widget(
-              text: "Load More",
-              fontSize: font11,
-              fontweight: wt600,
-              color: blue3F9D,
-            )),
+          Row(mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                height: height / 18,
+                width: width / 5.8,
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: Center(
+                    child: Text_Widget(
+                  text: "Load More",
+                  fontSize: font11,
+                  fontweight: wt600,
+                  color: blue3F9D,
+                )),
+              ),
+              SizedBox(width: 10,),
+              Container(
+                height: height / 18,
+                width: width / 5.8,
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: Center(
+                    child: Text_Widget(
+                  text: "Add Information",
+                  fontSize: font11,
+                  fontweight: wt600,
+                  color: blue3F9D,
+                )),
+              ),
+            ],
           ),
         ],
       ),
