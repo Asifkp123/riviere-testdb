@@ -385,7 +385,7 @@ class MyApp extends StatelessWidget {
             // home: OfferDetails(),
             // home: SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreOperator(addedByName: "", addedById: "",addedByPhone: "",),
-            home: HomeScreenHorStoreManagerWeb(),
+            home: HomeScreenForAdmin(),
           );
         });
   }

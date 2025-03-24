@@ -1216,7 +1216,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Fetching approval pending transfers...");
 
       storeManagerAprovePendingListRoute.clear();
-      Set<String> transferIdSet = {}; // track transfer id
+      Set<String> transferIdSet = {};
 
       for (String collection in collections) {
         try {

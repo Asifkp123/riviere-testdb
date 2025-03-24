@@ -663,15 +663,20 @@ class RouteListManager extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TextEditingController searchController = TextEditingController();
-    final ValueNotifier<List<String>> filteredRoutesNotifier = ValueNotifier([]);
+    final ValueNotifier<List<StockTransferClass>> filteredListNotifier =
+    ValueNotifier<List<StockTransferClass>>([]);
     return Consumer<DashboardScreenProviderForStoreManager>(
       builder: (context2,value2,child) {
         return Consumer<StoreManagerWebProvider>(
-          builder: (context, value, child) {
+          builder: (context, value3, child) {
+            if (filteredListNotifier.value.isEmpty) {
+              filteredListNotifier.value =
+                  value3.storeManagerAprovePendingListRoute;
+            }
             int closedCount = 0;
         int pendingCount = 0;
         int approvalPendingCount = 0;
-        for (var item in value.storeManagerAprovePendingListRoute) {
+        for (var item in value3.storeManagerAprovePendingListRoute) {
           if (item.transferStatus == "Closed") {
             closedCount++;
           } else if (item.transferStatus == "Pending") {
@@ -761,7 +766,7 @@ class RouteListManager extends StatelessWidget {
                                       blendMode: BlendMode.srcIn,
                                       child: FittedBox(
                                         child: Text_Widget(
-                                          text: "${value.storeManagerAprovePendingListRoute.length} ",
+                                          text: "${value3.storeManagerAprovePendingListRoute.length} ",
                                           fontSize: font24,
                                           fontweight: FontWeight.w800,
                                         ),
@@ -1095,88 +1100,95 @@ class RouteListManager extends StatelessWidget {
                         border: InputBorder.none,
                         contentPadding: EdgeInsets.symmetric(vertical: 12),
                       ),
-                      // onChanged: (searchText) {
-                      //   final userRoutes = currentStaffDetails?.staffRoute ?? [];
-                      //   filteredRoutesNotifier.value = searchText.isEmpty
-                      //       ? userRoutes
-                      //       : userRoutes
-                      //       .where((route) =>
-                      //       route.toLowerCase().contains(searchText.toLowerCase()))
-                      //       .toList();
-                      // },
+                      onChanged: (query) {
+                        if (query.isEmpty) {
+                          filteredListNotifier.value = value3.storeManagerAprovePendingListRoute;
+                        } else {
+                          filteredListNotifier.value = value3.storeManagerAprovePendingListRoute
+                              .where((item) =>
+
+                              item.routeNumber?.toLowerCase().contains(query.toLowerCase()) == true)
+                              .toList();
+                        }
+                      },
                     ),
                   ),
                 ),
                 sizedBoxHT10,
-                ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: value.storeManagerAprovePendingListRoute.length,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemBuilder: (context, index) {
-                    final item = value.storeManagerAprovePendingListRoute[index];
-                    final String status = item.transferStatus ?? "";
+                ValueListenableBuilder<List<StockTransferClass>>(
+                    valueListenable: filteredListNotifier,
+                    builder: (context, filteredList, child) {
+                      return ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: filteredList.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final item = value3.storeManagerAprovePendingListRoute[index];
+                        final String status = item.transferStatus ?? "";
 
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: InkWell(
-                        onTap: () {
-                          value.getStoreManagerApprovalPendingRoute();
-                          value.setSelectedRouteee(item);
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: InkWell(
+                            onTap: () {
+                              value3.getStoreManagerApprovalPendingRoute();
+                              value3.setSelectedRouteee(item);
 
-                          if (status == "Closed") {
-                            value2.showDailyClosingPage();
-                          } else {
-                            value2.showRouteBottleStoreWebScreen();
-                          }
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 5, left: 2, right: 2),
-                          height: 48,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x0F000000),
-                                offset: Offset(0, 1),
-                                blurRadius: 16,
-                                spreadRadius: 0,
+                              if (status == "Closed") {
+                                value2.showDailyClosingPage();
+                              } else {
+                                value2.showRouteBottleStoreWebScreen();
+                              }
+                            },
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 5, left: 2, right: 2),
+                              height: 48,
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x0F000000),
+                                    offset: Offset(0, 1),
+                                    blurRadius: 16,
+                                    spreadRadius: 0,
+                                  ),
+                                ],
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                            ],
-                            borderRadius: BorderRadius.circular(12),
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 14,
+                                    backgroundColor: const Color(0x26008ED0),
+                                    child: Image.asset(
+                                      "assets/icons/route-03New.png",
+                                      scale: 4,
+                                      color: black0000,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: item.routeNumber.toString(),
+                                    fontSize: font14,
+                                    fontweight: FontWeight.w500,
+                                  ),
+                                  const Spacer(),
+                                  Text_Widget(
+                                    text: item.transferStatus.toString(),
+                                    fontSize: font12,
+                                    fontweight: FontWeight.w600,
+                                    color: item.transferStatus == "Closed"
+                                        ? const Color(0xFF00B315)
+                                        : const Color(0xFFFF9500),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 14,
-                                backgroundColor: const Color(0x26008ED0),
-                                child: Image.asset(
-                                  "assets/icons/route-03New.png",
-                                  scale: 4,
-                                  color: black0000,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Text_Widget(
-                                text: item.routeNumber.toString(),
-                                fontSize: font14,
-                                fontweight: FontWeight.w500,
-                              ),
-                              const Spacer(),
-                              Text_Widget(
-                                text: item.transferStatus.toString(),
-                                fontSize: font12,
-                                fontweight: FontWeight.w600,
-                                color: item.transferStatus == "Closed"
-                                    ? const Color(0xFF00B315)
-                                    : const Color(0xFFFF9500),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                        );
+                      },
                     );
-                  },
+                  }
                 ),
               ],
             );
@@ -1650,76 +1662,81 @@ class ExecutiveListManager extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT10,
-                  ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: value3.storeManagerAprovePendingListExecutive.length,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemBuilder: (context, index) {
-                      final item = value3.storeManagerAprovePendingListExecutive[index];
-                      final String status = item.transferStatus ?? "";
-                      print("Building item at index $index: ${item.executiveName}");
+                  ValueListenableBuilder<List<StockTransferClass>>(
+                      valueListenable: filteredListNotifier,
+                      builder: (context, filteredList, child) {
+                      return ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: filteredList.length,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemBuilder: (context, index) {
+                          final item = value3.storeManagerAprovePendingListExecutive[index];
+                          final String status = item.transferStatus ?? "";
+                          print("Building item at index $index: ${item.executiveName}");
 
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: InkWell(
-                          onTap: () {
-                            value3.getStoreManagerApprovalPendingRoute();
-                            value3.setSelectedRouteee(item);
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: InkWell(
+                              onTap: () {
+                                value3.getStoreManagerApprovalPendingRoute();
+                                value3.setSelectedRouteee(item);
 
-                            if (status == "Closed") {
-                              value2.showDailyClosingPage();
-                            } else {
-                              value2.showRouteBottleStoreWebScreen();
-                            }
-                          },
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 5, left: 2, right: 2),
-                            height: 48,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x0F000000),
-                                  offset: Offset(0, 1),
-                                  blurRadius: 16,
-                                  spreadRadius: 0,
+                                if (status == "Closed") {
+                                  value2.showDailyClosingPage();
+                                } else {
+                                  value2.showRouteBottleStoreWebScreen();
+                                }
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 5, left: 2, right: 2),
+                                height: 48,
+                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x0F000000),
+                                      offset: Offset(0, 1),
+                                      blurRadius: 16,
+                                      spreadRadius: 0,
+                                    ),
+                                  ],
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
-                              ],
-                              borderRadius: BorderRadius.circular(12),
+                                child: Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 14,
+                                      backgroundColor: const Color(0x26008ED0),
+                                      child: Image.asset(
+                                        "assets/icons/route-03New.png",
+                                        scale: 4,
+                                        color: black0000,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text_Widget(
+                                      text: item.executiveName?? "noName",
+                                      fontSize: font14,
+                                      fontweight: FontWeight.w500,
+                                    ),
+                                    const Spacer(),
+                                    Text_Widget(
+                                      text: item.transferStatus.toString(),
+                                      fontSize: font12,
+                                      fontweight: FontWeight.w600,
+                                      color: item.transferStatus == "Closed"
+                                          ? const Color(0xFF00B315)
+                                          : const Color(0xFFFF9500),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                            child: Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 14,
-                                  backgroundColor: const Color(0x26008ED0),
-                                  child: Image.asset(
-                                    "assets/icons/route-03New.png",
-                                    scale: 4,
-                                    color: black0000,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text_Widget(
-                                  text: item.executiveName?? "noName",
-                                  fontSize: font14,
-                                  fontweight: FontWeight.w500,
-                                ),
-                                const Spacer(),
-                                Text_Widget(
-                                  text: item.transferStatus.toString(),
-                                  fontSize: font12,
-                                  fontweight: FontWeight.w600,
-                                  color: item.transferStatus == "Closed"
-                                      ? const Color(0xFF00B315)
-                                      : const Color(0xFFFF9500),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                          );
+                        },
                       );
-                    },
+                    }
                   ),
                 ],
               );
