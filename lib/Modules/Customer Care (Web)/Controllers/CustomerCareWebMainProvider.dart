@@ -432,7 +432,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String _regionName = 'Dubai'; // Default method
+  String _regionName = ''; // Default method
 
   String get regionName => _regionName;
 
@@ -440,28 +440,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _regionName = method;
     notifyListeners();
   }
-  ///for selecting route
-  // String _selectedRoutes="";
-  // String get selectedRoutes=>_selectedRoutes;
-  // void toggleRoute(String route){
-  //   _selectedRoutes=route;
-  //   notifyListeners();
-  // }
-  ///for selecting location
-  // String _location="";
-  // String get location=>_location;
-  // void toggleLocation(String location){
-  //   _location=location;
-  //   notifyListeners();
-  // }
+  List<RegionModel> regionList = [];
+  void getRegionsForAddNewCustomer() {
+    db.collection("REGIONS").get().then(
+          (value) {
+        if (value.docs.isNotEmpty) {
+          regionList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> reg = element.data();
+            regionList.add(
+                RegionModel(element.id, reg["REGION_NAME"].toString() ?? ""));
+          }
+        }
+        notifyListeners();
+      },
+    );
+  }
 
-  ///for building name
-  // String _buildingName="";
-  // String get buildingName=>_buildingName;
-  // void toggleBuildingName(String buildingName){
-  //   _buildingName=buildingName;
-  //   notifyListeners();
-  // }
 
   DateTime _selectedDeliveryDate = DateTime.now(); // Default to today's date
 

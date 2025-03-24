@@ -543,6 +543,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       sizedBoxWT10,
                                       InkWell(
                                         onTap: () {
+                                          carePro.getRegionsForAddNewCustomer();
                                           callNext(AddNewCustomerScreen(), context);
                                         },
                                         child: Container(

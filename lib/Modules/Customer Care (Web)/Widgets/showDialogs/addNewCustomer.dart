@@ -71,24 +71,21 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         const SizedBox(height: 5),
         SizedBox(
           height: 36,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: regions.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 8),
-            itemBuilder: (context, index) {
-              final region = regions[index];
-              final isSelected = region == _selectedRegion;
+          child: Consumer<CustomerCareWebMainProvider>(
+            builder: (context,rValue,child) {
+              return ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: rValue.regionList.length,
+                separatorBuilder: (context, index) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final region = rValue.regionList[index];
+                  final isSelected = region.regionName == rValue.regionName;
 
-              return Consumer<CustomerCareWebMainProvider>(
-                builder: (context,val,child) {
                   return InkWell(
                     onTap: () {
-
-                      setState(() {
-                        _selectedRegion = region;
-                      });
-                      val.fetchBuildings(region);
-                      print("Regions: $region");
+                        rValue.toggleRegion(region.regionName);
+                      rValue.fetchBuildings(region.regionName);
+                      print("Regions: ${region.regionName}");
                     },
                     // onTap: () => setState(() => _selectedRegion = region),
                     borderRadius: BorderRadius.circular(18),
@@ -117,7 +114,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            region,
+                            region.regionName,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w400,
@@ -130,9 +127,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       ),
                     ),
                   );
-                }
+                },
               );
-            },
+            }
           ),
         ),
       ],
