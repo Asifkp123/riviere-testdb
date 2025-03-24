@@ -517,7 +517,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                   onPressed: () {
                     showDialog(
                         context: context,
-                        builder: (BuildContext context) {
+                        builder: (BuildContext context58) {
                           return Dialog(
                               insetPadding: const EdgeInsets.symmetric(horizontal: 15),
                               shape: RoundedRectangleBorder(

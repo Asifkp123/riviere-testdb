@@ -16,7 +16,7 @@ class ServiceAgrementExtra extends StatelessWidget {
 
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<ServiceAgreementProvider>(context, listen: false);
+        Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedDate,
@@ -36,7 +36,7 @@ class ServiceAgrementExtra extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<ServiceAgreementProvider>(context);
+    final homeProvider = Provider.of<ServiceAgreementProviderForSalesMan>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Padding(
@@ -66,12 +66,12 @@ class ServiceAgrementExtra extends StatelessWidget {
             ),
           ),
           sizedBoxHT10,
-          Consumer<ServiceAgreementProvider>(
+          Consumer<ServiceAgreementProviderForSalesMan>(
               builder: (context, provider, child) {
             return ListView.builder(
                 itemCount: Servicename.length,
                 shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
+                physics: const NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
                   return InkWell(
                     onTap: () {
@@ -83,7 +83,7 @@ class ServiceAgrementExtra extends StatelessWidget {
                         horizontal: 16,
                         vertical: 10,
                       ),
-                      margin: EdgeInsets.only(bottom: 15),
+                      margin: const EdgeInsets.only(bottom: 15),
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(7),

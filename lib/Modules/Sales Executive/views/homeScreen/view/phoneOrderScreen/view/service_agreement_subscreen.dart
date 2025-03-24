@@ -49,14 +49,14 @@ class ServiceAgreementSubscreen extends StatelessWidget {
             salesmanPro.clearCancelAgreement();
             finish(context);
           },),
-          body: Consumer<ServiceAgreementProvider>(
+          body: Consumer<ServiceAgreementProviderForSalesMan>(
               builder: (context56, provider, child) {
               return Padding(
                 padding: const EdgeInsets.all(12.0),
                 child: ListView(
                   shrinkWrap: true,
                   children: [
-                    Consumer<ServiceAgreementProvider>(
+                    Consumer<ServiceAgreementProviderForSalesMan>(
                       builder: (context56, provider, child) {
                         return Container(
                           height: 45,
@@ -94,7 +94,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
           floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
           floatingActionButton: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Consumer3<ServiceAgreementProvider,SalesManProvider,SalesExecutiveProvider>(
+            child: Consumer3<ServiceAgreementProviderForSalesMan,SalesManProvider,SalesExecutiveProvider>(
                 builder: (context86, provider,salesmanPro,salesExPro,child) {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -132,7 +132,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                       salesmanPro.getSelectedExtraAgreementItems().any((e) => e.isSelected&&e.salesCount!=0)){
                                     if (!hasValidationErrors) {
                                       if (authPro.fixedOtpList.contains("9048521267")){
-                                        callNextReplacement(AgreementOtpVerificationSalesManScreen(category:salesmanPro.selectedCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
+                                        callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
                                       }else{
                                         salesmanPro.sendOTPForAgreement(context,customerData.phone,'New',customerData);
                                       }
@@ -144,9 +144,9 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                   break;
                                 case "Return":
                                   if(salesmanPro.fiveGallonReturnDeposit!=0|| salesmanPro.fiveGallonReturnFacility!=0||
-                                      salesmanPro.getSelectedReturnAgreementItems().any((e) => e.saleCount!=0)){
+                                      salesmanPro.getSelectedReturnAgreementItems().any((e) => e.salesCount!=0)){
                                     if (authPro.fixedOtpList.contains("9048521267")){
-                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:salesmanPro.selectedCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
+                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
                                     }else{
                                       salesmanPro.sendOTPForAgreement(context,customerData.phone,'New',customerData);
                                     }
@@ -156,9 +156,9 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                   break;
                                 case "Lost":
                                   if(salesmanPro.fiveGallonLostDeposit!=0|| salesmanPro.fiveGallonLostFacility!=0||
-                                      salesmanPro.getSelectedLostAgreementItems().any((e) => e.saleCount!=0)){
+                                      salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount!=0)){
                                     if (authPro.fixedOtpList.contains("9048521267")){
-                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:salesmanPro.selectedCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
+                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
                                     }else{
                                       salesmanPro.sendOTPForAgreement(context,customerData.phone,'New',customerData);
                                     }
@@ -167,10 +167,10 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                   }
                                   break;
                                 default:
-                                  if(customerData.fiveGallonBottle!.deposit!=0|| customerData.fiveGallonBottle!.facility!=0||
-                                      salesmanPro.getSelectedCancelAgreementItems(customerData).any((e) => e.saleCount!=0)){
+                                  if(customerData.fiveGallonBottle.deposit!=0|| customerData.fiveGallonBottle.facility!=0||
+                                      salesmanPro.getSelectedCancelAgreementItems(customerData).any((e) => e.salesCount!=0)){
                                     if (authPro.fixedOtpList.contains("9048521267")){
-                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:salesmanPro.selectedCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
+                                      callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,), context);
                                     }else{
                                       salesmanPro.sendOTPForAgreement(context,customerData.phone,'New',customerData);
                                     }
@@ -191,8 +191,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                 color: Colors.white,
                                 strokeWidth: 2,
                               ),
-                            )
-                                : null,
+                            ): null,
                           );
                         }
                       ),
@@ -220,10 +219,10 @@ class ServiceAgreementSubscreen extends StatelessWidget {
   }
 
   Widget buildTab(String category) {
-    return Consumer2<ServiceAgreementProvider,SalesManProvider>(
+    return Consumer2<ServiceAgreementProviderForSalesMan,SalesManProvider>(
       builder: (context33,provider,salesmanPro,child) {
         return InkWell(
-          onTap: () async {
+          onTap: ()  {
             switch(provider.serviceAgreementCategory){
               case "Extra":
                 salesmanPro.clearExtraAgreementControllers();
@@ -233,14 +232,14 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                 salesmanPro.clearReturnControllers();
                 break;
                 case "Lost":
-                  await salesmanPro.setLostAccessoriesList(customerData);
+                   salesmanPro.setLostAccessoriesList(customerData);
                   salesmanPro.clearLostControllers();
                   break;
               default:
-                provider.toggleCancelContainerVisibility(false);
                 salesmanPro.clearCancelAgreement();
-                salesmanPro.cancelReturnGrandTotal(customerData);
-
+                provider.toggleCancelContainerVisibility(false);
+                salesmanPro.cancelGrandTotal(customerData);
+                String key = DateTime.now().microsecondsSinceEpoch.toString();
                 break;
             }
             provider.onCategorySelected(category);

@@ -60,7 +60,9 @@ class ContainerButton_Widget extends StatelessWidget {
 
           child:
           Center(
-            child: Text( label,style: GoogleFonts.poppins(
+            child: Text( label,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(
               textStyle: TextStyle(
                   color: labelColor??whiteFFFF ,
                   fontWeight: fontweight??wt600,

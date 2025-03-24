@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
 
 import '../../../Constants/myColors.dart';
@@ -13,8 +14,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     getAllProducts();
     getProductsForInventory();
     getRegion();
-    getStoreManagerApprovalPending();
+    getStoreManagerApprovalPendingRoute();
+    getStoreManagerApprovalPendingExecutive();
     fetchSalesExecutives();
+    fetchTransferData();
+
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -404,8 +408,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
   void clearSelection() {
     _selected = '';
-    _selectedRoute = '';
-    _isRouteSelected = false;
+    // _selectedRoute = '';
+    // _isRouteSelected = false;
     notifyListeners();
   }
 
@@ -540,6 +544,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // add StockTranfer..............
   void addStockTranferStoreManager() {
+    String currentRoute = this.selectedRoute;
     String documentId = DateTime.now().millisecondsSinceEpoch.toString();
     String loadedTransferId =
     DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
@@ -601,7 +606,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     // Create document(s) in Firebase
     if (loadedProductsWithQuantity.isNotEmpty) {
       db.collection("STOCK_TRANSFER_STORE_MANAGER").doc(documentId).set({
-        "ROUTE_NUMBER": selectedRoute,
+        "ROUTE_NUMBER": currentRoute,
         "REGION_NAME": '',
         "REGION_ID": '',
         "TRANSFER_TYPE": "LOADED",
@@ -629,7 +634,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       db.collection("STOCK_TRANSFER_STORE_MANAGER")
           .doc(DateTime.now().millisecondsSinceEpoch.toString())
           .set({
-        "ROUTE_NUMBER": selectedRoute,
+        "ROUTE_NUMBER": currentRoute,
         "REGION_NAME": '',
         "REGION_ID": '',
         "TRANSFER_TYPE": "UNLOADED",
@@ -654,40 +659,120 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  List<StockTransferClassForStoreManager> stockTranferList = [];
 
-  Future<void> getStockTranfer() async {
-    try {
-      var data = await db.collection("STOCK_TRANSFER_STORE_MANAGER").get();
+  // get StockTransfer data pending Aprove .............
+  List<TransferModel> loadedOnlyPendingList = [];
+  List<TransferModel> unloadedOnlyPendingList = [];
+  List<TransferModel> loadedAndUnloadedList = [];
 
-      stockTranferList.clear();
-      for (var doc in data.docs) {
-        stockTranferList.add(StockTransferClassForStoreManager(
-          routeNumber: doc["ROUTE_NUMBER"] ?? '',
-          regionName: doc["REGION_NAME"] ?? '',
-          regionId: doc["REGION_ID"] ?? '',
-          transferType: doc["TRANSFER_TYPE"] ?? '',
-          transferId: doc["TRANSFER_ID"] ?? '',
-          id: doc["ID"] ?? '',
-          fiveGallonBottle: doc["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
-          emptyFiveGallonBottle: doc["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-          otherProducts: doc["OTHER_PRODUCTS"] ?? [],
-          addedBy: doc["ADDED_BY"] ?? '',
-          addedByType: doc["ADDED_BY_TYPE"] ?? '',
-          addedDate: doc["ADDED_DATE"] ?? '',
-          transferTo: doc["TRANSFER_TO"] ?? '',
-          transferStatus: doc["TRANSFER_STATUS"] ?? '',
-          approvedDate: doc["APPROVED_DATE"] ?? '',
-          approvedBy: doc["APPROVED_BY"] ?? '',
-          approvedUserType: doc["APPROVED_USER_TYPE"] ?? '',
-        ));
+  Future<void> fetchTransferData() async {
+    // Clear previous data
+    loadedOnlyPendingList.clear();
+    unloadedOnlyPendingList.clear();
+    loadedAndUnloadedList.clear();
+
+    // Temporary maps to help identify pairs
+    Map<String, TransferModel> loadedItems = {};
+    Map<String, TransferModel> unloadedItems = {};
+
+    // Get all transfer documents
+    QuerySnapshot snapshot = await FirebaseFirestore.instance.
+    collection('STOCK_TRANSFER_STORE_MANAGER').where("TRANSFER_STATUS",isEqualTo: "Pending"
+    ).get();
+
+    for (var doc in snapshot.docs) {
+      TransferModel transfer = TransferModel.fromJson(doc.data() as Map<String, dynamic>);
+
+      if (transfer.transferType == "LOADED") {
+
+        if (unloadedItems.containsKey(transfer.transferId)) {
+
+          loadedAndUnloadedList.add(transfer);
+          loadedAndUnloadedList.add(unloadedItems[transfer.transferId]!);
+
+
+          unloadedItems.remove(transfer.transferId);
+        } else {
+
+          loadedItems[transfer.transferId!] = transfer;
+        }
+      } else if (transfer.transferType == "UNLOADED") {
+
+        if (loadedItems.containsKey(transfer.transferId)) {
+
+          loadedAndUnloadedList.add(loadedItems[transfer.transferId]!);
+          loadedAndUnloadedList.add(transfer);
+
+          loadedItems.remove(transfer.transferId);
+        } else {
+
+          unloadedItems[transfer.transferId!] = transfer;
+        }
       }
-
-      print("Stock Transfer Data Loaded ${stockTranferList.length}");
-    } catch (e) {
-      print("Error get  stock transfers $e");
     }
+
+    loadedOnlyPendingList.addAll(loadedItems.values);
+
+
+    unloadedOnlyPendingList.addAll(unloadedItems.values);
+
+    notifyListeners();
   }
+
+
+
+
+  String formatDate(dynamic timestamp) {
+    if (timestamp is Timestamp) {
+      DateTime date = timestamp.toDate();
+      return DateFormat('dd/MM/yy').format(date);
+    }
+    return 'No Date';
+  }
+
+  String formatTime(dynamic timestamp) {
+    if (timestamp is Timestamp) {
+      DateTime date = timestamp.toDate();
+      return DateFormat('hh:mm a').format(date);
+    }
+    return 'No Time';
+  }
+
+
+  // List<StockTransferClassForStoreManager> stockTranferList = [];
+  //
+  // Future<void> getStockTranfer() async {
+  //   try {
+  //     var data = await db.collection("STOCK_TRANSFER_STORE_MANAGER").get();
+  //
+  //     stockTranferList.clear();
+  //     for (var doc in data.docs) {
+  //       stockTranferList.add(StockTransferClassForStoreManager(
+  //         routeNumber: doc["ROUTE_NUMBER"] ?? '',
+  //         regionName: doc["REGION_NAME"] ?? '',
+  //         regionId: doc["REGION_ID"] ?? '',
+  //         transferType: doc["TRANSFER_TYPE"] ?? '',
+  //         transferId: doc["TRANSFER_ID"] ?? '',
+  //         id: doc["ID"] ?? '',
+  //         fiveGallonBottle: doc["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
+  //         emptyFiveGallonBottle: doc["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+  //         otherProducts: doc["OTHER_PRODUCTS"] ?? [],
+  //         addedBy: doc["ADDED_BY"] ?? '',
+  //         addedByType: doc["ADDED_BY_TYPE"] ?? '',
+  //         addedDate: doc["ADDED_DATE"] ?? '',
+  //         transferTo: doc["TRANSFER_TO"] ?? '',
+  //         transferStatus: doc["TRANSFER_STATUS"] ?? '',
+  //         approvedDate: doc["APPROVED_DATE"] ?? '',
+  //         approvedBy: doc["APPROVED_BY"] ?? '',
+  //         approvedUserType: doc["APPROVED_USER_TYPE"] ?? '',
+  //       ));
+  //     }
+  //
+  //     print("Stock Transfer Data Loaded ${stockTranferList.length}");
+  //   } catch (e) {
+  //     print("Error get  stock transfers $e");
+  //   }
+  // }
 
   // for All product SLoaded ND unloaded calculation ................
   List<Map<String, dynamic>> calculateProductRemaining(
@@ -1119,9 +1204,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   /// get function for the operator Aproval for pending Stocks......
 
-  List<StockTransferClass> storeManagerAprovePendingList = [];
+  List<StockTransferClass> storeManagerAprovePendingListRoute = [];
 
-  void getStoreManagerApprovalPending() async {
+  void getStoreManagerApprovalPendingRoute() async {
     try {
       List<String> collections = [
         'STOCK_TRANSFER',
@@ -1130,8 +1215,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       ];
       print("Fetching approval pending transfers...");
 
-      storeManagerAprovePendingList.clear();
-      Set<String> transferIdSet = {}; // track transfer id
+      storeManagerAprovePendingListRoute.clear();
+      Set<String> transferIdSet = {};
 
       for (String collection in collections) {
         try {
@@ -1154,7 +1239,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               if (!transferIdSet.contains(transferId)) {
                 transferIdSet.add(transferId);
                 try {
-                  storeManagerAprovePendingList.add(StockTransferClass(
+                  storeManagerAprovePendingListRoute.add(StockTransferClass(
                     routeNumber: data["ROUTE_NUMBER"] ?? '',
                     regionName: data["REGION_NAME"] ?? '',
                     regionId: data["REGION_ID"] ?? '',
@@ -1187,11 +1272,111 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       notifyListeners();
-      print("Notified listeners. Total items: ${storeManagerAprovePendingList.length}");
+      print("Notified listeners. Total items: ${storeManagerAprovePendingListRoute.length}");
     } catch (e) {
       print("Error fetching approval pending transfers: $e");
     }
   }
+
+  /// get function for the operator Aproval for pending Stocks  Executive ......
+
+  List<StockTransferClass> storeManagerAprovePendingListExecutive = [];
+  Future<void> getStoreManagerApprovalPendingExecutive() async {
+    try {
+      print("Fetching approval pending transfers for SalesExecutive...................");
+
+      // Clear the list first
+      storeManagerAprovePendingListExecutive.clear();
+
+      // Query Firebase - reduced filter conditions to check if that's the issue
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_TO', isEqualTo: 'SalesExecutive')
+          .get();
+
+      print("Documents found Executive: ${querySnapshot.docs.length}");
+
+
+      for (var doc in querySnapshot.docs) {
+        var data = doc.data() as Map<String, dynamic>;
+        print("Processing document ID: ${doc.id}");
+        print("TRANSFER_STATUS: ${data['TRANSFER_STATUS']}");
+        print("TRANSFER_TO: ${data['TRANSFER_TO']}");
+
+
+        if (data['TRANSFER_STATUS'] == 'Pending' || data['TRANSFER_STATUS'] == 'Approval Pending') {
+          print("Document qualifies for list inclusion");
+
+          try {
+
+            List<Map<String, dynamic>> otherProductsList = [];
+            if (data["OTHER_PRODUCTS"] != null) {
+              print("OTHER_PRODUCTS type: ${data["OTHER_PRODUCTS"].runtimeType}");
+              if (data["OTHER_PRODUCTS"] is List) {
+                print("OTHER_PRODUCTS length: ${(data["OTHER_PRODUCTS"] as List).length}");
+                for (var product in data["OTHER_PRODUCTS"]) {
+                  print("Processing product: $product");
+                  otherProductsList.add(Map<String, dynamic>.from(product));
+                }
+              } else {
+                print("OTHER_PRODUCTS is not a List: ${data["OTHER_PRODUCTS"]}");
+              }
+            } else {
+              print("OTHER_PRODUCTS is null");
+            }
+
+            // Create the object with detailed info
+            StockTransferClass transferObj = StockTransferClass(
+              executiveName: data["SALES_EXECUTIVE_NAME"] ?? '',
+              routeNumber: data["ROUTE_NUMBER"] ?? '',
+              regionName: data["REGION_NAME"] ?? '',
+              regionId: data["REGION_ID"] ?? '',
+              transferType: data["TRANSFER_TYPE"] ?? '',
+              transferId: data["TRANSFER_ID"] ?? '',
+              id: data["ID"] ?? '',
+              fiveGallonBottle: data["LOADED_FIVE_GALLON_BOTTLE"] ?? 0,
+              emptyFiveGallonBottle: data["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+              otherProducts: {"items": otherProductsList},
+              addedBy: data["ADDED_BY"] ?? '',
+              addedByType: data["ADDED_BY_TYPE"] ?? '',
+              addedDate: data["ADDED_DATE"]?.toString() ?? '',
+              transferTo: data["TRANSFER_TO"] ?? '',
+              transferStatus: data["TRANSFER_STATUS"] ?? '',
+              approvedDate: data["APPROVED_DATE"] ?? '',
+              approvedBy: data["APPROVED_BY"] ?? '',
+              approvedUserType: data["APPROVED_USER_TYPE"] ?? '',
+            );
+
+            // print("Successfully created StockTransferClass object");
+
+            // Add to list
+            storeManagerAprovePendingListExecutive.add(transferObj);
+            print("Added to list, current list size: ${storeManagerAprovePendingListExecutive.length}");
+          } catch (e) {
+            // print("Error creating StockTransferClass object: $e");
+            // print("Full document data: $data");
+          }
+        } else {
+          // print("Document does not qualify (wrong status): ${data['TRANSFER_STATUS']}");
+        }
+      }
+
+      // print("About to notify listeners. Total items executive: ${storeManagerAprovePendingListExecutive.length}");
+      notifyListeners();
+      // print("Notified listeners. Total items executive: ${storeManagerAprovePendingListExecutive.length}");
+
+      // Check list contents after notification
+      if (storeManagerAprovePendingListExecutive.isEmpty) {
+        // print("WARNING: List is still empty after processing");
+      } else {
+        // print("List now contains items. First item: ${storeManagerAprovePendingListExecutive.first.executiveName}");
+      }
+    } catch (e) {
+      print("Error fetching approval pending transfers: $e");
+      print("Error details: ${e.toString()}");
+    }
+  }
+
 
 // FOR ITEM PASSING another page .....
   StockTransferClass? selectedRoutee;
@@ -1471,7 +1656,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "TRANSFER_STATUS": 'Closed',
         });
 
-        for (var item in storeManagerAprovePendingList) {
+        for (var item in storeManagerAprovePendingListRoute) {
           if (item.transferId == transferId) {
             item.transferStatus = "Closed";
             break;
@@ -1532,6 +1717,21 @@ class StoreManagerWebProvider with ChangeNotifier {
     selectedExecutive = executive;
     notifyListeners();
   }
+
+  // for home screen route and executive listing ..
+
+  ///count for Pending & Approved
+
+  int _selectedTabIndex = 0;
+
+  int get selectedTabIndexForTab => _selectedTabIndex;
+
+  void updateTabIndex(int index) {
+    _selectedTabIndex = index;
+    notifyListeners();
+  }
+
+
 
   TextEditingController loadedFiveGallonBottleWareHouseController = TextEditingController();
   TextEditingController unloadedFiveGallonBottleWareHouseController = TextEditingController();

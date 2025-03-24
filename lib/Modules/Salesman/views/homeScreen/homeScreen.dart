@@ -19,11 +19,9 @@ import 'package:riviere/Widgets/PhoneOrdersHeaderSection_Widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/salesManProvider.dart';
 
-class HomeScreen extends StatelessWidget {
-  String userName,route;
-  String addedById;
-  String addedByPhone;
-   HomeScreen({super.key,required this.userName,required this.route,required this.addedById,required this.addedByPhone});
+class HomeScreenForSalesMan extends StatelessWidget {
+  String userName,route,userId,userPhone;
+   HomeScreenForSalesMan({super.key,required this.userName,required this.route,required this.userId,required this.userPhone});
   @override
   Widget build(BuildContext context) {
     int phoneOrderCount = 1;
@@ -71,7 +69,6 @@ class HomeScreen extends StatelessWidget {
 
                                         }
                                         if(salesManPro.buildingsData!.buildings.isNotEmpty){
-                                          print("list data is not empty ");
                                           salesManPro.expandAllBuildings();
                                         }
                                       },
@@ -104,7 +101,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                           Expanded(
                             child: InkWell(
-                              onTap: () => callNext( PhoneOrderScreen(addedByName: userName,addedById: addedById,addedByPhone: addedByPhone,), context),
+                              onTap: () => callNext( PhoneOrderScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,), context),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(
@@ -189,7 +186,7 @@ class HomeScreen extends StatelessWidget {
                         padding: EdgeInsets.only(left: 8.0),
                         child: PhoneordersheadersectionWidgets(),
                       ),
-                      getContentForSelectedCategory(salesHomePro,salesManPro,addedById,userName,addedByPhone,),
+                      getContentForSelectedCategory(salesHomePro,salesManPro,userId,userName,userPhone,),
                     ],
                   ),
                 ),

@@ -22,7 +22,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ServiceAgreementProvider>(
+    return Consumer<ServiceAgreementProviderForSalesMan>(
       builder: (context, provider, child) {
         var height = MediaQuery.of(context).size.height;
         return Scaffold(

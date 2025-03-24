@@ -587,19 +587,7 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                 width: double.infinity,
                 child: Consumer<StoreOperator_provider>(
                   builder: (context, tabProvider, child) {
-                    //
-                    // int closedCount = 0;
-                    // int pendingCount = 0;
-                    // int approvalPendingCount = 0;
-                    // for (var item in value.storeManagerAprovePendingList) {
-                    //   if (item.transferStatus == "Closed") {
-                    //     closedCount++;
-                    //   } else if (item.transferStatus == "Pending") {
-                    //     pendingCount++;
-                    //   } else if (item.transferStatus == "Approval Pending") {
-                    //     approvalPendingCount++;
-                    //   }
-                    // }
+
                     return TabBar(
                       onTap: (index) {
                         tabProvider.updateTabIndex(index);
@@ -1079,9 +1067,10 @@ class RouteListWidget extends StatelessWidget {
   }
 
 
-  void _navigateToScreen(BuildContext context, String routeName, String status) {
+  void _navigateToScreen(BuildContext context, String routeName, String status)async {
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     if (status == "Pending") {
-      // Pending status => RouteScreen_StoreOperator
+      await provider.getStockTransferForRouteStock(routeName);
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -1094,7 +1083,7 @@ class RouteListWidget extends StatelessWidget {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => Dailyfinalclosingscreen(routeName: routeName,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+          builder: (context) => DailyfinalclosingscreenForRoute(routeName: routeName,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
           settings: RouteSettings(arguments: routeName),
         ),
       );
@@ -1144,8 +1133,7 @@ class RouteListWidget extends StatelessWidget {
                             onPressed: () {
                               searchController.clear();
                               FocusScope.of(context).unfocus();
-                              filteredRoutesNotifier.value =
-                                  currentStaffDetails?.staffRoute ?? [];
+                              filteredRoutesNotifier.value = currentStaffDetails?.staffRoute ?? [];
                             },
                           )
                               : SizedBox();
@@ -1194,52 +1182,52 @@ class RouteListWidget extends StatelessWidget {
 
                             return Padding(
                               padding: EdgeInsets.only(bottom: 10),
-                              child: Container(
-                                margin: EdgeInsets.symmetric(horizontal: 12),
-                                width: double.infinity,
-                                height: 53,
-                                padding: EdgeInsets.symmetric(horizontal: 16),
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(12),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.grey.withOpacity(0.10),
-                                      blurRadius: 2,
-                                      offset: Offset(2, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        CircleAvatar(
-                                          radius: 14,
-                                          backgroundColor: const Color(0x26008ED0),
-                                          child: Image.asset(
-                                            "assets/icons/route-03New.png",
-                                            scale: 4,
-                                            color: black0000,
+                              child: InkWell(
+                                onTap: () {
+
+                                  _navigateToScreen(context, routeName, status);
+                                },
+                                child: Container(
+                                  margin: EdgeInsets.symmetric(horizontal: 12),
+                                  width: double.infinity,
+                                  height: 53,
+                                  padding: EdgeInsets.symmetric(horizontal: 16),
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.grey.withOpacity(0.10),
+                                        blurRadius: 2,
+                                        offset: Offset(2, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          CircleAvatar(
+                                            radius: 14,
+                                            backgroundColor: const Color(0x26008ED0),
+                                            child: Image.asset(
+                                              "assets/icons/route-03New.png",
+                                              scale: 4,
+                                              color: black0000,
+                                            ),
                                           ),
-                                        ),
-                                        SizedBox(width: 8),
-                                        FittedBox(
-                                          child: Text_Widget(
-                                            text: routeName,
-                                            fontSize: font14,
-                                            fontweight: FontWeight.w500,
+                                          SizedBox(width: 8),
+                                          FittedBox(
+                                            child: Text_Widget(
+                                              text: routeName,
+                                              fontSize: font14,
+                                              fontweight: FontWeight.w500,
+                                            ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    InkWell(
-                                      onTap: () {
-                                     // value.getTransferDataForRoute(routeName);
-                                        _navigateToScreen(context, routeName, status);
-                                      },
-                                      child: FittedBox(
+                                        ],
+                                      ),
+                                      FittedBox(
                                         child: Text_Widget(
                                           text: status,
                                           fontSize: font14,
@@ -1247,8 +1235,8 @@ class RouteListWidget extends StatelessWidget {
                                           color: statusColor,
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             );
@@ -1431,51 +1419,51 @@ class SalesExecutiveList extends StatelessWidget {
 
                             return Padding(
                               padding: const EdgeInsets.only(bottom: 10),
-                              child: Container(
-                                margin: EdgeInsets.symmetric(horizontal: 12),
-                                width: double.infinity,
-                                height: 53,
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.grey.withOpacity(0.10),
-                                      blurRadius: 2,
-                                      offset: Offset(2, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        CircleAvatar(
-                                          radius: 14,
-                                          backgroundColor: const Color(0x26008ED0),
-                                          child: Image.asset(
-                                            "assets/images/salesExecutiveIcon.png",
-                                            scale: 4,
-                                            color: Colors.black,
+                              child: InkWell(
+                                onTap: () {
+                                  _navigateToScreen(context, status, executive.staffName);
+                                },
+                                child: Container(
+                                  margin: EdgeInsets.symmetric(horizontal: 12),
+                                  width: double.infinity,
+                                  height: 53,
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.grey.withOpacity(0.10),
+                                        blurRadius: 2,
+                                        offset: Offset(2, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          CircleAvatar(
+                                            radius: 14,
+                                            backgroundColor: const Color(0x26008ED0),
+                                            child: Image.asset(
+                                              "assets/images/salesExecutiveIcon.png",
+                                              scale: 4,
+                                              color: Colors.black,
+                                            ),
                                           ),
-                                        ),
-                                        SizedBox(width: 8),
-                                        FittedBox(
-                                          child: Text_Widget(
-                                            text: executive.staffName,
-                                            fontSize: font14,
-                                            fontweight: FontWeight.w500,
+                                          SizedBox(width: 8),
+                                          FittedBox(
+                                            child: Text_Widget(
+                                              text: executive.staffName,
+                                              fontSize: font14,
+                                              fontweight: FontWeight.w500,
+                                            ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                    InkWell(
-                                      onTap: () {
-                                        _navigateToScreen(context, status, executive.staffName);
-                                      },
-                                      child: FittedBox(
+                                        ],
+                                      ),
+                                      FittedBox(
                                         child: Text_Widget(
                                           text: status,
                                           fontSize: font14,
@@ -1483,8 +1471,8 @@ class SalesExecutiveList extends StatelessWidget {
                                           color: statusColor, // Using the dynamic statusColor variable
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             );

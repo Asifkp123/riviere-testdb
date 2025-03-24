@@ -45,23 +45,16 @@ class ReportSalesReport_Screen extends StatelessWidget {
                 ),
               ),
               sizedBoxWT8,
-              StatefulBuilder(
-                  builder: (BuildContext context55, StateSetter setState) {
-                    final TextEditingController dateController = TextEditingController(
-                      text: DateFormat('dd-MM-yyyy').format(DateTime.now()),
-                    );
-                    return Consumer<SalesExecutiveProvider>(
-                      builder: (context57,saleExPro,child) {
-                        return CalenderBoxWithDateSalesReport(
-                        iconColor: blue3F9D,
-                        onDateSelected: (DateTime selectedDate) {
-                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          saleExPro.fetchSalesReportForSe(userId,firstDate,endDate);
-                        },
-                          controller: dateController,);
-                      }
-                    );
+              Consumer<SalesExecutiveProvider>(
+                builder: (context57,saleExPro,child) {
+                  return CalenderBoxWithDateSalesReport(
+                  iconColor: blue3F9D,
+                  onDateSelected: (DateTime selectedDate) {
+                    DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    saleExPro.fetchSalesReportForSe(userId,firstDate,endDate);
+                  },
+                    controller: saleExPro.dateController,);
                 }
               ),
 

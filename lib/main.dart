@@ -60,8 +60,6 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProvider
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-
-import 'Modules/Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
@@ -69,8 +67,6 @@ import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
-import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
@@ -133,7 +129,7 @@ void main() async {
       create: (context) => SalesmenHomescreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceAgreementProvider(),
+      create: (context) => ServiceAgreementProviderForSalesMan(),
     ),
     ChangeNotifierProvider(
       create: (context) => SaleReportScreenProvider(),
@@ -223,7 +219,7 @@ void main() async {
       create: (context) => InventoryProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => ServiceAgreementProvider(),
+      create: (context) => ServiceAgreementProviderForSalesMan(),
     ),
     ChangeNotifierProvider(
       create: (context) => DashboardScreenProviderForBM(),
@@ -382,16 +378,16 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
-             // home: LoginScreen(),
+            // home: LoginScreen(),
             // home: SplashScreenForDriver()
             // home: SalesManagerNavBarScreen(),
             // home: OfferDetails(),
-            //      home:  LoginScreen(),
-            //      home: const LoginScreenForCustomerCare(),
-                 home: const SplashScreen(),
-            //      home: const HomeScreen_CustomerCare(),
-            //    home: SplashScreenForSalesManager(addedById: '', addedByName: '', addedByPhone: '',),
-            //   home: SplashscreenCustomerApp(),
+            // home: SplashScreenForStoreOperator(),
+            // home: HomeScreen_CustomerCare(),
+            // home: SplashScreenForSE(),
+            home: SplashScreenForSalesMan(),
+            // home: SplashScreenForSE(),
+            // home: LoopScreen(),
           );
         });
   }
