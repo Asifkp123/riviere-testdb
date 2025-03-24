@@ -17,14 +17,7 @@ import '../../../Store Operator/views/routeHomeScreen/Widget/LoadedAndUnLoadedLi
 import '../../Controllers/store_manager_web_controller.dart';
 
 class StockTransferPendingStoreWeb extends StatelessWidget {
-  String _formatDate(DateTime date) {
-    return DateFormat('yyyy-MM-dd').format(date);
-  }
 
-  // Time formatting function
-  String _formatTime(DateTime date) {
-    return DateFormat('hh:mm a').format(date);
-  }
 
   const StockTransferPendingStoreWeb({super.key});
 
@@ -70,15 +63,21 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                if (transfer.executiveName != null && transfer.executiveName!.isNotEmpty)
+                                  Text_Widget(
+                                    text: "Executive Name: ${transfer.executiveName}",
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  )
+                                else
+                                  Text_Widget(
+                                    text: "Route No: ${transfer.routeNumber != null && transfer.routeNumber!.isNotEmpty ? transfer.routeNumber : 'N/A'}",
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  ),
+
                                 Text_Widget(
-                                  text: transfer.transferTo!.contains("Route")
-                                      ? transfer.transferTo!
-                                      : transfer.transferTo!,
-                                  fontSize: font16,
-                                  fontweight: wt500,
-                                ),
-                                Text_Widget(
-                                  text: value.formatDate(transfer.addedDate?? 'no Date'),
+                                  text: value.formatDate(transfer.addedDate ?? 'No Date'),
                                   fontSize: font14,
                                   fontweight: wt500,
                                 ),
@@ -96,7 +95,7 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
                                   color: greenB315,
                                 ),
                                 Text_Widget(
-                                  text: value.formatTime(transfer.addedDate?? 'no Time'),
+                                  text: value.formatTime(transfer.addedDate ?? 'No Time'),
                                   fontSize: font14,
                                   fontweight: wt500,
                                   color: grey5454,
@@ -181,13 +180,19 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(
-                                  text: loadedTransfer.transferTo!.contains("Route")
-                                      ? loadedTransfer.transferTo!
-                                      : loadedTransfer.transferTo!,
-                                  fontSize: font16,
-                                  fontweight: wt500,
-                                ),
+                                if (loadedTransfer.executiveName != null && loadedTransfer.executiveName!.isNotEmpty)
+                                  Text_Widget(
+                                    text: "Executive Name: ${loadedTransfer.executiveName}",
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  )
+                                else
+
+                                  Text_Widget(
+                                    text: "Route No: ${loadedTransfer.routeNumber != null && loadedTransfer.routeNumber!.isNotEmpty ? loadedTransfer.routeNumber : 'N/A'}",
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  ),
                                 Text_Widget(
                                   text: value.formatDate(loadedTransfer.addedDate?? 'no Date'),
                                   fontSize: font14,
@@ -330,7 +335,7 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
             ),
 
 
-            // unlose section.......
+            // unlode section.......
             sizedBoxHT15,
             ListView.builder(
               itemCount: value.unloadedOnlyPendingList.length,
@@ -361,13 +366,19 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(
-                                  text: transfer.transferTo!.contains("Route")
-                                      ? transfer.transferTo!
-                                      : transfer.transferTo!,
-                                  fontSize: font16,
-                                  fontweight: wt500,
-                                ),
+                                if (transfer.executiveName != null && transfer.executiveName!.isNotEmpty)
+                                  Text_Widget(
+                                    text: "Executive Name: ${transfer.executiveName}",
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  )
+                                else
+                                  Text_Widget(
+                                    text: "Route No: ${transfer.routeNumber != null && transfer.routeNumber!.isNotEmpty ? transfer.routeNumber : 'N/A'}",
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                  ),
+
                                 Text_Widget(
                                   text: value.formatDate(transfer.addedDate?? 'no Date'),
                                   fontSize: font14,
@@ -443,6 +454,9 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
     callNext(TransferStatusStoreweb(), context);
   }
 }
+
+
+
 
 class StockTransferCard extends StatelessWidget {
   final String routeNumber;

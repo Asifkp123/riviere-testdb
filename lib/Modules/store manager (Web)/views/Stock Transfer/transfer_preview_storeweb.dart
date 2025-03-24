@@ -683,7 +683,7 @@ class AlertBox_ProcessCompletedForStoreManager extends StatelessWidget {
                     child: InkWell(
                       onTap: () {
                         value.addStockTranferStoreManager();
-                        value.getPendingStockTransfers();
+                        value. fetchTransferData();
                         callNextReplacement(HomeScreenHorStoreManagerWeb(), context);
                       },
                       child: Container(
