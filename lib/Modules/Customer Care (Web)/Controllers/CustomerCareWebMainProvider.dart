@@ -815,8 +815,54 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+///fetch offer
+  List<OfferModel> offerslList = [];
+  Future<void> getOffersForCC() async {
+    db
+        .collection("OFFERS")
+        .orderBy("ADDED_DATE", descending: true)
+        .get()
+        .then((value) {
+      print("Fetched ${value.docs.length} offers from Firestore");
+      offerslList.clear();
+      if (value.docs.isNotEmpty) {
+        for (var element in value.docs) {
+          Map<String, dynamic> offer = element.data() as Map<String, dynamic>;
 
+          offerslList.add(OfferModel(element.id, offer["OFFER_REGION"] ?? "",
+              offer["OFFER_IMAGE"] ?? ""));
+        }
+        print("Processed ${offerslList.length} offers");
+      }
+      notifyListeners();
+    }).catchError((error) {
+      print("Error fetching offers: $error");
+    });
+  }
+  TextEditingController titleController=TextEditingController();
+  TextEditingController subtitleController=TextEditingController();
+  Future<void> addInformation() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
 
+    String ?userName= prefs.getString('user_name');
+    String ?phone= prefs.getString('phone');
+    String ?Id= prefs.getString('id');
+    String id=DateTime.now().microsecondsSinceEpoch.toString();
+
+    Map<String,dynamic> map=Map();
+    map["TITLE"]=titleController.text;
+    map["DESCRIPTION"]=subtitleController.text;
+    map["PHOTO"]="";
+    map["ADDED_BY_ID"]=Id;
+    map["ADDED_BY_NAME"]=userName;
+    map["ADDED_BY_PHONE"]=phone;
+    map["ADDED_BY_DATE"]=DateTime.now();
+    map["INFORMATION_FOR"]="";
+    db.collection("INFORMATIONS").doc(id).set(map,SetOptions(merge: true));
+    print("Added info: $map");
+    notifyListeners();
+  }
+///---------------------------------------------------------------------------------------------------------------------------------------------------------
 
   Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type, {String? customerId}) async {
     print("return");

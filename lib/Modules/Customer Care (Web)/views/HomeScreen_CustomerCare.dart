@@ -380,6 +380,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       sizedBoxWT10,
                                       InkWell(
                                         onTap: () {
+                                          carePro.getOffersForCC();
                                           showGeneralDialog(
                                             barrierLabel: "Label",
                                             barrierDismissible: true,
