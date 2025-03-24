@@ -339,7 +339,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
   String _selectedRoute= '';
-  String get selectedRoute => _selectedRoute;
+  // String get selectedRoute => _selectedRoute;
   void updateRoute(String route) {
     _selectedRoute = route;
     notifyListeners();
@@ -944,7 +944,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool _isLoading = true;
   String? _searchQuery;
   String? _selectedRegion = 'Selected Region';
-  String? _selectedRoute = 'Selected Rout';
+  // String? _selectedRoute = 'Selected Rout';
 
   // Getters
   List<ServiceAgreementModel> get extraAgreements => _extraAgreements;
@@ -971,7 +971,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   // Set selected route
   void setSelectedRoute(String? route) {
-    _selectedRoute = route;
+    _selectedRoute = route!;
     notifyListeners();
   }
 
