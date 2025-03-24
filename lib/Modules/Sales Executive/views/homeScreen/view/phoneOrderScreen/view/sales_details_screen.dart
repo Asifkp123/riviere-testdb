@@ -25,6 +25,7 @@ import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../../../controller/serviceAgreementControllerForSE.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class SalesDetailsScreen extends StatelessWidget {
@@ -434,7 +435,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           return InkWell(
                             onTap: () {
                               agreementPro.onCategorySelected("Extra");
-                              // salesmanPro.clearExtraAgreementControllers();
+                              salesmanPro.clearExtraAgreementControllers();
                               callNext(ServiceAgreementSubscreen(customerData: customerData,), context);
                             },
                             child: PrimaryButtonWithIcon_Widget(
@@ -453,84 +454,92 @@ class SalesDetailsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              salesDetailsProvider.showServiveAgreementUpdate == true
-                  ? Column(
-                      children: [
-                        sizedBoxHT15,
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 11, vertical: 23),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(24)),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: "Service Agreement",
-                                    fontSize: 15,
-                                    color: blue3F9D,
-                                    fontweight: wt500,
-                                  ),
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 11, vertical: 6),
-                                    decoration: BoxDecoration(
-                                        border: Border.all(
-                                            color: blue3F9D, width: 0.5),
-                                        borderRadius:
-                                            BorderRadius.circular(11)),
-                                    child: Row(
-                                      children: [
-                                        Image.asset(
-                                          "assets/images/pdf_Img.png",
-                                          scale: 2.3,
-                                        ),
-                                        sizedBoxWT3,
-                                        Text_Widget(
-                                          text: "Download PDF",
-                                          fontSize: 15,
-                                          color: blue3F9D,
-                                          fontweight: wt500,
-                                        ),
-                                      ],
-                                    ),
-                                  )
-                                ],
-                              ),
-                              sizedBoxHT10,
-                              Row(
-                                children: [
-                                  Text_Widget(
-                                    text: "Existing Agreement Upgraded",
-                                    fontSize: 13,
-                                    color: black0000,
-                                    fontweight: wt400,
-                                  ),
-                                  sizedBoxWT5,
-                                  const CircleAvatar(
-                                    radius: 7,
-                                    backgroundColor: greenE100,
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.check,
-                                        size: 10,
-                                        color: whiteFFFF,
-                                      ),
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )
-                  : const SizedBox(),
+                   // Consumer<SalesManProvider>(
+                   //   builder: (context32,salesmanPro,child) {
+                   //     return !salesmanPro.showAgreementPdf?
+                   //       Column(
+                   //        children: [
+                   //          sizedBoxHT15,
+                   //          Container(
+                   //            padding: const EdgeInsets.symmetric(
+                   //                horizontal: 11, vertical: 23),
+                   //            decoration: BoxDecoration(
+                   //                color: whiteFFFF,
+                   //                borderRadius: BorderRadius.circular(24)),
+                   //            child: Column(
+                   //              crossAxisAlignment: CrossAxisAlignment.start,
+                   //              children: [
+                   //                Row(
+                   //                  mainAxisAlignment:
+                   //                      MainAxisAlignment.spaceBetween,
+                   //                  children: [
+                   //                    Text_Widget(
+                   //                      text: "Service Agreement",
+                   //                      fontSize: 15,
+                   //                      color: blue3F9D,
+                   //                      fontweight: wt500,
+                   //                    ),
+                   //                    InkWell(
+                   //                      onTap: (){
+                   //
+                   //                      },
+                   //                      child: Container(
+                   //                        padding: const EdgeInsets.symmetric(
+                   //                            horizontal: 11, vertical: 6),
+                   //                        decoration: BoxDecoration(
+                   //                            border: Border.all(
+                   //                                color: blue3F9D, width: 0.5),
+                   //                            borderRadius:
+                   //                                BorderRadius.circular(11)),
+                   //                        child: Row(
+                   //                          children: [
+                   //                            Image.asset(
+                   //                              "assets/images/pdf_Img.png",
+                   //                              scale: 2.3,
+                   //                            ),
+                   //                            sizedBoxWT3,
+                   //                            Text_Widget(
+                   //                              text: "Download PDF",
+                   //                              fontSize: 15,
+                   //                              color: blue3F9D,
+                   //                              fontweight: wt500,
+                   //                            ),
+                   //                          ],
+                   //                        ),
+                   //                      ),
+                   //                    )
+                   //                  ],
+                   //                ),
+                   //                sizedBoxHT10,
+                   //                Row(
+                   //                  children: [
+                   //                    Text_Widget(
+                   //                      text: "Existing Agreement Upgraded",
+                   //                      fontSize: 13,
+                   //                      color: black0000,
+                   //                      fontweight: wt400,
+                   //                    ),
+                   //                    sizedBoxWT5,
+                   //                    const CircleAvatar(
+                   //                      radius: 7,
+                   //                      backgroundColor: greenE100,
+                   //                      child: Center(
+                   //                        child: Icon(
+                   //                          Icons.check,
+                   //                          size: 10,
+                   //                          color: whiteFFFF,
+                   //                        ),
+                   //                      ),
+                   //                    )
+                   //                  ],
+                   //                ),
+                   //              ],
+                   //            ),
+                   //          ),
+                   //        ],
+                   //      ):const SizedBox();
+                   //   }
+                   // ),
               const CoupenRedeemedContainerWidget(),
               sizedBoxHT16,
               Container(
@@ -816,7 +825,6 @@ class SalesDetailsScreen extends StatelessWidget {
                         );
                       }
                     ),
-
                     Consumer<SalesManProvider>(
                         builder: (context33,salesmanPro,child) {
                         return salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected&&e.salesCount!=0)?
@@ -869,6 +877,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           ):const SizedBox.shrink();
                         }
                     ),
+                    /// extra
                     Consumer<SalesManProvider>(
                         builder: (context33,salesmanPro,child) {
                           return salesmanPro.extraFiveGallonDepositQty!=0||
@@ -894,6 +903,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           ):const SizedBox();
                         }
                     ),
+
                     Consumer<SalesManProvider>(
                         builder: (context23,salesManPro,child) {
                           return salesManPro.extraFiveGallonDepositQty!=0?
@@ -964,6 +974,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           ):const SizedBox.shrink();
                         }
                     ),
+                    /// return
                     Consumer<SalesManProvider>(
                         builder: (context33,salesmanPro,child) {
                           return salesmanPro.fiveGallonReturnDeposit!=0||
@@ -972,7 +983,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               ? Padding(
                                 padding: const EdgeInsets.only(bottom: 8.0,top: 8),
                                 child: Row(
-                                                            children: [
+                                  children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 4),
                                   decoration: BoxDecoration(
@@ -989,6 +1000,7 @@ class SalesDetailsScreen extends StatelessWidget {
                               ):const SizedBox();
                         }
                     ),
+
                     Consumer<SalesManProvider>(
                         builder: (context34,salesmanPro,child) {
                           return salesmanPro.fiveGallonReturnDeposit!=0?Row(
@@ -1067,11 +1079,12 @@ class SalesDetailsScreen extends StatelessWidget {
                           ):const SizedBox.shrink();
                         }
                     ),
+                    /// lost
                     Consumer<SalesManProvider>(
                         builder: (context33,salesmanPro,child) {
                           return salesmanPro.fiveGallonLostDeposit!=0||
-                              salesmanPro.fiveGallonLostFacility!=0||
-                              salesmanPro.getSelectedLostAgreementItems().any((e) => e.saleCount!=0)
+                              salesmanPro.fiveGallonLostFacility!=0
+                              || salesmanPro.getSelectedLostAgreementItems().any((e) => e.saleCount!=0)
                               ? Padding(
                             padding: const EdgeInsets.only(bottom: 8.0,top: 8),
                             child: Row(
@@ -1307,29 +1320,34 @@ class SalesDetailsScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  SecondaryButton_Widget(
-                      width: width / 2.2,
-                      text: 'Cancel Order',
-                      onPressed: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  orderCancellation_ForSaleExecutive(),
-                            ));
-                      }),
-                  Consumer2<SalesManProvider,SalesExecutiveProvider>(
-                    builder: (context32,salesManProvider,salesExPro,child) {
+                  Consumer<SalesManProvider>(
+                    builder: (context15,salesmanPro,child) {
+                      return SecondaryButton_Widget(
+                          width: width / 2.2,
+                          text: 'Cancel Order',
+                          onPressed: () {
+                            salesmanPro.selectedCancelReason="";
+                            salesmanPro.unAvailableReason="";
+                            salesmanPro.selectedCancellationTye("Cancelled");
+                         callNext(OrderCancellationForSalesman(customerData: customerData,), context);
+
+                          });
+                    }
+                  ),
+                  Consumer3<SalesManProvider,SalesExecutiveProvider,ServiceAgreementProviderForSE>(
+                    builder: (context32,salesManProvider,salesExPro,agreementPro,child) {
                       return PrimaryButton_Widget(
                           text: 'Submit',
                           width: width / 2.2,
                           onPressed: () {
+                            agreementPro.updateIndexforinvoice(1);
                             if(salesManProvider.selectedSalePaymentType.isNotEmpty){
-                              // salesManProvider.addDailySales(customerData);
+                              String key = DateTime.now().microsecondsSinceEpoch.toString();
+                              salesManProvider.addDailySales(customerData,key);
                               showConfirmationDialog(context);
                               Future.delayed(const Duration(seconds:2), () {
                                 back(context);
-                                callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData,), context);
+                                callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone), context);
                               });
                             }else{
                               salesExPro.showSnackbar(context, "Please select payment type");

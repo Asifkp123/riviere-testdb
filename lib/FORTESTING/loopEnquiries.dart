@@ -205,8 +205,8 @@ Future<void> addSingleEnquiry(
 
   // Convert the data map keys to match your original function's map
   // Mapping from CSV/JSON format to your Firestore format
-  enquiryMap["NAME"] = enquiryData["name"] ?? "";
-  enquiryMap["PHONE"] = enquiryData["phone"] ?? "";
+  enquiryMap["CUSTOMER_NAME"] = enquiryData["name"] ?? "";
+  enquiryMap["CUSTOMER_PHONE"] = enquiryData["phone"] ?? "";
   enquiryMap["EMAIL_ID"] = enquiryData["email"] ?? "";
 
   // Handle boolean conversions
@@ -228,7 +228,7 @@ Future<void> addSingleEnquiry(
   // Location information
   enquiryMap["REGION"] = region;
   enquiryMap["REGION_ID"] = regionId;
-  enquiryMap["ROUTE"] = route;
+  enquiryMap["ROUTE_NUMBER"] = route;
   enquiryMap["STREET_NAME"] = enquiryData["street_name"] ?? "";
   enquiryMap["MAIN_ROAD"] = enquiryData["main_road"] ?? "";
   enquiryMap["LAND_MARK"] = enquiryData["landmark"] ?? "";
@@ -334,7 +334,7 @@ Future<void> addSingleEnquiry(
 
   customerMap["REGION"] = region;
   customerMap["REGION_ID"] = regionId;
-  customerMap["ROUTE"] = route;
+  customerMap["ROUTE_NUMBER"] = route;
   customerMap["STREET_NAME"] = enquiryData["street_name"] ?? "";
   customerMap["MAIN_ROAD"] = enquiryData["main_road"] ?? "";
   customerMap["LAND_MARK"] = enquiryData["landmark"] ?? "";

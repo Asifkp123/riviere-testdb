@@ -1,9 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Widgets/AlertBoxes/alertBox_OrderCancellation.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -11,15 +14,16 @@ import 'package:riviere/Widgets/costomerCanceled_Widget.dart';
 import 'package:riviere/Widgets/customerUnavailable_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../models/customerDetailsModel.dart';
 
-class orderCancellation_ForSaleExecutive extends StatefulWidget {
-  const orderCancellation_ForSaleExecutive({super.key});
 
+class OrderCancellationForSalesman extends StatefulWidget {
+  CustomerDetailsModel customerData;
+   OrderCancellationForSalesman({super.key,required this.customerData});
   @override
-  State<orderCancellation_ForSaleExecutive> createState() => _orderCancellation_ForSaleExecutiveState();
+  State<OrderCancellationForSalesman> createState() => _OrderCancellationForSalesmanState();
 }
-
-class _orderCancellation_ForSaleExecutiveState extends State<orderCancellation_ForSaleExecutive> {
+class _OrderCancellationForSalesmanState extends State<OrderCancellationForSalesman> {
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -58,18 +62,29 @@ class _orderCancellation_ForSaleExecutiveState extends State<orderCancellation_F
               ],
             ),
             sizedBoxHT10,
-            TabBar(
-              unselectedLabelColor: grey5454,
-              labelColor: blue8ED0,
-              indicatorColor: blue8ED0,
-              indicatorWeight: width/95,
-              tabs: [
-                Tab(text: 'Customer Canceled'),
-                Tab(text: 'Customer Unavailable'),
-              ],
-              indicatorSize: TabBarIndicatorSize.tab,
+            Consumer<SalesManProvider>(
+              builder: (context21,salesmanPro,child) {
+                return TabBar(
+                  unselectedLabelColor: grey5454,
+                  labelColor: blue8ED0,
+                  indicatorColor: blue8ED0,
+                  indicatorWeight: width/95,
+                  onTap: (index){
+                    if(index==0){
+                      salesmanPro.selectedCancellationTye("Cancelled");
+                    }else{
+                      salesmanPro.selectedCancellationTye("Unavailable");
+                    }
+                  },
+                  tabs: const [
+                    Tab(text: 'Customer Cancelled'),
+                    Tab(text: 'Customer Unavailable'),
+                  ],
+                  indicatorSize: TabBarIndicatorSize.tab,
+                );
+              }
             ),
-            Expanded(
+            const Expanded(
               child: TabBarView(
                 children: [
                   CustomerCanceledWidget(),
@@ -99,15 +114,23 @@ class _orderCancellation_ForSaleExecutiveState extends State<orderCancellation_F
               ),
             ),
             sizedBoxWT10,
-            PrimaryButton_Widget(text: 'Continue', onPressed: () {
-              showDialog(
-                context: context,
-                builder: (BuildContext context) {
-                  return const AlertBoxOrderCancellation();
+            Consumer<SalesManProvider>(
+              builder: (context32,salesmanPro,child) {
+                return PrimaryButton_Widget(text: 'Continue',
+                  onPressed: () {
+                    showDialog(
+                      barrierDismissible:true,
+                      context: context,
+                      builder: (BuildContext context25) {
+                        return  OrderCancellationConfirmation(customerData: widget.customerData,);
+                      },
+                    );
+
+
                 },
-              );
-            },
-              width: width/2.25,height: height/20.5,textColor: whiteFFFF,),
+                  width: width/2.25,height: height/20.5,textColor: whiteFFFF,);
+              }
+            ),
           ],
         ),
       ),

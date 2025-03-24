@@ -227,14 +227,15 @@ class AuthProviderForSalesMan with ChangeNotifier {
        staffRegionId= map["STAFF_REGION_ID"]??"";
       prefs.setString('userId', staffId);
       prefs.setString('userName', staffName);
+      prefs.setString('region', staffRegion);
+      prefs.setString('regionId', staffRegionId);
       if (map.containsKey('STAFF_ROUTE')) {
         List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
         if (staffRouteList.isNotEmpty) {
           staffRoute = staffRouteList.first.toString();
-
         }
       }
-
+      prefs.setString('route', staffRoute);
       switch(packageName){
         case "com.spine.salesman":
           // salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
@@ -246,6 +247,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
           salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
           salesmanHomeProvider.toggleModeBuildingList();
+          salesManProvider.fetchPetBottlesAndTissue();
           salesManProvider.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
           callNextReplacement(NavBarScreen(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId, route: staffRoute,), context);
           break;

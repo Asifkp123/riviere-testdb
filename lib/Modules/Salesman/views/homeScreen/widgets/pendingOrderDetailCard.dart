@@ -15,6 +15,7 @@ import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
+import '../../../controllers/salesmanHomeScreenController.dart';
 import '../../../widgets/completedSalesDetails.dart';
 
 class PendingOrderDetailCard extends StatelessWidget {
@@ -32,34 +33,88 @@ class PendingOrderDetailCard extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Consumer<SalesManProvider>(
-      builder: (context12,salesmanPro,child) {
+    return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+      builder: (context12,salesmanPro,salesmanHomePro,child) {
         return InkWell(
-          onTap: ()  {
-            salesmanPro.toggleDismiss();
-            if (!salesmanPro.customerDetailsLoading) {
-              salesmanPro.clearSaleDetailsControllers();
-              salesmanPro.customerDetailsLoader(true); // Set loading to true
-              salesmanPro.getCustomerDetails(items.customerId).then((customerDetailsModel) {
-                salesmanPro.customerDetailsLoader(false); // Set loading to false after completion
-                if (customerDetailsModel != null) {
-                  salesmanPro.showOtherProducts(customerDetailsModel);
-                  salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                  salesmanPro.showDSRSaleCount=customerDetailsModel.dsrBottles;
-                  callNext(SalesDetailsScreen(customerData: customerDetailsModel,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Customer details not found'))
-                  );
-                }
-              }).catchError((error) {
-                salesmanPro.customerDetailsLoader(false); // Set loading to false on error
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error: ${error.toString()}'))
-                );
-              });
-            } else {
+          onTap: () async {
+            if (salesmanPro.customerDetailsLoading) {
               showCustomSnackBar(context);
+              return;
+            }
+
+            salesmanPro.customerDetailsLoader(true); // Set loading state
+            salesmanPro.toggleDismiss();
+
+            try {
+              switch (salesmanHomePro.selectedStatusCategory) {
+                case "Pending":
+                  salesmanPro.clearExtraAgreementControllers();
+                  salesmanPro.clearReturnControllers();
+                  salesmanPro.clearLostControllers();
+                  salesmanPro.clearCancelAgreement();
+                  salesmanPro.clearSaleDetailsControllers();
+                  salesmanPro.notifyAgreementPdf(false);
+
+                  var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
+                  if (customerDetailsModel != null) {
+                    salesmanPro.showOtherProducts(customerDetailsModel);
+                    salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                    salesmanPro.notifySalesShowCount(customerDetailsModel);
+
+                    callNext(
+                      SalesDetailsScreen(
+                        customerData: customerDetailsModel,
+                        addedByPhone: addedByPhone,
+                        addedById: addedById,
+                        addedByName: addedByName,
+                      ),
+                      context,
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Customer details not found')),
+                    );
+                  }
+                  break;
+
+                case "Completed":
+                  var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
+                  if (customerDetailsModel != null) {
+                    DateTime firstDate = DateTime(
+                      salesmanPro.salesManHomeDateTime.year,
+                      salesmanPro.salesManHomeDateTime.month,
+                      salesmanPro.salesManHomeDateTime.day,
+                    );
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                    callNext(
+                      CompletedSalesDetailsScreen(
+                        addedByPhone: addedByPhone,
+                        addedById: addedById,
+                        addedByName: addedByName,
+                        customerData: customerDetailsModel,
+                      ),
+                      context,
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Customer details not found')),
+                    );
+                  }
+                  break;
+
+                default:
+                  await salesmanPro.fetchCustomerAndCancelledDetails(
+                    context, items.customerId, addedByPhone, addedById, addedByName,
+                  );
+                  break;
+              }
+            } catch (error) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Error: ${error.toString()}')),
+              );
+            } finally {
+              salesmanPro.customerDetailsLoader(false); // Ensure loader resets
             }
           },
           child: Container(
@@ -357,7 +412,7 @@ class CompleteOrderDetailCard extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        callNext(CompletedSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+        // callNext(CompletedSalesDetailsScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, customerData: null,), context);
       },
       child: Container(
         width: double.infinity,
@@ -426,36 +481,7 @@ class CompleteOrderDetailCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                // Spacer(),
-                // if (isFromSalesmanRoute)
-                //   Container(
-                //     padding: EdgeInsets.symmetric(horizontal: 7),
-                //     height: 30,
-                //     decoration: BoxDecoration(
-                //         color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-                //     child: Row(
-                //       children: [
-                //         Image.asset("assets/icons/updateTimeIcon.png"),
-                //         sizedBoxWT5,
-                //         Center(
-                //           child: Text_Widget(
-                //             text: "12.30",
-                //             fontSize: 10,
-                //             fontweight: FontWeight.w400,
-                //           ),
-                //         )
-                //       ],
-                //     ),
-                //   )
-                // else
-                //   Consumer<SalesmenHomescreenController>(
-                //     builder: (context, ref, child) {
-                //       return ref.isUpdateDeliveryTime == true &&
-                //               customerName == 'Customer Name 1'
-                //           ? EditDeliveryTimeButton()
-                //           : UpdateDeliveryTimeButton();
-                //     },
-                //   ),
+
               ],
             ),
             Row(
@@ -512,7 +538,7 @@ class CancelOrderDetailCard extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        callNext(CancelSalesDetailsScreenForBuilding(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+        // callNext(CancelSalesDetailsScreenForBuilding(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
       },
       child: Container(
         width: double.infinity,

@@ -179,10 +179,10 @@ class RouteScreen_StoreOperator extends StatelessWidget {
 
                      Bottlestatus_Widget(
                         showDamagedSection: true,
-                        title: '5 Gallon Bottles - 34',
+                        title: '5 Gallon Bottles',
                          filledCount: '$loadedFiveGallon',
                          emptyCount: '$loadedEmptyFiveGallon',
-                        damagedCount: '13'
+                        damagedCount: '0'
                     ),
 
                     sizedBoxHT15,
@@ -328,8 +328,8 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                             Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => Route_ForStoreOperator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-                                    routeName: "Route -108",
+                                  builder: (context) => DetailsPageStockTransfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                                  executivename: routeName,
                                   ),
                                 ));
                           }),

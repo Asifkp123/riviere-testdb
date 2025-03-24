@@ -17,11 +17,11 @@ import '../views/shareToDriverScreen.dart/shareToDriverScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-class CompactModePendingDeliveryCardList extends StatelessWidget {
+class BuildingWithFloorsCardList extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   CompactModePendingDeliveryCardList({Key? key,required this.addedById,required this.addedByName,required this.addedByPhone}) : super(key: key,);
+   BuildingWithFloorsCardList({Key? key,required this.addedById,required this.addedByName,required this.addedByPhone}) : super(key: key,);
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +51,7 @@ class CompactModePendingDeliveryCardList extends StatelessWidget {
                 const Text_Widget(text: "All orders have been successfully completed", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
                 sizedBoxHT15,
               ],
-            ):
+            ):salesHomePro.selectedStatusCategory=="Completed"?
             Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -61,6 +61,20 @@ class CompactModePendingDeliveryCardList extends StatelessWidget {
                 const Text_Widget(text: "No Orders Completed!", fontSize: 13,fontweight: FontWeight.w500,),
                 sizedBoxHT5,
                 const Text_Widget(text: "You haven't completed any orders yet.", fontSize: 11,fontweight: FontWeight.w400,color: grey5454,),
+                sizedBoxHT15,
+              ],
+            ):Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CircleAvatar(
+                  backgroundColor: Colors.white,
+                  radius: 32,
+                  child: Image.asset("assets/images/Vector (5).png",scale: 4,),
+                ),
+                sizedBoxHT10,
+                const Text_Widget(text: "No Orders Cancelled!", fontSize: 13,fontweight: FontWeight.w500,),
+                sizedBoxHT5,
                 sizedBoxHT15,
               ],
             ),

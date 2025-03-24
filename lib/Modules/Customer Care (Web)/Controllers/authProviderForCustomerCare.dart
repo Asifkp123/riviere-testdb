@@ -6,6 +6,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../views/HomeScreen_CustomerCare.dart';
+
 class AuthProviderForCustomerCare with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final TextEditingController mobileController = TextEditingController();
@@ -223,7 +225,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
         if (context.mounted) {
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (context) => CashierSearchscreen()),
+            MaterialPageRoute(builder: (context) => HomeScreen_CustomerCare()),
           );
         }
       } catch (e) {

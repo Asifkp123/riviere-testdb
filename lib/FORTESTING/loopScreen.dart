@@ -29,8 +29,8 @@ class _LoopScreenState extends State<LoopScreen> {
       data.add({
         "ENQUIRY_ID": "EN$timestamp",
         "CUSTOMER_ID": "CT$timestamp",
-        "NAME": "User $i",
-        "PHONE": "12345678${i.toString().padLeft(2, '0')}",
+        "CUSTOMER_NAME": "User $i",
+        "CUSTOMER_PHONE": "12345678${i.toString().padLeft(2, '0')}",
         "EMAIL": "user$i@example.com",
         "BACHELOR": i % 2 == 0 ? "YES" : "NO",
         "EXISTING_CUSTOMER": i % 3 == 0 ? "YES" : "NO",
@@ -505,7 +505,7 @@ Future<void> bulkAddEnquiriesToFirestore(
       // Add data to the batch
       batch.set(docRef, {
         ...updatedEnquiry, // Spread the updated enquiry data
-        'ROUTE': currentRoute,
+        'ROUTE_NUMBER': currentRoute,
         'REGION': currentRegion,
         'REGION_ID': currentRegionId,
         'loggedInUserName': loggedInUserName,
@@ -517,7 +517,7 @@ Future<void> bulkAddEnquiriesToFirestore(
 
       batch.set(customerRef, {
         ...updatedEnquiry, // Spread the updated enquiry data
-        'ROUTE': currentRoute,
+        'ROUTE_NUMBER': currentRoute,
         'REGION': currentRegion,
         'REGION_ID': currentRegionId,
         'loggedInUserName': loggedInUserName,

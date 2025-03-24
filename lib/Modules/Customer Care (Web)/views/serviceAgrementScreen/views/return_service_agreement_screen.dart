@@ -10,20 +10,22 @@ import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/cus
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Controllers/CustomerCareWebMainProvider.dart';
+import '../../../modalClass/modals.dart';
+
 class ReturnServiceAgreementScreen extends StatelessWidget {
   const ReturnServiceAgreementScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<HomeScreenProvider>(context);
+    final extraProvider = Provider.of<CustomerCareWebMainProvider>(context);
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
     double baseFontSize = (screenWidth / 1920) * 15;
     double baseIconSize = (screenWidth / 1920) * 20;
     double basePadding = (screenWidth / 1920) * 10;
-    return Stack(
-      children: [
-        Column(
+    return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -308,299 +310,135 @@ class ReturnServiceAgreementScreen extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(
+            const SizedBox(
               height: 30,
             ),
             Flexible(
               fit: FlexFit.tight,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal, // Enable horizontal scrolling
-                child: Consumer<MainProvider>(
-                  builder: (context, val, _) {
-                    final headings = [
-                      "SL.No",
-                      "Emirates",
-                      "Route",
-                      "Date",
-                      "Time",
-                      "Customer Type",
-                      "Customer Name",
-                      "Customer ID",
-                      "Mobile Number",
-                      "DSR",
-                      "Product Type",
-                      "Return",
-                      "SalesMan",
-                      "Sale Type",
-                      "Amount",
-                      "Remarks",
-                      "Pdf"
-                    ];
-
-                    final rowData = [
-                      [
-                        "1",
-                        "Dubai",
-                        "102",
-                        "08/12/2024",
-                        "10:30 AM",
-                        "Residence Customer",
-                        "Salman",
-                        "125482",
-                        "5",
-                        "9801584562",
-                        "5 Gallon Bottle",
-                        "2",
-                        "Abdul Azeez",
-                        "Deposit",
-                        "13 AED",
-                        "---------------",
-                        "Download",
-                      ],
-                      [
-                        "2",
-                        "Dubai",
-                        "102",
-                        "08/12/2024",
-                        "10:30 AM",
-                        "Residence Customer",
-                        "Salman",
-                        "125482",
-                        "5",
-                        "9801584562",
-                        "5 Gallon Bottle",
-                        "2",
-                        "Abdul Azeez",
-                        "Deposit",
-                        "13 AED",
-                        "---------------",
-                        "Download",
-                      ],
-                      [
-                        "3",
-                        "Dubai",
-                        "102",
-                        "08/12/2024",
-                        "10:30 AM",
-                        "Residence Customer",
-                        "Salman",
-                        "125482",
-                        "5",
-                        "9801584562",
-                        "5 Gallon Bottle",
-                        "2",
-                        "Abdul Azeez",
-                        "Deposit",
-                        "13 AED",
-                        "---------------",
-                        "Download",
-                      ],
-                      [
-                        "4",
-                        "Dubai",
-                        "102",
-                        "08/12/2024",
-                        "10:30 AM",
-                        "Residence Customer",
-                        "Salman",
-                        "125482",
-                        "5",
-                        "9801584562",
-                        "5 Gallon Bottle",
-                        "2",
-                        "Abdul Azeez",
-                        "Deposit",
-                        "13 AED",
-                        "---------------",
-                        "Download",
-                      ],
-                      [
-                        "5",
-                        "Dubai",
-                        "102",
-                        "08/12/2024",
-                        "10:30 AM",
-                        "Residence Customer",
-                        "Salman",
-                        "125482",
-                        "5",
-                        "9801584562",
-                        "5 Gallon Bottle",
-                        "2",
-                        "Abdul Azeez",
-                        "Deposit",
-                        "13 AED",
-                        "---------------",
-                        "Download",
-                      ],
-                      [
-                        "6",
-                        "Dubai",
-                        "102",
-                        "08/12/2024",
-                        "10:30 AM",
-                        "Residence Customer",
-                        "Salman",
-                        "125482",
-                        "5",
-                        "9801584562",
-                        "5 Gallon Bottle",
-                        "2",
-                        "Abdul Azeez",
-                        "Deposit",
-                        "13 AED",
-                        "---------------",
-                        "Download",
-                      ],
-                      [
-                        "7",
-                        "Dubai",
-                        "102",
-                        "08/12/2024",
-                        "10:30 AM",
-                        "Residence Customer",
-                        "Salman",
-                        "125482",
-                        "5",
-                        "9801584562",
-                        "5 Gallon Bottle",
-                        "2",
-                        "Abdul Azeez",
-                        "Deposit",
-                        "13 AED",
-                        "---------------",
-                        "Download",
-                      ],
-                      [
-                        "8",
-                        "Dubai",
-                        "102",
-                        "08/12/2024",
-                        "10:30 AM",
-                        "Residence Customer",
-                        "Salman",
-                        "125482",
-                        "5",
-                        "9801584562",
-                        "5 Gallon Bottle",
-                        "2",
-                        "Abdul Azeez",
-                        "Deposit",
-                        "13 AED",
-                        "---------------",
-                        "Download",
-                      ],
-                      [
-                        "9",
-                        "Dubai",
-                        "102",
-                        "08/12/2024",
-                        "10:30 AM",
-                        "Residence Customer",
-                        "Salman",
-                        "125482",
-                        "5",
-                        "9801584562",
-                        "5 Gallon Bottle",
-                        "2",
-                        "Abdul Azeez",
-                        "Deposit",
-                        "13 AED",
-                        "---------------",
-                        "Download",
-                      ],
-                      [
-                        "10",
-                        "Dubai",
-                        "102",
-                        "08/12/2024",
-                        "10:30 AM",
-                        "Residence Customer",
-                        "Salman",
-                        "125482",
-                        "5",
-                        "9801584562",
-                        "5 Gallon Bottle",
-                        "2",
-                        "Abdul Azeez",
-                        "Deposit",
-                        "13 AED",
-                        "---------------",
-                        "Download",
-                      ],
-                      [
-                        "11",
-                        "Dubai",
-                        "102",
-                        "08/12/2024",
-                        "10:30 AM",
-                        "Residence Customer",
-                        "Salman",
-                        "125482",
-                        "5",
-                        "9801584562",
-                        "5 Gallon Bottle",
-                        "2",
-                        "Abdul Azeez",
-                        "Deposit",
-                        "13 AED",
-                        "---------------",
-                        "Download",
-                      ],
-                    ];
-
-                    final List<TableRow> dataRows = [];
-                    for (int index = 0; index < rowData.length; index++) {
-                      dataRows.add(
-                        _buildTableRow(
-                          context,
-                          rowData[index],
-                          isHeading: false,
-                          isOddRow: index % 2 == 1,
-                        ),
-                      );
-                    }
-
-                    return SingleChildScrollView(
-                      scrollDirection: Axis.vertical,
-                      child: Table(
-                        border: const TableBorder.symmetric(
-                          borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(10),
-                              topRight: Radius.circular(10)),
-                          inside:
-                              BorderSide(color: Colors.transparent, width: 1),
-                        ),
-                        columnWidths: {
-                          for (int i = 0; i < headings.length; i++)
-                            i: const FixedColumnWidth(150),
-                        },
-                        children: [
-                          _buildTableRow(context, headings, isHeading: true),
-                          ...dataRows, // Data rows
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
+              child : _buildAgreementsTable(extraProvider.returnAgreements),
             ),
           ],
+        );
+  }
+  Widget _buildAgreementsTable(List<ServiceAgreementModel> agreements) {
+
+    final headings = [
+      "SL.No",
+      "Emirates",
+      "Route",
+      "Date",
+      "Time",
+      "Customer Type",
+      "Customer Name",
+      "Customer ID",
+      "Mobile Number",
+      "DSR",
+      "Product Type",
+      "Return",
+      "SalesMan",
+      "Sale Type",
+      "Amount",
+      "Remarks",
+      "Pdf"
+    ];
+
+    return WillPopScope(
+      onWillPop: () async => false,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.vertical,
+          child: Table(
+            border: const TableBorder.symmetric(
+              borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(10),
+                  topRight: Radius.circular(10)),
+              inside: BorderSide(color: Colors.transparent, width: 1),
+            ),
+            columnWidths: {
+              for (int i = 0; i < headings.length; i++)
+                i: const FixedColumnWidth(150),
+            },
+            children: [
+              _buildTableRow(headings, isHeading: true),
+              ...List.generate(agreements.length, (index) {
+                final agreement = agreements[index];
+
+
+                final DateTime dateTime = DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
+
+
+                final String formattedDate = "${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}";
+                String formattedTime = "";
+                int hour = dateTime.hour;
+                String period = hour >= 12 ? "PM" : "AM";
+                hour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
+                formattedTime = "$hour:${dateTime.minute.toString().padLeft(2, '0')} $period";
+
+
+                String productType = "";
+                String extraQuantity = "";
+
+                if (agreement.fiveGallonBottle != null) {
+                  productType = "5 Gallon Bottle";
+                  extraQuantity = agreement.fiveGallonBottle!["QUANTITY"]?.toString() ?? "";
+                } else if (agreement.products != null && agreement.products!.isNotEmpty) {
+
+                  final firstProductKey = agreement.products!.keys.first;
+                  productType = firstProductKey;
+                  extraQuantity = agreement.products![firstProductKey]["QUANTITY"]?.toString() ?? "";
+                }
+
+                String saleType = "";
+                if (agreement.fiveGallonBottle != null) {
+                  final int deposit = agreement.fiveGallonBottle!["DEPOSIT"] ?? 0;
+                  final int facility = agreement.fiveGallonBottle!["FACILITY"] ?? 0;
+
+                  if (deposit > 0 && facility > 0) {
+                    saleType = "DEPOSIT, FACILITY";
+                  } else if (deposit > 0) {
+                    saleType = "DEPOSIT";
+                  } else if (facility > 0) {
+                    saleType = "FACILITY";
+                  }
+                }
+
+
+                final List<String> rowData = [
+                  (index + 1).toString(),
+                  agreement.region,
+                  agreement.route,
+                  formattedDate,
+                  formattedTime,
+                  agreement.customerType,
+                  agreement.customerName,
+                  agreement.customerId,
+                  agreement.customerPhone,
+                  agreement.dsrBottle.toString(), // DSR field
+                  productType,
+                  extraQuantity,
+                  agreement.addedByName,
+                  saleType, // Sale Type
+                  "${agreement.totalPrice} AED",
+                  "", // Remarks field
+                  "Download"
+                ];
+
+                return _buildTableRow(rowData, isHeading: false, isOddRow: index % 2 == 1);
+              }),
+            ],
+          ),
         ),
-        Container(
-          child: Center(),
-        )
-      ],
+      ),
     );
   }
 }
 
 TableRow _buildTableRow(
-  context,
-  List<String> cells, {
-  required bool isHeading,
-  bool isOddRow = false,
-}) {
+    List<String> cells, {
+      required bool isHeading,
+      bool isOddRow = false,
+    }) {
   return TableRow(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.only(
@@ -612,41 +450,41 @@ TableRow _buildTableRow(
       Widget content;
       cell == 'Download'
           ? content = Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                decoration: BoxDecoration(
-                    color: blue8ED0, borderRadius: BorderRadius.circular(10)),
-                alignment: Alignment.center,
-                padding:
-                    const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-                child: Text(
-                  'Download',
-                  textAlign: TextAlign.center,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                    fontWeight: wt500,
-                    fontSize: font12,
-                    color: whiteFFFF,
-                  ),
-                ),
-              ),
-            )
+        alignment: Alignment.centerLeft,
+        child: Container(
+          decoration: BoxDecoration(
+              color: blue8ED0, borderRadius: BorderRadius.circular(10)),
+          alignment: Alignment.center,
+          padding:
+          const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+          child: Text(
+            'Download',
+            textAlign: TextAlign.center,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.poppins(
+              fontWeight: wt500,
+              fontSize: font12,
+              color: whiteFFFF,
+            ),
+          ),
+        ),
+      )
           : content = Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-              child: Text(
-                cell,
-                textAlign: TextAlign.center,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(
-                  fontWeight: wt500,
-                  fontSize: font12,
-                  color: black1111,
-                ),
-              ),
-            );
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+        child: Text(
+          cell,
+          textAlign: TextAlign.center,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.poppins(
+            fontWeight: wt500,
+            fontSize: font12,
+            color: black1111,
+          ),
+        ),
+      );
 
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),

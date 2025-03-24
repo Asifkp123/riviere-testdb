@@ -307,12 +307,13 @@ class NavBar_storeOparator extends StatelessWidget {
                 children: [
                   InkWell(
                     onTap: () {
-
+                       value.getNotification();
                       callNext(NotificationScreen_StoreOperator(), context);
                     },
                     child: const Icon(
                       Icons.notifications_outlined,
                       color: blue3F9D,
+                      size: 32,
                     ),
                   ),
                   Positioned(

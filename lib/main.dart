@@ -67,6 +67,7 @@ import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
@@ -342,9 +343,10 @@ void main() async {
       create: (context) => SalesManagerMainProvider(),
     ),
     ChangeNotifierProxyProvider<SalesExecutiveProvider, SalesManProvider>(
-      create: (context) => SalesManProvider(context.read<SalesExecutiveProvider>()),
+      create: (context) =>
+          SalesManProvider(context.read<SalesExecutiveProvider>()),
       update: (context, salesExecutiveProvider, previous) =>
-      previous!..update(salesExecutiveProvider),
+          previous!..update(salesExecutiveProvider),
     ),
 
     ChangeNotifierProvider(

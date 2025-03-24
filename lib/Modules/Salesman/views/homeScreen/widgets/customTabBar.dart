@@ -48,7 +48,7 @@ class CustomTabBar extends StatelessWidget {
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
-                    salesmanPro.updateHomeDate(formattedDate);
+                    salesmanPro.updateHomeDate(formattedDate,day);
                     salesmanPro.fetchRequiredBottlesForPendingBuilding(firstDate,endDate);
                   },
                   backgroundColor: homeProvider.selectedStatusCategory == "Pending"
@@ -75,7 +75,7 @@ class CustomTabBar extends StatelessWidget {
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
-                    salesmanPro.updateHomeDate(formattedDate);
+                    salesmanPro.updateHomeDate(formattedDate,day);
                     salesmanPro.fetchRequiredBottlesForCompleteBuilding(firstDate,endDate);
                   },
                   backgroundColor: homeProvider.selectedStatusCategory == "Completed"
@@ -94,9 +94,17 @@ class CustomTabBar extends StatelessWidget {
                   text: "Cancelled",
                   fontSize: font12,
                   text1: listLength,
-                  onPressed: () {
+                  onPressed: () async {
                     homeProvider.selectCategory("Cancelled");
                     onCategorySelected("Cancelled");
+                    homeProvider.toggleModeBuildingList();
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                    String formattedDate = DateFormat('E,dd MMM').format(firstDate);
+                    salesmanPro.updateHomeDate(formattedDate,day);
+                    await salesmanPro.fetchCancelledForBuilding(firstDate, endDate);
+
                   },
                   backgroundColor: homeProvider.selectedStatusCategory == "Cancelled"
                       ? blue3F9D
