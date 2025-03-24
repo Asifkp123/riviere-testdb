@@ -817,8 +817,21 @@ notifyAgreementPdf(bool value){
   isAgreementGenerated=value;
   notifyListeners();
 }
-/// important part of salesman
 
+   List<String> selectedPaymentTypes = [];
+   Map<String, TextEditingController> paymentControllers = {};
+   void togglePaymentSelection(String value) {
+     if (selectedPaymentTypes.contains(value)) {
+       selectedPaymentTypes.remove(value);
+       paymentControllers.remove(value);
+     } else {
+       selectedPaymentTypes.add(value);
+       paymentControllers[value] = TextEditingController();
+     }
+     notifyListeners();
+   }
+
+/// important part of salesman
    Future<void> addDailySales(CustomerDetailsModel customerData, String key) async {
      try {
        final userData = await getUserData();

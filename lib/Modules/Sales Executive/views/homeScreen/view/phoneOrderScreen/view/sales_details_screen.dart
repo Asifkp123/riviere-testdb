@@ -38,7 +38,6 @@ class SalesDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final salesDetailProvider = Provider.of<SalesExecutiveProvider>(context);
-    final salesDetailsProvider = Provider.of<CreatephoneorderscreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -659,115 +658,47 @@ class SalesDetailsScreen extends StatelessWidget {
                 ),
               ),
               sizedBoxHT16,
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 13),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(23),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Row(
+              Consumer<SalesManProvider>(
+                builder: (context, salesmanPro, child) {
+                  return Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text_Widget(
-                          text: 'Payment Type ',
-                          fontSize: font16,
-                          fontweight: wt500,
+                        GridView.count(
+                          shrinkWrap: true,
+                          crossAxisCount: 2,
+                          childAspectRatio: 3.5,
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            buildPaymentCheckbox(context, salesmanPro, 'Cash'),
+                            buildPaymentCheckbox(context, salesmanPro, 'Card'),
+                            buildPaymentCheckbox(context, salesmanPro, 'Credit'),
+                            buildPaymentCheckbox(context, salesmanPro, 'Coupon'),
+                          ],
                         ),
+
+                        // Show TextFormFields only when multiple items are selected
+                        if (salesmanPro.selectedPaymentTypes.length > 1)
+                          Column(
+                            children: salesmanPro.selectedPaymentTypes.map((payment) {
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 8.0),
+                                child: TextFormField(
+                                  controller: salesmanPro.paymentControllers[payment],
+                                  decoration: InputDecoration(
+                                    labelText: "$payment Amount",
+                                    border: OutlineInputBorder(),
+                                  ),
+                                  keyboardType: TextInputType.number,
+                                ),
+                              );
+                            }).toList(),
+                          ),
                       ],
                     ),
-                    sizedBoxHT20,
-                    Consumer<MainProvider>(builder: (context55, value, child) {
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Consumer<SalesManProvider>(
-                            builder: (context32,salesmanPro,child) {
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: <Widget>[
-                                      Transform.scale(
-                                        scale: 1.2,
-                                        child: Radio<String>(
-                                          value: 'Cash',
-                                          activeColor: blue8ED0,
-                                          groupValue: salesmanPro.selectedSalePaymentType,
-                                          onChanged: salesmanPro.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Cash',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                        color: grey5454,
-                                      ),
-                                      sizedBoxWT20,
-                                      Transform.scale(
-                                        scale: 1.2,
-                                        child: Radio<String>(
-                                          value: 'Credit',
-                                          activeColor: blue8ED0,
-                                          groupValue: salesmanPro.selectedSalePaymentType,
-                                          onChanged: salesmanPro.setSelectedValue,
-                                        ),
-                                      ),
-                                      Text_Widget(
-                                        text: 'Credit',
-                                        fontSize: font14,
-                                        fontweight: wt600,
-                                        color: grey5454,
-                                      ),
-                                    ],
-                                  ),
-                                Row(
-                                 children: [
-                                   Transform.scale(
-                                     scale: 1.2,
-                                     child: Radio<String>(
-                                       value: 'Card',
-                                       activeColor: blue8ED0,
-                                       groupValue: salesmanPro.selectedSalePaymentType,
-                                       onChanged: salesmanPro.setSelectedValue,
-                                     ),
-                                   ),
-                                   Text_Widget(
-                                     text: 'Card',
-                                     fontSize: font14,
-                                     fontweight: wt600,
-                                     color: grey5454,
-                                   ),
-                                   sizedBoxWT20,
-                                   Transform.scale(
-                                     scale: 1.2,
-                                     child: Radio<String>(
-                                       value: 'Coupon',
-                                       activeColor: blue8ED0,
-                                       groupValue: salesmanPro.selectedSalePaymentType,
-                                       onChanged: salesmanPro.setSelectedValue,
-                                     ),
-                                   ),
-                                   Text_Widget(
-                                     text: 'Coupon',
-                                     fontSize: font14,
-                                     fontweight: wt600,
-                                     color: grey5454,
-                                   ),
-                                 ],
-                               )
-                                ],
-                              );
-                            }
-                          ),
-
-                        ],
-                      );
-                    }),
-                  ],
-                ),
+                  );
+                },
               ),
               Consumer<MainProvider>(builder: (context, value, child) {
                 return value.selectedValue == 'Coupon'
@@ -1363,6 +1294,24 @@ class SalesDetailsScreen extends StatelessWidget {
     );
   }
 
+  Widget buildPaymentCheckbox(BuildContext context, SalesManProvider provider, String paymentType) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Transform.scale(
+          scale: 1.2,
+          child: Checkbox(
+            value: provider.selectedPaymentTypes.contains(paymentType),
+            activeColor: Colors.blue,
+            onChanged: (bool? value) {
+              provider.togglePaymentSelection(paymentType);
+            },
+          ),
+        ),
+        Text(paymentType, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+      ],
+    );
+  }
   void showConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
