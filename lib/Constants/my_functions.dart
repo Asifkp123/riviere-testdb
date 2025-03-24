@@ -44,3 +44,11 @@ void showSnackbar(BuildContext context, String message) {
     ),
   );
 }
+void showGreenSnackbar(BuildContext context, String message) {
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      backgroundColor: Colors.green,
+      content: Text(message),
+    ),
+  );
+}

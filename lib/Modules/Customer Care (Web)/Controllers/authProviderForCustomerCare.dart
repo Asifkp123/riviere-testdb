@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthProviderForCustomerCare with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -235,6 +236,65 @@ class AuthProviderForCustomerCare with ChangeNotifier {
           backgroundColor: Colors.red,
         ),
       );
+    }
+
+
+  }
+
+  ///customer care logins-----
+  TextEditingController usernameController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
+  Future<Map<String, String>> loginCustomerCare(String name, String password) async {
+    try {
+
+      CollectionReference users = db.collection('STAFF_DETAILS');
+      QuerySnapshot querySnapshot = await users
+          .where('STAFF_NAME', isEqualTo: name)
+          .where("STAFF_JOB_ROLE", isEqualTo: "Customer Care")
+          .limit(1)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+
+        return {"status": "User Name not found!", "designation": ""};
+      }
+
+
+      var userDoc = querySnapshot.docs.first;
+      String storedPassword = userDoc['STAFF_PASSWORD'];
+
+      if (password == storedPassword) {
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        prefs.setString('user_name', name);
+        prefs.setString('password', storedPassword);
+        prefs.setString('Designation', userDoc["STAFF_JOB_ROLE"]);
+
+        if (userDoc["STAFF_JOB_ROLE"] == "Customer Care") {
+          prefs.setString('hotelID', userDoc.id);
+          prefs.setString('hotelName', userDoc["STAFF_NAME"]);
+          prefs.setString('hotelPhone', userDoc["STAFF_PHONE_NUMBER"]);
+        }
+        print({"status": "Login successful!", "designation": userDoc["STAFF_JOB_ROLE"]});
+
+        return {
+          "status": "Login successful!", "designation": userDoc["STAFF_JOB_ROLE"]
+
+        };
+
+
+      } else {
+        return {"status": "Incorrect password!", "designation": ""};
+      }
+    } catch (e) {
+      return {"status": "Error: ${e.toString()}", "designation": ""};
+    }
+  }
+  Future<String> customerCareAuthorization(String name, String password) async {
+    Map<String, String> result=await loginCustomerCare(name,password);
+    if(result["status"] == "Login successful!"){
+      return "Login Success";
+    }else{
+      return "Login Failed";
     }
   }
 

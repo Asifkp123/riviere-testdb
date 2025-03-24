@@ -79,46 +79,58 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
               final region = regions[index];
               final isSelected = region == _selectedRegion;
 
-              return InkWell(
-                onTap: () => setState(() => _selectedRegion = region),
-                borderRadius: BorderRadius.circular(18),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
+              return Consumer<CustomerCareWebMainProvider>(
+                builder: (context,val,child) {
+                  return InkWell(
+                    onTap: () {
+
+                      setState(() {
+                        _selectedRegion = region;
+                      });
+                      val.fetchBuildings(region);
+                      print("Regions: $region");
+                    },
+                    // onTap: () => setState(() => _selectedRegion = region),
                     borderRadius: BorderRadius.circular(18),
-                    color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
-                    boxShadow: [
-                      if (!isSelected)
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 2,
-                          offset: const Offset(0, 1),
-                        )
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.location_on_rounded,
-                        color:
-                            isSelected ? Colors.white : const Color(0xFF545454),
-                        size: 14,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
+                        boxShadow: [
+                          if (!isSelected)
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            )
+                        ],
                       ),
-                      const SizedBox(width: 4),
-                      Text(
-                        region,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w400,
-                          color: isSelected
-                              ? Colors.white
-                              : const Color(0xFF545454),
-                        ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.location_on_rounded,
+                            color:
+                                isSelected ? Colors.white : const Color(0xFF545454),
+                            size: 14,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            region,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w400,
+                              color: isSelected
+                                  ? Colors.white
+                                  : const Color(0xFF545454),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                }
               );
             },
           ),
@@ -424,17 +436,17 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
           children: [
             _buildPaymentOption(
               title: "Cash",
-              value: 1,
+              value:"Cash",
             ),
             const SizedBox(width: 12),
             _buildPaymentOption(
               title: "Card",
-              value: 2,
+              value: "Card",
             ),
             const SizedBox(width: 12),
             _buildPaymentOption(
               title: "Bank Transfer",
-              value: 3,
+              value: "Bank Transfer",
             ),
           ],
         ),
@@ -445,12 +457,16 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
   Widget _buildPaymentOption({
     required String title,
-    required int value,
+    required String value,
   }) {
-    final isSelected = _paymentType == value;
+    CustomerCareWebMainProvider pro=Provider.of<CustomerCareWebMainProvider>(context,listen:false);
+
+    final isSelected = pro.selectedPaymentMethod == value;
 
     return InkWell(
-      onTap: () => setState(() => _paymentType = value),
+      onTap: () {
+        pro.toggleSetPayment(value);
+      },
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -485,12 +501,17 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
   Widget _buildAssignedOption({
     required String title,
-    required int value,
+    required String value,
   }) {
-    final isSelected = _assignedType == value;
+    CustomerCareWebMainProvider log=Provider.of<CustomerCareWebMainProvider>(context,listen:false);
+
+    final isSelected = log.assignedTo == value;
 
     return InkWell(
-      onTap: () => setState(() => _assignedType = value),
+      onTap: () {
+        log.toggleAssignedTo(value);
+      },
+
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -524,6 +545,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   }
 
   // Build assignment section
+  // CustomerCareWebMainProvider log=Provider.of<CustomerCareWebMainProvider>(context,listen:false);
+
   Widget _buildAssignmentSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -543,12 +566,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
           children: [
             _buildAssignedOption(
               title: "Sales Manager",
-              value: 1,
+              value: "Sales Manager",
             ),
             const SizedBox(width: 12),
             _buildAssignedOption(
               title: "Call Center Team",
-              value: 2,
+              value: "Call Center Team",
             ),
           ],
         ),
@@ -608,6 +631,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    CustomerCareWebMainProvider log=Provider.of<CustomerCareWebMainProvider>(context,listen:false);
     return KeyboardListener(
       autofocus: true,
       focusNode: formFocusNode,
@@ -740,6 +764,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           ),
                           const SizedBox(height: 8),
                           TextFormField(
+                            controller: log.customerMsgController,
                             decoration: const InputDecoration(
                               hintText: "Type here",
                               hintStyle: TextStyle(
@@ -796,6 +821,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   ),
                                   Consumer<CustomerCareWebMainProvider>(builder:
                                       (context, databaseProvider, child) {
+
                                     return CustomDropdownForAddCustomer(
                                       showShadow: true,
                                       width: double.infinity,
@@ -821,8 +847,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               ),
                               sizedBoxHT10,
                               _buildFormField(
-                                controller:
-                                    _customerFormData.customerNameController,
+                                controller:log.customerNameController,
+
                                 label: "Customer Name",
                                 hint: "Enter customer name",
                                 focusNode: _customerFormData.customerNameFocus,
@@ -830,8 +856,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 isRequired: true,
                               ),
                               _buildFormField(
-                                controller:
-                                    _customerFormData.mobileNumberController,
+                                controller:log.mobileNumberController,
+                                    // _customerFormData.mobileNumberController,
                                 label: "Mobile Number",
                                 hint: "Enter mobile number",
                                 focusNode: _customerFormData.mobileNumberFocus,
@@ -852,12 +878,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         setState(() {
                                           _sameAsWhatsapp = value ?? false;
                                           if (_sameAsWhatsapp) {
-                                            _customerFormData
-                                                    .whatsappNumberController
-                                                    .text =
-                                                _customerFormData
-                                                    .mobileNumberController
-                                                    .text;
+                                            log.whatsAppNumberController.text =log.mobileNumberController.text;
                                           }
                                         });
                                       },
@@ -876,7 +897,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               ),
                               _buildFormField(
                                 controller:
-                                    _customerFormData.whatsappNumberController,
+                                    log.whatsAppNumberController,
                                 label: "WhatsApp Number",
                                 hint: "Enter WhatsApp number",
                                 focusNode:
@@ -885,28 +906,73 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 keyboardType: TextInputType.phone,
                               ),
                               _buildFormField(
-                                controller: _customerFormData.emailController,
+                                controller: log.emailController,
+                                // controller: _customerFormData.emailController,
                                 label: "Email",
                                 hint: "Enter email",
                                 focusNode: _customerFormData.emailFocus,
                                 nextFocus: _customerFormData.routeFocus,
                                 keyboardType: TextInputType.emailAddress,
                               ),
-                              KeyboardAutocompleteTextField(
-                                width: MediaQuery.of(context).size.width / 3,
-                                options: ['101', '102', '103', '104', '105'],
-                                title: 'Route',
-                                hintText: 'Select Routes',
 
-                                dropdownHeight: 250,
-                                focusNode: _customerFormData.routeFocus,
-                                nextFocusNode: _customerFormData.locationFocus,
-                                autofocus: true, // First field gets autofocus
-                                onOptionSelected: (String selection) {
-                                  // databaseProvider
-                                  //     .updateRouteForAddCustomer(selection);
-                                },
-                              ),
+                                 // Consumer<CustomerCareWebMainProvider>(
+                                 //   builder: (context,routeValue,child) {
+                                 //
+                                 //     final availableRoutes = routeValue.buildings
+                                 //         .where((e) => e["route"] != "-" && e["route"].toString().trim().isNotEmpty)
+                                 //         .map((e) => e["route"].toString())
+                                 //         .toSet()
+                                 //         .toList();
+                                 //     return KeyboardAutocompleteTextField(
+                                 //        width: MediaQuery.of(context).size.width / 3,
+                                 //
+                                 //       options: availableRoutes,
+                                 //        title: 'Route',
+                                 //        hintText: 'Select Routes',
+                                 //
+                                 //        dropdownHeight: 250,
+                                 //        focusNode: _customerFormData.routeFocus,
+                                 //        nextFocusNode: _customerFormData.locationFocus,
+                                 //        autofocus: true, // First field gets autofocus
+                                 //        onOptionSelected: (String selection) {
+                                 //          print("Available routes: $availableRoutes");
+                                 //          print("Selected route before update: $routeValue.selectedRoutes");
+                                 //          log.updateSelectedRoutes(selection);
+                                 //          print("Selected route:$selection");
+                                 //          print("Selected route after update: $routeValue.selectedRoutes}");
+                                 //
+                                 //        },
+                                 //      );
+                                 //   }
+                                 // )
+
+                              ///2
+                              Consumer<CustomerCareWebMainProvider>(
+                                  builder: (context, routeValue, child) {
+                                    final availableRoutes = routeValue.buildings
+                                        .where((e) => e["route"] != "-" && e["route"].toString().trim().isNotEmpty)
+                                        .map((e) => e["route"].toString())
+                                        .toSet()
+                                        .toList();
+                                    return KeyboardAutocompleteTextField(
+                                      width: MediaQuery.of(context).size.width / 3,
+                                      options: availableRoutes,
+                                      title: 'Route',
+                                      hintText: 'Select Routes',
+                                      dropdownHeight: 250,
+                                      focusNode: _customerFormData.routeFocus,
+                                      nextFocusNode: _customerFormData.locationFocus,
+                                      autofocus: true, // First field gets autofocus
+                                      controller: routeValue.routeController, // Add this required parameter
+                                      onOptionSelected: (String selection) {
+                                        routeValue.setRouteSelection(selection);
+
+                                        // Your debug prints
+                                        print("Selected route: $selection");
+                                      },
+                                    );
+                                  }
+                              )
                             ],
                           ),
                         ),
@@ -914,32 +980,36 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         Expanded(
                           child: Column(
                             children: [
-                              KeyboardAutocompleteTextField(
-                                width: MediaQuery.of(context).size.width / 3,
-                                options: [
-                                  'Location 1',
-                                  'Location 2',
-                                  'Location 3',
-                                  'Location 4',
-                                  'Location 5'
-                                ],
-                                title: 'Location',
-                                hintText: 'Select Location',
+                              Consumer<CustomerCareWebMainProvider>(
+                                builder: (context,locValue,child) {
+                                  final availableLoc=locValue.buildings
+                                    .where((element) => element["location"]!="-"&&element["location"].toString().trim().isNotEmpty,)
+                                    .map((e) => e["location"].toString(),)
+                                    .toSet()
+                                    .toList();
+                                  return KeyboardAutocompleteTextField(
+                                    width: MediaQuery.of(context).size.width / 3,
+                                    options:availableLoc,
+                                    title: 'Location',
+                                    hintText: 'Select Location',
 
-                                dropdownHeight: 250,
-                                focusNode: _customerFormData.locationFocus,
-                                nextFocusNode:
-                                    _customerFormData.buildingLocationFocus,
-                                autofocus: true, // First field gets autofocus
-                                onOptionSelected: (String selection) {
-                                  // databaseProvider
-                                  //     .updateRouteForAddCustomer(selection);
-                                },
+                                    dropdownHeight: 250,
+                                    focusNode: _customerFormData.locationFocus,
+                                    nextFocusNode:
+                                        _customerFormData.buildingLocationFocus,
+                                    autofocus: true,
+                                    controller: locValue.locationController,
+                                    onOptionSelected: (String selection) {
+
+                                    },
+                                  );
+                                }
                               ),
                               sizedBoxHT15,
                               _buildFormField(
-                                controller: _customerFormData
-                                    .buildingLocationController,
+                                controller: log.buildingLocationController,
+                                // controller: _customerFormData
+                                //     .buildingLocationController,
                                 label: "Building Location",
                                 hint: "Enter Building Location",
                                 focusNode:
@@ -948,8 +1018,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 isRequired: true,
                               ),
                               _buildFormField(
-                                controller:
-                                    _customerFormData.streetNameController,
+                                controller:log.streetNameController,
+                                    // _customerFormData.streetNameController,
                                 label: "Street Name",
                                 hint: "Enter street name",
                                 focusNode: _customerFormData.streetNameFocus,
@@ -958,16 +1028,16 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               // WhatsApp checkbox
 
                               _buildFormField(
-                                controller:
-                                    _customerFormData.mainRoadController,
+                                controller:log.mainRoadController,
+                                    // _customerFormData.mainRoadController,
                                 label: "Main Road",
                                 hint: "Enter Main Road",
                                 focusNode: _customerFormData.mainRoadFocus,
                                 nextFocus: _customerFormData.landmarkFocus,
                               ),
                               _buildFormField(
-                                controller:
-                                    _customerFormData.landmarkController,
+                                controller:log.landMarkController,
+                                    // _customerFormData.landmarkController,
                                 label: "Landmark",
                                 hint: "Enter landmark",
                                 focusNode: _customerFormData.landmarkFocus,
@@ -1007,8 +1077,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 children: [
                                   Expanded(
                                     child: _buildFormField(
-                                      controller: _customerFormData
-                                          .buildingNumberController,
+                                      controller: log.buildingNumberController,
+                                      // _customerFormData
+                                      //     .buildingNumberController,
                                       label: "Building Number",
                                       hint: "Number",
                                       focusNode:
@@ -1019,8 +1090,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: _buildFormField(
-                                      controller:
-                                          _customerFormData.floorController,
+                                      controller:log.floorController,
+                                          // _customerFormData.floorController,
                                       label: "Floor",
                                       hint: "Floor",
                                       focusNode: _customerFormData.floorFocus,
@@ -1031,8 +1102,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: _buildFormField(
-                                      controller: _customerFormData
-                                          .roomNumberController,
+                                      controller:
+                                          log.roomController,
+                                      // _customerFormData.roomNumberController,
                                       label: "Room",
                                       hint: "Room",
                                       focusNode:
@@ -1044,8 +1116,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 ],
                               ),
                               _buildFormField(
-                                controller:
-                                    _customerFormData.currentSupplierController,
+                                controller:log.currentSupplierController,
+                                    // _customerFormData.currentSupplierController,
                                 label: "Current Supplier",
                                 hint: "Enter supplier",
                                 focusNode:
@@ -1054,8 +1126,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     .currentWeeklyConsumptionFocus,
                               ),
                               _buildFormField(
-                                controller: _customerFormData
-                                    .currentWeeklyConsumptionController,
+                                controller:log.currentWeeklyConsumptionAmountController,
+                                // _customerFormData.currentWeeklyConsumptionController,
                                 label: "Current Weekly Consumption",
                                 hint: "Enter amount",
                                 focusNode: _customerFormData
@@ -1068,8 +1140,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 children: [
                                   Expanded(
                                     child: _buildFormField(
-                                      controller: _customerFormData
-                                          .weeklyConsumptionController,
+                                      controller:log.weeklyConsumptionController,
+                                      // _customerFormData.weeklyConsumptionController,
                                       label: "Weekly Consumption",
                                       hint: "Enter amount",
                                       focusNode: _customerFormData
@@ -1082,8 +1154,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   sizedBoxWT14,
                                   Expanded(
                                     child: _buildFormField(
-                                      controller: _customerFormData
-                                          .bottlePrizeController,
+                                      controller: log.bottlePriceController,
+                                      // _customerFormData .bottlePrizeController,
                                       label: "Bottle Price",
                                       hint: "Enter price",
                                       focusNode:
@@ -1103,8 +1175,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 ],
                               ),
                               _buildFormField(
-                                controller: _customerFormData
-                                    .numberOfDispenseController,
+                                controller:
+                                    log.noOfDispenserController,
+                                // _customerFormData  .numberOfDispenseController,
                                 label: "Number Of Dispenser",
                                 hint: "Enter number of dispenser",
                                 focusNode:
@@ -1150,11 +1223,17 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         ),
                                       ],
                                     ),
-                                    Switch(
-                                      value: _doNotDisturb,
-                                      onChanged: (value) =>
-                                          setState(() => _doNotDisturb = value),
-                                      activeColor: const Color(0xFF3F9DD1),
+                                    Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context,val,child) {
+                                        return Switch(
+                                          value: val.isDoNotDistrub,
+                                          onChanged: (value){
+                                            val.toggleDND(value);
+                                          }
+                                            ,
+                                          activeColor: const Color(0xFF3F9DD1),
+                                        );
+                                      }
                                     ),
                                   ],
                                 ),
@@ -1173,7 +1252,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                     // Remarks
                     _buildFormField(
-                      controller: _customerFormData.remarkController,
+                      controller: log.remarkController,
                       label: "Remarks",
                       hint: "Enter any additional notes",
                       focusNode: _customerFormData.remarkFocus,
@@ -1221,9 +1300,71 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             const Divider(),
 
                             // Order date
+                            // Padding(
+                            //   padding:
+                            //       const EdgeInsets.only(top: 8, bottom: 16),
+                            //   child: Column(
+                            //     crossAxisAlignment: CrossAxisAlignment.start,
+                            //     children: [
+                            //       const Text(
+                            //         "Delivery Date",
+                            //         style: TextStyle(
+                            //           fontSize: 12,
+                            //           fontWeight: FontWeight.w500,
+                            //           color: Color(0xFF9B9B9B),
+                            //         ),
+                            //       ),
+                            //       const SizedBox(height: 8),
+                            //       InkWell(
+                            //         onTap: () async {
+                            //           final pickedDate = await showDatePicker(
+                            //             context: context,
+                            //             initialDate: _orderDate,
+                            //             firstDate: DateTime.now()
+                            //                 .subtract(const Duration(days: 30)),
+                            //             lastDate: DateTime.now()
+                            //                 .add(const Duration(days: 365)),
+                            //           );
+                            //           if (pickedDate != null) {
+                            //             setState(() {
+                            //               _orderDate = pickedDate;
+                            //             });
+                            //           }
+                            //         },
+                            //         child: Container(
+                            //           padding: const EdgeInsets.symmetric(
+                            //               horizontal: 16, vertical: 12),
+                            //           decoration: BoxDecoration(
+                            //             color: Colors.white,
+                            //             borderRadius: BorderRadius.circular(12),
+                            //             border: Border.all(
+                            //                 color: const Color(0xFFEEEEEE)),
+                            //           ),
+                            //           child: Row(
+                            //             mainAxisAlignment:
+                            //                 MainAxisAlignment.spaceBetween,
+                            //             children: [
+                            //               Text(
+                            //                 "${_orderDate.day}-${_orderDate.month}-${_orderDate.year}",
+                            //                 style: const TextStyle(
+                            //                   fontSize: 14,
+                            //                   fontWeight: FontWeight.w400,
+                            //                 ),
+                            //               ),
+                            //               const Icon(
+                            //                 Icons.calendar_month,
+                            //                 color: Color(0xFF3F9DD1),
+                            //                 size: 18,
+                            //               ),
+                            //             ],
+                            //           ),
+                            //         ),
+                            //       ),
+                            //     ],
+                            //   ),
+                            // ),
                             Padding(
-                              padding:
-                                  const EdgeInsets.only(top: 8, bottom: 16),
+                              padding: const EdgeInsets.only(top: 8, bottom: 16),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -1240,16 +1381,12 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     onTap: () async {
                                       final pickedDate = await showDatePicker(
                                         context: context,
-                                        initialDate: _orderDate,
-                                        firstDate: DateTime.now()
-                                            .subtract(const Duration(days: 30)),
-                                        lastDate: DateTime.now()
-                                            .add(const Duration(days: 365)),
+                                        initialDate: log.selectedDeliveryDate, // Use provider value
+                                        firstDate: DateTime.now().subtract(const Duration(days: 30)),
+                                        lastDate: DateTime.now().add(const Duration(days: 365)),
                                       );
                                       if (pickedDate != null) {
-                                        setState(() {
-                                          _orderDate = pickedDate;
-                                        });
+                                        log.setDeliveryDate(pickedDate); // Use provider method
                                       }
                                     },
                                     child: Container(
@@ -1262,11 +1399,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                             color: const Color(0xFFEEEEEE)),
                                       ),
                                       child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
-                                            "${_orderDate.day}-${_orderDate.month}-${_orderDate.year}",
+                                            "${log.selectedDeliveryDate.day}-${log.selectedDeliveryDate.month}-${log.selectedDeliveryDate.year}", // Use provider value
                                             style: const TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w400,
@@ -1284,7 +1420,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 ],
                               ),
                             ),
-
                             // Bottle counter
                             _buildCounter(
                               label: "Five Gallon Bottle",
@@ -1453,19 +1588,20 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               height: 8,
                             ),
                             InkWell(
-                              onTap: () => setState(() =>
-                                  _isVeryUrgentOrder = !_isVeryUrgentOrder),
+                              onTap: (){
+                                log.toggleUrgency(!log.isUrgent);
+                              },
                               borderRadius: BorderRadius.circular(20),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 16, vertical: 8),
                                 decoration: BoxDecoration(
-                                  color: _isVeryUrgentOrder
+                                  color:log.isUrgent
                                       ? green00A82A
                                       : Colors.white,
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: _isVeryUrgentOrder
+                                    color: log.isUrgent
                                         ? Colors.transparent
                                         : const Color(0xFFEEEEEE),
                                   ),
@@ -1474,11 +1610,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Icon(
-                                      _isVeryUrgentOrder
+                                      log.isUrgent
                                           ? Icons.check_circle
                                           : Icons.circle_outlined,
                                       size: 16,
-                                      color: _isVeryUrgentOrder
+                                      color: log.isUrgent
                                           ? Colors.white
                                           : const Color(0xFF9B9B9B),
                                     ),
@@ -1488,7 +1624,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w500,
-                                        color: _isVeryUrgentOrder
+                                        color: log.isUrgent
                                             ? Colors.white
                                             : const Color(0xFF545454),
                                       ),
@@ -1536,6 +1672,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 .validate()) {
                                               // Handle form submission
                                             }
+                                            print("Clicked submit");
+                                            log.addNewCustomerForCC();
                                           }),
                                     ),
                                   ],
