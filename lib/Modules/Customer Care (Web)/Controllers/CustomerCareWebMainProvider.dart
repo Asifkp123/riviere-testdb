@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:intl/intl.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -717,10 +718,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       String ?userName= prefs.getString('user_name');
+      String ?type= prefs.getString('Designation');
 
 
       Map<String,dynamic>map=Map();
       map["CUSTOMER_ID"]=id;
+      map["ADDED_BY_DATE_MILLIS"]=DateTime.now();
+      map["CUSTOMER_STATUS"]="ACTIVE";
+      // map["ADDED_ADMIN_TYPE"]=type;
       map["CUSTOMER_MESSAGE"]=customerMsgController.text;
       map["CUSTOMER_CATEGORY"]=selectedCustomerType;
       map["NAME"]=customerNameController.text;
@@ -836,6 +841,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       return null; // Return null on error
     }
   }
+  // String getCustomerValue(String key, String defaultValue) {
+  //   if (customerDetails == null) {
+  //     return "no customer found";
+  //   }
+  //
+  //   // if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
+  //   //   String value = customerDetails![key].toString();
+  //   //   return value.trim().isNotEmpty ? value : defaultValue;
+  //   // }
+  //
+  //   if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
+  //     var value = customerDetails![key];
+  //
+  //     // Check if value is a Firestore Timestamp
+  //     if (value is Timestamp) {
+  //       DateTime dateTime = value.toDate();
+  //       return DateFormat("dd-MM-yyyy").format(dateTime);
+  //     }
+  //
+  //     // If value is a string, return as it is
+  //     String stringValue = value.toString();
+  //     return stringValue.trim().isNotEmpty ? stringValue : defaultValue;
+  //   }
+  //
+  //   return defaultValue;
+  // }
   String getCustomerValue(String key, String defaultValue) {
     if (customerDetails == null) {
       return "no customer found";
@@ -844,6 +875,49 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
       String value = customerDetails![key].toString();
       return value.trim().isNotEmpty ? value : defaultValue;
+    }
+
+    return defaultValue;
+  }
+  String getFormattedDate(String key, String defaultValue) {
+    if (customerDetails == null) {
+      return "no customer found";
+    }
+
+    if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
+      var value = customerDetails![key];
+
+      // If value is a Firestore Timestamp
+      if (value is Timestamp) {
+        DateTime dateTime = value.toDate();
+        return DateFormat("dd-MM-yyyy").format(dateTime); // Format: "12-02-2022"
+      }
+
+      // If value is already a string
+      String stringValue = value.toString();
+      return stringValue.trim().isNotEmpty ? stringValue : defaultValue;
+    }
+
+    return defaultValue;
+  }
+
+  String getServiceDay(String key, String defaultValue) {
+    if (customerDetails == null) {
+      return "no customer found";
+    }
+
+    if (customerDetails!.containsKey(key) && customerDetails![key] != null) {
+      var value = customerDetails![key];
+
+      // If value is a Firestore Timestamp
+      if (value is Timestamp) {
+        DateTime dateTime = value.toDate();
+        return DateFormat("EEEE").format(dateTime); // Format: "Monday"
+      }
+
+      // If value is already a string
+      String stringValue = value.toString();
+      return stringValue.trim().isNotEmpty ? stringValue : defaultValue;
     }
 
     return defaultValue;
@@ -922,7 +996,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
   TextEditingController titleController=TextEditingController();
   TextEditingController subtitleController=TextEditingController();
-  Future<void> addInformation() async {
+  Future<void> addInformation(BuildContext context) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
     String ?userName= prefs.getString('user_name');
@@ -940,7 +1014,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     map["ADDED_BY_DATE"]=DateTime.now();
     map["INFORMATION_FOR"]="";
     db.collection("INFORMATIONS").doc(id).set(map,SetOptions(merge: true));
+    showGreenSnackbar(context, "Successfully added new information");
     print("Added info: $map");
+    titleController.clear();
+    subtitleController.clear();
     notifyListeners();
   }
 

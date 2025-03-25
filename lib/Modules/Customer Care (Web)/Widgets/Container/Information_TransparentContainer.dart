@@ -6,6 +6,8 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class Information_TransparentContainer extends StatelessWidget {
@@ -300,53 +302,119 @@ class Information_TransparentContainer extends StatelessWidget {
                             String subtitle = "";
 
                             return AlertDialog(
+                              backgroundColor: Colors.white,
                               title: Text("Add Information"),
                               content: Container(
-                                height: height / 4,
+                                height: height / 3,
+                                width: width/4,
+
                                 child: Column(
                                   children: [
-                                    TextFormField(
-                                      controller: value.titleController,
-                                      decoration: InputDecoration(
-                                        labelText: "Title",
-                                        border: OutlineInputBorder(),
+                                    Container(
+                                      height: 80,
+                                      width: double.infinity,
+
+                                      decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: grey,
+                                          ),
+                                          borderRadius: BorderRadius.circular(16)
+
                                       ),
-                                      onChanged: (value) {
-                                        title = value;
-                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                                        child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Padding(
+                                              padding: const EdgeInsets.only(top: 5),
+                                              child: Text_Widget(text: "Title",fontSize: 15,),
+                                            ),
+                                  Expanded(
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.vertical,
+                                      child: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          minHeight: 40, // Ensures it starts with a small height
+                                          maxHeight: 60, // Limits the expansion before scrolling
+                                        ),
+                                        child: TextFormField(
+                                          controller: value.titleController,
+                                          decoration: InputDecoration(
+                                            border: InputBorder.none,
+                                            contentPadding: EdgeInsets.symmetric(vertical: 5),
+                                          ),
+                                          keyboardType: TextInputType.multiline,
+                                          maxLines: null, // Allows dynamic line expansion
+                                        ),
+                                      ),
+                                    ),)
+
+                                          ],
+                                        ),
+                                      ),
                                     ),
                                     SizedBox(height: 15),
-                                    TextFormField(
-                                      controller: value.subtitleController,
-                                      decoration: InputDecoration(
-                                        labelText: "Subtitle Description",
-                                        border: OutlineInputBorder(),
+                                    Expanded(
+                                      child: Container(
+                                        height: 110,
+                                        width: double.infinity,
+
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: grey,
+                                          ),
+                                          borderRadius: BorderRadius.circular(16)
+
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Padding(
+                                                padding: const EdgeInsets.only(top: 5),
+                                                child: Text_Widget(text: "Subtitle Description",fontSize: 15,),
+                                              ),
+                                              Expanded(
+                                                child: SingleChildScrollView(
+                                                  scrollDirection: Axis.vertical,
+                                                  child: ConstrainedBox(
+                                                    constraints: BoxConstraints(
+                                                      minHeight: 10, // Ensures it starts with a small height
+                                                      maxHeight: 110, // Limits the expansion before scrolling
+                                                    ),
+                                                    child: TextFormField(
+
+                                                      controller: value.subtitleController,
+                                                      decoration: InputDecoration(
+                                                        border: InputBorder.none,
+                                                        // contentPadding: EdgeInsets.symmetric( horizontal: 8),
+                                                      ),
+                                                      keyboardType: TextInputType.multiline,
+                                                      maxLines: null, // Allows dynamic expansion before scrolling
+                                                    ),
+                                                  ),
+                                                ),
+                                              )
+
+                                            ],
+                                          ),
+                                        ),
                                       ),
-                                      maxLines: 3,
-                                      onChanged: (value) {
-                                        subtitle = value;
-                                      },
                                     ),
                                   ],
                                 ),
                               ),
                               actions: [
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.of(context).pop();
-                                  },
-                                  child: Text("Cancel", style: TextStyle(color: Colors.red)),
-                                ),
-                                TextButton(
-                                  onPressed: () {
 
-                                    // Save logic here
-                                    // You can use the title and subtitle variables
-                                    value.addInformation();
-                                    Navigator.of(context).pop();
-                                  },
-                                  child: Text("Save", style: TextStyle(color: blue3F9D)),
-                                ),
+                                SecondaryButton_Widget(text: "text", onPressed: () {
+                                  Navigator.of(context).pop();
+                                },),
+                                PrimaryButton_Widget(text: "Save", onPressed: () {
+                                  value.addInformation(context);
+                                  Navigator.of(context).pop();
+                                },)
+
                               ],
                             );
                           },
