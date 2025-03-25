@@ -370,9 +370,9 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                                   sizedBoxHT10,
                                   BottleInputWidget(
                                     controller: value1.unloadedFiveGallonBottleWareHouseController,
-                                    backgroundColor: greenFFBA,
+                                    backgroundColor: redD0CA,
                                     bottleImagePath: 'assets/bottleFilled_Img.png',
-                                    quantityBoxColor: greenFFD9,
+                                    quantityBoxColor: redDFDB,
                                     bottleText: value1.warehouseFiveGallonList.isNotEmpty
                                         ? value1.warehouseFiveGallonList.first.productName
                                         : 'loading.....',
@@ -516,17 +516,6 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                                 text: 'Continue',
                                 onPressed: () {
                                   final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-
-
-                                  if (provider.selectedRegion.isEmpty || routeController.text.trim().isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text("Please fill all required fields before continuing."),
-                                        backgroundColor: Colors.red,
-                                      ),
-                                    );
-                                    return;
-                                  }
 
                                   showDialog(
                                     context: context,

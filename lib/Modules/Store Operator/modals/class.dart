@@ -189,6 +189,7 @@ class TransferModel2 {
   String? transferStatus;
   String? transferTo;
   List<dynamic>? routeNumber;
+  List<dynamic>? participants;
   String? executiveName;
   String? addedBy;
   String? addedByType;
@@ -209,6 +210,7 @@ class TransferModel2 {
     this.transferStatus,
     this.transferTo,
     this.routeNumber,
+    this.participants,
     this.executiveName,
     this.addedBy,
     this.addedByType,
