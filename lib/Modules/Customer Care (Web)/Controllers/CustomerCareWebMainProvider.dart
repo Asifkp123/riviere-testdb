@@ -1,7 +1,13 @@
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
+
+
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
@@ -10,6 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
@@ -767,37 +774,68 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isTyping = false;
   Map<String, dynamic>? customerDetails;
   String errorMessage = '';
-  Future<void> fetchCustomerDetails(String id) async {
-    try{
+  // Future<void> fetchCustomerDetails(String id) async {
+  //   try{
+  //     print("Fetchingg");
+  //     print(searchController);
+  //     errorMessage = '';
+  //     notifyListeners();
+  //    var querySnapshot=await db.collection("CUSTOMERS").where("PHONE",isEqualTo: id).get();
+  //
+  //
+  //    if(querySnapshot.docs.isNotEmpty){
+  //      Map<String,dynamic>data=querySnapshot.docs.first.data() as Map<String,dynamic>;
+  //      customerDetails=data;
+  //      print(customerDetails!["CUSTOMER_ID"]);
+  //      print("datassssss");
+  //      print("datass:${data}");
+  //      notifyListeners();
+  //
+  //    }
+  //    else{
+  //      customerDetails=null;
+  //      errorMessage="Customer not found.";
+  //      notifyListeners();
+  //    }
+  //
+  //
+  //   }
+  //       catch(e){
+  //     errorMessage="Unable to fetch customer details.";
+  //     print("Unable to fetch the customerDetails");
+  //     notifyListeners();
+  //       }
+  // }
+
+  Future<String?> fetchCustomerDetails(String id) async {
+    try {
       print("Fetchingg");
       print(searchController);
       errorMessage = '';
       notifyListeners();
-     var querySnapshot=await db.collection("CUSTOMERS").where("PHONE",isEqualTo: id).get();
+      var querySnapshot = await db.collection("CUSTOMERS").where("PHONE", isEqualTo: id).get();
 
-
-     if(querySnapshot.docs.isNotEmpty){
-       Map<String,dynamic>data=querySnapshot.docs.first.data() as Map<String,dynamic>;
-       customerDetails=data;
-       print("datass:${data}");
-       notifyListeners();
-
-     }
-     else{
-       customerDetails=null;
-       errorMessage="Customer not found.";
-       notifyListeners();
-     }
-
-
-    }
-        catch(e){
-      errorMessage="Unable to fetch customer details.";
+      if (querySnapshot.docs.isNotEmpty) {
+        Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
+        customerDetails = data;
+        print(customerDetails!["CUSTOMER_ID"]);
+        print("datassssss");
+        print("datass:${data}");
+        notifyListeners();
+        return customerDetails!["CUSTOMER_ID"]; // Return CUSTOMER_ID as String?
+      } else {
+        customerDetails = null;
+        errorMessage = "Customer not found.";
+        notifyListeners();
+        return null; // Return null if no customer found
+      }
+    } catch (e) {
+      errorMessage = "Unable to fetch customer details.";
       print("Unable to fetch the customerDetails");
       notifyListeners();
-        }
+      return null; // Return null on error
+    }
   }
-
   String getCustomerValue(String key, String defaultValue) {
     if (customerDetails == null) {
       return "no customer found";
@@ -1266,4 +1304,212 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
     fetchData();
   }
+
+
+
+
+  DateTime? vacationFromDate;
+  DateTime? vacationToDate;
+  TextEditingController vacationRemarkController = TextEditingController();
+
+  void setVacationFromDate(DateTime date) {
+    vacationFromDate = date;
+    notifyListeners();
+  }
+  void setVacationToDate(DateTime date) {
+    vacationToDate = date;
+    notifyListeners();
+  }
+  void clearVacationData() {
+    vacationFromDate = null;
+    vacationToDate = null;
+    vacationRemarkController.clear();
+    notifyListeners();
+  }
+  Future<bool> markCustomerVacation(String customer) async {
+    if (vacationFromDate == null || vacationToDate == null) {
+      debugPrint('Vacation dates not set');
+      return false;
+    }
+
+    try {
+      debugPrint(
+          'Updating vacation status for customer: ${customer}');
+      debugPrint('From: ${vacationFromDate!.toIso8601String()}');
+      debugPrint('To: ${vacationToDate!.toIso8601String()}');
+
+      await db.collection('CUSTOMERS').doc(customer).update({
+        'VACATION_STATUS': 'On Vacation',
+        'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+        'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+        'VACATION_REMARKS': vacationRemarkController.text.trim(),
+        'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+        'VACATION_UPDATED_BY': 'Fasil',
+      });
+
+      clearVacationData();
+      debugPrint('Vacation marked successfully');
+      return true;
+    } catch (e) {
+      debugPrint('Error marking vacation: $e');
+      return false;
+    }
+  }
+
+  List<Map<String, dynamic>> _ticketOptions = [
+    {'text': 'Quality', 'value': 1, 'isSelected': false},
+    {'text': 'Service', 'value': 2, 'isSelected': false},
+    {'text': 'Leaking', 'value': 3, 'isSelected': false},
+    {'text': 'Cooler', 'value': 4, 'isSelected': false},
+    {'text': 'Replacement', 'value': 5, 'isSelected': false},
+  ];
+
+  List<Map<String, dynamic>> get ticketOptions => _ticketOptions;
+
+  // Set selection for a single option (deselects others)
+  void setSelection(int index) {
+    for (int i = 0; i < _ticketOptions.length; i++) {
+      _ticketOptions[i]['isSelected'] = (i == index);
+    }
+    notifyListeners();
+  }
+
+  // Get the selected option's value (if any)
+  int? get selectedValue {
+    final selectedOption = _ticketOptions.firstWhere(
+          (option) => option['isSelected'] == true,
+      orElse: () => {'value': null},
+    );
+    return selectedOption['value'] as int?;
+  }
+
+  // Reset selections after submission (optional)
+  void resetSelections() {
+    for (var option in _ticketOptions) {
+      option['isSelected'] = false;
+    }
+    notifyListeners();
+  }
+
+  Uint8List? selectedTicetImage;
+  String? ticketImageUrl;
+  Uint8List? compressedImage;
+
+  Future<void> pickTicketImage(BuildContext context) async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png'],
+        allowMultiple: false,
+      );
+
+      if (result != null && result.files.first.bytes != null) {
+        String? extension = result.files.first.extension?.toLowerCase();
+
+        if (extension == 'jpg' || extension == 'jpeg' || extension == 'png') {
+          selectedTicetImage = Uint8List.fromList(result.files.first.bytes!);
+
+          if(selectedTicetImage !=null){
+            compressedImage= await compressImage(selectedTicetImage!);
+
+          }
+          notifyListeners();
+        } else {
+          print("Invalid image format. Please select JPG or PNG files only");
+        }
+      }
+    } catch (e) {
+      print("Error picking staff image: $e");
+    }
+  }
+  TextEditingController customerMessageForTicketsController = TextEditingController();
+  TextEditingController briefForTicketsController = TextEditingController();
+
+
+
+
+  Future<bool> addTicketToFirestore({
+    required String customerId,
+    String? complaintBrief,
+    String? customerMessage,
+  }) async {
+    print("1111111");
+
+    final selectedValue = this.selectedValue;
+    if (selectedValue == null) {
+      print("No option selected");
+      return false;
+    }
+
+
+    // Get selected role
+    final selectedRole = roles.firstWhere((role) => role['selected'] == true, orElse: () => {'label': 'No Role'})['label'];
+
+    print("Selected Role: $selectedRole");
+    print("222222222");
+String key=DateTime.now().microsecondsSinceEpoch.toString();
+    // Prepare ticket data
+    final ticketData = {
+      'customerId': customerId,
+      'ticketType': selectedValue,
+      'role': selectedRole, // Store selected role in Firestore
+      'complaintBrief': complaintBrief ?? '',
+      'customerMessage': customerMessage ?? '',
+      'createdAt': FieldValue.serverTimestamp(),
+    };
+
+    // Compress image before uploading
+    if (compressedImage != null) {
+      ticketData['image'] = await uploadImageToStorage(compressedImage!);
+    }
+
+    print("3333333333");
+
+    db.collection("TICKETS").doc(key).set(ticketData,SetOptions(merge: true));
+
+    print("Ticket added successfully");
+    return true;
+  }
+  Future<String> uploadImageToStorage(Uint8List imageBytes) async {
+    try {
+      String fileName = "tickets/${DateTime
+          .now()
+          .millisecondsSinceEpoch}.jpg";
+      Reference ref = FirebaseStorage.instance.ref().child(fileName);
+
+      // Upload file
+      UploadTask uploadTask = ref.putData(imageBytes);
+      TaskSnapshot snapshot = await uploadTask;
+
+      // Get download URL
+      return await snapshot.ref.getDownloadURL();
+    } catch (e) {
+      print("Error uploading image: $e");
+      return "";
+    }
+  }
+  Future<Uint8List> compressImage(Uint8List imageBytes) async {
+    return await FlutterImageCompress.compressWithList(
+      imageBytes,
+      minWidth: 600,
+      minHeight: 1200,
+      quality: 70, // Reduce quality to speed up upload
+    );
+  }
+  final List<Map<String, dynamic>> roles = [
+    {'label': 'Salesman', 'selected':false},
+    {'label': 'Sales Manager', 'selected':false},
+    {'label': 'Branch Manager', 'selected':false},
+    {'label': 'Call Center Team', 'selected':false},
+
+  ];
+  void toggleRole(int index) {
+    for (int i = 0; i < roles.length; i++) {
+      roles[i]['selected'] = (i == index); // Select only the clicked role
+    }
+    notifyListeners(); // Notify UI to update
+  }
 }
+
+
+

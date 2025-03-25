@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -6,20 +8,32 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Constants/my_functions.dart';
+import '../../../Driver/Widgets/calenderForMarckVacationToDate.dart';
+import '../../../Driver/Widgets/calenderForMarkVacation FromDate.dart';
+import '../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../vacation_end_date_widget.dart';
+import '../vacation_start_date_widget.dart';
+
 class MarkVacation_showDialog extends StatelessWidget {
-  const MarkVacation_showDialog({super.key});
+  String customer;
+   MarkVacation_showDialog({super.key,required this.customer});
 
   @override
   Widget build(BuildContext context) {
+    print("dsfg");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return AlertDialog(
+
       backgroundColor: whiteF7F7,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -44,133 +58,185 @@ class MarkVacation_showDialog extends StatelessWidget {
             ],
           ),
           sizedBoxHT5,
-          Row(
-            children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                height: height / 22,
-                width: width / 5,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: "05-07-2024",
-                      fontSize: font10,
-                      fontweight: wt400,
-                      color: black1111,
-                    ),
-                    Icon(
-                      Icons.calendar_month,
-                      size: 15,
-                      color: blue3F9D,
-                    )
-                  ],
-                ),
-              ),
-              sizedBoxWT10,
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                height: height / 22,
-                width: width / 5,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: "05-07-2024",
-                      fontSize: font10,
-                      fontweight: wt400,
-                      color: black1111,
-                    ),
-                    Icon(
-                      Icons.calendar_month,
-                      size: 15,
-                      color: blue3F9D,
-                    )
-                  ],
-                ),
-              ),
-            ],
+          ///from date
+
+    Container(
+    width: double.infinity,
+    child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text_Widget(
+              text: 'From Date',
+              fontSize: font12,
+              color: grey9B9B,
+            ),
           ),
-          sizedBoxHT15,
+          const SizedBox(
+            height: 2,
+          ),
           Container(
-            height: height / 14,
-            width: width / 2.44,
+              padding: const EdgeInsets.only(left: 12, top: 2),
+              height: height / 18.7,
+              width: width / 1.1,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: whiteFFFF,
+              ),
+              child: const VacationStartDateWidget()),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text_Widget(
+              text: 'To Date',
+              fontSize: font12,
+              color: grey9B9B,
+            ),
+          ),
+          const SizedBox(
+            height: 2,
+          ),
+
+          ///to date
+          Container(
+              padding: const EdgeInsets.only(left: 12, top: 2),
+              height: height / 18.7,
+              width: width / 1.1,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: whiteFFFF,
+              ),
+              child: const VacationEndDateWidget()),
+          sizedBoxHT20,          sizedBoxHT15,
+          // sizedBoxHT10,
+      Consumer<CustomerCareWebMainProvider>(
+        builder: (context,value2,child) {
+          return Container(
+            height: height / 18.7,
+            width: width / 1.1,
             decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
               color: whiteFFFF,
-              borderRadius: BorderRadius.circular(12),
             ),
-            child: Padding(
-              padding: const EdgeInsets.only(left: 10, top: 7),
-              child: Text_Widget(
-                text: "Customer Message",
-                fontSize: font11,
-                fontweight: wt400,
-                color: black1111,
+            child: TextFormField(
+
+              controller: value2.vacationRemarkController,
+              keyboardType: TextInputType.name,
+              decoration: InputDecoration(
+                hintText: 'Remarks',
+                hintStyle: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                        color: grey9B9B,
+                        fontSize: font12,
+                        fontWeight: wt400)),
+                labelStyle: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: font14,
+                    color: black0000,
+                  ),
+                ),
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                border: OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                ),
               ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter Remarks';
+                }
+                return null;
+              },
             ),
-          ),
-          sizedBoxHT10,
-          Row(
-            children: [
-              Text_Widget(
-                text: "Assign to",
-                fontSize: font10,
-                fontweight: wt400,
-                color: grey9B9B,
-              ),
-            ],
-          ),
+          );
+        }
+      ),
+
+      // Row(
+          //   children: [
+          //     Text_Widget(
+          //       text: "Assign to",
+          //       fontSize: font10,
+          //       fontweight: wt400,
+          //       color: grey9B9B,
+          //     ),
+          //   ],
+          // ),
           //checkbutton
-          AssignToCheckbox(),
+          // AssignToCheckbox(),
           sizedBoxHT15,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                height: height / 23,
-                width: width / 5,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(25),
-                  border: Border.all(
-                    color: black0000.withAlpha(20),
+              // Cancel Button
+              GestureDetector(
+                onTap: () {
+                  back(context);
+                },
+                child: Container(
+                  height: height / 23,
+                  width: width / 5,
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(25),
+                    border: Border.all(
+                      color: black0000.withAlpha(20),
+                    ),
+                  ),
+                  child: Center(
+                    child: Text_Widget(
+                      text: "Cancel",
+                      fontSize: font11,
+                      fontweight: wt600,
+                      color: blue3F9D,
+                    ),
                   ),
                 ),
-                child: Center(
-                    child: Text_Widget(
-                  text: "Cancel",
-                  fontSize: font11,
-                  fontweight: wt600,
-                  color: blue3F9D,
-                )),
               ),
-              Container(
-                height: height / 23,
-                width: width / 5,
-                decoration: BoxDecoration(
-                  color: blue3F9D,
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                child: Center(
-                    child: Text_Widget(
-                  text: "Submit",
-                  fontSize: font11,
-                  fontweight: wt600,
-                  color: whiteFFFF,
-                )),
+
+              // Submit Button with Selector
+              Selector<CustomerCareWebMainProvider, bool>(
+                selector: (_, provider) => provider.vacationFromDate != null && provider.vacationToDate != null,
+                builder: (context, isEnabled, child) {
+                  return GestureDetector(
+                    onTap:() async {
+                      print("afafsasfa");
+                      final provider = context.read<CustomerCareWebMainProvider>();
+                      final success = await provider.markCustomerVacation(customer);
+                      Navigator.pop(context);
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(success
+                              ? 'Vacation marked successfully'
+                              : 'Failed to mark vacation'),
+                          backgroundColor: success ? Colors.green : Colors.red,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      height: height / 23,
+                      width: width / 5,
+                      decoration: BoxDecoration(
+                        color: isEnabled ? blue3F9D : Colors.grey, // Change color based on enabled state
+                        borderRadius: BorderRadius.circular(25),
+                      ),
+                      child: Center(
+                        child: Text_Widget(
+                          text: "Submit",
+                          fontSize: font11,
+                          fontweight: wt600,
+                          color: whiteFFFF,
+                        ),
+                      ),
+                    ),
+                  );
+                },
               ),
             ],
           ),
         ],
       ),
-    );
+    )]));
   }
 }

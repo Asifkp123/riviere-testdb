@@ -12,7 +12,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class Buttons_customerDetails extends StatelessWidget {
-  const Buttons_customerDetails({super.key});
+  String custID;
+   Buttons_customerDetails({super.key,required this.custID});
 
   @override
   Widget build(BuildContext context) {
@@ -194,10 +195,11 @@ class Buttons_customerDetails extends StatelessWidget {
               /****** remove sizedbox********/
               InkWell(
                 onTap: () {
+                  print("11111");
                   showDialog(
                     context: context,
                     builder: (context) {
-                      return MarkVacation_showDialog();
+                      return MarkVacation_showDialog(customer: "",);
                     },
                   );
                 },
